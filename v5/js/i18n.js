@@ -26,7 +26,14 @@ function t(text, vars){
   const lang = I18N.catalogs[I18N.locale];
   if (lang && lang[text] != null) out = lang[text];
   else if (I18N.locale !== 'en' && lang) out = lang[text] != null ? lang[text] : text;
-  if (vars) for (const [k, v] of Object.entries(vars)) out = out.split(`{${k}}`).join(v);
+  if (vars){
+    // Plural convention: a '{n} x[one]' variant holds the singular form.
+    if (vars.n === 1 && lang){
+      const one = lang[text + '[one]'];
+      if (one != null) out = one;
+    }
+    for (const [k, v] of Object.entries(vars)) out = out.split(`{${k}}`).join(v);
+  }
   return out;
 }
 

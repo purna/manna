@@ -416,10 +416,10 @@ function cardinalOf(dx,dy){
 
 function orderInfo(){
   const f = state.faith;
-  if (f >= 75) return { id:'optimal',  label:'Optimal Order',  color:'#9dbb74', speed:1.12 };
-  if (f >= 50) return { id:'unrest',   label:'Growing Unrest', color:'#d6c04a', speed:0.96 };
-  if (f >= 25) return { id:'idolatry', label:'Secret Idolatry',color:'#e08a3a', speed:0.82 };
-  return { id:'rebellion', label:'Open Rebellion', color:'#e0584a', speed:0.64 };
+  if (f >= 75) return { id:'optimal',  label:t('Optimal Order'),  color:'#9dbb74', speed:1.12 };
+  if (f >= 50) return { id:'unrest',   label:t('Growing Unrest'), color:'#d6c04a', speed:0.96 };
+  if (f >= 25) return { id:'idolatry', label:t('Secret Idolatry'),color:'#e08a3a', speed:0.82 };
+  return { id:'rebellion', label:t('Open Rebellion'), color:'#e0584a', speed:0.64 };
 }
 
 function wanderTarget(p){
@@ -951,18 +951,18 @@ function renderRaidDefense(){
   const { count, foe } = raidPressure();
   const towers = structures.filter(s => s.kind === 'tower').length;
   const loss = expectedRaidLoss();
-  const who = foe ? `<b>${count} of ${foe.name}</b> (${foe.scripture})` : `<b>${count} raider${count === 1 ? '' : 's'}</b>`;
+  const who = foe ? `<b>${count} of ${foe.name}</b> (${foe.scripture})` : `<b>${t('{n} raiders', { n: count })}</b>`;
   $('raidIntro').innerHTML =
-    `${who} are at the perimeter. ` +
-    `Muster troops from the tribes, go yourself, use the watchtower, or buy them off. ` +
-    `A failed defense costs roughly <b>${loss.manna} manna</b>, <b>${loss.silver} silver</b> and <b>${loss.flocks} flocks</b>, or wounds to Moses.` +
+    `${t('{who} are at the perimeter.', { who })} ` +
+    `${t('Muster troops from the tribes, go yourself, use the watchtower, or buy them off.')} ` +
+    `${t('A failed defense costs roughly <b>{m} manna</b>, <b>{s} silver</b> and <b>{f} flocks</b>, or wounds to Moses.', { m: loss.manna, s: loss.silver, f: loss.flocks })}` +
     (foe ? ` <br><span style="color:#a8916a">${foe.text}</span>` : '');
   const mosesPct = Math.round(mosesDefenseChance()*100);
   const towerPct = Math.round(towerDefenseChance()*100);
   $('raidSpecials').innerHTML =
-    `<button data-raid-action="moses"><b>Moses</b><span>Free · ${mosesPct}%</span></button>` +
-    `<button data-raid-action="tower" ${towers && state.wood >= 2 ? '' : 'disabled'}><b>Volley</b><span>${towers ? `2 wood · ${towerPct}%` : 'No tower'}</span></button>` +
-    `<button data-raid-action="tribute" ${state.silver >= 6 ? '' : 'disabled'}><b>Tribute</b><span>6 silver</span></button>`;
+    `<button data-raid-action="moses"><b>${t('Moses')}</b><span>${t('Free · {p}%', { p: mosesPct })}</span></button>` +
+    `<button data-raid-action="tower" ${towers && state.wood >= 2 ? '' : 'disabled'}><b>${t('Volley')}</b><span>${towers ? t('2 wood · {p}%', { p: towerPct }) : t('No tower')}</span></button>` +
+    `<button data-raid-action="tribute" ${state.silver >= 6 ? '' : 'disabled'}><b>${t('Tribute')}</b><span>${t('6 silver')}</span></button>`;
 
   // The tribal muster: one popup lists every tribe with the men it can
   // send; the committed force is what holds the line.
@@ -972,12 +972,12 @@ function renderRaidDefense(){
   const musterPct = musterOpt ? Math.round(musterOpt.chance*100) : null;
   $('raidCards').innerHTML =
     `<button class="raid-card muster-call" data-raid-muster="1" style="--tribe:#e8b84a" ` +
-      `title="Choose how many fighting men each tribe sends to defend the camp">` +
-      `<span class="raid-card-name">Troops from each tribe</span>` +
-      `<span class="raid-card-epithet">Open the tribal muster — commit men from any tribe, then watch the defense unfold on the field</span>` +
+      `title="${t('Choose how many fighting men each tribe sends to defend the camp')}">` +
+      `<span class="raid-card-name">${t('Troops from each tribe')}</span>` +
+      `<span class="raid-card-epithet">${t('Open the tribal muster — commit men from any tribe, then watch the defense unfold on the field')}</span>` +
       `<span class="raid-card-stats"><span class="raid-card-chance ${musterPct == null ? '' : chanceClass(musterPct)}">${musterPct == null ? '—' : musterPct + '%'}</span>` +
-      `<span class="raid-card-cost">${musterOpt ? `${musterOpt.manna} manna · ${musterOpt.water} water` : 'no men to muster'}</span></span>` +
-      `<span class="raid-card-note">${musterPct == null ? 'Every tribe leans on the watch this moon.' : 'Odds shown for the watch mustered last time.'}</span>` +
+      `<span class="raid-card-cost">${musterOpt ? t('{m} manna · {w} water', { m: musterOpt.manna, w: musterOpt.water }) : t('no men to muster')}</span></span>` +
+      `<span class="raid-card-note">${musterPct == null ? t('Every tribe leans on the watch this moon.') : t('Odds shown for the watch mustered last time.')}</span>` +
     `</button>`;
   const cover = coverageSummary();
   const scout = $('raidScout');
@@ -985,19 +985,19 @@ function renderRaidDefense(){
     const weakSet = new Set(cover.weak.filter(q => q !== 'none'));
     const approaches = raidersApproach();
     const approachText = approaches.length
-      ? approaches.map(q => weakSet.has(q) ? `${q} · exposed` : q).join(', ')
-      : 'scattered';
+      ? approaches.map(q => weakSet.has(q) ? t('{q} · exposed', { q }) : q).join(', ')
+      : t('scattered');
     scout.innerHTML =
-      `<div><b>Raider approach</b>${approachText}</div>` +
-      `<div><b>${cover.towers} watchtower${cover.towers === 1 ? '' : 's'}</b>${cover.sentries} sentry post${cover.sentries === 1 ? '' : 's'} · +${Math.round(cover.bonus)}% defense</div>` +
-      `<div><b>Covered approaches</b>${cover.covered.length ? cover.covered.join(', ') : 'none'}</div>` +
-      `<div><b>Weak approaches</b>${cover.weak.join(', ')}</div>` +
-      `<div><b>If the defense fails</b>~${loss.manna} manna · ${loss.silver} silver stolen · ${loss.flocks} flocks lost</div>` +
-      `<div><b>Camp stores</b>${state.manna} manna · ${state.silver} silver · ${Math.round(state.campWater)} water · ${state.wood} wood · ${state.stone} stone</div>`;
+      `<div><b>${t('Raider approach')}</b>${approachText}</div>` +
+      `<div><b>${t('{n} watchtowers', { n: cover.towers })}</b>${t('{n} sentry posts', { n: cover.sentries })} · ${t('+{p}% defense', { p: Math.round(cover.bonus) })}</div>` +
+      `<div><b>${t('Covered approaches')}</b>${cover.covered.length ? cover.covered.join(', ') : t('none')}</div>` +
+      `<div><b>${t('Weak approaches')}</b>${cover.weak.join(', ')}</div>` +
+      `<div><b>${t('If the defense fails')}</b>~${t('{m} manna · {s} silver stolen · {f} flocks lost', { m: loss.manna, s: loss.silver, f: loss.flocks })}</div>` +
+      `<div><b>${t('Camp stores')}</b>${t('{m} manna · {s} silver · {w} water · {wo} wood · {st} stone', { m: state.manna, s: state.silver, w: Math.round(state.campWater), wo: state.wood, st: state.stone })}</div>`;
   }
   $('raidHint').innerHTML =
-    `Faith, watchtowers and sentry posts improve the odds — and so do committed men. Success breaks the raid and recovers stolen manna. ` +
-    `Move structures from Camp to cover a weak side before the next raid — exposed approaches are marked above.`;
+    `${t('Faith, watchtowers and sentry posts improve the odds — and so do committed men. Success breaks the raid and recovers stolen manna.')} ` +
+    `${t('Move structures from Camp to cover a weak side before the next raid — exposed approaches are marked above.')}`;
   renderRaidLog();
 }
 

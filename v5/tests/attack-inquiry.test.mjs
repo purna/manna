@@ -11,7 +11,7 @@ test('foe councils require Moses’ inquiry before mustering, including after ch
   const requests = [];
   const nodes = new Map();
   const context = createContext({
-    t:(s) => s,    FOES:{ amalek:foe('amalek'), sihon:foe('sihon') },
+    t:(s, v) => v ? Object.entries(v).reduce((acc, [k, val]) => acc.split('{' + k + '}').join(val), s) : s,    FOES:{ amalek:foe('amalek'), sihon:foe('sihon') },
     state:{ mode:'playing', faith:60, health:100 },
     totalPopulation:() => 10000,
     TRIBES:[{ name:'Judah' }], TRIBE_MARTIAL:{},
@@ -44,7 +44,7 @@ test('foe councils require Moses’ inquiry before mustering, including after ch
 
 test('practice camps populate the current and nearby visited stops without respawning defeated targets', () => {
   const context = createContext({
-    t:(s) => s,    STATIONS:[
+    t:(s, v) => v ? Object.entries(v).reduce((acc, [k, val]) => acc.split('{' + k + '}').join(val), s) : s,    STATIONS:[
       { id:'sinai', x:25, y:25 },
       { id:'rephidim', x:60, y:60 },
       { id:'moab', x:90, y:90 }
@@ -75,7 +75,7 @@ test('recommended deployment starts the tactical assault with the tribal draft',
   const draft = { Judah:125, Gad:75 };
   const attacks = [];
   const context = createContext({
-    t:(s) => s,    camp, FOES:{ amalek:foe }, state:{ mode:'playing' },
+    t:(s, v) => v ? Object.entries(v).reduce((acc, [k, val]) => acc.split('{' + k + '}').join(val), s) : s,    camp, FOES:{ amalek:foe }, state:{ mode:'playing' },
     totalPopulation:() => 10000,
     musterDraftFor: (kind, target) => {
       assert.equal(kind, 'attack');

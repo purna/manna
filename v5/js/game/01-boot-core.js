@@ -398,10 +398,10 @@ function musterNeeds(){
     Math.max(0, Math.ceil((Math.ceil(target) - .5)*divisor/multiplier) - assigned);
   const mannaCrews = foodShort > 0 && mult > 0 ? needed(quota-state.manna, 3, mult, totals.manna) : 0;
   needs.push({
-    id:'manna', label: sabbath ? 'Sabbath' : (sixth ? 'Sabbath table ×2' : 'Food'),
-    text: sabbath ? 'no manna falls today'
-      : foodShort > 0 ? `${foodShort} manna short of tonight's table`
-      : 'the table is set',
+    id:'manna', label: sabbath ? t('Sabbath') : (sixth ? t('Sabbath table ×2') : t('Food')),
+    text: sabbath ? t('no manna falls today')
+      : foodShort > 0 ? t('{n} manna short of tonight’s table', { n: foodShort })
+      : t('the table is set'),
     crews: mannaCrews,
     met: sabbath || foodShort === 0,
     urgent: foodShort > 0 && !sabbath
@@ -409,8 +409,8 @@ function musterNeeds(){
   const waterTarget = dailyWaterNeed() - state.campWater;
   const waterShort = Math.max(0, Math.ceil(dailyWaterNeed() - Math.min(100,state.campWater + contributions.water) - contributions.householdWater));
   needs.push({
-    id:'water', label:'Water',
-    text: waterShort > 0 ? `${waterShort} water short` : 'enough water for today',
+    id:'water', label:t('Water'),
+    text: waterShort > 0 ? t('{n} water short', { n: waterShort }) : t('enough water for today'),
     crews: waterShort > 0 ? needed(waterTarget, 2, 1, totals.water) : 0,
     met: waterShort === 0,
     urgent: waterShort > 0
@@ -423,25 +423,25 @@ function musterNeeds(){
     const uncommitted = totals[material] - contributions[material];
     const crews = Math.max(0, short - uncommitted);
     needs.push({
-      id:material, label:material === 'wood' ? 'Wood' : 'Stone',
-      text:`${stock} in store · ${projected} by dusk${short ? ` · ${short} short of ${target}` : ''}`,
-      note: short ? (uncommitted ? `${target} to build · review tribal contributions` : `${target} needed to build`) : '',
+      id:material, label:material === 'wood' ? t('Wood') : t('Stone'),
+      text:t('{stock} in store · {proj} by dusk{short}', { stock, proj: projected, short: short ? t(' · {n} short of {target}', { n: short, target }) : '' }),
+      note: short ? (uncommitted ? t('{target} to build · review tribal contributions', { target }) : t('{target} needed to build', { target })) : '',
       crews, met:short === 0, urgent:stock === 0 && short > 0
     });
   }
   const raidRecent = (state.raidLog || []).some(r => state.day - (r.day || 0) <= 10);
   needs.push({
-    id:'watch', label:'Watch',
-    text: raidRecent ? (yields.watch >= 2 ? 'watch crews assigned' : 'recent raids call for more guards') : 'no recent raids',
+    id:'watch', label:t('Watch'),
+    text: raidRecent ? (yields.watch >= 2 ? t('watch crews assigned') : t('recent raids call for more guards')) : t('no recent raids'),
     crews: raidRecent ? Math.max(0, 2-yields.watch) : 0,
     met: !raidRecent || yields.watch >= 2,
     urgent: raidRecent
   });
   const storeT = state.defenseStore?.tower || 0, storeS = state.defenseStore?.sentry || 0;
   needs.push({
-    id:'defend', label:'Stored defenses',
-    text: (storeT || storeS) ? `${storeT} watchtower${storeT===1?'':'s'} and ${storeS} sentry post${storeS===1?'':'s'} in storage. Set them out from Defend after the muster.`
-      : 'nothing waiting in storage',
+    id:'defend', label:t('Stored defenses'),
+    text: (storeT || storeS) ? t('{t} and {s} in storage. Set them out from Defend after the muster.', { t: t('{n} watchtowers', { n: storeT }), s: t('{n} sentry posts', { n: storeS }) })
+      : t('nothing waiting in storage'),
     crews: 0,
     met: !(storeT || storeS),
     urgent: !!(storeT || storeS)
@@ -449,8 +449,8 @@ function musterNeeds(){
   const avgUnrest = TRIBES.reduce((s,t) => s + Math.round(state.tribeStats?.[t.name]?.unrest || 0), 0) / TRIBES.length;
   const campCrews = avgUnrest >= 35 ? Math.ceil(avgUnrest/18) : 0;
   needs.push({
-    id:'camp', label:'Order',
-    text: avgUnrest >= 35 ? (totals.camp >= campCrews ? 'camp crews assigned' : `${Math.round(avgUnrest)}% unrest in camp`) : 'the camp is calm',
+    id:'camp', label:t('Order'),
+    text: avgUnrest >= 35 ? (totals.camp >= campCrews ? t('camp crews assigned') : t('{n}% unrest in camp', { n: Math.round(avgUnrest) })) : t('the camp is calm'),
     crews: Math.max(0, campCrews-totals.camp),
     met: avgUnrest < 35 || totals.camp >= campCrews,
     urgent: avgUnrest >= 35

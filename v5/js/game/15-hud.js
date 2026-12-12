@@ -40,14 +40,14 @@ function updateHud(force){
     const cardinal = dirs[Math.round(degrees/45) % 8];
     const req = stationRequirements();
     // Show only what the player must act on: distance near, requirements in range.
-    if (d < 4) $('stationMeta').textContent = `Needs ${req.manna} manna · ${req.water} water · ${req.faith}% faith`;
-    else if (d < 10) $('stationMeta').textContent = `${fmtDist(d)} ${cardinal} · needs ${req.manna} manna / ${req.water} water / ${req.faith}% faith`;
+    if (d < 4) $('stationMeta').textContent = t('Needs {m} manna · {w} water · {f}% faith', { m: req.manna, w: req.water, f: req.faith });
+    else if (d < 10) $('stationMeta').textContent = t('{dist} {dir} · needs {m} manna / {w} water / {f}% faith', { dist: fmtDist(d), dir: cardinal, m: req.manna, w: req.water, f: req.faith });
     else $('stationMeta').textContent = `${fmtDist(d)} ${cardinal}`;
     $('compassCardinal').textContent = cardinal;
     $('compassArrow').style.transform = `rotate(${degrees}deg)`;
   } else {
-    $('stationName').textContent = 'The Promised Land';
-    $('stationMeta').textContent = 'All eight stations are behind you.';
+    $('stationName').textContent = t('The Promised Land');
+    $('stationMeta').textContent = t('All eight stations are behind you.');
     $('compassCardinal').textContent = '—';
     $('compassArrow').style.transform = 'rotate(0deg)';
   }
@@ -926,23 +926,23 @@ function renderMapInfo(){
   if (!box) return;
   if (mapLoreOpen){ box.innerHTML = loreArticleHTML(mapLoreOpen); return; }
   if (mapRegion === 'overview'){
-    box.innerHTML = '<h4>From Egypt to the Wilderness</h4><p>Follow the route from the Nile Delta through the Red Sea. Select a region to see it up close, or open the wilderness chart to revisit the stations and camps you have reached.</p>';
+    box.innerHTML = `<h4>${t('From Egypt to the Wilderness')}</h4><p>${t('Follow the route from the Nile Delta through the Red Sea. Select a region to see it up close, or open the wilderness chart to revisit the stations and camps you have reached.')}</p>`;
     return;
   }
   if (mapRegion === 'route'){
     if (!mapSelection){
-      box.innerHTML = `<h4>${state.visited.size} of ${STATIONS.length} stations reached</h4><p>Select a marker or a station to see its progress.</p>`;
+      box.innerHTML = `<h4>${t('{a} of {b} stations reached', { a: state.visited.size, b: STATIONS.length })}</h4><p>${t('Select a marker or a station to see its progress.')}</p>`;
       return;
     }
     const st = STATIONS[mapSelection.i];
     if (!state.visited.has(mapSelection.i) && mapSelection.i !== state.stationIndex){
-      box.innerHTML = `<div class="mi-kicker">${st.scripture}</div><h4>${st.name}</h4><p>Still ahead. Follow the pillar to reach this station.</p>`;
+      box.innerHTML = `<div class="mi-kicker">${st.scripture}</div><h4>${st.name}</h4><p>${t('Still ahead. Follow the pillar to reach this station.')}</p>`;
       return;
     }
   }
   if (mapRegion !== 'wilderness' && mapRegion !== 'route'){
     const region = MAP_REGIONS[mapRegion];
-    box.innerHTML = `<div class="mi-kicker">${region.scripture}</div><h4>${region.name}</h4><div class="mi-title">${region.subtitle}</div><p>${region.text}</p><div class="mi-visit">Earlier in the journey</div>`;
+    box.innerHTML = `<div class="mi-kicker">${region.scripture}</div><h4>${region.name}</h4><div class="mi-title">${region.subtitle}</div><p>${region.text}</p><div class="mi-visit">${t('Earlier in the journey')}</div>`;
     return;
   }
   if (!mapSelection && mapPurpose === 'attack'){
@@ -952,15 +952,15 @@ function renderMapInfo(){
     return;
   }
   if (!mapSelection){
-    box.innerHTML = `<span class="mi-hint">${state.visited.size ? `Tap a visited station or the camp — ${state.visited.size} of ${STATIONS.length} stations reached.` : 'Follow the pillar to the first station; its story will gather here.'}</span>`;
+    box.innerHTML = `<span class="mi-hint">${state.visited.size ? t('Tap a visited station or the camp — {a} of {b} stations reached.', { a: state.visited.size, b: STATIONS.length }) : t('Follow the pillar to the first station; its story will gather here.')}</span>`;
     return;
   }
   if (mapSelection.kind === 'passage'){
     const passage = MAP_PASSAGES[mapSelection.i];
     const answered = mapPassageInquiry === mapSelection.i;
-    box.innerHTML = `<div class="mi-kicker">Passage · ${passage.scripture}</div><h4>${passage.name}</h4><p>${passage.text}</p>` +
-      (answered ? `<p id="mapPassageCounsel" tabindex="-1"><b>Moses’ counsel</b> · ${passage.counsel}</p>`
-        : '<button class="mi-action" id="mapInquirePassage">Inquire</button>');
+    box.innerHTML = `<div class="mi-kicker">${t('Passage · {ref}', { ref: passage.scripture })}</div><h4>${passage.name}</h4><p>${passage.text}</p>` +
+      (answered ? `<p id="mapPassageCounsel" tabindex="-1"><b>${t('Moses’ counsel')}</b> · ${passage.counsel}</p>`
+        : `<button class="mi-action" id="mapInquirePassage">${t('Inquire')}</button>`);
     return;
   }
   if (mapSelection.kind === 'foe'){
@@ -971,18 +971,18 @@ function renderMapInfo(){
     const army = armySize();
     const ready = army >= foe.required;
     box.innerHTML =
-      `<div class="mi-kicker">War counsel · ${foe.scripture}</div>` +
+      `<div class="mi-kicker">${t('War counsel · {ref}', { ref: foe.scripture })}</div>` +
       `<h4>${foeTargetName(foe)}</h4>` +
       `<p>${foe.text}</p>` +
-      `<div class="mi-chips"><span class="mi-chip"><b>Needed</b> ${foe.required.toLocaleString()} men</span>` +
-      `<span class="mi-chip"><b>Army of Israel</b> ${army.toLocaleString()}</span>` +
-      `<span class="mi-chip"><b>If won</b> ${foe.spoils.livestock} flocks · ${foe.spoils.silver} silver</span></div>` +
+      `<div class="mi-chips"><span class="mi-chip"><b>${t('Needed')}</b> ${t('{n} men', { n: foe.required.toLocaleString() })}</span>` +
+      `<span class="mi-chip"><b>${t('Army of Israel')}</b> ${army.toLocaleString()}</span>` +
+      `<span class="mi-chip"><b>${t('If won')}</b> ${t('{f} flocks · {s} silver', { f: foe.spoils.livestock, s: foe.spoils.silver })}</span></div>` +
       (mapFoeInquiry === c.id
-        ? `<p id="mapFoeCounsel" tabindex="-1"><b>Moses’ counsel</b> · ${foe.practice ? 'This is a hostile raider outpost. You may send a small host.' : ATTACK_COUNSEL[foe.id]}</p>` +
-          `<button class="mi-action" id="mapDeploy" ${army > 0 ? '' : 'disabled'}>Deploy recommended host</button> <button class="mi-more" id="mapWarCounsel">Custom muster</button>`
-        : '<button class="mi-action" id="mapInquireFoe">Ask Moses to inquire</button>') +
-      (loreKeyFor(mapSelection) ? `<button class="mi-more" data-lore="${loreKeyFor(mapSelection)}">Read more</button>` : '') +
-      `<div class="mi-visit">${ready ? (mapFoeInquiry === c.id ? 'The host is ready to deploy.' : 'Seek counsel before mustering.') : `${(foe.required-army).toLocaleString()} fighting men short of the need.`}</div>`;
+        ? `<p id="mapFoeCounsel" tabindex="-1"><b>${t('Moses’ counsel')}</b> · ${foe.practice ? t('This is a hostile raider outpost. You may send a small host.') : ATTACK_COUNSEL[foe.id]}</p>` +
+          `<button class="mi-action" id="mapDeploy" ${army > 0 ? '' : 'disabled'}>${t('Deploy recommended host')}</button> <button class="mi-more" id="mapWarCounsel">${t('Custom muster')}</button>`
+        : `<button class="mi-action" id="mapInquireFoe">${t('Ask Moses to inquire')}</button>`) +
+      (loreKeyFor(mapSelection) ? `<button class="mi-more" data-lore="${loreKeyFor(mapSelection)}">${t('Read more')}</button>` : '') +
+      `<div class="mi-visit">${ready ? (mapFoeInquiry === c.id ? t('The host is ready to deploy.') : t('Seek counsel before mustering.')) : t('{n} fighting men short of the need.', { n: (foe.required-army).toLocaleString() })}</div>`;
     return;
   }
   if (mapSelection.kind === 'station'){
@@ -995,32 +995,32 @@ function renderMapInfo(){
       ? Object.entries(st.blessing).map(([k,v]) => `<span class="mi-chip"><b>${BLESSING_NAMES[k]||k}</b> +${v}</span>`).join('')
       : '';
     box.innerHTML =
-      `<div class="mi-kicker">${st.scripture}${halt >= 0 ? ` · halt ${halt+1} of the journey` : ''}</div>` +
+      `<div class="mi-kicker">${st.scripture}${halt >= 0 ? t(' · halt {n} of the journey', { n: halt+1 }) : ''}</div>` +
       `<h4>${st.name}</h4>` +
       `<div class="mi-title">${st.title}</div>` +
       `<p>${st.text}</p>` +
-      (st.trial ? `<p class="mi-trial">The trial: ${st.trial}</p>` : '') +
+      (st.trial ? `<p class="mi-trial">${t('The trial: {x}', { x: st.trial })}</p>` : '') +
       (chips ? `<div class="mi-chips">${chips}</div>` : '') +
-      (loreKeyFor(mapSelection) ? `<button class="mi-more" data-lore="${loreKeyFor(mapSelection)}">Read more</button>` : '') +
-      `<div class="mi-visit">${active ? 'The pillar of cloud stands here now' : `Reached · ${when}`}</div>`;
+      (loreKeyFor(mapSelection) ? `<button class="mi-more" data-lore="${loreKeyFor(mapSelection)}">${t('Read more')}</button>` : '') +
+      `<div class="mi-visit">${active ? t('The pillar of cloud stands here now') : t('Reached · {when}', { when })}</div>`;
   } else if (mapSelection.i >= 0){
     box.innerHTML =
-      '<div class="mi-kicker">A halt of Israel</div><h4>An earlier camp</h4>' +
-      `<div class="mi-visit">Pitched · ${isoVisitText(mapSelection.d)}</div>` +
-      (loreKeyFor(mapSelection) ? `<button class="mi-more" data-lore="${loreKeyFor(mapSelection)}">Read more</button>` : '');
+      `<div class="mi-kicker">${t('A halt of Israel')}</div><h4>${t('An earlier camp')}</h4>` +
+      `<div class="mi-visit">${t('Pitched · {when}', { when: isoVisitText(mapSelection.d) })}</div>` +
+      (loreKeyFor(mapSelection) ? `<button class="mi-more" data-lore="${loreKeyFor(mapSelection)}">${t('Read more')}</button>` : '');
   } else {
     const souls = TRIBES.reduce((s,t) => s + ((state.tribeStats[t.name]||{}).population || t.population), 0);
     const flocks = totalLivestock();
     box.innerHTML =
-      `<div class="mi-kicker">A halt of Israel</div>` +
-      `<h4>The camp of the Twelve Tribes</h4>` +
-      `<p>The tents stand pitched, the flocks penned, the watch set from the towers. From here the pillar leads the people on.</p>` +
-      `<div class="mi-chips"><span class="mi-chip"><b>Souls</b> ${souls.toLocaleString()}</span>` +
-      `<span class="mi-chip"><b>Flocks</b> ${Math.round(flocks).toLocaleString()}</span>` +
-      `<span class="mi-chip"><b>Manna</b> ${Math.floor(state.manna)}</span>` +
-      `<span class="mi-chip"><b>Water</b> ${Math.round(state.campWater)}</span></div>` +
-      `<button class="mi-more" data-lore="halts">Read more</button>` +
-      `<div class="mi-visit">The camp rests here now</div>`;
+      `<div class="mi-kicker">${t('A halt of Israel')}</div>` +
+      `<h4>${t('The camp of the Twelve Tribes')}</h4>` +
+      `<p>${t('The tents stand pitched, the flocks penned, the watch set from the towers. From here the pillar leads the people on.')}</p>` +
+      `<div class="mi-chips"><span class="mi-chip"><b>${t('Souls')}</b> ${souls.toLocaleString()}</span>` +
+      `<span class="mi-chip"><b>${t('Flocks')}</b> ${Math.round(flocks).toLocaleString()}</span>` +
+      `<span class="mi-chip"><b>${t('Manna')}</b> ${Math.floor(state.manna)}</span>` +
+      `<span class="mi-chip"><b>${t('Water')}</b> ${Math.round(state.campWater)}</span></div>` +
+      `<button class="mi-more" data-lore="halts">${t('Read more')}</button>` +
+      `<div class="mi-visit">${t('The camp rests here now')}</div>`;
   }
 }
 

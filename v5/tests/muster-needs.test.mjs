@@ -6,7 +6,7 @@ import { createContext, runInContext } from 'node:vm';
 test('muster shortcuts fill projected shortfalls using eligible idle crews', () => {
   const status = { textContent:'', set innerHTML(v){ this.textContent = String(v).replace(/<[^>]*>/g,''); } };
   const context = createContext({
-    t:(s) => s,    window:{},
+    t:(s, v) => v ? Object.entries(v).reduce((acc, [k, val]) => acc.split('{' + k + '}').join(val), s) : s,    window:{},
     document:{ getElementById:id => id === 'roleAssignmentStatus' ? status : { querySelector:() => null } },
     state:{ mode:'roles', day:1, manna:0, campWater:34, wood:0 },
     playSfx(){}

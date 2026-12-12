@@ -198,23 +198,23 @@ function renderRoleMuster(){
     const sumChip = (roleId, label, value, hint) => {
       const role = LABOR_ROLES.find(r => r.id === roleId);
       return `<span class="sum-chip${spotRole === roleId ? ' spot' : ''}" data-role-head="${roleId}" role="button" tabindex="0" ` +
-        `title="${role.label} — click to highlight the ${role.label} column" aria-pressed="${spotRole === roleId}" aria-label="${label}: ${value}. ${hint}">` +
+        `title="${t('{label} — click to highlight the {label2} column', { label: role.label, label2: role.label })}" aria-pressed="${spotRole === roleId}" aria-label="${t('{label}: {value}. {hint}', { label, value, hint })}">` +
         `<i class="sum-icon" aria-hidden="true">${role.icon}</i>${label} <b>${value}</b></span>`;
     };
     $('roleSummary').innerHTML =
-      `<span>Crews <b>${assigned}/${totalCap}</b></span>` +
-      sumChip('manna', 'Manna', sabbath ? '—' : `+${yields.manna}`, 'Gather flakes at dawn') +
-      sumChip('water', 'Water', `+${yields.water}`, 'Draw from springs') +
-      sumChip('wood', 'Wood gathered', `+${yields.wood}`, 'Cut acacia at midday') +
-      sumChip('stone', 'Stone gathered', `+${yields.stone}`, 'Gather stone for building') +
-      sumChip('camp', 'Faith', `+${yields.faith.toFixed(1)}`, 'Keep order and rest') +
-      sumChip('watch', 'Watch', `${yields.watch}`, 'Guard the perimeter');
+      `<span>${t('Crews')} <b>${assigned}/${totalCap}</b></span>` +
+      sumChip('manna', t('Manna'), sabbath ? '—' : `+${yields.manna}`, t('Gather flakes at dawn')) +
+      sumChip('water', t('Water'), `+${yields.water}`, t('Draw from springs')) +
+      sumChip('wood', t('Wood gathered'), `+${yields.wood}`, t('Cut acacia at midday')) +
+      sumChip('stone', t('Stone gathered'), `+${yields.stone}`, t('Gather stone for building')) +
+      sumChip('camp', t('Faith'), `+${yields.faith.toFixed(1)}`, t('Keep order and rest')) +
+      sumChip('watch', t('Watch'), `${yields.watch}`, t('Guard the perimeter'));
     $('roleNeeds').innerHTML = (() => {
       const needCard = (need) => {
         const available = need.crews > 0 ? musterIdleCrews(need.id) : 0;
         const count = Math.min(need.crews, available);
         const action = count
-          ? `<button type="button" data-muster-need="${need.id}" aria-label="Assign ${count} idle ${count === 1 ? 'crew' : 'crews'} to ${need.label}">Assign ${count} ${count === 1 ? 'crew' : 'crews'}</button>`
+          ? `<button type="button" data-muster-need="${need.id}" aria-label="${t('Assign {n} idle crews to {role}', { n: count, role: need.label })}">${t('Assign {n} crews', { n: count })}</button>`
           : '';
         const shortfall = need.crews > available
           ? (available ? `<small>${available} of ${need.crews} needed are free</small>` : '<small>Free a crew in a tribe’s plan</small>')
@@ -504,23 +504,23 @@ function updateCampUI(){
   const order = orderInfo();
   const totalSouls = totalPopulation();
   $('campSummary').innerHTML =
-    `<span>Souls of Israel <b>${totalSouls.toLocaleString()}</b></span>` +
-    `<span>Represented <b>${people.length}</b></span>` +
-    `<span>Flocks <b>${totalLivestock().toLocaleString()}</b></span>` +
-    `<span>Order <b style="color:${order.color}">${order.label}</b></span>` +
-    `<span>Faith <b>${Math.round(state.faith)}%</b></span>` +
-    `<span>Calf <b>${Math.round(state.calf)}%</b></span>`;
+    `<span>${t('Souls of Israel')} <b>${totalSouls.toLocaleString()}</b></span>` +
+    `<span>${t('Represented')} <b>${people.length}</b></span>` +
+    `<span>${t('Flocks')} <b>${totalLivestock().toLocaleString()}</b></span>` +
+    `<span>${t('Order')} <b style="color:${order.color}">${order.label}</b></span>` +
+    `<span>${t('Faith')} <b>${Math.round(state.faith)}%</b></span>` +
+    `<span>${t('Calf')} <b>${Math.round(state.calf)}%</b></span>`;
   /* Camp-wide stores, shown as a strip at the head of the All Tribes list. */
   $('campStoresStrip').innerHTML =
-    `<span>Basket manna <b>${state.manna}</b></span>` +
-    `<span>Hoarded manna <b>${hoard}</b></span>` +
-    `<span>Rot <b>${state.rot}</b></span>` +
-    `<span>Wood <b>${state.wood}</b></span>` +
-    `<span>Stone <b>${state.stone}</b></span>` +
-    `<span>Silver <b>${(state.silver || 0).toLocaleString()}</b></span>` +
-    `<span>Wool <b>${state.wool || 0}</b></span>` +
-    `<span>Structures <b>${structures.length}</b></span>` +
-    `<span>Watch store <b>${(state.defenseStore.tower||0)}T · ${(state.defenseStore.sentry||0)}S</b></span>`;
+    `<span>${t('Basket manna')} <b>${state.manna}</b></span>` +
+    `<span>${t('Hoarded manna')} <b>${hoard}</b></span>` +
+    `<span>${t('Rot')} <b>${state.rot}</b></span>` +
+    `<span>${t('Wood')} <b>${state.wood}</b></span>` +
+    `<span>${t('Stone')} <b>${state.stone}</b></span>` +
+    `<span>${t('Silver')} <b>${(state.silver || 0).toLocaleString()}</b></span>` +
+    `<span>${t('Wool')} <b>${state.wool || 0}</b></span>` +
+    `<span>${t('Structures')} <b>${structures.length}</b></span>` +
+    `<span>${t('Watch store')} <b>${(state.defenseStore.tower||0)}T · ${(state.defenseStore.sentry||0)}S</b></span>`;
   const byTribe = {};
   TRIBES.forEach(t => { byTribe[t.name] = { tribe:t, rep:0, sick:0, hoard:0, traits:{ greedy:0, lazy:0, murmurer:0, faithful:0, ordinary:0 } }; });
   for (const p of people){
@@ -541,13 +541,13 @@ function updateCampUI(){
       const unrest = Math.round(st.unrest || 0);
       return `<button class="rail-item${t.name === campSel ? ' sel' : ''}" type="button" aria-pressed="${t.name === campSel}" data-camp-tribe="${t.name}">` +
         `${tribeBadge(t.name)}` +
-        `<span class="rail-name"><b>${t.name}</b><i>${r.rep} represented</i>` +
+        `<span class="rail-name"><b>${t.name}</b><i>${t('{n} represented', { n: r.rep })}</i>` +
           `<i class="unrest-bar" style="--uc:${unrestColor(unrest)}"><u style="width:${unrest}%"></u></i>` +
         `</span>` +
         `<span class="rail-tag">${st.population.toLocaleString()}</span>` +
       `</button>`;
     }).join('') +
-    `<div class="camp-rail-totals">Souls of Israel <b>${totalSouls.toLocaleString()}</b><br>Flocks <b>${totalLivestock().toLocaleString()}</b></div>`;
+    `<div class="camp-rail-totals">${t('Souls of Israel')} <b>${totalSouls.toLocaleString()}</b><br>${t('Flocks')} <b>${totalLivestock().toLocaleString()}</b></div>`;
   /* The All Tribes section: a detail card for every tribe, each with its own
      People and Stores & Health columns. */
   const tentsPerTribe = {};
@@ -563,26 +563,26 @@ function updateCampUI(){
       const traitsHtml = Object.entries(TRAITS).map(([id, tr]) =>
         `<div class="camp-trait"><i style="background:${tr.color}"></i>${tr.label}<b>${r.traits[id] || 0}</b></div>`).join('');
       const storesHtml =
-        `<div class="camp-store"><i style="background:#c9a45e"></i>Flocks<b>${st.livestock.toLocaleString()}</b></div>` +
-        `<div class="camp-store"><i style="background:#f2cc6b"></i>Silver<b>${(st.silver || 0).toLocaleString()}</b></div>` +
-        `<div class="camp-store"><i style="background:#e0a24a"></i>Hoarded manna<b>${r.hoard}</b></div>` +
-        `<div class="camp-store"><i style="background:#e0584a"></i>Sick<b>${r.sick}</b></div>` +
-        `<div class="camp-store"><i style="background:#c99a5a"></i>Tents<b>${tents}</b></div>` +
+        `<div class="camp-store"><i style="background:#c9a45e"></i>${t('Flocks')}<b>${st.livestock.toLocaleString()}</b></div>` +
+        `<div class="camp-store"><i style="background:#f2cc6b"></i>${t('Silver')}<b>${(st.silver || 0).toLocaleString()}</b></div>` +
+        `<div class="camp-store"><i style="background:#e0a24a"></i>${t('Hoarded manna')}<b>${r.hoard}</b></div>` +
+        `<div class="camp-store"><i style="background:#e0584a"></i>${t('Sick')}<b>${r.sick}</b></div>` +
+        `<div class="camp-store"><i style="background:#c99a5a"></i>${t('Tents')}<b>${tents}</b></div>` +
         `<div class="camp-store"><i style="background:${unrestColor(unrest)}"></i>Unrest<b style="color:${unrestColor(unrest)}">${unrest}%</b></div>`;
       return `<div class="camp-tribe-card${name === campSel ? ' sel' : ''}" id="campCard-${name}" data-camp-card="${name}">` +
-        `<div class="camp-tribe-head">${tribeBadge(name, 30)}<b>${name}</b><span>${st.population.toLocaleString()} souls</span></div>` +
-        `<div class="camp-tribe-line">Represented <b>${r.rep}</b> · Work <b>${roleSummaryForTribe(name)}</b></div>` +
+        `<div class="camp-tribe-head">${tribeBadge(name, 30)}<b>${name}</b><span>${t('{n} souls', { n: st.population.toLocaleString() })}</span></div>` +
+        `<div class="camp-tribe-line">${t('Represented')} <b>${r.rep}</b> · ${t('Work')} <b>${roleSummaryForTribe(name)}</b></div>` +
         `<div class="camp-tribe-actions" role="group" aria-label="Manage ${name}">` +
-          `<button type="button" data-camp-action="work" ${state.trial ? 'disabled' : ''}>Assign crews</button>` +
+          `<button type="button" data-camp-action="work" ${state.trial ? 'disabled' : ''}>${t('Assign crews')}</button>` +
           `<button type="button" data-camp-action="build">Build shelter or pen</button>` +
         `</div>` +
         `<div class="camp-columns camp-card-cols">` +
-          `<div class="camp-block"><h4>People</h4><div class="camp-trait-list">${traitsHtml}</div></div>` +
+          `<div class="camp-block"><h4>${t('People')}</h4><div class="camp-trait-list">${traitsHtml}</div></div>` +
           `<div class="camp-block"><h4>Stores &amp; Health</h4><div class="camp-store-list">${storesHtml}</div></div>` +
         `</div>` +
       `</div>`;
     }).join('');
-  $('campMaterials').innerHTML = `<span>Wood <b>${state.wood}</b></span><span>Stone <b>${state.stone}</b></span><span>Wool <b>${state.wool || 0}</b></span>`;
+  $('campMaterials').innerHTML = `<span>${t('Wood')} <b>${state.wood}</b></span><span>${t('Stone')} <b>${state.stone}</b></span><span>${t('Wool')} <b>${state.wool || 0}</b></span>`;
   $('campBuildNote').textContent = 'Pick a structure, then click clear ground near the camp. Tribes cut wood and gather stone by plan; the flocks give wool at dusk on workdays.';
   $('campRoles').disabled = !!state.trial;
   const tribePicker = $('campBuildTribe');

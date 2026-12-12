@@ -7,7 +7,7 @@ const read = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8'
 
 test('the game loads all 613 register entries and generates two variants per entry', async () => {
   const context = createContext({
-    t:(s) => s,    fetch: async path => ({ ok:true, json:async () => JSON.parse(read(path)) })
+    t:(s, v) => v ? Object.entries(v).reduce((acc, [k, val]) => acc.split('{' + k + '}').join(val), s) : s,    fetch: async path => ({ ok:true, json:async () => JSON.parse(read(path)) })
   });
   context.window = context;
   for (const file of ['data/bundle.js','js/rng.js','js/generator.js']) runInContext(read('city-gate/' + file),context);
@@ -39,7 +39,7 @@ test('unheard petitions raise unrest once per day and repeated neglect triggers 
   const state = {day:1,tribeStats:{Dan:{unrest:10},Judah:{unrest:20}}};
   const rebellions = [];
   const context = createContext({
-    t:(s) => s,    TRIBES:tribes,state,
+    t:(s, v) => v ? Object.entries(v).reduce((acc, [k, val]) => acc.split('{' + k + '}').join(val), s) : s,    TRIBES:tribes,state,
     clamp:(n,a,b)=>Math.max(a,Math.min(b,n)),
     say:()=>{}, rebel:t=>rebellions.push(t.name)
   });

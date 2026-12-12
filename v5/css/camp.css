@@ -313,6 +313,11 @@
 
 .event-list{text-align:left;font-size:12.5px;line-height:1.55;color:#e8dcc4;padding-left:22px;margin:8px 0 12px}
 .event-list li{margin:0 0 4px}
+/* Long decrees (the Ten Commandments) read as two tablets: 1–5 left, 6–10
+   right, with a gold seam between. Falls to one column on narrow screens. */
+.event-list.split{columns:2;column-gap:44px;column-fill:balance;column-rule:1px solid rgba(232,184,74,.22);padding-left:30px}
+.event-list.split li{break-inside:avoid}
+@media(max-width:640px){.event-list.split{columns:1;column-rule:none}}
 .event-choices{display:grid;gap:7px;margin-top:12px}
 .event-choices button{padding:11px 14px;font-size:13px}
 .event-choices button.primary{font-family:Cinzel,serif;font-weight:700}

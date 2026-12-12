@@ -220,10 +220,13 @@ function openEvent(id){
   $('eventKicker').textContent = ev.kicker;
   $('eventTitle').textContent = ev.title;
   $('eventText').textContent = ev.text;
-  $('eventList').innerHTML = (ev.list || []).map(item => `<li>${item}</li>`).join('');
+  // Long lists (ten commandments and the like) lay out as two tablets.
+  const list = $('eventList');
+  list.innerHTML = (ev.list || []).map(item => `<li>${item}</li>`).join('');
+  list.classList.toggle('split', (ev.list || []).length >= 8);
   $('eventChoices').innerHTML = ev.choices.map(choice => {
     const disabled = choice.cost === 'silver' && state.silver < 12;
-    return `<button class="${choice.cls || ''}" data-event-action="${choice.action}" ${disabled ? 'disabled' : ''}>${choice.label}${disabled ? ' — not enough silver' : ''}</button>`;
+    return `<button class="${choice.cls || ''}" data-event-action="${choice.action}" ${disabled ? 'disabled' : ''}>${t(choice.label)}${disabled ? t(' — not enough silver') : ''}</button>`;
   }).join('');
   $('eventOverlay').classList.add('open');
   playSfx('coins', 0.2);

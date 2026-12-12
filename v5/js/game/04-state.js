@@ -102,7 +102,7 @@ function marchCampDaily(){
   if (!site) return { ok: false };
   const day = state.day;
   if (migrateCamp(site)){
-    say(`There is no water here for the flocks. Israel decamps and marches a day toward ${st.name}.`);
+    say(t('There is no water here for the flocks. Israel decamps and marches a day toward {name}.', { name: st.name }));
     return { ok: true, day };
   }
   return { ok: false, day };
@@ -180,7 +180,7 @@ function resetState(){
   state.sick = 0;
   camX = 0; camY = 0;
   revealAround(CAMP.x, CAMP.y, 6);
-  say(`Year 1, Month ${monthName()} (${monthOfYear()}/12). The pillar of cloud stands over the Red Sea Shore.`);
+  say(t('Year 1, Month {m} ({d}/12). The pillar of cloud stands over the Red Sea Shore.', { m: monthName(), d: monthOfYear() }));
   setSpeed(1);
   updateHud(true);
   if (!state.sharedJourney) saveGame();

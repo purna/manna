@@ -87,5 +87,8 @@
   "Year": "Año",
   "Month": "Mes",
   "Stations": "Estaciones",
-  "Renown": "Renombre"
+  "Renown": "Renombre",
+  "Year {y}, Month {m} ({d}/12) begins. The pillar leads to {next}.": "Empieza el Año {y}, Mes {m} ({d}/12). La columna guía hacia {next}.",
+  "Year {y}, Month {m} ({d}/12). The journey continues.": "Año {y}, Mes {m} ({d}/12). El viaje continúa.",
+  "Year 1, Month {m} ({d}/12). The pillar of cloud stands over the Red Sea Shore.": "Año 1, Mes {m} ({d}/12). La columna de nube se cierne sobre la Orilla del Mar Rojo."
 }

@@ -123,12 +123,12 @@ function advanceStation(){
   const site = findCampSiteNear(next);
   if (site){
     migrateCamp(site);
-    say(`Israel breaks camp and follows the pillar to ${next.name}. The tabernacle and the tents are re-pitched; set out the watchtowers and sentry posts again.`);
+    say(t('Israel breaks camp and follows the pillar to {name}. The tabernacle and the tents are re-pitched; set out the watchtowers and sentry posts again.', { name: next.name }));
     playSfx('day', 0.3);
     revealAround(Math.floor(next.x), Math.floor(next.y), 7);
     markGridsSeen();
   } else {
-    say(`The pillar moves on to ${next.name}. Follow the cloud.`);
+    say(t('The pillar moves on to {name}. Follow the cloud.', { name: next.name }));
   }
   showQuest(next);
   saveGame();

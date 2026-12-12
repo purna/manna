@@ -87,5 +87,8 @@
   "Year": "Year",
   "Month": "Month",
   "Stations": "Stations",
-  "Renown": "Renown"
+  "Renown": "Renown",
+  "Year {y}, Month {m} ({d}/12) begins. The pillar leads to {next}.": "Year {y}, Month {m} ({d}/12) begins. The pillar leads to {next}.",
+  "Year {y}, Month {m} ({d}/12). The journey continues.": "Year {y}, Month {m} ({d}/12). The journey continues.",
+  "Year 1, Month {m} ({d}/12). The pillar of cloud stands over the Red Sea Shore.": "Year 1, Month {m} ({d}/12). The pillar of cloud stands over the Red Sea Shore."
 }

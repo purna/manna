@@ -55,7 +55,7 @@ function showQuest(s){
     const cardinal = dirs[Math.round(degrees/45) % 8];
     where = `${fmtDist(dist(state.player, s))} ${cardinal} · the compass follows the pillar`;
   }
-  el.innerHTML = `<small>A quest is given to Moses · the pillar points the way</small><strong>${heading}</strong><p>${escapeHtml(text)}</p><span>${where}</span>`;
+  el.innerHTML = `<small>${t('A quest is given to Moses · the pillar points the way')}</small><strong>${heading}</strong><p>${escapeHtml(text)}</p><span>${where}</span>`;
   document.body.appendChild(el);
   let gone = false;
   const dismiss = () => { if (gone) return; gone = true; el.classList.add('fade'); setTimeout(() => el.remove(), 900); };
@@ -96,14 +96,14 @@ function aidTribe(name, kind){
     state.manna -= 5;
     row.unrest = clamp((row.unrest || 0) - 10, 0, 100);
     row.goodwill = Math.min(10, (row.goodwill || 0) + 1);
-    say(`Provisions shared with ${name}. Resentment eases.`);
+    say(t('Provisions shared with {name}. Resentment eases.', { name }));
     playSfx('coins', 0.2);
   } else if (kind === 'flocks'){
     if ((row.silver || 0) < 12) return;
     row.silver -= 12;
     row.livestock = Math.max(0, Math.round((row.livestock || 0))) + 2;
     row.goodwill = Math.min(10, (row.goodwill || 0) + 1);
-    say(`${name} pays 12 silver from its own treasury. Two flocks join their herds.`);
+    say(t('{name} pays 12 silver from its own treasury. Two flocks join their herds.', { name }));
     playSfx('coins', 0.25);
   } else if (kind === 'blessing'){
     if (state.leviBlessDay === state.day) return;
@@ -111,7 +111,7 @@ function aidTribe(name, kind){
     row.unrest = clamp((row.unrest || 0) - 12, 0, 100);
     row.goodwill = Math.min(10, (row.goodwill || 0) + 2);
     state.faith = clamp(state.faith + 1, 0, 100);
-    say(`Levi blesses ${name}. The tribe is comforted.`);
+    say(t('Levi blesses {name}. The tribe is comforted.', { name }));
     playSfx('coins', 0.3);
   } else return;
   updateHud(true);
@@ -128,7 +128,7 @@ function recallRepresentative(tribeName, personName){
   people.splice(idx, 1);
   const row = state.tribeStats[tribeName];
   if (row && p.trait === 'faithful') row.unrest = clamp((row.unrest || 0) + 2, 0, 100);
-  say(`${p.name} leaves the column and returns to the tents of ${tribeName}.`);
+  say(t('{name} leaves the column and returns to the tents of {tribe}.', { name: p.name, tribe: tribeName }));
   renderTribeStats();
 }
 function summonRepresentative(tribeName){
@@ -147,7 +147,7 @@ function summonRepresentative(tribeName){
     trait, baseTrait:trait, tribe:tribeName,
     carry:0, hoard:0, woodCarry:0, task:'idle', target:null, work:0, stuck:0,
     counselCd:0, sick:false, murmurCd:2+Math.random()*6, deposited:false, gatheredMonth:0 });
-  say(`${nm} joins the column, sent by ${tribeName} to stand before Moses.`);
+  say(t('{name} joins the column, sent by {tribe} to stand before Moses.', { name: nm, tribe: tribeName }));
   renderTribeStats();
 }
 
@@ -460,7 +460,7 @@ function setMuted(muted){
   updateSettingsUI();
   saveAppSettings();
   const pauseBtn = $('pauseMute');
-  if (pauseBtn) pauseBtn.textContent = muted ? 'Unmute audio' : 'Mute audio';
+  if (pauseBtn) pauseBtn.textContent = t(muted ? 'Unmute audio' : 'Mute audio');
 }
 
 function applyMusic(){

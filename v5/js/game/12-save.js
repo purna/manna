@@ -304,7 +304,7 @@ function applySaveData(data){
   state.yearTracking = data.yearTracking && typeof data.yearTracking === 'object' ? data.yearTracking : null;
   if (!state.monthTracking) beginMonthTracking();
   if (!state.yearTracking) beginYearTracking();
-  say(`Year ${yearOfMonth()}, Month ${monthName()} (${monthOfYear()}/12). The journey continues.`);
+  say(t('Year {y}, Month {m} ({d}/12). The journey continues.', { y: yearOfMonth(), m: monthName(), d: monthOfYear() }));
   if (state.hour >= 6 && state.hour < 12) spawnManna();
   startMusic();
   $('menuOverlay').classList.remove('open');
@@ -389,12 +389,12 @@ async function copyShareLink(){
   try {
     await navigator.clipboard.writeText(link);
     const hint = $('shareHint');
-    if (hint){ hint.textContent = 'Journey link copied.'; hint.className = 'save-status good'; }
+    if (hint){ hint.textContent = t('Journey link copied.'); hint.className = 'save-status good'; }
   } catch (_) {
     const box = $('shareCode');
     box.value = link; box.focus(); box.select();
     const hint = $('shareHint');
-    if (hint){ hint.textContent = 'Clipboard unavailable; the link is selected for copying.'; hint.className = 'save-status'; }
+    if (hint){ hint.textContent = t('Clipboard unavailable; the link is selected for copying.'); hint.className = 'save-status'; }
   }
 }
 

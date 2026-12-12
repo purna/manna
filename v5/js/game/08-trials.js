@@ -45,15 +45,15 @@ function restoreTrialSnapshot(snap){
 }
 
 function renderTrialPanel(){
-  const t = state.trial;
+  const tr = state.trial;
   const panel = $('trialPanel');
-  if (!t){ panel.hidden = true; return; }
-  const step = t.def.steps[t.step];
+  if (!tr){ panel.hidden = true; return; }
+  const step = tr.def.steps[tr.step];
   panel.hidden = false;
-  $('trialTitle').textContent = t.def.title;
-  $('trialStepNum').textContent = Math.min(t.step + 1, t.def.steps.length);
-  $('trialStepTotal').textContent = t.def.steps.length;
-  $('trialText').textContent = step ? step.text : t('Trial complete.');
+  $('trialTitle').textContent = t(tr.def.title);
+  $('trialStepNum').textContent = Math.min(tr.step + 1, tr.def.steps.length);
+  $('trialStepTotal').textContent = tr.def.steps.length;
+  $('trialText').textContent = step ? t(step.text) : t('Trial complete.');
 }
 
 function openTrials(){
@@ -112,41 +112,41 @@ function startTrial(index){
   document.body.classList.remove('menu-open');
   if (def.spawnRaid) spawnRaid();
   renderTrialPanel();
-  say(`Trial: ${def.title}. ${def.steps[0].text}`);
+  say(`${t('Trial')}: ${t(def.title)}. ${t(def.steps[0].text)}`);
   updateHud(true);
 }
 
 function updateTrial(){
-  const t = state.trial;
-  if (!t) return false;
-  const step = t.def.steps[t.step];
+  const tr = state.trial;
+  if (!tr) return false;
+  const step = tr.def.steps[tr.step];
   if (!step) return false;
-  if (step.check(t)){
-    t.step++;
-    if (t.step >= t.def.steps.length){ finishTrial(true); return true; }
-    renderTrialPanel(); playSfx('coins', 0.2); say(`Trial step complete. ${t.def.steps[t.step].text}`);
+  if (step.check(tr)){
+    tr.step++;
+    if (tr.step >= tr.def.steps.length){ finishTrial(true); return true; }
+    renderTrialPanel(); playSfx('coins', 0.2); say(`${t('Trial step complete.')} ${t(tr.def.steps[tr.step].text)}`);
   }
   return false;
 }
 
 function finishTrial(success){
-  const t = state.trial;
-  if (!t) return;
-  const title = t.def.title;
-  restoreTrialSnapshot(t.snapshot);
+  const tr = state.trial;
+  if (!tr) return;
+  const title = t(tr.def.title);
+  restoreTrialSnapshot(tr.snapshot);
   $('trialResultKicker').textContent = t(success ? 'Trial complete' : 'Trial left');
   $('trialResultTitle').textContent = t(success ? title : 'The journey waits');
   $('trialResultText').textContent = success
-    ? `You completed ${title}. The lesson is yours; the real camp is exactly as you left it.`
-    : `You left ${title}. The real camp is exactly as you left it.`;
+    ? t('You completed {title}. The lesson is yours; the real camp is exactly as you left it.', { title })
+    : t('You left {title}. The real camp is exactly as you left it.', { title });
   $('trialResultOverlay').classList.add('open');
   playSfx(success ? 'coins' : 'click', 0.35);
 }
 
 function leaveTrial(silent){
-  const t = state.trial;
-  if (!t) return;
-  restoreTrialSnapshot(t.snapshot);
+  const tr = state.trial;
+  if (!tr) return;
+  restoreTrialSnapshot(tr.snapshot);
   if (!silent) say(t('Trial left. The journey is unchanged.'));
   $('trialResultOverlay').classList.remove('open');
 }
@@ -546,7 +546,7 @@ function showReport(report){
   $('reportCount-fixes').textContent = report.fixes.length;
   $('reportCount-discipline').textContent = report.offenders.length;
   selectReportTab('successes');
-  $('reportContinue').textContent = `Continue to Year ${report.nextYear}, ${MONTH_NAMES[report.nextMonth-1]}`;
+  $('reportContinue').textContent = t('Continue to Year {y}, {m}', { y: report.nextYear, m: MONTH_NAMES[report.nextMonth-1] });
   $('reportOverlay').classList.add('open');
   if (state.tutorialStep === 5) advanceTutorial();
 }
@@ -633,9 +633,9 @@ function applyGateResult(r){
         ? ' The tribes hear both justice and grievance; goodwill holds.'
         : ' The flawed rulings stir unrest; the tribes\u2019 goodwill sours.';
   }
-  const verdict = r.correctCount >= r.total ? `All ${r.total} petitions judged righteously`
-    : `${r.correctCount} of ${r.total} petitions judged righteously`;
-  say(`${verdict} at the gate — ${r.band ? r.band.label : 'the elders deliberate'}.${courtMsg}`);
+  const verdict = r.correctCount >= r.total ? t('All {n} petitions judged righteously', { n: r.total })
+    : t('{a} of {b} petitions judged righteously', { a: r.correctCount, b: r.total });
+  say(t('{verdict} at the gate — {band}.{msg}', { verdict, band: r.band ? t(r.band.label) : t('the elders deliberate'), msg: courtMsg }));
   updateHud(true);
 }
 /* The elders' court grows stricter as the years pass — the wilderness sets
@@ -666,7 +666,7 @@ async function openGateCourt(){
       casesPerSession: 2,
       difficultyFor: courtDifficulty,
       footerActions: $('gateActions'),
-      onStep(step){ $('gateClose').textContent = step === 3 ? 'Return to camp' : 'Leave hearing'; },
+      onStep(step){ $('gateClose').textContent = t(step === 3 ? 'Return to camp' : 'Leave hearing'); },
       onSessionComplete: applyGateResult,
       onContinue(){ closeGateCourt(); }
     }));
@@ -753,7 +753,7 @@ function resolveTribeDay(){
       if (Math.random() < chance) tribeRebellion(t, row);
     }
   }
-  if (newlyStrained.length) say(`Tribe warning: unrest threatens growth for ${newlyStrained.join(', ')}. Open The Journey to see available aid.`);
+  if (newlyStrained.length) say(t('Tribe warning: unrest threatens growth for {list}. Open The Journey to see available aid.', { list: newlyStrained.join(', ') }));
 }
 
 function endDay(){
@@ -774,7 +774,7 @@ function endDay(){
     state.faith = clamp(state.faith - hoarded*0.45, 0, 100);
     state.health = clamp(state.health - hoarded*0.5, 0, 100);
     people.forEach(p => { p.hoard = 0; });
-    say(`Hoarded manna bred worms (${hoarded}). Disease spreads through the camp.`);
+    say(t('Hoarded manna bred worms ({n}). Disease spreads through the camp.', { n: hoarded }));
     playSfx('hurt', 0.3);
   }
   if (state.rot > 0) state.rot = Math.max(0, state.rot - 2);
@@ -784,7 +784,7 @@ function endDay(){
     const n = 1 + Math.floor(Math.random()*3);
     sickenCitizens(n);
     state.faith = clamp(state.faith - 3, 0, 100);
-    say(`A plague strikes the camp. ${n} more fall ill.`);
+    say(t('A plague strikes the camp. {n} more fall ill.', { n }));
     playSfx('hurt', 0.3);
   }
   if (state.faith < 25){
@@ -806,7 +806,7 @@ function endDay(){
   const preserveForSabbath = state.day % 7 === 6;
   if (state.manna > 0){
     if (preserveForSabbath) say(t('Manna is preserved for the Sabbath.'));
-    else { say(`${state.manna} manna spoiled overnight.`); state.manna = 0; }
+    else { say(t('{n} manna spoiled overnight.', { n: state.manna })); state.manna = 0; }
   }
 
   // Growth is reckoned once, at the end of the seven-day month.
@@ -834,9 +834,9 @@ function endDay(){
       }
       row.goodwill = Math.max(0, (row.goodwill || 0) - 1);
     }
-    if (stalled.length) say(`Unrest or heavy levies hold back growth among: ${stalled.join(', ')}.`);
-    if (healthy && stalled.length < TRIBES.length) say(`The tribes increase (${totalPopulation().toLocaleString()} souls); flocks multiply (${totalLivestock().toLocaleString()}).`);
-    else if (struggling) say(`The tribes dwindle (${totalPopulation().toLocaleString()} souls); flocks scatter (${totalLivestock().toLocaleString()}).`);
+    if (stalled.length) say(t('Unrest or heavy levies hold back growth among: {list}.', { list: stalled.join(', ') }));
+    if (healthy && stalled.length < TRIBES.length) say(t('The tribes increase ({a} souls); flocks multiply ({b}).', { a: totalPopulation().toLocaleString(), b: totalLivestock().toLocaleString() }));
+    else if (struggling) say(t('The tribes dwindle ({a} souls); flocks scatter ({b}).', { a: totalPopulation().toLocaleString(), b: totalLivestock().toLocaleString() }));
 
     // Accumulate the year summary before building this month's report.
     if (state.monthTracking && state.yearTracking){
@@ -923,7 +923,7 @@ function endDay(){
   saveGame();
   if (monthEnd){
     state.score += 20;
-    say(`Year ${yearOfMonth()}, Month ${monthName()} (${monthOfYear()}/12) begins. The pillar leads to ${currentStation()?.name || 'the Promised Land'}.`);
+    say(t('Year {y}, Month {m} ({d}/12) begins. The pillar leads to {next}.', { y: yearOfMonth(), m: monthName(), d: monthOfYear(), next: currentStation()?.name || t('the Promised Land') }));
     playSfx('day', 0.25);
     showReport(report);
   }

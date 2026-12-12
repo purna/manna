@@ -40,7 +40,7 @@ test('muster shortcuts fill projected shortfalls using eligible idle crews', () 
 
 test('tribal materials are conserved and repeated heavy levies stall growth', () => {
   const warnings = [];
-  const context = createContext({ window:{}, state:{wood:0,stone:0,tribeStats:{}}, say:message => warnings.push(message) });
+  const context = createContext({ t:(s, v) => v ? Object.entries(v).reduce((acc, [k, val]) => acc.split('{' + k + '}').join(val), s) : s, window:{}, state:{wood:0,stone:0,tribeStats:{}}, say:message => warnings.push(message) });
   const run = source => runInContext(source, context);
   for (const file of ['01-boot-core.js','10-muster.js']){
     run(readFileSync(new URL('../js/game/' + file, import.meta.url), 'utf8'));

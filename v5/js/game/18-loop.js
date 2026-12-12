@@ -64,9 +64,9 @@ function boot(){
     cont.hidden = false;
     cont.classList.add('primary'); cont.classList.remove('ghost');
     begin.classList.remove('primary'); begin.classList.add('ghost');
-    begin.title = 'Start a new journey from Year 1, Day 1.';
+    begin.title = t('Start a new journey from Year 1, Day 1.');
     const saved = found.data;
-    cont.textContent = `Continue Year ${yearOfMonth(clamp(saved.day || 1, 1, TOTAL_DAYS))}`;
+    cont.textContent = t('Continue Year {n}', { n: yearOfMonth(clamp(saved.day || 1, 1, TOTAL_DAYS)) });
     setSaveStatus(found.source === 'backup' ? 'Recovered the previous save slot.' : 'A previous journey is saved in this browser.', found.source === 'backup' ? 'good' : '');
   } else {
     cont.hidden = true;
@@ -81,7 +81,7 @@ function boot(){
     begin.hidden = false;
     begin.classList.add('primary'); begin.classList.remove('ghost');
     cont.classList.remove('primary'); cont.classList.add('ghost');
-    begin.textContent = 'Begin shared wilderness';
+    begin.textContent = t('Begin shared wilderness');
     setSaveStatus('A shared wilderness is ready. Begin to load its seed and camp layout.', 'good');
   }
   document.body.classList.add('menu-open');

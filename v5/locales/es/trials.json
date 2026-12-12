@@ -149,5 +149,8 @@
   "Renown": "Renombre",
   "Hear the complaint and offer guidance.": "Oye la queja y ofrece consejo.",
   "May resolve the practical problem": "Puede resolver el problema práctico.",
-  "Forgive: mercy, but the offence may return ": "Perdonar: misericordia, mas la ofensa puede volver. "
+  "Forgive: mercy, but the offence may return ": "Perdonar: misericordia, mas la ofensa puede volver. ",
+  "Trial step complete.": "Paso de la prueba cumplido.",
+  "You completed {title}. The lesson is yours; the real camp is exactly as you left it.": "Completaste {title}. La lección es tuya; el campamento real quedó exactamente como lo dejaste.",
+  "You left {title}. The real camp is exactly as you left it.": "Abandonaste {title}. El campamento real quedó exactamente como lo dejaste."
 }

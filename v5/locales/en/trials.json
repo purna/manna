@@ -147,5 +147,8 @@
   "Year": "Year",
   "Month": "Month",
   "Stations": "Stations",
-  "Renown": "Renown"
+  "Renown": "Renown",
+  "Trial step complete.": "Trial step complete.",
+  "You completed {title}. The lesson is yours; the real camp is exactly as you left it.": "You completed {title}. The lesson is yours; the real camp is exactly as you left it.",
+  "You left {title}. The real camp is exactly as you left it.": "You left {title}. The real camp is exactly as you left it."
 }

@@ -90,7 +90,7 @@ function spawnManna(){
 
 function meltManna(){
   if (!manna.length) return;
-  say(`${manna.length} flakes melted in the sun.`);
+  say(t('{n} flakes melted in the sun.', { n: manna.length }));
   manna = [];
 }
 
@@ -105,7 +105,7 @@ function duskMeal(){
     if (materials[kind]) yielded.push(`+${materials[kind]} ${kind} for the camp`);
   }
   if (yields.faith > 0.05){ state.faith = clamp(state.faith + yields.faith, 0, 100); yielded.push(`+${yields.faith.toFixed(1)} faith`); }
-  if (yielded.length) say(`The tribes finish their assigned work: ${yielded.join(', ')}.`);
+  if (yielded.length) say(t('The tribes finish their assigned work: {list}.', { list: yielded.join(', ') }));
   const sabbath = state.day % 7 === 0;
   let quota = dailyQuota();
   if (state.day % 7 === 6) quota *= 2;
@@ -132,7 +132,7 @@ function duskMeal(){
   if (foodShort === 0 && waterShort === 0){
     state.faith = clamp(state.faith + (sabbath ? 6 : 3), 0, 100);
     state.health = clamp(state.health + (sabbath ? 8 : 2), 0, 100);
-    say(sabbath ? 'The Sabbath meal is shared. The camp is at peace.' : 'Dusk: the camp eats and drinks its fill.');
+    say(t(sabbath ? 'The Sabbath meal is shared. The camp is at peace.' : 'Dusk: the camp eats and drinks its fill.'));
   } else {
     const fLoss = (foodShort/quota)*14;
     const wLoss = (waterShort/waterNeed)*10;
@@ -141,7 +141,7 @@ function duskMeal(){
     const bits = [];
     if (foodShort) bits.push(`${foodShort} households hungry`);
     if (waterShort) bits.push('the water is short');
-    say(`Dusk warning: ${bits.join(', ')}. Repeated shortages put all tribes at risk. Assign manna and water crews at muster.`);
+    say(t('Dusk warning: {list}. Repeated shortages put all tribes at risk. Assign manna and water crews at muster.', { list: bits.join(', ') }));
     playSfx('hurt', 0.25);
   }
   if (state.day % 7 === 0){
@@ -169,8 +169,8 @@ function renderTutorial(){
   if (!step){ $('tutorialPanel').hidden = true; return; }
   $('tutorialPanel').hidden = false;
   $('tutorialStepNum').textContent = state.tutorialStep + 1;
-  $('tutorialText').innerHTML = `<b>${step.title}.</b> ${step.text}`;
-  $('tutorialNext').textContent = state.tutorialStep === TUTORIAL_STEPS.length - 1 ? 'Finish' : 'Next';
+  $('tutorialText').innerHTML = `<b>${t(step.title)}.</b> ${t(step.text)}`;
+  $('tutorialNext').textContent = t(state.tutorialStep === TUTORIAL_STEPS.length - 1 ? 'Finish' : 'Next');
 }
 function beginTutorial(){
   if (state.mode !== 'playing') return;

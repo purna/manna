@@ -25,7 +25,7 @@ function spawnFoeCamp(id, near){
       const camp = { id, x, y, phase:Math.random()*6.28 };
       foeCamps.push(camp);
       state.foeCamp = camp;
-      say(`${foe.name.charAt(0).toUpperCase()+foe.name.slice(1)} have pitched their camp nearby. Open the map (M) and select their position to seek counsel — ${foe.required.toLocaleString()} fighting men are needed (${armySize().toLocaleString()} mustered).`);
+      say(t('{name} have pitched their camp nearby. Open the map (M) and select their position to seek counsel — {n} fighting men are needed ({a} mustered).', { name: foe.name.charAt(0).toUpperCase()+foe.name.slice(1), n: foe.required.toLocaleString(), a: armySize().toLocaleString() }));
       updateStageMenu();
       playSfx('hurt', 0.3);
       return;
@@ -174,7 +174,7 @@ function applyBattleVictory(foe, fallen){
   state.foeCamp = null;
   updateStageMenu();
   if (camp) burst(camp.x, camp.y, '#e8b84a', 14);
-  say(`Victory! ${foe.name.charAt(0).toUpperCase()+foe.name.slice(1)} are defeated: ${foe.spoils.livestock} flocks and ${foe.spoils.silver} silver are taken as spoil. ${fallen.toLocaleString()} men of Israel fell.`);
+  say(t('Victory! {name} are defeated: {f} flocks and {s} silver are taken as spoil. {n} men of Israel fell.', { name: foe.name.charAt(0).toUpperCase()+foe.name.slice(1), f: foe.spoils.livestock, s: foe.spoils.silver, n: fallen.toLocaleString() }));
   playSfx('coins', 0.35);
   haptic(25);
   // Og of Bashan marches out immediately after Sihon falls (Numbers 21:33).
@@ -385,12 +385,12 @@ function applyRaidResult(res, field){
   if (won && !mannaStolen && !flocksStolen && !silverStolen){
     state.faith = clamp(state.faith + 2, 0, 100);
     state.score += 40;
-    say(`Raid repelled! ${res.blurb} ${fallen? fallen.toLocaleString()+' of your men fell':'No men were lost'}.`);
+    say(t('Raid repelled! {blurb} {lost}.', { blurb: t(res.blurb), lost: fallen ? t('{n} of your men fell', { n: fallen.toLocaleString() }) : t('No men were lost') }));
     state.raiderCamp = null;
     playSfx('day', 0.3);
   } else {
     tieRaiderCamp(level, mannaStolen, flocksStolen, silverStolen, won);
-    say(`The raid is over. ${res.blurb} ${mannaStolen? mannaStolen+' manna and ':''}${silverStolen? silverStolen+' silver and ':''}${flocksStolen? flocksStolen.toLocaleString()+' flocks carried off':''}${fallen? ' · '+fallen.toLocaleString()+' of your men fell':''}.${mannaStolen||flocksStolen||silverStolen? ' Their camp waits near the camp with the plunder — advance on the Raider camp chip to bring it home.':''}`);
+    say(t('The raid is over. {blurb} {taken}{fallen}.{more}', { blurb: t(res.blurb), taken: (mannaStolen ? t('{n} manna and', { n: mannaStolen })+' ' : '') + (silverStolen ? t('{n} silver and', { n: silverStolen })+' ' : '') + (flocksStolen ? t('{n} flocks carried off', { n: flocksStolen.toLocaleString() })+' ' : ''), fallen: fallen ? t(' · {n} of your men fell', { n: fallen.toLocaleString() }) : '', more: (mannaStolen||flocksStolen||silverStolen) ? ' '+t('Their camp waits near the camp with the plunder — advance on the Raider camp chip to bring it home.') : '' }));
     playSfx('hurt', 0.3);
   }
 }
@@ -457,7 +457,7 @@ function applyPerimeterRaidResult(res){
     state.score += 15*count;
     clearRaiders('The raiders are driven off into the dark.');
     const took = [mannaStolen ? mannaStolen+' manna' : '', silverStolen ? silverStolen+' silver' : '', flocksStolen ? flocksStolen.toLocaleString()+' flocks' : ''].filter(Boolean).join(', ');
-    say(`The mustered tribes hold the line!${took ? ' The raiders still took ' + took + '.' : ' Nothing was lost.'}${fallen? ' '+fallen.toLocaleString()+' men fell.':' No men fell.'}`);
+    say(t('The mustered tribes hold the line!{took}{fallen}', { took: took ? ' '+t('The raiders still took {x}.', { x: took }) : ' '+t('Nothing was lost.'), fallen: fallen ? ' '+t('{n} men fell.', { n: fallen.toLocaleString() }) : ' '+t('No men fell.') }));
     playSfx('coins', 0.3);
   } else {
     if (state.monthTracking){
@@ -469,7 +469,7 @@ function applyPerimeterRaidResult(res){
     state.faith = clamp(state.faith - 2, 0, 100);
     clearRaiders('The raiders slip away with their plunder.');
     igniteTents(1 + Math.floor(count/2));
-    say(`The line breaks — raiders take ${mannaGone} manna, ${silverGone} silver and ${flocksStolen.toLocaleString()} flocks.${fallen? ' '+fallen.toLocaleString()+' men fell.':''}`);
+    say(t('The line breaks — raiders take {m} manna, {s} silver and {f} flocks.{fallen}', { m: mannaGone, s: silverGone, f: flocksStolen.toLocaleString(), fallen: fallen ? ' '+t('{n} men fell.', { n: fallen.toLocaleString() }) : '' }));
     playSfx('hurt', 0.35);
   }
   recordRaid({ label:'night raid', success:won, stolen:mannaGone, silver:silverGone, flocks:flocksStolen });
@@ -491,7 +491,7 @@ function tieRaiderCamp(level, mannaLost, flocksLost, silverLost, won){
   };
   if (next.manna===0 && next.flocks===0 && next.silver===0){ state.raiderCamp = null; return; }
   state.raiderCamp = next;
-  say(`The raiders fall back to their camp carrying ${next.manna} manna, ${next.silver} silver and ${next.flocks.toLocaleString()} flocks. Strike their camp to bring home what they stole.`);
+  say(t('The raiders fall back to their camp carrying {m} manna, {s} silver and {f} flocks. Strike their camp to bring home what they stole.', { m: next.manna, s: next.silver, f: next.flocks.toLocaleString() }));
 }
 
 /* The player's raid on the raider camp: an attack battle; win returns
@@ -544,12 +544,12 @@ function openRaiderCampRaid(){
               state.monthTracking.stolen = Math.max(0, (state.monthTracking.stolen||0) - mannaHome);
               state.monthTracking.silverLost = Math.max(0, (state.monthTracking.silverLost||0) - silverHome); }
             recordRaid({ label:'raider camp crushed', success:true, stolen:0, silver:0, flocks:0 });
-            say(`Plunder recovered: ${mannaHome} manna, ${silverHome} silver and ${flocksHome.toLocaleString()} flocks are borne home. ${fallen? fallen.toLocaleString()+' men fell':'No men fell'}.`);
+            say(t('Plunder recovered: {m} manna, {s} silver and {f} flocks are borne home. {lost}.', { m: mannaHome, s: silverHome, f: flocksHome.toLocaleString(), lost: fallen ? t('{n} men fell', { n: fallen.toLocaleString() }) : t('No men fell') }));
             playSfx('coins', 0.3);
           } else {
             applyCasualties(fallen);
             recordRaid({ label:'raider camp raid', success:false, stolen:0, flocks:Math.round(fallen/500) });
-            say(`The raid on the raider camp fails. ${res.blurb} ${fallen? fallen.toLocaleString()+' men fell.':''} The rest of the plunder is still theirs.`);
+            say(t('The raid on the raider camp fails. {blurb} {fallen} The rest of the plunder is still theirs.', { blurb: t(res.blurb), fallen: fallen ? t('{n} men fell.', { n: fallen.toLocaleString() })+' ' : '' }));
             playSfx('hurt', 0.35);
           }
         });
@@ -606,7 +606,7 @@ function maybeSiegeMonth(){
     // strike at once or come later through the red-tents war counsel.
     // This month's raid is deferred to the next reckoning.
     spawnFoeCamp(sched.foe, { x:state.player.x, y:state.player.y });
-    say(`${sched.name} (${sched.scripture}). Their camp has risen near your ground — call the war counsel at their tents.`);
+    say(t('{name} ({scripture}). Their camp has risen near your ground — call the war counsel at their tents.', { name: sched.name, scripture: sched.scripture }));
     state.pendingSiegeRaid = true;
     return;
   }

@@ -111,5 +111,7 @@
   "Flocks": "Rebaños",
   "Manna": "Maná",
   "Water": "Agua",
-  "Read more": "Leer más"
+  "Read more": "Leer más",
+  "approach from the {x}! Move toward them and press E to choose defenders, or let the towers fire.": "¡se acercan desde el {x}! Camina hacia ellos y pulsa E para elegir defensores, o deja que las torres disparen.",
+  "{n} at the perimeter — {x}!": "¡{n} en el perímetro — {x}!"
 }

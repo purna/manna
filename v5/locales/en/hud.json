@@ -111,5 +111,7 @@
   "Flocks": "Flocks",
   "Manna": "Manna",
   "Water": "Water",
-  "Read more": "Read more"
+  "Read more": "Read more",
+  "approach from the {x}! Move toward them and press E to choose defenders, or let the towers fire.": "approach from the {x}! Move toward them and press E to choose defenders, or let the towers fire.",
+  "{n} at the perimeter — {x}!": "{n} at the perimeter — {x}!"
 }

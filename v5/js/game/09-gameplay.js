@@ -641,7 +641,7 @@ function updateRaiders(dt){
         }
         r.state = 'flee';
         state.faith = clamp(state.faith - 1.3, 0, 100);
-        say(`A raider steals ${got} manna${gotSilver ? ' and ' + gotSilver + ' silver' : ''} and flees${towers.length || sentries.length ? ' past the watch' : ''}.`);
+        say(t('A raider steals {m} manna{silver} and flees{watch}.', { m: got, silver: gotSilver ? t(' and {n} silver', { n: gotSilver }) : '', watch: (towers.length || sentries.length) ? t(' past the watch') : '' }));
         igniteTents(1);
         playSfx('hurt', 0.2);
       }
@@ -680,9 +680,9 @@ function spawnRaid(){
     const lead = raiders[0];
     const cardinal = cardinalOf(lead.x - state.player.x, lead.y - state.player.y);
     const label = `${raiders.length} ${foe ? foe.name : 'raider' + (raiders.length > 1 ? 's' : '')}`;
-    say(`${label.charAt(0).toUpperCase()+label.slice(1)} approach from the ${cardinal}! Move toward them and press E to choose defenders, or let the towers fire.`);
+    say(`${label.charAt(0).toUpperCase()+label.slice(1)} ${t('approach from the {x}! Move toward them and press E to choose defenders, or let the towers fire.', { x: cardinal })}`);
     const banner = $('raidBanner');
-    banner.textContent = `${foe ? foe.name.charAt(0).toUpperCase()+foe.name.slice(1) : 'Raiders'} at the perimeter — ${cardinal}!`;
+    banner.textContent = t('{n} at the perimeter — {x}!', { n: foe ? foe.name.charAt(0).toUpperCase()+foe.name.slice(1) : t('Raiders'), x: cardinal });
     banner.hidden = false;
     setTimeout(() => { banner.hidden = true; }, 4200);
     playSfx('hurt', 0.3);
@@ -746,7 +746,7 @@ function checkStation(){
     if (!canEnterStation()){
       if (state.stationWarnCd <= 0){
         state.stationWarnCd = 4;
-        say(`The camp is not ready to move on. Needs ${req.manna} manna, ${req.water} camp water and ${req.faith}% faith.`);
+        say(t('The camp is not ready to move on. Needs {m} manna, {w} camp water and {f}% faith.', { m: req.manna, w: req.water, f: req.faith }));
       }
       return;
     }
@@ -1140,7 +1140,7 @@ function resolveRaidDefense(action, tribeName){
     state.faith = clamp(state.faith - 2, 0, 100);
     finishRaid();
     igniteTents(1 + Math.floor(count / 2));
-    say(`${label} ${action === 'moses' ? 'is driven back' : 'is overwhelmed'}; raiders take ${steal} manna, ${silverSteal} silver and ${flocksLost} flock${flocksLost === 1 ? '' : 's'}.`);
+    say(t('{label} {fate}; raiders take {m} manna, {s} silver and {f} flock{p}.', { label, fate: t(action === 'moses' ? 'is driven back' : 'is overwhelmed'), m: steal, s: silverSteal, f: flocksLost, p: flocksLost === 1 ? '' : 's' }));
     playSfx('hurt', 0.35);
     haptic([20, 40, 20]);
   }
@@ -1161,7 +1161,7 @@ function gatherWood(node){
   spawnFlight(node.x, node.y, 'wood', amount, true);
   burst(node.x, node.y, '#c99a5a', 6);
   playSfx('click', 0.2);
-  say(`You gather ${amount} acacia wood.`);
+  say(t('You gather {n} acacia wood.', { n: amount }));
   updateHud(true);
 }
 
@@ -1176,13 +1176,13 @@ function gatherStone(node){
   spawnFlight(node.x, node.y, 'stone', amount, true);
   burst(node.x, node.y, '#a8977f', 6);
   playSfx('click', 0.2);
-  say(`You collect ${amount} stone from the boulder.`);
+  say(t('You collect {n} stone from the boulder.', { n: amount }));
   updateHud(true);
 }
 
 function counselCitizen(c){
   if (!c) return;
-  if (c.trait === 'faithful'){ say(`${c.tribe} is already devout. Praise given.`); return; }
+  if (c.trait === 'faithful'){ say(t('{tribe} is already devout. Praise given.', { tribe: c.tribe })); return; }
   if (c.counselCd > 0){ say(t('They are still weighing your words. Give them time.')); return; }
   c.counselCd = 28;
   if (state.trial) state.trial.counsels = (state.trial.counsels || 0) + 1;
@@ -1196,11 +1196,11 @@ function counselCitizen(c){
     c.trait = 'faithful';
     state.faith = clamp(state.faith + 2, 0, 100);
     state.score += 5;
-    say(`${c.tribe} heeds your counsel and mends their ways.`);
+    say(t('{tribe} heeds your counsel and mends their ways.', { tribe: c.tribe }));
     burst(c.x, c.y, '#9dbb74', 7);
   } else {
     state.faith = clamp(state.faith - 1, 0, 100);
-    say(`${c.tribe} refuses your counsel and turns away.`);
+    say(t('{tribe} refuses your counsel and turns away.', { tribe: c.tribe }));
   }
   updateHud(true);
 }

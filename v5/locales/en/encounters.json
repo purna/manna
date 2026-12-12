@@ -76,5 +76,15 @@
   "You hold the war council short. The raider camp waits.": "You hold the war council short. The raider camp waits.",
   "You may march against Arad. Its king attacked Israel and took captives.": "You may march against Arad. Its king attacked Israel and took captives.",
   "You may send Joshua against the Amalekite camp. Amalek attacked Israel at Rephidim.": "You may send Joshua against the Amalekite camp. Amalek attacked Israel at Rephidim.",
-  "You may send the appointed host against the Midianite encampment. Keep the muster to this encounter.": "You may send the appointed host against the Midianite encampment. Keep the muster to this encounter."
+  "You may send the appointed host against the Midianite encampment. Keep the muster to this encounter.": "You may send the appointed host against the Midianite encampment. Keep the muster to this encounter.",
+  "{name} approaches from the {dir}!": "{name} approaches from the {dir}!",
+  "The host moves out and stands before the foe’s tents.": "The host moves out and stands before the foe’s tents.",
+  "{a} of {b} petitions judged righteously": "{a} of {b} petitions judged righteously",
+  "All {n} petitions judged righteously": "All {n} petitions judged righteously",
+  "{verdict} at the gate — {band}.{msg}": "{verdict} at the gate — {band}.{msg}",
+  "{name} ({scripture}). Their camp has risen near your ground — call the war counsel at their tents.": "{name} ({scripture}). Their camp has risen near your ground — call the war counsel at their tents.",
+  "{name} have pitched their camp nearby. Open the map (M) and select their position to seek counsel — {n} fighting men are needed ({a} mustered).": "{name} have pitched their camp nearby. Open the map (M) and select their position to seek counsel — {n} fighting men are needed ({a} mustered).",
+  "{name} joins the column, sent by {tribe} to stand before Moses.": "{name} joins the column, sent by {tribe} to stand before Moses.",
+  "{name} leaves the column and returns to the tents of {tribe}.": "{name} leaves the column and returns to the tents of {tribe}.",
+  "{name} pays 12 silver from its own treasury. Two flocks join their herds.": "{name} pays 12 silver from its own treasury. Two flocks join their herds."
 }

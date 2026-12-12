@@ -18,7 +18,7 @@ function updateHud(force){
   // is close.
   const clockWrap = $('hudClockWrap');
   if (clockWrap){
-    clockWrap.title = state.day % 7 === 6 ? 'Time to dusk — double manna falls tonight' : 'Time to dusk — the day of gathering is ending';
+    clockWrap.title = t(state.day % 7 === 6 ? 'Time to dusk — double manna falls tonight' : 'Time to dusk — the day of gathering is ending');
     if (remaining <= 15) clockWrap.setAttribute('data-urgent','');
     else clockWrap.removeAttribute('data-urgent');
   }
@@ -412,7 +412,7 @@ function renderMapNavigation(){
   if (!local){ $('mapStopsLabel').hidden = true; return; }
   $('mapStopsLabel').hidden = false;
   const attack = mapPurpose === 'attack';
-  $('mapStopsTitle').textContent = attack ? 'Foes and passage' : 'Places you have reached';
+  $('mapStopsTitle').textContent = t(attack ? 'Foes and passage' : 'Places you have reached');
   const items = [];
   if (!attack){
     items.push({key:'camp:-1', name:'The camp of Israel', tag:'camp'});
@@ -1058,7 +1058,7 @@ function stackDailyHud(){
   const apply = () => {
     panel.classList.toggle('is-min', min);
     btn.setAttribute('aria-expanded', String(!min));
-    btn.title = min ? 'Show survival details' : 'Minimise survival details';
+    btn.title = t(min ? 'Show survival details' : 'Minimise survival details');
     btn.setAttribute('aria-label', btn.title);
     if (typeof stackDailyHud === 'function') stackDailyHud();
   };

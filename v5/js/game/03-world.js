@@ -852,7 +852,7 @@ function checkMigration(){
   if (!areaExhausted()) return false;
   const moved = migrateCamp();
   if (moved){
-    say(`The ground around the camp is spent — the wood is gone and the flocks have grazed it bare. Israel packs up and pitches the camp on fresh ground. Set the watchtowers and sentry posts again.`);
+    say(t('The ground around the camp is spent — the wood is gone and the flocks have grazed it bare. Israel packs up and pitches the camp on fresh ground. Set the watchtowers and sentry posts again.'));
     playSfx('day', 0.3);
   }
   return moved;

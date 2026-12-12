@@ -117,10 +117,10 @@ function openMusterModal(cfg){
     onConfirm: cfg.onConfirm || null
   };
   musterDraft = musterDraftFor(musterState.kind, musterState.foe);
-  $('musterTitle').textContent = musterState.title;
-  $('musterKicker').textContent = musterState.kicker;
-  $('musterIntro').innerHTML = musterState.intro;
-  $('musterGoLabel').textContent = musterState.goLabel;
+  $('musterTitle').textContent = t(musterState.title);
+  $('musterKicker').textContent = t(musterState.kicker);
+  $('musterIntro').innerHTML = t(musterState.intro);
+  $('musterGoLabel').textContent = t(musterState.goLabel);
   renderMusterRows();
   updateMusterSummary();
   $('musterOverlay').classList.add('open');
@@ -143,9 +143,9 @@ function openSetWatch(){
     title: 'Set the watch',
     kicker: 'Defend · the camp of Israel',
     goLabel: 'Set the watch',
-    intro: 'The camp is quiet, but the watch never sleeps. Choose tribe by tribe how many stand ready against the night raiders; these troops will be ready to deploy when raiders reach the camp.',
+    intro: t('The camp is quiet, but the watch never sleeps. Choose tribe by tribe how many stand ready against the night raiders; these troops will be ready to deploy when raiders reach the camp.'),
     onConfirm(muster){
-      say(`The watch is set: ${muster.total.toLocaleString()} men stand tribe by tribe against the raiders.`);
+      say(t('The watch is set: {n} men stand tribe by tribe against the raiders.', { n: muster.total.toLocaleString() }));
       saveGame();
     }
   });
@@ -229,43 +229,43 @@ function updateMusterSummary(){
     if (!moses.hidden) moses.textContent = `Defend as Moses · Free · ${Math.round(mosesDefenseChance() * 100)}%`;
   }
   const chips = [];
-  chips.push(`<div><b>Committed</b>${total.toLocaleString()} fighting men</div>`);
+  chips.push(`<div><b>${t("Committed")}</b>${t("{n} fighting men", { n: total.toLocaleString() })}</div>`);
   let goDisabled = total <= 0;
   let goText = musterState.goLabel;
 
   if (kind === 'attack' && musterState.foe){
     const foe = musterState.foe;
     const shortfall = foe.required - total;
-    chips.push(`<div><b>The foe</b>${foe.scripture} · ${foe.required.toLocaleString()} needed</div>`);
+    chips.push(`<div><b>${t("The foe")}</b>${foe.scripture} · ${t("{n} needed", { n: foe.required.toLocaleString() })}</div>`);
     if (total > 0){
       const pct = Math.round(battleChance(foe, musterState.withStaff, total) * 100);
-      chips.push(`<div><b>Odds</b>${pct}%${shortfall > 0 ? ` · ${(shortfall).toLocaleString()} men short` : ' · the host is matched'}</div>`);
-      if (shortfall > 0) goText = 'March under-strength';
+      chips.push(`<div><b>${t("Odds")}</b>${pct}%${shortfall > 0 ? t(" · {n} men short", { n: shortfall.toLocaleString() }) : t(" · the host is matched")}</div>`);
+      if (shortfall > 0) goText = t('March under-strength');
     } else {
-      chips.push(`<div><b>Odds</b>— no men committed · ${foe.required.toLocaleString()} needed</div>`);
+      chips.push(`<div><b>${t("Odds")}</b>${t("— no men committed · {n} needed", { n: foe.required.toLocaleString() })}</div>`);
     }
   } else if (kind === 'defend-raid'){
     const squads = musterSquadEstimate(total, siegeRaidScale());
-    if (squads) chips.push(`<div><b>The field</b>about ${squads} squad${squads === 1 ? '' : 's'} deployed to hold the camp</div>`);
+    if (squads) chips.push(`<div><b>${t('The field')}</b>${t('about {n} squad{s} deployed to hold the camp', { n: squads, s: squads === 1 ? '' : 's' })}</div>`);
   } else {
     const squads = musterSquadEstimate(total, musterState.kind === 'attack' ? 1 : siegeRaidScale());
-    if (squads) chips.push(`<div><b>The field</b>about ${squads} squad${squads === 1 ? '' : 's'} of Israel's host</div>`);
+    if (squads) chips.push(`<div><b>${t('The field')}</b>${t("about {n} squad{s} of Israel's host", { n: squads, s: squads === 1 ? '' : 's' })}</div>`);
   }
 
   if (kind === 'defend-raid'){
     const opt = musteredDefenseOption({ byTribe: musterDraft, total });
     if (opt){
-      chips.push(`<div><b>The defense</b>the tribes' men deploy on the camp field — watch the fight unfold</div>`);
-      chips.push(`<div><b>Provisions needed</b>${opt.manna} manna · ${opt.water} water</div>`);
-      chips.push(`<div><b>Camp stores</b>${state.manna} manna · ${Math.floor(state.campWater)} water</div>`);
+      chips.push(`<div><b>${t('The defense')}</b>${t("the tribes' men deploy on the camp field — watch the fight unfold")}</div>`);
+      chips.push(`<div><b>${t("Provisions needed")}</b>${t("{m} manna · {w} water", { m: opt.manna, w: opt.water })}</div>`);
+      chips.push(`<div><b>${t("Camp stores")}</b>${t("{m} manna · {w} water", { m: state.manna, w: Math.floor(state.campWater) })}</div>`);
       if (!opt.affordable){
         goDisabled = true;
-        goText = 'Provisions fall short';
+        goText = t('Provisions fall short');
         const missing = [
           opt.manna > state.manna ? `${opt.manna - state.manna} manna` : '',
           opt.water > state.campWater ? `${Math.ceil(opt.water - state.campWater)} water` : ''
         ].filter(Boolean).join(' and ');
-        chips.push(`<div><b>Short by ${missing}</b>Defend as Moses without using supplies.</div>`);
+        chips.push(`<div><b>${t("Short by {m}", { m: missing })}</b>${t("Defend as Moses without using supplies.")}</div>`);
       }
     }
   }

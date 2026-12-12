@@ -87,7 +87,7 @@ function collectTribalMaterials(){
       const wasStrained = tribeGrowthStrained(row);
       row.levyHeavyDays = (row.levyHeavyDays || 0) + 1;
       row.unrest = clamp((row.unrest || 0) + 4, 0, 100);
-      if (!wasStrained && tribeGrowthStrained(row)) say(`Tribe warning: heavy levies threaten growth for ${tribe.name}. Reduce its contribution at muster.`);
+      if (!wasStrained && tribeGrowthStrained(row)) say(t('Tribe warning: heavy levies threaten growth for {name}. Reduce its contribution at muster.', { name: tribe.name }));
     }
   }
   for (const kind of [...CONSTRUCTION_MATERIALS,'manna']) state[kind] = (state[kind] || 0) + transfers[kind];
@@ -419,7 +419,7 @@ function confirmDailyRoles(){
   state.mode = state.rolesReturn === 'camp' ? 'camp' : 'playing';
   if (state.mode === 'camp'){ updateCampUI(); }
   else {
-    say(`Day ${dayOfMonth()} begins. The tribes take up their assigned work.`);
+    say(t('Day {d} begins. The tribes take up their assigned work.', { d: dayOfMonth() }));
     updateHud(true);
   }
   saveGame();
@@ -608,11 +608,11 @@ function showBuildBanner(){
   banner.hidden = false;
   const kind = state.buildMode;
   if (kind === 'repair'){
-    banner.textContent = 'Repair · select a damaged defense · Esc to cancel';
+    banner.textContent = t('Repair · select a damaged defense · Esc to cancel');
     return;
   }
   if (kind === 'fell'){
-    banner.innerHTML = `Felling · click a standing palm · <b>+3 wood</b>, a stump remains · <b>Esc</b> to stop`;
+    banner.innerHTML = t('Felling · click a standing palm · <b>+3 wood</b>, a stump remains · <b>Esc</b> to stop');
     return;
   }
   if (kind === 'rock'){
@@ -718,7 +718,7 @@ function repairCampDefense(x,y){
   if (!st){ say(t('Select a damaged sentry post or watchtower.')); return; }
   const wood = st.kind === 'tower' ? 1 : 0;
   if (state.stone < 1 || state.wood < wood){
-    say(st.kind === 'tower' ? 'Repair needs 1 wood and 1 stone.' : 'Repair needs 1 stone.');
+    say(t(st.kind === 'tower' ? 'Repair needs 1 wood and 1 stone.' : 'Repair needs 1 stone.'));
     return;
   }
   state.wood -= wood; state.stone--;
@@ -917,13 +917,11 @@ function showLayoutBanner(reason){
   banner.hidden = false;
   const selected = state.layoutEdit.selected;
   if (selected == null){
-    banner.innerHTML = `Camp layout · click a structure to pick it up · <b>Esc</b> to finish`;
+    banner.innerHTML = t('Camp layout · click a structure to pick it up · <b>Esc</b> to finish');
     return;
   }
   const name = BUILD_LABELS[structures[selected]?.kind] || 'structure';
-  banner.innerHTML = `Moving <b>${name}</b> · click clear ground · ` +
-    (reason ? `<span style="color:#ff8a6a">${reason}</span>` : `snaps to the half-tile grid`) +
-    ` · <b>Esc</b> to finish`;
+  banner.innerHTML = t('Moving <b>{name}</b> · click clear ground · {reason} · <b>Esc</b> to finish', { name, reason: reason ? `<span style="color:#ff8a6a">${t(reason)}</span>` : t('snaps to the half-tile grid') });
 }
 
 function openLayoutEditor(){
@@ -960,7 +958,7 @@ function moveStructure(index,x,y){
   markRebuild();
   burst(x, y, '#e8b84a', 7);
   playSfx('click', 0.2);
-  say(`Moved the ${(BUILD_LABELS[s.kind] || 'structure').toLowerCase()}.`);
+  say(t('Moved the {name}.', { name: t(BUILD_LABELS[s.kind] || 'structure').toLowerCase() }));
   updateCampUI();
   updateHud(true);
   return true;
@@ -1031,7 +1029,7 @@ function restoreBlueprint(slot){
   for (const spot of blueprint){
     const kind = spot.kind === 'wall' ? 'sentry' : spot.kind;
     const index = unused.findIndex(piece => piece.kind === kind);
-    if (index < 0){ say(`Build the missing ${BUILD_LABELS[kind].toLowerCase()} before restoring blueprint ${slot+1}.`); return; }
+    if (index < 0){ say(t('Build the missing {name} before restoring blueprint {slot}.', { name: t(BUILD_LABELS[kind]).toLowerCase(), slot: slot+1 })); return; }
     const [piece] = unused.splice(index,1);
     restored.push({ ...piece, x:spot.x,y:spot.y });
   }

@@ -76,5 +76,15 @@
   "You hold the war council short. The raider camp waits.": "Acortaste el consejo de guerra. El campamento asaltante espera.",
   "You may march against Arad. Its king attacked Israel and took captives.": "Puedes marchar contra Arad. Su rey atacó a Israel y llevó prisioneros.",
   "You may send Joshua against the Amalekite camp. Amalek attacked Israel at Rephidim.": "Puedes enviar a Josué contra el campamento amalecita. Amalec atacó a Israel en Refidim.",
-  "You may send the appointed host against the Midianite encampment. Keep the muster to this encounter.": "Puedes enviar la hueste señalada contra el real madianita. Guarda el censo para este encuentro."
+  "You may send the appointed host against the Midianite encampment. Keep the muster to this encounter.": "Puedes enviar la hueste señalada contra el real madianita. Guarda el censo para este encuentro.",
+  "{name} approaches from the {dir}!": "¡{name} se acerca desde el {dir}!",
+  "The host moves out and stands before the foe’s tents.": "La hueste sale y se planta ante las tiendas del enemigo.",
+  "{a} of {b} petitions judged righteously": "{a} de {b} peticiones juzgadas con justicia",
+  "All {n} petitions judged righteously": "Las {n} peticiones juzgadas con justicia",
+  "{verdict} at the gate — {band}.{msg}": "{verdict} a la puerta — {band}.{msg}",
+  "{name} ({scripture}). Their camp has risen near your ground — call the war counsel at their tents.": "{name} ({scripture}). Su real se alzó junto a tu tierra — convoca el consejo de guerra ante sus tiendas.",
+  "{name} have pitched their camp nearby. Open the map (M) and select their position to seek counsel — {n} fighting men are needed ({a} mustered).": "{name} han plantado su real cerca. Abre el mapa (M) y elige su posición para pedir consejo — hacen falta {n} hombres de guerra ({a} alzados).",
+  "{name} joins the column, sent by {tribe} to stand before Moses.": "{name} se une a la columna, enviado por {tribe} para presentarse ante Moisés.",
+  "{name} leaves the column and returns to the tents of {tribe}.": "{name} deja la columna y vuelve a las tiendas de {tribe}.",
+  "{name} pays 12 silver from its own treasury. Two flocks join their herds.": "{name} paga 12 de plata de su propio tesoro. Dos rebaños se suman a sus hatos."
 }

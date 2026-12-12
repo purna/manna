@@ -80,5 +80,12 @@
   "You shall have no other gods before me.": "You shall have no other gods before me.",
   "You wait an hour.": "You wait an hour.",
   "You warm yourself at the fire. One of the sick recovers a little.": "You warm yourself at the fire. One of the sick recovers a little.",
-  "You warm yourself at the fire. Strength returns.": "You warm yourself at the fire. Strength returns."
+  "You warm yourself at the fire. Strength returns.": "You warm yourself at the fire. Strength returns.",
+  "Blessing: {list}": "Blessing: {list}",
+  "Manna in basket: {m} · Silver: {s} · Faith: {f}%": "Manna in basket: {m} · Silver: {s} · Faith: {f}%",
+  "(+{n} silver)": "(+{n} silver)",
+  "Year": "Year",
+  "Month": "Month",
+  "Stations": "Stations",
+  "Renown": "Renown"
 }

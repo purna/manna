@@ -97,7 +97,7 @@ function openStation(){
   if (b.faith){ state.faith = clamp(state.faith + b.faith, 0, 100); bits.push(`Faith +${b.faith}`); }
   if (b.manna){ state.manna += b.manna; bits.push(`Manna +${b.manna}`); }
   state.score += 100;
-  $('stationBlessing').textContent = bits.length ? 'Blessing: ' + bits.join(' · ') : '';
+  $('stationBlessing').textContent = bits.length ? t('Blessing: {list}', { list: bits.join(' · ') }) : '';
   $('stationOverlay').classList.add('open');
   playSfx('coins', 0.3);
   revealAround(s.x, s.y, 6);
@@ -298,11 +298,11 @@ function openMarket(){
   $('marketOverlay').classList.add('open');
 }
 function updateMarket(){
-  $('marketInfo').textContent = `Manna in basket: ${state.manna} · Silver: ${state.silver} · Faith: ${Math.round(state.faith)}%`;
+  $('marketInfo').textContent = t('Manna in basket: {m} · Silver: {s} · Faith: {f}%', { m: state.manna, s: state.silver, f: Math.round(state.faith) });
   $('mSell').disabled = state.manna < 5;
   $('mWater').disabled = state.silver < 8;
   $('mTithe').disabled = state.silver < 10 || state.faith >= 100;
-  $('sellPrice').textContent = `(+${5*2} silver)`;
+  $('sellPrice').textContent = t('(+{n} silver)', { n: 5*2 });
 }
 function closeMarket(){
   $('marketOverlay').classList.remove('open');
@@ -647,16 +647,16 @@ function endGame(win, reason){
   if (state.mode === 'end') return;
   state.mode = 'end';
   state.endShown = true;
-  $('endKicker').textContent = win ? 'Deuteronomy 34:1-4' : 'The wilderness';
-  $('endTitle').textContent = win ? 'The Promised Land in sight' : 'The journey ends';
+  $('endKicker').textContent = win ? t('Deuteronomy 34:1-4') : t('The wilderness');
+  $('endTitle').textContent = win ? t('The Promised Land in sight') : t('The journey ends');
   $('endReason').textContent = reason;
   const reached = state.visited.size;
   $('endStats').innerHTML = `
-    <div><b>${yearOfMonth()}</b>Year</div>
-    <div><b>${monthOfYear()}/12</b>Month</div>
-    <div><b>${reached}/8</b>Stations</div>
-    <div><b>${Math.round(state.faith)}%</b>Faith</div>
-    <div><b>${state.score}</b>Renown</div>`;
+    <div><b>${yearOfMonth()}</b>${t('Year')}</div>
+    <div><b>${monthOfYear()}/12</b>${t('Month')}</div>
+    <div><b>${reached}/8</b>${t('Stations')}</div>
+    <div><b>${Math.round(state.faith)}%</b>${t('Faith')}</div>
+    <div><b>${state.score}</b>${t('Renown')}</div>`;
   $('endOverlay').classList.add('open');
   $('menuOverlay').classList.remove('open');
   $('campOverlay').classList.remove('open');

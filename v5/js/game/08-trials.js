@@ -53,7 +53,7 @@ function renderTrialPanel(){
   $('trialTitle').textContent = t.def.title;
   $('trialStepNum').textContent = Math.min(t.step + 1, t.def.steps.length);
   $('trialStepTotal').textContent = t.def.steps.length;
-  $('trialText').textContent = step ? step.text : 'Trial complete.';
+  $('trialText').textContent = step ? step.text : t('Trial complete.');
 }
 
 function openTrials(){
@@ -134,8 +134,8 @@ function finishTrial(success){
   if (!t) return;
   const title = t.def.title;
   restoreTrialSnapshot(t.snapshot);
-  $('trialResultKicker').textContent = success ? 'Trial complete' : 'Trial left';
-  $('trialResultTitle').textContent = success ? title : 'The journey waits';
+  $('trialResultKicker').textContent = t(success ? 'Trial complete' : 'Trial left');
+  $('trialResultTitle').textContent = t(success ? title : 'The journey waits');
   $('trialResultText').textContent = success
     ? `You completed ${title}. The lesson is yours; the real camp is exactly as you left it.`
     : `You left ${title}. The real camp is exactly as you left it.`;
@@ -251,28 +251,28 @@ function clearMusterCaseVerdicts(){
    response buttons give way to what Moses decided. */
 function trialVerdictHTML(v){
   const color = TRAITS[v.trait] ? TRAITS[v.trait].color : '#cbb894';
-  return `<div class="trial-event trial-verdict" data-verdict="${v.index}" role="button" tabindex="0" title="Tap to dismiss">` +
-      `<div class="trial-event-head"><span class="trial-kicker">The matter is settled</span>` +
-        `<span class="trial-where">The camp of ${v.tribe} · morning</span></div>` +
-      `<div class="trial-person">${tribeBadge(v.tribe, 20)}<span><b style="color:${color}">${v.name}</b> — verdict</span></div>` +
+  return `<div class="trial-event trial-verdict" data-verdict="${v.index}" role="button" tabindex="0" title="${t('Tap to dismiss')}">` +
+      `<div class="trial-event-head"><span class="trial-kicker">${t('The matter is settled')}</span>` +
+        `<span class="trial-where">${t('The camp of {tribe} · morning', { tribe: v.tribe })}</span></div>` +
+      `<div class="trial-person">${tribeBadge(v.tribe, 20)}<span><b style="color:${color}">${v.name}</b> ${t('— verdict')}</span></div>` +
       `<div class="trial-verdict-line">${v.result}</div>` +
-      `<div class="trial-dismiss-hint">Tap to put the matter away</div>` +
+      `<div class="trial-dismiss-hint">${t('Tap to put the matter away')}</div>` +
     `</div>`;
 }
 function trialEventHTML(o){
-  const kind = o.hoard > 0 ? 'was found hoarding manna' : o.trait === 'murmurer' ? 'has raised a complaint' : 'has stood apart from the labour';
+  const kind = o.hoard > 0 ? t('was found hoarding manna') : o.trait === 'murmurer' ? t('has raised a complaint') : t('has stood apart from the labour');
   const color = TRAITS[o.trait] ? TRAITS[o.trait].color : '#cbb894';
   return `<div class="trial-event">` +
-      `<div class="trial-event-head"><span class="trial-kicker">A matter before the elders</span>` +
-        `<span class="trial-where">The camp of ${o.tribe} · morning</span></div>` +
+      `<div class="trial-event-head"><span class="trial-kicker">${t('A matter before the elders')}</span>` +
+        `<span class="trial-where">${t('The camp of {tribe} · morning', { tribe: o.tribe })}</span></div>` +
       `<div class="trial-person">${tribeBadge(o.tribe, 20)}<span><b style="color:${color}">${o.name}</b> ${kind}</span></div>` +
       `<blockquote class="trial-quote">${trialLine(o)}</blockquote>` +
-      `<div class="trial-ask">How will you respond?</div>` +
+      `<div class="trial-ask">${t('How will you respond?')}</div>` +
       `<div class="trial-responses">` +
-        `<button class="trial-resp punish" data-offender="${o.index}" data-action="punish" title="Punish: restores order, costs a little health"><b>Punish</b><i>Restore order through discipline.</i><em>May harden resentment</em></button>` +
-        `<button class="trial-resp counsel" data-offender="${o.index}" data-action="counsel" title="Counsel: may reform them, may fail"><b>Counsel</b><i>Hear the complaint and offer guidance.</i><em>May restore faith</em></button>` +
-        `<button class="trial-resp assign" data-offender="${o.index}" data-action="assign" title="Assign: puts a laggard to work"><b>Assign</b><i>Give the tribe additional responsibilities.</i><em>May resolve the practical problem</em></button>` +
-        `<button class="trial-resp forgive" data-offender="${o.index}" data-action="forgive" title="Forgive: mercy, but the offence may return"><b>Forgive</b><i>Show mercy and restore harmony.</i><em>May soften unrest</em></button>` +
+        `<button class="trial-resp punish" data-offender="${o.index}" data-action="punish" title="${t('Punish: restores order, costs a little health')}"><b>${t('Punish')}</b><i>${t('Restore order through discipline.')}</i><em>${t('May harden resentment')}</em></button>` +
+        `<button class="trial-resp counsel" data-offender="${o.index}" data-action="counsel" title="${t('Counsel: may reform them, may fail')}"><b>${t('Counsel')}</b><i>${t('Hear the complaint and offer guidance.')}</i><em>${t('May restore faith')}</em></button>` +
+        `<button class="trial-resp assign" data-offender="${o.index}" data-action="assign" title="${t('Assign: puts a laggard to work')}"><b>${t('Assign')}</b><i>${t('Give the tribe additional responsibilities.')}</i><em>${t('May resolve the practical problem')}</em></button>` +
+        `<button class="trial-resp forgive" data-offender="${o.index}" data-action="forgive" title="${t('Forgive: mercy, but the offence may return')}"><b>${t('Forgive')}</b><i>${t('Show mercy and restore harmony.')}</i><em>${t('May soften unrest')}</em></button>` +
       `</div></div>`;
 }
 function buildOffenders(limit){
@@ -391,23 +391,23 @@ function renderReportOffenders(report){
   const el = $('reportOffenders');
   if (!el) return;
   if (!report.offenders.length){
-    el.innerHTML = '<div class="report-empty">No open offenses this month.</div>';
+    el.innerHTML = `<div class="report-empty">${t('No open offenses this month.')}</div>`;
     return;
   }
   el.innerHTML = report.offenders.map(o => {
     const trait = TRAITS[o.trait] || TRAITS.ordinary;
-    const why = o.hoard > 0 ? `hoarded ${o.hoard} manna` : o.trait === 'murmurer' ? 'murmuring against Moses' : 'refusing work';
-    const head = `<span>${tribeBadge(o.tribe, 18)} <b style="color:${trait.color}">${o.name}</b> of ${o.tribe}<br><em>${why}</em></span>`;
+    const why = o.hoard > 0 ? t('hoarded {n} manna', { n: o.hoard }) : o.trait === 'murmurer' ? t('murmuring against Moses') : t('refusing work');
+    const head = `<span>${tribeBadge(o.tribe, 18)} <b style="color:${trait.color}">${o.name}</b> ${t('of {tribe}', { tribe: o.tribe })}<br><em>${why}</em></span>`;
     if (o.resolved){
       return `<div class="report-offender">${head}<span class="report-result">${o.result}</span></div>`;
     }
     const second = o.trait === 'lazy'
-      ? `<button class="calm" data-offender="${o.index}" data-action="assign" title="Assign to work">Assign</button>`
-      : `<button class="calm" data-offender="${o.index}" data-action="counsel" title="Counsel them; may reform">Counsel</button>`;
+      ? `<button class="calm" data-offender="${o.index}" data-action="assign" title="${t('Assign to work')}">${t('Assign')}</button>`
+      : `<button class="calm" data-offender="${o.index}" data-action="counsel" title="${t('Counsel them; may reform')}">${t('Counsel')}</button>`;
     return `<div class="report-offender">${head}<span class="report-offender-actions">` +
-      `<button class="danger" data-offender="${o.index}" data-action="punish" title="Punish publicly: order rises, wellbeing falls">Punish</button>` +
+      `<button class="danger" data-offender="${o.index}" data-action="punish" title="${t('Punish publicly: order rises, wellbeing falls')}">${t('Punish')}</button>` +
       second +
-      `<button class="mercy" data-offender="${o.index}" data-action="forgive" title="Forgive: mercy, but the offence may return">Forgive</button>` +
+      `<button class="mercy" data-offender="${o.index}" data-action="forgive" title="${t('Forgive: mercy, but the offence may return')}">${t('Forgive')}</button>` +
       `</span></div>`;
   }).join('');
 }
@@ -519,8 +519,8 @@ function disciplineOffender(index, action, fromMuster = false){
 function showReport(report){
   state.lastReport = report;
   state.mode = 'report';
-  $('reportKicker').textContent = `Year ${report.year} · ${MONTH_NAMES[report.month-1]}`;
-  $('reportTitle').textContent = report.month === 12 ? `Year ${report.year} Complete` : `Month ${report.month} Report`;
+  $('reportKicker').textContent = t('Year {y} · {month}', { y: report.year, month: MONTH_NAMES[report.month-1] });
+  $('reportTitle').textContent = report.month === 12 ? t('Year {y} Complete', { y: report.year }) : t('Month {m} Report', { m: report.month });
   /* The five camp condition tracks, coloured as on the HUD. */
   const trk = report.summary.tracks;
   const trackSpan = trk

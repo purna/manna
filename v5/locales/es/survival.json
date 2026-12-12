@@ -80,5 +80,12 @@
   "You shall have no other gods before me.": "No tendrás dioses ajenos delante de mí.",
   "You wait an hour.": "Esperas una hora.",
   "You warm yourself at the fire. One of the sick recovers a little.": "Te calientas al fuego. Uno de los enfermos mejora algo.",
-  "You warm yourself at the fire. Strength returns.": "Te calientas al fuego. Las fuerzas vuelven."
+  "You warm yourself at the fire. Strength returns.": "Te calientas al fuego. Las fuerzas vuelven.",
+  "Blessing: {list}": "Bendición: {list}",
+  "Manna in basket: {m} · Silver: {s} · Faith: {f}%": "Maná en la cesta: {m} · Plata: {s} · Fe: {f}%",
+  "(+{n} silver)": "(+{n} de plata)",
+  "Year": "Año",
+  "Month": "Mes",
+  "Stations": "Estaciones",
+  "Renown": "Renombre"
 }

@@ -669,26 +669,26 @@ function renderBattleOrders(panel,s){
     : '';
   const focus = panel.contains(document.activeElement) ? document.activeElement.dataset.t || document.activeElement.dataset.a : '';
   const scroll = panel.querySelector(".sg-orders-body")?.scrollTop || 0;
-  panel.innerHTML = `<header class="sg-orders-header"><div class="sg-kicker">${defending ? 'Camp defense' : 'War council'} · ${s.go ? 'Battle' : 'Deployment'}</div>
+  panel.innerHTML = `<header class="sg-orders-header"><div class="sg-kicker">${defending ? t('Camp defense') : t('War council')} · ${s.go ? t('Battle') : t('Deployment')}</div>
     <h3>${opts.title || NAMES[G.city]}</h3><small>${opts.subtitle || ''}</small></header>
     <div class="sg-orders-body"><p class="sg-instruction">${defending ? (s.go
-      ? 'Hold the grain stores and flock pens. Send reserves when the watch spots raiders.'
-      : 'Choose a squad, then click a gold tile near the camp or a defense. Sound the horn when ready.')
-      : s.go ? `Destroy the ${objective}. Select a squad to issue orders.` :
-      `Choose a unit below, then click or tap a gold tile to place it. Deploy at least one squad, then sound the trumpet to attack the ${objective}.`}</p>
-    <b id="sgReserve">Army points ${Math.floor(s.res)} · ${deployed} squads on field</b>
+      ? t('Hold the grain stores and flock pens. Send reserves when the watch spots raiders.')
+      : t('Choose a squad, then click a gold tile near the camp or a defense. Sound the horn when ready.'))
+      : s.go ? t('Destroy the {x}. Select a squad to issue orders.', { x: objective }) :
+      t('Choose a unit below, then click or tap a gold tile to place it. Deploy at least one squad, then sound the trumpet to attack the {x}.', { x: objective })}</p>
+    <b id="sgReserve">${t('Army points {n} · {d} squads on field', { n: Math.floor(s.res), d: deployed })}</b>
     <div class="sg-roster" role="group" aria-label="Troops to deploy">${unitTypes.map(type =>
       `<button class="sg-unit ${G.tool === type ? 'on' : ''}" type="button" data-t="${type}" aria-pressed="${G.tool === type}" title="${T[type].i}">
       <canvas width="112" height="70" aria-hidden="true"></canvas><b>${T[type].n}</b><span>${T[type].c} points</span></button>`).join('')}</div>
-    <small>${selected ? selected.i : 'Select a gold entry tile after choosing a unit.'}</small>
+    <small>${selected ? selected.i : t('Select a gold entry tile after choosing a unit.')}</small>
     ${orders}
-    <div class="row">${s.go ? `<button data-a="pause">${s.paused ? 'Resume' : 'Pause'}</button><button data-a="speed">Speed ×${G.spd}</button>
-     ${defending ? '' : `<button data-a="fireall">Fire arrows: ${s.fireAll ? 'on' : 'off'}</button>`}${warningButton}` : defending ? warningButton : ''}</div></div>
+    <div class="row">${s.go ? `<button data-a="pause">${s.paused ? t('Resume') : t('Pause')}</button><button data-a="speed">${t('Speed ×{n}', { n: G.spd })}</button>
+     ${defending ? '' : `<button data-a="fireall">${t('Fire arrows: {x}', { x: s.fireAll ? t('on') : t('off') })}</button>`}${warningButton}` : defending ? warningButton : ''}</div></div>
     <div class="sg-actions">${defending
-      ? (s.go ? '' : '<button class="go" data-a="launch">Sound the horn</button>')
-      : s.go ? '<button class="go" data-a="adv">Advance all</button>' :
-      `<button class="go" data-a="launch" ${deployed ? '' : 'disabled'}>Sound the trumpet</button>`}
-      ${defending ? '' : `<button data-a="retreat">${s.go ? 'Retreat' : 'Return to camp'}</button>`}</div>`;
+      ? (s.go ? '' : `<button class="go" data-a="launch">${t('Sound the horn')}</button>`)
+      : s.go ? `<button class="go" data-a="adv">${t('Advance all')}</button>` :
+      `<button class="go" data-a="launch" ${deployed ? '' : 'disabled'}>${t('Sound the trumpet')}</button>`}
+      ${defending ? '' : `<button data-a="retreat">${s.go ? t('Retreat') : t('Return to camp')}</button>`}</div>`;
   panel.querySelectorAll('[data-t] canvas').forEach(canvas => {
     canvas.getContext('2d').drawImage(unitPreview(canvas.parentElement.dataset.t),0,0);
   });
@@ -702,19 +702,19 @@ function ui(){
  if (s?.over){
    const won = !!(s.result && s.result.win);
    const verdict = s.mode === 'defend'
-     ? (won ? 'The defense held.' : 'The defense failed.')
-     : (won ? 'The attack succeeded.' : 'The attack failed.');
-   p.innerHTML=`<header class="sg-orders-header"><h3>${won ? 'Victory' : 'Defeat'}</h3></header>
+     ? (won ? t('The defense held.') : t('The defense failed.'))
+     : (won ? t('The attack succeeded.') : t('The attack failed.'));
+   p.innerHTML=`<header class="sg-orders-header"><h3>${won ? t('Victory') : t('Defeat')}</h3></header>
      <div class="sg-orders-body"><div class="${won ? 'sg-victory' : 'sg-defeat'}" role="alert"><p class="sg-verdict"></p><p class="sg-blurb"></p></div></div>
-     <small>Watch the field — the battle stays open until you return to camp.</small>
-     <div class="sg-actions"><button class="go" data-a="done">Return to camp</button></div>`;
+     <small>${t('Watch the field — the battle stays open until you return to camp.')}</small>
+     <div class="sg-actions"><button class="go" data-a="done">${t('Return to camp')}</button></div>`;
    p.querySelector('.sg-verdict').textContent = noEmo(verdict);
-   p.querySelector('.sg-blurb').textContent = noEmo(s.txt || (won ? 'The field is yours.' : 'Your forces were defeated.'));
+   p.querySelector('.sg-blurb').textContent = noEmo(s.txt || (won ? t('The field is yours.') : t('Your forces were defeated.')));
    return;
  }
  let h="";
- if(G.mode=="defend"&&!s){const sp=spent();h+=`<h3>Day ${G.day} — build your camp</h3><div>Budget $${sp} / $${G.BUD}</div><div class="bar"><i style="width:${Math.min(100,100*sp/G.BUD)}%"></i></div><div class="row">`+["wall","tower","granary","pen","tent","firebreak"].map(k=>tb(k,DN[k]+(k=="tower"||k=="tent"?"":" $"+S[k].cost))).join("")+tb("erase","Erase")+`</div>`+
-  (G.tool=="tower"?`<div class="row">${[1,2,3,4].map(l=>`<button data-l="${l}" class="${G.tl==l?"on":""}">Height ${l} · $${TCOST[l]} · warns ${WR(l)} tiles</button>`).join("")}</div>`:"")+(G.tool=="tent"?`<div class="row">${[1,2,3].map(l=>`<button data-ts="${l}" class="${G.ts==l?"on":""}">${TENTN[l]} $${TENTC[l]} · +${TENTR[l]}/s</button>`).join("")}</div>`:"")+`<small>${S[G.tool]?S[G.tool].i:"Click a building or ruin to clear it."}</small>
+ if(G.mode=="defend"&&!s){const sp=spent();h+=`<h3>${t('Day {n} — build your camp', { n: G.day })}</h3><div>${t('Budget {a} / {b}', { a: '$'+sp, b: '$'+G.BUD })}</div><div class="bar"><i style="width:${Math.min(100,100*sp/G.BUD)}%"></i></div><div class="row">`+["wall","tower","granary","pen","tent","firebreak"].map(k=>tb(k,DN[k]+(k=="tower"||k=="tent"?"":" $"+S[k].cost))).join("")+tb("erase",t("Erase"))+`</div>`+
+  (G.tool=="tower"?`<div class="row">${[1,2,3,4].map(l=>`<button data-l="${l}" class="${G.tl==l?"on":""}">${t('Height {n} · ${c} · warns {w} tiles', { n: l, c: '$'+TCOST[l], w: WR(l) })}</button>`).join("")}</div>`:"")+(G.tool=="tent"?`<div class="row">${[1,2,3].map(l=>`<button data-ts="${l}" class="${G.ts==l?"on":""}">${TENTN[l]} $${TENTC[l]} · +${TENTR[l]}/s</button>`).join("")}</div>`:"")+`<small>${S[G.tool]?S[G.tool].i:t("Click a building or ruin to clear it.")}</small>
 
   <small><b>Goal:</b> your camp is just tents, sentry posts, watch towers, grain stores and flock pens. Stop raiders stealing flocks and grain. The wind arrow (top right) shows today’s wind: fire spreads downwind, so leave a gap between tents and fill it with a firebreak, and bring water carriers. tents come in three sizes and house your troops (bigger tents = faster muster and a bigger reserve). With the tower tool: gold ring = early-warning radius, red ring = arrow range. Troops only muster once a tower spots raiders, so earlier warning means more troops at contact, and more keep arriving the longer the fight lasts.</small>`}
  p.innerHTML=`<div class="sg-orders-body">${h}</div>`;}
@@ -751,16 +751,16 @@ function syncViewToggles(){
 $("sv").onclick=()=>{G.noHaze=!G.noHaze;syncViewToggles()};
 $("cn").onclick=()=>{G.cine=!G.cine;syncViewToggles()};
 $("mt").onclick=()=>{mute=!mute;ac();syncViewToggles()};
-$("pt").onclick=()=>{const hidden=$("siegeOverlay").classList.toggle("panel-closed");$("pt").textContent=hidden?"Show orders":"Hide orders";proj()};
+$("pt").onclick=()=>{const hidden=$("siegeOverlay").classList.toggle("panel-closed");$("pt").textContent=hidden?t("Show orders"):t("Hide orders");proj()};
 R.domElement.addEventListener("contextmenu",e=>e.preventDefault());
 let toastT=0;function toast(m){const t=$("toast");t.textContent=m;t.style.display="block";toastT=2.8}
 function whyBuild(x,y){if(!CUR)return"";if(CUR.gtype[x][y]==2)return"You can’t build on water.";if(CUR.occ[x][y])return"A tree or rock is in the way.";if(CUR.FD[x][y]>=.55)return"The ground is too steep here.";return"Can’t build there."}
 function act([fx,fy],erase){const x=Math.floor(fx),y=Math.floor(fy),s=G.sim;if(x<0||y<0||x>=N||y>=N)return;
- if(!s){let o=G.mine.find(b=>b.x==x&&b.y==y);if(o&&o.dead){G.mine.splice(G.mine.indexOf(o),1);o=null;toast("Ruins cleared.");if(erase||G.tool=="erase"){ui();return}}
-  if(erase||G.tool=="erase"){if(o&&o.t!="palace")G.mine.splice(G.mine.indexOf(o),1);else if(o)toast("The chief’s tent can’t be removed.");else toast("Nothing to erase here.")}
+ if(!s){let o=G.mine.find(b=>b.x==x&&b.y==y);if(o&&o.dead){G.mine.splice(G.mine.indexOf(o),1);o=null;toast(t("Ruins cleared."));if(erase||G.tool=="erase"){ui();return}}
+  if(erase||G.tool=="erase"){if(o&&o.t!="palace")G.mine.splice(G.mine.indexOf(o),1);else if(o)toast(t("The chief’s tent can’t be removed."));else toast(t("Nothing to erase here."))}
   else if((G.tool=="tower"||G.tool=="tent")&&o&&o.t==G.tool){const lv=G.tool=="tower"?G.tl:G.ts,C0=G.tool=="tower"?TCOST:TENTC;
-   if(o.lv>=lv)toast("Pick a bigger size to upgrade this "+(G.tool=="tower"?"tower":"tent")+".");else if(spent()-C0[o.lv]+C0[lv]>G.BUD)toast("Not enough budget to upgrade ($"+(spent()-C0[o.lv]+C0[lv]-G.BUD)+" short).");else{o.lv=lv;o.hp=o.max=mhp(o.t,lv)}}
-  else if(o)toast("That tile is occupied. Use Erase to clear it.");
+   if(o.lv>=lv)toast(t("Pick a bigger size to upgrade this {x}.",{x:(G.tool=="tower"?t("tower"):t("tent"))}));else if(spent()-C0[o.lv]+C0[lv]>G.BUD)toast(t("Not enough budget to upgrade ({n} short).",{n:"$"+(spent()-C0[o.lv]+C0[lv]-G.BUD)}));else{o.lv=lv;o.hp=o.max=mhp(o.t,lv)}}
+  else if(o)toast(t("That tile is occupied. Use Erase to clear it."));
   else if(!S[G.tool])toast("Pick something to build from the panel.");
   else if(!okBuild(x,y))toast(whyBuild(x,y));
   else{const lv=G.tool=="tower"?G.tl:G.tool=="tent"?G.ts:1,c=G.tool=="tower"?TCOST[lv]:G.tool=="tent"?TENTC[lv]:S[G.tool].cost;if(spent()+c>G.BUD)toast("Not enough budget: $"+c+" needed, $"+Math.max(0,G.BUD-spent())+" left.");else G.mine.push(mkb(G.tool,x,y,lv))}
@@ -814,7 +814,7 @@ function updateBattleHud(sim){
   }));
 }
 const clk=new THREE.Clock();let acc=0;
-function loop(){if(!running){raf=0;return}WIND[0]=WINDV[0]*.76*WS;WIND[1]=WINDV[1]*.76*WS;{const wx=WINDV[0],wz=WINDV[1],rx=Math.sin(yaw),rz=-Math.cos(yaw),fx=-Math.cos(yaw),fz=-Math.sin(yaw);$("wda").style.transform="rotate("+(Math.atan2(wx*rx+wz*rz,wx*fx+wz*fz)*180/PI).toFixed(0)+"deg)";const tx="Wind: "+(WS<.8?"light":WS<1.3?"moderate":"strong")+(G.sim&&G.sim.storm&&!G.sim.over?" · sandstorm (warning range cut 40%)":"");if($("wdt").textContent!==tx){$("wdt").textContent=tx;$("wd").title=tx;$("wd").setAttribute("aria-label",tx)}}
+function loop(){if(!running){raf=0;return}WIND[0]=WINDV[0]*.76*WS;WIND[1]=WINDV[1]*.76*WS;{const wx=WINDV[0],wz=WINDV[1],rx=Math.sin(yaw),rz=-Math.cos(yaw),fx=-Math.cos(yaw),fz=-Math.sin(yaw);$("wda").style.transform="rotate("+(Math.atan2(wx*rx+wz*rz,wx*fx+wz*fz)*180/PI).toFixed(0)+"deg)";const tx=t("Wind: {x}",{x:(WS<.8?t("light"):WS<1.3?t("moderate"):t("strong"))+(G.sim&&G.sim.storm&&!G.sim.over?" · "+t("sandstorm (warning range cut 40%)"):")")});if($("wdt").textContent!==tx){$("wdt").textContent=tx;$("wd").title=tx;$("wd").setAttribute("aria-label",tx)}}
 const rdt=Math.min(clk.getDelta(),.05),t=clk.elapsedTime,s=G.sim;if(slowT>0){slowT-=rdt;slow+=(.3-slow)*.2}else slow+=(1-slow)*.15;const dt=rdt*slow;gt+=dt;userMoved=Math.max(0,userMoved-rdt);toastT-=rdt;if(toastT<=0&&$("toast").style.display!="none")$("toast").style.display="none";acc+=dt*G.spd;while(acc>=.025){step(.025);acc-=.025}
  cam();syncB(gt);syncQ(t);animFx(dt,gt);
  // range preview: only while placing towers
@@ -831,8 +831,8 @@ const rdt=Math.min(clk.getDelta(),.05),t=clk.elapsedTime,s=G.sim;if(slowT>0){slo
  selM.visible=!!(G.sel&&G.sel.hp>0&&qents.has(G.sel));if(selM.visible)selM.position.set(Wc(G.sel.x),H(Wc(G.sel.x),Wc(G.sel.y))+.07,Wc(G.sel.y));
  arrM.forEach((m,i)=>{const a=s&&s.arr[i];if(!a){m.visible=false;return}m.material=M(a.f?0xff8a2a:0xf5e6b8);const f=k=>{const u=Math.min(1,Math.max(0,k));return[Wc(a.a[0]+(a.b[0]-a.a[0])*u),a.a[2]+(a.b[2]-a.a[2])*u+Math.sin(PI*u)*1.1,Wc(a.a[1]+(a.b[1]-a.a[1])*u)]},k=1-a.l/a.m,p=f(k),q=f(k+.06);m.visible=true;m.position.set(p[0],p[1],p[2]);m.lookAt(q[0],q[1],q[2]);if(a.f&&Math.random()<.5)sp(EMB,p[0],p[1],p[2],0,.1,0,.3,.12,.03,.9,cF,cF2)});
  dsp.forEach((sp,i)=>{const d=s&&s.dust[i];if(!d){sp.visible=false;return}const u=1-d.l/d.m;sp.visible=true;sp.position.set(Wc(d.x),H(Wc(d.x),Wc(d.y))+d.z,Wc(d.y));sp.scale.setScalar(.35+u*.7);sp.material.color.setHex(d.c);sp.material.opacity=.6*(1-u)});
- const rv=$("rv");if(rv&&s){rv.textContent=s.warn==null?"Troop points $"+Math.floor(s.res)+" (one squad on watch). More muster once a tower spots raiders":"Troop points $"+Math.floor(s.res)+" / "+(s.cap||CAP)+" (+"+(s.rate||RATE)+"/s)";$("rvb").style.width=(100*s.res/(s.cap||CAP))+"%"}
- const bn=$("bn");if(s&&s.paused){bn.style.display="block";bn.textContent="Paused — deploy or order troops, then Resume";bn.style.background="#3a2a1c"}else if(s&&s.alert>0){bn.style.display="block";bn.textContent="WARNING — RAIDERS SPOTTED! Troops are mustering";bn.style.background="#b8472f"}else bn.style.display="none";
+ const rv=$("rv");if(rv&&s){rv.textContent=s.warn==null?t("Troop points {n} (one squad on watch). More muster once a tower spots raiders",{n:"$"+Math.floor(s.res)}):t("Troop points {n} / {cap} (+{rate}/s)",{n:"$"+Math.floor(s.res),cap:(s.cap||CAP),rate:(s.rate||RATE)});$("rvb").style.width=(100*s.res/(s.cap||CAP))+"%"}
+ const bn=$("bn");if(s&&s.paused){bn.style.display="block";bn.textContent=t("Paused — deploy or order troops, then Resume");bn.style.background="#3a2a1c"}else if(s&&s.alert>0){bn.style.display="block";bn.textContent=t("WARNING — RAIDERS SPOTTED! Troops are mustering");bn.style.background="#b8472f"}else bn.style.display="none";
  updateBattleHud(s);
 
  R.render(SC,CAM);raf=requestAnimationFrame(loop)}
@@ -1134,7 +1134,7 @@ function open(cfg, cb) {
   ov.classList.remove('panel-closed');
   ov.classList.add('open');
   $('pt').hidden = false;
-  $('pt').textContent = 'Hide orders';
+  $('pt').textContent = t('Hide orders');
   document.body.style.overflow = 'hidden';
   yaw = yawT = PI / 4; zoom = 1; tgt.x = 0; tgt.z = 0; focus = null; userMoved = 0;
   if (cfg.mode === 'attack') {

@@ -1,6 +1,8 @@
-/* Codemod: wraps remaining static prose in templates/literals at UI sinks
-   (textContent/innerHTML/title/... assignments, say(), toast(),
-   setAttribute('title'|'aria-label')) with t('...') calls. */
+/* Codemod: wraps remaining static prose at UI sinks with t('...') calls.
+   - Literals: only direct arguments of say()/toast() (selectors, attribute
+     names and other API strings are left alone).
+   - Template quasis: prose runs between markup tags, only in quasis whose
+     tags are balanced (never inside an incomplete tag or attribute). */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { parse } from 'acorn';
 
@@ -18,11 +20,11 @@ for (const path of SOURCES){
   try { src = readFileSync(path,'utf8'); ast = parse(src, { ecmaVersion:'latest', sourceType:'script', locations:true, allowReturnOutsideFunction:true }); }
   catch (e){ console.error('parse failed', path, e.message); continue; }
 
-  const edits = []; // {start, end, text}
+  const edits = [];
   const ancestors = [];
 
   const inT = () => ancestors.some(a => a.type === 'CallExpression' && (a.callee.name === 't' || a.callee.property?.name === 't'));
-  const sinkDesc = () => {
+  const sinkKind = () => {
     for (let i = ancestors.length - 1; i >= 0; i--){
       const a = ancestors[i];
       if (a.type === 'CallExpression' && ['say','toast'].includes(a.callee.name)) return 'call';
@@ -30,59 +32,69 @@ for (const path of SOURCES){
         const p = a.left.property?.name ?? a.left.property?.value;
         if (SINK_PROPS.has(p)) return 'assign';
       }
-      if (a.type === 'CallExpression' && a.callee.property?.name === 'setAttribute'){
-        const arg = a.arguments[0];
-        if (arg && arg.type === 'Literal' && ['title','aria-label','placeholder'].includes(arg.value)) return 'attr';
-      }
-      if (a.type === 'CallExpression' && ['escapeHtml'].includes(a.callee.name)) return null; // not a sink
+      if (a.type === 'CallExpression' && a.callee.name === 'escapeHtml') return null;
     }
     return null;
   };
-
-  const q = s => JSON.stringify(s); // JSON string literal, safe embedding
+  const q = s => JSON.stringify(s);
 
   const descend = node => {
     ancestors.push(node);
     do {
       if (inT()) break;
-      const sink = sinkDesc();
+      const sink = sinkKind();
       if (!sink) break;
+
       if (node.type === 'Literal' && typeof node.value === 'string'){
-        const v = node.value;
-        if (v.trim().length >= 3 && isProse(v) && !skipRun(v) && !/^[\s:#.#[<]/.test(v.trim())){
-          edits.push({ start: node.start, end: node.end, text: q(v) });
+        // walk up: literal may sit inside a conditional/binary chain whose
+        // root is a direct say()/toast() argument or the sink assignment
+        let idx = ancestors.length - 2, root = null, ok = true;
+        for (; idx >= 1; idx--){
+          const a = ancestors[idx];
+          if (a.type === 'ConditionalExpression' || a.type === 'BinaryExpression' || a.type === 'ParenthesizedExpression') continue;
+          if (a.type === 'TemplateLiteral'){
+            // pass through only when the literal sits in an interpolation,
+            // not in static quasi text
+            const inQuasi = a.quasis?.some(qz => node.start >= qz.start && node.end <= qz.end);
+            if (!inQuasi) continue;
+            root = a; break;
+          }
+          root = a; break;
+        }
+        // ONLY say()/toast() chains: assignment conditionals also carry
+        // logic strings (comparison values) that must never be wrapped.
+        const isSayChain = root && root.type === 'CallExpression' && ['say','toast'].includes(root.callee.name);
+        if (isSayChain){
+          const v = node.value;
+          if (v.trim().length >= 3 && isProse(v) && !skipRun(v)){
+            edits.push({ start: node.start, end: node.end, text: 't(' + q(v) + ')' });
+          }
         }
         break;
       }
+
       if (node.type === 'TemplateLiteral'){
-        // split each quasi by interpolations (\${...} are separate ranges in raw)
         for (const quasi of node.quasis){
           const raw = quasi.value.raw;
           if (!raw || !isProse(raw)) continue;
-          // find static segments: split on ${...} appearing literally in raw (nested templates)
-          const parts = raw.split(/(\$\{[^]*?\})/g);
-          let offset = 0;
-          const wraps = [];
-          for (const part of parts){
-            if (part.startsWith('${')){ offset += part.length; continue; }
-            // wrap prose runs between markup tags inside this static part
-            const seg = part;
-            const runRe = /(?<=>|^)([^<>]*?)(?=<|$)/g;
-            let m;
-            while ((m = runRe.exec(seg))){
-              const run = m[1];
-              const trimmed = run.trim();
-              if (trimmed.length >= 3 && isProse(trimmed) && !skipRun(trimmed) && !/^\d/.test(trimmed)){
-                const innerStart = offset + m.index;
-                const lead = run.slice(0, run.indexOf(trimmed));
-                const trail = run.slice(run.indexOf(trimmed) + trimmed.length);
-                wraps.push({ start: innerStart + lead.length, end: innerStart + run.indexOf(trimmed) + trimmed.length, text: q(trimmed), lead, trail });
-              }
-            }
-            offset += seg.length;
-          }
-          for (const w of wraps.reverse()){
-            edits.push({ start: quasi.start + w.start, end: quasi.start + w.end, text: '${t(' + w.text + ')}' });
+          // tag balance guard: skip quasis that open or close a tag mid-way
+          const opens = (raw.match(/</g) || []).length, closes = (raw.match(/>/g) || []).length;
+          if (opens !== closes) continue;
+          if (/^["'=]/.test(raw.trim()) || /["'=]$/.test(raw.trim())) continue;
+          if (skipRun(raw)) continue;
+          // wrap prose runs between complete tags
+          const runRe = /(?<=>|^)([^<>]+?)(?=<|$)/g;
+          let m, lastPos = -1;
+          while ((m = runRe.exec(raw))){
+            if (runRe.lastIndex === lastPos){ runRe.lastIndex++; continue; }
+            lastPos = runRe.lastIndex;
+            const run = m[1];
+            const trimmed = run.trim();
+            if (trimmed.length < 3 || !isProse(trimmed) || skipRun(trimmed) || /^\d/.test(trimmed)) continue;
+            if (/^[\s:#.#[<]/.test(trimmed)) continue;
+            if (run.includes('"') || run.includes('=')) continue;
+            const innerStart = m.index + run.indexOf(trimmed);
+            edits.push({ start: quasi.start + innerStart, end: quasi.start + innerStart + trimmed.length, text: '${t(' + q(trimmed) + ')}' });
           }
         }
         break;
@@ -98,10 +110,19 @@ for (const path of SOURCES){
   descend(ast);
 
   if (edits.length){
-    edits.sort((a,b) => b.start - a.start);
+    // drop overlapping edits (keep the first/largest)
+    edits.sort((a,b) => a.start - b.start || b.end - a.end);
+    const clean = [];
+    let lastEnd = -1;
+    for (const e of edits){
+      if (e.start < lastEnd) continue;
+      if (e.start === e.end) continue;
+      clean.push(e); lastEnd = e.end;
+    }
+    clean.sort((a,b) => b.start - a.start);
     let out = src;
-    for (const e of edits){ out = out.slice(0, e.start) + e.text + out.slice(e.end); }
+    for (const e of clean){ out = out.slice(0, e.start) + e.text + out.slice(e.end); }
     writeFileSync(path, out);
-    console.log(path, 'wrapped', edits.length);
+    console.log(path, 'wrapped', clean.length);
   }
 }

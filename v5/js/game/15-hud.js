@@ -404,10 +404,10 @@ function renderMapNavigation(){
   $('mapLegend').hidden = false;
   $('mapLegendMarkers').hidden = !local;
   $('mapLegendWarMarkers').hidden = !local;
-  $('mapCanvas').setAttribute('aria-label', local ? 'Wilderness relief map'
-    : route ? 'Wilderness route and station progress'
-    : mapRegion === 'overview' ? 'Isometric route from Egypt to the Red Sea Crossing and the Wilderness'
-    : `Isometric view of ${MAP_REGIONS[mapRegion].name}`);
+  $('mapCanvas').setAttribute('aria-label', local ? t('Wilderness relief map')
+    : route ? t('Wilderness route and station progress')
+    : mapRegion === 'overview' ? t('Isometric route from Egypt to the Red Sea Crossing and the Wilderness')
+    : t('Isometric view of {name}', { name: MAP_REGIONS[mapRegion].name }));
   const list = $('mapStopList');
   if (!local){ $('mapStopsLabel').hidden = true; return; }
   $('mapStopsLabel').hidden = false;

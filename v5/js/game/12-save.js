@@ -412,7 +412,7 @@ function openShare(){
   if (state.trial) return;
   state.mode = 'share';
   $('shareCode').value = `${location.origin}${location.pathname}#journey=${shareCode()}`;
-  $('shareHint').textContent = 'Share this link or paste another journey code.';
+  $('shareHint').textContent = t('Share this link or paste another journey code.');
   $('shareHint').className = 'save-status';
   $('shareOverlay').classList.add('open');
   $('pauseOverlay').classList.remove('open');

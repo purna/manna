@@ -529,12 +529,12 @@ function showReport(report){
     : '';
   $('reportSummary').innerHTML =
     trackSpan +
-    `<span>Souls <b>${report.summary.population.toLocaleString()}</b></span>` +
-    `<span>Flocks <b>${report.summary.livestock.toLocaleString()}</b></span>` +
-    `<span>Faith <b>${Math.round(report.summary.faith)}%</b></span>` +
-    `<span>Camp water <b>${Math.round(report.summary.campWater)}</b></span>` +
-    `<span>Manna <b>${report.summary.manna}</b></span>` +
-    `<span>Stations <b>${report.summary.stations}/8</b></span>`;
+    `<span>${t("Souls")} <b>${report.summary.population.toLocaleString()}</b></span>` +
+    `<span>${t("Flocks")} <b>${report.summary.livestock.toLocaleString()}</b></span>` +
+    `<span>${t("Faith")} <b>${Math.round(report.summary.faith)}%</b></span>` +
+    `<span>${t("Camp water")} <b>${Math.round(report.summary.campWater)}</b></span>` +
+    `<span>${t("Manna")} <b>${report.summary.manna}</b></span>` +
+    `<span>${t("Stations")} <b>${report.summary.stations}/8</b></span>`;
   $('reportAnnual').textContent = report.annual || '';
   $('reportAnnual').hidden = !report.annual;
   $('reportSuccess').innerHTML = report.successes.map(s => `<li>${s}</li>`).join('');
@@ -705,7 +705,7 @@ function tribeRebellion(t, row){
   row.unrest = Math.max(0, fury - 28);
   row.lastRebellion = state.day;
   const lit = igniteTents(1, `A tent is set alight as ${t.name} vents its anger.`);
-  say(`${t.name} rebels! ${steal} manna${waterLost ? ` and ${waterLost} camp water` : ''} are lost${lit ? ', and a tent burns' : ''}. Assign camp or watch crews before resentment boils over again.`);
+  say(`${t.name} ${t("rebels!")} ${steal} ${t("manna")}${waterLost ? ` and ${waterLost} ${t("camp water")}` : ''} ${t("are lost")}${lit ? t(", and a tent burns") : ''}${t('. Assign camp or watch crews before resentment boils over again.')}`);
   playSfx('hurt', 0.35);
   haptic([18, 35, 18]);
   if (state.monthTracking) state.monthTracking.tribeRebellions = (state.monthTracking.tribeRebellions || 0) + 1;

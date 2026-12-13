@@ -723,7 +723,7 @@ function updateRaidIndicator(){
   const text = el.querySelector('.raid-text');
   if (text){
     const cardinal = cardinalOf(lead.x-p.x, lead.y-p.y);
-    text.textContent = `${raiders.length} raider${raiders.length > 1 ? 's' : ''} · ${Math.round(bd*10)}m ${cardinal}`;
+    text.textContent = `${raiders.length} ${t("raider")}${raiders.length > 1 ? 's' : ''} · ${Math.round(bd*10)}m ${cardinal}`;
   }
 }
 
@@ -802,14 +802,14 @@ function updateInteraction(){
   state.interaction = nearest;
 
   $('contextNote').textContent =
-    nearest?.type === 'raider' ? 'Raiders within reach — press E to choose who defends the camp.'
-    : nearest?.type === 'wood' ? `Acacia wood: ${nearest.node.wood} remaining.`
-    : nearest?.type === 'rock' ? `A boulder — ${nearest.node.stone} stone remaining.`
-    : nearest?.type === 'foe' ? `${FOES[nearest.foe.id]?.name || 'The enemy'} camped near the camp — press E for war counsel.`
-    : nearest?.type === 'citizen' ? `${nearest.citizen.tribe} · ${TRAITS[nearest.citizen.trait].label}. Counsel with E.`
-    : nearest?.type === 'water' ? 'A spring — draw water into the waterskin and the camp stores.'
-    : nearest?.type === 'fire' ? 'The campfire — warm yourself and recover.'
-    : nearest?.type === 'market' ? 'The market stall — trade surplus manna and tithe silver.'
+    nearest?.type === 'raider' ? t('Raiders within reach — press E to choose who defends the camp.')
+    : nearest?.type === 'wood' ? `${t("Acacia wood:")} ${nearest.node.wood} ${t("remaining.")}`
+    : nearest?.type === 'rock' ? `${t("A boulder —")} ${nearest.node.stone} ${t("stone remaining.")}`
+    : nearest?.type === 'foe' ? `${FOES[nearest.foe.id]?.name || t('The enemy')} ${t("camped near the camp — press E for war counsel.")}`
+    : nearest?.type === 'citizen' ? `${nearest.citizen.tribe} · ${TRAITS[nearest.citizen.trait].label}${t('. Counsel with E.')}`
+    : nearest?.type === 'water' ? t('A spring — draw water into the waterskin and the camp stores.')
+    : nearest?.type === 'fire' ? t('The campfire — warm yourself and recover.')
+    : nearest?.type === 'market' ? t('The market stall — trade surplus manna and tithe silver.')
     : '';
   updateStageMenu();
 }
@@ -942,7 +942,7 @@ function renderRaidLog(){
   el.innerHTML = state.raidLog.length
     ? state.raidLog.slice(0, 6).map(r =>
         `<div><b>Day ${r.day}</b> · ${r.label || 'Defense'} · ${r.success ? 'held' : 'overwhelmed'}` +
-        `${r.stolen ? ` · ${r.stolen} manna lost` : ''}${r.silver ? ` · ${r.silver} silver lost` : ''}${r.flocks ? ` · ${r.flocks} flocks lost` : ''}</div>`).join('')
+        `${r.stolen ? ` · ${r.stolen} ${t("manna lost")}` : ''}${r.silver ? ` · ${r.silver} ${t("silver lost")}` : ''}${r.flocks ? ` · ${r.flocks} ${t("flocks lost")}` : ''}</div>`).join('')
     : '<div>No raids recorded yet.</div>';
 }
 
@@ -1100,7 +1100,7 @@ function resolveRaidDefense(action, tribeName){
     pops.push({ x:state.player.x, y:state.player.y, text:(loot || lootSilver) ? `Raid broken +${loot} manna${lootSilver ? ' · +'+lootSilver+' silver' : ''}` : 'Raid broken', color:'#9dbb74', t:1.5, max:1.5 });
     for (const r of raiders) burst(r.x, r.y, '#e0584a', 8);
     finishRaid();
-    say(`${label} ${action === 'muster' ? 'drive' : 'drives'} off ${count} raider${count === 1 ? '' : 's'}${loot ? ` and recovers ${loot} manna` : ''}.`);
+    say(`${label} ${action === 'muster' ? t('drive') : t('drives')} off ${count} ${t("raider")}${count === 1 ? '' : 's'}${loot ? ` ${t("and recovers")} ${loot} ${t("manna")}` : ''}.`);
     playSfx('coins', 0.3);
     haptic(20);
   } else {

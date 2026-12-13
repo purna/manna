@@ -204,8 +204,8 @@ function renderMusterRows(){
     const cap = tribeFightingMen(t.name);
     if (!cap){
       return `<div class="muster-row exempt" title="Numbers 1:47-49">` +
-        `<span class="mr-id">${tribeBadge(t.name, 22)}<div class="mr-name">${t.name}<small>Priests — set apart for the tabernacle</small></div></span>` +
-        `<span class="mr-exempt">No war levy</span></div>`;
+        `<span class="mr-id">${tribeBadge(t.name, 22)}<div class="mr-name">${t.name}<small>${t("Priests — set apart for the tabernacle")}</small></div></span>` +
+        `<span class="mr-exempt">${t("No war levy")}</span></div>`;
     }
     const step = musterStepFor(cap);
     return `<div class="muster-row" data-tribe="${t.name}">` +
@@ -226,7 +226,7 @@ function updateMusterSummary(){
   const moses = $('musterMoses');
   if (moses){
     moses.hidden = kind !== 'defend-raid';
-    if (!moses.hidden) moses.textContent = `Defend as Moses · Free · ${Math.round(mosesDefenseChance() * 100)}%`;
+    if (!moses.hidden) moses.textContent = `${t("Defend as Moses · Free ·")} ${Math.round(mosesDefenseChance() * 100)}%`;
   }
   const chips = [];
   chips.push(`<div><b>${t("Committed")}</b>${t("{n} fighting men", { n: total.toLocaleString() })}</div>`);

@@ -103,21 +103,21 @@ function renderBattle(){
   $('battleIntro').innerHTML =
     `<b>${foeTargetName(foe)}</b> · ${foe.scripture}`;
   $('battleStats').innerHTML =
-    `<div><b>Army of Israel</b>${army.toLocaleString()} fighting men${(state.armyCasualties||0) ? ` · ${(state.armyCasualties||0).toLocaleString()} fallen` : ''}</div>` +
-    `<div><b>Foe strength</b>${ready ? 'matched' : `${foe.required.toLocaleString()} men needed — ${(foe.required-army).toLocaleString()} short`}</div>` +
-    `<div><b>If won</b>${foe.spoils.livestock} flocks to the tribes · ${foe.spoils.silver} silver (half to the camp treasury, half shared among the tribes) · faith +${foe.spoils.faith}</div>`;
+    `<div><b>${t("Army of Israel")}</b>${army.toLocaleString()} ${t("fighting men")}${(state.armyCasualties||0) ? ` · ${(state.armyCasualties||0).toLocaleString()} ${t("fallen")}` : ''}</div>` +
+    `<div><b>${t("Foe strength")}</b>${ready ? 'matched' : `${foe.required.toLocaleString()} ${t("men needed —")} ${(foe.required-army).toLocaleString()} ${t("short")}`}</div>` +
+    `<div><b>If won</b>${foe.spoils.livestock} ${t("flocks to the tribes ·")} ${foe.spoils.silver} ${t("silver (half to the camp treasury, half shared among the tribes) · faith +")}${foe.spoils.faith}</div>`;
   // The muster modal decides the size of the host: any fighting men at all
   // can march, and the muster shows the odds for exactly what is committed.
   $('battleInquiry').textContent = battleInquiryComplete
-    ? (foe.practice ? 'Moses finds a hostile raiding party. You may send a small force against this camp.' : ATTACK_COUNSEL[foe.id])
-    : 'Ask Moses to inquire before committing troops.';
+    ? (foe.practice ? t('Moses finds a hostile raiding party. You may send a small force against this camp.') : t(ATTACK_COUNSEL[foe.id]))
+    : t('Ask Moses to inquire before committing troops.');
   $('battleHint').hidden = !battleInquiryComplete;
   $('battleActions').innerHTML = !battleInquiryComplete
     ? '<button class="primary" data-battle-action="inquire"><b>Inquire</b></button>'
     : (
     `<button class="primary" data-battle-action="attack" ${army > 0 ? '' : 'disabled'}><b>Muster</b><span>Joshua · ${chanceA}%</span></button>` +
-    `<button data-battle-action="staff" ${army > 0 ? '' : 'disabled'}><b>Staff</b><span>Prayer · ${chanceS}% · wounds Moses</span></button>` +
-    `<button class="ghost" data-battle-action="withdraw"><b>Withdraw</b></button>`);
+    `<button data-battle-action="staff" ${army > 0 ? '' : 'disabled'}><b>Staff</b><span>Prayer · ${chanceS}${t("% · wounds Moses")}</span></button>` +
+    `<button class="ghost" data-battle-action="withdraw"><b>${t("Withdraw")}</b></button>`);
 }
 
 function resolveBattle(action){
@@ -188,8 +188,8 @@ function applyBattleFailure(foe, withStaff, fallen){
   state.health = clamp(state.health - (withStaff ? 8 : 14), 0, 100);
   state.faith = clamp(state.faith - 4, 0, 100);
   say(withStaff
-    ? `The battle wavers. Moses' arms grow heavy and the staff dips — the people fall back with heavy loss (${fallen.toLocaleString()} men). The foe still holds the field.`
-    : `The assault is thrown back with heavy loss (${fallen.toLocaleString()} men). The foe still holds the field.`);
+    ? `${t("The battle wavers. Moses' arms grow heavy and the staff dips — the people fall back with heavy loss (")}${fallen.toLocaleString()} ${t("men). The foe still holds the field.")}`
+    : `${t("The assault is thrown back with heavy loss (")}${fallen.toLocaleString()} ${t("men). The foe still holds the field.")}`);
   if (state.monthTracking) state.monthTracking.battlesLost = (state.monthTracking.battlesLost||0) + 1;
   playSfx('hurt', 0.4);
   haptic([20,50,20]);

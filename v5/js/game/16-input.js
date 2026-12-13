@@ -159,8 +159,8 @@ function renderKeymapUI(){
   list.innerHTML = Object.keys(KEY_LABELS).map(action =>
     `<div class="settings-row"><span>${KEY_LABELS[action]}</span>` +
     `<button class="keycap-btn${keymapListening === action ? ' listening' : ''}" data-keymap-action="${action}" ` +
-    `title="${keymapListening === action ? 'Press a key…' : 'Click, then press a key'}">${keymapListening === action ? 'Press a key…' : keyLabel(KEYS[action])}</button></div>`
-  ).join('') + `<div class="keymap-reset"><button id="keymapReset">Restore default keys</button></div>`;
+    `title="${keymapListening === action ? t('Press a key…') : t('Click, then press a key')}">${keymapListening === action ? t('Press a key…') : keyLabel(KEYS[action])}</button></div>`
+  ).join('') + `<div class="keymap-reset"><button id="keymapReset">${t("Restore default keys")}</button></div>`;
 }
 
 $('keymapList').addEventListener('click', e => {

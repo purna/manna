@@ -543,7 +543,7 @@ function renderJourneyStations(box = $('journeyStations'), interactive = false, 
     const visited = state.visited.has(i);
     const next = dest && dest.id === st.id;
     const cls = visited ? 'is-visited' : next ? 'is-next' : 'is-ahead';
-    const status = visited ? 'Blessing received' : next ? 'The pillar waits here' : 'Still ahead';
+    const status = visited ? t('Blessing received') : next ? t('The pillar waits here') : t('Still ahead');
     const tag = interactive ? 'button' : 'div';
     const action = interactive ? ` type="button" data-route-station="${i}" aria-pressed="${selected === i}"` : '';
     return `<${tag} class="jm-row ${cls}"${action}><b>${st.name}</b><span class="jm-scripture">${st.scripture}</span>` +

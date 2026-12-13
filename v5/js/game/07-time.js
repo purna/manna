@@ -193,7 +193,7 @@ function advanceTutorial(){
     return;
   }
   renderTutorial();
-  say(`Guidance: ${TUTORIAL_STEPS[state.tutorialStep].title}.`);
+  say(`${t("Guidance:")} ${TUTORIAL_STEPS[state.tutorialStep].title}.`);
 }
 function updateTutorial(){
   if (state.tutorialStep < 0) return;

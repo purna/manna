@@ -338,7 +338,7 @@ document.querySelectorAll('#buildButtons button').forEach(btn => {
   btn.addEventListener('click', () => startBuild(btn.dataset.build, $('campBuildTribe').value));
 });
 $('pauseResume').addEventListener('click', closePause);
-$('pauseSave').addEventListener('click', () => { saveGame(); $('saveHint').textContent = 'Journey saved.'; closePause(); });
+$('pauseSave').addEventListener('click', () => { saveGame(); $('saveHint').textContent = t('Journey saved.'); closePause(); });
 $('pauseRestart').addEventListener('click', () => {
   $('pauseOverlay').classList.remove('open');
   try { localStorage.removeItem(SAVE_KEY); localStorage.removeItem(SAVE_BACKUP_KEY); } catch (_) {}

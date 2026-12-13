@@ -25,10 +25,8 @@ for (const path of SOURCES){
 
   const ancestors = [];
   const report = (text, node, sinkDesc) => {
-    for (const a of ancestors){
-      if (a.type === 'CallExpression' && (a.callee.name === 't' || a.callee.property?.name === 't')) return;
-      if (a.type === 'CallExpression' && ['say','toast'].includes(a.callee.name)) break;
-    }
+    const inT = ancestors.some(a => a.type === 'CallExpression' && (a.callee.name === 't' || a.callee.property?.name === 't'));
+    if (inT) return;
     let sink = false, desc = '';
     for (let i = ancestors.length - 1; i >= 0; i--){
       const a = ancestors[i];

@@ -34,7 +34,7 @@ setTimeout(dismissBootLoader, 12000); /* never strand the player on the loader *
 
 function boot(){
   const vEl = $('appVersion');
-  if (vEl) vEl.textContent = `MANNA v${APP_VERSION}`;
+  if (vEl) vEl.textContent = `${t("MANNA v")}${APP_VERSION}`;
   console.info(`MANNA isometric v${APP_VERSION}`);
   resize();
   loadAppSettings();

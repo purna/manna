@@ -614,5 +614,13 @@
   "Battle against {name}": "Battle against {name}",
   "Year {y} · {m} — raid on the camp": "Year {y} · {m} — raid on the camp",
   "Language": "Language",
-  "Reads the wilderness in English or Spanish.": "Reads the wilderness in English or Spanish."
+  "Reads the wilderness in English or Spanish.": "Reads the wilderness in English or Spanish.",
+  "THE TABERNACLE": "THE TABERNACLE",
+  "N": "N",
+  "E": "E",
+  "S": "S",
+  "W": "W",
+  "SW": "SW",
+  "NW": "NW",
+  "the compass follows the pillar": "the compass follows the pillar"
 }

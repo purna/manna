@@ -58,3 +58,21 @@
   .sheet{max-height:calc(100dvh - max(20px,env(safe-area-inset-top,0px)) - max(20px,env(safe-area-inset-bottom,0px)))}
   .raid-scout{grid-template-columns:1fr}
 }
+
+/* Short screens: the top circle stack grows down from the compass and the
+   view stack grows up from the bottom edge — shrink both so they never
+   meet in the middle. */
+@media (max-width:760px) and (max-height:640px){
+  #topBtns{top:calc(env(safe-area-inset-top,0px) + 72px) !important;gap:3px !important}
+  #topBtns .icon-btn{width:33px !important;height:33px !important;font-size:13px !important}
+  .view-panel{bottom:calc(env(safe-area-inset-bottom,0px) + 102px);gap:3px}
+  .view-panel button{width:33px;height:33px}
+  .view-panel button svg{width:15px;height:15px}
+}
+@media (max-width:760px) and (max-height:540px){
+  #topBtns{gap:2px !important}
+  #topBtns .icon-btn{width:30px !important;height:30px !important;font-size:12px !important}
+  .view-panel{gap:2px}
+  .view-panel button{width:30px;height:30px}
+  .view-panel button svg{width:14px;height:14px}
+}

@@ -680,9 +680,9 @@ function spawnRaid(){
     const lead = raiders[0];
     const cardinal = cardinalOf(lead.x - state.player.x, lead.y - state.player.y);
     const label = `${raiders.length} ${foe ? foe.name : 'raider' + (raiders.length > 1 ? 's' : '')}`;
-    say(`${label.charAt(0).toUpperCase()+label.slice(1)} ${t('approach from the {x}! Move toward them and press E to choose defenders, or let the towers fire.', { x: cardinal })}`);
+    say(`${label.charAt(0).toUpperCase()+label.slice(1)} ${t('approach from the {x}! Move toward them and press E to choose defenders, or let the towers fire.', { x: t(cardinal) })}`);
     const banner = $('raidBanner');
-    banner.textContent = t('{n} at the perimeter — {x}!', { n: foe ? foe.name.charAt(0).toUpperCase()+foe.name.slice(1) : t('Raiders'), x: cardinal });
+    banner.textContent = t('{n} at the perimeter — {x}!', { n: foe ? foe.name.charAt(0).toUpperCase()+foe.name.slice(1) : t('Raiders'), x: t(cardinal) });
     banner.hidden = false;
     setTimeout(() => { banner.hidden = true; }, 4200);
     playSfx('hurt', 0.3);
@@ -723,7 +723,7 @@ function updateRaidIndicator(){
   const text = el.querySelector('.raid-text');
   if (text){
     const cardinal = cardinalOf(lead.x-p.x, lead.y-p.y);
-    text.textContent = `${raiders.length} ${t("raider")}${raiders.length > 1 ? 's' : ''} · ${Math.round(bd*10)}m ${cardinal}`;
+    text.textContent = `${raiders.length} ${t("raider")}${raiders.length > 1 ? 's' : ''} · ${Math.round(bd*10)}m ${t(cardinal)}`;
   }
 }
 

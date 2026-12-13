@@ -41,9 +41,9 @@ function updateHud(force){
     const req = stationRequirements();
     // Show only what the player must act on: distance near, requirements in range.
     if (d < 4) $('stationMeta').textContent = t('Needs {m} manna · {w} water · {f}% faith', { m: req.manna, w: req.water, f: req.faith });
-    else if (d < 10) $('stationMeta').textContent = t('{dist} {dir} · needs {m} manna / {w} water / {f}% faith', { dist: fmtDist(d), dir: cardinal, m: req.manna, w: req.water, f: req.faith });
-    else $('stationMeta').textContent = `${fmtDist(d)} ${cardinal}`;
-    $('compassCardinal').textContent = cardinal;
+    else if (d < 10) $('stationMeta').textContent = t('{dist} {dir} · needs {m} manna / {w} water / {f}% faith', { dist: fmtDist(d), dir: t(cardinal), m: req.manna, w: req.water, f: req.faith });
+    else $('stationMeta').textContent = `${fmtDist(d)} ${t(cardinal)}`;
+    $('compassCardinal').textContent = t(cardinal);
     $('compassArrow').style.transform = `rotate(${degrees}deg)`;
   } else {
     $('stationName').textContent = t('The Promised Land');
@@ -892,7 +892,7 @@ function drawMap(){
   mg.restore();
   // 'N' rides the tip of the needle: north climbs the chart's right diagonal.
   mg.font = '9px Georgia, serif'; mg.textAlign = 'center'; mg.fillStyle = 'rgba(60,40,20,.8)';
-  mg.fillText('N', mw-44 + Math.cos(nAng - Math.PI/2)*21, 46 + Math.sin(nAng - Math.PI/2)*21 + 3);
+  mg.fillText(t('N'), mw-44 + Math.cos(nAng - Math.PI/2)*21, 46 + Math.sin(nAng - Math.PI/2)*21 + 3);
 
   // True scale, bottom-left: one chart cell is a hundred metres.
   const barPx = 40*A;   // 1000 m / 25 m per tile

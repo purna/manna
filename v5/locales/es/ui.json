@@ -614,5 +614,13 @@
   "Battle against {name}": "Batalla contra {name}",
   "Year {y} · {m} — raid on the camp": "Año {y} · {m} — incursión al campamento",
   "Language": "Idioma",
-  "Reads the wilderness in English or Spanish.": "Lee el desierto en inglés o español."
+  "Reads the wilderness in English or Spanish.": "Lee el desierto en inglés o español.",
+  "THE TABERNACLE": "EL TABERNÁCULO",
+  "N": "N",
+  "E": "E",
+  "S": "S",
+  "W": "O",
+  "SW": "SO",
+  "NW": "NO",
+  "the compass follows the pillar": "la brújula sigue la columna"
 }

@@ -1091,7 +1091,7 @@ function updateEntities(dt){
 }
 /* Overlay labels projected from the 3D camera. */
 function drawLabels(){
-  const t = performance.now()/1000;
+  const ts = performance.now()/1000;
   // The Tabernacle name floats above the court.
   if (tabLabel){
     const p = W2S(tabLabel.tx, tabLabel.ty);
@@ -1101,7 +1101,7 @@ function drawLabels(){
       g.fillStyle = '#f2cc6b';
       g.font = '700 10px Cinzel, Georgia, serif';
       g.textAlign = 'center';
-      g.fillText('THE TABERNACLE', p.x, p.y-52);
+      g.fillText(t('THE TABERNACLE'), p.x, p.y-52);
     }
   }
   // Station name labels.
@@ -1112,14 +1112,15 @@ function drawLabels(){
     const p = W2S(s.x, s.y);
     if (p.x < -120 || p.x > W+120 || p.y < -60 || p.y > H+40) continue;
     const active = state.stationIndex === i, visited = state.visited.has(i);
-    const w = g.measureText(s.name).width + 14;
+    const nm = t(s.name);
+    const w = g.measureText(nm).width + 14;
     g.fillStyle = 'rgba(20,12,7,.72)';
     g.fillRect(p.x-w/2, p.y-56, w, 14);
     g.strokeStyle = active ? '#e8b84a' : 'rgba(232,184,74,.24)';
     g.lineWidth = 1;
     g.strokeRect(p.x-w/2, p.y-56, w, 14);
     g.fillStyle = visited ? '#9dbb74' : active ? '#f6e9d0' : '#cbb894';
-    g.fillText(s.name, p.x, p.y-46);
+    g.fillText(nm, p.x, p.y-46);
     if (visited){
       g.fillStyle = '#9dbb74';
       g.beginPath(); g.arc(p.x+w/2-5, p.y-49, 2.4, 0, 6.28); g.fill();
@@ -1134,7 +1135,7 @@ function drawLabels(){
     g.fillStyle = 'rgba(20,12,7,.65)';
     g.fillRect(p.x-17, p.y-52, 34, 11);
     g.fillStyle = '#c99a5a';
-    g.fillText(`${n.wood} wood`, p.x, p.y-44);
+    g.fillText(`${n.wood} ${t('wood')}`, p.x, p.y-44);
   }
   for (const n of rockNodes){
     if (n.stone <= 0) continue;
@@ -1143,7 +1144,7 @@ function drawLabels(){
     g.fillStyle = 'rgba(20,12,7,.65)';
     g.fillRect(p.x-19, p.y-40, 38, 11);
     g.fillStyle = '#cbb8a0';
-    g.fillText(`${n.stone} stone`, p.x, p.y-32);
+    g.fillText(`${n.stone} ${t('stone')}`, p.x, p.y-32);
   }
   // Foe camps: warning ring and name.
   for (const c of foeCamps){
@@ -1151,7 +1152,7 @@ function drawLabels(){
     if (!foe) continue;
     const p = W2S(c.x, c.y);
     if (p.x < -90 || p.x > W+90 || p.y < -70 || p.y > H+50) continue;
-    const pulse = 0.5 + 0.5*Math.sin(t*3 + c.phase);
+    const pulse = 0.5 + 0.5*Math.sin(ts*3 + c.phase);
     g.strokeStyle = `rgba(224,88,74,${0.35+0.35*pulse})`;
     g.lineWidth = 2;
     g.beginPath(); g.ellipse(p.x, p.y+2, 26+4*pulse, 11+2*pulse, 0, 0, PI*2); g.stroke();
@@ -1159,13 +1160,13 @@ function drawLabels(){
     g.fillRect(p.x-52, p.y-56, 104, 13);
     g.fillStyle = '#ff9a86';
     g.font = '700 9.5px Georgia, serif';
-    g.fillText(foe.name.toUpperCase(), p.x, p.y-47);
+    g.fillText(t(foe.name).toUpperCase(), p.x, p.y-47);
   }
   // Raider markers: alert ring, exclamation, health bar.
   for (const r of raiders){
     const p = W2S(r.x, r.y);
     if (p.x < -40 || p.x > W+40 || p.y < -60 || p.y > H+40) continue;
-    const pulse = 0.55 + 0.45*Math.sin(t*6 + (r.phase || 0));
+    const pulse = 0.55 + 0.45*Math.sin(ts*6 + (r.phase || 0));
     g.strokeStyle = `rgba(224,88,74,${0.45+0.35*pulse})`;
     g.lineWidth = 2;
     g.beginPath(); g.ellipse(p.x, p.y+1, 11, 5, 0, 0, PI*2); g.stroke();

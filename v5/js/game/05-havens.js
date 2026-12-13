@@ -53,7 +53,7 @@ function showQuest(s){
     const bearing = Math.atan2(s.x - state.player.x, -(s.y - state.player.y)) - settledYaw();
     const degrees = (bearing * 180 / Math.PI + 360) % 360;
     const cardinal = dirs[Math.round(degrees/45) % 8];
-    where = `${fmtDist(dist(state.player, s))} ${cardinal} · the compass follows the pillar`;
+    where = `${fmtDist(dist(state.player, s))} ${t(cardinal)} · ${t('the compass follows the pillar')}`;
   }
   el.innerHTML = `<small>${t('A quest is given to Moses · the pillar points the way')}</small><strong>${heading}</strong><p>${escapeHtml(text)}</p><span>${where}</span>`;
   document.body.appendChild(el);

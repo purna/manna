@@ -186,35 +186,35 @@ function renderTribeStats(){
   for (const o of buildOffenders(9999)) caseCounts[o.tribe] = (caseCounts[o.tribe] || 0) + 1;
   const allRows = $('aboutAllRows');
   if (allRows){
-    allRows.innerHTML = TRIBES.map((t, i) => {
-      const st = state.tribeStats[t.name] || { population:t.population, livestock:0, unrest:0, goodwill:0 };
+    allRows.innerHTML = TRIBES.map((tribe, i) => {
+      const st = state.tribeStats[tribe.name] || { population:tribe.population, livestock:0, unrest:0, goodwill:0 };
       const unrest = Math.round(st.unrest || 0);
-      return `<div class="about-all-row" data-all-tribe="${t.name}" role="button" tabindex="0" title="Open the ${t.name} dossier">` +
-        `<span>${tribeBadge(t.name, 16)}</span>` +
-        `<span class="all-name">${t.name} <i>${t.camp}</i></span>` +
+      return `<div class="about-all-row" data-all-tribe="${tribe.name}" role="button" tabindex="0" title="Open the ${tribe.name} dossier">` +
+        `<span>${tribeBadge(tribe.name, 16)}</span>` +
+        `<span class="all-name">${tribe.name} <i>${tribe.camp}</i></span>` +
         `<span><b>${st.population.toLocaleString()}</b></span>` +
         `<span><b>${st.livestock.toLocaleString()}</b></span>` +
         `<span class="all-unrest"><i class="unrest-bar" style="--uc:${unrestColor(unrest)}"><u style="width:${unrest}%"></u></i><b style="color:${unrestColor(unrest)}">${unrest}%</b></span>` +
         `<span><b>${st.goodwill || 0}/10</b></span>` +
-        `<span class="all-work">${roleSummaryForTribe(t.name)}</span>` +
-        `<span>${caseCounts[t.name] ? `<span class="ov-cases" title="${caseCounts[t.name]} case${caseCounts[t.name] > 1 ? 's' : ''} before the judges">${caseCounts[t.name]}</span>` : '—'}</span>` +
+        `<span class="all-work">${roleSummaryForTribe(tribe.name)}</span>` +
+        `<span>${caseCounts[tribe.name] ? `<span class="ov-cases" title="${caseCounts[tribe.name]} case${caseCounts[tribe.name] > 1 ? 's' : ''} before the judges">${caseCounts[tribe.name]}</span>` : '—'}</span>` +
       `</div>`;
     }).join('');
     $('aboutAllTotals').innerHTML =
       `${t("Souls of Israel")} <b>${totalPop.toLocaleString()}</b> ${t("· Flocks")} <b>${totalLive.toLocaleString()}</b> ${t("· Represented")} <b>${people.length}</b>`;
   }
-  rail.innerHTML = TRIBES.map((t, i) => {
-    const st = state.tribeStats[t.name] || { population:t.population, livestock:0 };
+  rail.innerHTML = TRIBES.map((tribe, i) => {
+    const st = state.tribeStats[tribe.name] || { population:tribe.population, livestock:0 };
     return `<button class="about-tab about-tribe-tab" role="tab" id="aboutTab-tribe-${i}" aria-controls="aboutPanel-tribe-${i}" aria-selected="false" tabindex="-1" data-about-tab="tribe-${i}">` +
-      `${tribeBadge(t.name, 16)}` +
-      `<span class="about-tribe-tab-name">${t.name}</span>` +
-      (struggling || strainedTribes.includes(t) ? '<span class="about-tribe-risk">At risk</span>' : '') +
+      `${tribeBadge(tribe.name, 16)}` +
+      `<span class="about-tribe-tab-name">${tribe.name}</span>` +
+      (struggling || strainedTribes.includes(tribe) ? '<span class="about-tribe-risk">At risk</span>' : '') +
       `<span class="about-tribe-tab-pop">${st.population.toLocaleString()}</span>` +
     `</button>`;
   }).join('');
 
-  panels.innerHTML = TRIBES.map((t, i) => {
-    const st = state.tribeStats[t.name] || { population:t.population, livestock:0 };
+  panels.innerHTML = TRIBES.map((tribe, i) => {
+    const st = state.tribeStats[tribe.name] || { population:tribe.population, livestock:0 };
     const strained = tribeGrowthStrained(st);
     const tribeStatus = strained && !struggling
       ? { label:t('Growth stalled'), color:'#ff8a6a', text:st.unrest >= 55
@@ -223,9 +223,9 @@ function renderTribeStats(){
       : status;
     const populationTrend = strained && popRate > 0 ? 0 : popRate;
     const flockTrend = strained && flockRate > 0 ? 0 : flockRate;
-    const members = byTribe[t.name];
-    const motif = TRIBE_EMBLEMS[t.name]?.motif;
-    const showMotif = motif && motif.toLowerCase() !== t.epithet.toLowerCase();
+    const members = byTribe[tribe.name];
+    const motif = TRIBE_EMBLEMS[tribe.name]?.motif;
+    const showMotif = motif && motif.toLowerCase() !== tribe.epithet.toLowerCase();
     const share = totalPop ? (st.population / totalPop) * 100 : 0;
     const flockShare = totalLive ? (st.livestock / totalLive) * 100 : 0;
     const perFlock = st.livestock ? Math.round(st.population / st.livestock) : 0;
@@ -236,18 +236,18 @@ function renderTribeStats(){
           if (p.sick) notes.push('sick');
           if (p.hoard) notes.push(`${t("hoarding")} ${p.hoard} ${t("manna")}`);
           return `<div class="tribe-person"><b style="color:${tr.color}">${p.name}</b><span>${notes.join(' · ')}</span>` +
-            `<button type="button" class="rep-btn" data-rep-recall="${t.name}" data-rep-name="${escapeHtml(p.name)}">Send back to the tents</button></div>`;
+            `<button type="button" class="rep-btn" data-rep-recall="${tribe.name}" data-rep-name="${escapeHtml(p.name)}">Send back to the tents</button></div>`;
         }).join('')
       : '<div class="report-empty">No representative from this tribe walks with the camp.</div>';
     const canSummon = (st.silver || 0) >= 6;
     return `<section class="about-panel" role="tabpanel" id="aboutPanel-tribe-${i}" aria-labelledby="aboutTab-tribe-${i}" tabindex="0" hidden>` +
       `<div class="tribe-report">` +
         `<div class="tribe-report-head">` +
-          `${tribeBadge(t.name, 68)}` +
-          `<span class="tribe-report-banner" style="background:linear-gradient(180deg,${t.color},${t.color}88)"></span>` +
-          `<div><h3>${t.name} <em>${t.epithet}</em></h3>` +
+          `${tribeBadge(tribe.name, 68)}` +
+          `<span class="tribe-report-banner" style="background:linear-gradient(180deg,${tribe.color},${tribe.color}88)"></span>` +
+          `<div><h3>${tribe.name} <em>${tribe.epithet}</em></h3>` +
             (showMotif ? `<p class="tribe-motif">${motif}</p>` : '') +
-            `<p>${t.note}</p></div>` +
+            `<p>${tribe.note}</p></div>` +
         `</div>` +
         `<div class="tribe-report-stats">` +
           `<div><span>${t("Souls")}</span><b>${st.population.toLocaleString()}</b></div>` +
@@ -258,7 +258,7 @@ function renderTribeStats(){
           `<div><span>${t("Goodwill")}</span><b>${st.goodwill || 0}/10</b></div>` +
           `<div><span title="Silver carried out of Egypt, plus this tribe's share of raid spoils">${t("Tribe silver")}</span><b>${(st.silver || 0).toLocaleString()}</b></div>` +
         `</div>` +
-        `<div class="tribe-report-meta"><span>${t("Encampment")} <b>${t.camp}</b></span><span>${t("Share of flocks")} <b>${flockShare.toFixed(1)}%</b></span><span>${t("Today's work")} <b>${roleSummaryForTribe(t.name)}</b></span></div>` +
+        `<div class="tribe-report-meta"><span>${t("Encampment")} <b>${tribe.camp}</b></span><span>${t("Share of flocks")} <b>${flockShare.toFixed(1)}%</b></span><span>${t("Today's work")} <b>${roleSummaryForTribe(tribe.name)}</b></span></div>` +
         `<div class="tribe-report-status" style="border-color:${tribeStatus.color}55;color:${tribeStatus.color}">` +
           `<b>${tribeStatus.label}</b><span>${tribeStatus.text}</span>` +
         `</div>` +
@@ -275,16 +275,16 @@ function renderTribeStats(){
         `</p>` +
         `<h4>${t("Aid this tribe")}</h4>` +
         `<div class="aid-list">` +
-          `<button data-tribe-aid="${t.name}" data-aid="provisions" ${state.manna >= 5 ? '' : 'disabled'}>${t('Share provisions')}<small class="aid-source">${t('From your manna basket —')} ${state.manna} ${t("gathered today")}</small><small>${t('5 manna → their people. Unrest −10 · goodwill +1')}</small>${state.manna < 5 ? `<span class="aid-shortfall">${t("Basket holds")} ${state.manna} ${t("— gather")} ${5-state.manna} ${t("more manna")}</span>` : ''}</button>` +
-          `<button data-tribe-aid="${t.name}" data-aid="flocks" ${(st.silver || 0) >= 12 ? '' : 'disabled'}>${t('Buy flocks')}<small class="aid-source">${t('From')} ${t.name}${t("'s own treasury —")} ${st.silver || 0} ${t("silver (Egypt's spoils + raid shares)")}</small><small>${t('12 silver → +2 flocks for their herds. Goodwill +1')}</small>${(st.silver || 0) < 12 ? `<span class="aid-shortfall">${t("Treasury holds")} ${st.silver || 0} ${t("— win raids to add silver")}</span>` : ''}</button>` +
-          `<button data-tribe-aid="${t.name}" data-aid="blessing" ${state.leviBlessDay === state.day ? 'disabled' : ''}>${t("Levi's blessing")}<small class="aid-source">${t("Paid by Levi's house — costs you nothing")}</small><small>${t('Unrest −12 · goodwill +2 · faith +1')}</small>${state.leviBlessDay === state.day ? `<span class="aid-shortfall">${t('Available tomorrow')}</span>` : `<small>${t('Once a day')}</small>`}</button>` +
+          `<button data-tribe-aid="${tribe.name}" data-aid="provisions" ${state.manna >= 5 ? '' : 'disabled'}>${t('Share provisions')}<small class="aid-source">${t('From your manna basket —')} ${state.manna} ${t("gathered today")}</small><small>${t('5 manna → their people. Unrest −10 · goodwill +1')}</small>${state.manna < 5 ? `<span class="aid-shortfall">${t("Basket holds")} ${state.manna} ${t("— gather")} ${5-state.manna} ${t("more manna")}</span>` : ''}</button>` +
+          `<button data-tribe-aid="${tribe.name}" data-aid="flocks" ${(st.silver || 0) >= 12 ? '' : 'disabled'}>${t('Buy flocks')}<small class="aid-source">${t('From')} ${tribe.name}${t("'s own treasury —")} ${st.silver || 0} ${t("silver (Egypt's spoils + raid shares)")}</small><small>${t('12 silver → +2 flocks for their herds. Goodwill +1')}</small>${(st.silver || 0) < 12 ? `<span class="aid-shortfall">${t("Treasury holds")} ${st.silver || 0} ${t("— win raids to add silver")}</span>` : ''}</button>` +
+          `<button data-tribe-aid="${tribe.name}" data-aid="blessing" ${state.leviBlessDay === state.day ? 'disabled' : ''}>${t("Levi's blessing")}<small class="aid-source">${t("Paid by Levi's house — costs you nothing")}</small><small>${t('Unrest −12 · goodwill +2 · faith +1')}</small>${state.leviBlessDay === state.day ? `<span class="aid-shortfall">${t('Available tomorrow')}</span>` : `<small>${t('Once a day')}</small>`}</button>` +
         `</div>` +
         `<h4>${t("Representatives in camp")}</h4>` +
-        `<p class="rep-note">${t("Kinsmen of")} ${t.name} ${t("who travel with the column and carry the tribe's mood to Moses. Find them in the camp and press E to counsel them — a counselled kinsman turns faithful and steadies the tribe. Send the troublesome home, or call another up for 6 of the tribe's silver.")}</p>` +
+        `<p class="rep-note">${t("Kinsmen of")} ${tribe.name} ${t("who travel with the column and carry the tribe's mood to Moses. Find them in the camp and press E to counsel them — a counselled kinsman turns faithful and steadies the tribe. Send the troublesome home, or call another up for 6 of the tribe's silver.")}</p>` +
         `<div class="tribe-people">${roster}</div>` +
-        `<button type="button" class="rep-btn rep-summon" data-rep-summon="${t.name}" ${canSummon ? '' : 'disabled'}>Call a kinsman to the column · 6 tribe silver</button>` +
+        `<button type="button" class="rep-btn rep-summon" data-rep-summon="${tribe.name}" ${canSummon ? '' : 'disabled'}>Call a kinsman to the column · 6 tribe silver</button>` +
         (canSummon ? '' : `<span class="aid-shortfall">${t("The treasury holds")} ${st.silver || 0} ${t("— raid spoils fill it")}</span>`) +
-        `<blockquote class="tribe-verse">“${t.verse}”<span>${t.verseRef}</span></blockquote>` +
+        `<blockquote class="tribe-verse">“${tribe.verse}”<span>${tribe.verseRef}</span></blockquote>` +
       `</div>` +
     `</section>`;
   }).join('');

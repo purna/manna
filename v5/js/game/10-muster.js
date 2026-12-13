@@ -253,18 +253,18 @@ function renderRoleMuster(){
       `<span class="rail-name"><b>${t("All tribes")}</b><i>${t("Overview")}</i></span>` +
       `<span class="rail-tag">${assigned}/${totalCap}</span>` +
     `</button>` +
-    TRIBES.map(t => {
-      const cap = tribeCrewCap(t.name);
-      const alloc = state.tribeRoles[t.name] || emptyTribeRoles()[t.name];
+    TRIBES.map(tribe => {
+      const cap = tribeCrewCap(tribe.name);
+      const alloc = state.tribeRoles[tribe.name] || emptyTribeRoles()[tribe.name];
       const used = roleAllocationTotal(alloc);
-      const row = state.tribeStats[t.name] || { population:t.population, unrest:0 };
+      const row = state.tribeStats[tribe.name] || { population:tribe.population, unrest:0 };
       const unrest = Math.round(row.unrest || 0);
-      return `<button class="rail-item${view === t.name ? ' sel' : ''}" data-muster-nav="${t.name}">` +
-        `${tribeBadge(t.name)}` +
-        `<span class="rail-name"><b>${t.name}</b><i>${used}/${cap} ${t("crews")}</i>` +
+      return `<button class="rail-item${view === tribe.name ? ' sel' : ''}" data-muster-nav="${tribe.name}">` +
+        `${tribeBadge(tribe.name)}` +
+        `<span class="rail-name"><b>${tribe.name}</b><i>${used}/${cap} ${t("crews")}</i>` +
           `<i class="unrest-bar" style="--uc:${unrestColor(unrest)}"><u style="width:${unrest}%"></u></i>` +
         `</span>` +
-        `${caseChip(t.name)}` +
+        `${caseChip(tribe.name)}` +
         `<span class="rail-tag${used < cap ? ' idle' : ''}">${Math.round(used/cap*100)}%</span>` +
       `</button>`;
     }).join('');
@@ -278,22 +278,22 @@ function renderRoleMuster(){
         `<span class="mini-head" data-role-head="${role.id}" title="${role.label} — ${role.hint}">${role.icon}<small>${role.short}</small></span>`).join('')}</div>` +
       `<div class="ov-act"><span class="head-tribe">${t('Plan')}</span></div>` +
     `</div>`;
-    const rows = TRIBES.map(t => {
-      const materials = tribeMaterialPlan(t.name);
-      const cap = tribeCrewCap(t.name);
-      const alloc = state.tribeRoles[t.name] || emptyTribeRoles()[t.name];
+    const rows = TRIBES.map(tribe => {
+      const materials = tribeMaterialPlan(tribe.name);
+      const cap = tribeCrewCap(tribe.name);
+      const alloc = state.tribeRoles[tribe.name] || emptyTribeRoles()[tribe.name];
       const used = roleAllocationTotal(alloc);
-      const isSource = musterCopyFrom === t.name;
+      const isSource = musterCopyFrom === tribe.name;
       const actions = isSource
         ? `<span class="copy-chip">source</span>`
         : musterCopyFrom
-          ? `<button class="paste-btn" data-paste-tribe="${t.name}" title="Copy ${musterCopyFrom}'s plan onto ${t.name}">Paste</button>`
-          : `<button class="copy-btn" data-copy-tribe="${t.name}" title="Copy ${t.name}'s plan to another tribe" aria-label="Copy ${t.name}'s plan">⧉</button>`;
-      return `<div class="ov-row${caseCounts[t.name] ? ' has-cases' : ''}" data-muster-nav="${t.name}" role="button" tabindex="0">` +
-        `<div class="ov-who">${tribeBadge(t.name)}<b>${t.name}</b>${caseChip(t.name)}${materials.gathered.wood || materials.gathered.stone ? `<small class="ov-levy" title="Contribution to camp">${materials.camp.wood}/${materials.gathered.wood} wood · ${materials.camp.stone}/${materials.gathered.stone} stone</small>` : ''}</div>` +
+          ? `<button class="paste-btn" data-paste-tribe="${tribe.name}" title="Copy ${musterCopyFrom}'s plan onto ${tribe.name}">Paste</button>`
+          : `<button class="copy-btn" data-copy-tribe="${tribe.name}" title="Copy ${tribe.name}'s plan to another tribe" aria-label="Copy ${tribe.name}'s plan">⧉</button>`;
+      return `<div class="ov-row${caseCounts[tribe.name] ? ' has-cases' : ''}" data-muster-nav="${tribe.name}" role="button" tabindex="0">` +
+        `<div class="ov-who">${tribeBadge(tribe.name)}<b>${tribe.name}</b>${caseChip(tribe.name)}${materials.gathered.wood || materials.gathered.stone ? `<small class="ov-levy" title="Contribution to camp">${materials.camp.wood}/${materials.gathered.wood} wood · ${materials.camp.stone}/${materials.gathered.stone} stone</small>` : ''}</div>` +
         `<div class="ov-crews"><b>${used}</b><i>/${cap}</i></div>` +
         `<div class="ov-roles">${LABOR_ROLES.map(role =>
-          `<span class="ov-cell" data-role-cell="${role.id}"${role.id === 'watch' && !canAssignRole(t.name, role.id) ? ' class="muted"' : ''} title="${role.label}">${alloc[role.id] || 0}</span>`).join('')}</div>` +
+          `<span class="ov-cell" data-role-cell="${role.id}"${role.id === 'watch' && !canAssignRole(tribe.name, role.id) ? ' class="muted"' : ''} title="${role.label}">${alloc[role.id] || 0}</span>`).join('')}</div>` +
         `<div class="ov-act">${actions}</div>` +
       `</div>`;
     });
@@ -535,13 +535,13 @@ function updateCampUI(){
   let campSel = state.campTribeSel;
   if (!campSel || !byTribe[campSel]) campSel = state.campTribeSel = TRIBES[0].name;
   $('campTribeRail').innerHTML =
-    TRIBES.map(t => {
-      const st = state.tribeStats[t.name] || { population:t.population };
-      const r = byTribe[t.name];
+    TRIBES.map(tribe => {
+      const st = state.tribeStats[tribe.name] || { population:tribe.population };
+      const r = byTribe[tribe.name];
       const unrest = Math.round(st.unrest || 0);
-      return `<button class="rail-item${t.name === campSel ? ' sel' : ''}" type="button" aria-pressed="${t.name === campSel}" data-camp-tribe="${t.name}">` +
-        `${tribeBadge(t.name)}` +
-        `<span class="rail-name"><b>${t.name}</b><i>${t('{n} represented', { n: r.rep })}</i>` +
+      return `<button class="rail-item${tribe.name === campSel ? ' sel' : ''}" type="button" aria-pressed="${tribe.name === campSel}" data-camp-tribe="${tribe.name}">` +
+        `${tribeBadge(tribe.name)}` +
+        `<span class="rail-name"><b>${tribe.name}</b><i>${t('{n} represented', { n: r.rep })}</i>` +
           `<i class="unrest-bar" style="--uc:${unrestColor(unrest)}"><u style="width:${unrest}%"></u></i>` +
         `</span>` +
         `<span class="rail-tag">${st.population.toLocaleString()}</span>` +
@@ -554,10 +554,10 @@ function updateCampUI(){
   for (const s of structures) if (s.kind === 'tent') tentsPerTribe[s.tribe || '—'] = (tentsPerTribe[s.tribe || '—']||0) + 1;
   for (const d of decor) if (d.kind === 'tent') tentsPerTribe[d.tribe || '—'] = (tentsPerTribe[d.tribe || '—']||0) + 1;
   $('campAllTribes').innerHTML =
-    TRIBES.map(t => {
-      const name = t.name;
+    TRIBES.map(tribe => {
+      const name = tribe.name;
       const r = byTribe[name];
-      const st = state.tribeStats[name] || { population:t.population, livestock:0 };
+      const st = state.tribeStats[name] || { population:tribe.population, livestock:0 };
       const tents = tentsPerTribe[name] || 0;
       const unrest = Math.round(st.unrest || 0);
       const traitsHtml = Object.entries(TRAITS).map(([id, tr]) =>

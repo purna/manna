@@ -200,20 +200,20 @@ function musterQuickFill(kind){
 function renderMusterRows(){
   const box = $('musterRows');
   if (!box) return;
-  box.innerHTML = TRIBES.map(t => {
-    const cap = tribeFightingMen(t.name);
+  box.innerHTML = TRIBES.map(tribe => {
+    const cap = tribeFightingMen(tribe.name);
     if (!cap){
       return `<div class="muster-row exempt" title="Numbers 1:47-49">` +
-        `<span class="mr-id">${tribeBadge(t.name, 22)}<div class="mr-name">${t.name}<small>${t("Priests — set apart for the tabernacle")}</small></div></span>` +
+        `<span class="mr-id">${tribeBadge(tribe.name, 22)}<div class="mr-name">${tribe.name}<small>${t("Priests — set apart for the tabernacle")}</small></div></span>` +
         `<span class="mr-exempt">${t("No war levy")}</span></div>`;
     }
     const step = musterStepFor(cap);
-    return `<div class="muster-row" data-tribe="${t.name}">` +
-      `<span class="mr-id">${tribeBadge(t.name, 22)}<div class="mr-name">${t.name}<small>up to ${cap.toLocaleString()} men</small></div></span>` +
+    return `<div class="muster-row" data-tribe="${tribe.name}">` +
+      `<span class="mr-id">${tribeBadge(tribe.name, 22)}<div class="mr-name">${tribe.name}<small>up to ${cap.toLocaleString()} men</small></div></span>` +
       `<span class="mr-step">` +
-        `<button type="button" data-muster-step="-1" data-muster-tribe="${t.name}" aria-label="Fewer men of ${t.name}">&#8722;</button>` +
-        `<input type="number" inputmode="numeric" min="0" max="${cap}" step="${step}" value="${musterDraft[t.name] || 0}" data-muster-input="${t.name}" aria-label="Men of ${t.name}">` +
-        `<button type="button" data-muster-step="1" data-muster-tribe="${t.name}" aria-label="More men of ${t.name}">&#43;</button>` +
+        `<button type="button" data-muster-step="-1" data-muster-tribe="${tribe.name}" aria-label="Fewer men of ${tribe.name}">&#8722;</button>` +
+        `<input type="number" inputmode="numeric" min="0" max="${cap}" step="${step}" value="${musterDraft[tribe.name] || 0}" data-muster-input="${tribe.name}" aria-label="Men of ${tribe.name}">` +
+        `<button type="button" data-muster-step="1" data-muster-tribe="${tribe.name}" aria-label="More men of ${tribe.name}">&#43;</button>` +
       `</span></div>`;
   }).join('');
 }

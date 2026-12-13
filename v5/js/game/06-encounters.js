@@ -329,7 +329,7 @@ function launchSiegeRaid(){
   const squads = siegeSquadCount(scale);
   const level = Math.min(2, Math.floor(state.stationIndex/3));
   const menPerSquad = Math.max(8, Math.min(900, Math.round(totalPopulation()/Math.max(1,squads))));
-  const title = `Year ${yearOfMonth()} · ${monthName()} — raid on the camp`;
+  const title = t('Year {y} · {m} — raid on the camp', { y: yearOfMonth(), m: monthName() });
   const byTribe = musterDraftFor('defend');
   const muster = { byTribe, total:musterDraftTotal(byTribe) };
   beginSiege({

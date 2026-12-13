@@ -670,7 +670,7 @@ function renderBattleOrders(panel,s){
   const focus = panel.contains(document.activeElement) ? document.activeElement.dataset.t || document.activeElement.dataset.a : '';
   const scroll = panel.querySelector(".sg-orders-body")?.scrollTop || 0;
   panel.innerHTML = `<header class="sg-orders-header"><div class="sg-kicker">${defending ? t('Camp defense') : t('War council')} · ${s.go ? t('Battle') : t('Deployment')}</div>
-    <h3>${opts.title || t(NAMES[G.city])}</h3><small>${opts.subtitle || ''}</small></header>
+    <h3>${t(opts.title || NAMES[G.city])}</h3><small>${opts.subtitle ? t(opts.subtitle) : ''}</small></header>
     <div class="sg-orders-body"><p class="sg-instruction">${defending ? (s.go
       ? t('Hold the grain stores and flock pens. Send reserves when the watch spots raiders.')
       : t('Choose a squad, then click a gold tile near the camp or a defense. Sound the horn when ready.'))
@@ -784,20 +784,20 @@ const okTile=(x,y)=>{
 function updateBattleHud(sim){
   const status = $("sgStat"), feed = $("sgLog"), reserve = $("sgReserve");
   let summary = "";
-  if (sim?.over) summary = sim.result?.win ? "Battle won" : "Battle lost";
+  if (sim?.over) summary = t(sim.result?.win ? "Battle won" : "Battle lost");
   else if (sim){
     const friendly = sim.sq.filter(q => q.hp > 0 && isAllied(q.side)).length;
     const enemy = sim.sq.filter(q => q.hp > 0 && !isAllied(q.side)).length;
     if (reserve){
-      const text = `Army points ${Math.floor(sim.res)} · ${friendly} squads on field`;
+      const text = t('Army points {n} · {d} squads on field', { n: Math.floor(sim.res), d: friendly });
       if (reserve.textContent !== text) reserve.textContent = text;
     }
-    if (!sim.go) summary = sim.mode === "defend" ? "Deploy the watch" : "Deploy your army";
+    if (!sim.go) summary = t(sim.mode === "defend" ? "Deploy the watch" : "Deploy your army");
     else {
-      summary = `${sim.paused ? "Paused" : "Battle"} ${Math.max(0, Math.ceil(BATTLE_LIMIT - sim.t))}s left · Your squads ${friendly} · ${sim.mode === "defend" ? "Raiders" : "Enemy defenders"} ${enemy}`;
+      summary = `${t(sim.paused ? "Paused" : "Battle")} ${Math.max(0, Math.ceil(BATTLE_LIMIT - sim.t))}${t("s left · Your squads {a} · {b} {c}", { a: friendly, b: t(sim.mode === "defend" ? "Raiders" : "Enemy defenders"), c: enemy })}`;
       if (sim.mode === "defend"){
         const saved = Math.round(100 * sim.bl.reduce((total,b) => total + (b.loot || 0),0) / Math.max(1,sim.total));
-        summary += ` · Wave ${sim.wt - sim.waves.length}/${sim.wt} · Stores ${saved}%${sim.storm ? " · Sandstorm" : ""}`;
+        summary += t(` · Wave ${sim.wt - sim.waves.length}/${sim.wt} · Stores ${saved}%`) + (sim.storm ? t(" · Sandstorm") : "");
       }
     }
   }

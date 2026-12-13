@@ -65,6 +65,8 @@ After editing game text, refresh the extraction:
 ```sh
 node scripts/extract-strings.mjs   # scans js sources -> /tmp/i18n-catalog.json
 node scripts/curate-strings.mjs    # writes locales/en + locales/fragments
+node scripts/scan-unwrapped.mjs    # audits: prose at UI sinks not yet inside t() (want: 0 pure-prose)
+node scripts/wrap-sinks.mjs        # codemod: wraps say()/toast() literals + template quasi prose in t()
 python3 - <<'EOF'                  # refresh ui.json from index.html
 import re, html, json
 src = open('index.html').read()

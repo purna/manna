@@ -73,7 +73,12 @@ async function i18nSetLocale(lang){
   I18N.locale = lang;
   try { localStorage.setItem(I18N_LANG_KEY, lang); } catch {}
   i18nApplyDOM();
+  for (const fn of I18N._listeners) { try { fn(lang); } catch {} }
 }
+I18N.setLocale = i18nSetLocale;          // public: switch language
+I18N.applyDOM = i18nApplyDOM;            // public: re-translate markup
+I18N.onChange = fn => { I18N._listeners.push(fn); };  // subscribe to switches
+I18N._listeners = [];
 
 /* Boot: read the manifest, restore the saved language, preload its strings. */
 (async function i18nBoot(){

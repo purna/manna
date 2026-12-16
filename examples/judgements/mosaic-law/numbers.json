@@ -1,0 +1,719 @@
+[
+  {
+    "id": "NUM-1-1-54",
+    "book": "Numbers",
+    "reference": "Numbers 1:1-54",
+    "title": "Census and Levite duties",
+    "category": "camp",
+    "revelationStage": "wilderness",
+    "applicationScope": "requires-review",
+    "recordType": "passage-group",
+    "reviewStatus": "draft",
+    "commandmentIds": [],
+    "relatedIds": [
+      "EXO-16-4-30",
+      "DEU-23-9-14"
+    ],
+    "biblicalConsequence": null,
+    "gameplayConsequence": null,
+    "scenarioIds": []
+  },
+  {
+    "id": "NUM-2-1-34",
+    "book": "Numbers",
+    "reference": "Numbers 2:1-34",
+    "title": "Tribal camp arrangement",
+    "category": "camp",
+    "revelationStage": "wilderness",
+    "applicationScope": "requires-review",
+    "recordType": "passage-group",
+    "reviewStatus": "draft",
+    "commandmentIds": [],
+    "relatedIds": [
+      "EXO-16-4-30",
+      "DEU-23-9-14"
+    ],
+    "biblicalConsequence": null,
+    "gameplayConsequence": null,
+    "scenarioIds": []
+  },
+  {
+    "id": "NUM-3-1-51",
+    "book": "Numbers",
+    "reference": "Numbers 3:1-51",
+    "title": "Levite assignments and firstborn redemption",
+    "category": "priesthood",
+    "revelationStage": "wilderness",
+    "applicationScope": "requires-review",
+    "recordType": "passage-group",
+    "reviewStatus": "draft",
+    "commandmentIds": [],
+    "relatedIds": [
+      "EXO-28-1-43",
+      "EXO-29-1-46",
+      "LEV-8-1-36",
+      "LEV-10-8-20",
+      "LEV-21-1-24",
+      "LEV-22-1-16",
+      "DEU-18-1-8"
+    ],
+    "biblicalConsequence": null,
+    "gameplayConsequence": null,
+    "scenarioIds": []
+  },
+  {
+    "id": "NUM-4-1-49",
+    "book": "Numbers",
+    "reference": "Numbers 4:1-49",
+    "title": "Transport of sanctuary objects",
+    "category": "sanctuary",
+    "revelationStage": "wilderness",
+    "applicationScope": "requires-review",
+    "recordType": "passage-group",
+    "reviewStatus": "draft",
+    "commandmentIds": [],
+    "relatedIds": [
+      "EXO-25-1-40",
+      "EXO-26-1-37",
+      "EXO-27-1-21",
+      "EXO-30-1-38",
+      "LEV-24-1-9"
+    ],
+    "biblicalConsequence": null,
+    "gameplayConsequence": null,
+    "scenarioIds": []
+  },
+  {
+    "id": "NUM-5-1-4",
+    "book": "Numbers",
+    "reference": "Numbers 5:1-4",
+    "title": "Camp ritual separation",
+    "category": "purity",
+    "revelationStage": "wilderness",
+    "applicationScope": "requires-review",
+    "recordType": "passage-group",
+    "reviewStatus": "draft",
+    "commandmentIds": [
+      "RAM-P-031",
+      "RAM-N-077"
+    ],
+    "relatedIds": [
+      "LEV-12-1-8",
+      "LEV-13-1-59",
+      "LEV-14-1-57",
+      "LEV-15-1-33"
+    ],
+    "biblicalConsequence": null,
+    "gameplayConsequence": null,
+    "scenarioIds": []
+  },
+  {
+    "id": "NUM-5-5-10",
+    "book": "Numbers",
+    "reference": "Numbers 5:5-10",
+    "title": "Confession and restitution",
+    "category": "property",
+    "revelationStage": "wilderness",
+    "applicationScope": "requires-review",
+    "recordType": "passage-group",
+    "reviewStatus": "draft",
+    "commandmentIds": [
+      "RAM-P-073"
+    ],
+    "relatedIds": [
+      "EXO-21-28-36",
+      "EXO-22-1-4",
+      "EXO-22-5-6",
+      "EXO-22-7-15",
+      "LEV-6-1-7",
+      "LEV-25-23-34",
+      "DEU-19-14",
+      "DEU-22-1-4"
+    ],
+    "biblicalConsequence": null,
+    "gameplayConsequence": null,
+    "scenarioIds": []
+  },
+  {
+    "id": "NUM-5-11-31",
+    "book": "Numbers",
+    "reference": "Numbers 5:11-31",
+    "title": "Ancient jealousy ordeal",
+    "category": "family",
+    "revelationStage": "wilderness",
+    "applicationScope": "requires-review",
+    "recordType": "passage-group",
+    "reviewStatus": "draft",
+    "commandmentIds": [
+      "RAM-P-223",
+      "RAM-N-104",
+      "RAM-N-105"
+    ],
+    "relatedIds": [
+      "EXO-22-16-17",
+      "LEV-18-1-30",
+      "DEU-21-10-14",
+      "DEU-21-15-17",
+      "DEU-21-18-21",
+      "DEU-22-13-30",
+      "DEU-24-1-4",
+      "DEU-25-5-10"
+    ],
+    "biblicalConsequence": null,
+    "gameplayConsequence": null,
+    "scenarioIds": []
+  },
+  {
+    "id": "NUM-6-1-21",
+    "book": "Numbers",
+    "reference": "Numbers 6:1-21",
+    "title": "Nazirite vows",
+    "category": "worship",
+    "revelationStage": "wilderness",
+    "applicationScope": "requires-review",
+    "recordType": "passage-group",
+    "reviewStatus": "draft",
+    "commandmentIds": [
+      "RAM-P-092",
+      "RAM-P-093",
+      "RAM-N-202",
+      "RAM-N-203",
+      "RAM-N-204",
+      "RAM-N-205",
+      "RAM-N-206",
+      "RAM-N-207",
+      "RAM-N-208",
+      "RAM-N-209"
+    ],
+    "relatedIds": [
+      "EXO-13-1-16",
+      "EXO-20-22-26",
+      "EXO-22-18-20",
+      "LEV-19-26-31",
+      "LEV-27-1-34",
+      "DEU-12-1-32",
+      "DEU-13-1-18",
+      "DEU-18-9-22"
+    ],
+    "biblicalConsequence": null,
+    "gameplayConsequence": null,
+    "scenarioIds": []
+  },
+  {
+    "id": "NUM-6-22-27",
+    "book": "Numbers",
+    "reference": "Numbers 6:22-27",
+    "title": "Priestly blessing",
+    "category": "priesthood",
+    "revelationStage": "wilderness",
+    "applicationScope": "requires-review",
+    "recordType": "passage-group",
+    "reviewStatus": "draft",
+    "commandmentIds": [
+      "RAM-P-026"
+    ],
+    "relatedIds": [
+      "EXO-28-1-43",
+      "EXO-29-1-46",
+      "LEV-8-1-36",
+      "LEV-10-8-20",
+      "LEV-21-1-24",
+      "LEV-22-1-16",
+      "DEU-18-1-8"
+    ],
+    "biblicalConsequence": null,
+    "gameplayConsequence": null,
+    "scenarioIds": []
+  },
+  {
+    "id": "NUM-8-1-26",
+    "book": "Numbers",
+    "reference": "Numbers 8:1-26",
+    "title": "Lamp service and Levite consecration",
+    "category": "priesthood",
+    "revelationStage": "wilderness",
+    "applicationScope": "requires-review",
+    "recordType": "passage-group",
+    "reviewStatus": "draft",
+    "commandmentIds": [],
+    "relatedIds": [
+      "EXO-28-1-43",
+      "EXO-29-1-46",
+      "LEV-8-1-36",
+      "LEV-10-8-20",
+      "LEV-21-1-24",
+      "LEV-22-1-16",
+      "DEU-18-1-8"
+    ],
+    "biblicalConsequence": null,
+    "gameplayConsequence": null,
+    "scenarioIds": []
+  },
+  {
+    "id": "NUM-9-1-14",
+    "book": "Numbers",
+    "reference": "Numbers 9:1-14",
+    "title": "Passover and second Passover",
+    "category": "festival",
+    "revelationStage": "wilderness",
+    "applicationScope": "requires-review",
+    "recordType": "passage-group",
+    "reviewStatus": "draft",
+    "commandmentIds": [
+      "RAM-P-057",
+      "RAM-P-058",
+      "RAM-N-119",
+      "RAM-N-122"
+    ],
+    "relatedIds": [
+      "EXO-12-1-14",
+      "EXO-12-15-20",
+      "EXO-12-43-49",
+      "EXO-23-14-19",
+      "EXO-31-12-17",
+      "EXO-35-1-3",
+      "LEV-16-1-34",
+      "LEV-23-1-44"
+    ],
+    "biblicalConsequence": null,
+    "gameplayConsequence": null,
+    "scenarioIds": []
+  },
+  {
+    "id": "NUM-10-1-10",
+    "book": "Numbers",
+    "reference": "Numbers 10:1-10",
+    "title": "Trumpets for assembly, travel and worship",
+    "category": "camp",
+    "revelationStage": "wilderness",
+    "applicationScope": "requires-review",
+    "recordType": "passage-group",
+    "reviewStatus": "draft",
+    "commandmentIds": [
+      "RAM-P-059"
+    ],
+    "relatedIds": [
+      "EXO-16-4-30",
+      "DEU-23-9-14"
+    ],
+    "biblicalConsequence": null,
+    "gameplayConsequence": null,
+    "scenarioIds": []
+  },
+  {
+    "id": "NUM-15-1-21",
+    "book": "Numbers",
+    "reference": "Numbers 15:1-21",
+    "title": "Offerings in the land and first dough",
+    "category": "offerings",
+    "revelationStage": "wilderness",
+    "applicationScope": "requires-review",
+    "recordType": "passage-group",
+    "reviewStatus": "draft",
+    "commandmentIds": [
+      "RAM-P-133"
+    ],
+    "relatedIds": [
+      "LEV-1-1-17",
+      "LEV-2-1-16",
+      "LEV-3-1-17",
+      "LEV-4-1-35",
+      "LEV-5-1-13",
+      "LEV-5-14-19",
+      "LEV-6-8-30",
+      "LEV-7-1-38"
+    ],
+    "biblicalConsequence": null,
+    "gameplayConsequence": null,
+    "scenarioIds": []
+  },
+  {
+    "id": "NUM-15-22-31",
+    "book": "Numbers",
+    "reference": "Numbers 15:22-31",
+    "title": "Inadvertent and defiant wrongdoing",
+    "category": "offerings",
+    "revelationStage": "wilderness",
+    "applicationScope": "requires-review",
+    "recordType": "passage-group",
+    "reviewStatus": "draft",
+    "commandmentIds": [],
+    "relatedIds": [
+      "LEV-1-1-17",
+      "LEV-2-1-16",
+      "LEV-3-1-17",
+      "LEV-4-1-35",
+      "LEV-5-1-13",
+      "LEV-5-14-19",
+      "LEV-6-8-30",
+      "LEV-7-1-38"
+    ],
+    "biblicalConsequence": null,
+    "gameplayConsequence": null,
+    "scenarioIds": []
+  },
+  {
+    "id": "NUM-15-32-36",
+    "book": "Numbers",
+    "reference": "Numbers 15:32-36",
+    "title": "Sabbath violation narrative",
+    "category": "justice",
+    "revelationStage": "wilderness",
+    "applicationScope": "requires-review",
+    "recordType": "passage-group",
+    "reviewStatus": "draft",
+    "commandmentIds": [],
+    "relatedIds": [
+      "EXO-18-13-26",
+      "EXO-21-12-17",
+      "EXO-21-18-27",
+      "EXO-23-1-9",
+      "LEV-19-11-18",
+      "LEV-20-1-27",
+      "LEV-24-10-23",
+      "DEU-1-9-18"
+    ],
+    "biblicalConsequence": null,
+    "gameplayConsequence": null,
+    "scenarioIds": []
+  },
+  {
+    "id": "NUM-15-37-41",
+    "book": "Numbers",
+    "reference": "Numbers 15:37-41",
+    "title": "Garment tassels",
+    "category": "covenant",
+    "revelationStage": "wilderness",
+    "applicationScope": "requires-review",
+    "recordType": "passage-group",
+    "reviewStatus": "draft",
+    "commandmentIds": [
+      "RAM-P-014",
+      "RAM-N-047"
+    ],
+    "relatedIds": [
+      "GEN-1-28",
+      "GEN-2-16-17",
+      "GEN-9-1-7",
+      "GEN-17-9-14",
+      "EXO-20-1-17",
+      "EXO-22-28-31",
+      "EXO-34-10-26",
+      "LEV-19-1-8"
+    ],
+    "biblicalConsequence": null,
+    "gameplayConsequence": null,
+    "scenarioIds": []
+  },
+  {
+    "id": "NUM-18-1-32",
+    "book": "Numbers",
+    "reference": "Numbers 18:1-32",
+    "title": "Priest and Levite duties, portions and tithes",
+    "category": "priesthood",
+    "revelationStage": "wilderness",
+    "applicationScope": "requires-review",
+    "recordType": "passage-group",
+    "reviewStatus": "draft",
+    "commandmentIds": [
+      "RAM-P-022",
+      "RAM-P-023",
+      "RAM-P-080",
+      "RAM-P-127",
+      "RAM-P-129",
+      "RAM-N-067",
+      "RAM-N-072",
+      "RAM-N-074",
+      "RAM-N-108"
+    ],
+    "relatedIds": [
+      "EXO-28-1-43",
+      "EXO-29-1-46",
+      "LEV-8-1-36",
+      "LEV-10-8-20",
+      "LEV-21-1-24",
+      "LEV-22-1-16",
+      "DEU-18-1-8"
+    ],
+    "biblicalConsequence": null,
+    "gameplayConsequence": null,
+    "scenarioIds": []
+  },
+  {
+    "id": "NUM-19-1-22",
+    "book": "Numbers",
+    "reference": "Numbers 19:1-22",
+    "title": "Red heifer and corpse impurity",
+    "category": "purity",
+    "revelationStage": "wilderness",
+    "applicationScope": "requires-review",
+    "recordType": "passage-group",
+    "reviewStatus": "draft",
+    "commandmentIds": [
+      "RAM-P-107",
+      "RAM-P-108",
+      "RAM-P-113"
+    ],
+    "relatedIds": [
+      "LEV-12-1-8",
+      "LEV-13-1-59",
+      "LEV-14-1-57",
+      "LEV-15-1-33"
+    ],
+    "biblicalConsequence": null,
+    "gameplayConsequence": null,
+    "scenarioIds": []
+  },
+  {
+    "id": "NUM-27-1-11",
+    "book": "Numbers",
+    "reference": "Numbers 27:1-11",
+    "title": "Inheritance where there is no son",
+    "category": "family",
+    "revelationStage": "wilderness",
+    "applicationScope": "requires-review",
+    "recordType": "passage-group",
+    "reviewStatus": "draft",
+    "commandmentIds": [
+      "RAM-P-248"
+    ],
+    "relatedIds": [
+      "EXO-22-16-17",
+      "LEV-18-1-30",
+      "DEU-21-10-14",
+      "DEU-21-15-17",
+      "DEU-21-18-21",
+      "DEU-22-13-30",
+      "DEU-24-1-4",
+      "DEU-25-5-10"
+    ],
+    "biblicalConsequence": null,
+    "gameplayConsequence": null,
+    "scenarioIds": []
+  },
+  {
+    "id": "NUM-28-1-31",
+    "book": "Numbers",
+    "reference": "Numbers 28:1-31",
+    "title": "Daily, weekly, monthly and festival offerings",
+    "category": "offerings",
+    "revelationStage": "wilderness",
+    "applicationScope": "requires-review",
+    "recordType": "passage-group",
+    "reviewStatus": "draft",
+    "commandmentIds": [
+      "RAM-P-039",
+      "RAM-P-041",
+      "RAM-P-042",
+      "RAM-P-043",
+      "RAM-P-045",
+      "RAM-N-325"
+    ],
+    "relatedIds": [
+      "LEV-1-1-17",
+      "LEV-2-1-16",
+      "LEV-3-1-17",
+      "LEV-4-1-35",
+      "LEV-5-1-13",
+      "LEV-5-14-19",
+      "LEV-6-8-30",
+      "LEV-7-1-38"
+    ],
+    "biblicalConsequence": null,
+    "gameplayConsequence": null,
+    "scenarioIds": []
+  },
+  {
+    "id": "NUM-29-1-40",
+    "book": "Numbers",
+    "reference": "Numbers 29:1-40",
+    "title": "Autumn festival offerings",
+    "category": "offerings",
+    "revelationStage": "wilderness",
+    "applicationScope": "requires-review",
+    "recordType": "passage-group",
+    "reviewStatus": "draft",
+    "commandmentIds": [
+      "RAM-P-047",
+      "RAM-P-048",
+      "RAM-P-050",
+      "RAM-P-051",
+      "RAM-P-170"
+    ],
+    "relatedIds": [
+      "LEV-1-1-17",
+      "LEV-2-1-16",
+      "LEV-3-1-17",
+      "LEV-4-1-35",
+      "LEV-5-1-13",
+      "LEV-5-14-19",
+      "LEV-6-8-30",
+      "LEV-7-1-38"
+    ],
+    "biblicalConsequence": null,
+    "gameplayConsequence": null,
+    "scenarioIds": []
+  },
+  {
+    "id": "NUM-30-1-16",
+    "book": "Numbers",
+    "reference": "Numbers 30:1-16",
+    "title": "Vows and household authority",
+    "category": "family",
+    "revelationStage": "wilderness",
+    "applicationScope": "requires-review",
+    "recordType": "passage-group",
+    "reviewStatus": "draft",
+    "commandmentIds": [
+      "RAM-P-094",
+      "RAM-P-095"
+    ],
+    "relatedIds": [
+      "EXO-22-16-17",
+      "LEV-18-1-30",
+      "DEU-21-10-14",
+      "DEU-21-15-17",
+      "DEU-21-18-21",
+      "DEU-22-13-30",
+      "DEU-24-1-4",
+      "DEU-25-5-10"
+    ],
+    "biblicalConsequence": null,
+    "gameplayConsequence": null,
+    "scenarioIds": []
+  },
+  {
+    "id": "NUM-31-19-54",
+    "book": "Numbers",
+    "reference": "Numbers 31:19-54",
+    "title": "Postwar purification and distribution",
+    "category": "warfare",
+    "revelationStage": "wilderness",
+    "applicationScope": "requires-review",
+    "recordType": "passage-group",
+    "reviewStatus": "draft",
+    "commandmentIds": [],
+    "relatedIds": [
+      "DEU-20-1-20",
+      "DEU-25-17-19"
+    ],
+    "biblicalConsequence": null,
+    "gameplayConsequence": null,
+    "scenarioIds": []
+  },
+  {
+    "id": "NUM-33-50-56",
+    "book": "Numbers",
+    "reference": "Numbers 33:50-56",
+    "title": "Settlement instructions",
+    "category": "settlement",
+    "revelationStage": "wilderness",
+    "applicationScope": "requires-review",
+    "recordType": "passage-group",
+    "reviewStatus": "draft",
+    "commandmentIds": [],
+    "relatedIds": [
+      "EXO-23-20-33",
+      "DEU-7-1-26"
+    ],
+    "biblicalConsequence": null,
+    "gameplayConsequence": null,
+    "scenarioIds": []
+  },
+  {
+    "id": "NUM-34-1-29",
+    "book": "Numbers",
+    "reference": "Numbers 34:1-29",
+    "title": "Land boundaries and allocation",
+    "category": "settlement",
+    "revelationStage": "wilderness",
+    "applicationScope": "requires-review",
+    "recordType": "passage-group",
+    "reviewStatus": "draft",
+    "commandmentIds": [],
+    "relatedIds": [
+      "EXO-23-20-33",
+      "DEU-7-1-26"
+    ],
+    "biblicalConsequence": null,
+    "gameplayConsequence": null,
+    "scenarioIds": []
+  },
+  {
+    "id": "NUM-35-1-8",
+    "book": "Numbers",
+    "reference": "Numbers 35:1-8",
+    "title": "Levite towns",
+    "category": "settlement",
+    "revelationStage": "wilderness",
+    "applicationScope": "requires-review",
+    "recordType": "passage-group",
+    "reviewStatus": "draft",
+    "commandmentIds": [
+      "RAM-P-183"
+    ],
+    "relatedIds": [
+      "EXO-23-20-33",
+      "DEU-7-1-26"
+    ],
+    "biblicalConsequence": null,
+    "gameplayConsequence": null,
+    "scenarioIds": []
+  },
+  {
+    "id": "NUM-35-9-34",
+    "book": "Numbers",
+    "reference": "Numbers 35:9-34",
+    "title": "Refuge, homicide, witnesses and ransom",
+    "category": "justice",
+    "revelationStage": "wilderness",
+    "applicationScope": "requires-review",
+    "recordType": "passage-group",
+    "reviewStatus": "draft",
+    "commandmentIds": [
+      "RAM-P-225",
+      "RAM-N-291",
+      "RAM-N-292",
+      "RAM-N-295",
+      "RAM-N-296"
+    ],
+    "relatedIds": [
+      "EXO-18-13-26",
+      "EXO-21-12-17",
+      "EXO-21-18-27",
+      "EXO-23-1-9",
+      "LEV-19-11-18",
+      "LEV-20-1-27",
+      "LEV-24-10-23",
+      "DEU-1-9-18"
+    ],
+    "biblicalConsequence": null,
+    "gameplayConsequence": null,
+    "scenarioIds": []
+  },
+  {
+    "id": "NUM-36-1-13",
+    "book": "Numbers",
+    "reference": "Numbers 36:1-13",
+    "title": "Tribal inheritance and marriage",
+    "category": "family",
+    "revelationStage": "wilderness",
+    "applicationScope": "requires-review",
+    "recordType": "passage-group",
+    "reviewStatus": "draft",
+    "commandmentIds": [],
+    "relatedIds": [
+      "EXO-22-16-17",
+      "LEV-18-1-30",
+      "DEU-21-10-14",
+      "DEU-21-15-17",
+      "DEU-21-18-21",
+      "DEU-22-13-30",
+      "DEU-24-1-4",
+      "DEU-25-5-10"
+    ],
+    "biblicalConsequence": null,
+    "gameplayConsequence": null,
+    "scenarioIds": []
+  }
+]

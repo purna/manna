@@ -1,4 +1,4 @@
-# MANNA — Weekly Campaign Implementation Plan
+# MANNA - Weekly Campaign Implementation Plan
 
 Updated: 2 December 2026  
 Authority: [Source of Truth](SOURCE_OF_TRUTH.md)  
@@ -14,7 +14,7 @@ This plan turns the agreed weekly campaign direction into small, testable implem
 - Random outcomes use the existing deterministic seed stream.
 - UI panels display and submit decisions; they do not own separate copies of population, resources or scores.
 
-## Phase 0 — baseline and state audit
+## Phase 0 - baseline and state audit
 
 - [ ] Record the current state schema, save version and all existing population, tribe, flock, food, water, wood, stone, faith, order, camp-layout, army and calendar fields.
 - [ ] Trace existing month advancement, weekly watch reset, camp raid, migration and named-battle triggers in `v4/index.html` and supporting modules.
@@ -25,11 +25,11 @@ This plan turns the agreed weekly campaign direction into small, testable implem
 
 **Exit:** a field map and event timeline; no gameplay behaviour changed.
 
-## Phase 1 — calendar and weekly resolver
+## Phase 1 - calendar and weekly resolver
 
 - [ ] Introduce a central campaign calendar: week number, month number, year number and configurable weeks per month.
 - [ ] Use four weeks per campaign month initially (48 weeks/year), configurable in one place.
-- [ ] Define phases: review → assign → lead/prepare → resolve → report.
+- [ ] Define phases: review, assign, lead/prepare, resolve, report.
 - [ ] Make weekly resolution idempotent: a week cannot resolve twice after reload or repeated UI action.
 - [ ] Integrate existing weekly watch reset/re-pitch at the correct boundary.
 - [ ] Preserve monthly raid and scheduled encounter hooks at month end; preserve year-40 deadline and station progression.
@@ -37,9 +37,9 @@ This plan turns the agreed weekly campaign direction into small, testable implem
 
 **Exit:** calendar tests pass and week-by-week advancement cannot skip or duplicate monthly/yearly events.
 
-## Phase 2 — shared camp condition and report
+## Phase 2 - shared camp condition and report
 
-- [ ] Add camp-level health/wellbeing, hunger/food security, thirst/water security, faith and order/peace tracks (0–100).
+- [ ] Add camp-level health/wellbeing, hunger/food security, thirst/water security, faith and order/peace tracks (0-100).
 - [ ] Keep Moses' personal warmth/stamina/survival vitals distinct from camp condition tracks.
 - [ ] Add a weekly report recording each track's start, gains, losses, end value and reason.
 - [ ] Add one game-over handler for any camp track reaching zero, with the cause in the ending summary.
@@ -48,7 +48,7 @@ This plan turns the agreed weekly campaign direction into small, testable implem
 
 **Exit:** condition changes are deterministic, explainable and visible in every interface.
 
-## Phase 3 — workforce assignments and weekly production
+## Phase 3 - workforce assignments and weekly production
 
 - [ ] Model available workforce by tribe and availability.
 - [ ] Add weekly assignment categories: manna/quail, water, wood, stone, watch and rest.
@@ -62,7 +62,7 @@ This plan turns the agreed weekly campaign direction into small, testable implem
 
 **Exit:** the player allocates a workforce, forecasts the week, resolves it and sees explainable store/condition changes.
 
-## Phase 4 — population and flock growth
+## Phase 4 - population and flock growth
 
 - [ ] Define weekly population growth/decline and per-tribe totals.
 - [ ] Define flock birth, loss, food and water dependencies.
@@ -74,7 +74,7 @@ This plan turns the agreed weekly campaign direction into small, testable implem
 
 **Exit:** population and flocks can grow sustainably, and growth creates understandable resource and defence pressure.
 
-## Phase 5 — judgement, disputes and order
+## Phase 5 - judgement, disputes and order
 
 - [ ] Connect City Gate/Judgement decisions to shared faith and order tracks.
 - [ ] Add/route citizen disputes, crimes and grievances into a weekly queue.
@@ -84,7 +84,7 @@ This plan turns the agreed weekly campaign direction into small, testable implem
 
 **Exit:** Moses' leadership decisions affect the same camp state used by workforce and camp views.
 
-## Phase 6 — watch, raids and recovery
+## Phase 6 - watch, raids and recovery
 
 - [ ] Connect weekly watch assignments to placed sentries/watchtowers and defensive coverage.
 - [ ] Preserve existing scout intel and expected-loss preview.
@@ -95,7 +95,7 @@ This plan turns the agreed weekly campaign direction into small, testable implem
 
 **Exit:** watch assignments and camp layout both matter; raid consequences persist across all three interfaces.
 
-## Phase 7 — migration and campaign battles
+## Phase 7 - migration and campaign battles
 
 - [ ] Trigger migration when the pillar advances or a location becomes unsustainable under story rules.
 - [ ] Pack/re-pitch structures and defences without losing stores, population, assignments or tribe quarters.
@@ -105,7 +105,7 @@ This plan turns the agreed weekly campaign direction into small, testable implem
 
 **Exit:** the campaign moves between stations and completes the final objective without state loss.
 
-## Phase 8 — shared interface and onboarding
+## Phase 8 - shared interface and onboarding
 
 - [ ] Ensure camp layout, workforce management and Moses play read/write the same campaign state.
 - [ ] Add clear navigation between the three interfaces without resetting the current week.
@@ -116,7 +116,7 @@ This plan turns the agreed weekly campaign direction into small, testable implem
 
 **Exit:** a new player understands the weekly loop and can switch interfaces without contradictory information.
 
-## Phase 9 — release and regression
+## Phase 9 - release and regression
 
 - [ ] Add unit tests for calendar, resolver, production, consumption, fatigue, growth, judgement, raids, migration and game-over.
 - [ ] Add deterministic fixtures for successful, stressed and failed weeks.

@@ -1,0 +1,638 @@
+{
+  "version": "0.6.1",
+  "milestone": "0.5",
+  "status": "draft-editorial-supplement",
+  "note": "These are selected instructions and narrative precedents for historical study, not additional numbered commandments. Narrative stage is a broad reading label, not a date, application window or campaign unlock. Verse overlaps are reading aids, not equivalence. No gameplay effects or cases are enabled.",
+  "types": {
+    "recurring": "Recurring instruction",
+    "one-off": "One-off instruction",
+    "exception": "Conditional exception",
+    "role-specific": "Role-specific duty",
+    "land-dependent": "Land-dependent instruction"
+  },
+  "entries": [
+    {
+      "id": "WILD-MANNA-DAILY",
+      "title": "Gather manna by household need",
+      "type": "recurring",
+      "narrativeStage": "exodus",
+      "references": [
+        {
+          "reference": "Exodus 16:4–5, 16–18, 21",
+          "url": "https://mechon-mamre.org/p/pt/pt0216.htm"
+        }
+      ],
+      "summary": "Each household gathers its daily portion according to the number of people in the tent.",
+      "scopeNote": "Manna routine, not a rule for storing other food.",
+      "reviewStatus": "draft",
+      "gameplayConsequence": null,
+      "books": [
+        "Exodus"
+      ],
+      "overlappingPassageGroupIds": [
+        "EXO-16-4-30"
+      ],
+      "overlappingCommandmentIds": [],
+      "contextNoteIds": []
+    },
+    {
+      "id": "WILD-MANNA-OVERNIGHT",
+      "title": "Ordinary-day manna does not carry over",
+      "type": "recurring",
+      "narrativeStage": "exodus",
+      "references": [
+        {
+          "reference": "Exodus 16:19–21",
+          "url": "https://mechon-mamre.org/p/pt/pt0216.htm"
+        }
+      ],
+      "summary": "Moses tells the people not to leave their ordinary daily manna until morning.",
+      "scopeNote": "The sixth-day reserve is the stated exception.",
+      "reviewStatus": "draft",
+      "gameplayConsequence": null,
+      "books": [
+        "Exodus"
+      ],
+      "overlappingPassageGroupIds": [
+        "EXO-16-4-30"
+      ],
+      "overlappingCommandmentIds": [],
+      "contextNoteIds": []
+    },
+    {
+      "id": "WILD-MANNA-SABBATH",
+      "title": "Keep the sixth-day manna reserve",
+      "type": "exception",
+      "narrativeStage": "exodus",
+      "references": [
+        {
+          "reference": "Exodus 16:22–30",
+          "url": "https://mechon-mamre.org/p/pt/pt0216.htm"
+        }
+      ],
+      "summary": "The sixth day provides a double portion; prepare it and keep the remainder for the Sabbath, when there is no gathering.",
+      "scopeNote": "Keep this distinct from the general Sabbath commandments.",
+      "reviewStatus": "draft",
+      "gameplayConsequence": null,
+      "books": [
+        "Exodus"
+      ],
+      "overlappingPassageGroupIds": [
+        "EXO-16-4-30"
+      ],
+      "overlappingCommandmentIds": [
+        "RAM-N-321"
+      ],
+      "contextNoteIds": []
+    },
+    {
+      "id": "WILD-MANNA-MEMORIAL",
+      "title": "Keep a memorial portion of manna",
+      "type": "one-off",
+      "narrativeStage": "exodus",
+      "references": [
+        {
+          "reference": "Exodus 16:32–34",
+          "url": "https://mechon-mamre.org/p/pt/pt0216.htm"
+        }
+      ],
+      "summary": "Aaron is told to preserve an omer as a memorial for later generations.",
+      "scopeNote": "A narrative instruction to preserve one memorial portion, not a routine resource allocation.",
+      "reviewStatus": "draft",
+      "gameplayConsequence": null,
+      "books": [
+        "Exodus"
+      ],
+      "overlappingPassageGroupIds": [],
+      "overlappingCommandmentIds": [],
+      "contextNoteIds": []
+    },
+    {
+      "id": "WILD-HOREB-WATER",
+      "title": "Water from the rock at Horeb",
+      "type": "one-off",
+      "narrativeStage": "exodus",
+      "references": [
+        {
+          "reference": "Exodus 17:1–7",
+          "url": "https://mechon-mamre.org/p/pt/pt0217.htm"
+        }
+      ],
+      "summary": "At Rephidim, Moses is directed to go before the people with elders; the source of water is the rock at Horeb.",
+      "scopeNote": "Do not treat this as a reusable way to find water or merge it with the Kadesh account.",
+      "reviewStatus": "draft",
+      "gameplayConsequence": null,
+      "books": [
+        "Exodus"
+      ],
+      "overlappingPassageGroupIds": [],
+      "overlappingCommandmentIds": [],
+      "contextNoteIds": []
+    },
+    {
+      "id": "WILD-JUDGES",
+      "title": "Share the work of judging disputes",
+      "type": "recurring",
+      "narrativeStage": "exodus",
+      "references": [
+        {
+          "reference": "Exodus 18:13–26",
+          "url": "https://mechon-mamre.org/p/pt/pt0218.htm"
+        }
+      ],
+      "summary": "Jethro proposes that appointed judges handle ordinary matters and bring difficult cases to Moses; Moses adopts the arrangement.",
+      "scopeNote": "Narrative precedent; Jethro’s advice is not itself a newly numbered commandment.",
+      "reviewStatus": "draft",
+      "gameplayConsequence": null,
+      "books": [
+        "Exodus"
+      ],
+      "overlappingPassageGroupIds": [
+        "EXO-18-13-26"
+      ],
+      "overlappingCommandmentIds": [],
+      "contextNoteIds": []
+    },
+    {
+      "id": "WILD-SINAI-PREPARATION",
+      "title": "Prepare for the meeting at Sinai",
+      "type": "one-off",
+      "narrativeStage": "sinai",
+      "references": [
+        {
+          "reference": "Exodus 19:10–15",
+          "url": "https://mechon-mamre.org/p/pt/pt0219.htm"
+        }
+      ],
+      "summary": "The people prepare for the third day, with a boundary around the mountain during this encounter.",
+      "scopeNote": "Specific to the Sinai encounter; not a generic camp-access rule.",
+      "reviewStatus": "draft",
+      "gameplayConsequence": null,
+      "books": [
+        "Exodus"
+      ],
+      "overlappingPassageGroupIds": [],
+      "overlappingCommandmentIds": [],
+      "contextNoteIds": []
+    },
+    {
+      "id": "WILD-TABERNACLE-GIFTS",
+      "title": "Accept willing gifts for the Tabernacle",
+      "type": "one-off",
+      "narrativeStage": "sinai",
+      "references": [
+        {
+          "reference": "Exodus 25:1–9",
+          "url": "https://mechon-mamre.org/p/pt/pt0225.htm"
+        },
+        {
+          "reference": "Exodus 35:4–29",
+          "url": "https://mechon-mamre.org/p/pt/pt0235.htm"
+        }
+      ],
+      "summary": "Collect voluntarily offered materials for the sanctuary, and involve those skilled in its work.",
+      "scopeNote": "Do not convert these offerings into compulsory taxes.",
+      "reviewStatus": "draft",
+      "gameplayConsequence": null,
+      "books": [
+        "Exodus"
+      ],
+      "overlappingPassageGroupIds": [
+        "EXO-25-1-40"
+      ],
+      "overlappingCommandmentIds": [
+        "RAM-P-020"
+      ],
+      "contextNoteIds": []
+    },
+    {
+      "id": "WILD-TABERNACLE-SETUP",
+      "title": "Set up the Tabernacle on the stated date",
+      "type": "one-off",
+      "narrativeStage": "sinai",
+      "references": [
+        {
+          "reference": "Exodus 40:1–33",
+          "url": "https://mechon-mamre.org/p/pt/pt0240.htm"
+        }
+      ],
+      "summary": "Moses receives setup instructions; the account places the erection on the first day of the first month in year two.",
+      "scopeNote": "Separate the initial erection from later transport and assembly.",
+      "reviewStatus": "draft",
+      "gameplayConsequence": null,
+      "books": [
+        "Exodus"
+      ],
+      "overlappingPassageGroupIds": [],
+      "overlappingCommandmentIds": [],
+      "contextNoteIds": []
+    },
+    {
+      "id": "WILD-TABERNACLE-CLOUD",
+      "title": "Camp or travel according to the cloud",
+      "type": "recurring",
+      "narrativeStage": "sinai",
+      "references": [
+        {
+          "reference": "Exodus 40:34–38",
+          "url": "https://mechon-mamre.org/p/pt/pt0240.htm"
+        },
+        {
+          "reference": "Numbers 9:15–23",
+          "url": "https://mechon-mamre.org/p/pt/pt0409.htm"
+        }
+      ],
+      "summary": "The camp sets out when the cloud lifts; while it rests over the Tabernacle, the camp stays.",
+      "scopeNote": "No fixed journey timetable is implied.",
+      "reviewStatus": "draft",
+      "gameplayConsequence": null,
+      "books": [
+        "Exodus",
+        "Numbers"
+      ],
+      "overlappingPassageGroupIds": [],
+      "overlappingCommandmentIds": [],
+      "contextNoteIds": []
+    },
+    {
+      "id": "WILD-SINAI-CENSUS",
+      "title": "Record the Sinai census",
+      "type": "one-off",
+      "narrativeStage": "wilderness",
+      "references": [
+        {
+          "reference": "Numbers 1:1–19, 44–54",
+          "url": "https://mechon-mamre.org/p/pt/pt0401.htm"
+        }
+      ],
+      "summary": "Moses and Aaron are directed to carry out a census by the ancestral households, excluding Levi from that count.",
+      "scopeNote": "Record what the text counts without adopting that census as a standing rule for all residents.",
+      "reviewStatus": "draft",
+      "gameplayConsequence": null,
+      "books": [
+        "Numbers"
+      ],
+      "overlappingPassageGroupIds": [
+        "NUM-1-1-54"
+      ],
+      "overlappingCommandmentIds": [],
+      "contextNoteIds": []
+    },
+    {
+      "id": "WILD-CAMP-LAYOUT",
+      "title": "Pitch camp around the Tent of Meeting",
+      "type": "recurring",
+      "narrativeStage": "wilderness",
+      "references": [
+        {
+          "reference": "Numbers 2:1–34",
+          "url": "https://mechon-mamre.org/p/pt/pt0402.htm"
+        },
+        {
+          "reference": "Numbers 3:21–38",
+          "url": "https://mechon-mamre.org/p/pt/pt0403.htm"
+        }
+      ],
+      "summary": "The tribes camp by their standards around the Tent of Meeting; the Levite families have their own assigned positions.",
+      "scopeNote": "The text describes placement, not a set number of tents or measured distances for Manna.",
+      "reviewStatus": "draft",
+      "gameplayConsequence": null,
+      "books": [
+        "Numbers"
+      ],
+      "overlappingPassageGroupIds": [
+        "NUM-2-1-34",
+        "NUM-3-1-51"
+      ],
+      "overlappingCommandmentIds": [],
+      "contextNoteIds": []
+    },
+    {
+      "id": "WILD-LEVITE-CARRYING",
+      "title": "Assign the Tabernacle carrying duties",
+      "type": "role-specific",
+      "narrativeStage": "wilderness",
+      "references": [
+        {
+          "reference": "Numbers 4:4–33",
+          "url": "https://mechon-mamre.org/p/pt/pt0404.htm"
+        },
+        {
+          "reference": "Numbers 7:1–9",
+          "url": "https://mechon-mamre.org/p/pt/pt0407.htm"
+        }
+      ],
+      "summary": "Kohathite, Gershonite and Merarite families have distinct transport duties. The wagons are assigned to Gershon and Merari, not Kohath.",
+      "scopeNote": "A duty allocated to named groups, not a task for any camp crew.",
+      "reviewStatus": "draft",
+      "gameplayConsequence": null,
+      "books": [
+        "Numbers"
+      ],
+      "overlappingPassageGroupIds": [
+        "NUM-4-1-49"
+      ],
+      "overlappingCommandmentIds": [
+        "RAM-P-034"
+      ],
+      "contextNoteIds": []
+    },
+    {
+      "id": "WILD-LEVITE-SERVICE",
+      "title": "Distinguish Levite service statements",
+      "type": "role-specific",
+      "narrativeStage": "wilderness",
+      "references": [
+        {
+          "reference": "Numbers 4:1–3, 21–23, 29–30",
+          "url": "https://mechon-mamre.org/p/pt/pt0404.htm"
+        },
+        {
+          "reference": "Numbers 8:23–26",
+          "url": "https://mechon-mamre.org/p/pt/pt0408.htm"
+        }
+      ],
+      "summary": "Numbers 4 describes a census for specified service from age thirty; Numbers 8 specifies entry at twenty-five and distinguishes helping from regular service after fifty.",
+      "scopeNote": "Show both passages without collapsing them into a single age rule.",
+      "reviewStatus": "draft",
+      "gameplayConsequence": null,
+      "books": [
+        "Numbers"
+      ],
+      "overlappingPassageGroupIds": [
+        "NUM-4-1-49",
+        "NUM-8-1-26"
+      ],
+      "overlappingCommandmentIds": [],
+      "contextNoteIds": []
+    },
+    {
+      "id": "WILD-SINAI-PASSOVER",
+      "title": "Observe Passover at the wilderness of Sinai",
+      "type": "one-off",
+      "narrativeStage": "wilderness",
+      "references": [
+        {
+          "reference": "Numbers 9:1–5",
+          "url": "https://mechon-mamre.org/p/pt/pt0409.htm"
+        }
+      ],
+      "summary": "This observance is placed on the fourteenth of the first month of year two, at twilight.",
+      "scopeNote": "A dated instance of an existing observance, not a new holiday.",
+      "reviewStatus": "draft",
+      "gameplayConsequence": null,
+      "books": [
+        "Numbers"
+      ],
+      "overlappingPassageGroupIds": [
+        "NUM-9-1-14"
+      ],
+      "overlappingCommandmentIds": [],
+      "contextNoteIds": []
+    },
+    {
+      "id": "WILD-SECOND-PASSOVER",
+      "title": "Use the later Passover date where applicable",
+      "type": "exception",
+      "narrativeStage": "wilderness",
+      "references": [
+        {
+          "reference": "Numbers 9:6–14",
+          "url": "https://mechon-mamre.org/p/pt/pt0409.htm"
+        }
+      ],
+      "summary": "The later date is given for someone ritually unclean through contact with the dead or on a distant journey.",
+      "scopeNote": "Not a freely interchangeable date; link to the existing v0.6 note where present.",
+      "reviewStatus": "draft",
+      "gameplayConsequence": null,
+      "books": [
+        "Numbers"
+      ],
+      "overlappingPassageGroupIds": [
+        "NUM-9-1-14"
+      ],
+      "overlappingCommandmentIds": [
+        "RAM-P-057",
+        "RAM-P-058",
+        "RAM-N-119",
+        "RAM-N-122"
+      ],
+      "contextNoteIds": [
+        "second-passover"
+      ]
+    },
+    {
+      "id": "WILD-TRUMPET-ASSEMBLY",
+      "title": "Distinguish assembly and departure signals",
+      "type": "role-specific",
+      "narrativeStage": "wilderness",
+      "references": [
+        {
+          "reference": "Numbers 10:1–8",
+          "url": "https://mechon-mamre.org/p/pt/pt0410.htm"
+        }
+      ],
+      "summary": "The priests sound distinct trumpet calls for the whole community, leaders or departure.",
+      "scopeNote": "Keep assembly and departure distinct; no combat use is modelled here.",
+      "reviewStatus": "draft",
+      "gameplayConsequence": null,
+      "books": [
+        "Numbers"
+      ],
+      "overlappingPassageGroupIds": [
+        "NUM-10-1-10"
+      ],
+      "overlappingCommandmentIds": [],
+      "contextNoteIds": []
+    },
+    {
+      "id": "WILD-FIRST-DEPARTURE",
+      "title": "Record the departure from Sinai",
+      "type": "one-off",
+      "narrativeStage": "wilderness",
+      "references": [
+        {
+          "reference": "Numbers 10:11–17, 21, 25, 28",
+          "url": "https://mechon-mamre.org/p/pt/pt0410.htm"
+        }
+      ],
+      "summary": "The narrative dates the departure to the twentieth day of the second month of year two and records the camp divisions and Tabernacle transport.",
+      "scopeNote": "A dated journey, not the basis for a repeating calendar trigger.",
+      "reviewStatus": "draft",
+      "gameplayConsequence": null,
+      "books": [
+        "Numbers"
+      ],
+      "overlappingPassageGroupIds": [],
+      "overlappingCommandmentIds": [],
+      "contextNoteIds": []
+    },
+    {
+      "id": "WILD-SEVENTY-ELDERS",
+      "title": "Appoint seventy elders to share the burden",
+      "type": "one-off",
+      "narrativeStage": "wilderness",
+      "references": [
+        {
+          "reference": "Numbers 11:10–17, 24–30",
+          "url": "https://mechon-mamre.org/p/pt/pt0411.htm"
+        }
+      ],
+      "summary": "Moses brings seventy elders to share the burden of leading the people.",
+      "scopeNote": "Distinct from the judges in Exodus 18; no recurring quota for camp management.",
+      "reviewStatus": "draft",
+      "gameplayConsequence": null,
+      "books": [
+        "Numbers"
+      ],
+      "overlappingPassageGroupIds": [],
+      "overlappingCommandmentIds": [],
+      "contextNoteIds": []
+    },
+    {
+      "id": "WILD-SCOUTING",
+      "title": "Send representatives to inspect the land",
+      "type": "one-off",
+      "narrativeStage": "wilderness",
+      "references": [
+        {
+          "reference": "Numbers 13:1–3, 17–25",
+          "url": "https://mechon-mamre.org/p/pt/pt0413.htm"
+        }
+      ],
+      "summary": "Moses sends representatives to examine the land, including its people, settlements and produce.",
+      "scopeNote": "Use as narrative context for comparing testimony, not as an automatic campaign objective.",
+      "reviewStatus": "draft",
+      "gameplayConsequence": null,
+      "books": [
+        "Numbers"
+      ],
+      "overlappingPassageGroupIds": [],
+      "overlappingCommandmentIds": [],
+      "contextNoteIds": []
+    },
+    {
+      "id": "WILD-LAND-OFFERINGS",
+      "title": "Mark the land prerequisite for specified offerings",
+      "type": "land-dependent",
+      "narrativeStage": "wilderness",
+      "references": [
+        {
+          "reference": "Numbers 15:1–2, 17–21",
+          "url": "https://mechon-mamre.org/p/pt/pt0415.htm"
+        }
+      ],
+      "summary": "These instructions explicitly refer to coming into the land; the second passage concerns the first portion of dough.",
+      "scopeNote": "Revelation in the wilderness does not make this a wilderness camp obligation.",
+      "reviewStatus": "draft",
+      "gameplayConsequence": null,
+      "books": [
+        "Numbers"
+      ],
+      "overlappingPassageGroupIds": [
+        "NUM-15-1-21"
+      ],
+      "overlappingCommandmentIds": [
+        "RAM-P-133"
+      ],
+      "contextNoteIds": []
+    },
+    {
+      "id": "WILD-FRINGES",
+      "title": "Wear fringes as a reminder",
+      "type": "recurring",
+      "narrativeStage": "wilderness",
+      "references": [
+        {
+          "reference": "Numbers 15:37–41",
+          "url": "https://mechon-mamre.org/p/pt/pt0415.htm"
+        }
+      ],
+      "summary": "Fringes on garments are to remind the people of the commandments.",
+      "scopeNote": "Link to the corresponding core entry rather than numbering another commandment.",
+      "reviewStatus": "draft",
+      "gameplayConsequence": null,
+      "books": [
+        "Numbers"
+      ],
+      "overlappingPassageGroupIds": [
+        "NUM-15-37-41"
+      ],
+      "overlappingCommandmentIds": [
+        "RAM-P-014",
+        "RAM-N-047"
+      ],
+      "contextNoteIds": []
+    },
+    {
+      "id": "WILD-KADESH-WATER",
+      "title": "Water from the rock at Kadesh",
+      "type": "one-off",
+      "narrativeStage": "wilderness",
+      "references": [
+        {
+          "reference": "Numbers 20:1–13",
+          "url": "https://mechon-mamre.org/p/pt/pt0420.htm"
+        }
+      ],
+      "summary": "The episode instructs Moses and Aaron to assemble the people and speak to the rock; the account then distinguishes what Moses actually did.",
+      "scopeNote": "Do not conflate the instruction with the action, or this episode with Exodus 17.",
+      "reviewStatus": "draft",
+      "gameplayConsequence": null,
+      "books": [
+        "Numbers"
+      ],
+      "overlappingPassageGroupIds": [],
+      "overlappingCommandmentIds": [],
+      "contextNoteIds": []
+    },
+    {
+      "id": "WILD-INHERITANCE-PETITION",
+      "title": "Hear the inheritance petition",
+      "type": "land-dependent",
+      "narrativeStage": "wilderness",
+      "references": [
+        {
+          "reference": "Numbers 27:1–11",
+          "url": "https://mechon-mamre.org/p/pt/pt0427.htm"
+        }
+      ],
+      "summary": "The daughters of Zelophehad bring a petition; the answer addresses their land inheritance and gives a succession order.",
+      "scopeNote": "Narrative precedent and land inheritance, not a wilderness inventory transfer.",
+      "reviewStatus": "draft",
+      "gameplayConsequence": null,
+      "books": [
+        "Numbers"
+      ],
+      "overlappingPassageGroupIds": [
+        "NUM-27-1-11"
+      ],
+      "overlappingCommandmentIds": [
+        "RAM-P-248"
+      ],
+      "contextNoteIds": []
+    },
+    {
+      "id": "WILD-JOURNEY-RECORD",
+      "title": "Record the stages of the journey",
+      "type": "one-off",
+      "narrativeStage": "moab",
+      "references": [
+        {
+          "reference": "Numbers 33:1–4, 48–49",
+          "url": "https://mechon-mamre.org/p/pt/pt0433.htm"
+        }
+      ],
+      "summary": "The passage preserves the journeys recorded by Moses, spanning departure from Egypt to the plains of Moab.",
+      "scopeNote": "Use the named stages; do not infer dates for undated stops. Moab is the endpoint of the list, not a claim about when it was written.",
+      "reviewStatus": "draft",
+      "gameplayConsequence": null,
+      "books": [
+        "Numbers"
+      ],
+      "overlappingPassageGroupIds": [],
+      "overlappingCommandmentIds": [],
+      "contextNoteIds": []
+    }
+  ]
+}

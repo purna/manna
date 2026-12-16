@@ -71,6 +71,7 @@ async function i18nSetLocale(lang){
   if (!I18N.available[lang]) return;
   if (!I18N.catalogs[lang]) await i18nLoad(lang);
   I18N.locale = lang;
+  document.documentElement.lang = lang;
   try { localStorage.setItem(I18N_LANG_KEY, lang); } catch {}
   i18nApplyDOM();
   for (const fn of I18N._listeners) { try { fn(lang); } catch {} }
@@ -88,9 +89,13 @@ I18N._listeners = [];
   } catch {}
   let saved = 'en';
   try { saved = localStorage.getItem(I18N_LANG_KEY) || 'en'; } catch {}
+  const requested = new URLSearchParams(location.search).get('lang');
+  if (requested && I18N.available[requested]) saved = requested;
   if (I18N.available[saved]){
     await i18nLoad(saved);
     I18N.locale = saved;
+    document.documentElement.lang = saved;
+    try { localStorage.setItem(I18N_LANG_KEY, saved); } catch {}
     i18nApplyDOM();
   }
   I18N.ready = Promise.resolve();

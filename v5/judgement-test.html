@@ -106,14 +106,20 @@
   }
   /* The journey step: shown once per completed session. */
   let pending = null;
-  CityGate.Walkthrough.boot($('cityGateRoot'), {
-    data: window.CityGateData,
+  let benchSave = null;
+  const storage = {
+    get(){ try { return JSON.parse(localStorage.getItem('citygate.walkthrough-test.v09')) || benchSave; } catch { return benchSave; } },
+    set(_, value){ benchSave = JSON.parse(JSON.stringify(value)); try { localStorage.setItem('citygate.walkthrough-test.v09', JSON.stringify(benchSave)); } catch { /* memory fallback */ } }
+  };
+  CityGate.Generator.withTorahRegister(window.CityGateData).catch(() => window.CityGateData).then(data => CityGate.Walkthrough.boot($('cityGateRoot'), {
+    data, storage,
     casesPerSession: 2,
     difficulty: 'casual',
     onSessionComplete(r){ applyGateResult(r); pending = r; showJourney(r); },
     onContinue(){ if (pending) showJourney(pending); }
-  }).then(api => {
+  })).then(api => {
     window.gateApi = api;
+    api.startSession({ round: api.engine.state.session?.round ?? api.engine.state.round + 1 });
     $('jtAgain').onclick = () => { hideJourney(); api.startSession({ round: api.engine.state.round + 1 }); };
   }).catch(e => {
     $('cityGateRoot').innerHTML = `<p style="padding:20px;color:#e8dcc4">The gate failed to load: ${e && e.message || e}</p>`;

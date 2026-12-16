@@ -150,7 +150,7 @@
         } else { c.pressure = null; }
         cases.push(c);
       }
-      state.session = { round: round, calendar: calendar(round), index: 0, cases: cases, results: [], standingStart: state.standing, renownStart: state.renown, cur: null };
+      state.session = { round: round, calendar: calendar(round), index: 0, cases: rng.shuffle(cases), results: [], standingStart: state.standing, renownStart: state.renown, cur: null };
       startCase();
       save();
       emit('sessionStart', state.session);

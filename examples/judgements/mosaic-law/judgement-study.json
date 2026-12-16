@@ -1,0 +1,603 @@
+{
+  "version": "0.9.0",
+  "status": "draft-educational",
+  "policy": "Practise with fictional hearings and Scripture-reading exercises. Feedback is for learning. These activities do not affect the campaign or provide modern legal advice.",
+  "types": {
+    "case": "Judgement case",
+    "challenge": "Learning challenge"
+  },
+  "entries": [
+    {
+      "id": "JDG-MANNA-RESERVE",
+      "title": "The jar kept overnight",
+      "type": "case",
+      "stage": "exodus",
+      "stageMeaning": "Activity setting, not revelation date",
+      "relatedIds": [
+        "EXO-16-4-30",
+        "WILD-MANNA-OVERNIGHT",
+        "WILD-MANNA-SABBATH"
+      ],
+      "references": [
+        {
+          "reference": "Exodus 16:19–30",
+          "url": "https://mechon-mamre.org/p/pt/pt0216.htm"
+        }
+      ],
+      "scenario": "A neighbour reports that a household kept manna overnight. The household says the portion was set aside for the Sabbath.",
+      "prompt": "May the household keep this portion until morning?",
+      "objective": "Distinguish an ordinary rule from an explicit exception.",
+      "evidence": [
+        {
+          "id": "e1",
+          "label": "Household tally",
+          "text": "The portion was gathered on the sixth day as part of the double allowance."
+        },
+        {
+          "id": "e2",
+          "label": "Camp calendar",
+          "text": "The morning in question is the seventh day."
+        },
+        {
+          "id": "e3",
+          "label": "Neighbour’s account",
+          "text": "They saw a covered jar but did not see when the manna was gathered."
+        }
+      ],
+      "choices": [
+        {
+          "id": "c1",
+          "label": "Apply the ordinary overnight rule to both days.",
+          "feedback": "The report identifies storage, but the calendar and tally establish the sixth-day exception."
+        },
+        {
+          "id": "c2",
+          "label": "Treat the reserve as the sixth-day exception.",
+          "feedback": "Exodus 16 gives the sixth-day reserve as an exception to the ordinary overnight rule. The tally and calendar are decisive."
+        },
+        {
+          "id": "c3",
+          "label": "Allow every household to store each day’s surplus.",
+          "feedback": "The exception is tied to the Sabbath, not permission to keep any daily surplus."
+        }
+      ],
+      "answerId": "c2",
+      "gameplayEffect": null,
+      "prompts": [
+        "May the household keep this portion until morning?",
+        "Does the Sabbath reserve break the normal storage rule?"
+      ]
+    },
+    {
+      "id": "JDG-BORROWED-ANIMAL",
+      "title": "Who was there when the animal was hurt?",
+      "type": "case",
+      "stage": "sinai",
+      "stageMeaning": "Activity setting, not revelation date",
+      "relatedIds": [
+        "EXO-22-7-15",
+        "RAM-P-244"
+      ],
+      "references": [
+        {
+          "reference": "Exodus 22:13–14",
+          "url": "https://mechon-mamre.org/p/pt/pt0222.htm"
+        }
+      ],
+      "numberingNote": "The linked Hebrew–English edition numbers this Exodus 22:13–14; many English editions number it Exodus 22:14–15.",
+      "scenario": "An animal is injured while on loan. Its owner asks for restitution. The borrower says the owner was there, but the only witness arrived after the animal was injured.",
+      "prompt": "What must the elders establish before deciding who pays?",
+      "objective": "Identify a material fact before applying the rule.",
+      "evidence": [
+        {
+          "id": "e1",
+          "label": "Agreement",
+          "text": "Both parties describe a loan, not a paid hire."
+        },
+        {
+          "id": "e2",
+          "label": "Witness account",
+          "text": "The witness saw the owner at the scene after the injury."
+        },
+        {
+          "id": "e3",
+          "label": "Disputed point",
+          "text": "The parties disagree about whether the owner was with the animal at the time of injury."
+        }
+      ],
+      "choices": [
+        {
+          "id": "c1",
+          "label": "Establish whether the owner was present at the time of injury.",
+          "feedback": "The passage distinguishes owner present from owner absent. Seeing the owner afterward does not establish presence at the relevant moment."
+        },
+        {
+          "id": "c2",
+          "label": "Order repayment because all borrowed-property damage is treated alike.",
+          "feedback": "The passage distinguishes who was present and treats hire separately. The missing fact matters."
+        },
+        {
+          "id": "c3",
+          "label": "Dismiss the claim because the owner was seen later.",
+          "feedback": "Later presence does not establish whether the owner was there when the injury happened."
+        }
+      ],
+      "answerId": "c1",
+      "gameplayEffect": null,
+      "prompts": [
+        "What must the elders establish before deciding who pays?",
+        "Which fact could change the decision about repayment?"
+      ]
+    },
+    {
+      "id": "JDG-IMPARTIAL-HEARING",
+      "title": "A respected trader and a poor claimant",
+      "type": "case",
+      "stage": "sinai",
+      "stageMeaning": "Activity setting, not revelation date",
+      "relatedIds": [
+        "EXO-23-1-9",
+        "EXO-18-13-26"
+      ],
+      "references": [
+        {
+          "reference": "Exodus 23:1–9",
+          "url": "https://mechon-mamre.org/p/pt/pt0223.htm"
+        }
+      ],
+      "scenario": "A poor claimant says a prominent trader owes them for a delivery. The trader’s supporters urge the elders to dismiss the case. Others ask the elders to decide for the claimant out of sympathy.",
+      "prompt": "What should the elders weigh before deciding?",
+      "objective": "Separate the merits of a claim from status and crowd pressure.",
+      "evidence": [
+        {
+          "id": "e1",
+          "label": "Community pressure",
+          "text": "Both groups are making requests based on standing, not the delivery."
+        },
+        {
+          "id": "e2",
+          "label": "Available evidence",
+          "text": "A delivery token and a witness who counted the goods are available but have not been heard."
+        }
+      ],
+      "choices": [
+        {
+          "id": "c1",
+          "label": "Accept the trader’s account because the trader has a better reputation.",
+          "feedback": "Influence and popularity do not establish what happened. Exodus 23 warns against following a crowd into a distorted decision."
+        },
+        {
+          "id": "c2",
+          "label": "Decide for the claimant because the claimant is poor.",
+          "feedback": "The passage forbids both favouring the poor simply for being poor and denying them justice."
+        },
+        {
+          "id": "c3",
+          "label": "Hear the evidence and apply the same standard to both parties.",
+          "feedback": "Exodus 23 rejects crowd pressure and status-based partiality. Consider the token and witness before deciding."
+        }
+      ],
+      "answerId": "c3",
+      "gameplayEffect": null,
+      "prompts": [
+        "What should the elders weigh before deciding?",
+        "How can the court hear this claim without favouring either side?"
+      ]
+    },
+    {
+      "id": "JDG-PASSOVER-PETITION",
+      "title": "A petition after the appointed day",
+      "type": "case",
+      "stage": "wilderness",
+      "stageMeaning": "Activity setting, not revelation date",
+      "relatedIds": [
+        "WILD-SECOND-PASSOVER",
+        "NUM-9-1-14",
+        "RAM-P-057",
+        "second-passover"
+      ],
+      "references": [
+        {
+          "reference": "Numbers 9:6–14",
+          "url": "https://mechon-mamre.org/p/pt/pt0409.htm"
+        }
+      ],
+      "scenario": "A family asks what to do after one of its members was unable to keep Passover at the appointed time because of contact with the dead.",
+      "prompt": "Does Numbers 9 give this family another date?",
+      "objective": "Recognise a conditional provision, not an optional date.",
+      "evidence": [
+        {
+          "id": "e1",
+          "label": "Family account",
+          "text": "The reason was contact with the dead, not a preference to delay."
+        },
+        {
+          "id": "e2",
+          "label": "Calendar",
+          "text": "The usual observance has passed and the second month has not yet begun."
+        }
+      ],
+      "choices": [
+        {
+          "id": "c1",
+          "label": "The appointed observance may be moved to any convenient date.",
+          "feedback": "Numbers specifies a second-month date and identifies the qualifying circumstances."
+        },
+        {
+          "id": "c2",
+          "label": "The later observance is only for people returning from travel.",
+          "feedback": "A distant journey is one of the qualifying circumstances; the passage also names contact with the dead."
+        },
+        {
+          "id": "c3",
+          "label": "The second-month provision covers this circumstance.",
+          "feedback": "Numbers 9 provides for observance on the fourteenth of the second month in this circumstance. That does not make the date interchangeable for everyone."
+        }
+      ],
+      "answerId": "c3",
+      "gameplayEffect": null,
+      "prompts": [
+        "Does Numbers 9 give this family another date?",
+        "Which provision covers the family’s stated reason for missing Passover?"
+      ]
+    },
+    {
+      "id": "JDG-ROOF-EDGE",
+      "title": "The unfinished roof edge",
+      "type": "case",
+      "stage": "settlement",
+      "stageMeaning": "Activity setting, not revelation date",
+      "relatedIds": [
+        "DEU-22-5-12",
+        "RAM-P-184",
+        "roof-and-pit"
+      ],
+      "references": [
+        {
+          "reference": "Deuteronomy 22:8",
+          "url": "https://mechon-mamre.org/p/pt/pt0522.htm"
+        }
+      ],
+      "scenario": "A family has built a new house. They propose leaving the accessible roof unguarded until it has seen regular use. A visitor asks what the passage expects before anyone falls.",
+      "prompt": "What should the builder do before anyone uses the roof?",
+      "objective": "Recognise a preventive duty rather than a response after harm.",
+      "evidence": [
+        {
+          "id": "e1",
+          "label": "Building record",
+          "text": "This is a newly built house with a roof people can reach."
+        },
+        {
+          "id": "e2",
+          "label": "Builder’s account",
+          "text": "No one has fallen; the owner wants to wait for evidence of a problem."
+        }
+      ],
+      "choices": [
+        {
+          "id": "c1",
+          "label": "Wait until an injury shows that the roof is dangerous.",
+          "feedback": "The instruction addresses building a new house and aims to prevent a fall; it does not require an accident first."
+        },
+        {
+          "id": "c2",
+          "label": "Provide a protective barrier when building the new house.",
+          "feedback": "The passage calls for a parapet on the new roof to prevent the harm it describes. This is an ancient text study, not a modern building specification."
+        },
+        {
+          "id": "c3",
+          "label": "Treat a warning to visitors as the action named in the text.",
+          "feedback": "The text names a physical barrier. A warning is not the same action."
+        }
+      ],
+      "answerId": "c2",
+      "gameplayEffect": null,
+      "prompts": [
+        "What should the builder do before anyone uses the roof?",
+        "Does the passage require waiting for a fall before acting?"
+      ]
+    },
+    {
+      "id": "JDG-FIELD-EDGES",
+      "title": "The last strip of the harvest",
+      "type": "case",
+      "stage": "settlement",
+      "stageMeaning": "Activity setting, not revelation date",
+      "relatedIds": [
+        "LEV-19-9-10",
+        "RAM-P-121",
+        "gleaning"
+      ],
+      "references": [
+        {
+          "reference": "Leviticus 19:9–10",
+          "url": "https://mechon-mamre.org/p/pt/pt0319.htm"
+        }
+      ],
+      "scenario": "After the main harvest, a landholder asks workers to cut the field edge and collect every fallen stalk. People without a harvest of their own are waiting nearby.",
+      "prompt": "What should the workers leave behind?",
+      "objective": "Identify the provision built into the act of harvesting.",
+      "evidence": [
+        {
+          "id": "e1",
+          "label": "Field report",
+          "text": "The dispute concerns the corners of the field and the gleanings, not the main harvest."
+        },
+        {
+          "id": "e2",
+          "label": "Household report",
+          "text": "The people seeking access include poor residents and a sojourner."
+        }
+      ],
+      "choices": [
+        {
+          "id": "c1",
+          "label": "Leave the field edges and gleanings for those named in the passage.",
+          "feedback": "Leviticus directs the harvesters not to reap to the edge or collect the gleanings, leaving them for the poor and the sojourner."
+        },
+        {
+          "id": "c2",
+          "label": "Take the whole crop because the law mentions only vineyard fruit.",
+          "feedback": "The passage addresses both grain harvest and vineyards; it is not limited to the vineyard."
+        },
+        {
+          "id": "c3",
+          "label": "Gather everything now, then decide whether to give any away.",
+          "feedback": "The cited rule tells harvesters what to leave in the field. It is not phrased as an optional gift after collecting everything."
+        }
+      ],
+      "answerId": "c1",
+      "gameplayEffect": null,
+      "prompts": [
+        "What should the workers leave behind?",
+        "How should the owner handle the field edges and fallen grain?"
+      ]
+    },
+    {
+      "id": "CHL-LAND-REST",
+      "title": "Given at Sinai, applied in the land",
+      "type": "challenge",
+      "stage": "sinai",
+      "stageMeaning": "Activity setting, not revelation date",
+      "relatedIds": [
+        "LEV-25-1-22",
+        "RAM-P-135",
+        "TL-SINAI-ARRIVAL"
+      ],
+      "references": [
+        {
+          "reference": "Leviticus 25:1–7",
+          "url": "https://mechon-mamre.org/p/pt/pt0325.htm"
+        }
+      ],
+      "scenario": "The Codex tags the instruction about land rest with the Sinai stage. A reader takes that to mean the agricultural cycle starts at the Sinai camp.",
+      "prompt": "Does the land-rest cycle begin at Sinai?",
+      "objective": "Separate the setting of instruction from its conditions of use.",
+      "evidence": [
+        {
+          "id": "e1",
+          "label": "Opening setting",
+          "text": "The speech is placed at Mount Sinai."
+        },
+        {
+          "id": "e2",
+          "label": "Applicability wording",
+          "text": "The instruction introduces land rest in connection with entering the land that is being given."
+        }
+      ],
+      "choices": [
+        {
+          "id": "c1",
+          "label": "The stage tag fixes the first farming year at Sinai.",
+          "feedback": "A stage tag marks the presentation of the instruction, not the first year of the agricultural cycle."
+        },
+        {
+          "id": "c2",
+          "label": "The instruction has no land requirement.",
+          "feedback": "The opening verses explicitly make the land part of the context."
+        },
+        {
+          "id": "c3",
+          "label": "Sinai is the setting of the instruction; the stated requirement concerns land after entry.",
+          "feedback": "The text can place the speech at Sinai while tying the practice to land. The Codex does not infer a campaign start date."
+        }
+      ],
+      "answerId": "c3",
+      "gameplayEffect": null,
+      "prompts": [
+        "Does the land-rest cycle begin at Sinai?",
+        "How is the setting of the instruction different from when it applies?"
+      ]
+    },
+    {
+      "id": "CHL-CAMP-CHRONOLOGY",
+      "title": "Which came first in year two?",
+      "type": "challenge",
+      "stage": "wilderness",
+      "stageMeaning": "Activity setting, not revelation date",
+      "relatedIds": [
+        "TL-SINAI-PASSOVER",
+        "TL-SINAI-CENSUS",
+        "TL-SINAI-DEPARTURE",
+        "WILD-SINAI-CENSUS"
+      ],
+      "references": [
+        {
+          "reference": "Numbers 9:1–5",
+          "url": "https://mechon-mamre.org/p/pt/pt0409.htm"
+        },
+        {
+          "reference": "Numbers 1:1–2",
+          "url": "https://mechon-mamre.org/p/pt/pt0401.htm"
+        },
+        {
+          "reference": "Numbers 10:11–12",
+          "url": "https://mechon-mamre.org/p/pt/pt0410.htm"
+        }
+      ],
+      "scenario": "A learner has put the census before the Sinai Passover because Numbers 1 appears before Numbers 9.",
+      "prompt": "What is the order of the three events by date?",
+      "objective": "Use dates in the passage rather than the sequence of chapters.",
+      "evidence": [
+        {
+          "id": "e1",
+          "label": "Passover",
+          "text": "Month 1, day 14 in year two."
+        },
+        {
+          "id": "e2",
+          "label": "Census instruction",
+          "text": "Month 2, day 1 in year two."
+        },
+        {
+          "id": "e3",
+          "label": "Departure",
+          "text": "Month 2, day 20 in year two."
+        }
+      ],
+      "choices": [
+        {
+          "id": "c1",
+          "label": "Census instruction → Passover → departure.",
+          "feedback": "The census chapter appears first, but it is dated in the second month."
+        },
+        {
+          "id": "c2",
+          "label": "Passover → census instruction → departure.",
+          "feedback": "The Passover observance is in month one. The census instruction and departure are in month two, on days one and twenty respectively."
+        },
+        {
+          "id": "c3",
+          "label": "Passover → departure → census instruction.",
+          "feedback": "Both later events are in month two; day one precedes day twenty."
+        }
+      ],
+      "answerId": "c2",
+      "gameplayEffect": null,
+      "prompts": [
+        "What is the order of the three events by date?",
+        "Reading the dates, which comes first and which follows?"
+      ]
+    },
+    {
+      "id": "CHL-MANNA-ENDS",
+      "title": "The end of the manna routine",
+      "type": "challenge",
+      "stage": "settlement",
+      "stageMeaning": "Activity setting, not revelation date",
+      "relatedIds": [
+        "TL-GILGAL-TRANSITION",
+        "WILD-MANNA-DAILY",
+        "EXO-16-4-30"
+      ],
+      "references": [
+        {
+          "reference": "Exodus 16:16–21",
+          "url": "https://mechon-mamre.org/p/pt/pt0216.htm"
+        },
+        {
+          "reference": "Joshua 5:10–12",
+          "url": "https://mechon-mamre.org/p/pt/pt0605.htm"
+        }
+      ],
+      "scenario": "A learner extends the daily manna-gathering routine into the settlement phase without checking Joshua’s account.",
+      "prompt": "When does the earlier manna routine stop?",
+      "objective": "Recognise where a narrative practice stops.",
+      "evidence": [
+        {
+          "id": "e1",
+          "label": "Earlier passage",
+          "text": "Exodus describes daily gathering while the people receive manna."
+        },
+        {
+          "id": "e2",
+          "label": "Later passage",
+          "text": "Joshua reports that manna ceased after the people ate produce of the land."
+        }
+      ],
+      "choices": [
+        {
+          "id": "c1",
+          "label": "The manna-gathering routine belongs to the period when manna was provided.",
+          "feedback": "Joshua gives the endpoint of the provision. The Codex does not turn the earlier routine into a general settlement rule."
+        },
+        {
+          "id": "c2",
+          "label": "The same routine continues together with ordinary farming.",
+          "feedback": "Joshua explicitly says the people no longer had manna."
+        },
+        {
+          "id": "c3",
+          "label": "The end of manna also ends the weekly Sabbath.",
+          "feedback": "The new food supply ends the manna routine; the passage does not say the weekly Sabbath ended."
+        }
+      ],
+      "answerId": "c1",
+      "gameplayEffect": null,
+      "prompts": [
+        "When does the earlier manna routine stop?",
+        "What does Joshua’s account change about the daily food routine?"
+      ]
+    },
+    {
+      "id": "CHL-DELEGATE-HARD-CASES",
+      "title": "Routine cases and difficult matters",
+      "type": "challenge",
+      "stage": "exodus",
+      "stageMeaning": "Activity setting, not revelation date",
+      "relatedIds": [
+        "WILD-JUDGES",
+        "EXO-18-13-26",
+        "DEU-1-9-18"
+      ],
+      "references": [
+        {
+          "reference": "Exodus 18:13–26",
+          "url": "https://mechon-mamre.org/p/pt/pt0218.htm"
+        },
+        {
+          "reference": "Deuteronomy 1:9–18",
+          "url": "https://mechon-mamre.org/p/pt/pt0501.htm"
+        }
+      ],
+      "scenario": "Two summaries disagree: one says every case still goes directly to Moses, and the other says delegated judges take every case without referral.",
+      "prompt": "Who hears ordinary disputes and who hears difficult ones?",
+      "objective": "Compare parallel passages without inventing a new rule.",
+      "evidence": [
+        {
+          "id": "e1",
+          "label": "Exodus account",
+          "text": "Appointed officials handle smaller matters; difficult matters go to Moses."
+        },
+        {
+          "id": "e2",
+          "label": "Deuteronomy recollection",
+          "text": "Judges are urged to hear fairly and bring matters beyond them to Moses."
+        }
+      ],
+      "choices": [
+        {
+          "id": "c1",
+          "label": "All matters are transferred to the appointed judges permanently.",
+          "feedback": "Both passages preserve a way to refer harder matters."
+        },
+        {
+          "id": "c2",
+          "label": "No routine authority is delegated at all.",
+          "feedback": "Both accounts describe judges hearing cases as part of their assigned role."
+        },
+        {
+          "id": "c3",
+          "label": "Appointed judges hear cases and refer difficult matters to Moses.",
+          "feedback": "Both readings preserve delegation and referral. Their wording does not supply an automatic threshold for every case."
+        }
+      ],
+      "answerId": "c3",
+      "gameplayEffect": null,
+      "prompts": [
+        "Who hears ordinary disputes and who hears difficult ones?",
+        "What did the judges take on, and what still went to Moses?"
+      ]
+    }
+  ]
+}

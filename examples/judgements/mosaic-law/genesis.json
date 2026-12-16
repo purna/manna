@@ -1,0 +1,126 @@
+[
+  {
+    "id": "GEN-1-28",
+    "book": "Genesis",
+    "reference": "Genesis 1:28",
+    "title": "Fruitfulness and stewardship",
+    "category": "covenant",
+    "revelationStage": "ancestral",
+    "applicationScope": "requires-review",
+    "recordType": "passage-group",
+    "reviewStatus": "draft",
+    "commandmentIds": [
+      "RAM-P-212"
+    ],
+    "relatedIds": [
+      "EXO-20-1-17",
+      "EXO-22-28-31",
+      "EXO-34-10-26",
+      "LEV-19-1-8",
+      "LEV-26-1-46",
+      "NUM-15-37-41",
+      "DEU-4-1-40",
+      "DEU-5-1-33"
+    ],
+    "biblicalConsequence": null,
+    "gameplayConsequence": null,
+    "scenarioIds": []
+  },
+  {
+    "id": "GEN-2-16-17",
+    "book": "Genesis",
+    "reference": "Genesis 2:16-17",
+    "title": "Garden prohibition",
+    "category": "covenant",
+    "revelationStage": "ancestral",
+    "applicationScope": "requires-review",
+    "recordType": "passage-group",
+    "reviewStatus": "draft",
+    "commandmentIds": [],
+    "relatedIds": [
+      "EXO-20-1-17",
+      "EXO-22-28-31",
+      "EXO-34-10-26",
+      "LEV-19-1-8",
+      "LEV-26-1-46",
+      "NUM-15-37-41",
+      "DEU-4-1-40",
+      "DEU-5-1-33"
+    ],
+    "biblicalConsequence": null,
+    "gameplayConsequence": null,
+    "scenarioIds": []
+  },
+  {
+    "id": "GEN-9-1-7",
+    "book": "Genesis",
+    "reference": "Genesis 9:1-7",
+    "title": "Life, blood and human accountability",
+    "category": "covenant",
+    "revelationStage": "ancestral",
+    "applicationScope": "requires-review",
+    "recordType": "passage-group",
+    "reviewStatus": "draft",
+    "commandmentIds": [],
+    "relatedIds": [
+      "EXO-20-1-17",
+      "EXO-22-28-31",
+      "EXO-34-10-26",
+      "LEV-19-1-8",
+      "LEV-26-1-46",
+      "NUM-15-37-41",
+      "DEU-4-1-40",
+      "DEU-5-1-33"
+    ],
+    "biblicalConsequence": null,
+    "gameplayConsequence": null,
+    "scenarioIds": []
+  },
+  {
+    "id": "GEN-17-9-14",
+    "book": "Genesis",
+    "reference": "Genesis 17:9-14",
+    "title": "Circumcision covenant",
+    "category": "covenant",
+    "revelationStage": "ancestral",
+    "applicationScope": "requires-review",
+    "recordType": "passage-group",
+    "reviewStatus": "draft",
+    "commandmentIds": [
+      "RAM-P-215"
+    ],
+    "relatedIds": [
+      "EXO-20-1-17",
+      "EXO-22-28-31",
+      "EXO-34-10-26",
+      "LEV-19-1-8",
+      "LEV-26-1-46",
+      "NUM-15-37-41",
+      "DEU-4-1-40",
+      "DEU-5-1-33"
+    ],
+    "biblicalConsequence": null,
+    "gameplayConsequence": null,
+    "scenarioIds": []
+  },
+  {
+    "id": "GEN-32-32",
+    "book": "Genesis",
+    "reference": "Genesis 32:32",
+    "title": "Sinew custom (narrative explanation)",
+    "category": "food",
+    "revelationStage": "ancestral",
+    "applicationScope": "requires-review",
+    "recordType": "passage-group",
+    "reviewStatus": "draft",
+    "commandmentIds": [],
+    "relatedIds": [
+      "LEV-11-1-47",
+      "LEV-17-1-16",
+      "DEU-14-1-21"
+    ],
+    "biblicalConsequence": null,
+    "gameplayConsequence": null,
+    "scenarioIds": []
+  }
+]

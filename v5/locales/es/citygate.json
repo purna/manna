@@ -53,5 +53,17 @@
   "Counsel cost: -": "Costo del consejo: -",
   "Scroll of the Elders used: no cost": "Rollo de los Ancianos usado: sin costo",
   "No ruling (time ran out)": "Sin fallo (se acabó el tiempo)",
-  "Return to the Chronicle": "Volver a la Crónica"
+  "Return to the Chronicle": "Volver a la Crónica",
+  "Correct": "Correcto",
+  "Incorrect": "Incorrecto",
+  "Correct on appeal": "Correcto en la apelación",
+  "Time expired": "Se acabó el tiempo",
+  "Supported ruling": "Fallo respaldado por el texto",
+  "Source:": "Fuente:",
+  "practice variants": "variantes de práctica",
+  "What ruling should the elders give?": "¿Qué fallo deberían emitir los ancianos?",
+  "Which decision fits the evidence?": "¿Qué decisión concuerda con las pruebas?",
+  "How should the court decide?": "¿Cómo debería decidir el tribunal?",
+  "How should the elders check the exact wording?": "¿Cómo deberían comprobar los ancianos la redacción exacta?",
+  "What should the elders do before ruling?": "¿Qué deberían hacer los ancianos antes de dictar el fallo?"
 }

@@ -31,7 +31,7 @@ test('the game loads all 613 register entries and generates two variants per ent
   }
   const authored = data.templates.filter(template => template.id.startsWith('torah-'));
   assert.equal(authored.length,10);
-  assert.ok(authored.every(template => template.frames.length===2));
+  assert.ok(authored.every(template => template.frames.length===3));
 });
 
 test('unheard petitions raise unrest once per day and repeated neglect triggers rebellion', () => {

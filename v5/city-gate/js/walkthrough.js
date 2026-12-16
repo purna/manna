@@ -17,6 +17,13 @@
   'use strict';
   const CG = (g.CityGate = g.CityGate || {});
 
+  const translate = key => typeof g.t === 'function' ? g.t(key) : key;
+  function verdictFeedback(v, current) {
+    const correct = !!v.rawCorrect && !v.timedOut;
+    const title = v.timedOut ? 'Time expired' : correct ? (v.appealed ? 'Correct on appeal' : 'Correct') : 'Incorrect';
+    return { title, correct, detail: !correct && !v.timedOut ? current.wrongRationale || '' : '', rationale: current.rationale || '' };
+  }
+
   function boot(root, options) {
     options = options || {};
     const data = options.data;
@@ -182,7 +189,7 @@
       <button class="cgw-btn-ghost" data-w="p-scroll-btn" style="padding:6px 12px"></button>
       <button class="cgw-btn-ghost" data-w="p-witness-btn" style="padding:6px 12px"></button>
     </div>
-    <h4 class="cgw-ruling-label">Choose a ruling</h4>
+    <h4 class="cgw-ruling-label" data-w="p-question"></h4>
     <div class="cgw-options" data-w="p-options" role="group" aria-label="Rulings"></div>
     <details class="cgw-disclosure" data-w="p-wager-wrap">
       <summary>Optional · Adjust the stakes</summary>
@@ -196,7 +203,7 @@
       <ol class="cgw-register-list" data-w="p-register-list"></ol>
     </details>` : ''}
     <div class="cgw-verdict is-hidden" data-w="p-appeal">
-      <h4>The elders shake their heads…</h4>
+      <h4 role="status">${esc(translate('Incorrect'))}</h4>
       <p class="cgw-small">That ruling will not stand. You hold an <strong>Appeal to the Elders</strong>: re-judge at half credit and keep your streak, or accept the penalty.</p>
       <div class="cgw-row">
         <button class="cgw-btn-gold" data-w="p-appeal-yes">Use the Appeal</button>
@@ -255,7 +262,7 @@
           ? `Showing 30 of ${matches.length} entries. Narrow the search to see more.`
           : `${matches.length} entries`;
         $('p-register-list').innerHTML = matches.slice(0,30).map(law =>
-          `<li value="${law.number}"><b>${esc(law.reference)}</b>${law.excerpt ? ' · ' + (law.reading !== law.reference ? esc(law.reading) + ' in the KJV · ' : '') + esc(law.excerpt) : ''}</li>`
+          `<li value="${law.number}"><b>${esc(law.reference)}</b>${law.excerpt ? ' · ' + (law.reading !== law.reference ? esc(law.reading) + ' in the KJV · ' : '') + esc(law.excerpt) : ''}<br><small>${law.examples.length} ${esc(translate('practice variants'))}</small></li>`
         ).join('');
       };
       register.addEventListener('toggle', () => { if (register.open) renderRegister(); });
@@ -396,7 +403,7 @@
           else { if (removed) k += ' is-removed'; if (selected === o.id) k += ' is-selected'; }
           const tag = c.pressure && c.pressure.optionId === o.id && !u.done ? `<small style="color:var(--cgw-amber,#e8a04a)">${esc(c.pressure.tag)}</small>` : '';
           return `<button type="button" class="${k}" data-opt="${esc(o.id)}" aria-pressed="${selected === o.id}" ${u.done || removed || u.pendingWrong ? 'disabled' : ''}>` +
-            `<span class="cgw-letter">${String.fromCharCode(65 + i)}</span><span><span>${esc(o.label)}</span><small>${esc(o.summary)}</small>${tag}</span></button>`;
+            `<span class="cgw-letter">${String.fromCharCode(65 + i)}</span><span><span>${esc(o.label)}</span>${o.summary ? '<small>'+esc(o.summary)+'</small>' : ''}${tag}</span></button>`;
         }).join('');
         list.querySelectorAll('[data-opt]').forEach((b) => b.onclick = () => { selected = b.getAttribute('data-opt'); renderStep2(); list.querySelector('[aria-pressed="true"]')?.focus({preventScroll:true}); });
       }
@@ -426,6 +433,7 @@
         $('p-tier').textContent = 'Tier ' + c.tier + (c.review ? ' · Review' : '');
         $('p-witness').textContent = c.witness;
         $('p-petition').textContent = c.petition;
+        $('p-question').textContent = translate(c.question || 'What ruling should the elders give?');
         $('p-evidence2').textContent = c.evidence ? 'Evidence note: ' + c.evidence : '';
         const pr = $('p-pressure');
         if (c.pressure) { pr.innerHTML = '<strong>A whisper at your ear.</strong> ' + esc(c.pressure.text); pr.classList.remove('is-hidden'); }
@@ -472,17 +480,15 @@
         stopTimer(); hud();
         const s = engine.state.session; if (!s) return;
         const v = s.results[s.results.length - 1]; if (!v) return;
-        let head;
-        if (v.timedOut) head = 'The Hour Has Passed';
-        else if (v.accurate) head = 'Righteous Ruling';
-        else if (v.appealed && v.rawCorrect) head = 'Appeal Granted';
-        else head = 'Flawed Ruling';
+        const current = engine.currentCase();
+        const feedback = verdictFeedback(v,current);
         const panel = $('v-panel');
-        panel.className = 'cgw-verdict ' + (v.accurate ? 'is-blessing' : 'is-penalty');
-        const shownTorah = !v.rawCorrect || v.timedOut;
+        panel.className = 'cgw-verdict ' + (feedback.correct ? 'is-blessing' : 'is-penalty');
+        panel.setAttribute('role','status');
+        const shownTorah = !feedback.correct;
         panel.innerHTML =
           `<div class="cgw-v-hero"><span class="cgw-v-medal">${verdictIcon}</span><div>` +
-            `<h4 class="cgw-v-title">${esc(head)}</h4>` +
+            `<h4 class="cgw-v-title">${esc(translate(feedback.title))}</h4>` +
             `<p class="cgw-v-issue">The issue: ${esc(v.title)}</p></div></div>` +
           `<div class="cgw-v-stats">` +
             `<span class="cgw-v-stat"><b class="${v.standingDelta >= 0 ? 'up' : 'down'}">${sign(v.standingDelta)}</b><small>Standing</small></span>` +
@@ -491,9 +497,11 @@
           `</div>` +
           `<div class="cgw-v-rows">` +
             `<div class="cgw-v-row"><span class="k">Your ruling</span><span class="t">${esc(v.chosenLabel || 'No ruling given')}</span></div>` +
-            (shownTorah ? `<div class="cgw-v-row torah"><span class="k">The Torah’s ruling</span><span class="t">${esc(v.correctLabel)}</span></div>` : '') +
+            (shownTorah ? `<div class="cgw-v-row torah"><span class="k">${esc(translate('Supported ruling'))}</span><span class="t">${esc(v.correctLabel)}</span></div>` : '') +
           `</div>` +
-          (shownTorah ? `<blockquote class="cgw-v-quote">${esc(engine.currentCase().rationale)}</blockquote>` : '') +
+          (feedback.detail ? '<p>'+esc(feedback.detail)+'</p>' : '') +
+          (feedback.rationale ? '<blockquote class="cgw-v-quote">'+esc(feedback.rationale)+'</blockquote>' : '') +
+          (current.citations?.length ? '<p class="cgw-small">'+esc(translate('Source:'))+' '+esc(current.citations.join(' · '))+'</p>' : '') +
           (v.breakdown && v.breakdown.length ? `<p class="cgw-v-weigh">${v.breakdown.map((b) => `<em>${esc(b)}</em>`).join('')}</p>` : '');
         const more = s.index < s.cases.length - 1;
         $('v-note').textContent = more ? `Petition ${s.index + 2} of ${s.cases.length} awaits.` : 'That was the last petition — the court will adjourn.';
@@ -567,5 +575,5 @@
     });
   }
 
-  CG.Walkthrough = { boot: boot };
+  CG.Walkthrough = { boot, verdictFeedback };
 })(typeof globalThis !== 'undefined' ? globalThis : window);

@@ -1,0 +1,22 @@
+{
+  "version": "0.9.0",
+  "files": [
+    "genesis.json",
+    "exodus.json",
+    "leviticus.json",
+    "numbers.json",
+    "deuteronomy.json"
+  ],
+  "coverage": "coverage-report.json",
+  "index": "commandments-index.json",
+  "enumerationSources": [
+    "https://mechon-mamre.org/e/e0002.htm",
+    "https://www.sefaria.org/Sefer_HaMitzvot?lang=en"
+  ],
+  "crossReferences": "scripture-cross-references.json",
+  "readingVersificationSource": "https://cpb-us-w2.wpmucdn.com/voices.uchicago.edu/dist/2/96/files/2016/06/the-sbl-handbook-of-stylesblhs-2f93p03.pdf#page=184",
+  "versionScope": "Question wording, verdict feedback, randomisation and v5 City Gate campaign testing. The offline activities remain independent of campaign state.",
+  "wildernessInstructions": "wilderness-instructions.json",
+  "timeline": "timeline.json",
+  "judgementStudy": "judgement-study.json"
+}

@@ -1,0 +1,86 @@
+{
+  "passageGroups": 159,
+  "byBook": {
+    "Genesis": 5,
+    "Exodus": 32,
+    "Leviticus": 37,
+    "Numbers": 28,
+    "Deuteronomy": 57
+  },
+  "traditionalSlots": 613,
+  "mappedCommandments": 525,
+  "reviewedPassages": 0,
+  "limitations": [
+    "All 613 entries are editorial drafts, not verified historical or theological rulings.",
+    "Negative Scripture references preserve the source numbering where stated, which can differ from English Bibles.",
+    "Automatic passage overlap skips chapters with known numbering differences unless explicitly reconciled.",
+    "Passage links are cross-references, not legal equivalence; no automatic gameplay penalties are enabled.",
+    "Legacy group counters describe v0.4. The v0.6 cross-reference figures describe candidate verse overlap, not reviewed interpretations.",
+    "Wilderness instructions are a supplemental catalogue with separate IDs and are not counted among the 613 commandments or 159 original passage groups.",
+    "Candidate narrative stages derive from passage overlap; they do not independently establish revelation dates or historical applicability. Applicability notes are selected drafts and unassessed records remain explicitly labelled."
+  ],
+  "populatedCommandments": 613,
+  "unmappedCommandments": 88,
+  "reviewedCommandments": 0,
+  "unpopulatedCommandments": 0,
+  "referenceOnlyCommandments": 88,
+  "populatedPositive": 248,
+  "populatedNegative": 365,
+  "linkedPositive": 246,
+  "linkedNegative": 279,
+  "crossReferencesV06": {
+    "catalogueRecordsWithReadingReferences": 613,
+    "recordsWithCandidatePassageGroups": 607,
+    "recordsWithNoCandidateGroup": 6,
+    "uniqueSupplementalReadingReferences": 7,
+    "recordsWithSupplementalReadingReferences": 8,
+    "draftContextNotes": 22,
+    "exceptionNotes": 10
+  },
+  "wildernessExpansionV05": {
+    "draftInstructions": 25,
+    "byType": {
+      "recurring": 6,
+      "exception": 2,
+      "one-off": 12,
+      "role-specific": 3,
+      "land-dependent": 2
+    },
+    "byBook": {
+      "Exodus": 10,
+      "Numbers": 16
+    },
+    "bookCountsMayOverlap": true,
+    "withCandidatePassageLinks": 15,
+    "withCandidateCommandmentLinks": 7,
+    "withContextNotes": 1,
+    "implementedGameplayRules": 0
+  },
+  "timelineV07": {
+    "narrativeStages": 6,
+    "timelineEvents": 12,
+    "recordsWithNarrativeStage": 791,
+    "recordsWithOnlyCandidateStages": 607,
+    "recordsWithoutStage": 6,
+    "recordsWithDraftApplicabilityNotes": 90,
+    "recordsPendingApplicabilityReview": 707,
+    "enforcedGameplayRules": 0
+  },
+  "judgementStudyV08": {
+    "draftCases": 6,
+    "learningChallenges": 4,
+    "withScriptureCitations": 10,
+    "withCodexCrossLinks": 10,
+    "campaignEffects": 0
+  },
+  "judgementV09": {
+    "registerLaws": 613,
+    "proceduralVariantsPerLaw": 2,
+    "proceduralQuestions": 1226,
+    "authoredGameTopics": 10,
+    "authoredScenariosPerTopic": 3,
+    "offlineActivities": 10,
+    "offlineAlternateWordingsPerActivity": 2,
+    "offlineActivityGameplayEffects": 0
+  }
+}

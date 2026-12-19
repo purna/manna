@@ -24,7 +24,7 @@ function savePayload(){
     gateBand:state.gateBand, harvestMod:state.harvestMod,
     courtNeglect:state.courtNeglect, courtNeglectDay:state.courtNeglectDay,
     armyCasualties:state.armyCasualties, foeCamp:state.foeCamp, foeCamps, foesDefeated:state.foesDefeated,
-    raiderCamp:state.raiderCamp, pendingSiegeRaid:!!state.pendingSiegeRaid,
+    raiderCamp:state.raiderCamp, pendingSiegeRaid:!!state.pendingSiegeRaid, weekCourt:state.weekCourt || null,
     lastMuster:state.lastMuster || null,
     watchOrder:state.watchOrder || null,
     structures:structures, score:state.score, speed:state.speed,
@@ -232,6 +232,11 @@ function applySaveData(data){
     ? data.lastMuster : null;
   state.watchOrder = data.watchOrder && typeof data.watchOrder === 'object' && data.watchOrder.byTribe
     ? data.watchOrder : null;
+  state.weekCourt = data.weekCourt && Number.isFinite(data.weekCourt.week)
+    ? { week:data.weekCourt.week, due:Math.max(0, Number(data.weekCourt.due)||0),
+        days:Array.isArray(data.weekCourt.days) ? data.weekCourt.days.filter(Number.isFinite) : [],
+        sat:Math.max(0, Number(data.weekCourt.sat)||0) }
+    : null;
   state.foesDefeated = Array.isArray(data.foesDefeated) ? data.foesDefeated.filter(id => FOES[id]) : [];
   const savedFoes = Array.isArray(data.foeCamps) ? data.foeCamps : [data.foeCamp];
   const restoredFoes = new Map();

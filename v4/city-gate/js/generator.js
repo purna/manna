@@ -257,8 +257,39 @@
       return response.json();
     };
     const books = ['genesis','exodus','leviticus','numbers','deuteronomy'];
-    const [authored,...register] = await Promise.all(['petitions',...books].map(read));
+    const [authored,study,codex,ane,...register] = await Promise.all(['petitions','study','codex','ane',...books].map(read));
     const category = 'Judicial Integrity';
+    /* The Mosaic-Law judgement studies: fictional hearings and reading
+       challenges with three rulings each, one upheld. Evidence and feedback
+       come straight from the study data; the court weighs them like any
+       other petition. */
+    const studyTemplates = (study.entries || []).map((e) => {
+      const ref = (e.references && e.references[0] && e.references[0].reference) || 'Case record';
+      const rulings = {};
+      (e.choices || []).forEach((c) => {
+        rulings[c.id] = {
+          label: c.label,
+          summary: c.feedback,
+          harm: c.id === e.answerId ? 0 : 2
+        };
+      });
+      const upheld = (e.choices || []).filter(c => c.id === e.answerId)[0];
+      return {
+        id: e.id,
+        category: e.type === 'case' ? 'Judgement studies' : 'Study challenges',
+        tier: 1,
+        weight: 0.5,
+        titles: [e.title],
+        slots: {},
+        frames: [`${e.scenario || ''} ${e.prompts ? e.prompts[0] : (e.prompt || '')}`.trim()],
+        evidence: (e.evidence || []).map((x) => `${x.label}: ${x.text}`).join('; '),
+        witness: ref,
+        axes: [],
+        hint: e.objective || 'Weigh the evidence against the cited rule before ruling.',
+        rulings,
+        rules: [{ ruling: e.answerId, rationale: upheld ? upheld.feedback : '', citations: [ref] }]
+      };
+    });
     const make = (id,title,reference,examples,rulings,rules,axes=[]) => ({
       id, category, tier:1, titles:[title], slots:{}, axes, frames:examples,
       evidence:'This is a fictional hearing.', witness:'Case record',
@@ -286,10 +317,56 @@
           : 'The citation is ' + law.reference + '. The court must first establish whether the facts fall within that rule.'
       })),[{id:'example',options:variants}]);
     }));
+    /* The Book of the Covenant register: each entry states the offence, the
+       written penalty and its rationale. The court must enact the written
+       ruling rather than improvise. */
+    const codexTemplates = (Array.isArray(codex) ? codex : []).map((t) => ({
+      id: t.id,
+      category: t.category || 'Book of the Covenant',
+      tier: 2,
+      weight: 0.25,
+      titles: [t.offence],
+      slots: {},
+      frames: ['The elders convene over ' + String(t.offence).toLowerCase() + '. The written law states what the court must do — nothing more and nothing less.'],
+      evidence: t.jurisdiction ? 'Jurisdiction: ' + t.jurisdiction + '.' : '',
+      witness: (t.citations && t.citations[0]) || 'Book of the Covenant',
+      axes: [],
+      hint: 'Some penalties allow no ransom. Check the written rule before ruling.',
+      rulings: {
+        correct: { label: 'Enact the written ruling', summary: t.penalty, harm: 0 },
+        ransom: { label: 'Let the offender buy off the penalty with silver', summary: 'The written law sets the penalty; silver cannot replace it.', harm: 2 },
+        custom: { label: 'Decide by the judges’ own sense of fairness', summary: 'The court must apply the written rule, not private judgement.', harm: 2 }
+      },
+      rules: [{ ruling: 'correct', rationale: t.rationale, citations: [t.citations.join('; ')] }]
+    }));
+    /* Ancient Near East comparisons: neighbouring courts ruled by rank or
+       custom; Israel's judges must give equal protection under the Torah. */
+    const aneTemplates = (Array.isArray(ane) ? ane : []).map((t) => {
+      const slug = String(t.dimension || 'case').toLowerCase().replace(/[^a-z]+/g, '-');
+      return {
+        id: 'ane-' + slug,
+        category: 'Study challenges',
+        tier: 2,
+        weight: 0.25,
+        titles: ['The Gate and the Nations: ' + t.dimension],
+        slots: {},
+        frames: ['A dispute reaches the gate. In the courts of the nations around, ' + t.ane + '. The elders look to the Torah for judgement.'],
+        evidence: 'The way of the nations: ' + t.ane,
+        witness: (t.mosaic.match(/\(([^)]+)\)/) || [null, 'Comparison study'])[1],
+        axes: [],
+        hint: 'The Torah’s answer is stated in its own words, not in the practice of the nations.',
+        rulings: {
+          correct: { label: 'Judge as the Torah requires', summary: t.mosaic, harm: 0 },
+          ane: { label: 'Follow the practice of the neighbouring courts', summary: 'Israel’s judges keep the Torah’s standard, not the nations’ custom.', harm: 2 },
+          blend: { label: 'Compromise between the two customs', summary: 'A half-way ruling still departs from what is written.', harm: 2 }
+        },
+        rules: [{ ruling: 'correct', rationale: 'Equal protection for citizen and settler alike — ' + t.mosaic, citations: [(t.mosaic.match(/\(([^)]+)\)/) || [null, ''])[1]] }]
+      };
+    });
     return {
       ...data,
       lawRegister:register.flatMap(book => book.laws),
-      templates:[...data.templates,...petitions,...referenceCases.map(t => ({...t,weight:.015}))]
+      templates:[...data.templates,...petitions,...referenceCases.map(t => ({...t,weight:.015})),...studyTemplates,...codexTemplates,...aneTemplates]
     };
   }
 

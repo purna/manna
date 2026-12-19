@@ -13,7 +13,7 @@ const state = {
   campFed:false, lastFoodShort:0, lastWaterShort:0, stationWarnCd:0,
   defenseStore:{ sentry:0, tower:0 }, areaHarvest:0, campSites:[], armyCasualties:0, foeCamp:null, foesDefeated:[],
   stationVisits:{},
-  raiderCamp:null, pendingSiegeRaid:false,
+  raiderCamp:null, pendingSiegeRaid:false, weekCourt:null,
   lastMuster:null,   // the last tribal muster the player drafted { byTribe }
   watchOrder:null,   // the standing watch: defenders tribe by tribe { byTribe }
   gateBand:null, harvestMod:1, courtNeglect:0, courtNeglectDay:0,

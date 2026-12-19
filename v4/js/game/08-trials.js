@@ -538,8 +538,25 @@ function closeReport(){
    At the end of every month the judges convene: petitions are heard under
    the Mosaic Law (the City Gate module). Righteous rulings lift covenant
    standing, which feeds back as faith, renown, harvest and order. */
-let gateApi = null, gateBootPromise = null;
+let gateApi = null, gateBootPromise = null, gateStudyIds = null;
 function courtRound(){ return (yearOfMonth()-1)*12 + monthOfYear(); }
+
+/* The court sits one to three times each week-month: Moses must weigh the
+   petitions that gather at the gate. The sitting days are drawn once per
+   week and kept on the state so saves resume with the same docket. */
+function planWeekCourt(){
+  const week = Math.floor((state.day - 1) / 7);
+  if (state.weekCourt && state.weekCourt.week === week) return state.weekCourt;
+  const due = 1 + Math.floor(Math.random()*3);
+  const days = new Set();
+  while (days.size < Math.min(due, 7)) days.add(1 + Math.floor(Math.random()*7));
+  state.weekCourt = { week, due, days: [...days].sort((a,b) => a-b), sat: 0 };
+  return state.weekCourt;
+}
+function courtDueToday(){
+  const plan = planWeekCourt();
+  return plan.days.indexOf(((state.day - 1) % 7) + 1) !== -1;
+}
 function recordUnheardPetitions(count){
   if (!count || state.trial || state.courtNeglectDay === state.day) return;
   state.courtNeglectDay = state.day;
@@ -635,7 +652,10 @@ async function openGateCourt(){
        scrolling. Drives the same engine as the full bench. */
     gateBootPromise ||= CityGate.Generator.withTorahRegister(window.CityGateData)
       .catch(error => { console.warn(error); return window.CityGateData; })
-      .then(data => CityGate.Walkthrough.boot(gateRoot, {
+      .then(data => {
+      /* The Mosaic-Law judgement studies feed the weekly docket directly. */
+      gateStudyIds = data.templates.filter(t => t.id.startsWith('JDG-') || t.id.startsWith('CHL-')).map(t => t.id);
+      return CityGate.Walkthrough.boot(gateRoot, {
       data,
       casesPerSession: 2,
       difficultyFor: courtDifficulty,
@@ -643,12 +663,32 @@ async function openGateCourt(){
       onStep(step){ $('gateClose').textContent = step === 3 ? 'Return to camp' : 'Leave hearing'; },
       onSessionComplete: applyGateResult,
       onContinue(){ closeGateCourt(); }
-    }));
+    }); });
     try { gateApi = await gateBootPromise; }
     catch (e){ console.warn('City Gate failed to load', e); }
   }
   if (gateApi && state.mode === 'gate'){
-    try { gateApi.startSession({ round: courtRound() }); }
+    try {
+      /* On a docket day the sitting weighs one petition: with one to three
+         sittings a week, the docket stays at one to three judgements. */
+      const plan = planWeekCourt();
+      const idx = plan.days.indexOf(((state.day - 1) % 7) + 1);
+      const scheduled = idx !== -1;
+      /* A finished sitting must not swallow the next docket day: start
+         fresh unless the previous session is only half-heard. */
+      const sitting = gateApi.engine.state.session;
+      const fresh = !sitting || sitting.results.length >= sitting.cases.length;
+      gateApi.startSession({
+        round: courtRound(),
+        cases: scheduled ? 1 : undefined,
+        force: fresh,
+        /* A docket sitting weighs one of the judgement studies. */
+        forceTemplateId: scheduled && gateStudyIds && gateStudyIds.length
+          ? gateStudyIds[(plan.sat || 0) % gateStudyIds.length]
+          : undefined
+      });
+      if (scheduled){ plan.sat = (plan.sat || 0) + 1; plan.days.splice(idx, 1); }
+    }
     catch (e){ console.warn('court session failed', e); }
   }
 }
@@ -876,6 +916,12 @@ function endDay(){
   if (dayHit && dayHit.ok && state.mode === 'playing') {
     // A day's march completed: the city gate court sits at day's end, before
     // the camp settles into the new week-month.
+    try { openGateCourt(); return; } catch (e) { console.warn('Gate court failed to open', e); }
+  }
+  if (state.mode === 'playing' && courtDueToday()){
+    planWeekCourt();
+    say('Petitions have gathered at the gate. Moses must weigh them before the day is out.');
+    playSfx('day', 0.2);
     try { openGateCourt(); return; } catch (e) { console.warn('Gate court failed to open', e); }
   }
   state.duskDone = false;

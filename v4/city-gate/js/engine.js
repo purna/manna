@@ -125,7 +125,9 @@
       const band = getBand();
       const chosen = [], cats = [], cases = [];
       for (let i = 0; i < n; i++) {
-        let force = null, avoid = null;
+        /* An explicit template request (weekly docket sittings draw from the
+           judgement studies) takes precedence over the review queue. */
+        let force = (o.forceTemplateId && gen.byId[o.forceTemplateId]) ? o.forceTemplateId : null, avoid = null;
         const due = state.reviewQueue.filter((r) => r.due <= round && chosen.indexOf(r.tid) === -1);
         if (due.length && rng() < cfg.selection.reviewChance) {
           const r = due[0]; force = r.tid; avoid = r.comboKey;

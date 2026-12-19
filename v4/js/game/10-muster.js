@@ -137,7 +137,7 @@ function stepperButton(type,tribe,key,delta,enabled,label){
 }
 
 function renderRoleMuster(){
-  const totals = laborTotals();
+  const totals = effectiveLaborTotals();
   const yields = laborYields(totals);
   const { sabbath, sixth } = musterDayInfo();
   const totalCap = TRIBES.reduce((sum, t) => sum + tribeCrewCap(t.name), 0);
@@ -174,7 +174,14 @@ function renderRoleMuster(){
     const wood = state.wood + contributions.wood, stone = state.stone + contributions.stone;
     const wool = (state.wool || 0) + contributions.wool;
     const availableWater = Math.min(100, state.campWater + contributions.water);
-    $('musterSupplies').innerHTML = `<h3>Projected camp stores at dusk</h3><p>${state.manna + contributions.manna} manna and ${availableWater} water before the meal. ${wood} wood and ${stone} stone after tribal contributions of ${contributions.wood} wood and ${contributions.stone} stone. ${wool} wool after collecting ${contributions.wool} from the flocks.${contributions.householdManna || contributions.householdWater ? ` Households keep ${contributions.householdManna} manna and ${contributions.householdWater} water for today’s meal.` : ''}</p>` +
+    /* Honest projection: weary tribes gather less, and wood and stone can
+       only be brought home if the nodes near camp still hold stock. */
+    const wearied = TRIBES.filter(t => tribeFatigueMod(t.name) < 1);
+    const woodStock = nodeSupply('wood'), stoneStock = nodeSupply('stone');
+    const woodNote = contributions.wood > woodStock ? ` The groves near camp hold only ${woodStock} wood — expect less at dusk.` : '';
+    const stoneNote = contributions.stone > stoneStock ? ` The quarries near camp hold only ${stoneStock} stone.` : '';
+    const wearyNote = wearied.length ? ` <span class="weary-note">Weary crews: ${wearied.map(t => `${t.name} −${Math.round((1-tribeFatigueMod(t.name))*100)}%`).join(', ')} — give them camp or watch duty, or an idle day, to rest.</span>` : '';
+    $('musterSupplies').innerHTML = `<h3>Projected camp stores at dusk</h3><p>${state.manna + contributions.manna} manna and ${availableWater} water before the meal. ${wood} wood and ${stone} stone after tribal contributions of ${contributions.wood} wood and ${contributions.stone} stone. ${wool} wool after collecting ${contributions.wool} from the flocks.${contributions.householdManna || contributions.householdWater ? ` Households keep ${contributions.householdManna} manna and ${contributions.householdWater} water for today’s meal.` : ''}${woodNote}${stoneNote}${wearyNote}</p>` +
       '<div class="role-summary">' + CAMP_BUILDINGS.map(kind =>
         `<span>${BUILD_LABELS[kind]} <b>${buildingCapacity(kind,wood,stone,wool)}</b> · ${costLabel(kind)}</span>`).join('') +
       '</div><small>Each count shows how many you could build if you spent the stores on that structure. Select a tribe to change its contribution.</small>';
@@ -258,7 +265,7 @@ function renderRoleMuster(){
           : `<button class="copy-btn" data-copy-tribe="${t.name}" title="Copy ${t.name}'s plan to another tribe" aria-label="Copy ${t.name}'s plan">⧉</button>`;
       return `<div class="ov-row${caseCounts[t.name] ? ' has-cases' : ''}" data-muster-nav="${t.name}" role="button" tabindex="0">` +
         `<div class="ov-who">${tribeBadge(t.name)}<b>${t.name}</b>${caseChip(t.name)}${materials.gathered.wood || materials.gathered.stone ? `<small class="ov-levy" title="Contribution to camp">${materials.camp.wood}/${materials.gathered.wood} wood · ${materials.camp.stone}/${materials.gathered.stone} stone</small>` : ''}</div>` +
-        `<div class="ov-crews"><b>${used}</b><i>/${cap}</i></div>` +
+        `<div class="ov-crews"><b>${used}</b><i>/${cap}</i>${tribeFatigueMod(t.name) < 1 ? `<small class="weary-chip" title="Hard duty without rest — crews gather less">weary −${Math.round((1-tribeFatigueMod(t.name))*100)}%</small>` : ''}</div>` +
         `<div class="ov-roles">${LABOR_ROLES.map(role =>
           `<span class="ov-cell${role.id === 'watch' && !canAssignRole(t.name, role.id) ? ' muted' : ''}" title="${role.label}">${alloc[role.id] || 0}</span>`).join('')}</div>` +
         `<div class="ov-act">${actions}</div>` +

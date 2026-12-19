@@ -506,16 +506,41 @@ function laborTotals(roles = state.tribeRoles || {}){
   return out;
 }
 
-function laborYields(totals = laborTotals()){
+/* Crew fatigue: a tribe on hard gathering duty beyond two days grows
+   weary — its crews work at reduced strength until a rest or a rotation
+   through camp or watch duty resets the streak (workforce plan §7). */
+function tribeFatigueMod(name){
+  const row = state.tribeStats && state.tribeStats[name];
+  const streak = (row && row.hardStreak) || 0;
+  return Math.max(0.6, 1 - Math.max(0, streak - 2) * 0.1);
+}
+
+/* Crew totals weighted by each tribe's fatigue, so tired tribes gather
+   less. The muster projection and the dusk actuals share this number. */
+function effectiveLaborTotals(){
+  const out = { manna:0, water:0, wood:0, stone:0, camp:0, watch:0 };
+  for (const t of TRIBES){
+    const mod = tribeFatigueMod(t.name);
+    const alloc = state.tribeRoles && state.tribeRoles[t.name] || {};
+    for (const role of LABOR_ROLES) out[role.id] += (Number(alloc[role.id]) || 0) * mod;
+  }
+  return out;
+}
+
+function laborYields(totals = effectiveLaborTotals()){
   const { sabbath, sixth } = musterDayInfo();
   // Manna crews gather double on the sixth day to set the Sabbath table, and
   // gather nothing on the Sabbath itself — no manna falls.
   const manna = sabbath ? 0 : Math.round(totals.manna * (sixth ? 2 : 1) / 3);
+  /* Gathering crews can only bring home what the groves and quarries near
+     the camp still hold. Wood regrows; stone does not. */
+  const wood = Math.min(Math.round(totals.wood), nodeSupply('wood'));
+  const stone = Math.min(Math.round(totals.stone), nodeSupply('stone'));
   return {
     manna,
     water: Math.round(totals.water / 2),
-    wood: totals.wood || 0,
-    stone: totals.stone || 0,
+    wood,
+    stone,
     faith: Math.min(3, totals.camp / 8),
     watch: totals.watch
   };

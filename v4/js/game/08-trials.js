@@ -282,6 +282,9 @@ function buildMonthReport(){
 
   const daysFed = t.daysFed || 0;
   const daysShort = t.daysShort || 0;
+  const gatherShort = t.gatherShort || { wood:0, stone:0 };
+  if (gatherShort.wood) failures.push(`Wood ran short on ${gatherShort.wood} day(s) — the groves near camp are spent.`);
+  if (gatherShort.stone) failures.push(`Stone ran short on ${gatherShort.stone} day(s) — the quarries near camp are worked out.`);
   if (daysFed >= DAYS_PER_MONTH) successes.push(`The camp was fed and watered on all ${DAYS_PER_MONTH} days.`);
   else {
     if (daysFed) successes.push(`The camp was fed on ${daysFed}/${DAYS_PER_MONTH} days.`);
@@ -366,6 +369,35 @@ function buildMonthReport(){
   };
 }
 
+/* The week's condition ledger: each track from start to end with the
+   numbered reasons behind its movement. */
+const WEEK_TRACK_META = [
+  ['health', 'Wellbeing'], ['food', 'Food security'], ['water', 'Water security'],
+  ['faith', 'Faith'], ['order', 'Order / peace'],
+];
+function renderWeekTracks(el, rep){
+  if (!el) return;
+  if (!rep || !rep.tracks){ el.innerHTML = '<div class="report-empty">The week’s ledger is not available.</div>'; return; }
+  el.innerHTML = WEEK_TRACK_META.map(([key, label]) => {
+    const t = rep.tracks[key];
+    const before = Math.round(t.before), after = Math.round(t.after);
+    const d = Math.round((t.after - t.before) * 10) / 10;
+    const dColor = d > 0 ? '#a8c46e' : d < 0 ? '#ff6a52' : '#cbb894';
+    const dText = d > 0 ? `+${d}` : String(d);
+    const reasons = t.reasons.map(r => `<li>${r}</li>`).join('');
+    /* The bar keeps its length honest: gold up to the lower of the two
+       values, then a green or red segment for the movement. */
+    const base = Math.min(before, after);
+    const move = Math.abs(after - before);
+    return `<div class="wk-track">` +
+      `<div class="wk-head"><b>${label}</b><span class="wk-range">${before} &rarr; ${after}</span>` +
+      `<span class="wk-delta" style="color:${dColor}">${dText}${t.clamped ? ' (bounded)' : ''}</span></div>` +
+      `<div class="wk-bar"><span style="width:${base}%" class="wk-before"></span><span style="width:${move}%" class="wk-${d >= 0 ? 'gain' : 'loss'}" title="${dText}"></span></div>` +
+      `<ul class="wk-reasons">${reasons}</ul>` +
+    `</div>`;
+  }).join('');
+}
+
 function renderReportOffenders(report){
   const el = $('reportOffenders');
   if (!el) return;
@@ -391,7 +423,7 @@ function renderReportOffenders(report){
   }).join('');
 }
 
-const REPORT_TABS = ['successes','failures','fixes','discipline'];
+const REPORT_TABS = ['week','successes','failures','fixes','discipline'];
 function selectReportTab(name, focus){
   if (!REPORT_TABS.includes(name)) name = 'successes';
   for (const id of REPORT_TABS){
@@ -514,12 +546,13 @@ function showReport(report){
   $('reportSuccess').innerHTML = report.successes.map(s => `<li>${s}</li>`).join('');
   $('reportFailures').innerHTML = report.failures.map(s => `<li>${s}</li>`).join('');
   $('reportFixes').innerHTML = report.fixes.map(s => `<li>${s}</li>`).join('');
+  renderWeekTracks($('reportWeekTracks'), state.lastWeekReport);
   renderReportOffenders(report);
   $('reportCount-successes').textContent = report.successes.length;
   $('reportCount-failures').textContent = report.failures.length;
   $('reportCount-fixes').textContent = report.fixes.length;
   $('reportCount-discipline').textContent = report.offenders.length;
-  selectReportTab('successes');
+  selectReportTab(state.lastWeekReport ? 'week' : 'successes');
   $('reportContinue').textContent = `Continue to Year ${report.nextYear}, ${MONTH_NAMES[report.nextMonth-1]}`;
   $('reportOverlay').classList.add('open');
   if (state.tutorialStep === 5) advanceTutorial();
@@ -889,6 +922,8 @@ function endDay(){
       });
       const wres = MannaWeekly.resolveWeek(state.weekly, weekEvents);
       state.weekly = wres.state;
+      /* The week's condition ledger feeds the report panel. */
+      state.lastWeekReport = wres.report;
       if (wres.gameOver){
         const trackName = wres.gameOver.track;
         endGame(false, `The week ends in failure because ${trackName === 'food' ? 'the people starved' : trackName === 'water' ? 'the camp died of thirst' : trackName === 'health' ? 'the people are broken' : trackName === 'faith' ? 'the people lost all faith' : 'the camp fell into open unrest'}.`);

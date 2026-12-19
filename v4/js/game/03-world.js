@@ -921,3 +921,35 @@ function buildDecor(){
     });
   }
 }
+
+
+/* Wood and stone within walking distance of the camp: the stock the
+   gathering crews can actually reach. Stone never regrows; when it runs
+   out the camp must move on. */
+function nodeSupply(kind, radius = 32){
+  const nodes = kind === 'wood' ? woodNodes : rockNodes;
+  let total = 0;
+  for (const n of nodes){
+    if (Math.abs(n.x - CAMP.x) > radius || Math.abs(n.y - CAMP.y) > radius) continue;
+    total += kind === 'wood' ? (n.wood || 0) : (n.stone || 0);
+  }
+  return total;
+}
+
+function drawDownNodes(kind, amount){
+  if (amount <= 0) return 0;
+  const nodes = kind === 'wood' ? woodNodes : rockNodes;
+  const near = nodes
+    .filter(n => Math.abs(n.x - CAMP.x) <= 32 && Math.abs(n.y - CAMP.y) <= 32)
+    .sort((a,b) => (Math.abs(a.x-CAMP.x)+Math.abs(a.y-CAMP.y)) - (Math.abs(b.x-CAMP.x)+Math.abs(b.y-CAMP.y)));
+  let taken = 0;
+  for (const n of near){
+    if (taken >= amount) break;
+    const stock = kind === 'wood' ? n.wood : n.stone;
+    if (stock <= 0) continue;
+    const bite = Math.min(stock, amount - taken);
+    if (kind === 'wood') n.wood -= bite; else n.stone -= bite;
+    taken += bite;
+  }
+  return taken;
+}

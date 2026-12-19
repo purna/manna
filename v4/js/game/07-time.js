@@ -97,10 +97,33 @@ function meltManna(){
 function duskMeal(){
   if (state.duskDone) return;
   state.duskDone = true;
-  const totals = laborTotals();
-  const yields = laborYields(totals);
+  const yields = laborYields();
   const yielded = [];
   const materials = collectTribalMaterials();
+  /* The harvest above is already capped by node supply. Record the
+     shortfall against full crew capacity, drain the nodes, and feed the
+     month report: spent groves and quarries are the camp's signal to move
+     on. Stone never regrows. */
+  const effTotals = effectiveLaborTotals();
+  const dayActuals = {
+    expected:{ wood: Math.round(effTotals.wood), stone: Math.round(effTotals.stone) },
+    actual:{ wood: yields.wood, stone: yields.stone },
+    notes:[]
+  };
+  for (const kind of ['wood','stone']){
+    if (dayActuals.expected[kind] > dayActuals.actual[kind]){
+      const why = kind === 'wood' ? 'the groves near camp are nearly cut out' : 'the quarries near camp are worked out';
+      dayActuals.notes.push(`Expected ${dayActuals.expected[kind]} ${kind}, brought ${dayActuals.actual[kind]} — ${why}.`);
+      if (state.monthTracking){
+        state.monthTracking.gatherShort = state.monthTracking.gatherShort || { wood:0, stone:0 };
+        state.monthTracking.gatherShort[kind] = (state.monthTracking.gatherShort[kind] || 0) + 1;
+      }
+    } else {
+      drawDownNodes(kind, dayActuals.actual[kind]);
+    }
+  }
+  state.dayActuals = dayActuals;
+  for (const note of dayActuals.notes) say(note);
   for (const kind of TRIBE_RESOURCES){
     if (materials[kind]) yielded.push(`+${materials[kind]} ${kind} for the camp`);
   }

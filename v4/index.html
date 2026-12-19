@@ -417,6 +417,7 @@
         <button class="report-tab tab-failures" role="tab" id="reportTab-failures" aria-controls="reportPanel-failures" aria-selected="false" tabindex="-1" data-report-tab="failures">Failures <span class="tab-count" id="reportCount-failures">0</span></button>
         <button class="report-tab" role="tab" id="reportTab-fixes" aria-controls="reportPanel-fixes" aria-selected="false" tabindex="-1" data-report-tab="fixes">Fix Next <span class="tab-count" id="reportCount-fixes">0</span></button>
         <button class="report-tab" role="tab" id="reportTab-discipline" aria-controls="reportPanel-discipline" aria-selected="false" tabindex="-1" data-report-tab="discipline">Discipline <span class="tab-count" id="reportCount-discipline">0</span></button>
+        <button class="report-tab" role="tab" id="reportTab-week" aria-controls="reportPanel-week" aria-selected="false" tabindex="-1" data-report-tab="week">This Week</button>
       </div>
       <div class="report-panels">
         <section class="report-panel active" role="tabpanel" id="reportPanel-successes" aria-labelledby="reportTab-successes" tabindex="0">
@@ -427,6 +428,9 @@
         </section>
         <section class="report-panel" role="tabpanel" id="reportPanel-fixes" aria-labelledby="reportTab-fixes" tabindex="0" hidden>
           <div class="report-block"><ul id="reportFixes"></ul></div>
+        </section>
+        <section class="report-panel" role="tabpanel" id="reportPanel-week" aria-labelledby="reportTab-week" tabindex="0" hidden>
+          <div class="report-block" id="reportWeekTracks"></div>
         </section>
         <section class="report-panel" role="tabpanel" id="reportPanel-discipline" aria-labelledby="reportTab-discipline" tabindex="0" hidden>
           <div class="report-block">

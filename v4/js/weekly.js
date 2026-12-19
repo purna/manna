@@ -149,7 +149,9 @@
       + e.judgementsGood * 6
       - e.judgementsPoor * 8;
 
-    // Apply clamped deltas.
+    // Snapshot the tracks before resolution, then apply clamped deltas.
+    const before = {};
+    for (const [key] of TRACK_DEFS) before[key] = w.tracks[key];
     for (const [key] of TRACK_DEFS) {
       w.tracks[key] = clamp01(w.tracks[key] + (Number.isFinite(deltas[key]) ? deltas[key] : 0));
     }
@@ -163,7 +165,7 @@
       }
     }
 
-    const report = buildReport(w, e, deltas);
+    const report = buildReport(w, e, deltas, before, options);
     w.week = w.week + 1;
 
     // The working state carries the report separately (result.report), so the
@@ -172,7 +174,41 @@
     return { state, report, gameOver };
   }
 
-  function buildReport(w, e, deltas) {
+  /* Human-readable, numeric reasons for each track's movement, derived
+     from the week's events and the balance constants. */
+  function trackReasons(key, e, options, fedStreak, before) {
+    const r = [];
+    if (key === 'food') {
+      if (e.daysShort) r.push(`short of food on ${e.daysShort} day(s), hunger ${-e.daysShort * options.foodLossPerShortDay}`);
+      if (!e.daysShort && fedStreak >= options.countsOnWeeksFed) r.push(`fed ${fedStreak} weeks running, security +1`);
+      if (e.daysShort) r.push('no reserve growth while hungry, security -1');
+    } else if (key === 'water') {
+      if (e.thirsty) r.push(`the wells ran dry, security ${-options.waterLossPerThirstyWeek}`);
+      else r.push('water held all week');
+    } else if (key === 'health') {
+      if (e.sick) r.push(`${e.sick} sick in camp, wellbeing ${-Math.round(e.sick * options.healthLossPerSick * 10) / 10}`);
+      if (before.food < 25 || before.water < 25) r.push(`failing ${before.food < 25 ? 'food' : 'water'} track, wellbeing ${-options.healthLossPerFailingTrack}`);
+      if (!e.sick && before.food >= 25 && before.water >= 25) r.push('no new sickness');
+    } else if (key === 'faith') {
+      if (!e.daysShort) r.push(`the camp was fed all week, faith +${options.faithGainFedWeek}`);
+      if (e.daysShort) r.push(`hunger ${e.daysShort} day(s), faith ${-e.daysShort * options.faithLossPerShortDay}`);
+      if (e.tribeRebellions) r.push(`rebellions, faith ${-e.tribeRebellions * options.faithLossPerRebellion}`);
+      if (e.stolen) r.push(`raiders took stores, faith ${-Math.round(e.stolen * 0.5 * 10) / 10}`);
+      if (!r.length) r.push('an ordinary week');
+    } else if (key === 'order') {
+      if (!e.tribeRebellions) r.push(`a peaceful week, order +${options.orderGainPeacefulWeek}`);
+      if (e.tribeRebellions) r.push(`rebellions, order ${-e.tribeRebellions * options.orderLossPerRebellion}`);
+      if (e.stolen) r.push(`theft in the camp, order ${-Math.round(e.stolen * options.orderLossPerStolen * 0.5 * 10) / 10}`);
+      if (e.battles > e.battlesWon) r.push(`battles lost, order ${-(e.battles - e.battlesWon) * options.orderLossPerBattleLost}`);
+      if (e.raidersDefeated) r.push(`raiders defeated, order +${e.raidersDefeated * 2}`);
+      if (e.judgementsGood) r.push(`righteous judgements, order +${e.judgementsGood * 6}`);
+      if (e.judgementsPoor) r.push(`poor judgements, order ${-e.judgementsPoor * 8}`);
+      if (!r.length) r.push('an ordinary week');
+    }
+    return r;
+  }
+
+  function buildReport(w, e, deltas, before, options) {
     const notes = [];
     const add = (text) => { if (text) notes.push(text); };
     add(e.daysShort ? `${e.daysShort} day(s) without enough food: the camp goes hungry.` : 'The camp was fed all week.');
@@ -183,11 +219,24 @@
     if (e.battles) add(`${e.battlesWon}/${e.battles} battle(s) won.`);
     if (e.judgementsGood) add(`${e.judgementsGood} wise judgement(s) steadied the people.`);
     if (e.judgementsPoor) add(`${e.judgementsPoor} poor judgement(s) bred resentment.`);
+    /* Per-track ledger: start, raw delta, end, clamp flag and reasons. */
+    const tracks = {};
+    for (const [key] of TRACK_DEFS) {
+      const raw = Number.isFinite(deltas[key]) ? deltas[key] : 0;
+      tracks[key] = {
+        before: Math.round(before[key] * 10) / 10,
+        delta: Math.round(raw * 10) / 10,
+        after: Math.round(w.tracks[key] * 10) / 10,
+        clamped: Math.abs(w.tracks[key] - before[key] - raw) > 0.05,
+        reasons: trackReasons(key, e, options, w.weeksFedStreak, before),
+      };
+    }
     return {
       week: w.week,
-      before: { ...w.tracks },
+      before,
       deltas: { ...deltas },
       after: { ...w.tracks },
+      tracks,
       notes,
     };
   }

@@ -5,8 +5,8 @@ examples/locations-viewer.html.  Terrain, vegetation, dunes, water and
 neighbourhood labels are driven by the real world GRID around each site.
 
 Generated files (do not edit by hand):
-  examples/locations-3d.js   -> window.Manna3D    (camps / journey stations)
-  examples/cities-3d.js      -> window.MannaSiege (cities the player attacks)
+  examples/location/locations-3d.js   -> window.Manna3D    (camps / journey stations)
+  examples/location/cities-3d.js      -> window.MannaSiege (cities the player attacks)
 """
 import os
 
@@ -312,7 +312,7 @@ text = text.replace(
     "const N=32,G=.3,TL=.7,MAXL=4,PI=Math.PI,D4=[[0,1],[1,0],[0,-1],[-1,0]];\n" + PRELUDE, 1)
 
 out = HEADER.replace("@@TITLE@@", "Fullscreen 3D location scenes - Desert Outpost engine (extracted from Desert Outpost_v11.html)").replace("@@API@@", "window.Manna3D") + text + ADAPTER
-with open(os.path.join(EX, "locations-3d.js"), "w", encoding="utf-8") as f:
+with open(os.path.join(EX, "location", "locations-3d.js"), "w", encoding="utf-8") as f:
     f.write(out)
 print("wrote examples/locations-3d.js", len(out), "bytes")
 
@@ -450,6 +450,6 @@ return{open:openScene,close:closeScene,zoom:zoomBy,reset:resetView,orbit:orbitBy
 
 out = HEADER.replace("@@TITLE@@", "Fullscreen 3D city scenes - Desert Siege engine (extracted from Desert Siege-17.html)").replace("@@API@@", "window.MannaSiege") + text + SIEGE_ADAPTER
 
-with open(os.path.join(EX, "cities-3d.js"), "w", encoding="utf-8") as f:
+with open(os.path.join(EX, "location", "cities-3d.js"), "w", encoding="utf-8") as f:
     f.write(out)
 print("wrote examples/cities-3d.js", len(out), "bytes")

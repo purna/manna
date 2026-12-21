@@ -24,7 +24,7 @@ MANNA is a single-player, Exodus-inspired wilderness survival, settlement-manage
 | Story Chronicle | 66 scheduled narrative decisions across the campaign, with translated English and Spanish introductions, choices and outcomes. All 40 years have bilingual summaries, geography, gameplay focus and timetable; actual recorded station visits appear separately from narrative settings. |
 | Named tactical encounters | Six encounters follow their story milestones: Rephidim, First Hormah, Arad, Jahaz, Edrei and Midian. First Hormah has its own foe ID; Jahaz and Edrei can both occur in the same month. Ordinary raids remain separate. |
 | Localisation and saves | English/Spanish launch options, local browser saves, JSON import/export, rolling backups, retained pre-Chronicle save and compatibility with earlier saves. |
-| Terrain authoring | The [Locations Viewer v3](examples/locations-viewer-v3.html) provides 57 sourced location/encounter cards, full terrain thumbnails, sea-locked 28×28 WFC generation, pan/rotate/zoom, voxel raise/lower brushes, undo and JSON export. Imported biome and elevation edits feed the game’s procedural terrain; water and fixed gameplay landmarks are protected. |
+| Terrain authoring | The [Locations Viewer v3](examples/locations-viewer-v3/) provides 57 sourced location/encounter cards, full terrain thumbnails, sea-locked 28×28 WFC generation, pan/rotate/zoom, voxel raise/lower brushes, undo and JSON export. Imported biome and elevation edits feed the game’s procedural terrain; water and fixed gameplay landmarks are protected. See [Examples and studies](#examples-and-studies) for the other working demos. |
 
 ## Development and verification
 
@@ -50,7 +50,7 @@ The latest local regression pass and controlled accelerated campaign are describ
 
 ### Terrain and timeline authoring
 
-Open the [Locations Viewer v3](examples/locations-viewer-v3.html), edit a site and export terrain JSON. Preview or apply the export against the **v6** registry:
+Open the [Locations Viewer v3](examples/locations-viewer-v3/), edit a site and export terrain JSON. Preview or apply the export against the **v6** registry:
 
 ```bash
 npm run terrain:import -- ~/Downloads/manna-terrain-yam-suf.json --dry-run
@@ -69,6 +69,23 @@ python3 scripts/build-locations-route.py
 ```
 
 Then rebuild normally rather than editing generated files in `dist/`.
+
+## Examples and studies
+
+Working studies and authoring tools live in [`examples/`](examples/), each folder with its own index — start at the [examples index](examples/index.html):
+
+| Folder | What's inside |
+| --- | --- |
+| [Locations of the Journey · v3](examples/locations-viewer-v3/) | The terrain-authoring viewer: 57 sourced location/encounter cards, WFC terrain generation, voxel raise/lower brushes, pan/rotate/zoom, undo and JSON export for `npm run terrain:import`. Opens directly. |
+| [The Judgements](examples/judgements/) | The City Gate hearing engine and the [Mosaic Law study](examples/judgements/mosaic-law/) (613-commandment catalogue). |
+| [Judges at the City Gate — demo](examples/judgement-01/) | A standalone courtroom bench: sixteen petitions judged under Mosaic law, with covenant standing and judicial record. Opens directly. |
+| [Pillar of Cloud & Fire](examples/pillar/index.html) | The Exodus 13:21–22 pillar studies — [v3](examples/pillar/pillar_of_cloud_fire_exodus_13_21_22_v3.html) (current), plus v1/v2 and the original [Pillar of Fire](examples/pillar/Pillar%20of%20Fire.html) sketch. |
+| [Desert Siege](examples/seige/index.html) | The enemy-camp and city-assault studies behind the battle engine — [Desert Siege 14](examples/seige/desert-siege-14.html) (the named example) and [Desert Siege 17](examples/seige/Desert%20Siege-17.html) (the vendored siege engine), plus earlier iterations. |
+| [Desert Outpost](examples/desert-outpost/index.html) | The isometric camp studies the scene engine grew from — [Desert Outpost 11](examples/desert-outpost/Desert%20Outpost_v11.html) is the visual reference for in-game camp scenes. |
+| [Maps of the Journey](examples/map/index.html) | Bronze-Age cartographic atlas studies — [Map 04](examples/map/map_04.html) is the named example behind the game's route charts. |
+| [Location data](examples/locations/) | The authored scene JSON for every halt of the march (`camp-`, `battle-`, `practice-`). |
+
+Open these pages over HTTP (e.g. `npm run dev`'s server or `python3 -m http.server 5500`) rather than as `file://` URLs — the viewer fetches location JSON.
 
 ## Priorities / known limits
 

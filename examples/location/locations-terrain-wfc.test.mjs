@@ -39,7 +39,7 @@ test('both versioned 3D adapters sample the same WFC grid without geographic cli
    assert.doesNotThrow(()=>new vm.Script(src));
  }
  assert.match(read('cities-3d-v3.js'),/function H\(x,z\).*\n?.*CURSITE\.wfc/s);
- const html=read('locations-viewer-v3.html');
+ const html=read('index.html');
  assert.match(html,/locations-terrain-wfc\.js/);
  assert.match(html,/MannaLocationWFC\.draw\(cv,generated/);
  assert.match(html,/wfcTerrain:data,wfcOrigin:data\?snapCell\(site\)/);
@@ -61,7 +61,7 @@ test('locked coasts preserve wet/dry area exactly, regardless of seed or sea wei
  }
 });
 test('actual map coastal and inland examples retain all original sea cells',()=>{
- const html=read('locations-viewer-v3.html');
+ const html=read('index.html');
  const grid=JSON.parse(html.match(/^const GRID = (.*);$/m)[1]);
  const sites=JSON.parse(html.match(/^const SITES = (.*);$/m)[1]);
  const snap=html.slice(html.indexOf('function snapCell(site){'),html.indexOf('function renderScene('));
@@ -91,4 +91,47 @@ test('authored thumbnails preserve the entire real grid and sculpt dry levels, w
  assert.equal(w.sculpt(data,8,8,-1,0),1);
  assert.equal(w.levelAt(data,8-14,8-14),1);
  assert.equal(JSON.stringify(data.grid),JSON.stringify(grid));
+});
+test('Apply retains sculpted authored or WFC terrain and rolls back a regeneration that would erase heights',()=>{
+ const html=read('index.html');
+ const code=html.slice(html.indexOf('function applyPanelSettings('),html.indexOf('function fillEditPanel('));
+ const settings={'ed-layers':{checked:true},'ed-custom':{checked:false},'ed-sealock':{checked:false},'ed-seed':{value:'77'},'ed-status':{textContent:''},'sceneModal':{}};
+ const original={custom:true,baseMode:'authored',seed:1234,seaLocked:true,weights:{D:2},heightLevels:[null,2]};
+ const EDITS={fixture:original},site={id:'fixture'},cache=new Map();
+ let wouldFlood=false,remembered=0,keepCamera=false;
+ const ctx=vm.createContext({EDITS,WFC_CACHE:cache,document:{getElementById:id=>settings[id]},editOf:s=>EDITS[s.id],
+   overviewFor:s=>({heightLevels:wouldFlood?[null,null]:EDITS[s.id].heightLevels}),readSliders:()=>({S:3,D:1}),
+   persistEdits:()=>remembered++,reopenScene:(_s,keep)=>{keepCamera=keep},refreshCard:()=>{},fillEditPanel:()=>{}});
+ vm.runInContext(code,ctx);
+ ctx.applyPanelSettings(site,false);
+ assert.equal(EDITS.fixture.custom,true);assert.equal(EDITS.fixture.baseMode,'authored');
+ assert.equal(EDITS.fixture.seed,1234);assert.equal(EDITS.fixture.heightLevels[1],2);
+ assert.equal(keepCamera,true);assert.equal(remembered,1);
+ const saved=EDITS.fixture;settings['ed-custom'].checked=true;wouldFlood=true;
+ ctx.applyPanelSettings(site,false);assert.equal(EDITS.fixture,saved);assert.equal(remembered,1);assert.match(settings['ed-status'].textContent,/Nothing changed/);
+ wouldFlood=false;ctx.applyPanelSettings(site,false);
+ assert.equal(EDITS.fixture.baseMode,'wfc');assert.equal(EDITS.fixture.heightLevels[1],2);
+ settings['ed-custom'].checked=false;ctx.applyPanelSettings(site,false);
+ assert.equal(EDITS.fixture.custom,true);assert.equal(EDITS.fixture.baseMode,'wfc');assert.equal(EDITS.fixture.seed,77);assert.equal(EDITS.fixture.heightLevels[1],2);
+});
+test('offline archive stores unique UTF-8 scene filenames and correct CRCs',async()=>{
+ const context=vm.createContext({window:{},TextEncoder,Blob,Uint8Array,Uint32Array,DataView});
+ vm.runInContext(read('locations-terrain-export.js'),context);
+ const api=context.window.MannaTerrainExport;
+ const entries=[{name:'manna-terrain-first.json',contents:'{"heightLevels":[3]}'},{name:'manifest.json',contents:'{"name":"Español"}'}];
+ const bytes=new Uint8Array(await api.zip(entries).arrayBuffer()),view=new DataView(bytes.buffer);
+ let offset=0;
+ for(const e of entries){
+  assert.equal(view.getUint32(offset,true),0x04034b50);
+  const size=view.getUint32(offset+18,true),nameLen=view.getUint16(offset+26,true);
+  assert.equal(new TextDecoder().decode(bytes.slice(offset+30,offset+30+nameLen)),e.name);
+  const data=bytes.slice(offset+30+nameLen,offset+30+nameLen+size);
+  assert.equal(new TextDecoder().decode(data),e.contents);
+  assert.equal(view.getUint32(offset+14,true),api.crc32(data));
+  offset+=30+nameLen+size;
+ }
+ assert.equal(view.getUint32(offset,true),0x02014b50);
+ assert.equal(view.getUint32(bytes.length-22,true),0x06054b50);
+ assert.equal(view.getUint16(bytes.length-12,true),2);
+ assert.throws(()=>api.zip([entries[0],entries[0]]),/duplicate/);
 });

@@ -9,7 +9,7 @@ The initial registry is empty.
 
 From the Manna repository root (for example
 `/Users/nigelmorris/Projects/__Mana`), export a generated scene from
-`examples/locations-viewer-v3.html` and then run:
+`examples/location/` (its `index.html`) and then run:
 
 ```sh
 npm run terrain:import -- "/Users/nigelmorris/Downloads/my-terrain.json" --dry-run

@@ -2,7 +2,7 @@
 """Create versioned WFC adapters from the existing generated location engines.
 The legacy engines stay unchanged for locations-viewer.html and v2."""
 from pathlib import Path
-ROOT=Path(__file__).resolve().parent.parent/'examples'
+ROOT=Path(__file__).resolve().parent.parent/'examples'/'location'
 def change(s,a,b):
     if s.count(a)!=1: raise ValueError((s.count(a),a[:80]))
     return s.replace(a,b)

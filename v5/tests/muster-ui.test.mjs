@@ -13,14 +13,14 @@ function setup(){
     const classes=new Set();
     els.set(id,{innerHTML:'',textContent:'',hidden:false,scrollTop:0,classList:{add:c=>classes.add(c),remove:c=>classes.delete(c),contains:c=>classes.has(c)},querySelector:selector=>selector==='.roles-body'?$('roles-body'):null,setAttribute(){},focus(){}});
   }return els.get(id);};
-  const ctx=createContext({state,TRIBES,LABOR_ROLES:roles.map(id=>({id,label:id,short:id,icon:'',hint:''})),BUILD_COSTS:{tent:{wood:3,wool:2},pen:{wood:3},granary:{wood:3,stone:2},sentry:{wood:3,stone:3},tower:{wood:6,stone:6}},
+  const ctx=createContext({state,TRIBES,TOTAL_DAYS:3360,DAYS_PER_MONTH:7,MONTHS_PER_YEAR:12,LABOR_ROLES:roles.map(id=>({id,label:id,short:id,icon:'',hint:''})),BUILD_COSTS:{tent:{wood:3,wool:2},pen:{wood:3},granary:{wood:3,stone:2},sentry:{wood:3,stone:3},tower:{wood:6,stone:6}},
     BUILD_LABELS:{tent:'Tent',pen:'Flock pen',granary:'Grain store',sentry:'Sentry post',tower:'Watchtower'},
     $,document:{querySelector:()=>$('roles-body')},SVG:inner=>inner, IK:'#2b1a0c', IC:'#f7e8bf', IG:'#f2cc6b', IW:'#7fc4e8', IO:'#c99a5a', IR:'#e0584a',tribeBadge:()=>'',unrestColor:()=>'',t:(s,vars={})=>s.replace(/\{(\w+)\}/g,(_,k)=>vars[k]??''),emptyTribeRoles,
     tribeCrewCap:name=>name==='Dan'?2:1,roleAllocationTotal:a=>Object.values(a).reduce((s,n)=>s+n,0),canAssignRole:(name,role)=>name!=='Levi'||role!=='watch',
     laborTotals:()=>Object.fromEntries(roles.map(r=>[r,TRIBES.reduce((s,t)=>s+state.tribeRoles[t.name][r],0)])),
     laborYields:(totals={})=>({manna:totals.manna||0,water:totals.water||0,faith:0,watch:totals.watch||0}),
     dailyQuota:()=>3,dailyWaterNeed:()=>8,musterNeeds:()=>[{id:'manna',met:false,urgent:true,crews:2,label:'Food',text:'3 short'}],
-    musterDayInfo:()=>({sabbath:state.day%7===0,sixth:false}),yearOfMonth:()=>1,monthName:()=> 'Nisan',dayOfMonth:()=>state.day,totalLivestock:()=>46,
+    musterDayInfo:()=>({sabbath:state.day%7===0,sixth:false}),yearOfMonth:d=>Math.floor(((d??state.day)-1)/84)+1,monthOfYear:d=>Math.floor(((d??state.day)-1)/7)%12+1,monthName:()=> 'Nisan',dayOfMonth:d=>((d??state.day)-1)%7+1,totalLivestock:()=>46,
     buildOffenders:()=>[],musterCaseVerdicts:[],clearMusterCaseVerdicts(){},saveGame(){},say(){},playSfx(){},updateHud(){}});
   runInContext(read('js/game/10-muster.js'),ctx);
   ctx.updateCampUI=()=>{};
@@ -68,4 +68,43 @@ test('forecast includes current and projected stores, shortfalls and stored defe
 test('needs group wrapper is not itself a grid of need cards',()=>{
   assert.match(read('index.html'),/id="roleNeeds" class="need-groups"/);
   assert.match(read('css/muster.css'),/#roleNeeds\.need-groups\{display:flex/);
+});
+
+test('collection history uses real recorded totals, differentiates missing days, and offers three time frames',()=>{
+  const {ctx,state,$}=setup();
+  state.day=9;
+  state.collectionHistory=[[2,7,4,1,0,2],[8,0,3,4,1,2],[9,3,0,0,2,3]];
+  ctx.openDailyRoles(true);
+  assert.match($('musterSupplies').innerHTML,/data-stores-view="history"/);
+  ctx.selectMusterStoresView('history');
+  let html=$('musterSupplies').innerHTML;
+  assert.match(html,/Last 7 game days/);
+  assert.match(html,/2 game days recorded/);
+  assert.match(html,/collection-bar missing/);
+  assert.match(html,/collection-bar zero/);
+  assert.match(html,/View exact values/);
+  ctx.selectMusterStoresView('history','year');
+  html=$('musterSupplies').innerHTML;
+  assert.match(html,/3 game days recorded/);
+  assert.match(html,/Collected total · Peak 7/);
+  ctx.selectMusterStoresView('history','journey');
+  assert.match($('musterSupplies').innerHTML,/Year 1/);
+  ctx.selectMusterStoresView('forecast');
+  assert.match($('musterSupplies').innerHTML,/Camp supplies forecast/);
+});
+test('history survives JSON round trips, skips invalid/future entries and preserves zero days',()=>{
+  const {ctx,state}=setup();
+  const normalize=ctx.normalizeCollectionHistory;
+  const valid=[[1,0,0,0,0,0],[3,4,2,1,0,3]];
+  assert.deepEqual(JSON.parse(JSON.stringify(normalize(JSON.parse(JSON.stringify([...valid,[4,1,2,3,4,5],[2,-1,0,0,0,0],[2,1],valid[0]])),3))),valid);
+  assert.equal(normalize(undefined,9).length,0);
+  const rows=Array.from({length:3360},(_,i)=>[i+1,1,2,3,4,5]);
+  const groups=ctx.collectionHistoryBuckets('journey',3360,rows);
+  assert.equal(groups.length,40);
+  assert.equal(groups[39].recorded,84);
+  assert.equal(groups[39].totals[4],420);
+  assert.ok(JSON.stringify(rows).length<150000);
+  assert.match(read('js/game/12-save.js'),/collectionHistory:state.collectionHistory/);
+  assert.match(read('js/game/12-save.js'),/normalizeCollectionHistory\(data.collectionHistory,state.day\)/);
+  assert.match(read('js/game/04-state.js'),/state.collectionHistory = \[\]/);
 });

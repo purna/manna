@@ -3,6 +3,8 @@ let musterCopyFrom = null;
 let musterView = 'overview'; // 'overview' or a tribe name
 let musterTribeTab = 'work';
 let musterOverviewTab = 'tribes';
+let musterStoresView = 'forecast';
+let musterHistoryRange = 'days';
 
 /* ---- Duotone icons for the camp-needs panel: a translucent base shape
    (the resource at a glance) under a full-strength gold accent. Same hue as
@@ -106,7 +108,7 @@ function campMaterialPlan(){
   return totals;
 }
 
-function collectTribalMaterials(){
+function collectTribalMaterials(recordHistory = false){
   const harvests = tribeHarvests();
   const transfers = { ...Object.fromEntries(TRIBE_RESOURCES.map(kind => [kind,0])), householdManna:0, householdWater:0 };
   for (const tribe of TRIBES){
@@ -126,7 +128,7 @@ function collectTribalMaterials(){
     }
   }
   const supply = typeof localCampSupply === 'function' ? localCampSupply() : null;
-  const gathered = Object.fromEntries(['manna','water','wood','stone'].map(k=>[k,Object.values(harvests).reduce((sum,h)=>sum+h[k],0)]));
+  const gathered = Object.fromEntries(TRIBE_RESOURCES.map(k=>[k,Object.values(harvests).reduce((sum,h)=>sum+h[k],0)]));
   if (supply){
     for (const kind of ['water','wood','stone']) supply[kind] = Math.max(0,supply[kind]-gathered[kind]);
     state.areaHarvest = (state.areaHarvest || 0) + gathered.wood + gathered.stone;
@@ -137,18 +139,56 @@ function collectTribalMaterials(){
   }
   for (const kind of [...CONSTRUCTION_MATERIALS,'manna']) state[kind] = (state[kind] || 0) + transfers[kind];
   state.campWater = Math.min(100,(state.campWater || 0) + transfers.water);
+  if (recordHistory && !state.trial) recordCollectionHistory(gathered);
   return transfers;
 }
 
 function deliverDailyCrewHarvest(){
   if (state.trial) return collectTribalMaterials();
   if (state.crewHarvest?.day === state.day) return state.crewHarvest.materials;
-  const materials=collectTribalMaterials();
+  const materials=collectTribalMaterials(true);
   state.crewHarvest={day:state.day,materials};
   const delivered=TRIBE_RESOURCES.filter(k=>materials[k]).map(k=>`+${materials[k]} ${t(k[0].toUpperCase()+k.slice(1))}`);
   if (delivered.length) say(t('Crew deliveries: {list}',{list:delivered.join(' · ')}));
   return materials;
 }
+/* One compact, gross crew harvest per game day. Never infer historical
+   collections from current inventory or duplicate an already-delivered day. */
+function normalizeCollectionHistory(raw, throughDay){
+  const byDay = new Map();
+  if (Array.isArray(raw)) for (const row of raw){
+    if (!Array.isArray(row) || row.length !== TRIBE_RESOURCES.length+1) continue;
+    const [day,...amounts] = row;
+    if (!Number.isSafeInteger(day) || day < 1 || day > throughDay || day > TOTAL_DAYS ||
+        amounts.some(n => !Number.isSafeInteger(n) || n < 0)) continue;
+    byDay.set(day,[day,...amounts]);
+  }
+  return Array.from(byDay.values()).sort((a,b)=>a[0]-b[0]);
+}
+function recordCollectionHistory(gathered){
+  if (!Number.isSafeInteger(state.day) || state.day < 1 || state.day > TOTAL_DAYS) return;
+  const history = state.collectionHistory ||= [];
+  if (history.some(row=>row[0]===state.day)) return;
+  history.push([state.day,...TRIBE_RESOURCES.map(k=>Math.max(0,Math.floor(gathered[k]||0)))]);
+}
+function collectionHistoryBuckets(range, day, history){
+  const month = DAYS_PER_MONTH, year = month * MONTHS_PER_YEAR;
+  const size = range === 'journey' ? year : range === 'year' ? month : 1;
+  const start = range === 'journey' ? 1 : range === 'year' ? Math.floor((day-1)/year)*year+1 : Math.max(1,day-6);
+  const count = Math.floor((day-start)/size)+1;
+  const buckets = Array.from({length:count},(_,i)=>({
+    day:start+i*size, recorded:0, totals:TRIBE_RESOURCES.map(()=>0)
+  }));
+  for (const row of history || []){
+    if (row[0]<start || row[0]>day) continue;
+    const bucket=buckets[Math.floor((row[0]-start)/size)];
+    if (!bucket) continue;
+    bucket.recorded++;
+    bucket.totals.forEach((_,i)=>{bucket.totals[i]+=row[i+1];});
+  }
+  return buckets;
+}
+
 function tribeGrowthStrained(row){
   return (row.levyHeavyDays || 0) >= 3 || row.unrest >= 55 || (row.health ?? 100) < 50;
 }
@@ -192,7 +232,51 @@ function stepperButton(type,tribe,key,delta,enabled,label){
 
 /* The forecast separates communal stores from household contributions and
    distinguishes possible new construction from already stored defenses. */
+function collectionHistoryHTML(){
+  const range = musterHistoryRange;
+  const buckets = collectionHistoryBuckets(range,state.day,state.collectionHistory);
+  const label = day => range === 'journey' ? t('Year {y}',{y:yearOfMonth(day)}) :
+    range === 'year' ? t('Month {m}',{m:monthOfYear(day)}) :
+    t('Y{y} M{m} D{d}',{y:yearOfMonth(day),m:monthOfYear(day),d:dayOfMonth(day)});
+  const format = n => n.toLocaleString(typeof I18N !== 'undefined' ? I18N.locale : 'en');
+  const labels = TRIBE_RESOURCES.map(k=>t(k[0].toUpperCase()+k.slice(1)));
+  const recorded = buckets.reduce((sum,b)=>sum+b.recorded,0);
+  const controls = [['days','Last 7 game days'],['year','This year · monthly'],['journey','Whole journey · yearly']]
+    .map(([id,name])=>'<button type="button" data-history-range="'+id+'" aria-pressed="'+(id===range)+'">'+t(name)+'</button>').join('');
+  const cards = labels.map((name,i)=>{
+    const values=buckets.map(b=>b.totals[i]);
+    const max=Math.max(1,...values), total=values.reduce((s,n)=>s+n,0);
+    const bars=buckets.map((b,j)=>{
+      const amount=values[j];
+      const tip=label(b.day)+': '+(b.recorded?format(amount):t('Not recorded'));
+      return '<div class="collection-column" title="'+tip+'"><span class="collection-bar '+(!b.recorded?'missing':amount===0?'zero':'')+'" style="--height:'+Math.max(0,amount/max*100).toFixed(2)+'%"></span></div>';
+    }).join('');
+    return '<div class="collection-card collection-'+TRIBE_RESOURCES[i]+'"><div class="collection-card-head"><b>'+name+'</b><strong>'+format(total)+'</strong></div>'+
+      '<small>'+t('Collected total')+' · '+t('Peak {n}',{n:format(Math.max(...values))})+'</small>'+
+      '<div class="collection-bars" aria-hidden="true">'+bars+'</div><div class="collection-axis"><span>'+label(buckets[0].day)+'</span><span>'+label(buckets[buckets.length-1].day)+'</span></div></div>';
+  }).join('');
+  const table='<details class="collection-details"><summary>'+t('View exact values')+'</summary><div class="forecast-table-wrap"><table class="forecast-table"><thead><tr><th>'+t('Period')+'</th><th>'+t('Days recorded')+'</th>'+
+    labels.map(n=>'<th>'+n+'</th>').join('')+'</tr></thead><tbody>'+
+    buckets.map(b=>'<tr><th scope="row">'+label(b.day)+'</th><td>'+b.recorded+'</td>'+b.totals.map(n=>'<td>'+(b.recorded?format(n):'—')+'</td>').join('')+'</tr>').join('')+
+    '</tbody></table></div></details>';
+  return '<div class="collection-header"><h3>'+t('Collection history')+'</h3><button type="button" data-stores-view="forecast">'+t('Back to forecast')+'</button></div>'+
+    '<p>'+t('Actual tribal crew collections, including supplies kept by households. Each resource has its own scale; these are not remaining stores.')+'</p>'+
+    '<div class="collection-controls" role="group" aria-label="'+t('Chart time frame')+'">'+controls+'</div>'+
+    (recorded?'<p>'+t('{n} game days recorded. Gaps indicate no recorded deliveries; older saves may have incomplete history.',{n:recorded})+'</p><div class="collection-grid">'+cards+'</div>'+table:
+      '<p class="collection-empty">'+t('No collections recorded yet. Begin the day to record your first crew delivery. Older saves begin recording from the next delivery.')+'</p>');
+}
+function selectMusterStoresView(view, range){
+  if (!['forecast','history'].includes(view)) return;
+  musterStoresView=view;
+  if (['days','year','journey'].includes(range)) musterHistoryRange=range;
+  $('musterSupplies').innerHTML=musterForecastHTML(musterNeeds());
+  const selector=range?'[data-history-range="'+range+'"]':'[data-stores-view="'+(view==='history'?'forecast':'history')+'"]';
+  $('musterSupplies').querySelector(selector)?.focus({preventScroll:true});
+  if (!range) $('rolesOverlay').querySelector('.roles-body').scrollTop=0;
+}
+
 function musterForecastHTML(needs){
+  if (musterStoresView === 'history') return collectionHistoryHTML();
   const incoming = campMaterialPlan();
   const now = {manna:state.manna || 0,water:state.campWater || 0,wood:state.wood || 0,stone:state.stone || 0,wool:state.wool || 0};
   const projected = Object.fromEntries(TRIBE_RESOURCES.map(k=>[k,now[k]+incoming[k]]));
@@ -220,7 +304,7 @@ function musterForecastHTML(needs){
     const costText=CONSTRUCTION_MATERIALS.filter(k=>cost[k]).map(k=>cost[k]+' '+labels[k]).join(' · ');
     return '<div class="forecast-build"><b>'+t(BUILD_LABELS[kind])+'</b><strong>'+count+'</strong><span>'+t('Could build')+'</span><small>'+costText+'</small>'+(stored?'<small>'+t('{n} already in storage',{n:stored})+'</small>':'')+'</div>';
   }).join('');
-  return '<h3>'+t('Camp supplies forecast')+'</h3><p>'+t('Based on the current crew plan, before tonight’s consumption.')+'</p>'+
+  return '<div class="collection-header"><h3>'+t('Camp supplies forecast')+'</h3><button type="button" data-stores-view="history">'+t('Collection history')+'</button></div><p>'+t('Based on the current crew plan, before tonight’s consumption.')+'</p>'+
     '<div class="forecast-table-wrap"><table class="forecast-table"><thead><tr><th>'+t('Resource')+'</th><th>'+t('Now')+'</th><th>'+t('Incoming to camp')+'</th><th>'+t('At dusk')+'</th><th>'+t('Daily needs')+'</th></tr></thead><tbody>'+rows+'</tbody></table></div>'+
     '<h3>'+t('Construction options at dusk')+'</h3><div class="forecast-build-grid">'+cards+'</div>'+
     '<p>'+t('Each construction count assumes all available materials are spent on that type alone. Counts cannot be added together.')+'</p>'+
@@ -374,7 +458,7 @@ function renderRoleMuster(){
           : `<button class="copy-btn" data-copy-tribe="${tribe.name}" title="Copy ${tribe.name}'s plan to another tribe" aria-label="Copy ${tribe.name}'s plan">⧉</button>`;
       return `<div class="ov-row${caseCounts[tribe.name] ? ' has-cases' : ''}" >` +
         `<button type="button" class="ov-who ov-tribe-button" data-muster-nav="${tribe.name}">${tribeBadge(tribe.name)}<b>${tribe.name}</b>${caseChip(tribe.name)}</button>` +
-        `<div class="ov-crews"><b>${used}</b><i>/${cap}</i></div>` +
+        `<div class="ov-crews" title="${t('Crew cap follows the tribe’s numbers — one crew per ~18,000 souls, so a larger tribe fields more crews')}"><b>${used}</b><i>/${cap}</i></div>` +
         `<div class="ov-roles">${LABOR_ROLES.map(role =>
           {
             const n=alloc[role.id]||0, allowed=canAssignRole(tribe.name,role.id);
@@ -494,6 +578,7 @@ function openDailyRoles(force = false, tribe = null){
   musterView = TRIBES.some(t => t.name === tribe) ? tribe : 'overview';
   musterTribeTab = 'work';
   musterOverviewTab = 'tribes';
+  musterStoresView = 'forecast';
   $('raidOverlay').classList.remove('open');
   $('pauseOverlay').classList.remove('open');
   renderRoleMuster();
@@ -646,10 +731,17 @@ function updateCampUI(){
     if (p.sick) row.sick++;
     row.hoard += p.hoard || 0;
   }
-  /* The Twelve Tribes: the muster's left rail of tribes plus a detail card. */
+  /* The Twelve Tribes: the muster's left rail of tribes plus a detail card.
+     An 'All tribes' button above the list clears the selection, as in the
+     daily muster rail. */
   let campSel = state.campTribeSel;
-  if (!campSel || !byTribe[campSel]) campSel = state.campTribeSel = TRIBES[0].name;
+  if (!campSel || (!byTribe[campSel] && campSel !== '__all')) campSel = state.campTribeSel = TRIBES[0].name;
+  const showAll = campSel === '__all';
   $('campTribeRail').innerHTML =
+    `<button class="rail-item${showAll ? ' sel' : ''}" type="button" aria-pressed="${showAll}" data-camp-tribe="__all">` +
+      `<span class="rail-glyph" aria-hidden="true">${SVG(`<path d="M4 5.5h16M4 12h16M4 18.5h16" stroke="${IO}" stroke-width="2" stroke-linecap="round"/>`)}</span>` +
+      `<span class="rail-name"><b>${t('All tribes')}</b><i>${t('Overview')}</i></span>` +
+    `</button>` +
     TRIBES.map(tribe => {
       const st = state.tribeStats[tribe.name] || { population:tribe.population };
       const r = byTribe[tribe.name];

@@ -17,7 +17,7 @@ npm test
 - `tests/v2-core.test.mjs` — share-code encode/decode, save migration and validation rules.
 - `tests/determinism.test.mjs` — identical terrain heights across fresh sessions, save/load JSON round-trip plus migration idempotence, and raid-roll determinism through `MannaCore.rollRaid`.
 
-Expected result: 40 passing tests. The Vite build should complete with no errors (the existing chunk-size warning is expected).
+Expected result for the current story release: 106 passing tests. The Vite build should complete with no errors (the existing chunk-size warning is expected).
 
 ## Static checks
 
@@ -65,3 +65,14 @@ PY
   complete 3,360-day scheduler simulation, strict ordering, bounded effects,
   legacy migration, reload before/after decision, one-time water relief and
   classic-script integration. Browser playthrough remains a separate check.
+
+The root repository's npm test now runs the real V5 test suite. Story-event acceptance evidence and limits are in [the implementation plan](../docs/patches/MANNA_STORY_EVENTS_IMPLEMENTATION_PLAN.md#browser-qa-record--21-december-2026).
+
+### Accelerated full-campaign logic test
+
+Run `npm run test:campaign` from the repository root for the favourable 40-year baseline, and `npm run test:campaign -- --mixed` for a deterministic mixed-decisions stress case. The harness executes the live clock, resource, tribe, weekly, court and story code without rendering; world movement and battle outcomes are controlled fixtures, not tactical AI or terrain verification. See the [campaign QA record](../docs/patches/MANNA_STORY_EVENTS_IMPLEMENTATION_PLAN.md#accelerated-campaign-qa--21-december-2026) for results and balance findings.
+
+
+### Collection history
+
+In Assign the Tribes → Projected Stores → Collection history, check the empty state before the first delivery. Begin the day, reopen the sheet and confirm the actual gross harvest is recorded once. Compare last seven days, this year by month and the whole journey by year; View exact values lists every period including days recorded. Reload the save and confirm totals do not change, and load an older save to verify that unrecorded data is not shown as zero. EN/ES controls must remain legible at phone widths. `node --test v5/tests/muster*.test.mjs` covers collection, persistence normalization, aggregation and history rendering.

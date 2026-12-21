@@ -443,6 +443,14 @@
 .story-up{color:#c4dc98}.story-down{color:#f6a59b}.story-muted{color:#c2ad8e;font-size:.9em}
 .story-chronicle-item{padding:12px;border-bottom:1px solid #93794166}
 .story-chronicle-item summary{cursor:pointer;color:#edc575}
+/* Chronicle periods: one collapsible year, month headings inside. */
+.chron-year{margin:6px 0;border:1px solid #93794155;border-radius:9px;background:#00000018}
+.chron-year > summary{cursor:pointer;padding:9px 12px;font-family:Cinzel,Georgia,serif;font-weight:700;letter-spacing:.06em;color:#f2cc6b;list-style:none;display:flex;align-items:center;gap:8px}
+.chron-year > summary::before{content:"";width:0;height:0;border-left:.42em solid #c9a45e;border-top:.3em solid transparent;border-bottom:.3em solid transparent;transition:transform .15s}
+.chron-year[open] > summary::before{transform:rotate(90deg)}
+.chron-month{padding:2px 12px 8px}
+.chron-month-head{margin:10px 0 2px;font-family:Cinzel,Georgia,serif;font-size:.85em;letter-spacing:.08em;color:#c2ad8e;border-bottom:1px solid #93794133;padding-bottom:4px}
+.chron-month .story-chronicle-item:last-child{border-bottom:none}
 .story-icon{display:inline-block;width:1.3em;height:1.3em;vertical-align:-.2em;color:#a67b39;flex:none}
 #eventTitle .story-icon{margin-right:.4em}
 

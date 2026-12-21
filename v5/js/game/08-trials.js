@@ -552,12 +552,13 @@ function showReport(report){
 }
 
 function closeReport(){
+  if (state.mode !== 'report') return;
   $('reportOverlay').classList.remove('open');
-  if (state.mode === 'report') state.mode = 'playing';
-  beginMonthTracking();
-  if (monthOfYear() === 1) beginYearTracking();
+  state.mode = 'playing';
+  // endDay has already opened the new tracking window. The court owns the
+  // next modal; only closeGateCourt may start the scheduled raid afterward.
   updateHud(true);
-  maybeSiegeMonth();
+  void openGateCourt();
 }
 
 /* ---- Court at the City Gate --------------------------------------------
@@ -760,6 +761,12 @@ function resolveTribeDay(){
 
 function endDay(){
   const monthEnd = state.day % DAYS_PER_MONTH === 0;
+  // The day's summary: every attack fought today and its outcome, kept for
+  // the chronicle's record of the days (structured, rendered via t()).
+  state.dayLog = state.dayLog || [];
+  state.dayLog.unshift({ day: state.day, attacks: state.dayAttacks || [] });
+  state.dayLog = state.dayLog.slice(0, 240);   // ~8 months of daily records
+  state.dayAttacks = [];
   const daysShort = state.monthTracking ? (state.monthTracking.daysShort || 0) : 0;
   // Track how many days of this week-month the camp was fed.
   if (state.monthTracking){

@@ -20,7 +20,7 @@ function stageLeaveMode(){
     case 'camp':     closeCamp(); return true;
     case 'map':      closeMap(); return true;
     case 'gate':     closeGateCourt(); return true;
-    case 'report':   closeReport(); return true;
+    case 'report':   closeReport(); return false;
     case 'market':   closeMarket(); return true;
     case 'settings': closeSettings(); return true;
     case 'controls': closeControls(); return true;
@@ -34,6 +34,9 @@ function stageLeaveMode(){
 
 function setStage(stage){
   if (state.mode !== 'playing' && !stageLeaveMode()) return;
+  // Closing a court can synchronously open a scheduled battle. Never stack
+  // another stage over a modal that took ownership.
+  if (state.mode !== 'playing') return;
   if (defenseDockOpen()){
     closeDefendMenu();
     if (stage === 'raid' && !raiders.length) return;
@@ -228,7 +231,7 @@ document.addEventListener('keydown', e => {
     }
     if (state.mode === 'playing' && state.clickMode === 'pan'){ act('pan'); return; }
     if (state.mode === 'battle'){ closeBattle(); return; }
-    if (state.mode === 'report'){ closeReport(); openGateCourt(); return; }
+    if (state.mode === 'report'){ closeReport(); return; }
     if (state.mode === 'gate'){ closeGateCourt(); return; }
     if (state.layoutEdit){ closeLayoutEditor(); return; }
     if (state.mode === 'settings'){ closeSettings(); return; }

@@ -17,7 +17,7 @@ const I18N = {
   catalogs: { en: {} },   // lang -> merged domain map
   available: {},          // lang -> { name, files }
   ready: null,            // promise resolved once the startup locale loads
-  eventsReady: false, events: {}
+  eventsReady: false, events: {}, loadedYears: {}
 };
 
 const I18N_LANG_KEY = 'manna-locale';
@@ -76,19 +76,33 @@ async function i18nLoadEvents(lang){
     const res = await fetch('locales/' + path);
     if (!res.ok) return false;
     const data = await res.json();
-    // Require the full English story catalog; localized fields fall back to it.
-    if (!data || typeof data !== 'object' || !data['story.chronicle']) return false;
-    if (lang === 'en' && typeof STORY_SEQUENCE !== 'undefined'){
-      for (const event of STORY_SEQUENCE){
-        for (const key of ['title','intro','prompt','reveal','reference',...event.choices.map(c=>c.id)]){
-          if (typeof data['story.'+event.id+'.'+key] !== 'string') return false;
-        }
-      }
-    }
+    // The common story strings only; event texts arrive per year on demand.
+    if (!data || typeof data !== 'object' || !data['story.chronicle'] || !data['story.confirm']) return false;
     I18N.events[lang] = data;
+    I18N.loadedYears[lang] = new Set();
     return true;
   } catch { return false; }
 }
+/* Event texts live one file per in-game year (locales/<eventsDir>/year-NN.json),
+   so a 14,400-day chronicle never loads its whole catalogue at once. Only the
+   years whose entries are actually shown are fetched; each fetch merges into
+   the catalogue t() reads. */
+I18N.ensureEventsYear = async (year, lang = I18N.locale) => {
+  const meta = I18N.available[lang];
+  if (!lang || !meta?.eventsDir) return false;
+  const nn = String(Math.max(1, Math.min(40, year))).padStart(2, '0');
+  const loaded = I18N.loadedYears[lang] || (I18N.loadedYears[lang] = new Set());
+  if (loaded.has(nn)) return true;
+  try {
+    const res = await fetch(`locales/${meta.eventsDir}/year-${nn}.json`);
+    if (!res.ok) return false;
+    const data = await res.json();
+    if (!data || typeof data !== 'object') return false;
+    I18N.events[lang] = Object.assign(I18N.events[lang] || {}, data);
+    loaded.add(nn);
+    return true;
+  } catch { return false; }
+};
 I18N.reloadEvents = async () => {
   if (!I18N.available.en){
     try {

@@ -429,3 +429,23 @@
 #musterSupplies .forecast-build small{font-size:11px;line-height:1.4}
 .forecast-actions{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:8px}
 .forecast-actions button{padding:8px 14px}
+
+/* Collection history: separate from the forecast, independent scales per resource. */
+.collection-header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px}
+.collection-header button,.collection-controls button{padding:8px 12px;border:1px solid #e8b84a55;border-radius:8px;color:#f7e8bf;background:#160e0870;font:inherit;cursor:pointer}
+.collection-controls{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.collection-controls button[aria-pressed="true"]{background:#e8b84a28;border-color:#f2cc6b;color:#f2cc6b}
+.collection-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px}
+.collection-card{--bar:#e7bd65;display:flex;flex-direction:column;min-width:0;border:1px solid #e8b84a44;background:#0002;border-radius:8px;padding:12px}
+.collection-water{--bar:#7fc4e8}.collection-wood{--bar:#c99a5a}.collection-stone{--bar:#b7b7aa}.collection-wool{--bar:#e7dbbf}
+.collection-card-head{display:flex;justify-content:space-between;gap:8px;align-items:baseline;color:#f7e8bf}
+.collection-card-head strong{font-size:22px;color:var(--bar);font-variant-numeric:tabular-nums}
+.collection-card small,.collection-axis{font-size:11px;color:#cbb894}
+.collection-bars{display:flex;height:88px;gap:2px;align-items:stretch;border-bottom:1px solid #e8b84a66;margin:12px 0 4px;background:repeating-linear-gradient(to top,transparent 0,transparent calc(25% - 1px),#e8b84a16 calc(25% - 1px),#e8b84a16 25%)}
+.collection-column{flex:1;min-width:0;display:flex;align-items:flex-end}
+.collection-bar{width:100%;height:var(--height);background:var(--bar);border-radius:2px 2px 0 0;opacity:.9}
+.collection-bar.zero{height:2px;opacity:.7}.collection-bar.missing{height:2px;background:#cbb89450;opacity:.65}
+.collection-axis{display:flex;justify-content:space-between;gap:6px}
+.collection-details{margin-top:12px;color:#f7e8bf}.collection-details summary{cursor:pointer;padding:8px 0}
+#musterSupplies .collection-empty{padding:20px;border:1px dashed #e8b84a55;border-radius:8px;text-align:center}
+@media(max-width:520px){.collection-grid{grid-template-columns:1fr 1fr;gap:6px}.collection-card{padding:8px}.collection-card-head{flex-wrap:wrap;gap:2px}.collection-card-head strong{font-size:18px}.collection-bars{height:64px}.collection-controls{gap:5px}.collection-controls button{padding:7px 9px;font-size:12px}}

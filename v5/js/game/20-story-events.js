@@ -3,6 +3,19 @@ let storyBusy = false;
 let storyChoice = null;
 let storyChronicleReturn = null;
 function storyText(id, key){ return t('story.' + id + '.' + key); }
+const storyYearOf = day => Math.min(TOTAL_YEARS, Math.floor((day-1)/(MONTHS_PER_YEAR*DAYS_PER_MONTH))+1);
+/* One localised line per recorded day: quiet days say so; attack days name
+   each attack and its outcome (and what was lost). Structured data only —
+   the text is built here in the reader's language. */
+function daySummaryLine(rec){
+  const atk = rec.attacks || [];
+  if (!atk.length) return storyDate(rec.day) + ' · ' + t('No attacks — the camp held fast.');
+  return atk.map(a => storyDate(rec.day) + ' · ' +
+    t('{label} — {fate}', { label: t(a.label), fate: a.success ? t('the defense held') : t('the defense was overwhelmed') }) +
+    ((a.stolen || a.silver || a.flocks)
+      ? ' · ' + t('{m} manna · {s} silver stolen · {f} flocks lost', { m: a.stolen, s: a.silver, f: a.flocks })
+      : '')).join(' ');
+}
 function storyDate(day){
   return t('story.date', {y:Math.floor((day-1)/84)+1, m:Math.floor((day-1)/7)%12+1, d:(day-1)%7+1});
 }
@@ -151,6 +164,14 @@ async function storyPrepare(){
       storyButton('story.retry','story:retry-text',$('eventChoices'),'primary');
       return;
     }
+    // Event texts arrive one year-file at a time: make sure the year of the
+    // pending event is loaded before its prompt is drawn.
+    const ev = MannaStory.byId.get(state.story.pendingId);
+    if (ev && !(await I18N.ensureEventsYear(storyYearOf(ev.day)))){
+      storyPanel(t('story.chronicle'), '', t('story.loadError'));
+      storyButton('story.retry','story:retry-text',$('eventChoices'),'primary');
+      return;
+    }
     if (!(await storySaveNow())){
       storyPanel(t('story.chronicle'), '', t('story.savedError'));
       storyButton('story.retry','story:retry-save',$('eventChoices'),'primary');
@@ -228,23 +249,66 @@ function openStoryChronicle(){
   state.mode = 'story-chronicle';
   renderStoryChronicle();
 }
-function renderStoryChronicle(){
-  storyPanel(t('story.chronicle'), '', '');
+async function renderStoryChronicle(){
+  storyPanel(t('story.chronicle'), '', t('story.loading'));
   const body = $('eventList');
+  /* Group the completed events Year → Month: forty years add up to 14,400
+     days, so the chronicle is read one period at a time. Each year's texts
+     load from locales/<lang>/year-NN.json only when that year has entries. */
+  const years = new Map();                              // year -> (month -> [ev, record])
   for (const ev of MannaStory.events){
     const record = state.story?.completed[ev.id];
     if (!record) continue;
-    const item = storyNode('li',null,body,'story-chronicle-item');
-    const details = storyNode('details',null,item);
-    const summary = storyNode('summary',storyDate(ev.day)+' · '+storyText(ev.id,'title'),details);
-    storyIcon(ev.icon,summary);
-    storyNode('p',t('story.chapter.'+ev.chapter)+' · '+storyText(ev.id,'reference'),details,'story-muted');
-    storyNode('p',storyText(ev.id,'intro'),details);
-    storyNode('p',storyText(ev.id,'reveal'),details);
-    if (record.choiceId) storyNode('p',t('story.decision')+': '+storyText(ev.id,record.choiceId),details);
-    storyEffects(details,record);
+    const y = storyYearOf(ev.day), m = monthOfYear(ev.day);
+    if (!years.has(y)) years.set(y, new Map());
+    const months = years.get(y);
+    if (!months.has(m)) months.set(m, []);
+    months.get(m).push([ev, record]);
   }
-  if (!body.childElementCount) storyNode('li',t('story.empty'),body);
+  if (!years.size){ body.replaceChildren(); storyNode('li', t('story.empty'), body); storyButton('story.close','story:close-chronicle',$('eventChoices'),'primary'); return; }
+  const loaded = await Promise.all([...years.keys()].map(y => I18N.ensureEventsYear(y)));
+  if (loaded.some(ok => !ok)){ body.replaceChildren(); storyNode('li', t('story.loadError'), body); storyButton('story.close','story:close-chronicle',$('eventChoices'),'primary'); return; }
+  $('eventText').textContent = ''; $('eventText').hidden = true;   // the loading note has done its work
+  body.replaceChildren();
+  const latest = Math.max(...years.keys());
+  for (const y of [...years.keys()].sort((a,b) => a-b)){
+    const yd = storyNode('details', null, body, 'chron-year');
+    yd.open = y === latest;
+    storyNode('summary', t('Year {n}', { n: y }), yd);
+    for (const m of [...years.get(y).keys()].sort((a,b) => a-b)){
+      const md = storyNode('div', null, yd, 'chron-month');
+      storyNode('h4', t('{month} · Year {n}', { month: monthName((m-1)*DAYS_PER_MONTH+1), n: y }), md, 'chron-month-head');
+      for (const [ev, record] of years.get(y).get(m)){
+        const item = storyNode('li', null, md, 'story-chronicle-item');
+        const details = storyNode('details', null, item);
+        const summary = storyNode('summary', storyDate(ev.day)+' · '+storyText(ev.id,'title'), details);
+        storyIcon(ev.icon,summary);
+        storyNode('p',t('story.chapter.'+ev.chapter)+' · '+storyText(ev.id,'reference'),details,'story-muted');
+        storyNode('p',storyText(ev.id,'intro'),details);
+        storyNode('p',storyText(ev.id,'reveal'),details);
+        if (record.choiceId) storyNode('p',t('story.decision')+': '+storyText(ev.id,record.choiceId),details);
+        storyEffects(details,record);
+      }
+    }
+  }
+  /* The record of the days: the last months of daily summaries — whether
+     any attack occurred and how it ended — straight from the local save. */
+  const log = state.dayLog || [];
+  if (log.length){
+    const logMonths = new Map();                 // 'y:m' -> records
+    for (const rec of log){
+      const key = storyYearOf(rec.day)+':'+monthOfYear(rec.day);
+      if (!logMonths.has(key)) logMonths.set(key, []);
+      logMonths.get(key).push(rec);
+    }
+    storyNode('h3', t('The record of the days'), body, 'chron-month-head chron-log-head');
+    for (const [key, recs] of logMonths){
+      const [y,m] = key.split(':').map(Number);
+      const md = storyNode('div', null, body, 'chron-month');
+      storyNode('h4', t('{month} · Year {n}', { month: monthName((m-1)*DAYS_PER_MONTH+1), n: y }), md, 'chron-month-head');
+      for (const rec of recs) storyNode('p', daySummaryLine(rec), md, 'story-muted chron-day-line');
+    }
+  }
   storyButton('story.close','story:close-chronicle',$('eventChoices'),'primary');
 }
 $('campStoryChronicle').addEventListener('click',openStoryChronicle);

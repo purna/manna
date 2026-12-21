@@ -439,6 +439,7 @@ function openSettings(){
   state.mode = 'settings';
   $('pauseOverlay').classList.remove('open');
   updateSettingsUI();
+  updateStoryBackupButton();
   keymapListening = null;
   renderKeymapUI();
   selectSettingsTab(settingsTab || 'access');

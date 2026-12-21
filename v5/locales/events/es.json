@@ -515,5 +515,7 @@
   "story.jordan-epilogue.reveal": "Bajo el liderazgo de Josué, Israel cruza el Jordán y levanta piedras conmemorativas. Este epílogo sigue a los cuarenta años de viaje.",
   "story.jordan-epilogue.support": "Apoyar el nuevo liderazgo y la responsabilidad compartida",
   "story.jordan-epilogue.neglect": "Permitir que las disputas debiliten a la comunidad",
-  "story.jordan-epilogue.reference": "Jos 1–4"
+  "story.jordan-epilogue.reference": "Jos 1–4",
+  "story.exportOriginal": "Exportar partida original anterior a la crónica",
+  "story.originalExported": "Partida original exportada."
 }

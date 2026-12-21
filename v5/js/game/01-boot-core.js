@@ -362,10 +362,16 @@ function seedTribeStats(){
   }
   return out;
 }
+/* Crew capacity follows the tribe's living numbers: the larger the tribe,
+   the more crews it may field — one crew per ~18,000 souls, 1..5. The
+   current population (state.tribeStats) is used so a tribe that grows
+   through the year earns more hands, and one wasted by sickness or unrest
+   loses them. Levi is excluded from watch crews only (canAssignRole). */
 function tribeCrewCap(name){
   const tribe = TRIBES.find(t => t.name === name);
   if (!tribe) return 1;
-  return Math.max(1, Math.min(3, Math.round(tribe.population / 28000)));
+  const pop = (typeof state !== 'undefined' && state?.tribeStats?.[name]?.population) ?? tribe.population;
+  return Math.max(1, Math.min(5, Math.round(pop / 18000)));
 }
 
 // Levi is set apart for service at the tabernacle and was excluded from the

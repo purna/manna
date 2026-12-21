@@ -108,6 +108,7 @@ $('pauseTutorial').addEventListener('click', () => {
 });
 $('controlsClose').addEventListener('click', closeControls);
 $('setExport').addEventListener('click', exportSave);
+$('setExportStoryBackup').addEventListener('click',exportOriginalStorySave);
 $('setImport').addEventListener('click', () => $('saveImport').click());
 $('campTribeRail').addEventListener('click', (e) => {
   const tab = e.target.closest('[data-camp-tribe]');
@@ -116,6 +117,10 @@ $('campTribeRail').addEventListener('click', (e) => {
     updateCampUI();
     $('campTribeRail').querySelector('[aria-pressed="true"]')?.focus({ preventScroll:true });
     playSfx('click', 0.12);
+    if (tab.dataset.campTribe === '__all'){   // All tribes: clear the focused card
+      $('campAllTribes')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      return;
+    }
     const card = document.querySelector(`[data-camp-card="${tab.dataset.campTribe}"]`);
     if (card) card.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   }
@@ -158,6 +163,10 @@ $('musterDetail').addEventListener('click', (e) => {
 $('rolesOverlay').addEventListener('click', e => {
   const waterChoice = e.target.closest('[data-water-choice]');
   if (waterChoice){ resolveCampWaterChoice(waterChoice.dataset.waterChoice); return; }
+  const storesView = e.target.closest('[data-stores-view]');
+  if (storesView){ selectMusterStoresView(storesView.dataset.storesView); return; }
+  const historyRange = e.target.closest('[data-history-range]');
+  if (historyRange){ selectMusterStoresView('history', historyRange.dataset.historyRange); return; }
   const forecastTab = e.target.closest('[data-forecast-tab]');
   if (forecastTab){ selectMusterOverviewTab(forecastTab.dataset.forecastTab, true); return; }
   const need = e.target.closest('[data-muster-need]');
@@ -283,7 +292,7 @@ $('campTabs').addEventListener('keydown', event => {
   tabs[next].focus();
 });
 
-$('reportContinue').addEventListener('click', () => { closeReport(); openGateCourt(); });
+$('reportContinue').addEventListener('click', closeReport);
 $('gateClose').addEventListener('click', closeGateCourt);
 $('tutorialNext').addEventListener('click', advanceTutorial);
 $('tutorialSkip').addEventListener('click', hideTutorial);

@@ -1,7 +1,8 @@
 # MANNA — Wilderness Story Events
 ## Implementation plan for the 40-year campaign
 
-**Status:** Core implemented; narrative polish and QA in progress, 21 December 2026  
+**Status:** Feature implemented; browser acceptance checks passed on desktop and mobile-size viewports, 21 December 2026
+
 **Target:** MANNA V5, English and Spanish  
 **Source:** `/Users/nigelmorris/Projects/__Mana/v5`  
 **Scope:** Extend the existing game, not a separate game mode or a redesign of the map.
@@ -378,7 +379,44 @@ Following approval, implement on a dedicated branch, update the game's feature/a
 ## 10. Implementation progress — 21 December 2026
 
 - **Implemented:** all 66 planned IDs and exact game dates; fixed outcomes; 147 choices, including 14 new alternatives; 70–130-word introductions and event-specific dilemmas in both locales; chapter headings and themed duotone icons; actual effects, read-only Chronicle and existing-save recap.
-- **Automated QA:** the narrative scheduler traverses 3,360 days; tests cover locale completeness, every choice including persistence and one-time effects, exact plan alignment, legacy recap, and the weekly tracking transition. The game retains the existing player survival score separately from tribal health.
-- **Still to sign off:** sustained full-game campaign balance (not just the scheduler), detailed scripture/editorial review, mobile and desktop regression scenarios, legacy backup recovery, and publishing the final polished build. Production tests must use the actual game entry point, not only source inspection.
+- **Automated QA:** the narrative scheduler traverses 3,360 days; tests cover locale completeness, every choice including persistence and one-time effects, exact plan alignment, legacy recap, original-save retention, exclusive report/court/battle handoff, and the weekly tracking transition. The game retains the existing player survival score separately from tribal health.
+- **Browser acceptance, built game:** passed desktop English (1280×800) and Spanish touch-emulated mobile (390×700); see the detailed QA record below. The final-day transition was checked separately. Source and built game use the same story registry.
+- **Still to sign off:** sustained real-time full-campaign balance (not just the scheduler), detailed scripture/editorial review, physical phone performance and testing of the subsequently published revision. The validated local build is ready for the repository owner to commit/push.
 - Keep the proposed game dates distinguished from historical dates. Existing player saves retain stable event and choice IDs; new text and choices affect only future decisions.
 
+
+### Browser QA record — 21 December 2026
+
+Tested the normal local Pages output (dist/v5/index.html) in fresh isolated Chrome profiles. No real player save or production data was modified. The large 3D render loop was throttled in the test harness to limit resource use, and battle simulation was advanced through its existing test hook. Targeted scenario setup used the game’s live state and real save/load routines, rather than waiting through 40 real-time game years.
+
+| Scenario | Result |
+|---|---|
+| EN desktop (1280×800) | Pass: first story, readable chapter and narrative, keyboard Tab/arrow/Space selection, explicit confirmation, Scripture and effects, save/load preserved +4 faith exactly once. |
+| ES touch-emulated mobile (390×700) | Pass: translated story, touch selection, confirmation, save/load; late bronze-serpent panel, visible footer, no horizontal overflow, theme icon. |
+| Monthly report → City Gate → raid → queued event | Pass in EN desktop and ES mobile. Two petitions submitted, court summary/exit, real tactical raid advanced to a result, explicit return; manna story opened afterwards. No simultaneous launch of court, battle and story. Both test raids ended in defeat; the return path worked. |
+| Pre-story save with corrupted primary slot | Pass in both viewports: recovered the rolling backup, preserved year/day, population, legacy flags, and 77% tribal health; retained the original JSON separately. |
+| Original save export | Pass in Spanish mobile Settings → Export/Import: downloaded original JSON matched fixture byte for byte. |
+| Story pause / final day | Pass: game time and stocks stayed unchanged while a mandatory panel was open; Moab did not trigger early success; Mount Nebo resolved before Jordan; victory displayed only after final acknowledgement. |
+| Runtime errors | No page errors in the three successful tests of the built application. |
+| Regression/build | 106 V5 automated tests passed, including 66 events at exact authored dates, all 147 choices, every narrative/prompt and both locales, 3,360-day scheduler, court campaign, and migration/transition tests. The normal Pages build succeeded. |
+
+Limits: These are targeted accelerated browser checks, not an uninterrupted 40-year manual playthrough, physical-device performance test, or a new live GitHub Pages verification. Existing Vite classic-script and CSS/chunk-size build warnings remain; they did not prevent the build.
+
+### Accelerated campaign QA — 21 December 2026
+
+`npm run test:campaign` runs a deterministic, render-free integration harness against the actual V5 clock, dawn/dusk routine, crew harvest and food/water consumption, tribal growth and unrest, weekly condition resolver, City Gate engine, and story scheduler and consequences. `npm run test:campaign -- --mixed` exercises wrong rulings, negative story choices and simulated minor battle losses. No user's existing save is read or written. A full graphical Chrome attempt could not start its page reliably on the Mac, so the harness bypasses real-time walking and rendering, models an available oasis on relocation, and supplies controlled raid outcomes; it is **not** a complete live tactical or geographic playthrough.
+
+| Measure | Favourable baseline | Mixed stress |
+|---|---:|---:|
+| Terminal result | Victory on day 3,360 (year 40) | Failure on day 987 (year 12, month 9) |
+| Story decisions | 66 unique; Jordan epilogue last | 41 unique; budding staff last |
+| Daily musters and meals | 3,359; no shortages | 987; no shortages |
+| Court petitions | 958, all correct | 280, including 40 wrong |
+| Battle outcome fixtures | 479 successful | 140, of which 14 unsuccessful |
+| Water provision / oasis relocations | 303 / 302 | 87 / 87 |
+| Weekly condition tracks at end | All 100 | Health/food/water 100, faith 79, order 0 |
+| Population at end | 3,333,053 | 943,457 |
+
+The final Jordan decision finishes before day 3,360's regular muster and final monthly close, so 3,359 daily meals and 479 monthly court sittings were processed. This matches the current terminal transition, not a missing story event.
+
+**Balance issue reproduced:** In the mixed test's fatal week, the camp had been fully fed and had no sickness or rebellions. The fixture represented a minor raid with 99% of stores saved; 47 flocks were lost. Weekly order started at 100 and fell to zero, while population-weighted tribal morale was still 99.5%. The weekly resolver subtracts two order points for every absolute stolen unit plus eight for the lost battle. As the flock grows, a small proportional loss eventually causes abrupt defeat. The favourable test also reached 9.1 million livestock; strong monthly growth amplifies the raw-loss scaling. Recommend using proportional, bounded loss severity and reviewing flock growth and the relationship between weekly order and tribal morale before treating long-term balance as signed off. No game balance values were changed in this test.

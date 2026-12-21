@@ -145,6 +145,9 @@ test('finite crew deliveries count today, are capped, and cannot be claimed twic
   assert.equal(run('state.dayTracking.manna'),2);
   assert.equal(run('state.dayTracking.water'),1);
   assert.equal(run('state.dayTracking.wood'),1);
+  assert.equal(run('state.collectionHistory.length'),1);
+  assert.equal(run('state.collectionHistory[0].slice(0,5).join(",")'), '1,2,1,1,0');
+  assert.equal(run('state.collectionHistory[0][5]'),run('flockWoolYield()'));
   assert.equal(run('state.campSupply.water'),0);
   assert.equal(run('campMaterialPlan().water'),0);
   assert.equal(run("musterNeeds().find(n=>n.id==='water').dry"),true);

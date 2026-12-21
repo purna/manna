@@ -215,3 +215,35 @@ test('week transition receives the real tracking record before clearing it',()=>
   assert.equal(received.judgementsGood,3);
   assert.equal(received.stolen,6);
 });
+
+test('closing a monthly report opens only the court, then the raid on court close',()=>{
+  const code=src('js/game/08-trials.js');
+  const close=code.slice(code.indexOf('function closeReport(){'),code.indexOf('/* ---- Court at the City Gate'));
+  const gate=code.slice(code.indexOf('function closeGateCourt(){'),code.indexOf('function tribeRebellion('));
+  let court=0,raid=0,cleared=[];
+  const state={mode:'report',monthTracking:{daysFed:0}};
+  const original=state.monthTracking;
+  const ctx=vm.createContext({state,$:id=>({classList:{remove:()=>cleared.push(id)}}),gateApi:null,
+    updateHud(){},saveGame(){},updateStageMenu(){},openGateCourt(){court++;state.mode='gate'},maybeSiegeMonth(){raid++;state.mode='siege'}});
+  vm.runInContext(close+'\n'+gate+'\ncloseReport()',ctx);
+  assert.equal(court,1);assert.equal(raid,0);assert.equal(state.mode,'gate');assert.equal(state.monthTracking,original);
+  vm.runInContext('closeGateCourt()',ctx);
+  assert.equal(raid,1);assert.equal(state.mode,'siege');
+  assert.deepEqual(cleared,['reportOverlay','gateOverlay']);
+  assert.match(src('js/game/16-input.js'),/if \(state.mode !== 'playing'\) return;\s+if \(defenseDockOpen/);
+});
+test('original legacy save is retained verbatim, and never overwritten by subsequent saves',()=>{
+  const code=src('js/game/12-save.js');
+  const fragment=code.slice(code.indexOf('const STORY_MIGRATION_BACKUP_KEY'),code.indexOf('function updateStoryBackupButton'));
+  const values=new Map(),localStorage={getItem:k=>values.get(k)??null,setItem:(k,v)=>values.set(k,v)};
+  const ctx=vm.createContext({SAVE_KEY:'save',localStorage});
+  vm.runInContext(fragment,ctx);
+  const initial='{"v":4,"day":792,"health":77}';
+  ctx.initial=initial;
+  vm.runInContext('retainPreStorySave(initial)',ctx);
+  assert.equal(values.get('save:pre-story'),initial);
+  vm.runInContext('retainPreStorySave(JSON.stringify({v:4,day:793}))',ctx);
+  assert.equal(values.get('save:pre-story'),initial);
+  assert.match(code,/retainPreStorySave\(localStorage.getItem\(sourceKey\)\)/);
+  assert.match(code,/retainPreStorySave\(text\)/);
+});

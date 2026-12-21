@@ -606,7 +606,7 @@ function maybeSiegeMonth(){
     // strike at once or come later through the red-tents war counsel.
     // This month's raid is deferred to the next reckoning.
     spawnFoeCamp(sched.foe, { x:state.player.x, y:state.player.y });
-    say(t('{name} ({scripture}). Their camp has risen near your ground — call the war counsel at their tents.', { name: sched.name, scripture: sched.scripture }));
+    say(t('story.raiders'));
     state.pendingSiegeRaid = true;
     return;
   }

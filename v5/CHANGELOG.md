@@ -2,8 +2,10 @@
 
 ## v2.5.0 — Story Chronicle (development)
 
+- Added Collection history in Projected Stores: actual manna, water, wood, stone and wool crew yields, daily/monthly/yearly charts and exact values. History persists with the campaign and never invents pre-upgrade collection data.
+
 - Expanded all 66 English and Spanish introductions to 70–130 words, with a distinct leadership question for each milestone, chapter headings and themed duotone artwork. Added 14 alternative leadership responses (147 choices total) without altering existing IDs, dates or effects.
-- Fixed keyboard navigation in story decisions and a missing monthly tracking variable in weekly campaign resolution. Added checks for plan alignment, every choice, migration and weekly transition.
+- Fixed keyboard navigation in story decisions and a missing monthly tracking variable in weekly campaign resolution. The monthly report now opens court first and queues the battle until the court closes. A pre-Chronicle save is retained in a dedicated slot and can be exported through Settings → Export / Import. Added checks for plan alignment, every choice, migration and weekly transition.
 
 - Added 66 ordered narrative decisions over the 40-year calendar, separated gameplay data from English/Spanish text in `locales/events`, and added a Camp Chronicle.
 - Story decisions affect existing unrest, tribal health and faith, with save migration, outcome persistence and one-time relief; final victory is no longer bound to arriving at a station.

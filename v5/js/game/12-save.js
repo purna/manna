@@ -19,7 +19,7 @@ function savePayload(){
     warmth:state.warmth, stamina:state.stamina, faith:state.faith,
     manna:state.manna, waterskin:state.waterskin, campWater:state.campWater,
     silver:state.silver, wood:state.wood, stone:state.stone, wool:state.wool, sick:state.sick, rot:state.rot, calf:state.calf,
-    defenseStore:state.defenseStore, areaHarvest:state.areaHarvest, campSupply:state.campSupply, crewHarvest:state.crewHarvest, campSites:state.campSites,
+    defenseStore:state.defenseStore, areaHarvest:state.areaHarvest, campSupply:state.campSupply, crewHarvest:state.crewHarvest, collectionHistory:state.collectionHistory, campSites:state.campSites,
     stationVisits:state.stationVisits,
     gateBand:state.gateBand, harvestMod:state.harvestMod,
     courtNeglect:state.courtNeglect, courtNeglectDay:state.courtNeglectDay,
@@ -33,6 +33,7 @@ function savePayload(){
     monthTracking:state.monthTracking, yearTracking:state.yearTracking, dayTracking:state.dayTracking,
     monthOffenders:state.monthOffenders,
     blueprints:state.blueprints, raidLog:state.raidLog, raidSeed:state.raidSeed,
+    dayLog:state.dayLog,   // daily summaries with attack outcomes — localStorage save
     tribeRoles:state.tribeRoles, roleDay:state.roleDay, leviBlessDay:state.leviBlessDay,
     judgesYear:state.judgesYear,
     weekly:(state.weekly && window.MannaWeekly) ? MannaWeekly.saveWeekly(state.weekly) : null,
@@ -40,6 +41,32 @@ function savePayload(){
   };
 }
 
+// Keep the original pre-Chronicle save separately from the rolling backup.
+const STORY_MIGRATION_BACKUP_KEY = SAVE_KEY + ':pre-story';
+function retainPreStorySave(raw){
+  if (!raw || localStorage.getItem(STORY_MIGRATION_BACKUP_KEY)) return;
+  const parsed = JSON.parse(raw);
+  if (!parsed.story) localStorage.setItem(STORY_MIGRATION_BACKUP_KEY,raw);
+}
+function updateStoryBackupButton(){
+  const btn = $('setExportStoryBackup');
+  if (!btn) return;
+  try { btn.hidden = !localStorage.getItem(STORY_MIGRATION_BACKUP_KEY); }
+  catch (_) { btn.hidden = true; }
+}
+function exportOriginalStorySave(){
+  try {
+    const raw = localStorage.getItem(STORY_MIGRATION_BACKUP_KEY);
+    if (!raw) return;
+    const blob = new Blob([raw],{type:'application/json'});
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'manna-original-pre-story-save.json';
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(a.href),1500);
+    setSaveStatus(t('story.originalExported'),'good');
+  } catch (_) { setSaveStatus(t('story.savedError'),'bad'); }
+}
 function writeSaveData(data){
   try {
     const text = JSON.stringify(data);
@@ -178,6 +205,7 @@ function applySaveData(data){
   else if (savedVersion === 2) state.day = ((data.day || 1) - 1) * DAYS_PER_MONTH + 1;
   else state.day = ((data.day || 1) - 1) * MONTHS_PER_YEAR * DAYS_PER_MONTH + 1;
   state.day = clamp(state.day, 1, TOTAL_DAYS);
+  state.collectionHistory = normalizeCollectionHistory(data.collectionHistory,state.day);
   state.dayTracking = { manna:0, water:0, wood:0, stone:0, ...(data.dayTracking || {}) };
   state.hour = data.hour ?? 6;
   state.tribeStats = data.tribeStats && typeof data.tribeStats === 'object' ? data.tribeStats : seedTribeStats();
@@ -267,6 +295,10 @@ function applySaveData(data){
   state.blueprints = Array.isArray(data.blueprints) ? data.blueprints.slice(0,3) : [null,null,null];
   while (state.blueprints.length < 3) state.blueprints.push(null);
   state.raidLog = Array.isArray(data.raidLog) ? data.raidLog.slice(0,20) : [];
+  state.dayLog = Array.isArray(data.dayLog)
+    ? data.dayLog.filter(r => r && typeof r.day === 'number').slice(0,240)
+    : [];
+  state.dayAttacks = [];   // only the day being played accumulates fresh attacks
   state.raidSeed = Number(data.raidSeed) || 1;
   state.haptics = data.haptics !== false;
   if (typeof data.sfxOn === 'boolean') state.sfxOn = data.sfxOn;
@@ -329,6 +361,11 @@ function loadGame(){
     setSaveStatus('The save could not be read. Use Import save or recover a backup file.', 'bad');
     return;
   }
+  if (!found.data.story){
+    const sourceKey = found.source === 'primary' ? SAVE_KEY : found.source === 'backup' ? SAVE_BACKUP_KEY : LEGACY_SAVE_KEY;
+    try { retainPreStorySave(localStorage.getItem(sourceKey)); }
+    catch (_) { setSaveStatus('Could not retain the original journey. The save has not been migrated.', 'bad'); return; }
+  }
   applySaveData(found.data);
   if (found.source === 'backup') setSaveStatus('Recovered the previous save slot.', 'good');
   const s = currentStation();
@@ -373,6 +410,10 @@ async function importSaveFile(file){
   const text = await file.text().catch(() => '');
   const data = parseSaveText(text);
   if (!data){ setSaveStatus('That file is not a valid MANNA journey.', 'bad'); return; }
+  if (!data.story){
+    try { retainPreStorySave(text); }
+    catch (_) { setSaveStatus('Could not retain the original journey. The save has not been migrated.', 'bad'); return; }
+  }
   applySaveData(data);
   saveGame();
   say(t('Imported journey restored.'));

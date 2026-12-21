@@ -18,7 +18,8 @@
       "world",
       "judgement/citygate"
     ],
-    "events": "events/en.json"
+    "events": "events/en/common.json",
+    "eventsDir": "events/en"
   },
   "es": {
     "name": "Español",
@@ -39,6 +40,7 @@
       "world",
       "judgement/citygate"
     ],
-    "events": "events/es.json"
+    "events": "events/es/common.json",
+    "eventsDir": "events/es"
   }
 }

@@ -308,7 +308,7 @@ test('week transition receives the real tracking record before clearing it',()=>
   const segment=code.slice(code.indexOf('    if (window.MannaWeekly && state.weekly)'),code.indexOf('    // The camp is raided each month'));
   assert.ok(segment.length>0);
   let received;
-  const ctx=vm.createContext({
+  const ctx=vm.createContext({t:s=>s,
     window:{MannaWeekly:true}, state:{weekly:{},campWater:90,sick:1,monthTracking:{raids:2,gateGood:3,gatePoor:1,tribeRebellions:1,stolen:4,flocksLost:2}},
     daysShort:1, say(){}, MannaWeekly:{normalizeWeekEvents:e=>e,resolveWeek:(state,e)=>{received=e; return {state,report:{notes:[]}}}}
   });
@@ -321,12 +321,12 @@ test('week transition receives the real tracking record before clearing it',()=>
 test('closing a monthly report opens only the court, then the raid on court close',()=>{
   const code=src('js/game/08-trials.js');
   const close=code.slice(code.indexOf('function closeReport(){'),code.indexOf('/* ---- Court at the City Gate'));
-  const gate=code.slice(code.indexOf('function closeGateCourt(){'),code.indexOf('function tribeRebellion('));
+  const gate=code.slice(code.indexOf('function closeGateCourt('),code.indexOf('function tribeRebellion('));
   let court=0,raid=0,cleared=[];
   const state={mode:'report',monthTracking:{daysFed:0}};
   const original=state.monthTracking;
   const ctx=vm.createContext({state,$:id=>({classList:{remove:()=>cleared.push(id)}}),gateApi:null,
-    updateHud(){},saveGame(){},updateStageMenu(){},openGateCourt(){court++;state.mode='gate'},maybeSiegeMonth(){raid++;state.mode='siege'}});
+    campaignCourtAvailable:()=>true,updateHud(){},saveGame(){},updateStageMenu(){},openGateCourt(){court++;state.mode='gate'},maybeSiegeMonth(){raid++;state.mode='siege'}});
   vm.runInContext(close+'\n'+gate+'\ncloseReport()',ctx);
   assert.equal(court,1);assert.equal(raid,0);assert.equal(state.mode,'gate');assert.equal(state.monthTracking,original);
   vm.runInContext('closeGateCourt()',ctx);

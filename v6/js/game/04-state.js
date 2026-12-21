@@ -4,10 +4,10 @@
 const APP_VERSION = '0.6.0';
 
 const state = {
-  mode:'menu', day:1, hour:5.25, stationIndex:0, visited:new Set(), routeLog:[],
+  mode:'menu', day:1, hour:5.25, stationIndex:5, visited:new Set(), routeLog:[],
   player:{ x:CAMP.x, y:CAMP.y, tx:null, ty:null, moving:false },
   health:100, hunger:100, hydration:100, warmth:100, stamina:100, faith:68,
-  manna:0, waterskin:0, campWater:34, silver:18,
+  manna:0, departureProvisions:0, waterskin:0, campWater:34, silver:18,
   score:0, speed:1, muted:false, musicOn:true, sfxOn:true, reducedMotion:false,
   wood:0, stone:0, wool:0, sick:0, rot:0, calf:0, raidSpawned:false, order:'Optimal',
   campFed:false, lastFoodShort:0, lastWaterShort:0, stationWarnCd:0,
@@ -31,17 +31,91 @@ const state = {
   layoutEdit:null, layoutUndo:[], layoutRedo:[], trial:null, haptics:true, sharedJourney:null
 };
 
+/* The historical food basket starts with finite departure provisions. Keep
+   its existing resource ID for saves and gameplay, but track the nonspoiling
+   portion independently; all existing expenditures consume provisions first. */
+const DEPARTURE_PROVISIONS = 48;
+let basketFood = 0;
+Object.defineProperty(state,'manna',{
+  enumerable:true, configurable:true,
+  get(){ return basketFood; },
+  set(value){
+    const next = Math.max(0,Number(value)||0), delta = next-basketFood;
+    if(delta < 0) state.departureProvisions = Math.max(0,(state.departureProvisions||0)+delta);
+    else if(!mannaEnabled()) state.departureProvisions = (state.departureProvisions||0)+delta;
+    basketFood=next;
+  }
+});
+function mannaEnabled(snapshot=state){ return !!snapshot.trial || journeyEventReady('manna',snapshot); }
+function sabbathMannaEnabled(snapshot=state){ return !!snapshot.trial || (mannaEnabled(snapshot) && journeyEventReady('sabbath-manna',snapshot)); }
+function foodLabel(){return t(mannaEnabled()?'Manna':'Provisions');}
+function foodSentence(mannaText, provisionsText, args){return t(mannaEnabled()?mannaText:provisionsText,args);}
+function spoilBasketFood(){
+  if(!mannaEnabled()) return 0;
+  const keep=Math.min(state.manna,state.departureProvisions||0), spoiled=state.manna-keep;
+  state.manna=keep; state.departureProvisions=keep;
+  return spoiled;
+}
 let camX = 0, camY = 0;   // drag-pan offset for the camera target (world units)
 let last = 0, music = null;
 let builtWorldSeed = null;
 
-function currentStation(){ return STATIONS[state.stationIndex] || null; }
+/* The indexed STATIONS array remains unchanged for old saves and trials.
+   Campaign landmarks follow the Exodus narrative, not nearest distance.
+   Dates and acknowledgement come from the same registry as the story panels. */
+const JOURNEY_STATION_EVENTS = [
+  ['shore','red-sea'], ['marah','marah'], ['elim','elim'],
+  ['sin','manna'], ['rephidim','rephidim-rock'], ['sinai','sinai-arrival'],
+  ['kadesh','twelve-spies'], ['moab','balaam-donkey']
+];
+function stationStoryEvent(st){
+  return JOURNEY_STATION_EVENTS.find(pair => pair[0] === st?.id)?.[1];
+}
+function journeyEventReady(id, snapshot = state){
+  const event = MannaStory.byId.get(id);
+  return !!event && snapshot.day >= event.day && !!snapshot.story?.completed?.[id]?.acknowledged;
+}
+/* Keep the central ground reserved throughout the journey, but the sanctuary
+   and priestly benefits belong only to their acknowledged story milestones.
+   The standalone challenges retain their original camp and controls. */
+function sanctuaryReady(snapshot = state){
+  return !!snapshot.trial || journeyEventReady('tabernacle-raised', snapshot);
+}
+function priesthoodReady(snapshot = state){
+  return sanctuaryReady(snapshot) && (!!snapshot.trial || journeyEventReady('priesthood', snapshot));
+}
+function sanctuaryVisualStage(snapshot = state){
+  return sanctuaryReady(snapshot) ? 'raised' :
+    journeyEventReady('tabernacle-instructions', snapshot) ? 'preparation' : 'assembly';
+}
+function tribeCampDisplay(tribe, snapshot = state){
+  return tribe.name === 'Levi' && !sanctuaryReady(snapshot) ? 'Near the assembly' : tribe.camp;
+}
+function tribeEpithetDisplay(tribe, snapshot = state){
+  return tribe.name === 'Levi' && !priesthoodReady(snapshot) ? 'House of Levi' : tribe.epithet;
+}
+function tribeNoteDisplay(tribe, snapshot = state){
+  if (tribe.name === 'Levi' && !priesthoodReady(snapshot)) return 'Levi journeys with the other tribes. Its priestly service begins after consecration.';
+  if (tribe.name === 'Reuben' && !sanctuaryReady(snapshot)) return 'Firstborn of Jacob, unsteady as water: quick to move, quicker to change. His tents stand in the south of the camp.';
+  return tribe.note;
+}
 
-/* The route is not fixed: from each camp the pillar chooses among the three
-   nearest places not yet visited, so the tribes criss-cross the wilderness
-   and come to know it all. The Jordan closes the journey — Kadesh-Barnea
-   penultimate, the Plains of Moab last. */
+function stationAvailable(st, snapshot = state){
+  return !!st && (snapshot.trial || journeyEventReady(stationStoryEvent(st), snapshot));
+}
+function currentStation(){
+  const st = STATIONS[state.stationIndex];
+  return stationAvailable(st) && (state.trial || (pickNextStation() === state.stationIndex && !state.visited.has(state.stationIndex))) ? st : null;
+}
 function pickNextStation(from){
+  if (!state.trial){
+    for (const [id] of JOURNEY_STATION_EVENTS){
+      const index = STATIONS.findIndex(st => st.id === id);
+      if (index >= 0 && !state.visited.has(index)) return index;
+    }
+    return -1;
+  }
+  // Preserve the standalone challenge's original route behaviour.
   const here = from || CAMP;
   const unvisited = STATIONS.map((st,i) => i).filter(i => !state.visited.has(i));
   if (!unvisited.length) return -1;
@@ -53,6 +127,34 @@ function pickNextStation(from){
   pool.sort((a,b) => dist(here, STATIONS[a]) - dist(here, STATIONS[b]));
   const near = pool.slice(0, Math.min(3, pool.length));
   return near[Math.floor(rnd()*near.length)];
+}
+function syncJourneyStation(){
+  if (state.trial) return;
+  const index = pickNextStation();
+  state.stationIndex = index < 0 ? STATIONS.length : index;
+}
+function haltChronologyAllows(halt, snapshot = state, day = snapshot.day){
+  if (snapshot.trial || !halt) return true;
+  const id = halt.station || halt.id;
+  const eventId = stationStoryEvent({id}) || ({
+    dophkah:'manna',alush:'manna',kibroth:'quail-plague',
+    hazeroth:'miriam-aaron',rithmah:'twelve-spies',
+    hor:'aaron-death',zalmona:'bronze-serpent',punon:'bronze-serpent',
+    oboth:'bronze-serpent',ieabarim:'beer-well',arnon:'sihon',
+    dibongad:'sihon',almon:'balaam-donkey',nebo:'mount-nebo'
+  })[id];
+  if (eventId) return day >= (MannaStory.byId.get(eventId)?.day ?? Infinity);
+  if (['rameses','succoth','etham'].includes(id)) return true;
+  // Undated wilderness halts are not individually assigned fabricated dates.
+  return day >= MannaStory.byId.get('cloud-departs').day;
+}
+function journeyCampTask(){
+  if (state.day === 1) return {title:'Prepare for the departure',text:'Assign the tribes, secure water and supplies, and keep the households together as Israel leaves Egypt.'};
+  if (state.day < 8) return {title:'Care for the people',text:'Keep the camp supplied with drinking water, tend the weary and prepare for the next march.'};
+  if (state.day < 11) return {title:'Provide for each day',text:sabbathMannaEnabled()?'Assign gathering crews, feed the households and prepare a double portion before the Sabbath.':'Assign gathering crews and feed the households each day.'};
+  if (state.day < 15) return {title:'Protect and strengthen the camp',text:'Keep the water stores stocked, set a watch and attend to the needs of the tribes.'};
+  if (state.day < MannaStory.byId.get('cloud-departs').day) return {title:'Keep the camp faithful',text:'Care for the tribes, distribute provisions and attend to the covenant and the coming story events.'};
+  return {title:'Sustain the wilderness camp',text:'Manage food, water, shelter and watch duties until the pillar leads onward.'};
 }
 
 /* A day's march toward the destination: the next camp site along the dotted
@@ -108,7 +210,7 @@ function marchCampDaily(){
   return { ok: false, day };
 }
 
-function stationRequirements(index = state.stationIndex){
+function stationRequirements(index = state.trial ? state.stationIndex : state.visited.size){
   const tier = Math.floor((yearOfMonth()-1)/6);
   return {
     manna: 16 + index*3 + tier*2,
@@ -117,18 +219,19 @@ function stationRequirements(index = state.stationIndex){
   };
 }
 function canEnterStation(){
+  if (!currentStation()) return false;
   const req = stationRequirements();
   return state.manna >= req.manna && state.campWater >= req.water && state.faith >= req.faith;
 }
 
 
 function resetState(){
-  state.mode = 'playing'; state.day = 1; state.hour = 5.25; state.stationIndex = 0; state.routeLog = [];
+  state.mode = 'playing'; state.day = 1; state.hour = 5.25; state.stationIndex = 5; state.routeLog = [];
   state.visited = new Set();
   state.player = { x:CAMP.x, y:CAMP.y, tx:null, ty:null, moving:false };
   state.health = 100; state.hunger = 100; state.hydration = 100; state.warmth = 100;
   state.stamina = 100; state.faith = 68;
-  state.manna = 0; state.waterskin = 0; state.campWater = 34; state.silver = 18;
+  state.manna = DEPARTURE_PROVISIONS; state.departureProvisions = DEPARTURE_PROVISIONS; state.waterskin = 0; state.campWater = 34; state.silver = 18;
   state.wood = BUILD_COSTS.tower.wood; state.stone = BUILD_COSTS.tower.stone; state.wool = 0; state.sick = 0; state.rot = 0; state.calf = 0;
   state.dayTracking = { manna:0, water:0, wood:0, stone:0 };
   felled = new Set();
@@ -181,7 +284,7 @@ function resetState(){
   state.sick = 0;
   camX = 0; camY = 0;
   revealAround(CAMP.x, CAMP.y, 6);
-  say(t('Year 1, Month {m} ({d}/12). The pillar of cloud stands over the Red Sea Shore.', { m: monthName(), d: monthOfYear() }));
+  say(t('Year 1, Month {m} ({d}/12). Prepare the people to leave Egypt.', { m: monthName(), d: monthOfYear() }));
   setSpeed(1);
   updateHud(true);
   if (!state.sharedJourney) saveGame();

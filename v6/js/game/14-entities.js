@@ -224,6 +224,7 @@ function stationGroup(s){
 function updateStationVisuals(t){
   for (let i=0;i<STATIONS.length;i++){
     const s = STATIONS[i];
+    if (!state.trial && currentStation() !== s && !state.visited.has(i)) continue;
     const gp = keyedPool(STN3, i, () => stationGroup(s));
     gp.position.set(WT(s.x), gyAt(s.x,s.y), WT(s.y));
     gp.rotation.y = hash(i,3)*PI*2;
@@ -394,7 +395,7 @@ const pA = new THREE.Color(1,.92,.55), pB = new THREE.Color(1,.5,.1), pC = new T
 const pillarEnvTmpA = new THREE.Color(), pillarEnvTmpB = new THREE.Color();
 const pillarEnvWhite = new THREE.Color(0xffffff), pillarEnvGold = new THREE.Color(0xffc847), pillarEnvRed = new THREE.Color(0xff5500);
 function updatePillar(t){
-  const s = currentStation();
+  const s = currentStation() || (!state.trial ? CAMP : null);
   if (!s){ pillarG.visible = false; return; }
   pillarG.visible = true;
   const night = state.hour >= 19 || state.hour < 5.5;
@@ -1050,8 +1051,8 @@ function animateAmbient(t){
     const u = (t*.25 + s.ph) % 1;
     const base = s.gp ? s.gp.position.y : s.y;
     s.m.position.y = (s.gp ? s.y : s.y) + u*.9;
-    s.m.position.x = (s.gp ? s.gp.position.x : 0);
-    s.m.position.z = (s.gp ? s.gp.position.z : 0);
+    s.m.position.x = (s.gp ? s.gp.position.x : (s.x ?? 0));
+    s.m.position.z = (s.gp ? s.gp.position.z : (s.z ?? 0));
     s.m.scale.setScalar(.08 + u*.2);
     s.m.material.opacity = .55*(1-u);
   }
@@ -1092,16 +1093,18 @@ function updateEntities(dt){
 /* Overlay labels projected from the 3D camera. */
 function drawLabels(){
   const ts = performance.now()/1000;
-  // The Tabernacle name floats above the court.
+  // The central site's name follows its chronological visual phase.
   if (tabLabel){
     const p = W2S(tabLabel.tx, tabLabel.ty);
     if (p.x > -80 && p.x < W+80 && p.y > -40 && p.y < H+40){
-      g.fillStyle = 'rgba(20,12,7,.78)';
-      g.fillRect(p.x-46, p.y-62, 92, 14);
-      g.fillStyle = '#f2cc6b';
       g.font = '700 10px Cinzel, Georgia, serif';
+      const label = t(tabLabel.text);
+      const width = Math.max(92,g.measureText(label).width+12);
+      g.fillStyle = 'rgba(20,12,7,.78)';
+      g.fillRect(p.x-width/2, p.y-62, width, 14);
+      g.fillStyle = '#f2cc6b';
       g.textAlign = 'center';
-      g.fillText(t('THE TABERNACLE'), p.x, p.y-52);
+      g.fillText(label, p.x, p.y-52);
     }
   }
   // Station name labels.
@@ -1111,7 +1114,8 @@ function drawLabels(){
     const s = STATIONS[i];
     const p = W2S(s.x, s.y);
     if (p.x < -120 || p.x > W+120 || p.y < -60 || p.y > H+40) continue;
-    const active = state.stationIndex === i, visited = state.visited.has(i);
+    const active = currentStation() === s, visited = state.visited.has(i);
+    if (!active && !visited) continue;
     const nm = t(s.name);
     const w = g.measureText(nm).width + 14;
     g.fillStyle = 'rgba(20,12,7,.72)';
@@ -1234,7 +1238,12 @@ function draw(dt = 0){
   const m = N/2;
   tgt.x = clamp(tgt.x, -m, m);
   tgt.z = clamp(tgt.z, -m, m);
-  if (gridDirty){ gridDirty = false; syncGrid(); build(); }
+  // Acknowledging instructions / erection, loading an older journey, or
+  // entering/leaving a challenge can change the sanctuary without touching
+  // terrain or structures. Rebuild camp props once for each stage change.
+  if (gridDirty || builtSanctuaryStage !== sanctuaryVisualStage()){
+    gridDirty = false; syncGrid(); build();
+  }
   updateEntities(state.mode === 'playing' ? dt : 0);
   cam3(dt);
   R3.render(S3, CAM);

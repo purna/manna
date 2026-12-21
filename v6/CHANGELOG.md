@@ -2,8 +2,16 @@
 
 ## v0.6.0 — v6 development build
 
+- Isolated Manna’s offline asset cache from sibling GitHub Pages projects, restricted cache reads to the current Manna release, and included worker changes in the build revision. Saved games and other applications’ caches are preserved.
+
 - Promoted v6 to the default project and exported the game directly to `dist/`, preserving v5 source and save compatibility.
 - Localized mission banners, station panels, trials, tribal controls, monthly reports and the map’s historical articles in Spanish.
+- Audited the Spanish UI catalogue and live panel copy; fixed terrain legend, tactical units and orders, weekly outcome notes, resource pop-ups, save notices, tooltips and fullscreen/settings labels. The game now waits for the selected locale before dynamic UI boot.
+- Right-aligned the mini clock on the manna row across expanded and collapsed HUD layouts.
+- Corrected the early journey: Day 1 prepares departure, playable landmark tasks unlock in narrative order (crossing day 2, Marah day 3, Elim day 4, wilderness of Sin day 8, Rephidim day 11 and Sinai day 15). Legacy saves retain genuine recorded visits, and future landmarks cannot be claimed prematurely.
+- Introduced finite departure provisions for the first week. Manna begins only after its story event (day 8), and the Sabbath manna mechanic follows its own event (day 9); carried provisions do not spoil.
+- Court sessions and annual judges unlock after Jethro (day 14); the campaign case pool grows only when the controlling scripture has been introduced. Legacy eligible hearings keep their saved case order.
+- The central camp develops from assembly area to sanctuary preparations and completed Tabernacle (day 85). Priesthood/Levi blessing unlocks after consecration (day 86), and population labels switch from estimated to counted after the first census (day 92).
 - Added persistent collection history, 40 bilingual yearly Chronicle summaries and story-aligned tactical unlocks.
 - Added the Locations Viewer v3 authoring workflow for geography-locked terrain, voxel elevation edits and validated scene imports.
 - Added full-panel illustrated, high-DPI maps with circular region navigation and revealed camp history, plus persistent Traditional Sinai / Saudi–Midian cartographic settings (Saudi–Midian default).

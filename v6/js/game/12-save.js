@@ -3,21 +3,21 @@
 function setSaveStatus(text, kind){
   const cls = 'save-status' + (kind ? ' ' + kind : '');
   const hint = $('saveHint');
-  if (hint){ hint.textContent = text || ''; hint.className = cls; }
+  if (hint){ hint.textContent = t(text || ''); hint.className = cls; }
   const mirror = $('settingsSaveStatus');
-  if (mirror){ mirror.textContent = text || ''; mirror.className = cls; }
+  if (mirror){ mirror.textContent = t(text || ''); mirror.className = cls; }
 }
 
 function savePayload(){
   return {
-    v:4, grid9:true, geo2:true, gridSeen:[...(state.gridSeen||[])],
+    v:4, grid9:true, geo2:true, chronologicalStations:true, gridSeen:[...(state.gridSeen||[])],
     worldSeed:state.worldSeed, worldN:N, day:state.day, hour:state.hour, stationIndex:state.stationIndex,
     camp:{ x:CAMP.x, y:CAMP.y },
     tribeStats:state.tribeStats, events:state.events, story:state.story,
     visited:[...state.visited], routeLog:[...(state.routeLog||[])], player:{ x:state.player.x, y:state.player.y },
     health:state.health, hunger:state.hunger, hydration:state.hydration,
     warmth:state.warmth, stamina:state.stamina, faith:state.faith,
-    manna:state.manna, waterskin:state.waterskin, campWater:state.campWater,
+    manna:state.manna, departureProvisions:state.departureProvisions, waterskin:state.waterskin, campWater:state.campWater,
     silver:state.silver, wood:state.wood, stone:state.stone, wool:state.wool, sick:state.sick, rot:state.rot, calf:state.calf,
     defenseStore:state.defenseStore, areaHarvest:state.areaHarvest, campSupply:state.campSupply, crewHarvest:state.crewHarvest, collectionHistory:state.collectionHistory, campSites:state.campSites,
     stationVisits:state.stationVisits,
@@ -227,11 +227,14 @@ function applySaveData(data){
   state.pendingJudges = false;
   state.events = { rock:false, law:false, calf:false, jordan:false, ...(data.events || {}) };
   state.story = MannaStory.hydrate(data.story, state.day, state.events);
+  if (!campaignCourtAvailable()) state.judgesYear = 0;
   MannaStory.initialiseHealth(state.tribeStats, data.health ?? 100);
   state.stationIndex = clamp(data.stationIndex ?? 0, 0, STATIONS.length);
   state.visited = new Set(data.visited || []);
   state.routeLog = Array.isArray(data.routeLog) ? data.routeLog.filter(x => typeof x === 'string') : [];
   state.stationVisits = (data.stationVisits && typeof data.stationVisits === 'object') ? data.stationVisits : {};
+  if (!data.chronologicalStations && !state.routeLog.includes(STATIONS[state.stationIndex]?.id) && !state.stationVisits[STATIONS[state.stationIndex]?.id]) state.visited.delete(state.stationIndex);
+  syncJourneyStation();
   state.player = { x:data.player?.x ?? CAMP.x, y:data.player?.y ?? CAMP.y, tx:null, ty:null, moving:false };
   // Older saves may hold Moses inside the blocked tabernacle footprint; move
   // him out to the nearest free tile so he can walk again.
@@ -242,7 +245,11 @@ function applySaveData(data){
   state.warmth = data.warmth ?? 100;
   state.stamina = data.stamina ?? 100;
   state.faith = data.faith ?? 68;
-  state.manna = data.manna ?? 0;
+  // Older first-week saves never had departure provisions. Migrate once by
+  // supplying only the remaining days' original rations, never on later reloads.
+  const legacyProvisionFloor = !mannaEnabled() && data.departureProvisions == null ? Math.max(0, DEPARTURE_PROVISIONS-(state.day-1)*dailyQuota()) : 0;
+  state.manna = Math.max(data.manna ?? 0, legacyProvisionFloor);
+  state.departureProvisions = data.departureProvisions == null ? (!mannaEnabled()?state.manna:0) : Math.min(state.manna, Math.max(0,Number(data.departureProvisions)||0));
   state.waterskin = data.waterskin ?? 0;
   state.campWater = data.campWater ?? 34;
   state.silver = data.silver ?? 18;
@@ -298,6 +305,9 @@ function applySaveData(data){
   state.raidLog = Array.isArray(data.raidLog) ? data.raidLog.slice(0,20) : [];
   state.lastHaltOrder = Number(data.lastHaltOrder) || 0;
   state.haltScene = (window.MANNA_ROUTE && MANNA_ROUTE.halts.find(h => h.id === data.haltSceneId)) || null;
+  if (state.haltScene && !haltChronologyAllows(state.haltScene)){
+    state.haltScene = null; state.lastHaltOrder = 0;
+  }
   state.dayLog = Array.isArray(data.dayLog)
     ? data.dayLog.filter(r => r && typeof r.day === 'number').slice(0,240)
     : [];
@@ -346,6 +356,7 @@ function applySaveData(data){
     : (window.MannaWeekly ? MannaWeekly.createWeeklyState() : null);
   state.monthTracking = data.monthTracking && typeof data.monthTracking === 'object' ? data.monthTracking : null;
   state.yearTracking = data.yearTracking && typeof data.yearTracking === 'object' ? data.yearTracking : null;
+  if (state.monthTracking && !data.chronologicalStations) state.monthTracking.stations = state.visited.size;
   if (!state.monthTracking) beginMonthTracking();
   if (!state.yearTracking) beginYearTracking();
   say(t('Year {y}, Month {m} ({d}/12). The journey continues.', { y: yearOfMonth(), m: monthName(), d: monthOfYear() }));
@@ -374,11 +385,7 @@ function loadGame(){
   }
   applySaveData(found.data);
   if (found.source === 'backup') setSaveStatus('Recovered the previous save slot.', 'good');
-  const s = currentStation();
-  if (s && state.mode === 'playing'){
-    state.visited.add(state.stationIndex);
-    showQuest(s);
-  }
+  if (state.mode === 'playing') showQuest(currentStation());
 }
 
 async function exportSave(){
@@ -390,7 +397,7 @@ async function exportSave(){
   try {
     const file = new File([json], name, { type:'application/json' });
     if (navigator.canShare && navigator.canShare({ files:[file] })){
-      await navigator.share({ files:[file], title:'MANNA journey', text:'Your MANNA wilderness journey save.' });
+      await navigator.share({ files:[file], title:t('MANNA journey'), text:t('Your MANNA wilderness journey save.') });
       return;
     }
   } catch (err) {
@@ -430,6 +437,7 @@ function sharePayload(){
     seed: state.worldSeed,
     day: state.day,
     station: state.stationIndex,
+    visited: [...state.visited].map(i => STATIONS[i]?.id).filter(Boolean),
     layout: structures,
     blueprints: state.blueprints
   };
@@ -458,7 +466,7 @@ function loadShareCode(text){
   const payload = CORE.decodeShare(text);
   if (!payload){ setSaveStatus('That journey code is damaged or unsupported.', 'bad'); return false; }
   if (state.trial){ leaveTrial(true); }
-  if (state.mode !== 'menu' && !confirm('Load this shared journey? The current run will be replaced.')) return false;
+  if (state.mode !== 'menu' && !confirm(t('Load this shared journey? The current run will be replaced.'))) return false;
   state.sharedJourney = payload;
   startGame();
   return true;
@@ -492,7 +500,8 @@ function applySharedToNewGame(p){
   state.day = clamp(p.day, 1, TOTAL_DAYS);
   state.hour = 6;
   state.stationIndex = clamp(p.station, 0, STATIONS.length - 1);
-  state.visited = new Set(STATIONS.slice(0, state.stationIndex).map((s2,i) => i));
+  state.visited = new Set((p.visited || []).map(id => STATIONS.findIndex(st => st.id === id)).filter(i => i >= 0));
+  syncJourneyStation();
   state.structures = p.layout.map(s => ({ kind:s.kind, x:s.x, y:s.y, s:1, tribe:TRIBES.some(t => t.name === s.tribe) ? s.tribe : undefined }));
   structures = state.structures;
   state.blueprints = p.blueprints || [null,null,null];

@@ -236,11 +236,11 @@ const TRIBE_EMBLEMS = {
     `<path d="M12 12.5l1.5 2.5h-3z" fill="${IK}"/>` }
 };
 function tribeBadge(name, size){
-  const t = TRIBES.find(t => t.name === name);
+  const tribe = TRIBES.find(tr => tr.name === name);
   const e = TRIBE_EMBLEMS[name];
   const svg = e ? SVG(e.svg) : SVG(`<circle cx="12" cy="12" r="8" fill="${IG}"/>`);
-  const style = size ? ` style="--tc:${t?.color || '#c9a45e'};width:${size}px;height:${Math.round(size*1.12)}px"` : ` style="--tc:${t?.color || '#c9a45e'}"`;
-  return `<span class="tribe-badge"${style} title="${e?.motif || 'Israel'}">${svg}</span>`;
+  const style = size ? ` style="--tc:${tribe?.color || '#c9a45e'};width:${size}px;height:${Math.round(size*1.12)}px"` : ` style="--tc:${tribe?.color || '#c9a45e'}"`;
+  return `<span class="tribe-badge"${style} title="${t(e?.motif || 'Israel')}">${svg}</span>`;
 }
 
 /* Role icons drawn by hand: wobbly brush outlines, hatching and two-tone
@@ -343,7 +343,7 @@ const TRIALS = [
     },
     steps:[
       { text:'Raise faith to 45 with counsel, tithe or the campfire.', check:() => state.faith >= 45 },
-      { text:'Reach 60% order by reducing murmuring or hoarding.', check:() => ['Optimal Order','Growing Unrest'].includes(orderInfo().label) || orderInfo().label === 'Optimal Order' },
+      { text:'Reach 60% order by reducing murmuring or hoarding.', check:() => ['optimal','unrest'].includes(orderInfo().id) },
       { text:'Speak with a murmurer (walk close and press E).', check:(t) => t.base.counsels < (state.trial?.counsels || 0) }
     ]
   }
@@ -385,7 +385,7 @@ function canAssignRole(tribeName, roleId){
 
 function musterDayInfo(){
   const day = state.day % 7;
-  return { day, sabbath: day === 0, sixth: day === 6 };
+  return { day, sabbath: sabbathMannaEnabled() && day === 0, sixth: sabbathMannaEnabled() && day === 6 };
 }
 
 // What the camp needs this day, translated into crews. Food dominates: on the
@@ -408,7 +408,7 @@ function musterNeeds(){
   const mannaCap = TRIBES.reduce((sum,tribe) => sum + (canAssignRole(tribe.name,'manna') ? tribeCrewCap(tribe.name) : 0),0);
   let mannaCrews = 0;
   const delivered = state.crewHarvest?.day === state.day && !state.trial;
-  if (foodShort > 0 && !sabbath && !delivered){
+  if (mannaEnabled() && foodShort > 0 && !sabbath && !delivered){
     while (totals.manna + mannaCrews < mannaCap && state.manna + mannaCrewHarvest(totals.manna + mannaCrews) < quota) mannaCrews++;
   }
   const foodNote = t('{assigned} manna crews · {gathered} expected + {stored} stored = {total}/{target} manna by dusk', {
@@ -417,9 +417,9 @@ function musterNeeds(){
   });
   needs.push({
     id:'manna', label: sabbath ? t('Sabbath') : (sixth ? t('Sabbath table ×2') : t('Food')),
-    text: foodShort > 0 ? t('{n} manna short of tonight’s table', { n: foodShort })
+    text: foodShort > 0 ? foodSentence('{n} manna short of tonight’s table','{n} provisions short of tonight’s table', { n: foodShort })
       : t('the table is set'),
-    note: foodShort > 0 ? foodNote + (sabbath ? ' · '+t('no manna falls today') : '') : '',
+    note: !mannaEnabled() ? t('The camp lives on finite departure provisions until manna is introduced.') : foodShort > 0 ? foodNote + (sabbath ? ' · '+t('no manna falls today') : '') : '',
     crews: mannaCrews,
     met: foodShort === 0,
     urgent: foodShort > 0
@@ -518,8 +518,8 @@ function roleAllocationTotal(alloc){
 function roleSummaryForTribe(name){
   const alloc = state.tribeRoles?.[name] || {};
   const parts = LABOR_ROLES.filter(role => (alloc[role.id] || 0) > 0)
-    .map(role => `${role.short} ${alloc[role.id]}`);
-  return parts.length ? parts.join(' · ') : 'No crews assigned';
+    .map(role => `${t(role.short)} ${alloc[role.id]}`);
+  return parts.length ? parts.join(' · ') : t('No crews assigned');
 }
 
 function laborTotals(roles = state.tribeRoles || {}){
@@ -561,6 +561,7 @@ function haltNearCamp(r = 12){
   const ax = CAMP.x + windowGX*GSIZE, ay = CAMP.y + windowGZ*GSIZE;
   let best = null, bd = 1e9;
   for (const h of halts){
+    if (!haltChronologyAllows(h)) continue;
     const d = Math.hypot(h.ax-ax, h.ay-ay);
     if (d < bd){ bd = d; best = h; }
   }
@@ -571,6 +572,7 @@ function availableCampResource(kind){
   return supply ? supply[kind] : Infinity;
 }
 function mannaCrewHarvest(crews){
+  if (!mannaEnabled()) return 0;
   const { sabbath, sixth } = musterDayInfo();
   // A crew provides one unit at normal yield; Sabbath rules and court modifiers remain.
   const base = sabbath ? 0 : Math.round(crews * (sixth ? 2 : 1));
@@ -599,7 +601,7 @@ function beginMonthTracking(){
     health: state.health,
     manna: state.manna,
     campWater: state.campWater,
-    stations: state.stationIndex,
+    stations: (state.trial ? state.stationIndex : state.visited.size),
     mannaGathered: 0,
     waterDrawn: 0,
     woodGathered: 0,
@@ -698,7 +700,7 @@ for (const station of STATIONS){
   PRACTICE_RAIDER_SITES.forEach((site,index) => {
     const id = practiceRaiderId(station, index);
     FOES[id] = {
-      id, name:`${station.name} · Raider ${site}`, scripture:'Practice encounter', practice:true,
+      id, name:`${station.name} · Raider ${site}`, stationName:station.name, siteName:site, scripture:'Practice encounter', practice:true,
       strength:.35, required:1200 + index*400,
       text:'A small hostile raider camp lies off the trail. Use this encounter to try inquiry, muster and the assault.',
       spoils:{faith:0, score:15, livestock:1, silver:2}

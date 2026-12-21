@@ -1,0 +1,28 @@
+{
+ "schema": "manna-location/1",
+ "kind": "battle",
+ "mode": "set",
+ "id": "hormah-first",
+ "name": "First Battle of Hormah — the Failed Invasion",
+ "foe": "hormah-first",
+ "scripture": "Numbers 14:39-45",
+ "anchor": "kadesh",
+ "date": "Year 2 · Av · day 3",
+ "timeline": "The morning after the people wept at Kadesh over the spies' report — the presumptuous march that was beaten back",
+ "coordinates": {
+  "ax": 205,
+  "ay": 178,
+  "windowX": 68,
+  "windowY": 59,
+  "note": "ax/ay absolute world tiles (0-431)"
+ },
+ "terrain": {
+  "biome": "H",
+  "biomeName": "Hills",
+  "terrainNote": "The Canaanite hill country above Kadesh — the slopes the presumptuous column took without the ark."
+ },
+ "approach": "Without Moses and without the ark, the people press up from Kadesh into the Canaanite hill country to undo the sentence of the spies.",
+ "cover": "The Amalekites and Canaanites sweep down from the ridge like bees; the column is exposed on the open slopes.",
+ "foeProfile": "Strength 0.90 · the Amalekites and Canaanites united — presumptuous and very hard; wisdom would wait.",
+ "foeHistory": "When the spies' evil report broke the people's nerve at Kadesh, the whole congregation wept through the night — then rose early in the morning and marched for the hill top, saying, 'Here we be, and will go up.' Moses warned them the Lord was not with them; they went anyway, and the Amalekites and Canaanites came down and struck them back to Hormah. In the game this optional tactical challenge cannot rewrite the recorded defeat — it is fought for wisdom, not for the story."
+}

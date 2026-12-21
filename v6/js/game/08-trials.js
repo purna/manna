@@ -88,7 +88,7 @@ function startTrial(index){
   state.visited = new Set(STATIONS.slice(0, setup.stationIndex).map((s2,i) => i));
   state.health = setup.health; state.hunger = setup.hunger; state.hydration = setup.hydration;
   state.warmth = setup.warmth; state.stamina = setup.stamina; state.faith = setup.faith;
-  state.manna = setup.manna; state.campWater = setup.campWater; state.wood = setup.wood; state.wool = setup.wool ?? 0; state.silver = setup.silver;
+  state.manna = setup.manna; state.departureProvisions = 0; state.campWater = setup.campWater; state.wood = setup.wood; state.wool = setup.wool ?? 0; state.silver = setup.silver;
   state.waterskin = 0; state.sick = 0; state.rot = 0; state.calf = 0;
   state.raidSpawned = false; state.raidDefense = null; state.buildMode = null; state.clickMode = 'walk'; state.layoutEdit = null; state.layoutUndo = []; state.layoutRedo = [];
   state.tutorialStep = -1; $('tutorialPanel').hidden = true;
@@ -197,14 +197,14 @@ function buildFixList(){
   const waterNeed = Math.max(18, req.water);
   if (state.campWater < waterNeed) fixes.push(t("Refill camp water ({now}/{need}) by assigning water crews at muster.",{now:Math.round(state.campWater),need:waterNeed}));
   const quota = dailyQuota();
-  if (state.manna < quota) fixes.push(t("Gather {n} more manna before dusk (daily quota {quota}).",{n:quota-state.manna,quota}));
+  if (state.manna < quota) fixes.push(foodSentence("Gather {n} more manna before dusk (daily quota {quota}).","Departure provisions are {n} short of the daily quota ({quota}).",{n:quota-state.manna,quota}));
   if (state.faith < Math.max(50, req.faith)) fixes.push(t("Restore faith to {n}% — counsel murmurers, tithe, or pray at the campfire.",{n:Math.max(50,req.faith)}));
   if (state.sick > 0) fixes.push(t("Tend {n} sick citizens — warm them at the campfire.",{n:state.sick}));
   const hoard = totalHoard();
   if (hoard > 0) fixes.push(t("Discipline or counsel {n} hoarded manna before it rots at midnight.",{n:hoard}));
   if (state.wood < costOf('tower').wood) fixes.push(t("Gather acacia wood for defenses. A watchtower costs {cost}.",{cost:costLabel('tower')}));
   if (!structures.some(s => s.kind === 'tower')) fixes.push(t("Build sentry posts or a watchtower before the next night raid (Camp → Build)."));
-  if (currentStation() && !canEnterStation()) fixes.push(t("The next station needs {m} manna, {w} water and {f}% faith.",{m:req.manna,w:req.water,f:req.faith}));
+  if (currentStation() && !canEnterStation()) fixes.push(foodSentence("The next station needs {m} manna, {w} water and {f}% faith.","The next station needs {m} provisions, {w} water and {f}% faith.",{m:req.manna,w:req.water,f:req.faith}));
   const restless = TRIBES.filter(t => (state.tribeStats[t.name]?.unrest || 0) >= 55);
   if (restless.length) fixes.push(t("Restless tribes: {list} — give them camp or watch crews and keep the camp fed.",{list:restless.map(tr=>`${tr.name} ${Math.round(state.tribeStats[tr.name].unrest)}%`).join(', ')}));
   if (!fixes.length) fixes.push(t("The camp is stable. Keep following the pillar and gathering surplus."));
@@ -292,12 +292,12 @@ function buildOffenders(limit){
 }
 
 function buildMonthReport(){
-  const tracking = state.monthTracking || { population: totalPopulation(), livestock: totalLivestock(), faith: state.faith, health: state.health, stations: state.stationIndex, mannaGathered: 0, waterDrawn: 0, woodGathered: 0, raids: 0, raidersDefeated: 0, stolen: 0, attacks: 0, defenseWins: 0, defenseLosses: 0, flocksLost: 0, daysFed: 0, daysShort: 0 };
+  const tracking = state.monthTracking || { population: totalPopulation(), livestock: totalLivestock(), faith: state.faith, health: state.health, stations: (state.trial ? state.stationIndex : state.visited.size), mannaGathered: 0, waterDrawn: 0, woodGathered: 0, raids: 0, raidersDefeated: 0, stolen: 0, attacks: 0, defenseWins: 0, defenseLosses: 0, flocksLost: 0, daysFed: 0, daysShort: 0 };
   const popNow = totalPopulation();
   const liveNow = totalLivestock();
   const popDiff = popNow - tracking.population;
   const liveDiff = liveNow - tracking.livestock;
-  const stations = Math.max(0, state.stationIndex - (tracking.stations || 0));
+  const stations = Math.max(0, (state.trial ? state.stationIndex : state.visited.size) - (tracking.stations || 0));
   const successes = [];
   const failures = [];
 
@@ -381,7 +381,7 @@ function buildMonthReport(){
       faith: state.faith,
       campWater: state.campWater,
       manna: state.manna,
-      stations: state.stationIndex,
+      stations: (state.trial ? state.stationIndex : state.visited.size),
       tracks: tk ? { ...tk } : null
     }
   };
@@ -533,7 +533,7 @@ function showReport(report){
     `<span>${t("Flocks")} <b>${report.summary.livestock.toLocaleString()}</b></span>` +
     `<span>${t("Faith")} <b>${Math.round(report.summary.faith)}%</b></span>` +
     `<span>${t("Camp water")} <b>${Math.round(report.summary.campWater)}</b></span>` +
-    `<span>${t("Manna")} <b>${report.summary.manna}</b></span>` +
+    `<span>${foodLabel()} <b>${report.summary.manna}</b></span>` +
     `<span>${t("Stations")} <b>${report.summary.stations}/8</b></span>`;
   $('reportAnnual').textContent = report.annual || '';
   $('reportAnnual').hidden = !report.annual;
@@ -558,17 +558,98 @@ function closeReport(){
   // endDay has already opened the new tracking window. The court owns the
   // next modal; only closeGateCourt may start the scheduled raid afterward.
   updateHud(true);
-  void openGateCourt();
+  if (campaignCourtAvailable()) void openGateCourt();
+  else maybeSiegeMonth();
 }
 
 /* ---- Court at the City Gate --------------------------------------------
    At the end of every month the judges convene: petitions are heard under
    the Mosaic Law (the City Gate module). Righteous rulings lift covenant
    standing, which feeds back as faith, renown, harvest and order. */
-let gateApi = null, gateBootPromise = null;
+let gateApi = null, gateBootPromise = null, gateTemplates = [];
+function campaignCourtAvailable(snapshot=state){
+  return !!snapshot.trial || journeyEventReady('jethro', snapshot);
+}
+function formalCensusReady(snapshot=state){
+  return !!snapshot.trial || journeyEventReady('first-census', snapshot);
+}
+function censusPopulationLabel(snapshot=state){
+  return formalCensusReady(snapshot) ? 'Souls counted' : 'Estimated souls';
+}
+function censusPopulationText(value, snapshot=state){
+  return (formalCensusReady(snapshot) ? '' : '≈') + value.toLocaleString();
+}
+/* Conservative source-block interpretation, not a claim of precise dates
+   for each law. A multi-reference template is held until ALL its sources are
+   in the narrative; the standalone Codex and study bench remain unrestricted. */
+function courtCitationMilestone(ref){
+  const m=String(ref).match(/^\s*(Genesis|Gen|Exodus|Exod|Leviticus|Lev|Numbers|Num|Deuteronomy|Deut)\.?\s+(\d+)/i);
+  if(!m) return null;
+  const book=m[1].toLowerCase(), chapter=Number(m[2]);
+  if(book.startsWith('gen')) return '';
+  if(book.startsWith('exod')){
+    if(chapter<=12)return 'exodus-passover';
+    if(chapter<=15)return 'red-sea';
+    if(chapter===16)return 'manna';
+    if(chapter===17)return 'rephidim-rock';
+    if(chapter===18)return 'jethro';
+    if(chapter===19)return 'sinai-arrival';
+    if(chapter===20)return 'commandments';
+    if(chapter<=24)return 'covenant';
+    if(chapter<=31)return 'tabernacle-instructions';
+    if(chapter===32)return 'golden-calf';
+    if(chapter===33)return 'intercession';
+    if(chapter===34)return 'second-tablets';
+    if(chapter===35)return 'freewill-offerings';
+    if(chapter<=39)return 'craftsmen';
+    return 'tabernacle-raised';
+  }
+  if(book.startsWith('lev'))return chapter>=10?'nadab-abihu':'priesthood';
+  if(book.startsWith('num')){
+    if(chapter<=4)return 'first-census';
+    if(chapter<=8)return 'first-census';
+    if(chapter===9)return 'second-passover';
+    if(chapter===10)return 'cloud-departs';
+    if(chapter===11)return 'quail-plague';
+    if(chapter===12)return 'miriam-aaron';
+    if(chapter===13)return 'spies-report';
+    if(chapter<=15)return 'forty-years';
+    if(chapter===16)return 'ground-opens';
+    if(chapter<=19)return 'budding-staff';
+    if(chapter===20)return 'aaron-death';
+    if(chapter===21)return 'og';
+    if(chapter<=24)return 'balaam-blessing';
+    if(chapter===25)return 'baal-peor';
+    if(chapter===26)return 'second-census';
+    if(chapter===27)return 'zelophehad';
+    if(chapter<=30)return 'joshua-appointed';
+    if(chapter===31)return 'midian';
+    return 'law-restated';
+  }
+  if(chapter<=4)return 'moses-review';
+  if(chapter<=26)return 'law-restated';
+  if(chapter<=29)return 'covenant-renewal';
+  if(chapter===30)return 'choose-life';
+  if(chapter===31)return 'joshua-commission';
+  if(chapter===32)return 'song-of-moses';
+  if(chapter===33)return 'final-blessings';
+  return 'mount-nebo';
+}
+function campaignCourtTemplateAvailable(template,snapshot=state){
+  if(snapshot.trial)return true;
+  if(!campaignCourtAvailable(snapshot))return false;
+  const citations=(template.rules||[]).flatMap(rule=>rule.citations||[]);
+  return citations.length>0 && citations.every(ref=>{
+    const milestone=courtCitationMilestone(ref);
+    return milestone!==null && (!milestone || journeyEventReady(milestone,snapshot));
+  });
+}
+function campaignCourtTemplateIds(templates,snapshot=state){
+  return templates.filter(t=>campaignCourtTemplateAvailable(t,snapshot)).map(t=>t.id);
+}
 function courtRound(){ return (yearOfMonth()-1)*12 + monthOfYear(); }
 function recordUnheardPetitions(count){
-  if (!count || state.trial || state.courtNeglectDay === state.day) return;
+  if (!count || state.trial || !campaignCourtAvailable() || state.courtNeglectDay === state.day) return;
   state.courtNeglectDay = state.day;
   state.courtNeglect = (state.courtNeglect || 0) + 1;
   const affected = TRIBES.filter(t => state.tribeStats[t.name]);
@@ -652,6 +733,7 @@ function courtDifficulty(round){
 }
 
 async function openGateCourt(){
+  if (!campaignCourtAvailable()){ say(t('The court awaits the appointment of judges.')); return false; }
   state.mode = 'gate';
   $('gateOverlay').classList.add('open');
   updateHud(true);
@@ -662,7 +744,7 @@ async function openGateCourt(){
        scrolling. Drives the same engine as the full bench. */
     gateBootPromise ||= CityGate.Generator.withTorahRegister(window.CityGateData)
       .catch(error => { console.warn(error); return window.CityGateData; })
-      .then(data => CityGate.Walkthrough.boot(gateRoot, {
+      .then(data => { gateTemplates = data.templates; return CityGate.Walkthrough.boot(gateRoot, {
       data,
       casesPerSession: 2,
       difficultyFor: courtDifficulty,
@@ -670,19 +752,24 @@ async function openGateCourt(){
       onStep(step){ $('gateClose').textContent = t(step === 3 ? 'Return to camp' : 'Leave hearing'); },
       onSessionComplete: applyGateResult,
       onContinue(){ closeGateCourt(); }
-    }));
+    }); });
     try { gateApi = await gateBootPromise; }
     catch (e){ console.warn('City Gate failed to load', e); }
   }
   if (gateApi && state.mode === 'gate'){
-    try { gateApi.startSession({ round: courtRound() }); }
-    catch (e){ console.warn('court session failed', e); }
+    const allowedTemplateIds = campaignCourtTemplateIds(gateTemplates);
+    if (!allowedTemplateIds.length){
+      say(t('No applicable law cases are available yet.'));
+      closeGateCourt(true); return false;
+    }
+    try { gateApi.startSession({ round: courtRound(), ...(state.trial ? {} : {allowedTemplateIds}) }); }
+    catch (e){ console.warn('court session failed', e); closeGateCourt(true); return false; }
   }
 }
-function closeGateCourt(){
+function closeGateCourt(skipNeglect=false){
   if (state.mode === 'gate' && gateApi){
     const sitting = gateApi.engine.state.session;
-    if (sitting) recordUnheardPetitions(sitting.cases.length - sitting.results.filter(result => !result.timedOut).length);
+    if (sitting && skipNeglect !== true) recordUnheardPetitions(sitting.cases.length - sitting.results.filter(result => !result.timedOut).length);
     gateApi.suspend();
   }
   state.gatePending = false;
@@ -705,8 +792,8 @@ function tribeRebellion(tribe, row){
   state.health = clamp(state.health - 2, 0, 100);
   row.unrest = Math.max(0, fury - 28);
   row.lastRebellion = state.day;
-  const lit = igniteTents(1, `A tent is set alight as ${tribe.name} vents its anger.`);
-  say(`${tribe.name} ${t("rebels!")} ${steal} ${t("manna")}${waterLost ? ` and ${waterLost} ${t("camp water")}` : ''} ${t("are lost")}${lit ? t(", and a tent burns") : ''}${t('. Assign camp or watch crews before resentment boils over again.')}`);
+  const lit = igniteTents(1, t('A tent is set alight as {tribe} vents its anger.',{tribe:t(tribe.name)}));
+  say(`${tribe.name} ${t("rebels!")} ${steal} ${t("manna")}${waterLost ? ` ${t('and')} ${waterLost} ${t("camp water")}` : ''} ${t("are lost")}${lit ? t(", and a tent burns") : ''}${t('. Assign camp or watch crews before resentment boils over again.')}`);
   playSfx('hurt', 0.35);
   haptic([18, 35, 18]);
   if (state.monthTracking) state.monthTracking.tribeRebellions = (state.monthTracking.tribeRebellions || 0) + 1;
@@ -742,7 +829,7 @@ function resolveTribeDay(){
       if (!worn.includes(t.name)) worn.push(t.name);
     }
     delta -= (row.goodwill || 0) * 0.12;
-    if (state.judgesYear === yearOfMonth()) delta -= 0.25;
+    if (campaignCourtAvailable() && state.judgesYear === yearOfMonth()) delta -= 0.25;
     if (!state.campFed) delta += 1.1;
     if (state.campWater <= 0) delta += 1.4;
     if (state.faith < 50) delta += (50 - state.faith) / 32;
@@ -786,7 +873,7 @@ function endDay(){
   if (monthEnd) state.monthOffenders = buildOffenders();
   // Midnight: hoarded manna rots, plague spreads, and idolatry grows.
   const hoarded = totalHoard();
-  if (hoarded > 0){
+  if (mannaEnabled() && hoarded > 0){
     state.rot += hoarded;
     sickenCitizens(Math.floor(hoarded/3));
     state.faith = clamp(state.faith - hoarded*0.45, 0, 100);
@@ -821,10 +908,10 @@ function endDay(){
   }
 
   // Manna does not keep overnight, except the Sabbath preparation.
-  const preserveForSabbath = state.day % 7 === 6;
-  if (state.manna > 0){
+  const preserveForSabbath = musterDayInfo().sixth;
+  if (mannaEnabled() && state.manna > (state.departureProvisions||0)){
     if (preserveForSabbath) say(t('Manna is preserved for the Sabbath.'));
-    else { say(t('{n} manna spoiled overnight.', { n: state.manna })); state.manna = 0; }
+    else { const spoiled=spoilBasketFood(); say(t('{n} manna spoiled overnight.',{n:spoiled})); }
   }
 
   // Growth is reckoned once, at the end of the seven-day month.
@@ -870,7 +957,7 @@ function endDay(){
       state.yearTracking.stolen += t.stolen;
       state.yearTracking.flocksLost = (state.yearTracking.flocksLost || 0) + (t.flocksLost || 0);
       state.yearTracking.tribeRebellions = (state.yearTracking.tribeRebellions || 0) + (t.tribeRebellions || 0);
-      state.yearTracking.stations += Math.max(0, state.stationIndex - t.stations);
+      state.yearTracking.stations += Math.max(0, (state.trial ? state.stationIndex : state.visited.size) - t.stations);
       state.yearTracking.months++;
       if ((t.daysFed || 0) >= DAYS_PER_MONTH) state.yearTracking.monthsFed++;
     }
@@ -892,11 +979,11 @@ function endDay(){
         judgementsGood: wt.gateGood || 0,
         judgementsPoor: wt.gatePoor || 0,
       });
-      const wres = MannaWeekly.resolveWeek(state.weekly, weekEvents);
+      const wres = MannaWeekly.resolveWeek(state.weekly, weekEvents, {translate:t});
       state.weekly = wres.state;
       if (wres.gameOver){
         const trackName = wres.gameOver.track;
-        endGame(false, `The week ends in failure because ${trackName === 'food' ? 'the people starved' : trackName === 'water' ? 'the camp died of thirst' : trackName === 'health' ? 'the people are broken' : trackName === 'faith' ? 'the people lost all faith' : 'the camp fell into open unrest'}.`);
+        endGame(false, t('The week ends in failure because {reason}.',{reason:t(trackName === 'food' ? 'the people starved' : trackName === 'water' ? 'the camp died of thirst' : trackName === 'health' ? 'the people are broken' : trackName === 'faith' ? 'the people lost all faith' : 'the camp fell into open unrest')}));
         return;
       } else if (daysShort > 0 || wt.tribeRebellions > 0){
         say(wres.report.notes.join(' '));
@@ -942,7 +1029,7 @@ function endDay(){
   saveGame();
   if (monthEnd){
     state.score += 20;
-    say(t('Year {y}, Month {m} ({d}/12) begins. The pillar leads to {next}.', { y: yearOfMonth(), m: monthName(), d: monthOfYear(), next: t(currentStation()?.name || 'the Promised Land') }));
+    say(t(currentStation() ? 'Year {y}, Month {m} ({d}/12) begins. The pillar leads to {next}.' : 'Year {y}, Month {m} ({d}/12) begins. Today’s task: {next}.', { y: yearOfMonth(), m: monthName(), d: monthOfYear(), next: t(currentStation()?.name || journeyCampTask().title) }));
     playSfx('day', 0.25);
     showReport(report);
   }

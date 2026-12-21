@@ -64,8 +64,14 @@ $('musicToggle').addEventListener('click', toggleMusic);
 $('creditsMusicToggle').addEventListener('click', toggleMusic);
 /* Language picker: switches the whole wilderness between English and Spanish. */
 $('setLang').value = I18N.locale;
-$('setLang').addEventListener('change', e => { I18N.setLocale(e.target.value); saveAppSettings(); });
-I18N.onChange(lang => { $('setLang').value = lang; });
+$('setLang').addEventListener('change', async e => { await I18N.setLocale(e.target.value); saveAppSettings(); });
+I18N.onChange(lang => {
+  $('setLang').value = lang;
+  updateMusicToggle(); updateSettingsUI(); renderKeymapUI();
+  state.log = []; renderLog(); // old transient notices were generated in the previous language
+  updateHud(true);
+  if (state.mode === 'about') renderTribeStats();
+});
 $('setRouteMode').value = mapRouteMode;
 $('setRouteMode').addEventListener('change', e => setMapRouteMode(e.target.value));
 I18N.onChange(() => { $('setRouteMode').value = mapRouteMode; });

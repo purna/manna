@@ -1,11 +1,11 @@
 function eat(){
   if (state.mode !== 'playing') return;
-  if (state.manna < 2){ say(t('Not enough manna in the basket. Gather more first.')); return; }
+  if (state.manna < 2){ say(foodSentence('Not enough manna in the basket. Gather more first.','Not enough provisions in the basket.')); return; }
   state.manna -= 2;
   state.hunger = clamp(state.hunger + 38, 0, 100);
   state.health = clamp(state.health + 6, 0, 100);
   state.faith = clamp(state.faith + 1, 0, 100);
-  say(t('You eat manna. Hunger eases, and the people take heart.'));
+  say(foodSentence('You eat manna. Hunger eases, and the people take heart.','You eat some provisions. Hunger eases, and the people take heart.'));
   playSfx('pickup', 0.3);
   updateHud(true);
 }
@@ -77,7 +77,7 @@ function setSpeed(speed){
 
 function openStation(){
   const s = currentStation();
-  if (!s) return;
+  if (!s || !canEnterStation()) return;
   state.mode = 'station';
   state.focusStation = s;
   state.visited.add(state.stationIndex);
@@ -96,7 +96,7 @@ function openStation(){
   if (b.campWater){ state.campWater = clamp(state.campWater + b.campWater, 0, 100); bits.push(t('Camp water +') + b.campWater); }
   if (b.warmth){ state.warmth = clamp(state.warmth + b.warmth, 0, 100); bits.push(t('Warmth +') + b.warmth); }
   if (b.faith){ state.faith = clamp(state.faith + b.faith, 0, 100); bits.push(t('Faith +') + b.faith); }
-  if (b.manna){ state.manna += b.manna; bits.push(t('Manna +') + b.manna); }
+  if (b.manna){ state.manna += b.manna; bits.push(foodLabel()+' +' + b.manna); }
   state.score += 100;
   $('stationBlessing').textContent = bits.length ? t('Blessing: {list}', { list: bits.join(' · ') }) : '';
   $('stationOverlay').classList.add('open');
@@ -109,32 +109,38 @@ function advanceStation(){
   state.focusStation = null;
   state.mode = 'playing';
   syncWorldExtent();
-  // The pillar chooses the next halt: one of the three nearest places not
-  // yet visited (Kadesh and the Plains of Moab close the journey).
+  // The next campaign landmark is chronological and may still be locked.
   const nextIdx = pickNextStation(CAMP);
   if (nextIdx < 0){
+    state.stationIndex = STATIONS.length;
     say(t('story.allStations'));
     saveGame(); updateHud(true);
     return;
   }
   state.stationIndex = nextIdx;
   const next = currentStation();
+  if (!next){
+    showQuest(null);
+    saveGame(); updateHud(true); return;
+  }
+  leadToStation(next);
+  saveGame(); updateHud(true);
+}
+
+function leadToStation(next){
   // Decamp: the pillar leads to new ground near the next station. The
   // tabernacle and the tents travel and are re-pitched free; sentry posts
   // and watchtowers go into the store and must be built out again.
   const site = findCampSiteNear(next);
-  if (site){
-    migrateCamp(site);
-    say(t('Israel breaks camp and follows the pillar to {name}. The tabernacle and the tents are re-pitched; set out the watchtowers and sentry posts again.', { name: next.name }));
+  if (site && migrateCamp(site)){
+    say(t(sanctuaryReady() ? 'Israel breaks camp and follows the pillar to {name}. The tabernacle and the tents are re-pitched; set out the watchtowers and sentry posts again.' : 'Israel breaks camp and follows the pillar to {name}. The tents are re-pitched; set out the watchtowers and sentry posts again.', { name: t(next.name) }));
     playSfx('day', 0.3);
     revealAround(Math.floor(next.x), Math.floor(next.y), 7);
     markGridsSeen();
   } else {
-    say(t('The pillar moves on to {name}. Follow the cloud.', { name: next.name }));
+    say(t('The pillar moves on to {name}. Follow the cloud.', { name: t(next.name) }));
   }
   showQuest(next);
-  saveGame();
-  updateHud(true);
 }
 
 function closeStation(){
@@ -159,8 +165,9 @@ function openMarket(){
   $('marketOverlay').classList.add('open');
 }
 function updateMarket(){
-  $('marketInfo').textContent = t('Manna in basket: {m} · Silver: {s} · Faith: {f}%', { m: state.manna, s: state.silver, f: Math.round(state.faith) });
+  $('marketInfo').textContent = foodSentence('Manna in basket: {m} · Silver: {s} · Faith: {f}%','Provisions in basket: {m} · Silver: {s} · Faith: {f}%', { m: state.manna, s: state.silver, f: Math.round(state.faith) });
   $('mSell').disabled = state.manna < 5;
+  const sellLabel=$('mSell').querySelector('span[data-i18n]'); if(sellLabel){sellLabel.dataset.i18n=mannaEnabled()?'Sell 5 manna':'Sell 5 provisions';sellLabel.textContent=t(sellLabel.dataset.i18n);}
   $('mWater').disabled = state.silver < 8;
   $('mTithe').disabled = state.silver < 10 || state.faith >= 100;
   $('sellPrice').textContent = t('(+{n} silver)', { n: 5*2 });
@@ -502,7 +509,7 @@ function endGame(win, reason){
   state.endShown = true;
   $('endKicker').textContent = win ? t('story.finalReference') : t('The wilderness');
   $('endTitle').textContent = win ? t('story.promisedLand') : t('The journey ends');
-  $('endReason').textContent = reason;
+  $('endReason').textContent = t(reason);
   const reached = state.visited.size;
   $('endStats').innerHTML = `
     <div><b>${yearOfMonth()}</b>${t('Year')}</div>

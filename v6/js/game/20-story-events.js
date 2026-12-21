@@ -154,7 +154,12 @@ function storyRelease(){
   if (state.day === TOTAL_DAYS && MannaStory.finished(state.story)){
     endGame(true,t('story.won')); return;
   }
+  syncJourneyStation();
+  const target = currentStation();
+  if (target && state.story.completed[stationStoryEvent(target)]?.day === state.day) leadToStation(target);
+  else if (!target) showQuest(null);
   syncNamedEncounterCamps();
+  if (state.hour >= 6 && state.hour < 12) spawnManna();
   if (state.hour >= 6 && state.roleDay !== state.day) openDailyRoles();
   updateHud(true);
 }

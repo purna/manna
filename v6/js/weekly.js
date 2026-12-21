@@ -163,7 +163,7 @@
       }
     }
 
-    const report = buildReport(w, e, deltas);
+    const report = buildReport(w, e, deltas, options.translate);
     w.week = w.week + 1;
 
     // The working state carries the report separately (result.report), so the
@@ -172,17 +172,17 @@
     return { state, report, gameOver };
   }
 
-  function buildReport(w, e, deltas) {
+  function buildReport(w, e, deltas, translate = (key,vars={}) => key.replace(/\{(\w+)\}/g,(m,k)=>vars[k]??m)) {
     const notes = [];
-    const add = (text) => { if (text) notes.push(text); };
-    add(e.daysShort ? `${e.daysShort} day(s) without enough food: the camp goes hungry.` : 'The camp was fed all week.');
+    const add = (key, vars) => { if (key) notes.push(translate(key, vars)); };
+    if(e.daysShort) add('{n} day(s) without enough food: the camp goes hungry.',{n:e.daysShort}); else add('The camp was fed all week.');
     add(e.thirsty ? 'The wells ran dry this week.' : 'Water held out.');
-    if (e.sick) add(`${e.sick} sick in the camp.`);
-    if (e.tribeRebellions) add(`${e.tribeRebellions} rebellion(s) shook the camp.`);
-    if (e.stolen) add(`Raiders carried off ${Math.round(e.stolen)} stores and flocks.`);
-    if (e.battles) add(`${e.battlesWon}/${e.battles} battle(s) won.`);
-    if (e.judgementsGood) add(`${e.judgementsGood} wise judgement(s) steadied the people.`);
-    if (e.judgementsPoor) add(`${e.judgementsPoor} poor judgement(s) bred resentment.`);
+    if (e.sick) add('{n} sick in the camp.',{n:e.sick});
+    if (e.tribeRebellions) add('{n} rebellion(s) shook the camp.',{n:e.tribeRebellions});
+    if (e.stolen) add('Raiders carried off {n} stores and flocks.',{n:Math.round(e.stolen)});
+    if (e.battles) add('{a}/{b} battle(s) won.',{a:e.battlesWon,b:e.battles});
+    if (e.judgementsGood) add('{n} wise judgement(s) steadied the people.',{n:e.judgementsGood});
+    if (e.judgementsPoor) add('{n} poor judgement(s) bred resentment.',{n:e.judgementsPoor});
     return {
       week: w.week,
       before: { ...w.tracks },

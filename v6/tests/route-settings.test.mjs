@@ -13,7 +13,7 @@ function settingsFixture(saved){
   const records=new Map(saved===undefined?[]:[['settings',saved]]);
   const nodes=new Map();
   const state={musicOn:true,sfxOn:true,haptics:true,reducedMotion:false,muted:false};
-  const ctx=vm.createContext({state,localStorage:{getItem:k=>records.get(k)||null,setItem:(k,v)=>records.set(k,v)},SETTINGS_KEY:'settings',
+  const ctx=vm.createContext({state,t:s=>s,I18N:{locale:'en'},localStorage:{getItem:k=>records.get(k)||null,setItem:(k,v)=>records.set(k,v)},SETTINGS_KEY:'settings',
     $:id=>{if(!nodes.has(id))nodes.set(id,{value:'',textContent:'',querySelector:()=>true});return nodes.get(id)},
     document:{fullscreenElement:null},ICON_MUTED:'muted',ICON_SPEAKER:'speaker',ICON_GEAR:'gear',
     applyReducedMotion(){},applyPerfMode(){},updateMusicToggle(){},paintTopIcons(){}});

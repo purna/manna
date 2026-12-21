@@ -640,7 +640,7 @@ function openScene(host,site){
   CURSITE={};const cl=site.wfcOrigin||locate(site);
   LASTHOST=host;LASTSITE=site;
   CURSITE={id:site.id||"site",name:site.name||"",
-    gx:cl[0],gy:cl[1],wfc:site.wfcTerrain||null,
+    gx:cl[0],gy:cl[1],wfc:site.wfcTerrain||null,tabernacle:site.tabernacle,
     capacity:site.capacity||60000,kind:site.kind===undefined?"camp":site.kind,foe:site.foe||"practice"};
   seed=CURSITE.wfc?CURSITE.wfc.seed:(SEEDOV!=null?SEEDOV:(1+hashStr(CURSITE.id)%99989));
   if(!setHost(host))return false;

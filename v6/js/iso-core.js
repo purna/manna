@@ -54,6 +54,7 @@
           )
         : [null, null, null],
     };
+    if (Array.isArray(payload.visited)) clean.vis = [...new Set(payload.visited.filter(id => typeof id === "string"))].slice(0,8);
     return encodeText(JSON.stringify(clean));
   }
 
@@ -78,7 +79,7 @@
           .map((row) => ({ kind: row[0], x: clampInt(row[1], 1, MAP_SIZE - 2), y: clampInt(row[2], 1, MAP_SIZE - 2), ...(typeof row[3] === 'string' ? {tribe:row[3]} : {}) }))
           .slice(0, 200);
       });
-      return { seed, day, station, layout, blueprints };
+      return { seed, day, station, layout, blueprints, ...(Array.isArray(raw.vis) ? {visited:[...new Set(raw.vis.filter(id=>typeof id==="string"))].slice(0,8)} : {}) };
     } catch (_) {
       return null;
     }

@@ -5,7 +5,7 @@ import { createContext, runInContext } from 'node:vm';
 
 test('muster shortcuts fill projected shortfalls using eligible idle crews', () => {
   const status = { textContent:'', set innerHTML(v){ this.textContent = String(v).replace(/<[^>]*>/g,''); } };
-  const context = createContext({
+  const context = createContext({mannaEnabled:()=>true,sabbathMannaEnabled:()=>true,foodLabel:()=>"Manna",foodSentence:(text,other,vars)=>Object.entries(vars||{}).reduce((out,[k,v])=>out.replaceAll("{"+k+"}",v),text),
     t:(s, v) => v ? Object.entries(v).reduce((acc, [k, val]) => acc.split('{' + k + '}').join(val), s) : s,    window:{},
     document:{ getElementById:id => id === 'roleAssignmentStatus' ? status : { querySelector:() => null } },
     state:{ mode:'roles', day:1, manna:0, campWater:34, wood:0 },
@@ -40,7 +40,7 @@ test('muster shortcuts fill projected shortfalls using eligible idle crews', () 
 
 test('tribal materials are conserved and repeated heavy levies stall growth', () => {
   const warnings = [];
-  const context = createContext({ t:(s, v) => v ? Object.entries(v).reduce((acc, [k, val]) => acc.split('{' + k + '}').join(val), s) : s, window:{}, state:{wood:0,stone:0,tribeStats:{}}, say:message => warnings.push(message) });
+  const context = createContext({mannaEnabled:()=>true,sabbathMannaEnabled:()=>true,foodLabel:()=>"Manna",foodSentence:(text,other,vars)=>Object.entries(vars||{}).reduce((out,[k,v])=>out.replaceAll("{"+k+"}",v),text), t:(s, v) => v ? Object.entries(v).reduce((acc, [k, val]) => acc.split('{' + k + '}').join(val), s) : s, window:{}, state:{wood:0,stone:0,tribeStats:{}}, say:message => warnings.push(message) });
   const run = source => runInContext(source, context);
   for (const file of ['01-boot-core.js','10-muster.js']){
     run(readFileSync(new URL('../js/game/' + file, import.meta.url), 'utf8'));
@@ -84,7 +84,7 @@ test('tribal materials are conserved and repeated heavy levies stall growth', ()
 });
 
 test('the tribal harvest splits pooled food, water and wool without creating or losing yield', () => {
-  const context = createContext({ window:{}, state:{day:1,wood:0,stone:0,wool:0,manna:0,campWater:0} });
+  const context = createContext({mannaEnabled:()=>true,sabbathMannaEnabled:()=>true,foodLabel:()=>"Manna",foodSentence:(text,other,vars)=>Object.entries(vars||{}).reduce((out,[k,v])=>out.replaceAll("{"+k+"}",v),text), window:{}, state:{day:1,wood:0,stone:0,wool:0,manna:0,campWater:0} });
   const run = source => runInContext(source,context);
   for (const file of ['01-boot-core.js','10-muster.js']){
     run(readFileSync(new URL('../js/game/' + file,import.meta.url),'utf8'));
@@ -109,7 +109,7 @@ test('the tribal harvest splits pooled food, water and wool without creating or 
 });
 
 test('manna forecast shows the real day-one target and exact remaining crew count', () => {
-  const context = createContext({window:{},t:(s,v={})=>s.replace(/\{(\w+)\}/g,(_,k)=>v[k]??''),state:{day:1,manna:0,campWater:34,wood:6,stone:6,harvestMod:1}});
+  const context = createContext({mannaEnabled:()=>true,sabbathMannaEnabled:()=>true,foodLabel:()=>"Manna",foodSentence:(text,other,vars)=>Object.entries(vars||{}).reduce((out,[k,v])=>out.replaceAll("{"+k+"}",v),text),window:{},t:(s,v={})=>s.replace(/\{(\w+)\}/g,(_,k)=>v[k]??''),state:{day:1,manna:0,campWater:34,wood:6,stone:6,harvestMod:1}});
   const run = src => runInContext(src,context);
   for (const file of ['01-boot-core.js','10-muster.js']) run(readFileSync(new URL('../js/game/'+file,import.meta.url),'utf8'));
   run("state.tribeStats=seedTribeStats(); state.tribeRoles=emptyTribeRoles(); let remaining=2; for(const tribe of TRIBES){const n=Math.min(remaining,tribeCrewCap(tribe.name));state.tribeRoles[tribe.name].manna=n;remaining-=n;}");
@@ -132,7 +132,7 @@ test('manna forecast shows the real day-one target and exact remaining crew coun
 
 
 test('finite crew deliveries count today, are capped, and cannot be claimed twice', () => {
-  const ctx=createContext({window:{},t:(s,v={})=>s.replace(/\{(\w+)\}/g,(_,k)=>v[k]??''),state:{day:1,mode:'roles',manna:0,campWater:0,wood:0,stone:0,wool:0,dayTracking:{},monthTracking:{},campSupply:{water:1,wood:1,stone:0,prayed:false}},
+  const ctx=createContext({mannaEnabled:()=>true,sabbathMannaEnabled:()=>true,foodLabel:()=>"Manna",foodSentence:(text,other,vars)=>Object.entries(vars||{}).reduce((out,[k,v])=>out.replaceAll("{"+k+"}",v),text),window:{},t:(s,v={})=>s.replace(/\{(\w+)\}/g,(_,k)=>v[k]??''),state:{day:1,mode:'roles',manna:0,campWater:0,wood:0,stone:0,wool:0,dayTracking:{},monthTracking:{},campSupply:{water:1,wood:1,stone:0,prayed:false}},
     waterNearCamp:()=>true,woodNodes:[],rockNodes:[],say(){},updateHud(){},saveGame(){}});
   const run = code=>runInContext(code,ctx);
   for(const file of ['01-boot-core.js','10-muster.js'])run(readFileSync(new URL('../js/game/'+file,import.meta.url),'utf8'));
@@ -161,7 +161,7 @@ test('rebellion handles translated notices rather than shadowing the translation
   const source=readFileSync(new URL('../js/game/08-trials.js',import.meta.url),'utf8');
   const body=source.slice(source.indexOf('function tribeRebellion('),source.indexOf('function resolveTribeDay('));
   const messages=[];
-  const context=createContext({state:{day:4,manna:8,campWater:10,faith:60,health:90,monthTracking:{}},row:{unrest:80},t:s=>s,clamp:(n,min,max)=>Math.min(max,Math.max(min,n)),igniteTents:()=>false,say:s=>messages.push(s),playSfx(){},haptic(){}});
+  const context=createContext({mannaEnabled:()=>true,sabbathMannaEnabled:()=>true,foodLabel:()=>"Manna",foodSentence:(text,other,vars)=>Object.entries(vars||{}).reduce((out,[k,v])=>out.replaceAll("{"+k+"}",v),text),state:{day:4,manna:8,campWater:10,faith:60,health:90,monthTracking:{}},row:{unrest:80},t:s=>s,clamp:(n,min,max)=>Math.min(max,Math.max(min,n)),igniteTents:()=>false,say:s=>messages.push(s),playSfx(){},haptic(){}});
   runInContext(body+";tribeRebellion({name:'Dan'},row)",context);
   assert.match(messages[0],/Dan rebels!/);
   assert.equal(context.state.monthTracking.tribeRebellions,1);

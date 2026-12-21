@@ -16,7 +16,8 @@ export default defineConfig({
     const indexPath = 'dist/index.html';
     const html = readFileSync(indexPath, 'utf8');
     const classicScripts = /(<script\b[^>]*?\bsrc=")((?:\.\/)?(?:js|plugins|city-gate)\/[^"?]+\.js)(")/g;
-    const revision = createHash('sha256').update(html);
+    // Worker-only changes also need a fresh revision for offline updates.
+    const revision = createHash('sha256').update(html).update(readFileSync('sw.js'));
     for (const [, , src] of html.matchAll(classicScripts)){
       revision.update(src).update(readFileSync(`dist/${src}`));
     }

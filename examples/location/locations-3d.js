@@ -38,8 +38,8 @@ function locate(site){
   return [Math.max(5,Math.min(102,g[0])),Math.max(5,Math.min(102,g[1]))]}
 const NAV=typeof navigator!=='undefined'?navigator:{},MOBILE=/Android|iPhone|iPad|iPod|Mobile/i.test(NAV.userAgent||''),CORES=NAV.hardwareConcurrency||4,MEM=NAV.deviceMemory||4;
 const LOWDEV=(MOBILE&&(CORES<=4||MEM<=3))||CORES<=2||MEM<=2; // an older or weaker device: lighter terrain, no antialiasing, starts on Low quality
-const N=32,G=.3,TL=.7,MAXL=4,PI=Math.PI,D4=[[0,1],[1,0],[0,-1],[-1,0]];
-let PD=false,pr=0,ox=-99,oz=-99,OSET=new Set(),SHOW_TAB=true,SINAI_SITE=false,raf=0;
+const N=32,G=.3,TL=.7,MAXL=8,PI=Math.PI,D4=[[0,1],[1,0],[0,-1],[-1,0]];
+let PD=false,pr=0,ox=-99,oz=-99,OSET=new Set(),SHOW_TAB=true,SHOW_TABER=true,SINAI_SITE=false,raf=0;
 function bioAt(x,z){const cx=CURSITE.gx+Math.floor((x-N/2)/4),cz=CURSITE.gy+Math.floor((z-N/2)/4);
   return LGRID(cx,cz)}
 
@@ -96,6 +96,13 @@ function terrainHit(r){const o=r.origin,d=r.direction,step=.2;let t=0;
   for(let i=0;i<800;i++){const x=o.x+d.x*t,y=o.y+d.y*t,z=o.z+d.z*t;
     if(Math.abs(x)<N/2+2&&Math.abs(z)<N/2+2&&y<=hgAt(x,z)){let a=Math.max(0,t-step),b=t;for(let k=0;k<10;k++){const m=(a+b)/2;if(o.y+d.y*m<=hgAt(o.x+d.x*m,o.z+d.z*m))b=m;else a=m}return new THREE.Vector3(o.x+d.x*b,o.y+d.y*b,o.z+d.z*b)}
     t+=step}return null}
+// pick: unproject a mouse position onto the heightfield (near-plane origin so tall peaks cannot trap the march)
+function pickAt(cx,cy){if(!HOST)return null;const r=HOST.getBoundingClientRect();if(!r.width||!r.height)return null;
+ const ndx=(cx-r.left)/r.width*2-1,ndy=-((cy-r.top)/r.height*2-1);
+ const o=new THREE.Vector3(ndx,ndy,-1).unproject(C),d=new THREE.Vector3();C.getWorldDirection(d);
+ const h=terrainHit({origin:o,direction:d});return h?{x:h.x,z:h.z}:null}
+const camGet=()=>({yaw:yawT,zoom,tgt:{x:tgt.x,z:tgt.z}});
+const camSet=s=>{if(!s)return;yaw=yawT=s.yaw||PI/4;zoom=s.zoom||.85;tgt.x=s.tgt?.x||0;tgt.z=s.tgt?.z??.5;proj()};
 function stampCells(pat,rot,flip){let cs=[];pat.forEach((row,r)=>{for(let c=0;c<row.length;c++)if(row[c]==='@')cs.push([c,r])});
   for(let i=0;i<rot;i++)cs=cs.map(([c,r])=>[-r,c]);if(flip)cs=cs.map(([c,r])=>[-c,r]);
   const mx=Math.min(...cs.map(a=>a[0])),mz=Math.min(...cs.map(a=>a[1]));return cs.map(([c,r])=>[c-mx,r-mz])}
@@ -110,7 +117,8 @@ function gen(){
   while(GR.children.length)GR.remove(GR.children[0]);tcache=new Map();scache=new Map();felled=new Set();mined=new Set();inv={wood:8,stone:10};
   const r=rng(seed*7+3),mid=N/2,ring=new Set();
   for(let x=0;x<N;x++){kind[x]=[];lvl[x]=[];dmg[x]=[];gtype[x]=[];palm[x]=[];for(let z=0;z<N;z++){kind[x][z]=0;lvl[x][z]=0;dmg[x][z]=0;gtype[x][z]=0;palm[x][z]=false}}
-  if(SHOW_TAB)for(let x=TB.x0;x<TB.x0+TB.w;x++)for(let z=TB.z0;z<TB.z0+TB.l;z++)kind[x][z]='T';
+  // Exodus 40:17: the tabernacle is not raised until Year 2 · Nisan · day 1 at Sinai
+  if(SHOW_TABER)for(let x=TB.x0;x<TB.x0+TB.w;x++)for(let z=TB.z0;z<TB.z0+TB.l;z++)kind[x][z]='T';
   // ---- water / grass / palms from the real world grid --------------------
   PD=false;pr=0;ox=-99;oz=-99;OSET=new Set();
   for(let x=0;x<N;x++)for(let z=0;z<N;z++){const b=bioAt(x,z);
@@ -213,9 +221,20 @@ function gen(){
     .replace('#include <color_fragment>','#include <color_fragment>\nfloat slp=1.0-clamp(normalize(vWN).y,0.0,1.0);float flatW=1.0-smoothstep(0.10,0.38,slp);\nfloat rp=sin((vWP.x*0.85+vWP.z*0.53)*15.0+vWP.y*14.0+vn(vWP.xz*1.6)*5.5)*0.5+0.5;\nfloat rmask=1.0-smoothstep(0.58,0.70,vn(vWP.xz*0.13+vec2(7.3,2.1)));\nfloat gW=smoothstep(0.03,0.12,diffuseColor.g-diffuseColor.r);\nfloat rm2=max(rmask,gW);\nfloat rip=mix(1.0,mix(mix(0.925,0.80,gW),mix(1.035,1.10,gW),rp*rp),rm2)*mix(0.97,1.03,vn(vWP.xz*0.3));\ndiffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(1.10,1.06,0.82),rp*rp*gW*0.55*flatW);\nfloat grain=mix(0.985,0.955+0.09*h21(floor(vWP.xz*70.0)),0.35+0.65*rm2);\nfloat st=sin(vWP.y*30.0+vn(vec2((vWP.x+vWP.z)*2.5,vWP.y*5.0))*3.0)*0.5+0.5;\nfloat streak=vn(vec2((vWP.x+vWP.z)*6.0,vWP.y*1.5));\nfloat rock=mix(0.80,1.07,st)*mix(0.86,1.04,streak);\nfloat cm=smoothstep(0.60,0.70,vn(vWP.xz*0.07+vec2(31.0,17.0)))*(1.0-gW);\nfloat cr=1.0;if(cm>0.01){cr=smoothstep(0.0,0.07,cellD(vWP.xz*3.2));}\nfloat crk=mix(1.0,mix(0.58,1.0,cr)*0.97,cm);\ndiffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(1.05,0.95,0.86),cm*flatW);\ndiffuseColor.rgb*=mix(rock,rip*grain*crk,flatW);')};
   const gLite=sh=>{gFull(sh);sh.fragmentShader=sh.fragmentShader.replace(/float cm=[^\n]*/,'float cm=0.0;').replace(/float cr=[^\n]*/,'float cr=1.0;').replace(/float grain=[^\n]*/,'float grain=1.0;')};groundShaders.full=gFull;groundShaders.lite=gLite;gmat.onBeforeCompile=TIERS[tier].lite?gLite:gFull;
   const gm=new THREE.Mesh(gg,gmat);
-  // sand skirt round the map edge
-  {const sp=[],sc2=[],c0=hx(0xb89a62),seg=(h1,px,pz,h2,qx,qz)=>{for(const[a,b,c]of[[px,h1,pz],[px,-.05,pz],[qx,h2,qz],[qx,h2,qz],[px,-.05,pz],[qx,-.05,qz]]){sp.push(a,b,c);sc2.push(c0[0],c0[1],c0[2])}};
-   for(let t2=0;t2<NS6;t2++){const a=t2*hS-N/2,b=a+hS;seg(hAt(t2,0),a,-N/2,hAt(t2+1,0),b,-N/2);seg(hAt(t2,NS6),a,N/2,hAt(t2+1,NS6),b,N/2);seg(hAt(0,t2),-N/2,a,hAt(0,t2+1),-N/2,b);seg(hAt(NS6,t2),N/2,a,hAt(NS6,t2+1),N/2,b)}
+  // sand skirt round the map edge; sea rims get a water apron so the sea runs out past the tile edge
+  {const sp=[],sc2=[],c0=hx(0xb89a62),WT=G-.06,OUT=52,put=(v,c)=>{sp.push(v[0],v[1],v[2]);sc2.push(c[0],c[1],c[2])},
+    quad=(A,B,Cc,D,col)=>{put(A,col);put(B,col);put(Cc,col);put(Cc,col);put(B,col);put(D,col)},
+    seg=(h1,px,pz,h2,qx,qz)=>{for(const[a,b,c]of[[px,h1,pz],[px,-.05,pz],[qx,h2,qz],[qx,h2,qz],[px,-.05,pz],[qx,-.05,qz]])put([a,b,c],c0)},
+    apron=(px,pz,qx,qz,wx,wz,ux,uz)=>{const c1=hx(hash(Math.round(px*7+pz*3),4)<.5?0x4a9ab8:0x5aa6c2);
+      quad([px,WT,pz],[qx,WT,qz],[ux,WT,uz],[wx,WT,wz],c1);          // horizontal apron outwards
+      quad([px,WT,pz],[px,-.05,pz],[qx,WT,qz],[qx,-.05,qz],c1);      // blue drop at the map edge
+      quad([wx,WT,wz],[wx,-.05,wz],[ux,WT,uz],[ux,-.05,uz],c1)},     // blue drop at the outer edge
+    wetT=(tx,tz)=>gtype[Math.max(0,Math.min(N-1,tx))][Math.max(0,Math.min(N-1,tz))]===2;
+   for(let t2=0;t2<NS6;t2++){const a=t2*hS-N/2,b=a+hS,ti=Math.floor(t2/S6);
+    if(wetT(ti,0))apron(a,-N/2,b,-N/2,a,-N/2-OUT,b,-N/2-OUT);else seg(hAt(t2,0),a,-N/2,hAt(t2+1,0),b,-N/2);
+    if(wetT(ti,N-1))apron(a,N/2,b,N/2,a,N/2+OUT,b,N/2+OUT);else seg(hAt(t2,NS6),a,N/2,hAt(t2+1,NS6),b,N/2);
+    if(wetT(0,ti))apron(-N/2,a,-N/2,b,-N/2-OUT,a,-N/2-OUT,b);else seg(hAt(0,t2),-N/2,a,hAt(0,t2+1),-N/2,b);
+    if(wetT(N-1,ti))apron(N/2,a,N/2,b,N/2+OUT,a,N/2+OUT,b);else seg(hAt(NS6,t2),N/2,a,hAt(NS6,t2+1),N/2,b)}
    const sgg=new THREE.BufferGeometry();sgg.setAttribute('position',new THREE.Float32BufferAttribute(sp,3));sgg.setAttribute('color',new THREE.Float32BufferAttribute(sc2,3));sgg.computeVertexNormals();
    GR.add(new THREE.Mesh(sgg,new THREE.MeshStandardMaterial({vertexColors:true,roughness:1,side:THREE.DoubleSide})))}
   groundMesh=gm;gm.receiveShadow=true;gm.castShadow=true;GR.add(gm);
@@ -454,7 +473,7 @@ function build(){
   // ---- THE TABERNACLE, laid out from the sketch:  @@@@@@ / @+++-%-@ / @@@@@@
   //      @ fence, + tent (3 tiles), - open court, % fire (altar). Entrance gap in the east fence, opposite the tent.
   smoke.length=0;
-  if(SHOW_TAB){const x0=TB.x0,z0=TB.z0,xa=W(x0),xb=W(x0+TB.w-1),za=W(z0),zb=W(z0+TB.l-1),zc=(za+zb)/2,len=TB.w-1,wd=TB.l-1,LIN=0xe9e0c8,BRZ=0xb5832f,GOLD=0xc9a24a,CC3=[0x3f5f9a,0x6a3f7a,0xb02e2e];
+  if(SHOW_TABER){const x0=TB.x0,z0=TB.z0,xa=W(x0),xb=W(x0+TB.w-1),za=W(z0),zb=W(z0+TB.l-1),zc=(za+zb)/2,len=TB.w-1,wd=TB.l-1,LIN=0xe9e0c8,BRZ=0xb5832f,GOLD=0xc9a24a,CC3=[0x3f5f9a,0x6a3f7a,0xb02e2e];
    tabLabel={x:(xa+xb)/2,y:G+1.7,z:zc};
    const post=(x,z)=>{box(gB,.07,.6,.07,WOOD2,x,G+.3,z);box(gB,.1,.05,.1,BRZ,x,G+.62,z)};
    const hang=(x,z,ln,ax)=>box(gB,ax?ln:.03,.4,ax?.03:ln,LIN,x,G+.3,z);
@@ -635,9 +654,13 @@ const wind={a:.8,s:.5};
 function updWind(){const k=dayT/DAY*PI*2;wind.a=.8+.9*Math.sin(k+.6)+.35*Math.sin(k*3.1+1.3);wind.s=Math.max(.15,Math.min(1,.55+.3*Math.sin(k*1.7+.4)+.15*Math.sin(k*5.3)))}
 function windName(){const from=(wind.a+PI)*180/PI,i=((Math.round(from/45)%8)+8)%8;return["E","SE","S","SW","W","NW","N","NE"][i]}
 // ---- pillars of fire and cloud on the map edge: 3D models plus particle sprites, leaning with the wind
-// ---- NEIGHBOURING GRIDS: the 3x3 block of 32x32 grids around the camp (low resolution, 3 samples a tile), with Mount Sinai in the northern grid
-const WS=LOWDEV?2:3,WN=N*3,WNV=WN*WS+1,SINX=6,SINZ=-N-1,SINR=13.5,SINH=12,JUMP2=1.9;
+// ---- NEIGHBOURING GRIDS: the WCELLS x WCELLS block of 32x32 grids around the camp (low resolution, 3 samples a tile), with Mount Sinai in the northern grid
+// the neighbouring world ring: WCELLS x WCELLS grids of 32x32 tiles around the camp
+const WCELLS=LOWDEV?4:5,WHALF=N*WCELLS/2,WS=LOWDEV?2:3,WN=N*WCELLS,WNV=WN*WS+1,SINX=6,SINZ=-N-1,SINR=13.5,SINH=12,JUMP2=1.9;
 const WRG=new THREE.Group(),GRIDS=new THREE.Group();S.add(WRG,GRIDS);let NH=null,SINP=[],SIN=null,PB=[0,0,0,0];
+// ring cache: the low-res neighbour world is expensive to rebuild and does not depend on
+// interior sculpting, so keep the last two rings (ring ground geometry + instanced decor)
+let RINGC=[];
 const sst=(a,b,x)=>{const u=Math.max(0,Math.min(1,(x-a)/(b-a)));return u*u*(3-2*u)};
 function vn2(x,z){const i=Math.floor(x),j=Math.floor(z),fx=x-i,fz=z-j,u=fx*fx*(3-2*fx),v=fz*fz*(3-2*fz),h=(a,b)=>hash(a+500,b+500);return(h(i,j)*(1-u)+h(i+1,j)*u)*(1-v)+(h(i,j+1)*(1-u)+h(i+1,j+1)*u)*v}
 // per grid character, blended between grid centres: hill amplitude, grass, bare rock (rows north to south, columns west to east)
@@ -648,7 +671,7 @@ const sinProf=r=>SINH*Math.pow(Math.max(0,1-r/SINR),1.5);
 function sinH(x,z){if(!SINAI_SITE)return 0;const d=Math.hypot(x-SINX,z-SINZ);if(d>=SINR)return 0;const rn=.7+.3*vn2(x*.33,z*.33)+.2*(1-Math.abs(2*vn2(x*.6+3,z*.6+7)-1));return sinProf(d)*rn+Math.max(0,1-d/3.2)*1.6}
 function rawH(x,z){const amp=bio('amp',x,z),f=.5*vn2(x*.07,z*.07)+.3*vn2(x*.16,z*.16)+.2*vn2(x*.35,z*.35);
   return Math.max(G+LV*Math.max(0,f-.4)*7*amp+JUMP2*sst(.62,.7,vn2(x*.05+9,z*.05+3))*Math.min(1,amp),G+sinH(x,z))}
-function nhAt(x,z){const M=WN*WS,u=Math.max(0,Math.min(M,(x+1.5*N)*WS)),v=Math.max(0,Math.min(M,(z+1.5*N)*WS)),i=Math.min(M-1,Math.floor(u)),j=Math.min(M-1,Math.floor(v)),fu=u-i,fv=v-j;
+function nhAt(x,z){const M=WN*WS,u=Math.max(0,Math.min(M,(x+WHALF)*WS)),v=Math.max(0,Math.min(M,(z+WHALF)*WS)),i=Math.min(M-1,Math.floor(u)),j=Math.min(M-1,Math.floor(v)),fu=u-i,fv=v-j;
   return(NH[j*WNV+i]*(1-fu)+NH[j*WNV+i+1]*fu)*(1-fv)+(NH[(j+1)*WNV+i]*(1-fu)+NH[(j+1)*WNV+i+1]*fu)*fv}
 const whAt=(x,z)=>(Math.abs(x)<=N/2&&Math.abs(z)<=N/2)||!NH?hgAt(x,z):nhAt(x,z);
 // the route: from the north edge of the camp grid, across to the foot of the mountain, then a gentle spiral up to the summit
@@ -660,32 +683,42 @@ function buildSinaiPath(){const P=[],ex=4,ez=-N/2-.4,fx=SINX+1.5,fz=SINZ+SINR*.8
 function labelSprite(txt,w){const c=document.createElement('canvas');c.width=512;c.height=96;const g=c.getContext('2d');g.fillStyle='rgba(30,22,14,.72)';g.fillRect(0,0,512,96);g.fillStyle='#f6e9d0';g.font='bold 34px system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(txt,256,48);
   const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false}));s.scale.set(w,w*96/512,1);return s}
 function buildWorld(){while(WRG.children.length)WRG.remove(WRG.children[0]);while(GRIDS.children.length)GRIDS.remove(GRIDS.children[0]);
-  if(SINAI_SITE)buildSinaiPath();else{SINP=[];PB=[1e9,1e9,1e9,1e9]}NH=new Float32Array(WNV*WNV);const PK=new Float32Array(WNV*WNV),cl2=v=>Math.max(-N/2,Math.min(N/2,v)),inMain=(x,z)=>Math.abs(x)<=N/2&&Math.abs(z)<=N/2;
-  for(let iz=0;iz<WNV;iz++)for(let ix=0;ix<WNV;ix++){const x=ix/WS-1.5*N,z=iz/WS-1.5*N,k=iz*WNV+ix;
+  if(SINAI_SITE)buildSinaiPath();else{SINP=[];PB=[1e9,1e9,1e9,1e9]}
+  // cache key: site, seed, wfc codes, and the camp rim heights (sculpting near the rim shifts the blend seam)
+  let rkey='';{let bh=0;for(let i=-N/2;i<=N/2;i+=2)bh=(bh*33+Math.round((hgAt(i,-N/2)+hgAt(i,N/2)+hgAt(-N/2,i)+hgAt(N/2,i))*40))|0;
+   rkey=CURSITE.id+'|'+seed+'|'+(CURSITE.wfc?'w'+CURSITE.wfc.seed+'g'+(CURSITE.wfc.grid&&CURSITE.wfc.grid.length):'-')+'|'+bh}
+  const hit=RINGC.find(c=>c.key===rkey);
+  if(hit){NH=hit.nh;for(const m of hit.meshes)WRG.add(m)}
+  else{
+   if(RINGC.length>=2){const ev=RINGC.shift();if(ev.ground)ev.ground.dispose()}
+   NH=new Float32Array(WNV*WNV);const PK=new Float32Array(WNV*WNV),cl2=v=>Math.max(-N/2,Math.min(N/2,v)),inMain=(x,z)=>Math.abs(x)<=N/2&&Math.abs(z)<=N/2;
+  for(let iz=0;iz<WNV;iz++)for(let ix=0;ix<WNV;ix++){const x=ix/WS-WHALF,z=iz/WS-WHALF,k=iz*WNV+ix;
     if(inMain(x,z)){NH[k]=hgAt(x,z);continue}
     const bx=cl2(x),bz=cl2(z),d=Math.hypot(x-bx,z-bz),e=hgAt(bx,bz);let h=e+(rawH(x,z)-e)*sst(0,7,d);const wt=bio('water',x,z);if(wt>.05)h=G-.38*wt;
     if(x>PB[0]&&x<PB[1]&&z>PB[2]&&z<PB[3]){let bd=1e9,bi=0;for(let i=0;i<SINP.length;i++){const dx=SINP[i][0]-x,dz=SINP[i][1]-z,q=dx*dx+dz*dz;if(q<bd){bd=q;bi=i}}
       const dd=Math.sqrt(bd);h+=(SINP[bi][2]-h)*(1-sst(.7,1.9,dd));PK[k]=1-sst(.55,.95,dd)}
     NH[k]=h}
   const pos=new Float32Array(WNV*WNV*3),col=new Float32Array(WNV*WNV*3),sands=[[.9,.77,.55],[.87,.73,.52],[.91,.79,.58]],gr=[.56,.75,.37],rk=[.76,.62,.42],sc=[.62,.4,.3],pc=[.9,.8,.58],hAtN=(ix,iz)=>NH[Math.max(0,Math.min(WNV-1,iz))*WNV+Math.max(0,Math.min(WNV-1,ix))];
-  for(let iz=0;iz<WNV;iz++)for(let ix=0;ix<WNV;ix++){const k=iz*WNV+ix,x=ix/WS-1.5*N,z=iz/WS-1.5*N,h=NH[k];pos[k*3]=x;pos[k*3+1]=h;pos[k*3+2]=z;
+  for(let iz=0;iz<WNV;iz++)for(let ix=0;ix<WNV;ix++){const k=iz*WNV+ix,x=ix/WS-WHALF,z=iz/WS-WHALF,h=NH[k];pos[k*3]=x;pos[k*3+1]=h;pos[k*3+2]=z;
     const s=sands[Math.floor(hash(ix>>2,iz>>2)*2.99)],gW=bio('grass',x,z)*(.4+.6*sst(.4,.7,vn2(x*.1+4,z*.1+2))),gx=(hAtN(ix+1,iz)-hAtN(ix-1,iz))*WS/2,gz=(hAtN(ix,iz+1)-hAtN(ix,iz-1))*WS/2,
       slope=1-1/Math.sqrt(1+gx*gx+gz*gz),rm=Math.max(sst(.12,.45,slope),bio('rock',x,z)*.4*sst(.3,.7,vn2(x*.2,z*.2)),sst(4,7,h-G)*.5),
       sm2=sst(.2,2.5,sinH(x,z)),ao=(hAtN(ix+1,iz)+hAtN(ix-1,iz)+hAtN(ix,iz+1)+hAtN(ix,iz-1))/4-h,sh=Math.min(1.05,1-Math.max(0,Math.min(.3,ao*10))+Math.max(0,Math.min(.07,-ao*8))),pk=PK[k];
     const wt2=bio('water',x,z);for(let c=0;c<3;c++){let v=wt2>.05?[.16,.42,.53][c]:(s[c]+(gr[c]-s[c])*gW);if(wt2<=.05){v+=(rk[c]-v)*rm;v+=(sc[c]-v)*sm2*.8;v=(v+(pc[c]-v)*pk)}col[k*3+c]=Math.min(1,v*sh)}}
-  const idx=[];for(let iz=0;iz<WN*WS;iz++)for(let ix=0;ix<WN*WS;ix++){const xc=(ix+.5)/WS-1.5*N,zc=(iz+.5)/WS-1.5*N;if(Math.abs(xc)<N/2&&Math.abs(zc)<N/2)continue;const a=iz*WNV+ix,b=a+1,c=a+WNV,d=c+1;idx.push(a,c,b,b,c,d)}
+  const idx=[];for(let iz=0;iz<WN*WS;iz++)for(let ix=0;ix<WN*WS;ix++){const xc=(ix+.5)/WS-WHALF,zc=(iz+.5)/WS-WHALF;if(Math.abs(xc)<N/2&&Math.abs(zc)<N/2)continue;const a=iz*WNV+ix,b=a+1,c=a+WNV,d=c+1;idx.push(a,c,b,b,c,d)}
   const gg=new THREE.BufferGeometry();gg.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));gg.setAttribute('color',new THREE.Float32BufferAttribute(col,3));gg.setIndex(idx);gg.computeVertexNormals();
   const gm=new THREE.Mesh(gg,gmatG);gm.receiveShadow=true;WRG.add(gm);
   // sparse trees and rocks on the neighbouring grids (instanced: one draw call each)
   const rocks=[],trunks=[],crowns=[];
-  for(let i=0;i<WN;i++)for(let j=0;j<WN;j++){const x=i-1.5*N+.5,z=j-1.5*N+.5;if(inMain(x,z))continue;const h1=hash(i+900,j+30),h2=hash(i+50,j+700),y=nhAt(x,z),jx=(h2-.5)*.8,jz=(h1-.5)*.8;
+  for(let i=0;i<WN;i++)for(let j=0;j<WN;j++){const x=i-WHALF+.5,z=j-WHALF+.5;if(inMain(x,z))continue;const h1=hash(i+900,j+30),h2=hash(i+50,j+700),y=nhAt(x,z),jx=(h2-.5)*.8,jz=(h1-.5)*.8;
     let near=1e9;if(x>PB[0]&&x<PB[1]&&z>PB[2]&&z<PB[3])for(let q=0;q<SINP.length;q+=3)near=Math.min(near,Math.hypot(SINP[q][0]-x,SINP[q][1]-z));if(near<1.6)continue;
     if(bio('water',x,z)>.05)continue;const g=bio('grass',x,z),r=bio('rock',x,z),s=.7+h2*.7;
     if(h1<.045+.06*r)rocks.push({x:x+jx,y:y+.08,z:z+jz,sx:.35*s,sy:.22*s,sz:.3*s,ry:h2*6,c:[0x9a8a78,0xb09a7a,0xa0665a,0xc4b9a0][Math.floor(h2*3.99)]});
     else if(h1>.97-.07*g-.015){const hh=(.6+h2*.6)*s*(g>.3?1.2:1);trunks.push({x:x+jx,y:y+hh/2,z:z+jz,sx:.08,sy:hh,sz:.08,c:0x7a5a3a});crowns.push({x:x+jx,y:y+hh,z:z+jz,sx:.5*s,sy:.14,sz:.5*s,ry:h1*6,c:g>.3?0x5f8a3a:0x7d8a4a})}}
-  const inst=(geo,list)=>{if(!list.length)return;const m=new THREE.InstancedMesh(geo,new THREE.MeshStandardMaterial({roughness:.9,flatShading:true}),list.length),d=new THREE.Object3D(),c=new THREE.Color();
-    list.forEach((q,i)=>{d.position.set(q.x,q.y,q.z);d.rotation.set(0,q.ry||0,0);d.scale.set(q.sx,q.sy,q.sz);d.updateMatrix();m.setMatrixAt(i,d.matrix);m.setColorAt(i,c.setHex(q.c))});WRG.add(m)};
+  const ringM=[];const inst=(geo,list)=>{if(!list.length)return;const m=new THREE.InstancedMesh(geo,new THREE.MeshStandardMaterial({roughness:.9,flatShading:true}),list.length),d=new THREE.Object3D(),c=new THREE.Color();
+    list.forEach((q,i)=>{d.position.set(q.x,q.y,q.z);d.rotation.set(0,q.ry||0,0);d.scale.set(q.sx,q.sy,q.sz);d.updateMatrix();m.setMatrixAt(i,d.matrix);m.setColorAt(i,c.setHex(q.c))});WRG.add(m);ringM.push(m)};
   inst(gB,rocks);inst(gC,trunks);inst(gS,crowns);
+  RINGC.push({key:rkey,nh:NH,ground:gg,meshes:ringM.concat([gm])})
+  }
   // route markers: stone cairns beside the path, a stone altar and flame at the summit
   const wb=(w,h,d,c,x,y,z,ry)=>{const m=new THREE.Mesh(gB,M(c));m.scale.set(w,h,d);m.position.set(x,y,z);m.rotation.y=ry||0;m.castShadow=true;WRG.add(m)};
   for(let i=6;i<SINP.length;i+=14){const p=SINP[i],q=SINP[Math.min(SINP.length-1,i+1)],dx=q[0]-p[0],dz=q[1]-p[1],l=Math.hypot(dx,dz)||1,px=p[0]-dz/l*.75,pz=p[1]+dx/l*.75,y=nhAt(px,pz);
@@ -697,8 +730,8 @@ function buildWorld(){while(WRG.children.length)WRG.remove(WRG.children[0]);whil
     for(let k=0;k<=n;k++){const u=k/n,x=x0+(x1-x0)*u,z=z0+(z1-z0)*u,y=whAt(x,z)+.12;for(const w of[-.07,.07])pp.push(x+nx/l*w,y,z+nz/l*w)}
     for(let k=0;k<n;k++){const a=k*2;ii.push(a,a+1,a+2,a+2,a+1,a+3)}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pp,3));g.setIndex(ii);
     GRIDS.add(new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:0xfff2c8,transparent:true,opacity:.6,depthWrite:false,side:THREE.DoubleSide})))};
-  for(const v of[-N/2,N/2]){line(v,-1.5*N,v,1.5*N);line(-1.5*N,v,1.5*N,v)}
-  for(let cj=-1;cj<=1;cj++)for(let ci=-1;ci<=1;ci++){const ch=LGRID(CURSITE.gx+ci,CURSITE.gy+cj);const nm=(ci===0&&cj===0)?((CURSITE.kind==='camp'?'Camp · ':'')+CURSITE.name):LNAME[ch];const sp=labelSprite("Grid ("+ci+","+cj+") · "+nm,8);sp.position.set(ci*N,whAt(ci*N,cj*N)+3.2,cj*N);GRIDS.add(sp)}
+  for(const v of[-N/2,N/2]){line(v,-WHALF,v,WHALF);line(-WHALF,v,WHALF,v)}
+  for(let cj=-2;cj<=2;cj++)for(let ci=-2;ci<=2;ci++){const ch=LGRID(CURSITE.gx+ci,CURSITE.gy+cj);const nm=(ci===0&&cj===0)?((CURSITE.kind==='camp'?'Camp · ':'')+CURSITE.name):LNAME[ch];const sp=labelSprite("Grid ("+ci+","+cj+") · "+nm,8);sp.position.set(ci*N,whAt(ci*N,cj*N)+3.2,cj*N);GRIDS.add(sp)}
   if(SINAI_SITE){const so=labelSprite("Mount Sinai · the route climbs to the summit",9);so.position.set(SINX+6,sy*.45+4,SINZ+8);GRIDS.add(so)}}
 // ---- PARTICLES: two Points objects (additive for fire and sparks, normal for smoke). Particles are stateless: position and colour come from the time and an index, so there is no per-particle bookkeeping.
 const uPx={value:350};let nightK=0;
@@ -727,7 +760,7 @@ const PTIER=[{r:0,ring:1.1,n:5,s:.8},{r:.13,ring:1.05,n:5,s:.85},{r:.28,ring:.85
 const PC={cloud:new THREE.Color(0xe4e0d8),lit:new THREE.Color(0xfffaf0),fire:new THREE.Color(0xff5a14),tip:new THREE.Color(0xffc14a),emC:new THREE.Color(0x2a2822),emF:new THREE.Color(0xff6a1a),core0:new THREE.Color(0xfff8e6),core1:new THREE.Color(0xffaa33),rb0:new THREE.Color(0xfff1d0),rb1:new THREE.Color(0xff8c1a)},_pc=new THREE.Color(),_pd=new THREE.Object3D();
 function ribbonGeo(off,turns,w){const pos=[],idx=[],n=90;for(let k=0;k<=n;k++){const u=k/n,a=off+u*PI*2*turns,r=1.15-.35*u,y=u*PH,ww=w*(1-.55*u);for(const s of[-1,1]){const rr=r+s*ww;pos.push(Math.cos(a)*rr,y,Math.sin(a)*rr)}}
   for(let k=0;k<n;k++){const a=k*2;idx.push(a,a+1,a+2,a+2,a+1,a+3)}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);return g}
-function makePillars(){while(PL.children.length)PL.remove(PL.children[0]);pillars=[];if(!SHOW_TAB)return;
+function makePillars(){while(PL.children.length)PL.remove(PL.children[0]);pillars=[];if(!SHOW_TABER)return;
   for(const[k,x,z]of[['both',1.2,-N/2+4]]){const P={k,x,z,y0:hgAt(x,z),tiers:[],ribbons:[]},g=new THREE.Group();g.position.set(x,P.y0,z);PL.add(g);P.g=g;
     P.coreMat=new THREE.MeshBasicMaterial({color:0xfff8e6,transparent:true,opacity:.4,depthWrite:false,side:THREE.DoubleSide});P.core=new THREE.Mesh(new THREE.CylinderGeometry(.55,.95,PH,14,1,true),P.coreMat);P.core.position.y=PH/2;g.add(P.core);
     PTIER.forEach((T,ti)=>{const mat=new THREE.MeshStandardMaterial({color:0xe4e0d8,flatShading:true,transparent:true,roughness:1,emissive:0x2a2822,emissiveIntensity:.2}),inst=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,0),mat,T.n),pf=[];
@@ -802,6 +835,8 @@ function openScene(host,site){
     gx:cl[0],gy:cl[1],
     capacity:site.capacity||60000,kind:site.kind===undefined?"camp":site.kind,foe:site.foe||""};
   SHOW_TAB=CURSITE.kind==="camp";
+  // the tabernacle and its pillar stand only from Sinai onwards (Exodus 40:17)
+  SHOW_TABER=SHOW_TAB&&CURSITE.tabernacle!==false;
   SINAI_SITE=CURSITE.id==="sinai";
   seed=(SEEDOV!=null?SEEDOV:(1+hashStr(CURSITE.id)%99989));
   if(!setHost(host))return false;
@@ -830,16 +865,21 @@ function setHost(host){HOST=(typeof host==="string")?document.getElementById(hos
   el.style.width="100%";el.style.height="100%";el.style.display="block";
   el.style.touchAction="none";el.style.outline="none";
   return true}
+let SCULPT_MODE=false,sculptCb=null;
 function wirePointer(){const el=R.domElement;let pd=null;
-  el.addEventListener("pointerdown",e=>{pd={x:e.clientX,y:e.clientY};try{el.setPointerCapture(e.pointerId)}catch(_){}} );
-  el.addEventListener("pointermove",e=>{if(!pd)return;const dx=e.clientX-pd.x,dy=e.clientY-pd.y;pd={x:e.clientX,y:e.clientY};
+  el.addEventListener("pointerdown",e=>{pd={x:e.clientX,y:e.clientY};
+    if(SCULPT_MODE&&sculptCb){const p=pickAt(e.clientX,e.clientY);if(p){try{el.setPointerCapture(e.pointerId)}catch(_){}sculptCb("down",p);return;}}
+    try{el.setPointerCapture(e.pointerId)}catch(_){}} );
+  el.addEventListener("pointermove",e=>{
+    if(SCULPT_MODE&&sculptCb){const p=pickAt(e.clientX,e.clientY);if(p)sculptCb("move",p);if(pd)return;}
+    if(!pd)return;const dx=e.clientX-pd.x,dy=e.clientY-pd.y;pd={x:e.clientX,y:e.clientY};
     if(e.shiftKey||e.buttons===2)panBy(dx,dy);else yawT+=dx*.0075});
-  el.addEventListener("pointerup",()=>{pd=null});
-  el.addEventListener("pointercancel",()=>{pd=null});
+  el.addEventListener("pointerup",()=>{if(SCULPT_MODE&&sculptCb)sculptCb("up",null);pd=null});
+  el.addEventListener("pointercancel",()=>{if(SCULPT_MODE&&sculptCb)sculptCb("up",null);pd=null});
   el.addEventListener("wheel",e=>{e.preventDefault();zoomBy(e.deltaY<0?1.12:1/1.12)},{passive:false});
   el.addEventListener("contextmenu",e=>e.preventDefault())}
 
 function regen(ns){if(ns!=null)SEEDOV=ns;if(LASTHOST&&LASTSITE)openScene(LASTHOST,LASTSITE)}
-function panByWorld(dx,dz){tgt.x+=dx;tgt.z+=dz;const m=N*1.6;tgt.x=Math.max(-m,Math.min(m,tgt.x));tgt.z=Math.max(-m,Math.min(m,tgt.z))}
-return{open:openScene,close:closeScene,zoom:zoomBy,reset:resetView,orbit:orbitBy,resize:resize,pan:panByWorld,regen:regen};
+function panByWorld(dx,dz){tgt.x+=dx;tgt.z+=dz;const m=N*(WCELLS/2+.2);tgt.x=Math.max(-m,Math.min(m,tgt.x));tgt.z=Math.max(-m,Math.min(m,tgt.z))}
+return{open:openScene,close:closeScene,zoom:zoomBy,reset:resetView,orbit:orbitBy,pick:pickAt,camState:camGet,setCam:camSet,setSculptMode:(on,cb)=>{SCULPT_MODE=!!on;sculptCb=on?cb||sculptCb:null},resize:resize,pan:panByWorld,regen:regen};
 })();

@@ -139,7 +139,7 @@
       const sel = cfg.selection;
       const recent = (state.recentTemplates || []).slice(-sel.recentTemplateMemory);
       const sessionCats = opts.sessionCategories || [];
-      const pool = templates.filter((t) => exclude.indexOf(t.id) === -1);
+      const pool = templates.filter(t => exclude.indexOf(t.id) === -1 && (!opts.allowedTemplateIds || opts.allowedTemplateIds.has(t.id)));
       return rng.weighted(pool, (t) => {
         let w = (tw[String(t.tier)] || 0) * (t.weight || 1);
         // Keep fresh cases strongly preferred without drowning out the full case bank.
@@ -247,7 +247,7 @@
 
     /* opts: { rng, state, round, exclude[], sessionCategories[], forceTemplateId, avoidComboKey } */
     function buildCase(opts) {
-      let tpl = opts.forceTemplateId && byId[opts.forceTemplateId];
+      let tpl = opts.forceTemplateId && (!opts.allowedTemplateIds || opts.allowedTemplateIds.has(opts.forceTemplateId)) && byId[opts.forceTemplateId];
       if (!tpl) tpl = pickTemplate(opts);
       const variant = pickVariant(tpl, opts.state, opts.rng, opts.avoidComboKey);
       return build(tpl, variant, opts.rng);

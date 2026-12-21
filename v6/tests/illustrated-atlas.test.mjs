@@ -25,7 +25,7 @@ function fixture(){
     window:{devicePixelRatio:2,MANNA_ROUTE:{halts},matchMedia:()=>({matches:false})},state,STATIONS:stations,CAMP:{x:57,y:65},windowGX:0,windowGZ:0,GSIZE:200,
     GEO_GRID:Array.from({length:12},()=>Array(12).fill('D')),GEO_CELLS:12,GEO_CELL:10,GEO:{legend:{D:{color:'#ddd'}}},
     ISO_ELEV:{D:2.6},CARTO_WASH:{D:'#e6d3af'},FOES:{foe:{id:'foe'}},foeCamps:[{id:'foe',x:70,y:40}],FOE_CITY_NAME:{},
-    MAP_PASSAGES:[],mapPassagePoint:()=>null,namedFoeAvailable:()=>true,foeTargetName:()=> 'VISIBLE-ENCOUNTER',
+    haltChronologyAllows:()=>true,MAP_PASSAGES:[],mapPassagePoint:()=>null,namedFoeAvailable:()=>true,foeTargetName:()=> 'VISIBLE-ENCOUNTER',
     fmtDist:x=>x+'km',t:(s,v)=>v?Object.keys(v).reduce((r,k)=>r.replace('{'+k+'}',v[k]),s):s,
     $:()=>c,buildMapLegend(){},N:100,gtype:[],ter:[],mapRegion:'wilderness',mapPurpose:'journey',mapHotspots:[],mapSelection:null,mapHotStop:null,
     MAP_REGIONS:{egypt:{name:'Egypt'},crossing:{name:'Red Sea Crossing'},wilderness:{name:'Wilderness'}},mapRouteMode:'midian'

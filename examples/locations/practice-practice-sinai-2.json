@@ -2,7 +2,7 @@
  "schema": "manna-location/1",
  "kind": "practice",
  "id": "practice-sinai-2",
- "name": "undefined · Raider Outpost",
+ "name": "Raider Outpost near Mount Sinai",
  "foe": "practice",
  "scripture": "Practice encounter",
  "anchor": "sinai",
@@ -20,5 +20,7 @@
  },
  "approach": "A small hostile camp off the trail — muster practice.",
  "cover": "Light tents and a watchfire; no fortification.",
- "foeProfile": "Strength 0.35 · about 1,200-1,600 men · light spoils (1 flock, 2 silver)."
+ "foeProfile": "Strength 0.35 · about 1,200-1,600 men · light spoils (1 flock, 2 silver).",
+ "date": "Year 1 · Sivan · day 7",
+ "timeline": "Mount Sinai halt · Year 1 · Sivan · day 7 · between the halts of Numbers 33"
 }

@@ -15,9 +15,11 @@ self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(SHELL)));
 });
 
+// Cache Storage is origin-wide, including other GitHub Pages projects.
+// Delete only obsolete Manna caches, never a sibling application's assets.
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys().then((keys) => Promise.all(keys.filter((key) => key !== CACHE).map((key) => caches.delete(key))))
+    caches.keys().then((keys) => Promise.all(keys.filter((key) => key.startsWith('manna-iso-') && key !== CACHE).map((key) => caches.delete(key))))
       .then(() => self.clients.claim()),
   );
 });
@@ -41,13 +43,13 @@ self.addEventListener('fetch', (event) => {
           caches.open(CACHE).then((cache) => cache.put(request, copy)).catch(() => {});
         }
         return response;
-      }).catch(() => caches.match(request).then((hit) => hit || caches.match('./index.html'))),
+      }).catch(() => caches.match(request, { cacheName: CACHE }).then((hit) => hit || caches.match('./index.html', { cacheName: CACHE }))),
     );
     return;
   }
 
   event.respondWith(
-    caches.match(request).then((hit) => hit || fetch(request).then((response) => {
+    caches.match(request, { cacheName: CACHE }).then((hit) => hit || fetch(request).then((response) => {
       if (response && response.ok && response.type === 'basic') {
         const copy = response.clone();
         caches.open(CACHE).then((cache) => cache.put(request, copy)).catch(() => {});

@@ -4,7 +4,7 @@ function phaseName(h){
   if (h >= 21 || h < 5) return 'Night';
   if (h >= 18) return 'Dusk · camp rations';
   if (h >= 10) return 'Daylight';
-  if (h >= 6) return 'Dawn · gather manna';
+  if (h >= 6) return mannaEnabled()?'Dawn · gather manna':'Dawn · prepare the camp';
   return 'Before dawn';
 }
 
@@ -51,7 +51,7 @@ function dawn(){
     else felled.delete(k);
   }
   people.forEach(p => { p.target = null; p.task = 'idle'; p.t = 0.4 + Math.random()*1.5; p.gatheredMonth = 0; });
-  const sabbath = state.day % 7 === 0;
+  const {sabbath,sixth} = musterDayInfo();
   if (sabbath){
     state.faith = clamp(state.faith + 7, 0, 100);
     state.health = clamp(state.health + 9, 0, 100);
@@ -61,16 +61,16 @@ function dawn(){
   }
   spawnManna();
   openDailyRoles();
-  if (state.judgesYear !== yearOfMonth()) state.pendingJudges = true;
+  if (campaignCourtAvailable() && !state.trial && state.judgesYear !== yearOfMonth()) state.pendingJudges = true;
 }
 
 function spawnManna(){
-  if (state.mannaSpawned) return;
+  if (!mannaEnabled() || state.mannaSpawned) return;
   state.mannaSpawned = true;
-  const sabbath = state.day % 7 === 0;
+  const {sabbath,sixth} = musterDayInfo();
   if (sabbath) return;
   let count = Math.max(12, Math.round(dailyQuota()*4)) + Math.floor(yearOfMonth()/6);
-  if (state.day % 7 === 6) count *= 2;
+  if (sixth) count *= 2;
   const centers = [
     { x:CAMP.x, y:CAMP.y, r:9 },
     { x:state.player.x, y:state.player.y, r:7 }
@@ -87,7 +87,7 @@ function spawnManna(){
     manna.push({ x:p.x, y:p.y, seed:rnd()*6.28 });
     made++;
   }
-  if (state.day % 7 === 6) say(t('Double manna falls — prepare for the Sabbath.'));
+  if (sixth) say(t('Double manna falls — prepare for the Sabbath.'));
   else say(t('Manna covers the ground around the camp and the pillar.'));
 }
 
@@ -113,9 +113,9 @@ function duskMeal(){
   // Resource deliveries are recorded and displayed when the crew plan is confirmed.
   if (yields.faith > 0.05){ state.faith = clamp(state.faith + yields.faith, 0, 100); yielded.push(`+${yields.faith.toFixed(1)} faith`); }
   if (yielded.length) say(t('The tribes finish their assigned work: {list}.', { list: yielded.join(', ') }));
-  const sabbath = state.day % 7 === 0;
+  const {sabbath,sixth} = musterDayInfo();
   let quota = dailyQuota();
-  if (state.day % 7 === 6) quota *= 2;
+  if (sixth) quota *= 2;
   if (sabbath) quota = Math.max(2, Math.round(dailyQuota()*0.6));
 
   const campFoodNeed = Math.max(0,quota-materials.householdManna);
@@ -151,12 +151,12 @@ function duskMeal(){
     state.faith = clamp(state.faith - fLoss - wLoss, 0, 100);
     state.health = clamp(state.health - foodShort*0.7 - waterShort*0.22, 0, 100);
     const bits = [];
-    if (foodShort) bits.push(`${foodShort} households hungry`);
-    if (waterShort) bits.push('the water is short');
-    say(t('Dusk warning: {list}. Repeated shortages put all tribes at risk. Assign manna and water crews at muster.', { list: bits.join(', ') }));
+    if (foodShort) bits.push(t('{n} households hungry',{n:foodShort}));
+    if (waterShort) bits.push(t('the water is short'));
+    say(foodSentence('Dusk warning: {list}. Repeated shortages put all tribes at risk. Assign manna and water crews at muster.','Dusk warning: {list}. Repeated shortages put all tribes at risk. Ration departure provisions and assign water crews.', { list: bits.join(', ') }));
     playSfx('hurt', 0.25);
   }
-  if (state.day % 7 === 0){
+  if (sabbath){
     state.faith = clamp(state.faith + 5, 0, 100);
     say(t('Sabbath rest restores the people.'));
   }
@@ -205,7 +205,7 @@ function advanceTutorial(){
     return;
   }
   renderTutorial();
-  say(`${t("Guidance:")} ${TUTORIAL_STEPS[state.tutorialStep].title}.`);
+  say(`${t("Guidance:")} ${t(TUTORIAL_STEPS[state.tutorialStep].title)}.`);
 }
 function updateTutorial(){
   if (state.tutorialStep < 0) return;

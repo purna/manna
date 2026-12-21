@@ -9,7 +9,7 @@ function update(dt){
   }
   // Exodus 18: once a year Moses re-appoints the rulers over thousands,
   // hundreds, fifties and tens — applied outright, no choice to make.
-  if (state.pendingJudges && !state.trial && !raiders.length && !state.raidDefense){
+  if (!state.trial && campaignCourtAvailable() && state.judgesYear !== yearOfMonth() && !raiders.length && !state.raidDefense){
     state.pendingJudges = false;
     state.judgesYear = yearOfMonth();
     for (const t of TRIBES){
@@ -132,6 +132,7 @@ function updateVitals(dt){
 }
 
 function updateManna(dt){
+  if (!mannaEnabled()) return;
   if (!state.trial) return; // Campaign resources are assigned at muster.
   const p = state.player;
   for (let i=manna.length-1;i>=0;i--){
@@ -141,7 +142,7 @@ function updateManna(dt){
       state.manna++; state.score++;
       if (state.monthTracking) state.monthTracking.mannaGathered++;
       if (state.dayTracking) state.dayTracking.manna++;
-      pops.push({ x:m.x, y:m.y, text:'+1 manna', color:'#ffe27a', t:1, max:1 });
+      pops.push({ x:m.x, y:m.y, text:t('+{n} manna',{n:1}), color:'#ffe27a', t:1, max:1 });
       spawnFlight(m.x, m.y, 'manna', 1, false);
       burst(m.x, m.y, '#ffe27a', 7);
       playSfx('pickup', 0.35);
@@ -306,7 +307,7 @@ function spawnFlight(x,y,kind,amount,showPop){
   const colors = { manna:'#ffe27a', wood:'#c99a5a', stone:'#a8977f' };
   const label = labels[kind] || 'wood';
   if (state.reducedMotion){
-    if (showPop) pops.push({ x:CAMP.x, y:CAMP.y, text:`+${amount} ${label}`, color: colors[kind] || '#c99a5a', t:0.9, max:0.9 });
+    if (showPop) pops.push({ x:CAMP.x, y:CAMP.y, text:`+${amount} ${t(label)}`, color: colors[kind] || '#c99a5a', t:0.9, max:0.9 });
     return;
   }
   flights.push({ x, y, kind, amount, pop:!!showPop, t:0, max:0.85 + Math.random()*0.35, delay: Math.random()*0.15 });
@@ -319,7 +320,7 @@ function updateFlights(dt){
       const col = f.kind === 'manna' ? '#ffe27a' : f.kind === 'stone' ? '#a8977f' : '#c99a5a';
       const label = f.kind === 'manna' ? 'manna' : f.kind === 'stone' ? 'stone' : 'wood';
       burst(CAMP.x, CAMP.y, col, 4);
-      if (f.pop) pops.push({ x:CAMP.x, y:CAMP.y, text:`+${f.amount} ${label}`, color: col, t:0.9, max:0.9 });
+      if (f.pop) pops.push({ x:CAMP.x, y:CAMP.y, text:`+${f.amount} ${t(label)}`, color: col, t:0.9, max:0.9 });
     }
   }
   flights = flights.filter(f => f.t < f.max);
@@ -612,7 +613,7 @@ function updateRaiders(dt){
       if (state.monthTracking) state.monthTracking.raidersDefeated++;
       state.faith = clamp(state.faith + 1, 0, 100);
       state.score += 15;
-      pops.push({ x:r.x, y:r.y, text:r.loot || r.lootSilver ? `Raider defeated +${r.loot} manna${r.lootSilver ? ' · +'+r.lootSilver+' silver' : ''}` : 'Raider defeated', color:'#ff8a6a', t:1.2, max:1.2 });
+      pops.push({ x:r.x, y:r.y, text:r.loot || r.lootSilver ? t('Raider defeated +{n} manna{extra}',{n:r.loot,extra:r.lootSilver?t(' · +{n} silver',{n:r.lootSilver}):''}) : t('Raider defeated'), color:'#ff8a6a', t:1.2, max:1.2 });
       burst(r.x, r.y, '#e0584a', 8);
       raiders.splice(i,1);
       continue;
@@ -656,7 +657,7 @@ function updateRaiders(dt){
 }
 
 function spawnRaid(){
-  if (state.raidSpawned || state.day < 2 || state.day % 7 === 0) return;
+  if (state.raidSpawned || state.day < 2 || musterDayInfo().sabbath) return;
   state.raidSpawned = true;
   // A lingering foe (the Amalekites after Rephidim) drives tougher, named raids.
   const foeId = foeCamps.find(camp => FOES[camp.id] && !FOES[camp.id].practice)?.id;
@@ -749,7 +750,7 @@ function checkStation(){
     if (!canEnterStation()){
       if (state.stationWarnCd <= 0){
         state.stationWarnCd = 4;
-        say(t('The camp is not ready to move on. Needs {m} manna, {w} camp water and {f}% faith.', { m: req.manna, w: req.water, f: req.faith }));
+        say(foodSentence('The camp is not ready to move on. Needs {m} manna, {w} camp water and {f}% faith.','The camp is not ready to move on. Needs {m} provisions, {w} camp water and {f}% faith.', { m: req.manna, w: req.water, f: req.faith }));
       }
       return;
     }
@@ -812,7 +813,7 @@ function updateInteraction(){
     : nearest?.type === 'citizen' ? `${nearest.citizen.tribe} · ${TRAITS[nearest.citizen.trait].label}${t('. Counsel with E.')}`
     : nearest?.type === 'water' ? t(state.trial ? 'A spring — draw water into the waterskin and the camp stores.' : 'A water source — assign water crews at muster.')
     : nearest?.type === 'fire' ? t('The campfire — warm yourself and recover.')
-    : nearest?.type === 'market' ? t('The market stall — trade surplus manna and tithe silver.')
+    : nearest?.type === 'market' ? foodSentence('The market stall — trade surplus manna and tithe silver.','The market stall — trade surplus provisions and tithe silver.')
     : '';
   updateStageMenu();
 }
@@ -827,7 +828,7 @@ function attackRaider(r){
     if (state.monthTracking) state.monthTracking.raidersDefeated++;
     state.faith = clamp(state.faith + 1, 0, 100);
     state.score += 15;
-    pops.push({ x:r.x, y:r.y, text:r.loot ? `+${r.loot} manna` : 'Raider defeated', color:'#ff8a6a', t:1.2, max:1.2 });
+    pops.push({ x:r.x, y:r.y, text:r.loot ? t('+{n} manna',{n:r.loot}) : t('Raider defeated'), color:'#ff8a6a', t:1.2, max:1.2 });
     raiders.splice(raiders.indexOf(r),1);
     say(t('You strike down a raider and recover what was taken.'));
   } else {
@@ -928,10 +929,10 @@ function expectedRaidLoss(){
 /* Compact one-line coverage state for the always-visible HUD chip. */
 function coverageStatus(){
   const c = coverageSummary();
-  if (!c.towers && !c.sentries) return { text:'no cover', color:'#e0584a' };
+  if (!c.towers && !c.sentries) return { text:t('no cover'), color:'#e0584a' };
   const weak = c.weak.filter(q => q !== 'none');
-  if (!weak.length) return { text:'all sides', color:'#9dbb74' };
-  return { text:`${c.covered.length}/4 sides`, color: c.covered.length >= 2 ? '#d6c04a' : '#e0584a' };
+  if (!weak.length) return { text:t('all sides'), color:'#9dbb74' };
+  return { text:t('{n}/4 sides',{n:c.covered.length}), color: c.covered.length >= 2 ? '#d6c04a' : '#e0584a' };
 }
 
 function recordRaid(entry){
@@ -950,9 +951,9 @@ function renderRaidLog(){
   if (!el) return;
   el.innerHTML = state.raidLog.length
     ? state.raidLog.slice(0, 6).map(r =>
-        `<div><b>Day ${r.day}</b> · ${r.label || 'Defense'} · ${r.success ? 'held' : 'overwhelmed'}` +
+        `<div><b>${t('Day {n}',{n:r.day})}</b> · ${t(r.label || 'Defense')} · ${t(r.success ? 'held' : 'overwhelmed')}` +
         `${r.stolen ? ` · ${r.stolen} ${t("manna lost")}` : ''}${r.silver ? ` · ${r.silver} ${t("silver lost")}` : ''}${r.flocks ? ` · ${r.flocks} ${t("flocks lost")}` : ''}</div>`).join('')
-    : '<div>No raids recorded yet.</div>';
+    : `<div>${t('No raids recorded yet.')}</div>`;
 }
 
 function renderRaidDefense(){
@@ -960,12 +961,12 @@ function renderRaidDefense(){
   const { count, foe } = raidPressure();
   const towers = structures.filter(s => s.kind === 'tower').length;
   const loss = expectedRaidLoss();
-  const who = foe ? `<b>${count} of ${foe.name}</b> (${foe.scripture})` : `<b>${t('{n} raiders', { n: count })}</b>`;
+  const who = foe ? `<b>${t('{n} of {name}',{n:count,name:foeDisplayName(foe)})}</b> (${t(foe.scripture)})` : `<b>${t('{n} raiders', { n: count })}</b>`;
   $('raidIntro').innerHTML =
     `${t('{who} are at the perimeter.', { who })} ` +
     `${t('Muster troops from the tribes, go yourself, use the watchtower, or buy them off.')} ` +
     `${t('A failed defense costs roughly <b>{m} manna</b>, <b>{s} silver</b> and <b>{f} flocks</b>, or wounds to Moses.', { m: loss.manna, s: loss.silver, f: loss.flocks })}` +
-    (foe ? ` <br><span style="color:#a8916a">${foe.text}</span>` : '');
+    (foe ? ` <br><span style="color:#a8916a">${t(foe.text)}</span>` : '');
   const mosesPct = Math.round(mosesDefenseChance()*100);
   const towerPct = Math.round(towerDefenseChance()*100);
   $('raidSpecials').innerHTML =
@@ -994,13 +995,13 @@ function renderRaidDefense(){
     const weakSet = new Set(cover.weak.filter(q => q !== 'none'));
     const approaches = raidersApproach();
     const approachText = approaches.length
-      ? approaches.map(q => weakSet.has(q) ? t('{q} · exposed', { q }) : q).join(', ')
+      ? approaches.map(q => weakSet.has(q) ? t('{q} · exposed', { q:t(q) }) : t(q)).join(', ')
       : t('scattered');
     scout.innerHTML =
       `<div><b>${t('Raider approach')}</b>${approachText}</div>` +
       `<div><b>${t('{n} watchtowers', { n: cover.towers })}</b>${t('{n} sentry posts', { n: cover.sentries })} · ${t('+{p}% defense', { p: Math.round(cover.bonus) })}</div>` +
-      `<div><b>${t('Covered approaches')}</b>${cover.covered.length ? cover.covered.join(', ') : t('none')}</div>` +
-      `<div><b>${t('Weak approaches')}</b>${cover.weak.join(', ')}</div>` +
+      `<div><b>${t('Covered approaches')}</b>${cover.covered.length ? cover.covered.map(q=>t(q)).join(', ') : t('none')}</div>` +
+      `<div><b>${t('Weak approaches')}</b>${cover.weak.map(q=>t(q)).join(', ')}</div>` +
       `<div><b>${t('If the defense fails')}</b>~${t('{m} manna · {s} silver stolen · {f} flocks lost', { m: loss.manna, s: loss.silver, f: loss.flocks })}</div>` +
       `<div><b>${t('Camp stores')}</b>${t('{m} manna · {s} silver · {w} water · {wo} wood · {st} stone', { m: state.manna, s: state.silver, w: Math.round(state.campWater), wo: state.wood, st: state.stone })}</div>`;
   }
@@ -1106,10 +1107,10 @@ function resolveRaidDefense(action, tribeName){
     }
     state.faith = clamp(state.faith + 1.5, 0, 100);
     state.score += 15*count;
-    pops.push({ x:state.player.x, y:state.player.y, text:(loot || lootSilver) ? `Raid broken +${loot} manna${lootSilver ? ' · +'+lootSilver+' silver' : ''}` : 'Raid broken', color:'#9dbb74', t:1.5, max:1.5 });
+    pops.push({ x:state.player.x, y:state.player.y, text:(loot || lootSilver) ? t('Raid broken +{n} manna{extra}',{n:loot,extra:lootSilver?t(' · +{n} silver',{n:lootSilver}):''}) : t('Raid broken'), color:'#9dbb74', t:1.5, max:1.5 });
     for (const r of raiders) burst(r.x, r.y, '#e0584a', 8);
     finishRaid();
-    say(`${label} ${action === 'muster' ? t('drive') : t('drives')} off ${count} ${t("raider")}${count === 1 ? '' : 's'}${loot ? ` ${t("and recovers")} ${loot} ${t("manna")}` : ''}.`);
+    say(t('{name} drive off {n} raiders{loot}.',{name:t(label),n:count,loot:loot?t(' and recover {n} manna',{n:loot}):''}));
     playSfx('coins', 0.3);
     haptic(20);
   } else {
@@ -1201,7 +1202,7 @@ function counselCitizen(c){
   if (success){
     if (c.hoard > 0){
       state.manna += c.hoard;
-      pops.push({ x:c.x, y:c.y, text:`+${c.hoard} manna`, color:'#ffe27a', t:1.1, max:1.1 });
+      pops.push({ x:c.x, y:c.y, text:t('+{n} manna',{n:c.hoard}), color:'#ffe27a', t:1.1, max:1.1 });
       c.hoard = 0;
     }
     c.trait = 'faithful';

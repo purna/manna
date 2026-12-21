@@ -37,7 +37,7 @@ function preparePracticeRaiderCamps(){
   if (state.trial) return false;
   let added = false;
   STATIONS.forEach((station,stationIndex) => {
-    const current = stationIndex === state.stationIndex;
+    const current = currentStation() === station;
     if (!current && (!state.visited.has(stationIndex) || !inMap(station.x,station.y))) return;
     PRACTICE_RAIDER_SITES.forEach((site,index) => {
       const id = practiceRaiderId(station,index);
@@ -263,10 +263,10 @@ const ATTACK_COUNSEL = {
 };
 
 function foeDisplayName(foe){
-  const name=t(foe.name);
+  const name=foe.practice && foe.stationName ? t('{station} · Raider {site}', {station:t(foe.stationName),site:t(foe.siteName)}) : t(foe.name);
   return name.charAt(0).toUpperCase()+name.slice(1);
 }
-function foeTargetName(foe){ return FOE_CITY_NAME[foe.id] || foeDisplayName(foe); }
+function foeTargetName(foe){ return FOE_CITY_NAME[foe.id] ? t(FOE_CITY_NAME[foe.id]) : foeDisplayName(foe); }
 
 /* Campaign-scale battle maths: the field is squad-grids; the journey army
    is thousands. Each deployed squad stands for menPerSquad fighting men. */
@@ -353,9 +353,9 @@ function launchSiegeRaid(){
   if (state.mode !== 'playing') { state.pendingSiegeRaid = true; return; }
   state.pendingSiegeRaid = false;
   const field = campaignBattleField();
-  const scale = 1 + state.stationIndex*0.12 + (state.raiderCamp ? 0.1 : 0);
+  const scale = 1 + (state.trial ? state.stationIndex : state.visited.size)*0.12 + (state.raiderCamp ? 0.1 : 0);
   const squads = siegeSquadCount(scale);
-  const level = Math.min(2, Math.floor(state.stationIndex/3));
+  const level = Math.min(2, Math.floor((state.trial ? state.stationIndex : state.visited.size)/3));
   const menPerSquad = Math.max(8, Math.min(900, Math.round(totalPopulation()/Math.max(1,squads))));
   const title = t('Year {y} · {m} — raid on the camp', { y: yearOfMonth(), m: monthName() });
   const byTribe = musterDraftFor('defend');
@@ -401,7 +401,7 @@ function applyRaidResult(res, field){
   }
   const fallen = res.playerSquadsLost * (res.menPerSquad||14);
   applyCasualties(fallen);
-  const level = Math.min(2, Math.floor(state.stationIndex/3));
+  const level = Math.min(2, Math.floor((state.trial ? state.stationIndex : state.visited.size)/3));
   recordRaid({ label:'monthly raid', success: won, stolen:mannaStolen, silver:silverStolen, flocks:flocksStolen });
   if (state.monthTracking){
     state.monthTracking.raids = (state.monthTracking.raids||0) + 1;
@@ -531,7 +531,7 @@ function openRaiderCampRaid(){
   Siege.briefing({
     title:'Raid the raider camp',
     subtitle:'Recover the plunder',
-    body:`Their camp holds ${camp.manna} manna, ${camp.silver||0} silver and ${camp.flocks.toLocaleString()} flocks carried off from the camp of Israel. Choose the tribes that march, storm their encampment, scatter their watch, and burn their hall tent before the sun sets on the field.`,
+    body:t('Their camp holds {m} manna, {s} silver and {f} flocks carried off from the camp of Israel. Choose the tribes that march, storm their encampment, scatter their watch, and burn their hall tent before the sun sets on the field.', {m:camp.manna,s:camp.silver||0,f:camp.flocks.toLocaleString()}),
     goLabel:'Muster the tribes'
   }, go => {
     if (!go){ say(t('You hold the war council short. The raider camp waits.')); return; }

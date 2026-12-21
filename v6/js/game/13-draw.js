@@ -346,10 +346,100 @@ function tribeColour(name){
 
 /* ---- the build pass ---- */
 let tcache = new Map(), scache = new Map(), smoke = [], tabLabel = null, flags = [];
+let builtSanctuaryStage = null;
 const lw = (cx,cz,d,lx,lz) => [cx+lx*D4[d][1]+lz*D4[d][0], cz-lx*D4[d][0]+lz*D4[d][1]];
 function lb(w,h,dd,c,cx,cz,d,lx,y,lz,rx=0,rz=0,m){
   const [p,q] = lw(cx,cz,d,lx,lz);
   return box(gB, w, h, dd, c, p, y, q, d*PI/2, rx, rz, m);
+}
+
+/* The early camp has an ordinary shade tent and room for council, not a
+   completed sanctuary. Do not change K_TAB, camp geometry or pathfinding. */
+function buildCampCentre(stage = sanctuaryVisualStage()){
+  builtSanctuaryStage = stage;
+  smoke.length = 0;
+  const tb = tbRect(), x0 = tb.x0, z0 = tb.z0;
+  const xa = WT(x0), xb = WT(x0+TBSIZE.w-1), za = WT(z0), zb = WT(z0+TBSIZE.l-1);
+  const zc = (za+zb)/2, len = TBSIZE.w-1, wd = TBSIZE.l-1;
+  tabLabel = {
+    tx:x0+(TBSIZE.w-1)/2, ty:z0+(TBSIZE.l-1)/2,
+    text:stage === 'raised' ? 'THE TABERNACLE' :
+      stage === 'preparation' ? 'SANCTUARY PREPARATION' : 'CAMP ASSEMBLY'
+  };
+  if (stage !== 'raised'){
+    // A plain goat-hair shelter on one edge of the unobstructed council site.
+    // No holy furnishings, altar, Ark, fence, gates or lit ritual fire.
+    const sx = xa+1.15, sy = GROUND_Y, width = 1.8, depth = 1.28;
+    const tentStart = T3.children.length;
+    box(gB,width,.045,depth,0x47382b,sx,sy+.52,zc,0,0,.12);
+    for (const dx of [-.76,.76]) for (const dz of [-.52,.52])
+      box(gB,.04,.48,.04,WOOD,sx+dx,sy+.24,zc+dz);
+    box(gB,width,.3,.035,0x554434,sx,sy+.15,zc-.60);
+    box(gB,.025,.29,depth*.9,0x554434,sx-.87,sy+.15,zc);
+    window.MannaModels?.mount(T3,'shelter',{
+      x:sx,y:sy+yo(sx,zc),z:zc,width,depth,height:.62
+    },T3.children.slice(tentStart));
+    // Low woven sitting mats and everyday containers signal a council space.
+    for (const dz of [-.91,.91]) for (let i=0;i<3;i++)
+      box(gB,.58,.025,.38,0x926e46,xa+2.85+i*.78,sy+.014,zc+dz);
+    box(gB,.25,.09,.18,0x876747,sx+.6,sy+.045,zc+.83);
+    if (stage === 'preparation'){
+      // Ordinary rolled linen and timber awaiting assembly. These stay
+      // separate from the completed sacred court until its dedication.
+      for (let i=0;i<4;i++) box(gB,1.0,.07,.07,WOOD2,xb-.9,sy+.07+(i%2)*.07,zb-.65+Math.floor(i/2)*.13);
+      for (let i=0;i<3;i++) box(gC,.11,.52,.11,0xc7b690,xb-.48-i*.28,sy+.10,za+.55,0,PI/2,0);
+    }
+    return;
+  }
+  // The fully raised Tabernacle: linen fence, tent, eastern entrance and altar.
+  const LIN = 0xe9e0c8, BRZ = 0xb5832f, GOLD = 0xc9a24a, CC3 = [0x3f5f9a,0x6a3f7a,0xb02e2e];
+    const fenceStart = T3.children.length;
+    const post = (x,z) => { box(gB,.07,.6,.07,WOOD2,x,GROUND_Y+.3,z); box(gB,.1,.05,.1,BRZ,x,GROUND_Y+.62,z); };
+    const hang = (x,z,ln,ax) => box(gB, ax?ln:.03, .4, ax?.03:ln, LIN, x, GROUND_Y+.3, z);
+    for (let i=0;i<=len*2;i++){
+      const x = xa+i*.5;
+      post(x,za); post(x,zb);
+      if (i < len*2){ hang(x+.25,za,.46,1); hang(x+.25,zb,.46,1); }
+    }
+    for (let j=0;j<=wd*2;j++){
+      const z = za+j*.5;
+      if (j > 0 && j < wd*2){ post(xa,z); if (Math.abs(z-zc) > .01) post(xb,z); }
+      if (j < wd*2){
+        hang(xa,z+.25,.46,0);
+        if (!(z >= zc-.51 && z+.5 <= zc+.51)) hang(xb,z+.25,.46,0);
+      }
+    }
+    for (const s of [-1,1]) box(gB,.09,.85,.09,GOLD,xb,GROUND_Y+.42,zc+s*.5);
+    CC3.forEach((c,i) => box(gB,.04,.24,.33,c,xb,GROUND_Y+.7,zc+(i-1)*.33));
+    const courtX = (xa+xb)/2;
+    window.MannaModels?.mount(T3, 'clothFence', {
+      x:courtX, y:GROUND_Y+yo(courtX,zc), z:zc, yaw:PI/2, width:wd, height:.65, depth:len,
+    }, T3.children.slice(fenceStart));
+    const tabernacleStart = T3.children.length;
+    // + + + : the tent, three tiles long, door at its east end facing the court
+    const tentWidth = .9, tentDepth = 2.96;
+    const sideClearance = (wd - tentWidth) / 2;
+    const tx = xa + sideClearance + tentDepth / 2, te = tx + tentDepth / 2;
+    box(gB,2.9,.5,.86,0x8a3d2e,tx,GROUND_Y+.25,zc);
+    box(gB,2.96,.66,.66,0x4b3d34,tx,GROUND_Y+.5,zc,0,PI/4,0);
+    box(gB,2.98,.05,.05,0x6b5a48,tx,GROUND_Y+.97,zc);
+    for (let i=0;i<3;i++) box(gB,.07,.66,.07,GOLD,te+.01,GROUND_Y+.33,zc+(i-1)*.32);
+    for (let i=0;i<2;i++) box(gB,.03,.5,.3,CC3[i],te+.02,GROUND_Y+.27,zc+(i-.5)*.32);
+    box(gB,.04,.12,.86,CC3[2],te+.02,GROUND_Y+.6,zc);
+    window.MannaModels?.mount(T3, 'tabernacle', {
+      x:tx, y:GROUND_Y+yo(tx,zc), z:zc, yaw:PI/2, width:tentWidth, height:1, depth:tentDepth,
+    }, T3.children.slice(tabernacleStart));
+    // % : the fire on a bronze altar, with rising smoke
+    const ax = (te + xb) / 2;
+    box(gB,.5,.3,.5,BRZ,ax,GROUND_Y+.15,zc);
+    for (const sa of [-1,1]) for (const sb of [-1,1]) box(gB,.06,.12,.06,BRZ,ax+sa*.22,GROUND_Y+.36,zc+sb*.22);
+    box(gP,.28,.42,.28,0,ax,GROUND_Y+.5,zc,PI/4,0,0,MG(0xff7a1a));
+    for (let i=0;i<5;i++){
+      const m = new THREE.Mesh(gS, new THREE.MeshBasicMaterial({ color:0xd0c8c0, transparent:true, opacity:.5 }));
+      m.position.set(ax, GROUND_Y+.7, zc);
+      T3.add(m);
+      smoke.push({ m, x:ax, z:zc, y:GROUND_Y+.7, ph:i/5 });
+    }
 }
 
 function build(){
@@ -714,63 +804,8 @@ function build(){
         for (const sg of [-1,1]) box(gB,dx2?1:.03,.03,dz2?1:.03,0xd8c8a0,cx+dx2/2+(dx2?0:sg*.12),y+.2,cz+dz2/2+(dx2?sg*.12:0));
       }
   }
-  // ---- THE TABERNACLE (§5.8): fence ring round a 6x1 interior, tent of
-  //      meeting at the west end, bronze altar fire, gate in the east fence.
-  smoke.length = 0;
-  {
-    const tb = tbRect(), x0 = tb.x0, z0 = tb.z0;
-    const xa = WT(x0), xb = WT(x0+TBSIZE.w-1), za = WT(z0), zb = WT(z0+TBSIZE.l-1);
-    const zc = (za+zb)/2, len = TBSIZE.w-1, wd = TBSIZE.l-1;
-    const LIN = 0xe9e0c8, BRZ = 0xb5832f, GOLD = 0xc9a24a, CC3 = [0x3f5f9a,0x6a3f7a,0xb02e2e];
-    tabLabel = { tx: x0 + (TBSIZE.w-1)/2, ty: z0 + (TBSIZE.l-1)/2 };
-    const fenceStart = T3.children.length;
-    const post = (x,z) => { box(gB,.07,.6,.07,WOOD2,x,GROUND_Y+.3,z); box(gB,.1,.05,.1,BRZ,x,GROUND_Y+.62,z); };
-    const hang = (x,z,ln,ax) => box(gB, ax?ln:.03, .4, ax?.03:ln, LIN, x, GROUND_Y+.3, z);
-    for (let i=0;i<=len*2;i++){
-      const x = xa+i*.5;
-      post(x,za); post(x,zb);
-      if (i < len*2){ hang(x+.25,za,.46,1); hang(x+.25,zb,.46,1); }
-    }
-    for (let j=0;j<=wd*2;j++){
-      const z = za+j*.5;
-      if (j > 0 && j < wd*2){ post(xa,z); if (Math.abs(z-zc) > .01) post(xb,z); }
-      if (j < wd*2){
-        hang(xa,z+.25,.46,0);
-        if (!(z >= zc-.51 && z+.5 <= zc+.51)) hang(xb,z+.25,.46,0);
-      }
-    }
-    for (const s of [-1,1]) box(gB,.09,.85,.09,GOLD,xb,GROUND_Y+.42,zc+s*.5);
-    CC3.forEach((c,i) => box(gB,.04,.24,.33,c,xb,GROUND_Y+.7,zc+(i-1)*.33));
-    const courtX = (xa+xb)/2;
-    window.MannaModels?.mount(T3, 'clothFence', {
-      x:courtX, y:GROUND_Y+yo(courtX,zc), z:zc, yaw:PI/2, width:wd, height:.65, depth:len,
-    }, T3.children.slice(fenceStart));
-    const tabernacleStart = T3.children.length;
-    // + + + : the tent, three tiles long, door at its east end facing the court
-    const tentWidth = .9, tentDepth = 2.96;
-    const sideClearance = (wd - tentWidth) / 2;
-    const tx = xa + sideClearance + tentDepth / 2, te = tx + tentDepth / 2;
-    box(gB,2.9,.5,.86,0x8a3d2e,tx,GROUND_Y+.25,zc);
-    box(gB,2.96,.66,.66,0x4b3d34,tx,GROUND_Y+.5,zc,0,PI/4,0);
-    box(gB,2.98,.05,.05,0x6b5a48,tx,GROUND_Y+.97,zc);
-    for (let i=0;i<3;i++) box(gB,.07,.66,.07,GOLD,te+.01,GROUND_Y+.33,zc+(i-1)*.32);
-    for (let i=0;i<2;i++) box(gB,.03,.5,.3,CC3[i],te+.02,GROUND_Y+.27,zc+(i-.5)*.32);
-    box(gB,.04,.12,.86,CC3[2],te+.02,GROUND_Y+.6,zc);
-    window.MannaModels?.mount(T3, 'tabernacle', {
-      x:tx, y:GROUND_Y+yo(tx,zc), z:zc, yaw:PI/2, width:tentWidth, height:1, depth:tentDepth,
-    }, T3.children.slice(tabernacleStart));
-    // % : the fire on a bronze altar, with rising smoke
-    const ax = (te + xb) / 2;
-    box(gB,.5,.3,.5,BRZ,ax,GROUND_Y+.15,zc);
-    for (const sa of [-1,1]) for (const sb of [-1,1]) box(gB,.06,.12,.06,BRZ,ax+sa*.22,GROUND_Y+.36,zc+sb*.22);
-    box(gP,.28,.42,.28,0,ax,GROUND_Y+.5,zc,PI/4,0,0,MG(0xff7a1a));
-    for (let i=0;i<5;i++){
-      const m = new THREE.Mesh(gS, new THREE.MeshBasicMaterial({ color:0xd0c8c0, transparent:true, opacity:.5 }));
-      m.position.set(ax, GROUND_Y+.7, zc);
-      T3.add(m);
-      smoke.push({ m, y:GROUND_Y+.7, ph:i/5 });
-    }
-  }
+  // The central site footprint remains reserved in every narrative phase.
+  buildCampCentre();
   // ---- pens: low fence, one tile gate, trough with water, hay (§5.10)
   for (const pn of pens){
     const xa = WT(pn.x0)-.5, xb = WT(pn.x0+2)+.5, za = WT(pn.z0)-.5, zb = WT(pn.z0+1)+.5;
@@ -919,7 +954,7 @@ function igniteTents(count = 1, reason = 'A tent is burning after the raid. It w
   if (lit){
     playSfx('hurt', 0.18);
     haptic(18);
-    say(reason);
+    say(t(reason));
   }
   return lit;
 }

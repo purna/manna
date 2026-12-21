@@ -640,7 +640,7 @@
           $('p-wager-wrap').open = false;
           $('stage').scrollTop = 0;
           syncDifficulty(o && o.round);
-          engine.startSession(o || {});
+          if (!engine.startSession(o || {})) return false;
           CG.Locale?.registerCases(engine.state.session?.cases);
           show(1); renderStep2();
         },

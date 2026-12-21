@@ -20,13 +20,14 @@ async function setup(){
     localStorage:{getItem:()=>null,setItem(){}},
     document:{documentElement:{lang:'en'},querySelectorAll:()=>[],getElementById:()=>null,createElement:make,body:{appendChild(el){banner=el},classList:{remove(){}}}},
     fetch:async p=>{try{return {ok:true,json:async()=>json(p)}}catch{return {ok:false}}},
-    clamp:(v,min,max)=>Math.min(max,Math.max(min,v)), settledYaw:()=>0,dist:()=>5,fmtDist:()=>'125 m',
+    mannaEnabled:()=>true,clamp:(v,min,max)=>Math.min(max,Math.max(min,v)), settledYaw:()=>0,dist:()=>5,canEnterStation:()=>true,fmtDist:()=>'125 m',
     setTimeout(){},playSfx(){},revealAround(){},updateHud(){},
   });
   vm.runInContext(read('js/i18n.js'),ctx);
   await vm.runInContext('I18N.ready',ctx);
   vm.runInContext(part('01-boot-core','const STATIONS =','const TRIBES =')+
     part('01-boot-core','const TRIALS =','function seedTribeStats')+
+    part('04-state','function foodLabel','function foodSentence')+
     part('05-havens','function escapeHtml','function loadAppSettings')+
     part('05-havens','function showQuest','let activeAboutTab')+
     part('11-survival','function openStation','function advanceStation')+
@@ -117,4 +118,16 @@ test('monthly and annual report copy is localized while statistics remain unchan
   const en=vm.runInContext('buildMonthReport()',ctx);
   assert.ok(en.successes.some(x=>x==='Manna gathered: 9.'));
   assert.deepEqual(es.summary,en.summary);
+});
+
+test('first-day waiting objective is rendered bilingually without pointing to Sinai',async()=>{
+  const {ctx,state,getBanner}=await setup();
+  state.day=1;
+  vm.runInContext("function journeyCampTask(){return {title:'Prepare for the departure',text:'Assign the tribes, secure water and supplies, and keep the households together as Israel leaves Egypt.'}};showQuest(null)",ctx);
+  assert.match(getBanner().innerHTML,/Preparar la partida/);
+  assert.doesNotMatch(getBanner().innerHTML,/Sinaí/);
+  await vm.runInContext("I18N.setLocale('en')",ctx);
+  vm.runInContext('showQuest(null)',ctx);
+  assert.match(getBanner().innerHTML,/Prepare for the departure/);
+  assert.doesNotMatch(getBanner().innerHTML,/Mount Sinai/);
 });

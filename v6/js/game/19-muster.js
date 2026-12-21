@@ -25,7 +25,7 @@ function musterPoolTotal(){
    The further along the journey, and while a raider camp still holds
    plunder, the raid grows. */
 function siegeRaidScale(){
-  return 1 + state.stationIndex*0.12 + (state.raiderCamp ? 0.1 : 0);
+  return 1 + (state.trial ? state.stationIndex : state.visited.size)*0.12 + (state.raiderCamp ? 0.1 : 0);
 }
 
 /* Committed men -> tactical reserve points. Committing the whole muster
@@ -204,12 +204,12 @@ function renderMusterRows(){
     const cap = tribeFightingMen(tribe.name);
     if (!cap){
       return `<div class="muster-row exempt" title="Numbers 1:47-49">` +
-        `<span class="mr-id">${tribeBadge(tribe.name, 22)}<div class="mr-name">${tribe.name}<small>${t("Priests — set apart for the tabernacle")}</small></div></span>` +
+        `<span class="mr-id">${tribeBadge(tribe.name, 22)}<div class="mr-name">${t(tribe.name)}<small>${t(priesthoodReady() ? "Priests — set apart for the tabernacle" : "Not assigned to the fighting host")}</small></div></span>` +
         `<span class="mr-exempt">${t("No war levy")}</span></div>`;
     }
     const step = musterStepFor(cap);
     return `<div class="muster-row" data-tribe="${tribe.name}">` +
-      `<span class="mr-id">${tribeBadge(tribe.name, 22)}<div class="mr-name">${tribe.name}<small>${t('up to {n} men', { n:cap.toLocaleString() })}</small></div></span>` +
+      `<span class="mr-id">${tribeBadge(tribe.name, 22)}<div class="mr-name">${t(tribe.name)}<small>${t('up to {n} men', { n:cap.toLocaleString() })}</small></div></span>` +
       `<span class="mr-step">` +
         `<button type="button" data-muster-step="-1" data-muster-tribe="${tribe.name}" aria-label="${t('Fewer men of {tribe}',{tribe:tribe.name})}">&#8722;</button>` +
         `<input type="number" inputmode="numeric" min="0" max="${cap}" step="${step}" value="${musterDraft[tribe.name] || 0}" data-muster-input="${tribe.name}" aria-label="${t('Men of {tribe}',{tribe:tribe.name})}">` +
@@ -275,7 +275,7 @@ function updateMusterSummary(){
   const go = $('musterGo');
   if (go){
     go.disabled = goDisabled;
-    $('musterGoLabel').textContent = goText;
+    $('musterGoLabel').textContent = t(goText);
   }
 }
 

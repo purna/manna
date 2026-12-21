@@ -12,7 +12,7 @@ for name in ('locations','cities'):
     src=change(src,'const LGRID=(cx,cz)=>gridChar(clampCell(cx),clampCell(cz));',
       'const LGRID=(cx,cz)=>CURSITE.wfc?window.MannaLocationWFC.codeAt(CURSITE.wfc,cx-CURSITE.gx,cz-CURSITE.gy):gridChar(clampCell(cx),clampCell(cz));')
     src=change(src,'const cl=locate(site);','CURSITE={};const cl=site.wfcOrigin||locate(site);')
-    src=change(src,'gx:cl[0],gy:cl[1],','gx:cl[0],gy:cl[1],wfc:site.wfcTerrain||null,')
+    src=change(src,'gx:cl[0],gy:cl[1],','gx:cl[0],gy:cl[1],wfc:site.wfcTerrain||null,tabernacle:site.tabernacle,')
     src=change(src,'seed=(SEEDOV!=null?SEEDOV:(1+hashStr(CURSITE.id)%99989));',
       'seed=CURSITE.wfc?CURSITE.wfc.seed:(SEEDOV!=null?SEEDOV:(1+hashStr(CURSITE.id)%99989));')
     src=change(src,'function wirePointer(){const el=R.domElement;let pd=null;',

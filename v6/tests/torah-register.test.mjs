@@ -36,10 +36,10 @@ test('the game loads all 613 register entries and generates two variants per ent
 
 test('unheard petitions raise unrest once per day and repeated neglect triggers rebellion', () => {
   const tribes = [{name:'Dan'},{name:'Judah'}];
-  const state = {day:1,tribeStats:{Dan:{unrest:10},Judah:{unrest:20}}};
+  const state = {day:14,tribeStats:{Dan:{unrest:10},Judah:{unrest:20}}};
   const rebellions = [];
   const context = createContext({
-    t:(s, v) => v ? Object.entries(v).reduce((acc, [k, val]) => acc.split('{' + k + '}').join(val), s) : s,    TRIBES:tribes,state,
+    t:(s, v) => v ? Object.entries(v).reduce((acc, [k, val]) => acc.split('{' + k + '}').join(val), s) : s,    TRIBES:tribes,state,journeyEventReady:()=>true,
     clamp:(n,a,b)=>Math.max(a,Math.min(b,n)),
     say:()=>{}, rebel:t=>rebellions.push(t.name)
   });

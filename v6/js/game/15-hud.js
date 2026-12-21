@@ -15,6 +15,7 @@ function campPlaceName(){
   const ax = CAMP.x + windowGX*GSIZE, ay = CAMP.y + windowGZ*GSIZE;
   let best = null, bd = 1e9;
   for (const st of STATIONS){
+    if (!haltChronologyAllows(st)) continue;
     const d = Math.hypot(st.ax-ax, st.ay-ay) - .5;   // stations win ties
     if (d < bd){ bd = d; best = st.name; }
   }
@@ -25,10 +26,13 @@ function updateHud(force){
   if (!force && now - state.lastHud < 110) return;
   state.lastHud = now;
 
-  const quota = state.day % 7 === 6 ? dailyQuota()*2 : dailyQuota();
+  const {sabbath,sixth}=musterDayInfo();
+  const quota = sixth ? dailyQuota()*2 : dailyQuota();
+  const foodHudLabel = $('hudManna').parentElement.querySelector('span[data-i18n]');
+  if(foodHudLabel){foodHudLabel.dataset.i18n=mannaEnabled()?'MANNA:':'PROVISIONS:';foodHudLabel.textContent=t(foodHudLabel.dataset.i18n); }
   const remaining = Math.max(0, Math.ceil((24 - state.hour) / 24 * DAY_LENGTH / Math.max(1, state.speed)));
   $('hudManna').textContent = state.manna;
-  $('hudQuota').textContent = state.day % 7 === 0 ? t('Sabbath') : quota;
+  $('hudQuota').textContent = sabbath ? t('Sabbath') : quota;
   $('hudYear').textContent = yearOfMonth();
   $('hudMonth').textContent = monthOfYear();
   $('hudDay').textContent = dayOfMonth();
@@ -51,7 +55,7 @@ function updateHud(force){
   if (hand) hand.setAttribute('transform', `rotate(${(state.hour / 24 * 360).toFixed(1)} 12 12)`);
   const clockWrap = $('hudClockWrap');
   if (clockWrap){
-    clockWrap.title = t(state.day % 7 === 6 ? 'Time to dusk — double manna falls tonight' : 'Time to dusk — the day of gathering is ending');
+    clockWrap.title = t(sixth ? 'Time to dusk — double manna falls tonight' : 'Time to dusk — the day of gathering is ending');
     if (remaining <= 15) clockWrap.setAttribute('data-urgent','');
     else clockWrap.removeAttribute('data-urgent');
   }
@@ -62,6 +66,11 @@ function updateHud(force){
   cw.style.fontWeight = state.campWater < 18 ? '700' : '';
 
   const s = currentStation();
+  const stationKicker = $('hudStationKicker');
+  if (stationKicker){
+    const key = s ? 'The Pillar leads to' : 'Moses’ task for the camp';
+    stationKicker.dataset.i18n = key; stationKicker.textContent = t(key);
+  }
   if (s){
     $('stationName').textContent = t(s.name);
     const d = dist(state.player, s);
@@ -73,14 +82,15 @@ function updateHud(force){
     const cardinal = dirs[Math.round(degrees/45) % 8];
     const req = stationRequirements();
     // Show only what the player must act on: distance near, requirements in range.
-    if (d < 4) $('stationMeta').textContent = t('Needs {m} manna · {w} water · {f}% faith', { m: req.manna, w: req.water, f: req.faith });
-    else if (d < 10) $('stationMeta').textContent = t('{dist} {dir} · needs {m} manna / {w} water / {f}% faith', { dist: fmtDist(d), dir: t(cardinal), m: req.manna, w: req.water, f: req.faith });
+    if (d < 4) $('stationMeta').textContent = foodSentence('Needs {m} manna · {w} water · {f}% faith','Needs {m} provisions · {w} water · {f}% faith', { m: req.manna, w: req.water, f: req.faith });
+    else if (d < 10) $('stationMeta').textContent = foodSentence('{dist} {dir} · needs {m} manna / {w} water / {f}% faith','{dist} {dir} · needs {m} provisions / {w} water / {f}% faith', { dist: fmtDist(d), dir: t(cardinal), m: req.manna, w: req.water, f: req.faith });
     else $('stationMeta').textContent = `${fmtDist(d)} ${t(cardinal)}`;
     $('compassCardinal').textContent = t(cardinal);
     $('compassArrow').style.transform = `rotate(${degrees}deg)`;
   } else {
-    $('stationName').textContent = t('The Promised Land');
-    $('stationMeta').textContent = t('All eight stations are behind you.');
+    const task = journeyCampTask();
+    $('stationName').textContent = t(state.visited.size >= STATIONS.length ? 'The Promised Land' : task.title);
+    $('stationMeta').textContent = t(task.text);
     $('compassCardinal').textContent = '—';
     $('compassArrow').style.transform = 'rotate(0deg)';
   }
@@ -105,6 +115,7 @@ function updateHud(force){
   }
   const dt2 = state.dayTracking || { manna:0, water:0, wood:0, stone:0 };
   $('dhManna').textContent = dt2.manna;
+  const dailyFoodLabel=$('dhManna').previousElementSibling; if(dailyFoodLabel){dailyFoodLabel.dataset.i18n=mannaEnabled()?'Manna':'Provisions';dailyFoodLabel.textContent=foodLabel();}
   $('dhWater').textContent = dt2.water;
   const dhWood = $('dhWood'); if (dhWood) dhWood.textContent = dt2.wood;
   const dhStone = $('dhStone'); if (dhStone) dhStone.textContent = dt2.stone;
@@ -130,10 +141,12 @@ function updateHud(force){
   }
 
   $('rSkin').textContent = state.waterskin;
-  $('rQuota').textContent = state.day % 7 === 0 ? t('Sabbath') : quota;
+  $('rQuota').textContent = sabbath ? t('Sabbath') : quota;
   const order = orderInfo();
   state.order = order.label;
-  $('rSouls').textContent = totalPopulation().toLocaleString();
+  $('rSouls').textContent = censusPopulationText(totalPopulation());
+  const populationLabel = $('rSouls')?.previousElementSibling;
+  if(populationLabel){ populationLabel.dataset.i18n = censusPopulationLabel(); populationLabel.textContent = t(censusPopulationLabel()); }
   $('rOrder').textContent = order.label;
   $('rOrder').style.color = order.color;
   const rWood = $('rWood'); if (rWood) rWood.textContent = state.wood;
@@ -169,13 +182,13 @@ let mapLegendKey = '';
 function buildMapLegend(){
   const terrain = $('mapTerrainLegend');
   const geography = mapRegion === 'wilderness' || mapRegion === 'route';
-  const key = geography ? `${mapRegion}:${!!GEO}` : mapRegion;
+  const key = (geography ? `${mapRegion}:${!!GEO}` : mapRegion) + ':' + (typeof I18N !== 'undefined' ? I18N.locale : 'en');
   if (key === mapLegendKey) return;
   const entries = geography
     ? Object.entries(GEO?.legend || {}).map(([code,e]) => ({ ...e, color: CARTO_WASH[code] || e.color }))
     : ATLAS_LEGENDS[mapRegion].map(([kind,name]) => ({name,color:ATLAS_COLORS[kind]}));
   terrain.innerHTML = entries.map(entry =>
-    `<li title="${entry.note || ''}"><i style="background:${entry.color}"></i>${entry.name}</li>`).join('');
+    `<li title="${t(entry.note || '')}"><i style="background:${entry.color}"></i>${t(entry.name)}</li>`).join('');
   terrain.hidden = !entries.length;
   mapLegendKey = key;
 }
@@ -255,7 +268,8 @@ const MAP_PASSAGES = [
 
 function mapPassagePoint(passage){
   const i = STATIONS.findIndex(station => station.id === passage.station);
-  if (i < 0 || (!state.visited.has(i) && i !== state.stationIndex)) return null;
+  const event = passage.station === 'kadesh' ? 'edom-refusal' : 'balaam-donkey';
+  if (i < 0 || !mapStationReached(i) || (!state.trial && !journeyEventReady(event))) return null;
   return {ax:STATIONS[i].ax + passage.dx, ay:STATIONS[i].ay + passage.dy};
 }
 
@@ -747,7 +761,7 @@ function shadeMix(hex, t){            // t<0 darkens, t>0 lightens a #rrggbb col
   return `rgb(${r|0},${g|0},${b|0})`;
 }
 function isoVisitText(d){
-  if (!d) return 'an earlier halt';
+  if (!d) return t('an earlier halt');
   return `Year ${yearOfMonth(d)} · ${monthName(d)} · day ${dayOfMonth(d)}`;
 }
 /* Names are laid around their pins so nothing overlaps: each candidate spot
@@ -816,6 +830,7 @@ function haltReached(h){
     const ax=absOf(cs.x,windowGX),ay=absOf(cs.y,windowGZ);
     let best=null,d=12;
     for(const site of halts){
+      if(!haltChronologyAllows(site,state,Number(cs.d)||state.day))continue;
       const dist=Math.hypot(site.ax-ax,site.ay-ay);
       if(dist<d){best=site;d=dist;}
     }
@@ -1358,9 +1373,9 @@ function renderMapInfo(){
       `<div class="mi-kicker">${t('A halt of Israel')}</div>` +
       `<h4>${t('The camp of the Twelve Tribes')}</h4>` +
       `<p>${t('The tents stand pitched, the flocks penned, the watch set from the towers. From here the pillar leads the people on.')}</p>` +
-      `<div class="mi-chips"><span class="mi-chip"><b>${t('Souls')}</b> ${souls.toLocaleString()}</span>` +
+      `<div class="mi-chips"><span class="mi-chip"><b>${t(censusPopulationLabel())}</b> ${censusPopulationText(souls)}</span>` +
       `<span class="mi-chip"><b>${t('Flocks')}</b> ${Math.round(flocks).toLocaleString()}</span>` +
-      `<span class="mi-chip"><b>${t('Manna')}</b> ${Math.floor(state.manna)}</span>` +
+      `<span class="mi-chip"><b>${foodLabel()}</b> ${Math.floor(state.manna)}</span>` +
       `<span class="mi-chip"><b>${t('Water')}</b> ${Math.round(state.campWater)}</span></div>` +
       `<button class="mi-more" data-lore="halts">${t('Read more')}</button>` +
       `<div class="mi-visit">${t('The camp rests here now')}</div>`;

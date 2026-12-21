@@ -33,6 +33,7 @@ window.addEventListener('error', () => { if (!barsDismissed) dismissBootLoader()
 setTimeout(dismissBootLoader, 12000); /* never strand the player on the loader */
 
 function boot(){
+  I18N.applyDOM();
   const vEl = $('appVersion');
   if (vEl) vEl.textContent = `${t("MANNA v")}${APP_VERSION}`;
   console.info(`MANNA isometric v${APP_VERSION}`);
@@ -202,4 +203,7 @@ document.addEventListener('visibilitychange', () => {
 window.addEventListener('pagehide', () => saveGame());
 window.addEventListener('beforeunload', () => saveGame());
 
-boot();
+// Wait for all classic game modules and the selected language before boot.
+function bootLocalized(){ Promise.resolve(I18N.ready).then(boot, boot); }
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bootLocalized, {once:true});
+else bootLocalized();

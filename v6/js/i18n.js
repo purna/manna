@@ -59,13 +59,13 @@ function i18nApplyDOM(root){
 async function i18nLoad(lang){
   const meta = I18N.available[lang];
   if (!meta) return;
-  const merged = {};
-  for (const file of meta.files || []){
+  const domains = await Promise.all((meta.files || []).map(async file => {
     try {
       const res = await fetch(`locales/${lang}/${file}.json`);
-      if (res.ok) Object.assign(merged, await res.json());
-    } catch { /* offline/file:// — English falls back key-by-key */ }
-  }
+      return res.ok ? await res.json() : {};
+    } catch { return {}; }
+  }));
+  const merged = Object.assign({}, ...domains); // manifest order preserves any shared key precedence
   I18N.catalogs[lang] = merged;
 }
 

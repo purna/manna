@@ -117,21 +117,29 @@
     /* ---------- sessions ---------- */
     function startSession(o) {
       o = o || {};
-      if (state.session && !o.force) return state.session;       // resume
+      const allowedTemplateIds = Array.isArray(o.allowedTemplateIds) ? new Set(o.allowedTemplateIds.filter(id=>gen.byId[id])) : null;
+      if (allowedTemplateIds && !allowedTemplateIds.size) return null;
+      if (state.session && !o.force){
+        if (!allowedTemplateIds || state.session.cases.every(c=>allowedTemplateIds.has(c.templateId))) return state.session;
+        // A pre-chronology save may contain petitions whose sources have not
+        // yet appeared. Preserve its record without applying a camp penalty.
+        state.deferredCampaignSession = state.session;
+        state.session = null;
+      }
       const round = o.round != null ? o.round : state.round + 1;
-      const n = clamp(o.cases || cfg.session.casesPerSession, 1, cfg.session.maxCasesPerSession);
+      const n = Math.min(allowedTemplateIds ? allowedTemplateIds.size : Infinity,clamp(o.cases || cfg.session.casesPerSession, 1, cfg.session.maxCasesPerSession));
       if (o.difficulty && cfg.difficulties[o.difficulty]) state.difficulty = o.difficulty;
       const rng = CG.RNG.make((o.seed != null ? String(o.seed) : String(Math.random())) + ':' + round);
       const band = getBand();
       const chosen = [], cats = [], cases = [];
       for (let i = 0; i < n; i++) {
         let force = null, avoid = null;
-        const due = state.reviewQueue.filter((r) => r.due <= round && chosen.indexOf(r.tid) === -1);
+        const due = state.reviewQueue.filter((r) => r.due <= round && chosen.indexOf(r.tid) === -1 && (!allowedTemplateIds || allowedTemplateIds.has(r.tid)));
         if (due.length && rng() < cfg.selection.reviewChance) {
           const r = due[0]; force = r.tid; avoid = r.comboKey;
           state.reviewQueue = state.reviewQueue.filter((x) => x !== r);
         }
-        const c = gen.buildCase({ rng: rng, state: state, round: round, exclude: chosen, sessionCategories: cats, forceTemplateId: force, avoidComboKey: avoid });
+        const c = gen.buildCase({ rng: rng, state: state, round: round, exclude: chosen, sessionCategories: cats, forceTemplateId: force, avoidComboKey: avoid, allowedTemplateIds });
         c.review = !!force;
         // remember what has been shown so it is not repeated
         const e = state.seen[c.sig] || [0, 0]; state.seen[c.sig] = [e[0] + 1, round];

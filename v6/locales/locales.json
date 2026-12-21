@@ -18,7 +18,12 @@
       "world",
       "judgement/citygate",
       "lore",
-      "route-settings"
+      "route-settings",
+      "audit",
+      "route-chronology",
+      "judgement-chronology",
+      "food-chronology",
+      "sanctuary-chronology"
     ],
     "events": "events/en/common.json",
     "eventsDir": "events/en"
@@ -42,7 +47,12 @@
       "world",
       "judgement/citygate",
       "lore",
-      "route-settings"
+      "route-settings",
+      "audit",
+      "route-chronology",
+      "judgement-chronology",
+      "food-chronology",
+      "sanctuary-chronology"
     ],
     "events": "events/es/common.json",
     "eventsDir": "events/es"

@@ -48,7 +48,8 @@ function setStage(stage){
   } else if (stage === 'camp'){
     openCamp();
   } else if (stage === 'judge'){
-    openGateCourt();
+    if (campaignCourtAvailable()) openGateCourt();
+    else say(t('The court awaits the appointment of judges.'));
   } else if (stage === 'battle'){
     openMap('attack');
   } else if (stage === 'raid'){
@@ -82,6 +83,12 @@ function updateStageMenu(){
   const menu = $('stageMenu');
   if (!menu) return;
   const battleBtn = $('stageBattle'), raidBtn = $('stageRaid');
+  const judgeBtn = $('stageJudge');
+  if(judgeBtn){
+    judgeBtn.disabled = !campaignCourtAvailable();
+    const key = judgeBtn.disabled ? 'The court awaits the appointment of judges.' : 'Judge the people at the gate (J)';
+    judgeBtn.dataset.i18nTitle = key; judgeBtn.title = t(key);
+  }
   // Attack and Defend keep their places in the row; they burn urgent when a
   // foe is at hand or raiders are among the tents.
   const stage = currentStage();
@@ -136,7 +143,7 @@ let KEYS = loadKeymap();
 function saveKeymap(){
   try { localStorage.setItem('manna-iso-keys-v1', JSON.stringify(KEYS)); } catch (_) {}
 }
-function keyLabel(k){ return k.length === 1 ? k.toUpperCase() : k; }
+function keyLabel(k){ return k.length === 1 ? k.toUpperCase() : t(k); }
 function updateKeycaps(){
   // The stage buttons carry their key hints inline; only the view panel and
   // the remaining HUD buttons show remappable keycaps.
@@ -160,7 +167,7 @@ function renderKeymapUI(){
   const list = $('keymapList');
   if (!list) return;
   list.innerHTML = Object.keys(KEY_LABELS).map(action =>
-    `<div class="settings-row"><span>${KEY_LABELS[action]}</span>` +
+    `<div class="settings-row"><span>${t(KEY_LABELS[action])}</span>` +
     `<button class="keycap-btn${keymapListening === action ? ' listening' : ''}" data-keymap-action="${action}" ` +
     `title="${keymapListening === action ? t('Press a key…') : t('Click, then press a key')}">${keymapListening === action ? t('Press a key…') : keyLabel(KEYS[action])}</button></div>`
   ).join('') + `<div class="keymap-reset"><button id="keymapReset">${t("Restore default keys")}</button></div>`;

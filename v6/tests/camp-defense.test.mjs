@@ -31,7 +31,7 @@ test('raid damage carries back to defenses and repairs charge only for a damaged
 test('a monthly raid deploys the standing watch and carries placed defenses straight into the battlefield', () => {
   const battles = [];
   const context = createContext({
-    t:(s, v) => v ? Object.entries(v).reduce((acc, [k, val]) => acc.split('{' + k + '}').join(val), s) : s,    state:{ mode:'playing', stationIndex:0, raidSeed:42, manna:30, pendingSiegeRaid:true },
+    t:(s, v) => v ? Object.entries(v).reduce((acc, [k, val]) => acc.split('{' + k + '}').join(val), s) : s,    state:{ mode:'playing', stationIndex:0, visited:new Set(), raidSeed:42, manna:30, pendingSiegeRaid:true },
     CAMP:{ x:14,y:14 },
     structures:[{ kind:'sentry', x:16,y:14 },{ kind:'tower', x:12,y:14, integrity:.5 }],
     CAMP_DEFENSE_RANGE:{ tower:5.5,sentry:5 },

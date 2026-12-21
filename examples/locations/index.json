@@ -1,6 +1,6 @@
 {
  "schema": "manna-location-index/1",
- "count": 66,
+ "count": 67,
  "locations": [
   {
    "kind": "camp",
@@ -216,133 +216,161 @@
    "kind": "battle",
    "id": "yam-suf",
    "name": "The Sea Crossing — Yam Suf",
-   "file": "battle-yam-suf.json"
+   "file": "battle-yam-suf.json",
+   "date": "Year 1 · Nisan · day 5"
   },
   {
    "kind": "battle",
    "id": "amalek-rephidim",
    "name": "Battle of Rephidim",
-   "file": "battle-amalek-rephidim.json"
+   "file": "battle-amalek-rephidim.json",
+   "date": "Year 1 · Sivan · day 4"
   },
   {
    "kind": "battle",
    "id": "hormah",
    "name": "Hormah — the Arad Road",
-   "file": "battle-hormah.json"
+   "file": "battle-hormah.json",
+   "date": "Year 40 · Tammuz · day 2"
+  },
+  {
+   "kind": "battle",
+   "id": "hormah-first",
+   "name": "First Battle of Hormah — the Failed Invasion",
+   "file": "battle-hormah-first.json"
   },
   {
    "kind": "battle",
    "id": "jahaz",
    "name": "Jahaz — Sihon comes out",
-   "file": "battle-jahaz.json"
+   "file": "battle-jahaz.json",
+   "date": "Year 40 · Elul · day 2"
   },
   {
    "kind": "battle",
    "id": "edrei",
    "name": "Edrei — Og of Bashan",
-   "file": "battle-edrei.json"
+   "file": "battle-edrei.json",
+   "date": "Year 40 · Elul · day 5"
   },
   {
    "kind": "battle",
    "id": "midian-vengeance",
    "name": "The Plains of Moab — vengeance on Midian",
-   "file": "battle-midian-vengeance.json"
+   "file": "battle-midian-vengeance.json",
+   "date": "Year 40 · Tishrei · day 4"
   },
   {
    "kind": "practice",
    "id": "practice-shore-1",
-   "name": "undefined · Raider Outpost",
-   "file": "practice-practice-shore-1.json"
+   "name": "Raider Outpost near Pi-hahirot",
+   "file": "practice-practice-shore-1.json",
+   "date": "Year 1 · Nisan · day 5"
   },
   {
    "kind": "practice",
    "id": "practice-shore-2",
-   "name": "undefined · Raider Outpost",
-   "file": "practice-practice-shore-2.json"
+   "name": "Raider Outpost near Pi-hahirot",
+   "file": "practice-practice-shore-2.json",
+   "date": "Year 1 · Nisan · day 5"
   },
   {
    "kind": "practice",
    "id": "practice-marah-1",
-   "name": "undefined · Raider Outpost",
-   "file": "practice-practice-marah-1.json"
+   "name": "Raider Outpost near Marah",
+   "file": "practice-practice-marah-1.json",
+   "date": "Year 1 · Iyar · day 1"
   },
   {
    "kind": "practice",
    "id": "practice-marah-2",
-   "name": "undefined · Raider Outpost",
-   "file": "practice-practice-marah-2.json"
+   "name": "Raider Outpost near Marah",
+   "file": "practice-practice-marah-2.json",
+   "date": "Year 1 · Iyar · day 1"
   },
   {
    "kind": "practice",
    "id": "practice-elim-1",
-   "name": "undefined · Raider Outpost",
-   "file": "practice-practice-elim-1.json"
+   "name": "Raider Outpost near Elim",
+   "file": "practice-practice-elim-1.json",
+   "date": "Year 1 · Iyar · day 3"
   },
   {
    "kind": "practice",
    "id": "practice-elim-2",
-   "name": "undefined · Raider Outpost",
-   "file": "practice-practice-elim-2.json"
+   "name": "Raider Outpost near Elim",
+   "file": "practice-practice-elim-2.json",
+   "date": "Year 1 · Iyar · day 3"
   },
   {
    "kind": "practice",
    "id": "practice-sin-1",
-   "name": "undefined · Raider Outpost",
-   "file": "practice-practice-sin-1.json"
+   "name": "Raider Outpost near the Wilderness of Sin",
+   "file": "practice-practice-sin-1.json",
+   "date": "Year 1 · Iyar · day 5"
   },
   {
    "kind": "practice",
    "id": "practice-sin-2",
-   "name": "undefined · Raider Outpost",
-   "file": "practice-practice-sin-2.json"
+   "name": "Raider Outpost near the Wilderness of Sin",
+   "file": "practice-practice-sin-2.json",
+   "date": "Year 1 · Iyar · day 5"
   },
   {
    "kind": "practice",
    "id": "practice-rephidim-1",
-   "name": "undefined · Raider Outpost",
-   "file": "practice-practice-rephidim-1.json"
+   "name": "Raider Outpost near Rephidim",
+   "file": "practice-practice-rephidim-1.json",
+   "date": "Year 1 · Sivan · day 4"
   },
   {
    "kind": "practice",
    "id": "practice-rephidim-2",
-   "name": "undefined · Raider Outpost",
-   "file": "practice-practice-rephidim-2.json"
+   "name": "Raider Outpost near Rephidim",
+   "file": "practice-practice-rephidim-2.json",
+   "date": "Year 1 · Sivan · day 4"
   },
   {
    "kind": "practice",
    "id": "practice-sinai-1",
-   "name": "undefined · Raider Outpost",
-   "file": "practice-practice-sinai-1.json"
+   "name": "Raider Outpost near Mount Sinai",
+   "file": "practice-practice-sinai-1.json",
+   "date": "Year 1 · Sivan · day 7"
   },
   {
    "kind": "practice",
    "id": "practice-sinai-2",
-   "name": "undefined · Raider Outpost",
-   "file": "practice-practice-sinai-2.json"
+   "name": "Raider Outpost near Mount Sinai",
+   "file": "practice-practice-sinai-2.json",
+   "date": "Year 1 · Sivan · day 7"
   },
   {
    "kind": "practice",
    "id": "practice-kadesh-1",
-   "name": "undefined · Raider Outpost",
-   "file": "practice-practice-kadesh-1.json"
+   "name": "Raider Outpost near Kadesh-barnea",
+   "file": "practice-practice-kadesh-1.json",
+   "date": "Year 2 · Sivan · day 5"
   },
   {
    "kind": "practice",
    "id": "practice-kadesh-2",
-   "name": "undefined · Raider Outpost",
-   "file": "practice-practice-kadesh-2.json"
+   "name": "Raider Outpost near Kadesh-barnea",
+   "file": "practice-practice-kadesh-2.json",
+   "date": "Year 2 · Sivan · day 5"
   },
   {
    "kind": "practice",
    "id": "practice-moab-1",
-   "name": "undefined · Raider Outpost",
-   "file": "practice-practice-moab-1.json"
+   "name": "Raider Outpost near the Plains of Moab",
+   "file": "practice-practice-moab-1.json",
+   "date": "Year 40 · Shevat · day 7"
   },
   {
    "kind": "practice",
    "id": "practice-moab-2",
-   "name": "undefined · Raider Outpost",
-   "file": "practice-practice-moab-2.json"
+   "name": "Raider Outpost near the Plains of Moab",
+   "file": "practice-practice-moab-2.json",
+   "date": "Year 40 · Shevat · day 7"
   },
   {
    "kind": "camp",

@@ -111,7 +111,7 @@ function codeAt(data,x,z){return data.grid[Math.max(0,Math.min(SIZE-1,z+HALF))][
 function levelAt(data,x,z){
  if(x< -HALF||z< -HALF||x>=HALF||z>=HALF)return null;
  const level=data.heightLevels?.[(z+HALF)*SIZE+x+HALF];
- return Number.isInteger(level)&&level>=0&&level<=4?level:null;
+ return Number.isInteger(level)&&level>=0&&level<=8?level:null;
 }
 function heightAt(data,x,z){
  const type=data.grid[z][x],manual=levelAt(data,x-HALF,z-HALF);
@@ -122,9 +122,31 @@ function sculpt(data,x,z,delta,radius=0,visited=new Set()){
  for(let dy=-radius;dy<=radius;dy++)for(let dx=-radius;dx<=radius;dx++){
   const a=x+dx,b=z+dy;if(a<0||b<0||a>=SIZE||b>=SIZE||protectedCell(a,b)||wet(data.grid[b][a]))continue;
   const i=b*SIZE+a;if(visited.has(i))continue;visited.add(i);
-  const prior=data.heightLevels[i],level=prior??LEVEL[data.grid[b][a]],next=Math.max(0,Math.min(4,level+delta));
+  const prior=data.heightLevels[i],level=prior??LEVEL[data.grid[b][a]],next=Math.max(0,Math.min(8,level+delta));
   if(next!==level||(prior===null&&delta<0&&next===0)){data.heightLevels[i]=next;changed++;}
  }
+ return changed;
+}
+// Double the size of the raised ground about its centroid: each raised cell is
+// resampled from half the distance to the centroid, so the whole mountain
+// (hills included) spreads to twice the width at the same heights.
+function expand(data){
+ let sx=0,sz=0,cnt=0;
+ for(let z=0;z<SIZE;z++)for(let x=0;x<SIZE;x++){
+  if(protectedCell(x,z)||wet(data.grid[z][x]))continue;
+  const v=data.heightLevels[z*SIZE+x],lv=Number.isInteger(v)?v:LEVEL[data.grid[z][x]];
+  if(lv>0){sx+=x;sz+=z;cnt++}}
+ if(!cnt)return 0;
+ const cx=sx/cnt,cz=sz/cnt,out=new Array(SIZE*SIZE).fill(null);
+ for(let z=0;z<SIZE;z++)for(let x=0;x<SIZE;x++){
+  if(protectedCell(x,z)||wet(data.grid[z][x]))continue;
+  const v=data.heightLevels[z*SIZE+x],lv=Number.isInteger(v)?v:LEVEL[data.grid[z][x]];
+  if(lv<=0)continue;
+  const nx=Math.round(cx+(x-cx)/2),nz=Math.round(cz+(z-cz)/2);
+  if(nx<0||nz<0||nx>=SIZE||nz>=SIZE||protectedCell(nx,nz)||wet(data.grid[nz][nx]))continue;
+  const j=nz*SIZE+nx;if(out[j]===null||lv>out[j])out[j]=lv}
+ let changed=0;
+ for(let i=0;i<SIZE*SIZE;i++){if(out[i]!==null&&data.heightLevels[i]!==out[i]){data.heightLevels[i]=out[i];changed++}}
  return changed;
 }
 function pickTile(cv,clientX,clientY){
@@ -192,5 +214,5 @@ function draw(cv,data,cam={},layers=true){
  }
 
 }
-return {SIZE,HALF,TYPES,terrainOK,generate,codeAt,draw,seaInfo,fromGeography,levelAt,heightAt,sculpt,pickTile,EMPTY_HEIGHTS,protectedCell};
+return {SIZE,HALF,TYPES,terrainOK,generate,codeAt,draw,seaInfo,fromGeography,levelAt,heightAt,sculpt,expand,pickTile,EMPTY_HEIGHTS,protectedCell};
 })();

@@ -59,7 +59,7 @@ test('practice camps populate the current and nearby visited stops without respa
     dist:(a,b) => Math.hypot(a.x-b.x,a.y-b.y)
   });
   const source = readFileSync(new URL('../js/game/06-encounters.js', import.meta.url), 'utf8');
-  runInContext(source, context);
+  runInContext(source + "\nfunction currentStation(){return STATIONS[state.stationIndex]}", context);
   assert.equal(runInContext('preparePracticeRaiderCamps()', context), true);
   const ids = context.foeCamps.map(camp => camp.id);
   assert.deepEqual(ids, ['practice-sinai-1','practice-sinai-2','practice-rephidim-1','practice-rephidim-2']);

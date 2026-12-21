@@ -1,0 +1,337 @@
+/* ---------- v1-inspired parchment HUD ---------- */
+#hudPanel{
+  position:absolute;left:8px;top:calc(env(safe-area-inset-top,0px) + 8px);
+  width:270px;max-width:calc(100% - 64px);padding:8px 14px 7px;border-radius:12px;
+  background:linear-gradient(135deg,#f7e8bf 0%,#eed59d 55%,#ddbe7f 100%);
+  border:2px solid #6b4a1f;color:#4a2f12;
+  box-shadow:0 6px 18px #0006, inset 0 0 0 1px #fff4d2aa;
+  font-family:Cinzel,serif;z-index:34
+}
+/* Minimise/maximise: the chevron folds the details away; when open they
+   scroll inside a bounded column so the card never buries the field. */
+.hud-collapse{
+  position:absolute;top:5px;right:5px;width:22px;height:22px;padding:0;border-radius:50%;
+  border:1px solid rgba(107,74,31,.45);background:rgba(255,255,255,.34);color:#4a2f12;
+  display:grid;place-items:center;cursor:pointer;line-height:1;pointer-events:auto
+}
+.menu-open .hud-collapse{visibility:hidden}
+.hud-collapse:hover{background:#fff4d2}
+.hud-collapse:active{transform:translateY(1px)}
+.hud-collapse svg{width:14px;height:14px;display:block;transition:transform .18s}
+.hud-year{padding-right:24px}
+.hud-details{
+  max-height:min(42dvh,360px);overflow-y:auto;overscroll-behavior:contain;
+  scrollbar-width:thin;scrollbar-color:rgba(74,47,18,.4) transparent
+}
+.hud-details::-webkit-scrollbar{width:6px}
+.hud-details::-webkit-scrollbar-thumb{background:rgba(74,47,18,.4);border-radius:3px}
+.hud-details::-webkit-scrollbar-track{background:transparent}
+#hudPanel.is-min .hud-details{display:none}
+#hudPanel.is-min .hud-collapse svg{transform:rotate(180deg)}
+#hudPanel.is-min{box-shadow:0 4px 12px #0007, inset 0 0 0 1px #fff4d2aa}
+.hud-mana{font-size:15px;font-weight:700;letter-spacing:.04em;white-space:nowrap;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:1px 8px}
+.hud-mana b{color:#7a2f1f}
+/* Time left in the working day: always its own row under MANNA, flush
+   right — the countdown you race to gather by. */
+.hud-dayclock{flex-basis:100%;display:flex;justify-content:flex-end;font-family:Cinzel,Georgia,serif;font-size:12px;font-weight:700;color:#8a4a12;letter-spacing:.02em;white-space:nowrap}
+.hud-dayclock::before{content:"\2009"}
+#hudClockWrap[data-urgent]{color:#a02612;animation:hudPulse 1s ease-in-out infinite}
+#hudClockWrap[data-urgent] .hud-miniclock svg > circle:first-child{stroke:#e0584a}
+.hud-miniclock{width:17px;height:17px;flex:none;align-self:center;display:inline-flex;margin-right:3px}
+.hud-miniclock svg{width:100%;height:100%;display:block}
+@keyframes hudPulse{50%{opacity:.55}}
+.hud-year{font-size:15px;font-weight:700;margin-top:2px;color:#7a2f1f;font-variant-numeric:tabular-nums}
+#hudClock{display:inline-block;min-width:3ch;text-align:right;white-space:nowrap}
+.hud-extra{display:flex;gap:10px;font-size:9.5px;margin-top:4px;color:#6b4a1f;text-transform:uppercase;letter-spacing:.05em;white-space:nowrap}
+.hud-extra b{color:#4a2f12}
+/* The shared ornament, re-inked for the parchment card: the divider is
+   applied as a mask so the same SVG reads on light or dark backgrounds. */
+.hud-divider{
+  height:12px;margin:3px 2px 0;
+  background:#8a6530;
+  -webkit-mask:url('../assets/graphics/ui/return-divider.svg') center / contain no-repeat;
+  mask:url('../assets/graphics/ui/return-divider.svg') center / contain no-repeat;
+  pointer-events:none;
+}
+/* Moses' survival bars on the parchment card: ink on gold, amber/red warnings. */
+.hud-vitals{display:flex;flex-direction:column;gap:3px;margin-top:3px}
+.hud-vitals .vital{grid-template-columns:52px 1fr 30px;margin:0;font-size:11px}
+.hud-vitals .vital span{color:#6b4a1f;font-variant:normal;font-size:11px;letter-spacing:.02em}
+.hud-vitals .bar{height:7px;background:rgba(74,47,18,.24);border-color:#6b4a1f30}
+.hud-vitals .vital-val{color:#4a2f12;font-family:Cinzel,serif;font-size:11px;text-align:right}
+.hud-vitals .vital.low span{color:#8a4a12;font-weight:700}
+.hud-vitals .vital.critical span,.hud-vitals .vital.critical .vital-val{color:#a02612;font-weight:700}
+.hud-vitals .vital.critical .bar{box-shadow:0 0 8px rgba(160,38,18,.55)}
+
+/* Daily collection counters: what the camp gathered since dawn. Sits below
+   the vitals card when alerts are showing, else directly under the HUD. */
+#dailyHud{position:absolute;left:8px;top:calc(env(safe-area-inset-top,0px) + 104px);width:206px;
+  padding:7px 10px 6px;background:linear-gradient(180deg,rgba(38,29,16,.94),rgba(22,16,9,.92));
+  border:1px solid rgba(224,173,79,.4);border-radius:10px;box-shadow:0 10px 26px #0007}
+#dailyHud .dh-title{font-family:Cinzel,serif;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#cbb894;margin-bottom:3px}
+.dh-row{display:grid;grid-template-columns:12px 1fr auto;gap:7px;align-items:center;font-size:11.5px;margin:2.5px 0;color:#e8dcc4}
+.dh-row span:nth-child(2){font-variant:small-caps;color:#e0cfa8}
+.dh-row b{font-family:Cinzel,serif;color:#f2cc6b;font-size:11.5px}
+.dh-dot{width:9px;height:9px;border-radius:3px;box-shadow:inset 0 0 3px #0006}
+.dh-dot.manna{background:linear-gradient(135deg,#ffe27a,#e8b84a)}
+.dh-dot.water{background:linear-gradient(135deg,#6fb6d8,#2f6f94)}
+.dh-dot.wood{background:linear-gradient(135deg,#d8a85c,#8a5a24)}
+.dh-dot.stone{background:linear-gradient(135deg,#cbb894,#8f7a5a)}
+
+#journeyHud{
+  position:absolute;top:calc(env(safe-area-inset-top,0px) + 8px);left:50%;transform:translateX(-50%);
+  display:flex;align-items:center;gap:12px;padding:8px 14px;border-radius:14px;z-index:34;
+  background:linear-gradient(180deg,rgba(38,29,16,.94),rgba(24,18,10,.9));
+  border:1px solid rgba(224,173,79,.42);
+  box-shadow:0 12px 34px #0008, inset 0 1px rgba(255,242,196,.12);
+  backdrop-filter:blur(6px);pointer-events:none;max-width:calc(100vw - 480px)
+}
+.journey-station{min-width:0;line-height:1.2}
+.journey-station small{display:block;font-family:Cinzel,serif;font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:#cfc2a3}
+.journey-station strong{display:block;font-family:Cinzel,serif;font-size:16px;color:#f7e8bf;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:230px}
+.journey-station span{display:block;font-size:11px;color:#e0cfa8;margin-top:1px;white-space:nowrap}
+.compass{position:relative;width:54px;height:54px;flex:none;border-radius:50%;
+  background:radial-gradient(circle at 50% 42%,#f7e8bf,#e3c88e 60%,#c9a45e 100%);
+  border:2px solid #7a4a1a;box-shadow:0 3px 10px #0006,inset 0 0 0 1px #fff4d2aa}
+.compass-face{position:absolute;inset:0;border-radius:50%}
+.compass-face .c{position:absolute;font-family:Cinzel,serif;font-size:8px;color:#6b4a1f;font-weight:700}
+.compass-face .c-n{top:2px;left:50%;transform:translateX(-50%)}
+.compass-face .c-s{bottom:1px;left:50%;transform:translateX(-50%)}
+.compass-face .c-e{right:4px;top:50%;transform:translateY(-50%)}
+.compass-face .c-w{left:4px;top:50%;transform:translateY(-50%)}
+.compass-arrow{position:absolute;inset:9px;transform:rotate(0deg);transform-origin:50% 50%;
+  background:linear-gradient(180deg,#d94a34,#8a2a1a);clip-path:polygon(50% 0,66% 62%,50% 50%,34% 62%)}
+.compass-hub{position:absolute;left:50%;top:50%;width:7px;height:7px;transform:translate(-50%,-50%);border-radius:50%;background:#f7e8bf;border:1px solid #7a4a1a}
+.compass-cardinal{position:absolute;right:-10px;bottom:-4px;font-family:Cinzel,serif;font-size:9px;font-weight:700;color:#f7e8bf;
+  background:#3a2a18;border:1px solid rgba(224,173,79,.55);border-radius:3px;padding:1px 3px;letter-spacing:.04em}
+
+.controls-top-right{position:absolute;top:calc(env(safe-area-inset-top,0px) + 8px);right:8px;display:flex;gap:7px;z-index:36;pointer-events:auto}
+#topBtns{top:calc(env(safe-area-inset-top,0px) + 8px) !important;right:8px !important;gap:7px !important}
+#topBtns .icon-btn{height:44px !important;flex:none}
+#topBtns{max-width:calc(100vw - 16px)}
+.icon-btn{height:44px;width:44px;border-radius:50%;padding:0;display:grid;place-items:center;gap:0;
+  background:linear-gradient(135deg,#f7e8bf 0%,#e7cd91 60%,#d4b374 100%);
+  border:2px solid #6b4a1f;color:#4a2f12;font-size:18px;font-weight:700;
+  box-shadow:0 4px 10px #0006,inset 0 0 0 1px #fff4d2aa;cursor:pointer;line-height:1}
+.icon-btn svg{width:24px;height:24px;display:block}
+.icon-btn small{display:none}
+.icon-btn:hover{background:linear-gradient(135deg,#fff2c9,#eed59d 60%,#dfbf82);transform:translateY(-1px)}
+.icon-btn:active{transform:translateY(1px)}
+.icon-btn svg{filter:drop-shadow(0 1px 0 rgba(255,255,255,.55))}
+@media (max-width:760px){
+  .icon-btn{width:44px}
+}
+#btnPause{font-size:16px;letter-spacing:-2px;padding-right:2px}
+#btnAbout{font-family:'EB Garamond',Georgia,serif;font-style:italic;font-size:22px;font-weight:700}
+
+#resources{position:absolute;left:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 70px);display:flex;gap:6px;flex-wrap:wrap;max-width:min(620px,90vw);align-items:center}
+.res-kicker{font-family:Cinzel,serif;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#cbb894;padding:0 4px 0 2px;text-shadow:0 1px 3px #000}
+.chip{background:linear-gradient(180deg,rgba(38,29,16,.94),rgba(22,16,9,.92));border:1px solid rgba(224,173,79,.4);border-radius:8px;padding:4px 8px;font-size:11.5px;white-space:nowrap;color:#e8dcc4}
+.chip b{color:#f2cc6b}
+.chip-btn{cursor:pointer;font:inherit;color:#e8dcc4;text-align:center}
+.chip-btn:hover{border-color:#d89047;color:#ffd489}
+.chip-btn[hidden]{display:none}
+#rRaidCamp{border-color:#b8472f;background:linear-gradient(180deg,rgba(70,26,16,.95),rgba(40,16,9,.94))}
+
+
+@media (max-width:1050px){
+  #journeyHud{max-width:calc(100vw - 470px)}
+  .journey-station strong{max-width:150px;font-size:14px}
+}
+/* Small screens: the pillar/compass panel leads at the very top and every
+   other panel stacks below it — survival card and buttons under the compass,
+   the daily tally under the survival card (updateHud places it), and the
+   camp chips raised clear of the event log. */
+@media (max-width:820px){
+  #journeyHud{top:calc(env(safe-area-inset-top,0px) + 8px);left:8px;right:8px;transform:none;max-width:none;justify-content:space-between}
+  .journey-station strong{max-width:42vw}
+  #hudPanel{top:calc(env(safe-area-inset-top,0px) + 88px)}
+  /* The circle buttons stand in a column along the right edge, under the
+     compass panel, so they never cover the survival card. */
+  #topBtns{top:calc(env(safe-area-inset-top,0px) + 88px) !important;right:8px !important;flex-direction:column;align-items:flex-end}
+  #dailyHud{width:min(200px,62vw);top:calc(env(safe-area-inset-top,0px) + 250px)}
+  #log{bottom:calc(env(safe-area-inset-bottom,0px) + 186px)}
+  #resources{bottom:calc(env(safe-area-inset-bottom,0px) + 122px)}
+}
+@media (max-width:560px){
+  #journeyHud{padding:6px 9px;gap:8px}
+  .journey-station strong{font-size:12px;max-width:40vw}
+  .journey-station span{font-size:9px}
+  .compass{width:44px;height:44px}
+  #hudPanel{width:238px;padding:6px 10px;top:calc(env(safe-area-inset-top,0px) + 76px)}
+  .hud-mana,.hud-year{font-size:13px}
+  .hud-extra{font-size:8.5px;gap:6px}
+  /* Same right-edge column, tightened for the smallest screens. */
+  #topBtns{top:calc(env(safe-area-inset-top,0px) + 76px) !important;right:8px !important;flex-direction:column;align-items:flex-end;gap:4px !important}
+  #topBtns .icon-btn{width:40px !important;height:40px !important;font-size:16px !important;padding:0}
+  #dailyHud{top:calc(env(safe-area-inset-top,0px) + 232px)}
+  #resources{bottom:calc(env(safe-area-inset-bottom,0px) + 118px)}
+  #log{bottom:calc(env(safe-area-inset-bottom,0px) + 182px)}
+  #appVersion{display:none}
+}
+
+/* About — vertical tabs and tribe dossiers */
+.about-layout{display:grid;grid-template-columns:200px minmax(0,1fr);gap:14px;margin:14px 0 6px;text-align:left}
+.about-rail{
+  display:flex;flex-direction:column;gap:3px;padding-right:10px;
+  border-right:1px solid rgba(232,184,74,.22);
+  min-width:0
+}
+.about-tab{
+  appearance:none;width:100%;text-align:left;cursor:pointer;
+  border:1px solid transparent;border-radius:7px;background:none;
+  color:#cbb894;font-family:Cinzel,serif;font-size:11px;letter-spacing:.05em;
+  padding:7px 9px;transition:background .15s,color .15s,border-color .15s
+}
+.about-tab:hover{background:rgba(232,184,74,.08);color:#f2cc6b}
+.about-tab[aria-selected="true"]{
+  background:linear-gradient(90deg,rgba(232,184,74,.2),rgba(232,184,74,.04));
+  border-color:rgba(232,184,74,.45);color:#f2cc6b
+}
+.about-tab:focus-visible{outline:1px solid #e8b84a;outline-offset:-2px}
+.about-rail-label{
+  font-family:Cinzel,serif;font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:#a8916a;
+  padding:9px 4px 3px;margin-top:5px;border-top:1px solid rgba(232,184,74,.16)
+}
+.about-tribe-tab{display:flex;align-items:center;gap:7px;font-size:11.5px;text-transform:none}
+.about-tribe-dot{width:8px;height:8px;border-radius:50%;flex:none;border:1px solid #0006}
+.about-tribe-tab-name{flex:1;min-width:0}
+.about-tribe-tab-pop{font-size:9.5px;color:#a8916a;font-weight:400}
+.about-tribe-tab[aria-selected="true"] .about-tribe-tab-pop{color:#e8b84a}
+.about-tribe-totals{
+  margin-top:8px;padding:9px 4px 0;border-top:1px solid rgba(232,184,74,.22);
+  font-family:Cinzel,serif;font-size:9.5px;letter-spacing:.08em;color:#cbb894;line-height:1.9
+}
+.about-tribe-totals b{color:#f2cc6b;font-size:12px}
+.about-content{
+  min-width:0;padding-right:5px
+}
+.about-panel{display:none;text-align:left}
+.about-panel.active{display:block;animation:reportPanelIn .18s ease-out}
+.about-panel p{font-size:12.5px;line-height:1.5;margin:0 0 9px}
+/* Journey panel: map and station log */
+.jm-heading{display:flex;align-items:center;gap:12px;font-family:Cinzel,serif;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:#cbb894;margin:16px 0 8px}
+.jm-heading::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,rgba(232,184,74,.45),transparent)}
+#aboutMapCanvas{width:100%;height:auto;display:block;border-radius:12px;border:1px solid rgba(232,184,74,.45);
+  box-shadow:0 0 0 4px rgba(232,184,74,.07),0 14px 34px rgba(0,0,0,.45)}
+.jm-legend{display:flex;flex-wrap:wrap;gap:6px 8px;margin:8px 0 2px;font-size:11px;color:#e0cfa8}
+.jm-legend span{display:inline-flex;align-items:center;gap:6px;border:1px solid rgba(232,184,74,.25);border-radius:999px;padding:3px 12px;background:rgba(232,184,74,.05)}
+.jm-dot{width:9px;height:9px;border-radius:50%;display:inline-block}
+.jm-dot-tent{background:transparent;border:1px solid #cfb98d;transform:rotate(45deg) scale(.8)}
+.journey-stations{display:grid;gap:5px}
+.jm-row{display:flex;align-items:baseline;gap:8px;padding:7px 12px;border:1px solid rgba(232,184,74,.14);border-radius:8px;
+  background:linear-gradient(180deg,rgba(232,184,74,.06),rgba(232,184,74,.02));font-size:12px;color:#eaddc2}
+button.jm-row{cursor:pointer}
+button.jm-row:hover{border-color:rgba(232,184,74,.45)}
+.jm-row b{color:#f6e9d0;white-space:nowrap}
+.jm-row .jm-scripture{font-size:10.5px;color:#a8916a;flex:none;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.jm-row .jm-status{margin-left:auto;font-family:Cinzel,serif;font-size:9px;letter-spacing:.1em;text-transform:uppercase;flex:none;text-align:right;
+  border:1px solid currentColor;border-radius:999px;padding:2px 10px;background:rgba(0,0,0,.28);white-space:nowrap}
+.jm-row.is-visited{border-color:rgba(157,187,116,.4);box-shadow:inset 3px 0 0 rgba(157,187,116,.7)}
+.jm-row.is-visited .jm-status{color:#9dbb74}
+.jm-row.is-next{border-color:rgba(232,184,74,.55);background:linear-gradient(180deg,rgba(232,184,74,.14),rgba(232,184,74,.05));box-shadow:inset 3px 0 0 rgba(232,184,74,.85),0 0 18px rgba(232,184,74,.1)}
+.jm-row.is-next .jm-status{color:#e8b84a}
+.jm-row.is-ahead{opacity:.8}
+.jm-row.is-ahead .jm-status{color:#a8916a}
+@media (max-width:560px){.jm-row .jm-scripture{display:none}}
+.about-panel .keys{justify-content:flex-start;margin:4px 0 0}
+
+/* Tribe dossier */
+.tribe-report-head{display:flex;gap:12px;align-items:flex-start;margin-bottom:10px}
+.tribe-report-head .tribe-badge{width:68px;height:76px;flex:none}
+.tribe-report-head .tribe-badge svg{width:64%;height:60%}
+.tribe-report-banner{width:5px;border-radius:3px;flex:none}
+.tribe-motif{margin:0 0 2px;font-family:Cinzel,serif;font-size:11px;letter-spacing:.05em;color:#f2cc6b;text-transform:uppercase}
+.report-offender > span{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.report-offender .tribe-badge{width:18px;height:20px;font-size:10px}
+.about-tribe-tab .tribe-badge{width:16px;height:18px;font-size:9px}
+.raid-card .tribe-badge{width:20px;height:22px;font-size:11px;vertical-align:middle;display:inline-grid}
+.camp-tribe-head .tribe-badge{width:20px;height:22px;font-size:11px}
+.tribe-report-head h3{font-family:Cinzel,serif;font-size:17px;letter-spacing:.04em;color:#f6e9d0;margin:0;line-height:1.2}
+.tribe-report-head h3 em{display:block;font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;font-style:normal;color:#cbb894;margin-top:3px}
+.tribe-report-head p{font-size:12px;line-height:1.45;color:#d8c8ab;margin:6px 0 0}
+.tribe-report-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0 0 8px}
+.tribe-report-stats div{border:1px solid rgba(232,184,74,.24);border-radius:6px;background:rgba(255,255,255,.035);padding:6px 7px}
+.tribe-report-stats span{display:block;font-size:8.5px;letter-spacing:.09em;text-transform:uppercase;color:#a8916a}
+.tribe-report-stats b{font-family:Cinzel,serif;font-size:14px;color:#f2cc6b}
+.tribe-report-meta{display:flex;flex-wrap:wrap;gap:5px 14px;font-size:10.5px;color:#a8916a;margin-bottom:9px}
+.tribe-report-meta b{color:#d8c8ab;font-weight:600}
+.tribe-report-status{
+  display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;border:1px solid;border-radius:7px;
+  background:rgba(0,0,0,.18);padding:7px 9px;margin-bottom:10px;font-size:10.5px;line-height:1.4
+}
+.tribe-report-status b{font-family:Cinzel,serif;font-size:11px;letter-spacing:.06em;text-transform:uppercase}
+.tribe-report-status span{color:#cbb894}
+.tribe-conditions{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:7px}
+.tribe-conditions span{
+  font-size:9.5px;letter-spacing:.03em;border:1px solid rgba(232,184,74,.22);border-radius:999px;
+  padding:2px 8px;color:#a8916a;background:rgba(0,0,0,.16)
+}
+.tribe-conditions b{color:#d8c8ab;font-family:Cinzel,serif;font-size:9.5px}
+.tribe-conditions .ok{border-color:rgba(157,187,116,.45)}
+.tribe-conditions .ok b{color:#b9d494}
+.tribe-conditions .bad{border-color:rgba(224,88,74,.45)}
+.tribe-conditions .bad b{color:#ff9c8c}
+.tribe-growth{font-size:10.5px;line-height:1.45;color:#a8916a;margin:0 0 11px}
+.tribe-growth b{color:#e8b84a;font-weight:600}
+.aid-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0 0 11px}
+.aid-list button{display:flex;flex-direction:column;gap:2px;align-items:flex-start;text-align:left;padding:8px 9px;font-size:11.5px}
+.aid-list button small{font-size:9px;color:#a8916a;line-height:1.3}
+.aid-list button:disabled{opacity:1;cursor:default;border-color:#a8916a6b;background:#1c140e;color:#e6d4b5}
+.aid-list button small{color:#d3bc96}
+.aid-shortfall,.about-tribe-risk{color:#ffbd9f;font-size:10px}
+.tribe-warning{margin:8px 0;padding:7px 10px;border:1px solid #be6e4a;border-radius:8px;background:#4c251d;color:#ffe0cc;text-align:left;font-size:13px}
+@media (max-width:560px){.aid-list{grid-template-columns:1fr}}
+.tribe-report h4{font-family:Cinzel,serif;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:#e8b84a;margin:0 0 5px}
+.tribe-people{display:grid;gap:4px;margin-bottom:10px}
+.tribe-person{
+  display:flex;flex-wrap:wrap;gap:3px 8px;justify-content:space-between;
+  border-bottom:1px solid rgba(232,184,74,.14);padding:3px 1px;font-size:11.5px;color:#e8dcc4
+}
+.tribe-person b{font-family:Cinzel,serif;font-weight:600}
+.tribe-person span{color:#a8916a;font-size:10.5px}
+.aid-source{display:block;color:#e8b84a;font-size:10px;letter-spacing:.05em;text-transform:uppercase;opacity:.85}
+.tribe-person .rep-btn{margin-left:8px;font-family:Cinzel,serif;font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;
+  color:#cbb894;background:rgba(232,184,74,.07);border:1px solid rgba(232,184,74,.35);border-radius:999px;padding:2px 10px;cursor:pointer}
+.tribe-person .rep-btn:hover{border-color:rgba(232,184,74,.7);color:#f6e9d0}
+.rep-note{font-size:11.5px;color:#a8916a;margin:0 0 7px;line-height:1.5}
+.rep-summon{display:inline-block;margin-top:2px;font-family:Cinzel,serif;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;
+  color:#e8b84a;background:rgba(232,184,74,.08);border:1px solid rgba(232,184,74,.45);border-radius:8px;padding:6px 12px;cursor:pointer}
+.rep-summon:hover:not(:disabled){background:rgba(232,184,74,.16)}
+.rep-summon:disabled{opacity:.5;cursor:not-allowed}
+.rep-summon + .aid-shortfall{margin-left:8px}
+.tribe-verse{
+  margin:0;padding:8px 10px;border-left:2px solid rgba(232,184,74,.5);border-radius:0 6px 6px 0;
+  background:rgba(232,184,74,.06);font-size:11.5px;font-style:italic;color:#e8dcc4;line-height:1.45
+}
+.tribe-verse span{
+  display:block;margin-top:4px;font-style:normal;font-family:Cinzel,serif;
+  font-size:9.5px;letter-spacing:.08em;color:#a8916a
+}
+@media (max-width:720px){
+  .about-layout{grid-template-columns:1fr;gap:10px}
+  .about-rail{
+    flex-direction:row;align-items:center;max-height:none;min-width:0;max-width:100%;overflow-x:auto;overflow-y:hidden;
+    border-right:0;border-bottom:1px solid rgba(232,184,74,.22);padding:0 0 8px;gap:5px;
+    scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;scroll-snap-type:x proximity
+  }
+  .about-rail::-webkit-scrollbar{display:none}
+  .about-rail-label,.about-tribe-totals{display:none}
+  /* Let the tribe buttons join the same horizontal strip instead of
+     forming a tall column that stretches the Journey/Controls tabs. */
+  .about-tribe-tabs{display:contents}
+  .about-tab{
+    width:auto;white-space:nowrap;flex:none;display:flex;align-items:center;justify-content:center;
+    min-height:32px;padding:6px 10px;font-size:10.5px;border:1px solid rgba(232,184,74,.18);
+    scroll-snap-align:start
+  }
+  .about-tribe-tab{justify-content:flex-start}
+  .about-tribe-tab-pop{display:none}
+  .about-content{max-height:none;overflow:visible;padding-right:0}
+  .tribe-report-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+/* Visually hidden, kept for screen readers (the mini clock's countdown). */
+.sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;clip:rect(0 0 0 0);clip-path:inset(50%);overflow:hidden;white-space:nowrap}
+/* The camp's current place, named under the year line. */
+.hud-place{font-family:Cinzel,Georgia,serif;font-size:11px;font-weight:700;letter-spacing:.05em;color:#7a4a12;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

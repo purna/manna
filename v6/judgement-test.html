@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Judgement Walkthrough — Court at the City Gate (MANNA)</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&display=swap" rel="stylesheet">
+<style>
+  /* ====== the game's own chrome (from v3 index.html) ====== */
+  :root{
+    --ink:#f6e9d0; --dim:#cbb894; --panel:rgba(28,18,11,.84); --panel2:rgba(20,13,8,.92);
+    --gold:#e8b84a; --gold-dim:#b98c34; --line:rgba(232,184,74,.34);
+    --sage:#9dbb74; --blue:#7fc4e8; --red:#e05a4a; --amber:#e8a04a;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%;margin:0;background:#23180f;color:var(--ink);
+    font-family:'EB Garamond','Cormorant Garamond',Georgia,serif;-webkit-font-smoothing:antialiased}
+  #walk{height:100dvh;display:flex;flex-direction:column;max-width:980px;margin:0 auto;padding:0 14px}
+  .bar{flex:0 0 auto;display:flex;align-items:center;gap:12px;padding:10px 0 6px;border-bottom:1px solid var(--line)}
+  .bar h1{font-family:Cinzel,serif;color:var(--gold);font-size:16px;margin:0;letter-spacing:.04em}
+  .bar .sub{font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--gold-dim);margin:0}
+  .bar .spacer{flex:1}
+  .bar .chip{font-size:12px;color:var(--dim)}
+  .bar .chip b{color:var(--gold)}
+  .sheet{flex:1 1 auto;min-height:0;margin:10px 0 14px;background:linear-gradient(180deg,#2b1d12,#1d130c);
+    border:1px solid #e8b84a66;border-radius:14px;padding:12px 16px 16px;box-shadow:0 20px 60px #000a;display:flex;flex-direction:column}
+  #cityGateRoot{flex:1 1 auto;min-height:0}
+
+  /* step 5 (the journey) lives outside the module */
+  #journey{flex:1 1 auto;min-height:0;overflow:auto;display:none;flex-direction:column;
+    border:1px solid var(--line);border-radius:12px;background:rgba(0,0,0,.25);padding:12px 14px;text-align:left}
+  #journey.is-open{display:flex}
+  #journey h3{font-family:Cinzel,serif;font-size:16px;color:var(--gold);margin:0 0 4px}
+  #journey .kicker{font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold-dim);margin:0 0 6px}
+  table.journey{width:100%;border-collapse:collapse;font-size:13px}
+  table.journey td{padding:4px 8px;border-bottom:1px solid #ffffff10}
+  table.journey td:first-child{color:var(--dim)}
+  table.journey td b{color:var(--gold)}
+  .up{color:var(--sage)} .down{color:var(--red)}
+  .note{font-size:12px;color:var(--dim);margin:8px 0 0}
+  .foot{display:flex;gap:10px;align-items:center;padding-top:9px;margin-top:8px;border-top:1px solid rgba(255,255,255,.08)}
+  .foot .spacer{flex:1}
+  button{font-family:Cinzel,serif;font-weight:700;letter-spacing:.06em;font-size:12px;text-transform:uppercase;border:0;border-radius:8px;cursor:pointer;padding:9px 16px;border:0;color:var(--ink)}
+  .btn-gold{background:linear-gradient(180deg,#e8b84a,#c9932f);color:#241708}
+  .btn-ghost{background:transparent;color:var(--gold);border:1px solid var(--line) !important}
+</style>
+<link rel="stylesheet" href="css/return-divider.css">
+</head>
+<body>
+<div id="walk">
+  <header class="bar">
+    <div>
+      <p class="sub">MANNA · test bench · walkthrough court</p>
+      <h1>Court at the City Gate</h1>
+    </div>
+    <span class="spacer"></span>
+    <span class="chip" id="jtStanding"></span>
+    <label for="jtLanguage" class="chip">Language</label>
+    <select id="jtLanguage" aria-label="Language"><option value="en">English</option><option value="es">Spanish</option></select>
+  </header>
+
+  <div class="sheet">
+    <div id="cityGateRoot" style="display:flex"></div>
+    <div id="journey">
+      <p class="kicker">Step 5 · What the journey reads</p>
+      <h3>Back on the Road</h3>
+      <table class="journey" id="jtTable"></table>
+      <p class="note">This panel mirrors <code>applyGateResult()</code> in the game: Standing feeds faith, renown feeds the score, band modifiers feed harvest, treasury and unrest.</p>
+      <div class="foot">
+        <span id="jtNote" style="font-size:12.5px;color:var(--dim)"></span>
+        <span class="spacer"></span>
+        <button class="btn-ghost" id="jtAgain">Convene another court</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="city-gate/data/bundle.js"></script>
+<script src="city-gate/js/rng.js"></script>
+<script src="city-gate/js/generator.js"></script>
+<script src="city-gate/js/engine.js"></script>
+<script src="city-gate/js/ui.js"></script>
+<script src="city-gate/js/boot.js"></script>
+<script src="city-gate/js/localization.js"></script>
+<script src="city-gate/js/walkthrough.js"></script>
+<script>
+(function(){
+  const $ = id => document.getElementById(id);
+
+  /* Mirror of the game's applyGateResult(): what a session hands to State
+     when the court closes. */
+  const journey = { faith: 68, score: 0, silver: 18, band: null, harvestMod: 1, unrest: 40, goodwill: 3 };
+  function applyGateResult(r){
+    const mods = (r.band && r.band.modifiers) || {};
+    journey.faith += (r.standingDelta || 0) * 0.6;
+    journey.faith = Math.max(0, Math.min(100, journey.faith));
+    journey.score += r.renownGained || 0;
+    if (r.band){
+      journey.band = r.band.label;
+      journey.harvestMod = 1 + (mods.harvest || 0);
+      journey.silver = Math.max(0, journey.silver + Math.round((mods.treasury || 0) * 60));
+    }
+    let right = 0; const cases = r.cases || [];
+    for (const c of cases){ right += c.correct ? 1 : 0; journey.unrest = Math.max(0, Math.min(100, journey.unrest + (c.correct ? -5 : 6))); }
+    if (cases.length){
+      const lean = right > cases.length - right ? 1 : right < cases.length - right ? -1 : 0;
+      journey.goodwill = Math.max(0, Math.min(10, journey.goodwill + lean));
+    }
+  }
+  /* The journey step: shown once per completed session. */
+  let pending = null;
+  let benchSave = null;
+  const storage = {
+    get(){ try { return JSON.parse(localStorage.getItem('citygate.walkthrough-test.v09')) || benchSave; } catch { return benchSave; } },
+    set(_, value){ benchSave = JSON.parse(JSON.stringify(value)); try { localStorage.setItem('citygate.walkthrough-test.v09', JSON.stringify(benchSave)); } catch { /* memory fallback */ } }
+  };
+  CityGate.Generator.withTorahRegister(window.CityGateData).catch(() => window.CityGateData).then(data => CityGate.Walkthrough.boot($('cityGateRoot'), {
+    data, storage,
+    casesPerSession: 2,
+    difficulty: 'casual',
+    onSessionComplete(r){ applyGateResult(r); pending = r; showJourney(r); },
+    onContinue(){ if (pending) showJourney(pending); }
+  })).then(api => {
+    window.gateApi = api;
+    const locale = CityGate.Locale;
+    const localizeShell = () => {
+      locale.localizeTree($('walk'));
+      document.title = locale.text('Judgement Walkthrough — Court at the City Gate (MANNA)');
+    };
+    $('jtLanguage').value = locale.language();
+    $('jtLanguage').onchange = () => locale.setLanguage($('jtLanguage').value);
+    locale.onChange(localizeShell);
+    locale.setLanguage(locale.language());
+    api.startSession({ round: api.engine.state.session?.round ?? api.engine.state.round + 1 });
+    $('jtAgain').onclick = () => { hideJourney(); api.startSession({ round: api.engine.state.round + 1 }); };
+  }).catch(e => {
+    $('cityGateRoot').innerHTML = `<p style="padding:20px;color:#e8dcc4">The gate failed to load: ${e && e.message || e}</p>`;
+  });
+
+  function showJourney(r){
+    const rank = typeof r.rank === 'string' ? r.rank : (r.rank && r.rank.title) || '—';
+    const cls = d => d > 0 ? 'up' : d < 0 ? 'down' : '';
+    const sig = n => (n > 0 ? '+' : '') + (Math.round(n*10)/10);
+    $('jtTable').innerHTML = `
+      <tr><td>Petitions</td><td><b>${r.correctCount} of ${r.total}</b> judged righteously${r.flawless ? ' — flawless' : ''}</td></tr>
+      <tr><td>Standing after the court</td><td class="${cls(r.standingDelta)}"><b>${sig(r.standingDelta)}</b> → ${r.standingAfter}</td></tr>
+      <tr><td>Renown</td><td class="up"><b>${sig(r.renownGained)}</b></td></tr>
+      <tr><td>Band</td><td><b>${(r.band && r.band.label) || '—'}</b></td></tr>
+      <tr><td>Rank</td><td><b>${rank}</b></td></tr>
+      <tr><td>Journey faith (Standing ×0.6)</td><td class="${cls(r.standingDelta)}"><b>${sig((r.standingDelta||0)*0.6)}</b> → ${Math.round(journey.faith)}/100</td></tr>
+      <tr><td>Score (renown)</td><td><b>${journey.score}</b></td></tr>
+      <tr><td>Harvest modifier</td><td><b>${sig((journey.harvestMod-1)*100)}%</b></td></tr>
+      <tr><td>Treasury (silver)</td><td><b>${journey.silver}</b></td></tr>
+      <tr><td>Tribal unrest (each righteous −5, each flawed +6)</td><td class="${journey.unrest < 40 ? 'up' : journey.unrest > 40 ? 'down' : ''}"><b>${Math.round(journey.unrest)}/100</b></td></tr>
+      <tr><td>Tribal goodwill (righteous lean +1, flawed lean −1)</td><td class="${r.correctCount > r.total - r.correctCount ? 'up' : r.correctCount < r.total - r.correctCount ? 'down' : ''}"><b>${journey.goodwill}/10</b></td></tr>
+      ${r.newBadges && r.newBadges.length ? `<tr><td>New badges</td><td class="up"><b>${r.newBadges.map(b=>b.label||b).join(', ')}</b></td></tr>` : ''}`;
+    $('jtNote').textContent = `Standing ${r.standingAfter} · Rank ${rank}`;
+    $('journey').classList.add('is-open');
+    $('cityGateRoot').style.flex = '0';
+    $('cityGateRoot').firstElementChild && ($('cityGateRoot').style.display = 'none');
+    updateHud();
+    CityGate.Locale?.localizeTree($('walk'));
+  }
+  function hideJourney(){
+    $('journey').classList.remove('is-open');
+    $('cityGateRoot').style.display = 'flex';
+    $('cityGateRoot').style.flex = '1 1 auto';
+    updateHud();
+    CityGate.Locale?.localizeTree($('walk'));
+  }
+  function updateHud(){
+    if (!window.gateApi) return;
+    const st = gateApi.getState(), band = gateApi.getBand(), rank = gateApi.getRank();
+    $('jtStanding').innerHTML = `Standing <b>${st.standing}</b> · ${band.label} · ${rank.title}`;
+    CityGate.Locale?.localizeTree($('walk'));
+  }
+})();
+</script>
+</body>
+</html>

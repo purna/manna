@@ -1,0 +1,735 @@
+'use strict';
+
+/* ------------------------------------------------------------------ *
+ * MANNA — isometric journey
+ * A 2D isometric adaptation of the v1 Three.js game. The canonical
+ * stations, survival actions and forty-year loop are preserved.
+ * ------------------------------------------------------------------ */
+
+/* The world is a 9x9 supergrid of 48-tile regions. Only a 3x3 window of
+   grids is materialised around the camp and Moses (window-local coordinates,
+   N = 144 tiles); the rest of the wilderness is generated on demand from the
+   world seed as the journey reaches it. Grid (4,4) is the starting camp. */
+const GRID_N = 9, GSIZE = 48, WINDOW_GRIDS = 3;
+const WIN = WINDOW_GRIDS*GSIZE;
+const N_MAX = WIN;
+const N0 = 48;
+const CAMP_GRID = 4;
+let N = WIN;
+let windowGX = CAMP_GRID-1, windowGZ = CAMP_GRID-1;   // window origin grid
+const absTileX = x => x + windowGX*GSIZE, absTileY = y => y + windowGZ*GSIZE;
+const HW = 32;               // half tile width
+const HH = 16;               // half tile height
+const ELEV = 13;             // screen pixels per terrain height level
+const CAMP = { x: 72, y: 72 };   // window-local: the camp grid is centred
+const FIREP = { x: CAMP.x+3.2, y: CAMP.y+3.6 };  // the campfire, clear of the tabernacle fence
+const QUOTA = 22;            // manna the camp eats each day
+const DAY_LENGTH = 60;       // real seconds per day/night cycle at ×1
+const DAYS_PER_MONTH = 7;    // a "month" is one week of day/night cycles
+const MONTHS_PER_YEAR = 12;
+const TOTAL_YEARS = 40;
+const TOTAL_MONTHS = TOTAL_YEARS * MONTHS_PER_YEAR;
+const TOTAL_DAYS = TOTAL_MONTHS * DAYS_PER_MONTH;
+const MONTH_NAMES = ['Nisan','Iyar','Sivan','Tammuz','Av','Elul','Tishrei','Cheshvan','Kislev','Tevet','Shevat','Adar'];
+const SAVE_KEY = 'manna-iso-save-v2';
+const SAVE_BACKUP_KEY = 'manna-iso-save-backup-v1';
+const LEGACY_SAVE_KEY = 'manna-iso-save-v1';
+const SETTINGS_KEY = 'manna-iso-settings-v1';
+/* Performance & animation settings (keep the save from line-weighting the
+   governor): motionMode 'full' | 'quiet' | 'off'; perfMode 'auto' | 'on' | 'off';
+   perfActive is the auto/forced engage state read by every frame. */
+let motionMode = 'full', perfMode = 'auto', perfActive = false, perfFpsTimer = 0, perfFpsFrames = 0, perfFpsAcc = 0, perfFpsShown = 0, perfLowStreak = 0;
+const DEFAULT_WORLD_SEED = 20261115;
+const CORE = window.MannaCore;
+
+// state.day is the absolute day number. Seven days make a month, and twelve
+// months make a year — the calendar treats one week as one month.
+function yearOfMonth(d = state.day){ return Math.min(TOTAL_YEARS, Math.floor((d-1)/(MONTHS_PER_YEAR*DAYS_PER_MONTH))+1); }
+function monthOfYear(d = state.day){ return Math.floor((d-1)/DAYS_PER_MONTH) % MONTHS_PER_YEAR + 1; }
+function dayOfMonth(d = state.day){ return ((d-1) % DAYS_PER_MONTH) + 1; }
+function monthName(d = state.day){ return MONTH_NAMES[monthOfYear(d)-1]; }
+function currentQuota(){
+  // The week's (month's) quota. Dusk consumes a daily portion of it.
+  return QUOTA + Math.floor((yearOfMonth()-1)/4)*2;
+}
+function dailyQuota(){
+  return Math.max(3, Math.round(currentQuota()/DAYS_PER_MONTH));
+}
+function dailyWaterNeed(){
+  const weekly = 30 + Math.floor((yearOfMonth()-1)/5)*2;
+  return Math.max(4, Math.round(weekly/DAYS_PER_MONTH));
+}
+
+/* Stations are placed in absolute grid coordinates (ax/ay); x/y is the
+   window-local copy, retranslated whenever the loaded window shifts. */
+const STATIONS = [
+  {
+    id:'sinai', name:'Mount Sinai', ax:215, ay:229, x:71, y:85, color:'#8a72b0',
+    scripture:'Exodus 19:16-20', title:'The mountain trembles',
+    text:'Thunder and lightning, a thick cloud upon the mountain, and the sound of a trumpet growing louder. Moses goes up, and the Lord descends in fire.',
+    trial:'Choose faithfulness. The covenant shapes the people you lead.',
+    blessing:{ faith:14, health:10, manna:8 }
+  },
+  {
+    id:'rephidim', name:'Rephidim', ax:202, ay:242, x:58, y:98, color:'#b08a68',
+    scripture:'Exodus 17:1-7', title:'Water from the rock',
+    text:'The people thirsted and tested the Lord. “Behold, I will stand before you there on the rock at Horeb; strike the rock, and water shall come out of it.”',
+    trial:'Strike the rock. Bring water to a dry and grumbling camp.',
+    blessing:{ hydration:100, campWater:70, faith:7, health:12 }
+  },
+  {
+    id:'marah', name:'Waters of Marah', ax:174, ay:220, x:30, y:76, color:'#4f9a86',
+    scripture:'Exodus 15:23-25', title:'The bitter water is made sweet',
+    text:'Three days without water. At Marah the spring is bitter, and the people murmur. Moses cries to the Lord, and a tree is shown him; he casts it into the waters, and they become sweet.',
+    trial:'Fill your waterskin at the spring and carry water to the thirsty.',
+    blessing:{ hydration:100, campWater:55, faith:6, health:10 }
+  },
+  {
+    id:'elim', name:'Elim', ax:178, ay:202, x:34, y:58, color:'#6fae4f',
+    scripture:'Exodus 15:27', title:'Twelve springs and seventy palms',
+    text:'They came to Elim, where there were twelve springs of water and seventy palm trees, and they encamped there beside the waters.',
+    trial:'Rest in the shade. Let the camp recover its strength.',
+    blessing:{ health:22, faith:5, warmth:30, manna:6 }
+  },
+  {
+    id:'sin', name:'Wilderness of Sin', ax:184, ay:238, x:40, y:94, color:'#c9b46c',
+    scripture:'Exodus 16:4-15', title:'Bread from heaven',
+    text:'In the morning a fine, flake-like thing lay on the face of the wilderness. “It is the bread the Lord has given you to eat.” Gather only what you need; let nothing remain until morning.',
+    trial:'Gather manna for the household. Do not hoard what will spoil.',
+    blessing:{ manna:12, faith:6, health:8 }
+  },
+  {
+    id:'shore', name:'The Red Sea Shore', ax:242, ay:236, x:98, y:92, color:'#3f8fb0',
+    scripture:'Exodus 14:31', title:'The sea is behind you',
+    text:'The waters closed over the chariots of Egypt. The people lift their eyes to the pillar of cloud, and for the first time they believe.',
+    trial:'Follow the pillar into the wilderness. Gather manna, find water, and keep the camp alive.',
+    blessing:{ faith:8, health:8 }
+  },
+  {
+    id:'kadesh', name:'Kadesh-Barnea', ax:210, ay:178, x:66, y:34, color:'#c98a4a',
+    scripture:'Numbers 13-14', title:'The report of the spies',
+    text:'The land is good, but the people are afraid. Ten spies bring back fear; two bring back faith. The camp stands at the edge of promise, and doubt spreads like a plague.',
+    trial:'Hold the camp together. Faith is harder than fear.',
+    blessing:{ faith:10, health:8, manna:6 }
+  },
+  {
+    id:'moab', name:'Plains of Moab', ax:252, ay:172, x:108, y:28, color:'#e0b24a',
+    scripture:'Deuteronomy 34:1-4', title:'The Promised Land in sight',
+    text:'Moses climbs the mountain and looks across the land. Forty years of wandering are ended. The pillar stands still, and the people lift their eyes to the horizon.',
+    trial:'Lead the people home.',
+    blessing:{ faith:20, health:20 }
+  },
+];
+
+const TRIBES = [
+  { name:'Reuben',   epithet:'Unstable as Water', color:'#C0392B', population:46500, silver:58, camp:'South',
+    note:'Firstborn of Jacob, unsteady as water: quick to move, quicker to change. His camp pitches south of the tabernacle.',
+    verse:'Unstable as water, thou shalt not excel; because thou wentest up to thy father\u2019s bed.', verseRef:'Genesis 49:4' },
+  { name:'Simeon',   epithet:'Swift & Fierce',    color:'#8E44AD', population:59300, silver:66, camp:'South',
+    note:'Fierce and swift, zealous without patience. He shares the southern camp with Reuben and Gad.',
+    verse:'Simeon and Levi are brethren; instruments of cruelty are in their habitations.', verseRef:'Genesis 49:5' },
+  { name:'Levi',     epithet:'The Priests',       color:'#2980B9', population:22000, silver:24, camp:'Around the tabernacle',
+    note:'Set apart for service — keepers of the tabernacle, teachers of the law, and the smallest of the twelve.',
+    verse:'They shall teach Jacob thy judgments, and Israel thy law.', verseRef:'Deuteronomy 33:10' },
+  { name:'Judah',    epithet:'Lion of Praise',    color:'#F1C40F', population:74600, silver:92, camp:'East',
+    note:'The lion\u2019s brood and the largest host in Israel. Leadership and praise go before the camp on the east.',
+    verse:'The sceptre shall not depart from Judah, nor a lawgiver from between his feet.', verseRef:'Genesis 49:10' },
+  { name:'Dan',      epithet:'The Serpent',       color:'#16A085', population:62700, silver:74, camp:'North',
+    note:'Judge of his people, cunning as a serpent by the way. His standard leads the northern camp.',
+    verse:'Dan shall be a serpent by the way, an adder in the path.', verseRef:'Genesis 49:17' },
+  { name:'Naphtali', epithet:'Hind Let Loose',    color:'#27AE60', population:53400, silver:68, camp:'North',
+    note:'A hind let loose: fleet and free upon the heights, giving goodly words.',
+    verse:'Naphtali is a hind let loose: he giveth goodly words.', verseRef:'Genesis 49:21' },
+  { name:'Gad',      epithet:'A Troop',           color:'#D35400', population:45650, silver:52, camp:'South',
+    note:'A troop pressed by raiders, yet overcoming at the last. He camps in the south with Reuben and Simeon.',
+    verse:'Gad, a troop shall overcome him: but he shall overcome at the last.', verseRef:'Genesis 49:19' },
+  { name:'Asher',    epithet:'Rich Bread',        color:'#B8860B', population:41500, silver:44, camp:'North',
+    note:'Rich in bread: his table yields royal dainties and supplies the camp in lean months.',
+    verse:'Out of Asher his bread shall be fat, and he shall yield royal dainties.', verseRef:'Genesis 49:20' },
+  { name:'Issachar', epithet:'Bearing Burdens',   color:'#7F8C8D', population:54400, silver:62, camp:'East',
+    note:'A strong ass couching between two burdens: steadfast endurance and patient labour.',
+    verse:'Issachar is a strong ass couching down between two burdens.', verseRef:'Genesis 49:14' },
+  { name:'Zebulun',  epithet:'Haven of Ships',    color:'#2E86C1', population:57400, silver:70, camp:'East',
+    note:'Dweller by the haven of the sea: trade, coin, and the increase of the shore.',
+    verse:'Zebulun shall dwell at the haven of the sea; he shall be for an haven of ships.', verseRef:'Genesis 49:13' },
+  { name:'Joseph',   epithet:'Fruitful Bough',    color:'#A04000', population:72700, silver:88, camp:'West',
+    note:'A fruitful bough by a well, blessed above his brothers; his camp keeps the west.',
+    verse:'Joseph is a fruitful bough, even a fruitful bough by a well.', verseRef:'Genesis 49:22' },
+  { name:'Benjamin', epithet:'A Ravenous Wolf',   color:'#6C3483', population:35400, silver:40, camp:'West',
+    note:'A ravenous wolf: in the morning he devours the prey, and at night divides the spoil.',
+    verse:'Benjamin shall ravin as a wolf: in the morning he shall devour the prey.', verseRef:'Genesis 49:27' }
+];
+
+const TRIBE_MARTIAL = {
+  Judah:1.20, Benjamin:1.15, Gad:1.10, Joseph:1.05, Dan:1.00,
+  Reuben:0.95, Simeon:0.95, Naphtali:0.90, Asher:0.86, Issachar:0.84,
+  Zebulun:0.84, Levi:0.80
+};
+
+const SVG = (inner, vb = '0 0 24 24') => `<svg viewBox="${vb}" aria-hidden="true">${inner}</svg>`;
+const IK = '#2b1a0c', IC = '#f7e8bf', IG = '#f2cc6b', IW = '#7fc4e8', IO = '#c99a5a', IR = '#e0584a';
+
+/* Traditional tribe motifs, drawn as simple geometric SVG. */
+const TRIBE_EMBLEMS = {
+  Reuben: { motif:'Rising sun / mandrake', svg:
+    `<circle cx="12" cy="14" r="5" fill="${IG}"/>` +
+    `<path d="M12 4v3M4.5 8.5l2 2M19.5 8.5l-2 2M2.5 14h3M18.5 14h3" stroke="${IC}" stroke-width="1.6" stroke-linecap="round"/>` +
+    `<path d="M2 17h20v3H2z" fill="${IO}"/>` },
+  Simeon: { motif:'Walls of Shechem', svg:
+    `<path d="M5 21V8h3V5h2.5v3h3V5H16v3h3v13z" fill="${IC}"/>` +
+    `<path d="M10 21v-5h4v5z" fill="${IK}"/>` +
+    `<path d="M7 11h2v2H7zM15 11h2v2h-2z" fill="${IG}"/>` },
+  Levi: { motif:'Priestly breastplate', svg:
+    `<rect x="4" y="4" width="16" height="16" rx="2.5" fill="${IC}" stroke="${IK}" stroke-width="1.4"/>` +
+    `<path d="M4 9.3h16M4 14.6h16M9.3 4v16M14.6 4v16" stroke="${IK}" stroke-width="1"/>` +
+    `<rect x="10" y="6.1" width="4" height="4.2" fill="${IG}"/><rect x="5" y="11.4" width="4.3" height="4.2" fill="${IR}"/><rect x="15" y="11.4" width="4" height="4.2" fill="${IW}"/>` },
+  Judah: { motif:'Lion', svg:
+    `<path d="M12 2l1.8 3.2L17.5 4l-.6 3.6L21 9l-2.6 2.7L21 15l-3.9 1.2.4 3.7-3.7-1L12 22l-1.8-3.1-3.7 1 .4-3.7L3 15l2.6-3.3L3 9l3.9-1.4L6.3 4l3.9 1.2z" fill="${IG}"/>` +
+    `<circle cx="12" cy="12.5" r="5.6" fill="${IC}"/>` +
+    `<circle cx="10" cy="11" r="1" fill="${IK}"/><circle cx="14" cy="11" r="1" fill="${IK}"/>` +
+    `<path d="M12 13.5l1.4 2.2h-2.8z" fill="${IK}"/>` },
+  Dan: { motif:'Scales of justice', svg:
+    `<path d="M12 3v15M8 21h8" stroke="${IC}" stroke-width="1.7" stroke-linecap="round"/>` +
+    `<path d="M4 6.5h16" stroke="${IC}" stroke-width="1.7" stroke-linecap="round"/>` +
+    `<path d="M4 6.5L1.6 12a3 3 0 0 0 5.8 0zM20 6.5L17.6 12a3 3 0 0 0 5.8 0z" fill="${IG}"/>` +
+    `<rect x="10.6" y="18" width="2.8" height="2.2" fill="${IC}"/>` },
+  Naphtali: { motif:'Hind let loose', svg:
+    `<path d="M4 20c1-5 3.5-7.5 7.5-8l2-4.5" stroke="${IC}" stroke-width="1.9" stroke-linecap="round" fill="none"/>` +
+    `<path d="M13.5 7.5L12 3.5M13.5 7.5L16 4M13.5 7.5l2.8 1.2" stroke="${IG}" stroke-width="1.4" stroke-linecap="round"/>` +
+    `<ellipse cx="8" cy="19.5" rx="5.5" ry="2" fill="${IC}"/>` +
+    `<path d="M17.5 12.5l3 4-1.4.8-3-3.6z" fill="${IC}"/>` +
+    `<path d="M5 21.5v-2M9 21.5v-2M13 21.5v-2" stroke="${IC}" stroke-width="1.4"/>` },
+  Gad: { motif:'Military camp', svg:
+    `<path d="M12 4L3 20h18z" fill="${IC}"/>` +
+    `<path d="M12 9.5L7.6 20h8.8z" fill="${IK}"/>` +
+    `<path d="M12 4V1.6h4.4l-1.2 1.2 1.2 1.2H12z" fill="${IR}"/>` },
+  Asher: { motif:'Olive tree', svg:
+    `<path d="M12 21v-5c-3-.8-5.4-3-5.4-6" stroke="${IO}" stroke-width="2" stroke-linecap="round" fill="none"/>` +
+    `<circle cx="7" cy="9" r="3.4" fill="#4f7a3a"/><circle cx="13.5" cy="6.5" r="4" fill="#6b9a4a"/><circle cx="17" cy="10.5" r="2.8" fill="#4f7a3a"/>` +
+    `<circle cx="9" cy="12.5" r="1" fill="${IK}"/><circle cx="14" cy="10" r="1" fill="${IK}"/><circle cx="16.5" cy="12.5" r="1" fill="${IK}"/>` +
+    `<path d="M10.5 21h3" stroke="${IO}" stroke-width="2" stroke-linecap="round"/>` },
+  Issachar: { motif:'Bearing burdens', svg:
+    `<path d="M6 21v-7c0-3.5 1.8-6 4.5-7l.8-4.5 2.2 3 2.2-3 .8 4.5C19 8 21 10.5 21 14v7z" fill="${IC}"/>` +
+    `<circle cx="10.2" cy="9.5" r="1" fill="${IK}"/><circle cx="14.8" cy="9.5" r="1" fill="${IK}"/>` +
+    `<path d="M9.5 13h5" stroke="${IK}" stroke-width="1.2"/>` +
+    `<path d="M6 14.5h12" stroke="${IO}" stroke-width="1.6"/>` },
+  Zebulun: { motif:'Haven of ships', svg:
+    `<path d="M3.5 14.5h17l-3 5h-11z" fill="${IC}"/>` +
+    `<path d="M12 14V3.5" stroke="${IC}" stroke-width="1.5"/>` +
+    `<path d="M12.5 4h5.5L12.5 10z" fill="${IG}"/>` +
+    `<path d="M12.5 6.5h4" stroke="${IK}" stroke-width=".8"/>` +
+    `<path d="M2 21c1.6 0 1.6-1.2 3.2-1.2S7 21 8.6 21s1.6-1.2 3.2-1.2 1.6 1.2 3.2 1.2 1.6-1.2 3.2-1.2S19.8 21 21.4 21" stroke="${IW}" stroke-width="1.3" fill="none" stroke-linecap="round"/>` },
+  Joseph: { motif:'Fruitful bough / wheat', svg:
+    `<path d="M12 21V4" stroke="${IO}" stroke-width="1.7" stroke-linecap="round"/>` +
+    `<g fill="${IG}">` +
+    `<ellipse cx="10" cy="7" rx="1.5" ry="2.6" transform="rotate(-28 10 7)"/><ellipse cx="14" cy="7" rx="1.5" ry="2.6" transform="rotate(28 14 7)"/>` +
+    `<ellipse cx="9.4" cy="10.5" rx="1.5" ry="2.6" transform="rotate(-28 9.4 10.5)"/><ellipse cx="14.6" cy="10.5" rx="1.5" ry="2.6" transform="rotate(28 14.6 10.5)"/>` +
+    `<ellipse cx="9.4" cy="14" rx="1.5" ry="2.6" transform="rotate(-28 9.4 14)"/><ellipse cx="14.6" cy="14" rx="1.5" ry="2.6" transform="rotate(28 14.6 14)"/>` +
+    `</g>` +
+    `<ellipse cx="12" cy="3.6" rx="1" ry="1.8" fill="${IC}"/>` },
+  Benjamin: { motif:'Ravenous wolf', svg:
+    `<path d="M5.5 3.5l3.2 2.8L12 5.5l3.3.8 3.2-2.8v7.4c0 5-2.9 8.6-6.5 10.6C8.4 19.5 5.5 15.9 5.5 10.9z" fill="${IC}"/>` +
+    `<path d="M5.5 3.5L8.7 6.3 7 8z" fill="${IG}"/><path d="M18.5 3.5L15.3 6.3 17 8z" fill="${IG}"/>` +
+    `<circle cx="9.5" cy="10" r="1" fill="${IK}"/><circle cx="14.5" cy="10" r="1" fill="${IK}"/>` +
+    `<path d="M12 12.5l1.5 2.5h-3z" fill="${IK}"/>` }
+};
+function tribeBadge(name, size){
+  const t = TRIBES.find(t => t.name === name);
+  const e = TRIBE_EMBLEMS[name];
+  const svg = e ? SVG(e.svg) : SVG(`<circle cx="12" cy="12" r="8" fill="${IG}"/>`);
+  const style = size ? ` style="--tc:${t?.color || '#c9a45e'};width:${size}px;height:${Math.round(size*1.12)}px"` : ` style="--tc:${t?.color || '#c9a45e'}"`;
+  return `<span class="tribe-badge"${style} title="${e?.motif || 'Israel'}">${svg}</span>`;
+}
+
+/* Role icons drawn by hand: wobbly brush outlines, hatching and two-tone
+   fills, in the manner of an illustrated field guide rather than glyphs. */
+/* Duotone role icons: a soft base silhouette in the role colour, a solid
+   foreground in the same hue, and a cream accent for the detail. No dark
+   outlines — the two tones carry the shape at 15px and at 34px alike. */
+const ROLE_ICONS = {
+  manna: SVG(`
+    <path d="M12 3.4c.7 2.2 1.2 3.6 1.8 4.3 1 1.2 2.8 1.4 5 1.7-2 1-3.5 1.6-4.3 2.5-.8 1-1.1 2.7-1.4 5.2-1-2.3-1.7-3.8-2.8-4.6-1.1-.9-3-1.2-5.7-1.5 2.2-1 3.7-1.7 4.5-2.6.8-.9 1.2-2.5 1.9-5z" fill="#ffe27a" fill-opacity=".32"/>
+    <path d="M12 2.9c.8 2.5 1.3 4 2 4.8 1.2 1.4 3.1 1.5 5.5 1.9-2.3 1.1-3.9 1.8-4.8 2.8-.9 1.1-1.2 3.1-1.5 5.9-1.2-2.7-2-4.3-3.2-5.3-1.3-1-3.4-1.4-6.5-1.7 2.5-1.1 4.2-1.9 5.1-2.9.9-1.1 1.4-2.9 2.1-5.5z" fill="#ffe27a"/>
+    <path d="M5.3 16.8l1.3 1.4M17.9 16.2l1.4 1.5M11.2 18.6l.1 2" stroke="#f7e8bf" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+    <path d="M9.9 8.2l1 .9M14.6 8.9l-.9.8" stroke="#fff4d0" stroke-width="1.1" fill="none" stroke-linecap="round"/>`),
+  water: SVG(`
+    <path d="M12 4.6c3 4 4.8 6.4 5.2 8.8.5 3.2-1.6 6.2-5.2 6.6-3.6-.4-5.7-3.4-5.2-6.6.4-2.4 2.2-4.8 5.2-8.8z" fill="#7fc4e8" fill-opacity=".32"/>
+    <path d="M12 2.8c3.7 4.9 5.9 7.9 6.4 10.8.6 3.7-1.8 7.2-6.4 7.7-4.6-.5-7-4-6.4-7.7.5-2.9 2.7-5.9 6.4-10.8z" fill="#7fc4e8"/>
+    <path d="M8.7 13.4c-.7 2-.2 3.6 1.1 4.8" stroke="#eaf6ff" stroke-width="1.7" fill="none" stroke-linecap="round"/>
+    <path d="M15.6 13.9c.4 1.4.3 2.7-.4 4" stroke="#bfe4f6" stroke-width="1.1" fill="none" stroke-linecap="round"/>`),
+  wood: SVG(`
+    <path d="M4.7 8.8c0-1.9 3.1-3.3 7.1-3.3 4.3 0 7.7 1.6 7.6 3.5l-.4 6.3c-.2 1.8-3.4 3.2-7.3 3.2-4.2 0-7.5-1.5-7.4-3.4z" fill="#c99a5a" fill-opacity=".34"/>
+    <path d="M6.6 9.4c0-1.6 2.6-2.8 5.9-2.8 3.6 0 6.4 1.3 6.3 2.9l-.3 5.4c-.1 1.5-2.8 2.7-6.1 2.7-3.5 0-6.2-1.2-6.1-2.9z" fill="#c99a5a"/>
+    <ellipse cx="4.9" cy="12.3" rx="2.3" ry="3.7" fill="#f7e8bf"/>
+    <ellipse cx="4.9" cy="12.3" rx="1.1" ry="2" fill="none" stroke="#d8b06a" stroke-width="1.2"/>
+    <path d="M10 9.8l.1 4.9M13.2 9.5l.1 5.2M16.3 10v4.5" stroke="#9a6a34" stroke-width="1.2" fill="none" stroke-linecap="round"/>`),
+  stone: SVG('<path d="m3 17 3-7 6-5 6 3 3 8-4 4H7z" fill="#9aacc1"/>'),
+  camp: SVG(`
+    <path d="M12.4 4.4L3.2 19.9c3.1.5 6.1.7 9.1.6 3 .1 6.1-.1 8.6-.8z" fill="#9dbb74" fill-opacity=".3"/>
+    <path d="M12.4 4.4L3.2 19.9c3.1.5 6.1.7 9.1.6 3 .1 6.1-.1 8.6-.8z" fill="#f7e8bf" fill-opacity=".92"/>
+    <path d="M12.3 10.2l-4.1 10.2c1.4.2 2.8.2 4.2.2 1.4 0 2.7 0 4.1-.3z" fill="#9dbb74"/>
+    <path d="M12.4 4.4l-.3 5.6M6 17.2l1.4-.2M17.6 16.9l1.4.2" stroke="#7d9c58" stroke-width="1.1" fill="none" stroke-linecap="round"/>`),
+  watch: SVG(`
+    <path d="M12 2.7l7.7 2.9c.2 3.4 0 6.1-.7 8.3-1 3.2-3.3 5.8-7 7.5-3.6-1.7-6-4.3-7-7.5-.7-2.2-.9-4.9-.7-8.3z" fill="#e0b24a" fill-opacity=".3"/>
+    <path d="M12 2.7l7.7 2.9c.2 3.4 0 6.1-.7 8.3-1 3.2-3.3 5.8-7 7.5-3.6-1.7-6-4.3-7-7.5-.7-2.2-.9-4.9-.7-8.3z" fill="#e0b24a"/>
+    <path d="M12 6.2v10.9M12 6.2l3.1 3M12 6.2l-3.1 3" stroke="#f7e8bf" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+    <path d="M8.4 12.6h7.2" stroke="#f7e8bf" stroke-width="1.3" fill="none" stroke-linecap="round"/>`)
+};
+const LABOR_ROLES = [
+  { id:'manna', label:'Manna', short:'Manna', icon: ROLE_ICONS.manna, color:'#ffe27a', hint:'Gather flakes at dawn' },
+  { id:'water', label:'Water',  short:'Water', icon: ROLE_ICONS.water, color:'#7fc4e8', hint:'Draw from springs' },
+  { id:'wood',  label:'Wood',   short:'Wood',  icon: ROLE_ICONS.wood, color:'#c99a5a', hint:'Cut acacia at midday' },
+  { id:'stone', label:'Stone', short:'Stone', icon:ROLE_ICONS.stone, color:'#9aacc1', hint:'Gather stone for building' },
+  { id:'camp',  label:'Camp',   short:'Camp',  icon: ROLE_ICONS.camp, color:'#9dbb74', hint:'Keep order and rest' },
+  { id:'watch', label:'Watch',  short:'Watch', icon: ROLE_ICONS.watch, color:'#e0b24a', hint:'Guard the perimeter' }
+];
+
+const HEBREW_NAMES = [
+  'Aaron','Joshua','Caleb','Eleazar','Hur','Bezalel','Oholiab','Phinehas',
+  'Gershom','Eliezer','Nadab','Abihu','Ithamar','Nahshon','Salmon','Korah',
+  'Dathan','Abiram','Jethro','Hobab','Othniel','Kenaz','Sethur','Palti',
+  'Gaddiel','Ammiel','Pagiel','Eliasaph'
+];
+
+const TUTORIAL_STEPS = [
+  { title:'Assign manna crews', text:'At morning muster, assign enough manna crews to feed the camp by dusk.' },
+  { title:'Assign water crews', text:'Water crews draw from the local source. When it runs dry, move camp or ask God for water.' },
+  { title:'Lead the camp', text:'Open the Camp panel with C. Review the tribes, counsel murmurers with E, and discipline hoarders.' },
+  { title:'Follow the pillar', text:'The compass points to the next station. Approach the pillar to hear its story; the camp must have enough manna, water and faith.' },
+  { title:'Prepare defenses', text:'Build sentry posts from Camp → Build before the night raids. Sentries damage raiders; watchtowers hit harder.' },
+  { title:'Read the monthly report', text:'Every seven days the month ends. Review successes, failures, who to punish, and what to fix next.' }
+];
+
+/* Self-contained lessons. Each trial snapshots the real journey, applies a
+   fixed camp, and restores the snapshot on completion or exit. */
+const TRIALS = [
+  {
+    id:'first-dusk', title:'The First Dusk', tag:'Gather · water · shelter',
+    text:'The people have just left the sea. Before nightfall, gather manna, draw water and raise one tent.',
+    setup:{
+      day:1, hour:14.5, stationIndex:0, manna:0, campWater:16, wood:6, silver:8,
+      faith:60, health:100, hunger:82, hydration:72, warmth:80, stamina:92, structures:[]
+    },
+    steps:[
+      { text:'Gather at least 4 manna from the camp.', check:() => state.manna >= 4 },
+      { text:'Draw water until the camp store reaches 24.', check:() => state.campWater >= 24 },
+      { text:'Build one tent (Camp → Build → Tent).', check:() => structures.filter(s => s.kind === 'tent').length >= 1 },
+      { text:'Let the camp reach dusk (18:00).', check:() => state.hour >= 18 }
+    ]
+  },
+  {
+    id:'hold-the-line', title:'Hold the Line', tag:'Defense · coverage · resolve',
+    text:'Night has fallen and raiders are at the perimeter. A watchtower covers the south-west approach. Break the raid.',
+    setup:{
+      day:3, hour:21, stationIndex:0, manna:8, campWater:26, wood:4, silver:10,
+      faith:58, health:92, hunger:75, hydration:80, warmth:65, stamina:88,
+      structures:[{ kind:'tower', x:21, y:26 }, { kind:'sentry', x:27, y:21 }]
+    },
+    steps:[
+      { text:'Wait for the raiders to close on the camp, then press E near them or open the raid defense panel.', check:(t) => !raiders.length && state.raidLog.length > t.base.raidLog },
+      { text:'Defeat at least one raider with the watchtower, sentry or a defender.', check:() => (state.monthTracking?.raidersDefeated || 0) > 0 },
+      { text:'Break the raid and keep at least half the camp manna.', check:(t) => state.raidLog.length > t.base.raidLog && state.manna >= Math.max(1, Math.floor(t.base.manna / 2)) }
+    ],
+    spawnRaid:true
+  },
+  {
+    id:'still-waters', title:'Still Waters', tag:'Faith · order · patience',
+    text:'The camp is restless. Restore faith and order without letting a murmurer become the story.',
+    setup:{
+      day:9, hour:8, stationIndex:2, manna:5, campWater:30, wood:2, silver:18,
+      faith:31, health:86, hunger:70, hydration:74, warmth:82, stamina:78, structures:[]
+    },
+    steps:[
+      { text:'Raise faith to 45 with counsel, tithe or the campfire.', check:() => state.faith >= 45 },
+      { text:'Reach 60% order by reducing murmuring or hoarding.', check:() => ['Optimal Order','Growing Unrest'].includes(orderInfo().label) || orderInfo().label === 'Optimal Order' },
+      { text:'Speak with a murmurer (walk close and press E).', check:(t) => t.base.counsels < (state.trial?.counsels || 0) }
+    ]
+  }
+];
+
+
+function seedTribeStats(){
+  const out = {};
+  for (const t of TRIBES){
+    out[t.name] = {
+      population: t.population,
+      livestock: Math.max(8, Math.round(t.population / 2000)),
+      silver: t.silver || 0,
+      unrest: 0,
+      health: 100,
+      lastRebellion: 0
+    };
+  }
+  return out;
+}
+/* Crew capacity follows the tribe's living numbers: the larger the tribe,
+   the more crews it may field — one crew per ~18,000 souls, 1..5. The
+   current population (state.tribeStats) is used so a tribe that grows
+   through the year earns more hands, and one wasted by sickness or unrest
+   loses them. Levi is excluded from watch crews only (canAssignRole). */
+function tribeCrewCap(name){
+  const tribe = TRIBES.find(t => t.name === name);
+  if (!tribe) return 1;
+  const pop = (typeof state !== 'undefined' && state?.tribeStats?.[name]?.population) ?? tribe.population;
+  return Math.max(1, Math.min(5, Math.round(pop / 18000)));
+}
+
+// Levi is set apart for service at the tabernacle and was excluded from the
+// military census (Numbers 1:47-49); its crews can never stand guard.
+function canAssignRole(tribeName, roleId){
+  if (tribeName === 'Levi' && roleId === 'watch') return false;
+  return true;
+}
+
+function musterDayInfo(){
+  const day = state.day % 7;
+  return { day, sabbath: day === 0, sixth: day === 6 };
+}
+
+// What the camp needs this day, translated into crews. Food dominates: on the
+// sixth day the Sabbath table is set from a double gather; on the Sabbath no
+// manna falls at all.
+function musterNeeds(){
+  const { sabbath, sixth } = musterDayInfo();
+  let quota = dailyQuota();
+  if (sixth) quota *= 2;
+  if (sabbath) quota = Math.max(2, Math.round(dailyQuota()*0.6));
+  const totals = laborTotals();
+  const yields = laborYields(totals);
+  const needs = [];
+  const contributions = campMaterialPlan();
+  const foodShort = Math.max(0, Math.ceil(quota - state.manna - contributions.manna - contributions.householdManna));
+  // Match laborYields' rounding so the assignment adds only the crews needed.
+  const needed = (target, divisor, multiplier, assigned) =>
+    Math.max(0, Math.ceil((Math.ceil(target) - .5)*divisor/multiplier) - assigned);
+  // The crew count must use the same rounded, blessing-adjusted yield as dusk.
+  const mannaCap = TRIBES.reduce((sum,tribe) => sum + (canAssignRole(tribe.name,'manna') ? tribeCrewCap(tribe.name) : 0),0);
+  let mannaCrews = 0;
+  const delivered = state.crewHarvest?.day === state.day && !state.trial;
+  if (foodShort > 0 && !sabbath && !delivered){
+    while (totals.manna + mannaCrews < mannaCap && state.manna + mannaCrewHarvest(totals.manna + mannaCrews) < quota) mannaCrews++;
+  }
+  const foodNote = t('{assigned} manna crews · {gathered} expected + {stored} stored = {total}/{target} manna by dusk', {
+    assigned:totals.manna, gathered:contributions.manna + contributions.householdManna, stored:state.manna,
+    total:state.manna + contributions.manna + contributions.householdManna, target:quota
+  });
+  needs.push({
+    id:'manna', label: sabbath ? t('Sabbath') : (sixth ? t('Sabbath table ×2') : t('Food')),
+    text: foodShort > 0 ? t('{n} manna short of tonight’s table', { n: foodShort })
+      : t('the table is set'),
+    note: foodShort > 0 ? foodNote + (sabbath ? ' · '+t('no manna falls today') : '') : '',
+    crews: mannaCrews,
+    met: foodShort === 0,
+    urgent: foodShort > 0
+  });
+  const waterTarget = dailyWaterNeed() - state.campWater;
+  const source = availableCampResource('water');
+  const dry = source === 0;
+  const waterShort = Math.max(0, Math.ceil(dailyWaterNeed() - Math.min(100,state.campWater + contributions.water) - contributions.householdWater));
+  needs.push({
+    id:'water', label:t('Water'),
+    text: waterShort > 0 ? t('{n} water short', { n: waterShort }) : dry ? t('Water source exhausted') : t('enough water for today'),
+    note: Number.isFinite(source) ? t('{n} water remaining at this site',{n:source}) + (dry ? ' · '+t('Choose fresh ground or ask God for water.') : '') : '',
+    crews: waterShort > 0 && !dry && !delivered ? needed(Math.min(waterTarget,source), 1, 1, totals.water) : 0,
+    met: waterShort === 0 && !dry,
+    urgent: waterShort > 0,
+    dry
+  });
+  for (const material of BUILD_MATERIALS){
+    const stock = state[material] || 0;
+    const target = Math.max(...CAMP_BUILDINGS.map(kind => costOf(kind)[material]));
+    const projected = stock + contributions[material];
+    const short = Math.max(0, target - projected);
+    const uncommitted = yields[material] - contributions[material];
+    const remaining = availableCampResource(material);
+    const depleted = remaining === 0;
+    const crews = Math.max(0, Math.min(short - uncommitted, remaining - yields[material]));
+    needs.push({
+      id:material, label:material === 'wood' ? t('Wood') : t('Stone'),
+      text:t('{stock} in store · {proj} by dusk{short}', { stock, proj: projected, short: short ? t(' · {n} short of {target}', { n: short, target }) : '' }),
+      note: (Number.isFinite(remaining) ? t('{n} remaining at this site',{n:remaining}) : '') +
+        (short ? ' · '+(uncommitted ? t('{target} to build · review tribal contributions', { target }) : t('{target} needed to build', { target })) : ''),
+      crews:delivered ? 0 : crews, met:short === 0 && !depleted, urgent:stock === 0 && short > 0, depleted
+    });
+  }
+  const raidRecent = (state.raidLog || []).some(r => state.day - (r.day || 0) <= 10);
+  needs.push({
+    id:'watch', label:t('Watch'),
+    text: raidRecent ? (yields.watch >= 2 ? t('watch crews assigned') : t('recent raids call for more guards')) : t('no recent raids'),
+    crews: raidRecent ? Math.max(0, 2-yields.watch) : 0,
+    met: !raidRecent || yields.watch >= 2,
+    urgent: raidRecent
+  });
+  const storeT = state.defenseStore?.tower || 0, storeS = state.defenseStore?.sentry || 0;
+  needs.push({
+    id:'defend', label:t('Stored defenses'),
+    text: (storeT || storeS) ? t('{t} and {s} in storage. Set them out from Defend after the muster.', { t: t('{n} watchtowers', { n: storeT }), s: t('{n} sentry posts', { n: storeS }) })
+      : t('nothing waiting in storage'),
+    crews: 0,
+    met: !(storeT || storeS),
+    urgent: !!(storeT || storeS)
+  });
+  const avgUnrest = TRIBES.reduce((s,t) => s + Math.round(state.tribeStats?.[t.name]?.unrest || 0), 0) / TRIBES.length;
+  const campCrews = avgUnrest >= 35 ? Math.ceil(avgUnrest/18) : 0;
+  needs.push({
+    id:'camp', label:t('Order'),
+    text: avgUnrest >= 35 ? (totals.camp >= campCrews ? t('camp crews assigned') : t('{n}% unrest in camp', { n: Math.round(avgUnrest) })) : t('the camp is calm'),
+    crews: Math.max(0, campCrews-totals.camp),
+    met: avgUnrest < 35 || totals.camp >= campCrews,
+    urgent: avgUnrest >= 35
+  });
+  return needs;
+}
+
+function emptyTribeRoles(){
+  const out = {};
+  for (const t of TRIBES) out[t.name] = { manna:0, water:0, wood:0, stone:0, camp:0, watch:0 };
+  return out;
+}
+
+function seedTribeRoles(){
+  return emptyTribeRoles();
+}
+
+function normalizeTribeRoles(roles){
+  if (!roles || typeof roles !== 'object' || !Object.keys(roles).length) return seedTribeRoles();
+  const out = emptyTribeRoles();
+  for (const t of TRIBES){
+    const src = roles[t.name] || {};
+    const cap = tribeCrewCap(t.name);
+    let used = 0;
+    for (const role of LABOR_ROLES){
+      if (!canAssignRole(t.name, role.id)){ out[t.name][role.id] = 0; continue; }
+      const n = Math.max(0, Math.min(cap - used, Math.floor(Number(src[role.id]) || 0)));
+      out[t.name][role.id] = n;
+      used += n;
+    }
+    if (!used) out[t.name].camp = Math.min(cap, 1);
+  }
+  return out;
+}
+
+function roleAllocationTotal(alloc){
+  return LABOR_ROLES.reduce((sum, role) => sum + (Number(alloc?.[role.id]) || 0), 0);
+}
+
+function roleSummaryForTribe(name){
+  const alloc = state.tribeRoles?.[name] || {};
+  const parts = LABOR_ROLES.filter(role => (alloc[role.id] || 0) > 0)
+    .map(role => `${role.short} ${alloc[role.id]}`);
+  return parts.length ? parts.join(' · ') : 'No crews assigned';
+}
+
+function laborTotals(roles = state.tribeRoles || {}){
+  const out = { manna:0, water:0, wood:0, stone:0, camp:0, watch:0 };
+  for (const t of TRIBES){
+    const alloc = roles[t.name] || {};
+    for (const role of LABOR_ROLES) out[role.id] += Number(alloc[role.id]) || 0;
+  }
+  return out;
+}
+
+// The current site has a finite usable supply; it is persisted independently
+// of decorative terrain regeneration. Trial scenarios retain their manual rules.
+function localCampSupply(){
+  if (state.trial || typeof waterNearCamp !== 'function') return null;
+  if (!state.campSupply){
+    const near = n => Math.hypot(n.x-CAMP.x,n.y-CAMP.y) <= 18;
+    state.campSupply = {
+      water:waterNearCamp(CAMP) ? Math.max(24,dailyWaterNeed()*8) : 0,
+      wood:woodNodes.filter(near).reduce((sum,n)=>sum+Math.max(0,n.wood),0),
+      stone:rockNodes.filter(near).reduce((sum,n)=>sum+Math.max(0,n.stone),0),
+      prayed:false
+    };
+    // The halt's own scene (examples/locations/<id>.json) tops the ground up:
+    // a rated oasis adds water, wooded ground wood, rocky ground stone.
+    const q = state.haltScene?.qualities;
+    if (q){
+      if (q.water) state.campSupply.water += q.water*8;
+      if (q.wood) state.campSupply.wood += q.wood*10;
+      if (q.stone) state.campSupply.stone += q.stone*6;
+    }
+  }
+  return state.campSupply;
+}
+/* The halt of the Numbers 33 march nearest the camp's tents, within r cells. */
+function haltNearCamp(r = 12){
+  const halts = (window.MANNA_ROUTE && MANNA_ROUTE.halts) || [];
+  if (!halts.length) return null;
+  const ax = CAMP.x + windowGX*GSIZE, ay = CAMP.y + windowGZ*GSIZE;
+  let best = null, bd = 1e9;
+  for (const h of halts){
+    const d = Math.hypot(h.ax-ax, h.ay-ay);
+    if (d < bd){ bd = d; best = h; }
+  }
+  return bd <= r ? best : null;
+}
+function availableCampResource(kind){
+  const supply = localCampSupply();
+  return supply ? supply[kind] : Infinity;
+}
+function mannaCrewHarvest(crews){
+  const { sabbath, sixth } = musterDayInfo();
+  // A crew provides one unit at normal yield; Sabbath rules and court modifiers remain.
+  const base = sabbath ? 0 : Math.round(crews * (sixth ? 2 : 1));
+  return base ? Math.max(1,Math.round(base * (state.harvestMod || 1))) : 0;
+}
+
+function laborYields(totals = laborTotals()){
+  return {
+    manna:mannaCrewHarvest(totals.manna),
+    water: Math.min(availableCampResource("water"),Math.round(totals.water)),
+    wood: Math.min(availableCampResource("wood"),totals.wood || 0),
+    stone: Math.min(availableCampResource("stone"),totals.stone || 0),
+    faith: Math.min(3, totals.camp / 8),
+    watch: totals.watch
+  };
+}
+
+function totalPopulation(){
+  return Object.values(state.tribeStats || {}).reduce((sum, t) => sum + (t.population || 0), 0);
+}
+function beginMonthTracking(){
+  state.monthTracking = {
+    population: totalPopulation(),
+    livestock: totalLivestock(),
+    faith: state.faith,
+    health: state.health,
+    manna: state.manna,
+    campWater: state.campWater,
+    stations: state.stationIndex,
+    mannaGathered: 0,
+    waterDrawn: 0,
+    woodGathered: 0,
+    stoneGathered: 0,
+    migrations: 0,
+    battles: 0, battlesWon: 0, battlesLost: 0, spoils: 0,
+    raids: 0,
+    raidersDefeated: 0,
+    stolen: 0,
+    attacks: 0,
+    defenseWins: 0,
+    defenseLosses: 0,
+    flocksLost: 0,
+    daysFed: 0,
+    daysShort: 0,
+    tribeRebellions: 0,
+    gateGood: 0,
+    gatePoor: 0,
+    fatigued: []
+  };
+}
+function beginYearTracking(){
+  state.yearTracking = {
+    mannaGathered: 0,
+    waterDrawn: 0,
+    woodGathered: 0,
+    raids: 0,
+    raidersDefeated: 0,
+    stolen: 0,
+    flocksLost: 0,
+    stations: 0,
+    monthsFed: 0,
+    months: 0,
+    tribeRebellions: 0
+  };
+}
+
+function totalLivestock(){
+  return Object.values(state.tribeStats || {}).reduce((sum, t) => sum + (t.livestock || 0), 0);
+}
+
+const TRAITS = {
+  greedy:   { label:'Greedy',   color:'#e0a24a' },
+  lazy:     { label:'Lazy',     color:'#8fb0c0' },
+  murmurer: { label:'Murmurer', color:'#e0584c' },
+  faithful: { label:'Devout',   color:'#7fc4e8' },
+  ordinary: { label:'Ordinary', color:'#d8c9a8' }
+};
+
+function pickTribe(){
+  const total = TRIBES.reduce((sum, t) => sum + t.population, 0);
+  let r = rnd() * total;
+  for (const t of TRIBES){ r -= t.population; if (r <= 0) return t.name; }
+  return TRIBES[0].name;
+}
+
+const BUILD_COSTS = { tent:{ wood:5, wool:2 }, pen:{ wood:4, stone:1 }, granary:{ wood:6, stone:3 }, sentry:{ wood:4, stone:2 }, tower:{ wood:6, stone:6 }, fell:{ wood:0, stone:0 }, rock:{ wood:0, stone:0 } };
+const BUILD_LABELS = { tent:'Tent', pen:'Flock pen', granary:'Grain store', sentry:'Sentry post', tower:'Watchtower', fell:'Fell tree', rock:'Collect rocks' };
+const CAMP_RADIUS = 11;
+
+/* Tribal quarters: where each tribe pitches its tents around the Tabernacle,
+   following Numbers 2 — Judah's host east, Reuben's south, Ephraim/Joseph's
+   west, Dan's north, and Levi in the midst, around the sanctuary. */
+const QUARTER_DIRS = { South:[0,1], East:[1,0], North:[0,-1], West:[-1,0], 'Around the tabernacle':[0,0] };
+const TABERNACLE_RADIUS = 3.0;   // the sanctuary court is sacred ground — no building
+
+/* The foes Israel meets as the camp moves through the wilderness. Each has a
+   scripture anchor, a strength that scales raid pressure, the number of
+   fighting men needed to face it in open battle, and the spoils of victory. */
+const FOES = {
+  amalek: { id:'amalek', name:'the Amalekites', scripture:'Exodus 17:8-13', strength:0.9, required:5000,
+    text:'Amalek came and fought with Israel at Rephidim. Moses said to Joshua, “Choose men for us, and go out to fight.” Moses stood on the hill with the staff of God; while his hands were held up, Israel prevailed.',
+    spoils:{ faith:6, score:220, livestock:6, silver:10 }, raiders:{ count:3, hp:130 } },
+  'hormah-first': { id:'hormah-first', name:'the Amalekites and Canaanites at Hormah', scripture:'Numbers 14:39-45', strength:0.9, required:5000,
+    text:'The first assault at Hormah was an unauthorized attempt to undo the consequences at Kadesh. The Israelites were turned back. The optional tactical encounter does not rewrite this recorded outcome.',
+    spoils:{ faith:6, score:220, livestock:6, silver:10 }, raiders:{ count:3, hp:130 } },
+  sihon: { id:'sihon', name:'Sihon king of the Amorites', scripture:'Numbers 21:21-31', strength:1.25, required:9000,
+    text:'Israel sent messengers: “Let us pass through your land.” Sihon refused, gathered all his people, and marched out to Jahaz for battle — and Israel defeated him and took his land.',
+    spoils:{ faith:8, score:420, livestock:18, silver:60 }, raiders:{ count:4, hp:160 } },
+  og: { id:'og', name:'Og king of Bashan', scripture:'Numbers 21:33-35', strength:1.5, required:9000,
+    text:'Og king of Bashan marched out with all his people to war at Edrei, his bed of iron a proverb of giants. The Lord said to Moses, “Do not fear him; I have given him into your hand.”',
+    spoils:{ faith:9, score:520, livestock:22, silver:85 }, raiders:{ count:5, hp:190 } },
+  midian: { id:'midian', name:'the Midianites', scripture:'Numbers 31:1-12', strength:1.15, required:12000,
+    text:'The Lord said: “Avenge the people of Israel on the Midianites.” A thousand from every tribe went out, Phinehas with the holy vessels and the trumpets, and the five kings of Midian fell.',
+    spoils:{ faith:10, score:850, livestock:60, silver:130 }, raiders:{ count:5, hp:170 } },
+  arad: { id:'arad', name:'the Canaanite king of Arad', scripture:'Numbers 21:1-3', strength:1.05, required:7000,
+    text:'When the Canaanite king of Arad heard Israel was coming by the road to Atharim, he fought Israel and took some of them captive. Israel vowed to devote their cities, and the Lord delivered them up — Hormah, destruction.' ,
+    spoils:{ faith:7, score:360, livestock:14, silver:45 }, raiders:{ count:4, hp:150 } }
+};
+
+const PRACTICE_RAIDER_SITES = ['Outpost', 'Supply Camp'];
+function practiceRaiderId(station, index){
+  return `practice-${station.id}-${index + 1}`;
+}
+for (const station of STATIONS){
+  PRACTICE_RAIDER_SITES.forEach((site,index) => {
+    const id = practiceRaiderId(station, index);
+    FOES[id] = {
+      id, name:`${station.name} · Raider ${site}`, scripture:'Practice encounter', practice:true,
+      strength:.35, required:1200 + index*400,
+      text:'A small hostile raider camp lies off the trail. Use this encounter to try inquiry, muster and the assault.',
+      spoils:{faith:0, score:15, livestock:1, silver:2}
+    };
+  });
+}
+
+const TUNE = {
+  walk: 3.2, sprint: 1.5,
+  hunger: 0.30, hungerMove: 0.10,
+  hydration: 0.36, hydrationDay: 0.10,
+  staminaDrain: 24, staminaRegen: 16,
+  warmthNight: 1.35, warmthGain: 38, warmthDay: 0.55,
+  fireRadius: 3.6,
+  healthStarve: 3.0, healthThirst: 3.4, healthCold: 2.4,
+  faithCritical: 0.55,
+  pickupRadius: 0.9,
+  stationRadius: 3.1
+};
+
+const SFX = {
+  pickup:'assets/audio/sfx/pickup.wav',
+  water:'assets/audio/sfx/water.mp3',
+  click:'assets/audio/sfx/click.wav',
+  coins:'assets/audio/sfx/coins.mp3',
+  hurt:'assets/audio/sfx/hurt.wav',
+  day:'assets/audio/sfx/day_end.wav',
+  over:'assets/audio/sfx/game_over.wav'
+};
+
+const $ = id => document.getElementById(id);
+const clamp = (v,a,b) => v < a ? a : v > b ? b : v;
+const lerp = (a,b,t) => a + (b-a)*t;
+const dist = (a,b) => Math.hypot(a.x-b.x, a.y-b.y);
+const hash = (x,y) => { const h = Math.sin(x*127.1 + y*311.7) * 43758.5453; return h - Math.floor(h); };
+

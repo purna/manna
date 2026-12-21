@@ -56,11 +56,13 @@ test('all 40 annual catalogues match the precise game calendar and preserve sour
     assert.equal(focus.size,40,'every year should have an individual gameplay focus');
     const encounterNames=json('locales/'+lang+'/encounters.json');
     const code=src('js/game/06-encounters.js');
-    const scheduled=[...code.slice(code.indexOf('const SIEGE_BATTLES = {'),code.indexOf('// The siege levels')).matchAll(/'(\d+)-(\d+)':\s*\{[^}]*?name:'([^']+)'/g)];
+    const scheduled=[...code.slice(code.indexOf('const SIEGE_BATTLES = {'),code.indexOf('// The siege levels')).matchAll(/'([a-z-]+)':\s*\{[^}]*?name:'([^']+)'/g)];
     assert.equal(scheduled.length,6);
-    for (const [,year,month,name] of scheduled){
+    for (const [,id,name] of scheduled){
+      const day=story.byId.get(id).day;
+      const year=Math.floor((day-1)/84)+1,month=Math.floor((day-1)/7)%12+1,d=(day-1)%7+1;
       const key='story.year.'+String(year).padStart(2,'0')+'.timetable';
-      const line=source['story.annualEncounterLine'].replace('{m}',month).replace('{name}',encounterNames[name]);
+      const line=source['story.annualEncounterLine'].replace('{m}',month).replace('{d}',d).replace('{name}',encounterNames[name]);
       assert.ok(source[key].includes(line),key+' missing scheduled encounter '+name);
     }
     assert.deepEqual(merged,source,'the yearly split must reproduce the complete '+lang+' source');
@@ -75,7 +77,7 @@ test('Chronicle groups elapsed years, dated and undated visits, current schedule
   const schedule=encCode.slice(encCode.indexOf('const SIEGE_BATTLES = {'),encCode.indexOf('// The siege levels'));
   const currentDay=3;
   const input={
-    day:84*39+12, // Year 40, month 2
+    day:84*39+12, // Year 40, month 2: no named encounter yet
     story:story.hydrate(null,84*39+12,{}),
     stationVisits:{sinai:{d:2},kadesh:{d:84*8+3},moab:{d:3360},elim:{d:0}},
     routeLog:['sinai','kadesh','marah','elim'],
@@ -94,8 +96,12 @@ test('Chronicle groups elapsed years, dated and undated visits, current schedule
   assert.deepEqual(clone(result.undated.map(s=>s.id)),['marah','elim']);
   assert.equal(result.years[4].diary.length,1);
   assert.equal(result.years[39].diary.length,1);
-  assert.equal(result.years[0].encounters[0].month,5);
-  assert.deepEqual(clone(result.years[39].encounters.map(e=>e.month)),[2],'future encounter months are hidden');
+  assert.equal(result.years[0].encounters[0].month,2);
+  assert.deepEqual(clone(result.years[39].encounters.map(e=>e.day)),[],'future encounters are hidden');
+  input.day=3322; input.story=story.hydrate(null,3322,{});
+  const later=vm.runInContext('storyChronicleData(input)',ctx);
+  assert.deepEqual(clone(later.years[39].encounters.map(e=>e.day)),[3312,3319,3321],'both named encounters in year 40 month 7 are retained');
+  assert.equal(later.years[39].showSummary,false);
   assert.equal(result.years[39].showSummary,false,'current year full story summary must not reveal later events');
   assert.equal(result.years[9].showSummary,true);
   input.day=currentDay;

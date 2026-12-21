@@ -609,6 +609,21 @@ function isoCellElev(ax, ay){
   if (cx<0 || cz<0 || cx>=GEO_CELLS || cz>=GEO_CELLS) return 0;
   return ISO_ELEV[GEO_GRID[cz]?.[cx]] ?? ISO_ELEV.D;
 }
+/* Window-local tiles -> absolute world tiles. */
+const absOf = (v, w) => v + w*GSIZE;
+/* March-progress helpers shared by the chart and its info cards: a halt is
+   reached when its station has been visited, it is the pillar's current
+   goal, or the camp has pitched within a Sabbath day's walk of it. */
+function haltStationIdx(h){ return h.station ? STATIONS.findIndex(s => s.id === h.station) : -1; }
+function haltReached(h){
+  const si = haltStationIdx(h);
+  if (si >= 0 && (state.visited.has(si) || state.stationIndex === si)) return true;
+  if (Math.hypot(h.ax-(CAMP.x+windowGX*GSIZE), h.ay-(CAMP.y+windowGZ*GSIZE)) < 12) return true;
+  return (state.campSites||[]).some(cs => Math.hypot(h.ax-(cs.x+windowGX*GSIZE), h.ay-(cs.y+windowGZ*GSIZE)) < 12);
+}
+function routeReachedOrder(){
+  return ((window.MANNA_ROUTE && MANNA_ROUTE.halts) || []).reduce((max,h) => Math.max(max, haltReached(h) ? h.order : 0), 0);
+}
 
 function drawMap(){
   const c = $('mapCanvas');
@@ -652,7 +667,6 @@ function drawMap(){
   }
 
   // The charted window: every named halt, the camp and Moses, padded.
-  const absOf = (v, w) => v + w*GSIZE;   // window-local -> absolute tiles
   const campAX = absOf(CAMP.x, windowGX), campAY = absOf(CAMP.y, windowGZ);
   const mAX = absOf(state.player.x, windowGX), mAY = absOf(state.player.y, windowGZ);
   let ax0 = Math.min(campAX, mAX), ax1 = Math.max(campAX, mAX);
@@ -829,14 +843,7 @@ function drawMap(){
   // numbered after the atlas example. Legs already walked are inked solid;
   // the road ahead stays a dashed promise. The open leg to the pillar glows.
   const halts = (window.MANNA_ROUTE && MANNA_ROUTE.halts) || [];
-  const haltStationIdx = h => h.station ? STATIONS.findIndex(s => s.id === h.station) : -1;
-  const haltReached = h => {
-    const si = haltStationIdx(h);
-    if (si >= 0 && (state.visited.has(si) || state.stationIndex === si)) return true;
-    if (Math.hypot(h.ax-campAX, h.ay-campAY) < 12) return true;
-    return (state.campSites||[]).some(cs => Math.hypot(h.ax-absOf(cs.x,windowGX), h.ay-absOf(cs.y,windowGZ)) < 12);
-  };
-  const reachedOrder = halts.reduce((max, h) => Math.max(max, haltReached(h) ? h.order : 0), 0);
+  const reachedOrder = routeReachedOrder();
   if (halts.length && mapPurpose !== 'attack'){
     const pts = halts.map(h => ({ h, q: pt(h.ax, h.ay) }));
     mg.lineCap = 'round';
@@ -1116,7 +1123,7 @@ function renderMapInfo(){
   if (mapSelection.kind === 'halt'){
     const h = ((window.MANNA_ROUTE && MANNA_ROUTE.halts) || [])[mapSelection.i];
     if (!h){ mapSelection = null; return renderMapInfo(); }
-    const reached = h.order <= (function(){ let max = 0; for (const x of ((window.MANNA_ROUTE && MANNA_ROUTE.halts) || [])) if (haltReached(x)) max = Math.max(max, x.order); return max; })();
+    const reached = h.order <= routeReachedOrder();
     box.innerHTML =
       `<div class="mi-kicker">${t('Halt {n} of the march', { n: h.order })}${h.region ? ' · '+t(h.region) : ''}</div>` +
       `<h4>${t(h.name)}</h4>` +

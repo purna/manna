@@ -118,6 +118,27 @@
 #ed-sliders input:disabled{opacity:.45;cursor:not-allowed}
 #sm-edit button:disabled{opacity:.4;cursor:not-allowed}
 #ed-export{display:block;width:100%;margin:8px 0 0;color:#f7e4bb;border-color:#d1a447}
+.place-description{margin:8px 0;color:#e0d1b5;font:12px/1.42 system-ui,sans-serif}
+.place-description p{margin:0 0 5px}
+.place-description .place-note{font-size:10px;color:#c8b596}
+.place-links{display:flex;flex-wrap:wrap;gap:5px}
+.place-links a{font:11px/1.3 system-ui,sans-serif;text-decoration:none;color:#f0cd83;border:1px solid #8f6e3c;border-radius:5px;padding:3px 6px}
+.place-links a:hover{background:#7b582c;color:white}
+.sm-plate{width:auto;max-width:min(500px,calc(100% - 92px));max-height:none;overflow:visible}
+#sm-description{max-height:132px;overflow:auto;padding-right:4px;scrollbar-width:thin}
+.sm-plate .place-description span{font:inherit}
+.sm-view-tabs{display:flex;gap:6px;margin-top:7px}
+.sm-view-tabs button{font:12px system-ui,sans-serif;padding:6px 10px;border:1px solid #97723e;border-radius:6px;background:#332312;color:#f7e4bb;cursor:pointer}
+.sm-view-tabs button[aria-pressed="true"],#sm-edit button[aria-pressed="true"],.sm-controls button[aria-pressed="true"]{border-color:#f6d27b;background:#61451e;color:#fff2c5}
+.sm-controls svg{width:20px;height:20px;vertical-align:middle}
+.ed-section{border-top:1px solid #c19a5555;margin-top:12px;padding-top:10px}
+#sm-edit .ed-section h4{font-size:13px;margin-bottom:7px}
+.ed-tools{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+#ed-brush{background:#261a0d;color:var(--ink);border:1px solid var(--line);border-radius:5px;padding:4px}
+#ed-sculpt-status,#ed-export-status{font-size:11px;color:var(--gold);margin:5px 0}
+#sm-edit{bottom:90px;min-height:130px;max-height:none;overflow:auto}
+@media(max-width:600px){.sm-plate{max-width:calc(100% - 76px);max-height:none}#sm-description{max-height:108px;overflow:auto}.sm-plate span{font-size:17px}.sm-plate .place-description{font-size:11px}.sm-plate .place-description .place-note{font-size:9px}.place-links a{font-size:10px}.sm-view-tabs button{font-size:11px;padding:4px 6px}}
+
 #sm-edit .ed-help{font-size:10px;color:#a8916a;margin:4px 0}
 #sceneModal #sceneHost canvas#sceneBig{inset:0;border:0;width:100%!important;height:100%!important}
 @media(max-width:600px){#sm-edit{left:12px;width:min(280px,calc(100vw - 82px));bottom:64px;max-height:calc(100vh - 180px)}.sm-controls{right:12px;bottom:35px;gap:4px}.sm-controls button{width:34px;height:34px}.sm-plate{top:26px;left:28px}.sm-hint{display:none}}
@@ -152,6 +173,7 @@
 <script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
 <script src="../v4/plugins/three.min.js"></script>
 <script src="locations-terrain-wfc.js"></script>
+<script src="locations-viewer-sources.js"></script>
 <script>
 const LEGEND = {"S":{"name":"Sea","color":"#2e7d96","water":true,"walkable":false,"note":"Deep water — the Great Sea the camp crossed. Impassable in play."},"s":{"name":"Shallows","color":"#5fb0c4","water":true,"walkable":false,"note":"Reed flats and shallows along coasts and rivers."},"B":{"name":"Shore sand","color":"#e8d8a8","water":false,"walkable":true,"note":"The beach where the chariots sank."},"D":{"name":"Open desert","color":"#d9c08a","water":false,"walkable":true,"note":"Gravel plain and hammada — most of the journey."},"K":{"name":"Dune field","color":"#eed6a0","water":false,"walkable":true,"note":"Rolling sand hills; slow, heavy walking."},"C":{"name":"Scrubland","color":"#b5a26a","water":false,"walkable":true,"note":"Dry acacia scrub; wood for the camp fires."},"H":{"name":"Hills","color":"#b08a5e","water":false,"walkable":true,"note":"Low rocky hills with stone for building."},"M":{"name":"Mountains","color":"#8a6f85","water":false,"walkable":false,"note":"Sheer massifs — impassable except where a ramp is carved (Sinai)."},"O":{"name":"Oasis","color":"#7fae62","water":false,"walkable":true,"note":"Palms and a spring; water and rest."},"G":{"name":"Grassy plain","color":"#93b462","water":false,"walkable":true,"note":"The green plains of Moab, beside the Jordan."}};
 const GRID = ["DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDssSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDssSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDssSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDssSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDCCCDDDDDDDDDDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDCDCCCCCCDDDDDDDDDDDDssSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDCCCCCCCCCDDDDDDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDCCCCCCCCCCCDDDDDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDCCCCCCCCCCCCDDDDDsDDDssSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDCCCCCCCCCCDDDDDDsDDDDSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDHDHHDDDDDDDDDDDDDDDCCCCCCHCHHHDDDDsDDDssSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDHHHHHHHHDDDDDDDDDDDDCCCCCCHHHHHHHDDssDDssSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDHHHHHHHHDDDDDDDDDDDDDCCDDHHHHHHHHHDDsDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDHHHHHHHHHHDDDDDDDDDDDDDDDDHHHHHHHMMMMsDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDHHHHHHHHHHDDDDDDDDDDDDDDDDHHHHHMMMMMMsDGsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDHHHHHHHHHDDDDDDDDDDDDDDDDDHHHHMMMMMMMGssSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDHHHHHHHHHDDDDDDDDDDDDDDDDDDDDDMMMMMMssGSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDHHHHHHDDDDDDDDDDCCCCCCDDDDDDDMMMMDDssSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDCCCCCCCCCDDDDDDDDDDDDsssSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDCCCCCCCCCCDDDDDDDGDDDssSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDCCCCCCCCCCCDDDDDDGGGDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDCCCCCCCCCCCDDGGGGGGGGssSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDCCCCCCCCCDDGGGGGGGGGGsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDCCCCCCCCCCCGGGGGGGGGssSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDCCCCCCDDGGGGGGGGGGsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDCDCCCDCDDGGGGGGGGGsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDGGGGGGGGGGSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDGGGGGGGDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDODDDDDDDDDDDDDDGDDGDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDOOODDDDDDDDDDDDDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDCDCCCDDOOOODDDDDDDDDDDDDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDCCCCCCDDDOODDDDDDDDDDDDDDDDDDSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDCCCCCCCDDDDDDDMMMMHDDDDDDODDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDCCCCCCDDDDDDDDMMMMHDDDDDDDDDssSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDCCCCDDDDDDDMMMMMHHDDDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDMMMMMHHHDDDDDDDSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDMDMHHHDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDHDDDHHHDDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDHHHHHHDDDDDDDBDSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDHHHHHHDDDDDDDDDSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDHHHHHHDDDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDHHHHHDDDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDHDDDDDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDOOODDDDDDDDDDDDSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDOOODDDDDDDDDDDDSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDKDKKKMKKDDDDDDDDDDDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDKKKMMMMMMDDDDDDDDDDDDDDDDSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDKDKKMMMMMMMMDDDDDDDDDDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDKDKKKMMMMMMMMDDDDDDDDDDDDDDDSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDKKKKKMMMMMDDDDDDDDDDDDDDDDssSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDKKKKKKKDDKMDMDDDKKKKKDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDKDKDKKDMMMMMDKDKKKKKDKDDDssSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDMMMMMMKKKKKKKKDKDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDMMMMMMKKKKKKKKKDDDDDSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDMMMMMKKKKKKKKKKDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDKKKKKKKKKKKDDDDssSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDKKKKKKKKKKKDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDKKKKKKKKKDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDKKKKKKKKKDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDKKDKKKDDDDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDssSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDssSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDssSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSS"];
@@ -361,210 +383,11 @@ function snapCell(site){
   }
   return [cx0, cy0];
 }
-function renderScene(cv, site, cam, geo){
-  cam=cam||cv.__cam||{z:1,px:0,py:0};
-  const generated=terrainFor(site);
-  if(generated){MannaLocationWFC.draw(cv,generated,cam,editOf(site).layers!==false);return;}
-  geo = geo || cv.__geo || { COLS:6, ROWS:6, TW:92, TH:46, STEP:13 };
-  const g = cv.getContext('2d');
-  const W = cv.width, H = cv.height;
-  const rng = mulberry32(hash32(site.id + 'v'));
-  const kind = KIND(site);
-  const COLS = geo.COLS, ROWS = geo.ROWS;
-  const z = cam.z, TW = geo.TW*z, TH = geo.TH*z, STEP = geo.STEP*z;
-  const spanY = (ROWS + COLS - 2) * TH/2 + TH + 4*STEP;
-  const ox = W/2 + cam.px, oy = Math.max(TH, (H - spanY)/2 + TH/2 + 14) + cam.py;
-
-  // centre the mini on the same snapped cell the 3D engine uses, so the card shows the site's real biome (sea, grass, hills...)
-  const [scx, scy] = snapCell(site);
-  const ccx = Math.max(0, Math.min(107, scx));
-  const ccy = Math.max(0, Math.min(107, scy));
-  const codes = [];
-  for (let r = 0; r < ROWS; r++){
-    codes[r] = [];
-    for (let c = 0; c < COLS; c++){
-      const gy = Math.max(0, Math.min(107, ccy + r - (ROWS>>1)));
-      const gx = Math.max(0, Math.min(107, ccx + c - (COLS>>1)));
-      codes[r][c] = GRID[gy][gx];
-    }
-  }
-  const nz = tileNoise(site.id + 'h');
-  const elev = (r, c) => {
-    if (r < 0 || c < 0 || r >= ROWS || c >= COLS) return 0;
-    const k = codes[r][c], n = nz((ccx+c-3)/108, (ccy+r-3)/108);
-    if (k === 'M') return 2 + Math.round(n*2);
-    if (k === 'H') return 1 + (n > 0.6 ? 1 : 0);
-    if ((k === 'D' || k === 'K') && n > 0.84) return 1;
-    return 0;
-  };
-  const water = (r, c) => (r < 0 || c < 0 || r >= ROWS || c >= COLS) ? false : codes[r][c] === 'S' || codes[r][c] === 's';
-  const tileXY = (r, c) => ({ x: ox + (c - r) * TW/2, y: oy + (r + c) * TH/2 - elev(r,c)*STEP });
-
-  g.clearRect(0,0,W,H);
-  const bg = g.createLinearGradient(0,0,0,H);
-  bg.addColorStop(0,'#1a1208'); bg.addColorStop(.45,'#160f07'); bg.addColorStop(1,'#0f0a04');
-  g.fillStyle = bg; g.fillRect(0,0,W,H);
-  g.save();
-  g.beginPath(); g.rect(0,0,W,H); g.clip();
-
-  /* ground: the real cells */
-  for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++){
-    const e = elev(r,c), k = codes[r][c];
-    const { x, y } = tileXY(r,c);
-    const wat = water(r,c);
-    const pal = ISO_PAL[k] || ISO_PAL.D;
-    const col = shade(pal[(r*7+c*13)%pal.length], nz((ccx+c)/31, (ccy+r)/31)*0.16 - 0.08);
-    const dn = (rr,cc) => (rr<0||cc<0||rr>=ROWS||cc>=COLS) ? e : elev(rr,cc);
-    const dS = e - dn(r+1,c), dE = e - dn(r,c+1);
-    if (dS > 0){
-      g.fillStyle = shade(pal[1], -0.36);
-      g.beginPath(); g.moveTo(x-TW/2, y); g.lineTo(x, y+TH/2); g.lineTo(x, y+TH/2+dS*STEP); g.lineTo(x-TW/2, y+dS*STEP); g.closePath(); g.fill();
-      g.strokeStyle = 'rgba(60,40,20,.28)'; g.lineWidth = 1;
-      for (let st = 1; st <= dS; st++){ g.beginPath(); g.moveTo(x-TW/2+2, y+st*STEP); g.lineTo(x-2, y+TH/4+st*STEP); g.stroke(); }
-    }
-    if (dE > 0){
-      g.fillStyle = shade(pal[1], -0.5);
-      g.beginPath(); g.moveTo(x+TW/2, y); g.lineTo(x, y+TH/2); g.lineTo(x, y+TH/2+dE*STEP); g.lineTo(x+TW/2, y+dE*STEP); g.closePath(); g.fill();
-    }
-    g.fillStyle = col;
-    g.beginPath(); g.moveTo(x, y-TH/2); g.lineTo(x+TW/2, y); g.lineTo(x, y+TH/2); g.lineTo(x-TW/2, y); g.closePath(); g.fill();
-    g.strokeStyle = 'rgba(70,44,20,.09)'; g.lineWidth = 1; g.stroke();
-    if (wat){
-      g.fillStyle = 'rgba(150,230,245,.16)'; g.fill();
-      g.fillStyle = 'rgba(255,255,255,.13)';
-      g.beginPath(); g.ellipse(x + (rng()-0.5)*16, y + (rng()-0.5)*5, 12, 3, 0, 0, 7); g.fill();
-      if (!water(r+1,c) || !water(r,c+1)){
-        g.strokeStyle = 'rgba(240,248,250,.4)'; g.lineWidth = 1.4;
-        g.beginPath(); g.moveTo(x-TW/2+4, y+TH/4); g.quadraticCurveTo(x, y+TH/2+3, x+TW/2-4, y+TH/4); g.stroke();
-      }
-    } else if (k === 'K' || k === 'D'){
-      g.strokeStyle = 'rgba(120,80,40,.14)'; g.lineWidth = 1;
-      for (let rp = 0; rp < 2; rp++){
-        const yy = y - 5 + rp*9;
-        g.beginPath(); g.moveTo(x-16, yy); g.quadraticCurveTo(x, yy-3.5, x+16, yy); g.stroke();
-      }
-      if (k === 'D' && rng() < 0.3){ g.fillStyle = 'rgba(120,90,50,.4)'; g.fillRect(x+(rng()-0.5)*20, y+(rng()-0.5)*9, 1.8, 1.8); }
-    } else if (k === 'C' && rng() < 0.3){
-      g.strokeStyle = 'rgba(124,143,78,.5)'; g.lineWidth = 1.2;
-      g.beginPath(); g.moveTo(x-5, y+2); g.lineTo(x-2.5, y-1.5); g.moveTo(x+2.5, y+2); g.lineTo(x+5, y-1.5); g.stroke();
-    } else if (k === 'G' && rng() < 0.4){
-      g.fillStyle = 'rgba(90,130,60,.3)';
-      g.beginPath(); g.ellipse(x, y, 10, 3.6, 0, 0, 7); g.fill();
-    } else if ((k === 'M' || k === 'H') && rng() < 0.3){
-      g.fillStyle = 'rgba(60,44,30,.35)'; g.fillRect(x+(rng()-0.5)*24, y+(rng()-0.5)*9, 2.2, 1.8);
-    }
-  }
-
-  /* props: [r, c, draw-at-origin] painted in order, scaled with the camera */
-  const props = [];
-  const flat = [];
-  for (let r = 1; r < ROWS-1; r++) for (let c = 1; c < COLS-1; c++){
-    if (!water(r,c) && elev(r,c) === 0 && codes[r][c] !== 'K') flat.push([r,c]);
-  }
-  flat.sort((a,b) => (Math.abs(a[0]-ROWS/2)+Math.abs(a[1]-COLS/2)) - (Math.abs(b[0]-ROWS/2)+Math.abs(b[1]-COLS/2)));
-  const near = flat.slice();
-  const pick = () => near.length ? near.splice(Math.floor(rng()*Math.min(6,near.length)),1)[0] || near.pop() : null;
-  const take = (fn) => { const rc = pick(); if (rc) props.push([rc[0], rc[1], fn]); };
-
-  if (kind === 'camp'){
-    const big = COLS >= 8;
-    /* the camp centres on the most central dry cell — dunes and low rises are fine */
-    const dry = [];
-    for (let r = 1; r < ROWS-1; r++) for (let c = 1; c < COLS-1; c++) if (!water(r,c)) dry.push([r,c]);
-    dry.sort((a,b) => (Math.abs(a[0]-ROWS/2)+Math.abs(a[1]-COLS/2)) - (Math.abs(b[0]-ROWS/2)+Math.abs(b[1]-COLS/2)));
-    const mid = dry[0] || [ROWS>>1, COLS>>1];
-    props.push([mid[0], mid[1], (g2) => drawTabernacle(g2, big ? 1 : .55, rng)]);
-    /* the pillar of cloud and fire stands over the court in every camping scene */
-    props.push([mid[0], mid[1], (g2) => drawPillar(g2, rng)]);
-    /* tribal quarters: rings of tents sized to the population, fires between them, banners on the outer ring */
-    const nTents = Math.min(tentsFor(site), big ? 30 : 12);
-    const spots = [];
-    for (let ring = 2; ring <= (big ? 4 : 2) && spots.length < nTents; ring++){
-      for (let dr = -ring; dr <= ring && spots.length < nTents; dr++)
-        for (let dc = -ring; dc <= ring && spots.length < nTents; dc++){
-          if (Math.max(Math.abs(dr), Math.abs(dc)) !== ring) continue;
-          const r = mid[0]+dr, c = mid[1]+dc;
-          if (r < 1 || c < 1 || r > ROWS-2 || c > COLS-2) continue;
-          if (!water(r,c)) spots.push([r,c]);
-        }
-    }
-    const trims = ['#7a2320','#2e4a6b','#3d5a35','#8a6a2a'];
-    spots.forEach(([r,c], i) => {
-      const ring = Math.max(Math.abs(r-mid[0]), Math.abs(c-mid[1]));
-      if (ring === 2 && i % 2 === 0) props.push([r, c, (g2) => drawMarquee(g2, rng, trims[i%4])]);
-      else if (i % 6 === 5) props.push([r, c, (g2) => drawDome(g2, rng)]);
-      else props.push([r, c, (g2) => drawTent(g2, rng, rng() < 0.5 ? '#b89b6a' : '#4a3a26')]);
-      if (i % 2 === 1){
-        const fr = r + (c > mid[1] ? 1 : -1);
-        if (fr >= 0 && fr < ROWS && !water(fr, c)) props.push([fr, c, (g2) => drawFire(g2, big ? 1 : 0.8)]);
-      }
-      if (i % 5 === 4){
-        const br = r + (r < mid[0] ? -1 : 1);
-        if (br >= 0 && br < ROWS && !water(br, c)) props.push([br, c, (g2) => drawBanner(g2, trims[i%4])]);
-      }
-    });
-    if (site.qualities.water >= 3) take((g2) => drawWell(g2));
-    else if (site.qualities.water >= 2) take((g2) => drawWell(g2));
-    take((g2) => drawPen(g2, rng));
-    if (big) take((g2) => drawPen(g2, rng));
-    for (let i = 0; i < (big ? 14 : 8); i++) take((g2) => drawPerson(g2, rng));
-    for (let i = 0; i < (big ? 10 : 5); i++) take((g2) => drawSheep(g2, rng));
-    for (let i = 0; i < (big ? 16 : 8); i++) take((g2) => {
-      g2.fillStyle = 'rgba(255,224,130,.95)';
-      const sx = (rng()-0.5)*14, sy = -4 + (rng()-0.5)*10;
-      g2.fillRect(sx-0.7, sy-2.6, 1.4, 5.2); g2.fillRect(sx-2.6, sy-0.7, 5.2, 1.4);
-    });
-  } else if (kind === 'battle'){
-    const btrims = ['#7a2320','#8a6a2a','#5a2320'];
-    for (let i = 0; i < 6; i++) take((g2) => drawMarquee(g2, rng, btrims[i%3]));
-    for (let i = 0; i < 4; i++) take((g2) => drawTent(g2, rng, '#7a3b30'));
-    for (let i = 0; i < 9; i++) take((g2) => drawSpear(g2, rng));
-    for (let i = 0; i < 3; i++) take((g2) => drawFire(g2, 0.95));
-    for (let i = 0; i < 3; i++) take((g2) => drawPerson(g2, rng));
-    const bc = flat[Math.floor(flat.length/2)] || [3,3];
-    props.push([bc[0], bc[1], (g2) => drawBanner(g2, '#5a2320')]);
-    const tr2 = flat[flat.length-1] || [4,4];
-    props.push([tr2[0], tr2[1], (g2) => drawTower(g2)]);
-    for (let i = 0; i < 4; i++) take((g2) => drawPerson(g2, rng));
-  } else {
-    for (let i = 0; i < 2; i++) take((g2) => drawTent(g2, rng, '#a8916a'));
-    props.push([(flat[0]||[3,3])[0], (flat[0]||[3,3])[1], (g2) => drawFire(g2, 0.8)]);
-    const rc = flat[flat.length-1] || [4,4];
-    props.push([rc[0], rc[1], (g2) => drawTower(g2)]);
-  }
-
-  /* vegetation and rocks, straight from the terrain codes */
-  for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++){
-    const k = codes[r][c];
-    if (water(r,c)) continue;
-    if (elev(r,c) > 0){
-      if (k === 'H' && rng() < 0.25) props.push([r, c, (g2) => drawConifer(g2, rng)]);
-      continue;
-    }
-    if (k === 'O' && rng() < 0.7) props.push([r, c, (g2) => drawPalm(g2, rng)]);
-    else if ((k === 'C' || k === 'G') && rng() < 0.2) props.push([r, c, (g2) => drawAcacia(g2, rng)]);
-    else if ((k === 'H' || k === 'M' || k === 'D') && rng() < 0.16) props.push([r, c, (g2) => drawRock(g2, rng)]);
-    else if (k === 'B'){
-      if (rng() < 0.18) props.push([r, c, (g2) => drawPalm(g2, rng)]);
-      else if (rng() < 0.4) props.push([r, c, (g2) => drawReeds(g2, rng)]);
-    }
-  }
-  const pf = geo.TW / 92;   /* props scale with the tile size */
-  props.sort((a,b) => (a[0]+a[1]) - (b[0]+b[1]));
-  for (const [r, c, fn] of props){
-    const { x, y } = tileXY(r, c);
-    g.save(); g.translate(x, y - 2*z); g.scale(z*pf, z*pf);
-    fn(g);
-    g.restore();
-  }
-  const amb = g.createRadialGradient(W/2, H*0.45, 40, W/2, H*0.5, Math.max(W, H)*0.72);
-  amb.addColorStop(0, 'rgba(255,196,120,.10)');
-  amb.addColorStop(0.6, 'rgba(255,180,100,.03)');
-  amb.addColorStop(1, 'rgba(15,8,0,.30)');
-  g.fillStyle = amb; g.fillRect(0, 0, W, H);
-  g.restore();
+function renderScene(cv,site,cam,geo){
+  if(!site)return;
+  const generated=overviewFor(site);
+  MannaLocationWFC.draw(cv,generated,cam||cv.__cam||{z:1,px:0,py:0},editOf(site)?.layers!==false);
 }
-
 function drawTent(g, rng, cloth){
   const w = 30 + rng()*8, h = 23 + rng()*6;
   g.fillStyle = 'rgba(0,0,0,.4)';
@@ -883,12 +706,13 @@ function ensureSceneModal(){
   m.id = 'sceneModal';
   m.hidden = true;
   m.innerHTML =
-    '<div class="sm-plate"><b id="sm-kind"></b><span id="sm-name"></span><i id="sm-scr"></i><div id="sm-sea"></div></div>' +
+    '<div class="sm-plate"><b id="sm-kind"></b><span id="sm-name"></span><i id="sm-scr"></i><div id="sm-sea"></div><div id="sm-description"></div><div class="sm-view-tabs"><button data-sm="terrain" aria-pressed="true">Terrain overview</button><button data-sm="3d" aria-pressed="false">3D scene</button></div></div>' +
     '<div id="sceneHost"><canvas id="sceneBig"></canvas></div>' +
     '<div class="sm-chips" id="sm-chips"></div>' +
     '<div class="sm-controls">' +
       '<button data-sm="in" aria-label="Zoom in">+</button>' +
       '<button data-sm="out" aria-label="Zoom out">&minus;</button>' +
+      '<button data-sm="pan" aria-label="Pan tool" aria-pressed="true" title="Pan tool"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>' +
       '<button data-sm="left" aria-label="Orbit left">&#8634;&#8592;</button>' +
       '<button data-sm="right" aria-label="Orbit right">&#8594;&#8634;</button>' +
       '<button data-sm="panup" aria-label="Pan up">&uarr;</button>' +
@@ -916,9 +740,15 @@ function ensureSceneModal(){
         '<button data-ed="newseed">New seed</button>' +
         '<button data-ed="apply" class="ed-apply">Apply</button>' +
         '<button data-ed="resetreal">Reset to real</button></div>' +
-      '<button type="button" id="ed-export" data-ed="export" disabled>Export terrain to Manna (JSON)</button>' +
-      '<div class="ed-help">Import the downloaded scene from the repository using npm run terrain:import -- &lt;file&gt;.</div>' +
-      '<div class="ed-hint">28 × 28 cells, regenerated across the entire site and surrounding terrain. Weights guide WFC; coasts and hills transition naturally. The sea stays where the real map places it by default. Apply or New seed rebuilds both views.</div>' +
+      '<div class="ed-hint">28 × 28 cells. WFC weights control the entire site; the real sea stays locked by default.</div>' +
+      '<section class="ed-section"><h4>Shape the terrain</h4><div class="ed-tools">' +
+      '<button data-tool="pan" aria-pressed="true">Pan</button><button data-tool="raise" aria-pressed="false">Raise +</button><button data-tool="lower" aria-pressed="false">Lower −</button></div>' +
+      '<label class="ed-row"><span>Brush size</span><select id="ed-brush"><option value="0">1 cell</option><option value="1">3 × 3</option><option value="2">5 × 5</option></select></label>' +
+      '<div class="ed-tools"><button data-ed="undoheight">Undo stroke</button><button data-ed="resetheight">Reset heights</button></div>' +
+      '<p id="ed-sculpt-status" role="status">Choose Raise or Lower, then click or drag on the terrain. Water and the centre are protected.</p></section>' +
+      '<section class="ed-section"><h4>Export scene</h4><p class="ed-help">Export the biome grid, the sculpted height levels and preview layers. The game protects fixed camp and station foundations.</p>' +
+      '<button type="button" id="ed-export" data-ed="export">Export terrain to Manna (JSON)</button>' +
+      '<p id="ed-export-status" role="status"></p><div class="ed-help">Preview the import from the repository using <code>npm run terrain:import -- &lt;file&gt; --dry-run</code>.</div></section>' +
     '</div>' +
     '<div class="sm-hint" id="sm-hint">drag to explore &middot; wheel to zoom</div>';
   document.body.appendChild(m);
@@ -932,9 +762,11 @@ function ensureSceneModal(){
       if (db === 'edit'){
         const p = document.getElementById('sm-edit');
         p.hidden = !p.hidden;
-        if (!p.hidden) fillEditPanel(cv.__site);
+        if (!p.hidden){fillEditPanel(cv.__site);fitEditor();}
         return;
       }
+      if(db==='terrain'||db==='3d'){m.__terrainOnly=db==='terrain';m.__pan3d=false;reopenScene(cv.__site);setTool('pan');return;}
+      if(db==='pan'){if(eng){m.__pan3d=!m.__pan3d;eng.setPanMode?.(m.__pan3d);b.setAttribute('aria-pressed',String(m.__pan3d));}else setTool('pan');return;}
       if (db === 'panup'){ eng ? eng.pan(0, -4) : pan2d(cv, 0, -46); return; }
       if (db === 'pandown'){ eng ? eng.pan(0, 4) : pan2d(cv, 0, 46); return; }
       if (db === 'panleft'){ eng ? eng.pan(-4, 0) : pan2d(cv, -46, 0); return; }
@@ -952,6 +784,7 @@ function ensureSceneModal(){
       else closeScene();
       return;
     }
+    const tool=e.target.closest('[data-tool]');if(tool){if(tool.dataset.tool==='pan'&&m.__engine3d){m.__pan3d=true;m.__engine3d.setPanMode?.(true);}setTool(tool.dataset.tool);return;}
     const eb = e.target.closest('[data-ed]');
     if (eb){
       const site = cv.__site;
@@ -966,25 +799,26 @@ function ensureSceneModal(){
       else if (db === 'newseed' || db === 'apply'){
         const ed = EDITS[site.id] || (EDITS[site.id] = {});
         ed.custom = db==='newseed' || document.getElementById('ed-custom').checked;
+        ed.baseMode='wfc';
         ed.weights=readSliders();
         ed.layers=document.getElementById('ed-layers').checked;
         ed.seaLocked=document.getElementById('ed-sealock').checked;
         ed.seed=db==='newseed'?(Math.random()*4294967296)>>>0:Number(document.getElementById('ed-seed').value)>>>0;
-        try{applyEdits(site);m.__terrainOnly=ed.custom;reopenScene(site);refreshCard(site);fillEditPanel(site);}
+        try{applyEdits(site);m.__terrainOnly=true;reopenScene(site);refreshCard(site);fillEditPanel(site);}
         catch(err){document.getElementById('ed-status').textContent=err.message;}
       }
       else if(db==='export'){
-        try{downloadTerrain(site);document.getElementById('ed-status').textContent='Terrain JSON exported for '+site.name+'.';}
-        catch(err){document.getElementById('ed-status').textContent=err.message;}
+        try{downloadTerrain(site);document.getElementById('ed-export-status').textContent='Terrain JSON exported for '+site.name+'.';}
+        catch(err){document.getElementById('ed-export-status').textContent=err.message;}
       }
       else if(db==='terrain'||db==='3d'){
-        m.__terrainOnly=db==='terrain';
-        reopenScene(site);
-        fillEditPanel(site);
+        m.__terrainOnly=db==='terrain';m.__pan3d=false;
+        reopenScene(site);setTool('pan');fillEditPanel(site);
       }
+      else if(db==='undoheight'||db==='resetheight'){restoreHeights(site,db==='undoheight');}
       else if (db === 'resetreal'){
         delete EDITS[site.id];
-        m.__terrainOnly=false;
+        m.__terrainOnly=true;HEIGHT_UNDO.delete(site.id);setTool('pan');
         applyEdits(site); reopenScene(site); refreshCard(site); fillEditPanel(site);
       }
       return;
@@ -1010,15 +844,16 @@ function reopenScene(site){
   const data=terrainFor(site);
   document.getElementById('sm-sea').innerHTML=seaBadge(site);
   const token=m.__sceneToken=(m.__sceneToken||0)+1;
-  const wants3D=!(m.__terrainOnly&&data);
+  const wants3D=!m.__terrainOnly;
   let eng=wants3D?engineFor(site):null;
   const input={...site,capacity:EDITS[site.id]?.tents?EDITS[site.id].tents*2600:site.capacity,
     wfcTerrain:data,wfcOrigin:data?snapCell(site):null};
   if(eng){
-    try{if(eng.open(host,input)){cv.__engine=eng;m.__engine3d=eng;cv.style.display='none';}else eng.close();}
+    try{if(eng.open(host,input)){cv.__engine=eng;m.__engine3d=eng;cv.style.display='none';eng.setPanMode?.(!!m.__pan3d);}else eng.close();}
     catch(err){console.warn('3D scene unavailable; using isometric preview',err);eng.close();}
   }
-  cv.__cam={z:1,px:0,py:0,rot:0};
+  cv.__cam={z:1,px:0,py:0,rot:0};cv.__wfcHover=null;
+  m.querySelector('[data-sm="terrain"]').setAttribute('aria-pressed',String(m.__terrainOnly));m.querySelector('[data-sm="3d"]').setAttribute('aria-pressed',String(!m.__terrainOnly));
   sizeSceneModal();
   if(!cv.__engine)renderScene(cv,site,cv.__cam,cv.__geo);
   document.getElementById('sm-hint').textContent=cv.__engine?'drag to orbit · shift-drag to pan · wheel to zoom':'drag to pan · wheel to zoom · rotate with the arrow controls';
@@ -1038,7 +873,7 @@ function refreshCard(site){
   if(card&&card.__cv){
     card.__cv.__cam={z:1,px:0,py:0,rot:0};
     renderScene(card.__cv,site,card.__cv.__cam,card.__cv.__geo);
-    card.querySelector('.scene-hint').textContent=terrainFor(site)?'28 × 28 WFC terrain · click to explore':'600 m × 600 m · drag to explore';
+    card.querySelector('.scene-hint').textContent='28 × 28 terrain overview · click to edit';
     const badge=card.querySelector('.sea-badge');if(badge)badge.innerHTML=seaBadge(site);
   }
 }
@@ -1067,7 +902,8 @@ function fillEditPanel(site){
   const seaSlider=host.querySelector('[data-k="S"]');
   const syncSea=()=>{seaSlider.disabled=lock.checked;seaSlider.title=lock.checked?'Sea footprint is fixed by real geography':'Sea weight for free generation';};
   lock.onchange=syncSea;syncSea();
-  document.getElementById('ed-export').disabled=!ed.custom;
+  document.getElementById('ed-export').disabled=false;
+  updateHeightStatus(site);
   host.querySelectorAll('input').forEach(sl=>sl.addEventListener('input',()=>sl.nextElementSibling.value=sl.value));
   document.getElementById('ed-status').textContent=ed.custom?'784 cells · seed '+(ed.seed??1234):'Real geography';
 }
@@ -1088,25 +924,32 @@ function loadEngine(site){
   }));
   return ENGINE_LOADS.get(name);
 }
+function fitEditor(){
+  const panel=document.getElementById('sm-edit'),plate=document.querySelector('#sceneModal .sm-plate');
+  if(panel&&!panel.hidden&&plate){panel.style.top=Math.min(innerHeight-210,plate.getBoundingClientRect().bottom+10)+'px';}
+}
 function sizeSceneModal(){
   const cv = document.getElementById('sceneBig');
   cv.width = Math.max(640, window.innerWidth - 90);
   cv.height = Math.max(420, window.innerHeight - 120);
   if (cv.__site && !cv.__engine) renderScene(cv, cv.__site, cv.__cam, cv.__geo);
   if (cv.__engine) cv.__engine.resize();
+  fitEditor();
 }
 function openScene(site){
   const m = ensureSceneModal();
   const cv = document.getElementById('sceneBig');
   document.getElementById('sm-edit').hidden=true;
   cv.__site=site;cv.__geo={COLS:8,ROWS:8,TW:120,TH:60,STEP:17};
-  m.__terrainOnly=!!terrainFor(site);
+  m.__terrainOnly=true;m.__pan3d=false;setTool('pan');
   m.hidden=false;document.body.style.overflow='hidden';
   reopenScene(site);
   const kind = KIND(site);
   document.getElementById('sm-kind').textContent = kind === 'camp' ? 'Camp ' + site.order : kind;
   document.getElementById('sm-name').textContent = site.name;
   document.getElementById('sm-scr').textContent = site.scripture || '';
+  document.getElementById('sm-description').replaceChildren(locationDescription(site));
+  fitEditor();
   const isCamp = kind === 'camp';
   const chips = isCamp
     ? Object.entries(site.qualities).map(([k,v]) =>
@@ -1139,34 +982,43 @@ function zoomScene(cv, site, factor){
 }
 function wireScene(cv, site){
   const current=()=>site||cv.__site;
-  let drag = null;
-  cv.style.touchAction = 'none';
-  cv.addEventListener('pointerdown', e => {
-    drag = { x: e.clientX, y: e.clientY }; cv.__moved=false;
-    cv.setPointerCapture(e.pointerId);
+  let drag=null,stroke=null;
+  const modal=cv.id==='sceneBig';
+  cv.style.touchAction='none';
+  cv.addEventListener('pointerdown',e=>{
+    if(e.button!==0)return;
+    cv.__moved=false;cv.setPointerCapture(e.pointerId);
+    if(modal&&SCULPT_TOOL!=='pan'&&!cv.__engine){
+      const hit=MannaLocationWFC.pickTile(cv,e.clientX,e.clientY);if(!hit)return;
+      stroke={site:current(),visited:new Set(),before:overviewFor(current()).heightLevels.slice(),changed:0};
+      sculptAt(cv,stroke,hit);return;
+    }
+    drag={x:e.clientX,y:e.clientY};
   });
-  cv.addEventListener('pointermove', e => {
-    if (!drag) return;
-    const cam = cv.__cam;if(!cam)return;
+  cv.addEventListener('pointermove',e=>{
+    if(stroke){const hit=MannaLocationWFC.pickTile(cv,e.clientX,e.clientY);if(hit)sculptAt(cv,stroke,hit);return;}
+    if(!drag){
+      if(modal&&SCULPT_TOOL!=='pan'&&!cv.__engine){
+        const hit=MannaLocationWFC.pickTile(cv,e.clientX,e.clientY),old=cv.__wfcHover;
+        if(hit?.x!==old?.x||hit?.z!==old?.z){cv.__wfcHover=hit;renderScene(cv,current(),cv.__cam);}
+      }
+      return;
+    }
+    const cam=cv.__cam;if(!cam)return;
     if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>2)cv.__moved=true;
     const scaleX=cv.width/Math.max(1,cv.clientWidth),scaleY=cv.height/Math.max(1,cv.clientHeight);
-    cam.px += (e.clientX - drag.x)*scaleX;
-    cam.py += (e.clientY - drag.y)*scaleY;
-    cam.px = Math.max(-cv.width*0.75, Math.min(cv.width*0.75, cam.px));
-    cam.py = Math.max(-cv.height*0.75, Math.min(cv.height*0.75, cam.py));
-    drag = { x: e.clientX, y: e.clientY };
-    renderScene(cv, current(), cam);
+    cam.px=Math.max(-cv.width*.75,Math.min(cv.width*.75,cam.px+(e.clientX-drag.x)*scaleX));
+    cam.py=Math.max(-cv.height*.75,Math.min(cv.height*.75,cam.py+(e.clientY-drag.y)*scaleY));
+    drag={x:e.clientX,y:e.clientY};renderScene(cv,current(),cam);
   });
-  cv.addEventListener('pointerup', () => { drag = null; });
-  cv.addEventListener('pointercancel', () => { drag = null; });
-  cv.addEventListener('wheel', e => {
-    e.preventDefault();
-    zoomScene(cv, current(), e.deltaY < 0 ? 1.2 : 1/1.2);
-  }, { passive:false });
-  cv.addEventListener('dblclick', () => {
-    cv.__cam = { z:1, px:0, py:0 };
-    renderScene(cv, current(), cv.__cam);
-  });
+  const finish=()=>{drag=null;if(stroke){
+    if(stroke.changed){rememberHeight(stroke.site,stroke.before);persistEdits();refreshCard(stroke.site);updateHeightStatus(stroke.site);}
+    stroke=null;
+  }};
+  cv.addEventListener('pointerup',finish);cv.addEventListener('pointercancel',finish);
+  cv.addEventListener('pointerleave',()=>{if(!stroke&&cv.__wfcHover){cv.__wfcHover=null;renderScene(cv,current(),cv.__cam)}});
+  cv.addEventListener('wheel',e=>{e.preventDefault();zoomScene(cv,current(),e.deltaY<0?1.2:1/1.2)},{passive:false});
+  cv.addEventListener('dblclick',()=>{if(!modal||SCULPT_TOOL==='pan'){cv.__cam={z:1,px:0,py:0,rot:0};renderScene(cv,current(),cv.__cam)}});
 }
 let filter = 'all';
 /* ---------- v2 scene editor: per-site biome + tent overrides ---------- */
@@ -1180,7 +1032,60 @@ function tentsFor(site){
 }
 /* The same full data set drives the card, layered overview and 3D adapter.
    Canonical geography remains untouched and is restored by Reset to real. */
-const WFC_CACHE=new Map();
+const WFC_CACHE=new Map(),AUTHORED_CACHE=new Map(),HEIGHT_UNDO=new Map();
+let SCULPT_TOOL='pan';
+function setTool(tool){
+ if(!['pan','raise','lower'].includes(tool))return;
+ const m=document.getElementById('sceneModal'),cv=document.getElementById('sceneBig');
+ if(tool!=='pan'&&m?.__engine3d){m.__terrainOnly=true;m.__pan3d=false;reopenScene(cv.__site);}
+ SCULPT_TOOL=tool;
+ m?.querySelectorAll('[data-tool]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.tool===tool)));
+ m?.querySelector('[data-sm="pan"]')?.setAttribute('aria-pressed',String(tool==='pan'&&!m.__engine3d||!!m.__pan3d));
+ if(cv){cv.style.cursor=tool==='pan'?'grab':'crosshair';cv.__wfcHover=null;if(cv.__site&&!cv.__engine)renderScene(cv,cv.__site,cv.__cam);}
+}
+function authoredTerrain(site){
+ if(!AUTHORED_CACHE.has(site.id))AUTHORED_CACHE.set(site.id,MannaLocationWFC.fromGeography(realCoast(site).sample,hash32(site.id)));
+ return AUTHORED_CACHE.get(site.id);
+}
+function overviewFor(site){return terrainFor(site)||authoredTerrain(site)}
+function persistEdits(){try{localStorage.setItem('manna-locations-v3-edits',JSON.stringify(EDITS))}catch(_){}}
+function ensureEditable(site){
+ let e=editOf(site);
+ if(!e?.custom){
+  e=EDITS[site.id]={...(e||{}),custom:true,baseMode:'authored',seed:hash32(site.id),weights:defaultWeights(site),seaLocked:true,heightLevels:MannaLocationWFC.EMPTY_HEIGHTS()};
+  WFC_CACHE.delete(site.id);
+ }
+ const data=terrainFor(site);
+ e.heightLevels=data.heightLevels;
+ return data;
+}
+function sculptAt(cv,stroke,hit){
+ const preview=overviewFor(stroke.site),radius=Number(document.getElementById('ed-brush').value)||0;
+ // Don't convert an untouched geographic scene to a custom scene on a blocked click.
+ if(radius===0&&(MannaLocationWFC.protectedCell(hit.x,hit.z)||'Ss'.includes(preview.grid[hit.z][hit.x]))){
+  document.getElementById('ed-sculpt-status').textContent='Water and central site cells are protected.';return;
+ }
+ const data=ensureEditable(stroke.site);
+ const changed=MannaLocationWFC.sculpt(data,hit.x,hit.z,SCULPT_TOOL==='raise'?1:-1,radius,stroke.visited);
+ stroke.changed+=changed;cv.__wfcHover=hit;renderScene(cv,stroke.site,cv.__cam);
+ document.getElementById('ed-sculpt-status').textContent='Stroke: '+stroke.changed+' cells edited · click or drag to continue.';
+}
+function rememberHeight(site,before){let list=HEIGHT_UNDO.get(site.id)||[];list.push(before.slice());HEIGHT_UNDO.set(site.id,list.slice(-30));}
+function updateHeightStatus(site){
+ const e=editOf(site),count=(e?.heightLevels||[]).filter(Number.isInteger).length;
+ const status=document.getElementById('ed-sculpt-status');if(status)status.textContent=count+' height overrides · raise/lower dry cells (0–4). Water and central site protected.';
+ const undo=document.querySelector('[data-ed="undoheight"]');if(undo)undo.disabled=!(HEIGHT_UNDO.get(site.id)||[]).length;
+ const reset=document.querySelector('[data-ed="resetheight"]');if(reset)reset.disabled=!count;
+}
+function restoreHeights(site,undo){
+ const e=editOf(site);if(!e?.custom)return;
+ const list=HEIGHT_UNDO.get(site.id)||[];
+ if(undo){if(!list.length)return;e.heightLevels=list.pop();}
+ else{rememberHeight(site,e.heightLevels||MannaLocationWFC.EMPTY_HEIGHTS());e.heightLevels=MannaLocationWFC.EMPTY_HEIGHTS();}
+ applyEdits(site);refreshCard(site);const cv=document.getElementById('sceneBig');
+ if(cv.__engine)reopenScene(site);else renderScene(cv,site,cv.__cam);
+ updateHeightStatus(site);
+}
 function defaultWeights(site){
   const w={S:0,M:1,H:2,G:1,O:.5,C:1,K:1,D:2};
   if(site.biome==='S'||site.biome==='s'||site.biome==='B')w.S=3;
@@ -1218,23 +1123,26 @@ function seaBadge(site){
 function terrainFor(site){
   const e=editOf(site);if(!e?.custom)return null;
   const locked=e.seaLocked!==false;
-  const key=JSON.stringify([e.seed,e.weights,locked]);
+  const key=JSON.stringify([e.seed,e.weights,locked,e.baseMode||"wfc"]);
   const cached=WFC_CACHE.get(site.id);
   if(cached?.key===key)return cached.data;
-  const data=MannaLocationWFC.generate(e.weights||defaultWeights(site),e.seed??1234,locked?{coast:realCoast(site).sample}:{});
+  const data=e.baseMode==='authored'?MannaLocationWFC.fromGeography(realCoast(site).sample,e.seed??hash32(site.id)):
+    MannaLocationWFC.generate(e.weights||defaultWeights(site),e.seed??1234,locked?{coast:realCoast(site).sample}:{});
+  data.heightLevels=MannaLocationWFC.EMPTY_HEIGHTS().map((_,i)=>{
+    const v=e.heightLevels?.[i];return Number.isInteger(v)&&v>=0&&v<=4&&!('Ss'.includes(data.grid[Math.floor(i/28)][i%28]))&&!MannaLocationWFC.protectedCell(i%28,Math.floor(i/28))?v:null;
+  });e.heightLevels=data.heightLevels;
   WFC_CACHE.set(site.id,{key,data});
   return data;
 }
 function exportTerrain(site){
-  const data=terrainFor(site),e=editOf(site);
-  if(!data||!e?.custom)throw Error('Regenerate this location before exporting its terrain.');
+  const data=overviewFor(site),e=editOf(site)||{};
   const centre=realCoast(site),half=MannaLocationWFC.HALF;
   return {schema:'manna-terrain-scene/1',siteId:site.id,siteKind:KIND(site),name:site.name,
     coordinateFrame:'manna-location-map/absolute-cells',
     origin:{x:centre.x-half,z:centre.z-half},center:{x:centre.x,z:centre.z},
     cellTiles:4,metersPerTile:25,size:data.size,seed:data.seed,weights:{...(e.weights||defaultWeights(site))},
     seaLocked:e.seaLocked!==false,grid:data.grid.map(row=>row.join('')),
-    covers:[...data.covers],decorations:[...data.decorations]};
+    covers:[...data.covers],decorations:[...data.decorations],heightLevels:[...data.heightLevels]};
 }
 function downloadTerrain(site){
   const payload=exportTerrain(site);
@@ -1245,11 +1153,31 @@ function downloadTerrain(site){
 function applyEdits(site){
   WFC_CACHE.delete(site.id);
   if(editOf(site)?.custom)terrainFor(site);
-  try{localStorage.setItem('manna-locations-v3-edits',JSON.stringify(EDITS));}catch(_){}
+  persistEdits();
 }
 try{Object.assign(EDITS,JSON.parse(localStorage.getItem('manna-locations-v3-edits')||'{}'));}catch(_){}
+function locationDescription(site){
+ const data=window.MannaLocationSources?.[site.id]||{},el=document.createElement('div');el.className='place-description';
+ const paragraph=document.createElement('p');paragraph.textContent=data.description||site.summary||site.approach||'A location on the Manna journey.';el.appendChild(paragraph);
+ if(data.note){const note=document.createElement('p');note.className='place-note';note.textContent=data.note;el.appendChild(note);}
+ const links=document.createElement('div');links.className='place-links';
+ const link=(label,url)=>{if(!url||!/^https:\/\//.test(url))return;const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener noreferrer';a.textContent=label;a.addEventListener('click',e=>e.stopPropagation());links.appendChild(a);};
+ const geo=siteGeo(site),terrain=(co,label)=>{
+   if(co&&co.length===2&&co.every(Number.isFinite))link(label,'https://earth.google.com/web/search/'+encodeURIComponent(co[0]+','+co[1]));
+ };
+ terrain(geo.trad,KIND(site)==='practice'||(!GEO[site.id]&&!BATTLE_GEO[site.id])?'Google Earth · illustrative area':'Google Earth · mapped candidate');
+ if(geo.midian&&geo.trad&&geo.midian.some((n,i)=>n!==geo.trad[i]))terrain(geo.midian,'Google Earth · alternative candidate');
+ (data.sources||[]).forEach(src=>link(src.label,src.url));
+ el.appendChild(links);return el;
+}
 const cards = document.getElementById('cards');
+const thumbnailObserver=typeof IntersectionObserver==='function'?new IntersectionObserver(entries=>{
+ for(const entry of entries)if(entry.isIntersecting){
+  const cv=entry.target;drawScene(cv,cv.__site);thumbnailObserver.unobserve(cv);
+ }
+},{rootMargin:'350px'}):null;
 function render(){
+  thumbnailObserver?.disconnect();
   cards.innerHTML = '';
   SITES.filter(s => filter === 'all' || (filter === 'camp' ? s.kind === undefined : filter === 'battle' ? s.kind === 'battle' : s.kind === 'practice'))
     .forEach(s => {
@@ -1277,9 +1205,10 @@ function render(){
           (s.hazards && s.hazards.length ? '<div class="haz">Hazards: ' + s.hazards.join(' · ') + '</div>' : '') :
           '<div class="story">' + s.approach + '</div>' +
           '<div class="story more">' + (s.cover || '') + (s.foeProfile ? ' <br>' + s.foeProfile : '') + '</div>') +
-        (s.summary ? '<div class="story">' + s.summary + '</div>' : '') +
+        '' +
         (s.foeHistory ? '<div class="story more">' + s.foeHistory + '</div>' : '') +
         '<a class="json-link" href="locations/' + (isCamp ? 'camp-' : kind === 'battle' ? 'battle-' : 'practice-') + s.id + '.json" target="_blank" rel="noopener">JSON</a>';
+      el.insertBefore(locationDescription(s),el.querySelector('.scr'));
       const scene = document.createElement('canvas');
       card2cv(el, scene);
       scene.width = 680; scene.height = 300;
@@ -1287,12 +1216,13 @@ function render(){
       el.insertBefore(scene, el.querySelector('.scr'));
       const ui = document.createElement('div');
       ui.className = 'scene-ui';
-      ui.innerHTML = '<span class="scene-hint">'+(terrainFor(s)?'28 × 28 WFC terrain · click to explore':'600 m × 600 m · drag to explore')+'</span>' +
+      ui.innerHTML = '<span class="scene-hint">28 × 28 terrain overview · click to edit</span>' +
         '<button data-sz="-" aria-label="Zoom out">&minus;</button>' +
         '<button data-sz="+" aria-label="Zoom in">+</button>' +
         '<button data-sz="r" aria-label="Reset view">&#8962;</button>';
       el.insertBefore(ui, el.querySelector('.scr'));
-      drawScene(scene, s);
+      scene.__site=s;scene.__cam={z:1,px:0,py:0};
+      if(thumbnailObserver)thumbnailObserver.observe(scene);else drawScene(scene,s);
       wireScene(scene, s);
       scene.addEventListener('click', () => {
         if (scene.__moved){ scene.__moved = false; return; }

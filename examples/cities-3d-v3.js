@@ -19,6 +19,8 @@ const bioParam=k=>k==="amp"?AMPEX:k==="grass"?GRASEX:k==="rock"?ROCEX:WATEX;
 const gridChar=(cx,cz)=>{const E=(CURSITE&&window.SCENE_BIOME_EDITS)?window.SCENE_BIOME_EDITS[CURSITE.id]:null;if(E){const v=E[(cx-CURSITE.gx)+","+(cz-CURSITE.gy)];if(v)return v}const row=WGRID()[cz];return row?(row[cx]||"D"):"D"};
 const clampCell=v=>Math.max(0,Math.min(107,v));
 const LGRID=(cx,cz)=>CURSITE.wfc?window.MannaLocationWFC.codeAt(CURSITE.wfc,cx-CURSITE.gx,cz-CURSITE.gy):gridChar(clampCell(cx),clampCell(cz));
+const manualWorldLevel=(x,z)=>CURSITE.wfc?window.MannaLocationWFC.levelAt(CURSITE.wfc,Math.floor(x/4),Math.floor(z/4)):null;
+const manualTileLevel=(x,z)=>manualWorldLevel(x-N/2,z-N/2);
 function hashStr(s){let h=9;for(let i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),387420489);return(h>>>0)%99991}
 
 function locate(site){
@@ -502,7 +504,7 @@ function hgAt(x,z){const u=Math.max(0,Math.min(NS6,(x+N/2)*S6)),v=Math.max(0,Mat
  return(HG[j*NV+i]*(1-fu)+HG[j*NV+i+1]*fu)*(1-fv)+(HG[(j+1)*NV+i]*(1-fu)+HG[(j+1)*NV+i+1]*fu)*fv}
 const outerCode=(x,z)=>LGRID(CURSITE.gx+Math.floor(x/4),CURSITE.gy+Math.floor(z/4));
 function H(x,z){if(!HG)return 0;const e=Math.max(Math.abs(x),Math.abs(z))-N/2;if(e<=0)return hgAt(x,z);const k=sm(.3,9,e),o=1.5*(.5+.5*Math.sin(x*.27+1)*Math.cos(z*.31))+.35*Math.sin(x*.6+z*.55);if(CURSITE.wfc){const b=outerCode(x,z),amp=AMPEX[b]||.3,water=WATEX[b]||0;
-          const relief=water?-.08:(.25+amp*1.85*(.5+.5*Math.sin(x*.16+1)*Math.cos(z*.17)))+(b==="M"?1.7:b==="H"?.6:0);
+          const manual=manualWorldLevel(x,z);const relief=water?-.08:manual!==null?LVH*manual:(.25+amp*1.85*(.5+.5*Math.sin(x*.16+1)*Math.cos(z*.17)))+(b==="M"?1.7:b==="H"?.6:0);
           return hgAt(x,z)*(1-k)+relief*k}
           return hgAt(x,z)*(1-k)+o*k}
 function terrainHit(r){const o=r.origin,d=r.direction,step=.2;let t=0;
@@ -544,6 +546,7 @@ function genTerrain(seed,key){
   else if(b==="M"){ms=true;L=0}
   else if(b==="G"||b==="C")L=f>.8?1:0;
   else if(b==="O"||b==="B"||b==="K"||b==="s"||b==="S")L=0;
+  const manual=manualTileLevel(x,z);if(manual!==null){L=manual;ms=false}
   if(flat(x,z)||gtype[x][z]===2){L=0;ms=false}
   hl[x][z]=L;mesa[x][z]=ms;ter[x][z]=ms?Math.min(3,L+2):L}
  // decor: trees (palms ring the oasis), rocks, bushes. Only outside the flat camp zone, so they never collide with a camp or city layout.
@@ -671,10 +674,11 @@ function setHost(host){HOST=(typeof host==="string")?document.getElementById(hos
   el.style.width="100%";el.style.height="100%";el.style.display="block";
   el.style.touchAction="none";el.style.outline="none";
   return true}
+let PAN_MODE=false;
 function wirePointer(){const el=R.domElement;let pd=null;
   el.addEventListener("pointerdown",e=>{pd={x:e.clientX,y:e.clientY};try{el.setPointerCapture(e.pointerId)}catch(_){}} );
   el.addEventListener("pointermove",e=>{if(!pd)return;const dx=e.clientX-pd.x,dy=e.clientY-pd.y;pd={x:e.clientX,y:e.clientY};
-    if(e.shiftKey||e.buttons===2)panBy(dx,dy);else yawT+=dx*.0075});
+    if(PAN_MODE||e.shiftKey||e.buttons===2)panBy(dx,dy);else yawT+=dx*.0075});
   el.addEventListener("pointerup",()=>{pd=null});
   el.addEventListener("pointercancel",()=>{pd=null});
   el.addEventListener("wheel",e=>{e.preventDefault();zoomBy(e.deltaY<0?1.12:1/1.12)},{passive:false});
@@ -682,5 +686,5 @@ function wirePointer(){const el=R.domElement;let pd=null;
 
 function regen(ns){if(ns!=null)SEEDOV=ns;if(LASTHOST&&LASTSITE)openScene(LASTHOST,LASTSITE)}
 function panByWorld(dx,dz){tgt.x+=dx;tgt.z+=dz;tgt.x=Math.max(-N,Math.min(N,tgt.x));tgt.z=Math.max(-N,Math.min(N,tgt.z))}
-return{open:openScene,close:closeScene,zoom:zoomBy,reset:resetView,orbit:orbitBy,resize:resize,pan:panByWorld,regen:regen};
+return{open:openScene,close:closeScene,zoom:zoomBy,reset:resetView,orbit:orbitBy,resize:resize,pan:panByWorld,regen:regen,setPanMode:value=>{PAN_MODE=!!value}};
 })();

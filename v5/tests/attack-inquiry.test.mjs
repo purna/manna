@@ -12,7 +12,8 @@ test('foe councils require Moses’ inquiry before mustering, including after ch
   const nodes = new Map();
   const context = createContext({
     t:(s, v) => v ? Object.entries(v).reduce((acc, [k, val]) => acc.split('{' + k + '}').join(val), s) : s,    FOES:{ amalek:foe('amalek'), sihon:foe('sihon') },
-    state:{ mode:'playing', faith:60, health:100 },
+    state:{ mode:'playing', day:3319, story:{completed:{amalek:{acknowledged:true},sihon:{acknowledged:true}}}, faith:60, health:100 },
+    MannaStory:{byId:new Map([['amalek',{day:12}],['sihon',{day:3319}]])},
     totalPopulation:() => 10000,
     TRIBES:[{ name:'Judah' }], TRIBE_MARTIAL:{},
     clamp:(n,min,max) => Math.min(max, Math.max(min,n)),
@@ -75,7 +76,8 @@ test('recommended deployment starts the tactical assault with the tribal draft',
   const draft = { Judah:125, Gad:75 };
   const attacks = [];
   const context = createContext({
-    t:(s, v) => v ? Object.entries(v).reduce((acc, [k, val]) => acc.split('{' + k + '}').join(val), s) : s,    camp, FOES:{ amalek:foe }, state:{ mode:'playing' },
+    t:(s, v) => v ? Object.entries(v).reduce((acc, [k, val]) => acc.split('{' + k + '}').join(val), s) : s,    camp, FOES:{ amalek:foe }, state:{ mode:'playing',day:12,story:{completed:{amalek:{acknowledged:true}}} },
+    MannaStory:{byId:new Map([['amalek',{day:12}]])},
     totalPopulation:() => 10000,
     musterDraftFor: (kind, target) => {
       assert.equal(kind, 'attack');

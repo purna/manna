@@ -1,13 +1,15 @@
 #!/usr/bin/env node
 /* Import a previously exported viewer-v3 terrain scene into the tracked Manna
    override registry. Never rewrite js/location-map.json or .js. */
-import { readFileSync, writeFileSync, renameSync, unlinkSync } from 'node:fs';
+import { readFileSync, writeFileSync, renameSync, unlinkSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
-import '../v5/js/terrain-scene.js';
-const Terrain=globalThis.MannaTerrainScene;
 const ROOT=path.dirname(path.dirname(fileURLToPath(import.meta.url)));
-const REGISTRY='v5/js/location-terrain-scenes.js';
+const DEFAULT_VERSION=JSON.parse(readFileSync(path.join(ROOT,'scripts/game-version.json'),'utf8')).version;
+if(!/^v\d+$/.test(DEFAULT_VERSION))throw Error('Invalid default game version');
+await import(new URL('../'+DEFAULT_VERSION+'/js/terrain-scene.js',import.meta.url));
+const Terrain=globalThis.MannaTerrainScene;
+const registryPath=version=>version+'/js/location-terrain-scenes.js';
 const PREFIX='/* Manna terrain override registry. Managed by npm run terrain:import/list/remove. */\nwindow.MANNA_TERRAIN_SCENES = ';
 const SUFFIX=';\n';
 const readJSON=file=>JSON.parse(readFileSync(file,'utf8'));
@@ -46,8 +48,8 @@ export function validateAuthoredSite(scene, map, root=ROOT){
   if(expected.x!==scene.center.x||expected.z!==scene.center.z) throw Error('Export center does not match the authored viewer site: expected ('+expected.x+', '+expected.z+'). Regenerate the export against the current base map.');
   return scene;
 }
-function writeRegistry(root, registry){
-  const destination=path.join(root,REGISTRY),temp=destination+'.tmp-'+process.pid;
+function writeRegistry(root, registry, version){
+  const destination=path.join(root,registryPath(version)),temp=destination+'.tmp-'+process.pid;
   try{
     writeFileSync(temp,formatRegistry(registry),{flag:'wx'});
     renameSync(temp,destination);
@@ -55,11 +57,15 @@ function writeRegistry(root, registry){
     try{unlinkSync(temp)}catch(error){if(error.code!=='ENOENT')throw error;}
   }
 }
-export function changeRegistry({command, file, id, replace=false, dryRun=false, root=ROOT}){
-  const base=readJSON(path.join(root,'v5/js/location-map.json'));
-  const registry=parseRegistry(readFileSync(path.join(root,REGISTRY),'utf8'));
+export function changeRegistry({command, file, id, replace=false, dryRun=false, root=ROOT, version}){
+  // Historical isolated fixtures can still exercise the v5 registry. The
+  // actual repository never silently falls back from its current version.
+  const target=version||(root!==ROOT&&!existsSync(path.join(root,registryPath(DEFAULT_VERSION)))&&existsSync(path.join(root,registryPath('v5')))?'v5':DEFAULT_VERSION);
+  if(!/^v\d+$/.test(target))throw Error('Invalid game version');
+  const base=readJSON(path.join(root,target,'js/location-map.json'));
+  const registry=parseRegistry(readFileSync(path.join(root,registryPath(target)),'utf8'));
   const before=Terrain.merge(base,registry);
-  if(command==='list')return {command,registry:before.registry,summaries:before.summaries,affected:before.affected};
+  if(command==='list')return {command,version:target,registry:before.registry,summaries:before.summaries,affected:before.affected};
   let scenes=registry.scenes,siteId;
   if(command==='import'){
     const scene=validateAuthoredSite(readJSON(path.resolve(file)),base,root);
@@ -78,8 +84,8 @@ export function changeRegistry({command, file, id, replace=false, dryRun=false, 
     if(heightChanged)heightChanges++;
     if(before.grid[z][x]!==after.grid[z][x]||heightChanged)changes++;
   }
-  if(!dryRun) writeRegistry(root,after.registry);
-  return {command,siteId,dryRun,changes,heightChanges,registry:after.registry,summaries:after.summaries,affected:after.affected};
+  if(!dryRun) writeRegistry(root,after.registry,target);
+  return {command,version:target,siteId,dryRun,changes,heightChanges,registry:after.registry,summaries:after.summaries,affected:after.affected};
 }
 const usage=()=>console.log(`Usage:
   npm run terrain:import -- "/path/to/site-terrain.json" --dry-run
@@ -96,7 +102,7 @@ function main(args){
       (command==='list'&&flags.length)) throw Error('Invalid arguments; see --help.');
   const result=changeRegistry({command,file:values[0],id:values[0],replace:flags.includes('--replace'),dryRun:flags.includes('--dry-run')});
   if(command!=='list')console.log((result.dryRun?'Dry run: would ':'')+(command==='import'?(result.dryRun?'import':'Imported'):(result.dryRun?'remove':'Removed'))+' '+result.siteId+' · '+result.changes+' effective map cells change ('+result.heightChanges+' elevation cells).');
-  console.log(result.registry.scenes.length+' registered terrain scene(s).');
+  console.log(result.registry.scenes.length+' registered terrain scene(s) in '+result.version+'.');
   for(const scene of result.registry.scenes){
     const info=result.summaries.find(s=>s.siteId===scene.siteId);
     console.log('  '+scene.siteId+' ('+scene.siteKind+') · center '+scene.center.x+','+scene.center.z+' · seed '+scene.seed+' · '+info.inside+' in bounds / '+info.clipped+' clipped / '+info.changed+' differ from base / '+info.overlap+' identical overlap / '+info.editedHeights+' edited elevations');

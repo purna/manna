@@ -1,0 +1,78 @@
+/* Render-free integration test. Run from any cwd with Node; uses real game modules.
+ * World geometry, rendering, perimeter movement, and tactical battle outcomes are fixtures.
+ * Never reads browser storage. Controlled victories are a baseline, not a tactical win claim.
+ */
+const fs=require('fs'),path=require('path'),vm=require('vm'),acorn=require('acorn'),assert=require('assert/strict');
+const mixed=process.argv.includes('--mixed'),scenario=mixed?'mixed':'favourable';
+const read=f=>fs.readFileSync(path.join(__dirname,'..',f),'utf8'),clone=x=>JSON.parse(JSON.stringify(x));
+const files={boot:'js/game/01-boot-core.js',state:'js/game/04-state.js',time:'js/game/07-time.js',trials:'js/game/08-trials.js',muster:'js/game/10-muster.js',story:'js/game/20-story-events.js',combat:'js/game/06-encounters.js',gameplay:'js/game/09-gameplay.js'};
+function extract(file,names){const src=read(files[file]),ast=acorn.parse(src,{ecmaVersion:2022});let map=new Map;for(const n of ast.body){if(n.type==='FunctionDeclaration')map.set(n.id.name,src.slice(n.start,n.end));else if(n.type==='VariableDeclaration'){for(const d of n.declarations){if(d.id.type==='Identifier')map.set(d.id.name,n.kind+' '+src.slice(d.start,d.end)+';')}}}return names.split(' ').map(n=>{if(!map.has(n))throw Error('No '+n+' in '+file);return map.get(n)}).join('\n')}
+async function main(){
+let seed=123456;let math=Object.create(Math);math.random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
+const noop=()=>{},elements=new Map(),$=id=>{if(!elements.has(id))elements.set(id,{classList:{add:noop,remove:noop},querySelector:()=>({scrollTop:0}),textContent:''});return elements.get(id)};
+const c=vm.createContext({console,Math:math,$,ROLE_ICONS:{},CAMP:{x:72,y:72},N0:48,DEFAULT_WORLD_SEED:20261115,foeCamps:[],woodNodes:[{x:72,y:72,wood:80,max:80}],rockNodes:[{x:72,y:72,stone:80,max:80}],waterNearCamp:()=>true,felled:new Set,people:[],raiders:[],structures:[],manna:[],musterCopyFrom:null,musterView:'overview',musterTribeTab:'work',musterOverviewTab:'tribes',musterStoresView:'forecast',storyBusy:false,siegeCtx:null,localStorage:{removeItem:noop},window:null,fetch:async f=>({ok:true,json:async()=>JSON.parse(read(f))}),clamp:(x,a,b)=>Math.max(a,Math.min(b,x)),say:noop,t:(s,v={})=>s.replace(/\{(\w+)\}/g,(m,k)=>v[k]??m),playSfx:noop,haptic:noop,markRebuild:noop,renderRoleMuster:noop,updateCampUI:noop,updateHud:noop,updateStageMenu:noop,clearMusterCaseVerdicts:noop,saveGame:noop,spawnManna:noop,clearRaiders:noop,spawnRaid:noop,inMap:()=>false,traitCounts:()=>({murmurer:0}),totalHoard:()=>0,sickenCitizens:n=>{vm.runInContext('state.sick+='+n,c)},healSickCitizens:n=>{vm.runInContext('state.sick=Math.max(0,state.sick-'+n+')',c)},buildOffenders:()=>[],buildMonthReport:()=>({}),currentStation:()=>({name:'oasis'}),igniteTents:()=>0,checkMigration:()=>false,marchCampDaily:()=>null,haltNearCamp:()=>null,tieRaiderCamp:noop,recordRaid:noop,applyRaidDefenseDamage:noop,CAMP_DEFENSE_RANGE:{tower:5.5,sentry:5},musterCaseVerdicts:[],settingsTab:'',SAVE_KEY:'qa',SAVE_BACKUP_KEY:'qa-backup'});
+c.window=c;
+vm.runInContext(read('js/weekly.js')+'\n'+read('js/game/00-story-data.js')+'\n'+read('js/game/00-story-core.js'),c);
+for(const f of ['data/bundle.js','js/rng.js','js/generator.js','js/engine.js'])vm.runInContext(read('city-gate/'+f),c,{filename:f});
+vm.runInContext(extract('boot','QUOTA DAYS_PER_MONTH MONTHS_PER_YEAR TOTAL_YEARS TOTAL_MONTHS TOTAL_DAYS MONTH_NAMES TRIBES LABOR_ROLES BUILD_COSTS FOES yearOfMonth monthOfYear dayOfMonth monthName currentQuota dailyQuota dailyWaterNeed seedTribeStats tribeCrewCap canAssignRole musterDayInfo emptyTribeRoles seedTribeRoles roleAllocationTotal laborTotals localCampSupply availableCampResource mannaCrewHarvest laborYields totalPopulation beginMonthTracking beginYearTracking totalLivestock'),c);
+vm.runInContext(extract('state','state'),c);
+vm.runInContext(extract('muster','TRIBE_RESOURCES BUILD_MATERIALS CONSTRUCTION_MATERIALS tribeHarvests tribeMaterialPlan collectTribalMaterials recordCollectionHistory deliverDailyCrewHarvest tribeGrowthStrained advanceTribeProjects flockWoolYield costOf missingMaterials spendMaterials openDailyRoles confirmDailyRoles resolveCampWaterChoice'),c);
+vm.runInContext(extract('time','addGameTime crossPhases dawn meltManna duskMeal nightFalls'),c);
+vm.runInContext(extract('trials','endDay resolveTribeDay tribeRebellion closeReport closeGateCourt applyGateResult recordUnheardPetitions courtDifficulty'),c);
+vm.runInContext(extract('gameplay','checkEnd'),c);
+vm.runInContext(extract('story','storyRelease'),c);
+vm.runInContext(extract('combat','applyRaidResult applyCasualties SIEGE_BATTLES namedEncounterDay namedFoeAvailable syncNamedEncounterCamps maybeSiegeMonth'),c);
+const CG=c.CityGate,data=await CG.Generator.withTorahRegister(c.CityGateData),engine=CG.Engine.create(data,{storage:{get:async()=>null,set:async()=>{}}});
+c.gateApi={engine,suspend:noop};c.openGateCourt=()=>vm.runInContext("state.mode='gate'",c);
+c.showReport=()=>vm.runInContext("state.mode='report'",c);
+c.launchSiegeRaid=()=>vm.runInContext("state.mode='siege'",c);
+const namedOpportunities=[];
+c.spawnFoeCamp=(id,near)=>{
+  if(!vm.runInContext('namedFoeAvailable('+JSON.stringify(id)+')',c)) throw Error('Named opportunity before own event: '+id);
+  if(c.foeCamps.some(camp=>camp.id===id))return false;
+  c.foeCamps.push({id,x:near.x,y:near.y});namedOpportunities.push([id,vm.runInContext('state.day',c)]);return true;
+};
+c.findCampSite=()=>({x:72,y:72});c.marchSite=c.findCampSite;
+c.migrateCamp=()=>{vm.runInContext("state.campSupply=null;state.areaHarvest=0;state.faith=clamp(state.faith+4,0,100);state.score+=40;state.monthTracking.migrations++;woodNodes[0].wood=80;rockNodes[0].stone=80",c);return true};
+c.endGame=(won,reason)=>{c.qaResult={won,reason};vm.runInContext("state.mode='end'",c)};
+c.maybeOpenStory=()=>vm.runInContext("if(state.mode==='playing' && !state.trial && MannaStory.next(state.story,state.day)){MannaStory.begin(state.story,state.day);state.mode='event';true}else false",c);
+vm.runInContext("state.mode='playing';state.weekly=MannaWeekly.createWeeklyState();state.wood=6;state.stone=6;state.dayTracking={manna:0,water:0,wood:0,stone:0};beginMonthTracking();beginYearTracking();",c);
+const state=vm.runInContext('state',c);
+let finalWeekly=null;const realResolveWeek=c.MannaWeekly.resolveWeek;
+c.MannaWeekly.resolveWeek=(weekly,events,overrides)=>{const result=realResolveWeek(weekly,events,overrides);finalWeekly={week:weekly.week,events:clone(events),before:clone(weekly.tracks),after:clone(result.state.tracks),notes:clone(result.report.notes)};return result;};
+const get=s=>vm.runInContext(s,c);
+let musters=0,stories=[],courts=0,petitions=0,battles=0,battleLosses=0,wrongRulings=0,prayers=0,moves=0,short=0,clock=0,days=0,years=[],min={health:100,food:100,water:100,faith:100,order:100},lastYear=0,guard=0;
+const actualDusk=c.duskMeal;c.duskMeal=()=>{const before=state.duskDone;actualDusk();if(!before){days++;if(!state.campFed)short++;}};
+const roles=get('TRIBES').map(t=>t.name);
+function plan(){
+const names=roles.slice(),offset=state.day%names.length;names.push(...names.splice(0,offset));
+const alloc=get('emptyTribeRoles()'),cap=Object.fromEntries(names.map(n=>[n,get('tribeCrewCap('+JSON.stringify(n)+')')]));
+const total=n=>Object.values(alloc[n]).reduce((a,b)=>a+b,0);
+function set(k,count){while(count>0){let free=names.filter(n=>total(n)<cap[n]&&(n!=='Levi'||k!=='watch')).sort((a,b)=>total(a)-total(b));if(!free.length)break;alloc[free[0]][k]++;count--;}}
+const q=get('dailyQuota()'),w=get('dailyWaterNeed()'),six=state.day%7===6,sab=state.day%7===0;
+const need=sab?Math.max(2,Math.round(q*.6)):six?q*2:q;
+const target=need+(six?Math.max(2,Math.round(q*.6)):1);
+const food=sab?0:Math.max(0,Math.ceil((target-state.manna)/((state.harvestMod||1)*(six?2:1))));
+const supply=get('localCampSupply()');
+const water=Math.min(supply.water,Math.max(0,Math.min(w+2,w+12-state.campWater)));
+set('manna',food);set('water',water);
+if(state.wood<16&&supply.wood>0)set('wood',Math.min(3,16-state.wood));
+if(state.stone<16&&supply.stone>0)set('stone',Math.min(3,16-state.stone));
+for(const n of names)while(total(n)<cap[n])alloc[n].camp++;
+state.tribeRoles=alloc;
+}
+while(state.mode!=='end'&&guard++<50000){
+switch(state.mode){
+case 'event':{const id=state.story.pendingId,choice=mixed&&stories.length%10===9?'neglect':'support';assert.ok(get('MannaStory.choose(state,'+JSON.stringify(id)+','+JSON.stringify(choice)+')'));stories.push(id);assert.equal(get('MannaStory.acknowledge(state.story,'+JSON.stringify(id)+')'),true);get('storyRelease()');break;}
+case 'roles':{const supply=get('localCampSupply()');if(supply.water===0){if(!supply.prayed){get("resolveCampWaterChoice('pray')");prayers++;}else{get("resolveCampWaterChoice('move')");moves++;}}plan();get('confirmDailyRoles()');musters++;break;}
+case 'report': get('closeReport()');break;
+case 'gate':{const round=get('(yearOfMonth()-1)*12+monthOfYear()');engine.startSession({round,seed:'full-integrated',difficulty:get('courtDifficulty('+round+')'),cases:2});let result;for(let j=0;j<2;j++){const c=engine.currentCase();assert.ok(c);const wrong=mixed&&petitions%7===6;const answer=wrong?c.options.find(o=>o.id!==c.correctId).id:c.correctId;const verdict=engine.submit(answer);if(verdict.status==='appealOffer')engine.declineAppeal();if(wrong)wrongRulings++;petitions++;result=engine.next();}assert.equal(result.status,'complete');c.qaCourtResult=result.result;get('applyGateResult(qaCourtResult)');courts++;get('closeGateCourt()');break;}
+case 'siege':{state.pendingSiegeRaid=false;state.monthTracking.battles++;const win=!(mixed&&battles%10===9);if(win)state.monthTracking.battlesWon++;else battleLosses++;c.qaBattle={win,savedPct:win?100:99,playerSquadsLost:win?0:1,menPerSquad:14,defenses:[],blurb:'Controlled battle result fixture'};get('applyRaidResult(qaBattle,{})');battles++;state.mode='playing';break;}
+case 'playing':{if(c.maybeOpenStory())break;if(state.hour>=6&&state.roleDay!==state.day){get('openDailyRoles()');break;}const hours=state.hour<18?18-state.hour:24-state.hour;get('addGameTime('+hours+')');clock+=hours;get('checkEnd()');break;}
+default:throw Error('Unknown mode '+state.mode);}
+for(const [k,n] of Object.entries(state.weekly.tracks))min[k]=Math.min(min[k],n);
+const y=get('yearOfMonth()');if(y!==lastYear){lastYear=y;let record={year:y,day:state.day,stories:stories.length,petitions,battles,faith:Math.round(state.faith),water:state.campWater,weekly:clone(state.weekly.tracks),population:get('totalPopulation()')};years.push(record);if(y===1||y%5===0)console.log('CHECKPOINT',JSON.stringify(record))}
+}
+console.log('RESULT',JSON.stringify({scenario,outcome:c.qaResult,day:state.day,daysFed:days-short,shortDays:short,musters,stories:stories.length,lastStory:stories.at(-1),distinctStories:new Set(stories).size,courts,petitions,controlledBattleOutcomes:battles,namedOpportunities,battleLosses,wrongRulings,prayers,moves,weeklyMin:min,weekly:state.weekly.tracks,finalWeekly,tribalMorale:get('MannaStory.morale(state.tribeStats)'),livestock:get('totalLivestock()'),population:get('totalPopulation()'),faith:state.faith,health:state.health,guard,years:years.filter(x=>x.year%5===0)}));assert.equal(guard<50000,true);if(!mixed){assert.equal(c.qaResult.won,true);assert.equal(state.day,3360);assert.equal(stories.length,66);assert.equal(new Set(stories).size,66);assert.equal(musters,3359);assert.equal(courts,479);assert.equal(petitions,958);assert.equal(short,0);assert.deepEqual(namedOpportunities,[['amalek',12],['hormah-first',116],['arad',3312],['sihon',3319],['og',3321],['midian',3340]]);}else assert.ok(c.qaResult,'campaign reached a terminal result');
+}
+main().catch(e=>{console.error(e.stack);process.exitCode=1})

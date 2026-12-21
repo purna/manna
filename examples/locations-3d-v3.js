@@ -19,6 +19,8 @@ const bioParam=k=>k==="amp"?AMPEX:k==="grass"?GRASEX:k==="rock"?ROCEX:WATEX;
 const gridChar=(cx,cz)=>{const E=(CURSITE&&window.SCENE_BIOME_EDITS)?window.SCENE_BIOME_EDITS[CURSITE.id]:null;if(E){const v=E[(cx-CURSITE.gx)+","+(cz-CURSITE.gy)];if(v)return v}const row=WGRID()[cz];return row?(row[cx]||"D"):"D"};
 const clampCell=v=>Math.max(0,Math.min(107,v));
 const LGRID=(cx,cz)=>CURSITE.wfc?window.MannaLocationWFC.codeAt(CURSITE.wfc,cx-CURSITE.gx,cz-CURSITE.gy):gridChar(clampCell(cx),clampCell(cz));
+const manualWorldLevel=(x,z)=>CURSITE.wfc?window.MannaLocationWFC.levelAt(CURSITE.wfc,Math.floor(x/4),Math.floor(z/4)):null;
+const manualTileLevel=(x,z)=>manualWorldLevel(x-N/2,z-N/2);
 function hashStr(s){let h=9;for(let i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),387420489);return(h>>>0)%99991}
 
 function locate(site){
@@ -136,6 +138,7 @@ function gen(){
     else if(b==="M"){ms=true;L=0}
     else if(b==="G"||b==="C")L=f>.8?1:0;
     else if(b==="O"||b==="B"||b==="K"||b==="s"||b==="S")L=0;
+    const manual=manualTileLevel(x,z);if(manual!==null){L=manual;ms=false}
     if(Math.hypot(x-mid,z-mid)<9||(PD&&Math.hypot(x-ox,z-oz)<pr+3.5)||kind[x][z]){L=0;ms=false}
     hl[x][z]=L;mesa[x][z]=ms;ter[x][z]=ms?Math.min(3,L+2):L}}
   // pens: fenced 3x2 bedding areas for the flocks (reserved tiles; gate faces the map centre)
@@ -646,7 +649,7 @@ function bio(k,x,z){const T=bioParam(k),fx=(x-2.5)/4+CURSITE.gx,fz=(z-2.5)/4+CUR
   return (gv(ix,iz)*(1-fu)+gv(ix+1,iz)*fu)*(1-fv)+(gv(ix,iz+1)*(1-fu)+gv(ix+1,iz+1)*fu)*fv}
 const sinProf=r=>SINH*Math.pow(Math.max(0,1-r/SINR),1.5);
 function sinH(x,z){if(!SINAI_SITE)return 0;const d=Math.hypot(x-SINX,z-SINZ);if(d>=SINR)return 0;const rn=.7+.3*vn2(x*.33,z*.33)+.2*(1-Math.abs(2*vn2(x*.6+3,z*.6+7)-1));return sinProf(d)*rn+Math.max(0,1-d/3.2)*1.6}
-function rawH(x,z){const amp=bio('amp',x,z),f=.5*vn2(x*.07,z*.07)+.3*vn2(x*.16,z*.16)+.2*vn2(x*.35,z*.35);
+function rawH(x,z){const manual=manualWorldLevel(x,z);if(manual!==null)return G+LV*manual;const amp=bio('amp',x,z),f=.5*vn2(x*.07,z*.07)+.3*vn2(x*.16,z*.16)+.2*vn2(x*.35,z*.35);
   return Math.max(G+LV*Math.max(0,f-.4)*7*amp+JUMP2*sst(.62,.7,vn2(x*.05+9,z*.05+3))*Math.min(1,amp),G+sinH(x,z))}
 function nhAt(x,z){const M=WN*WS,u=Math.max(0,Math.min(M,(x+1.5*N)*WS)),v=Math.max(0,Math.min(M,(z+1.5*N)*WS)),i=Math.min(M-1,Math.floor(u)),j=Math.min(M-1,Math.floor(v)),fu=u-i,fv=v-j;
   return(NH[j*WNV+i]*(1-fu)+NH[j*WNV+i+1]*fu)*(1-fv)+(NH[(j+1)*WNV+i]*(1-fu)+NH[(j+1)*WNV+i+1]*fu)*fv}
@@ -831,10 +834,11 @@ function setHost(host){HOST=(typeof host==="string")?document.getElementById(hos
   el.style.width="100%";el.style.height="100%";el.style.display="block";
   el.style.touchAction="none";el.style.outline="none";
   return true}
+let PAN_MODE=false;
 function wirePointer(){const el=R.domElement;let pd=null;
   el.addEventListener("pointerdown",e=>{pd={x:e.clientX,y:e.clientY};try{el.setPointerCapture(e.pointerId)}catch(_){}} );
   el.addEventListener("pointermove",e=>{if(!pd)return;const dx=e.clientX-pd.x,dy=e.clientY-pd.y;pd={x:e.clientX,y:e.clientY};
-    if(e.shiftKey||e.buttons===2)panBy(dx,dy);else yawT+=dx*.0075});
+    if(PAN_MODE||e.shiftKey||e.buttons===2)panBy(dx,dy);else yawT+=dx*.0075});
   el.addEventListener("pointerup",()=>{pd=null});
   el.addEventListener("pointercancel",()=>{pd=null});
   el.addEventListener("wheel",e=>{e.preventDefault();zoomBy(e.deltaY<0?1.12:1/1.12)},{passive:false});
@@ -842,5 +846,5 @@ function wirePointer(){const el=R.domElement;let pd=null;
 
 function regen(ns){if(ns!=null)SEEDOV=ns;if(LASTHOST&&LASTSITE)openScene(LASTHOST,LASTSITE)}
 function panByWorld(dx,dz){tgt.x+=dx;tgt.z+=dz;const m=N*1.6;tgt.x=Math.max(-m,Math.min(m,tgt.x));tgt.z=Math.max(-m,Math.min(m,tgt.z))}
-return{open:openScene,close:closeScene,zoom:zoomBy,reset:resetView,orbit:orbitBy,resize:resize,pan:panByWorld,regen:regen};
+return{open:openScene,close:closeScene,zoom:zoomBy,reset:resetView,orbit:orbitBy,resize:resize,pan:panByWorld,regen:regen,setPanMode:value=>{PAN_MODE=!!value}};
 })();

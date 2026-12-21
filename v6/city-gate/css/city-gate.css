@@ -1,0 +1,276 @@
+/* City Gate — styles for the components added in the expanded version
+   (wagers, timers, power-ups, appeals, bribes, badges, summaries).
+   Loaded after city-gate.base.css and scoped under .cg-root. */
+
+.cg-root .cg-spaced { margin-top: var(--space-lg); }
+.cg-root .cg-rank-value { font-size: 1.15rem; line-height: 1.25; }
+
+/* difficulty */
+.cg-root .cg-difficulty { margin-top: var(--space-md); display: grid; gap: 6px; max-width: 420px; }
+.cg-root .cg-difficulty-note { margin: 0; font-size: 0.85rem; color: var(--on-surface-variant); }
+
+/* tools row */
+.cg-root .cg-tools { display: flex; flex-wrap: wrap; gap: var(--space-sm); margin: var(--space-md) 0; }
+.cg-root .cg-tools button[disabled] { opacity: 0.5; cursor: not-allowed; }
+
+/* wager */
+.cg-root .cg-wager { margin: var(--space-md) 0; }
+.cg-root .cg-wager-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-sm); }
+.cg-root .cg-wager-btn {
+  border: 1px solid var(--outline-variant); background: var(--background); border-radius: var(--rounded);
+  padding: 10px 12px; text-align: left; cursor: pointer; font: inherit; color: var(--on-surface);
+  display: grid; gap: 2px; min-height: 54px;
+}
+.cg-root .cg-wager-btn strong { font-family: var(--font-label); font-size: 0.9rem; }
+.cg-root .cg-wager-btn span { font-size: 0.78rem; color: var(--on-surface-variant); }
+.cg-root .cg-wager-btn:hover:not(:disabled) { background: var(--surface-container-high); }
+.cg-root .cg-wager-btn.is-selected { border-color: var(--primary); box-shadow: 0 0 0 2px var(--primary-container); background: var(--primary-container); }
+.cg-root .cg-wager-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+@media (max-width: 640px) { .cg-root .cg-wager-row { grid-template-columns: 1fr; } }
+
+/* timer */
+.cg-root .cg-timer-chip { font-variant-numeric: tabular-nums; }
+.cg-root .cg-timer-chip.is-urgent { background: var(--error-container); color: var(--on-error-container); }
+.cg-root .cg-timer-bar { height: 6px; border-radius: var(--rounded-full); background: var(--surface-container); overflow: hidden; margin: var(--space-sm) 0; }
+.cg-root .cg-timer-fill { height: 100%; width: 100%; background: var(--tertiary); transition: width 0.25s linear, background-color 0.3s; }
+.cg-root .cg-timer-fill.is-urgent { background: var(--error); }
+
+/* bribery */
+.cg-root .cg-pressure {
+  border: 1px dashed var(--secondary); background: var(--warning-container); color: var(--on-warning-container);
+  border-radius: var(--rounded); padding: var(--space-sm) var(--space-md); margin: var(--space-md) 0; font-size: 0.9rem;
+}
+.cg-root .cg-bribe-tag {
+  display: inline-block; margin-top: 6px; font-size: 0.78rem; font-weight: 600;
+  background: var(--warning-container); color: var(--on-warning-container); border-radius: var(--rounded-full); padding: 2px 10px;
+}
+
+/* options */
+.cg-root .option-btn.is-removed { opacity: 0.4; text-decoration: line-through; cursor: not-allowed; }
+.cg-root .option-btn:disabled { cursor: not-allowed; }
+
+/* appeal */
+.cg-root .cg-appeal {
+  border: 1px solid var(--primary-border-warm); background: var(--primary-container); border-radius: var(--rounded);
+  padding: var(--space-md); margin: var(--space-md) 0;
+}
+
+/* feedback extras */
+.cg-root .cg-breakdown { margin: var(--space-sm) 0; padding-left: 1.1rem; font-size: 0.88rem; color: var(--on-surface-variant); }
+.cg-root .cg-delta { font-family: var(--font-label); font-weight: 700; font-variant-numeric: tabular-nums; }
+.cg-root .cg-delta.is-pos { color: var(--on-tertiary-container); }
+.cg-root .cg-delta.is-neg { color: var(--error); }
+.cg-root .cg-earned { display: flex; flex-wrap: wrap; gap: 6px; margin: var(--space-sm) 0; }
+.cg-root .cg-trap-note { font-size: 0.9rem; border-left: 3px solid var(--secondary); padding-left: var(--space-sm); margin: var(--space-sm) 0; }
+
+/* powers */
+.cg-root .cg-powers { display: grid; gap: var(--space-sm); }
+.cg-root .cg-power { display: grid; grid-template-columns: auto 1fr auto; gap: var(--space-sm); align-items: center; font-size: 0.88rem; }
+.cg-root .cg-power-icon { font-size: 1.25rem; }
+.cg-root .cg-power small { display: block; color: var(--on-surface-variant); font-size: 0.75rem; }
+.cg-root .cg-power-count { font-family: var(--font-label); font-weight: 700; font-variant-numeric: tabular-nums; }
+.cg-root .cg-power.is-empty { opacity: 0.55; }
+
+/* nation */
+.cg-root .cg-band-label { margin: var(--space-sm) 0 0; font-weight: 700; }
+
+/* docket dots (non-interactive here) */
+.cg-root .docket-dot { cursor: default; }
+
+/* summary */
+.cg-root .cg-summary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--space-sm); margin: var(--space-md) 0; }
+.cg-root .cg-stat { border: 1px solid var(--outline-variant); border-radius: var(--rounded); padding: var(--space-sm) var(--space-md); background: var(--background); }
+.cg-root .cg-stat b { display: block; font-size: 1.3rem; font-variant-numeric: tabular-nums; }
+.cg-root .cg-stat span { font-size: 0.78rem; color: var(--on-surface-variant); }
+.cg-root .cg-case-row { display: flex; justify-content: space-between; gap: var(--space-sm); padding: 6px 0; border-bottom: 1px solid var(--outline-variant); font-size: 0.9rem; }
+
+/* record */
+.cg-root .cg-bar-row { display: grid; grid-template-columns: 110px 1fr auto; gap: var(--space-sm); align-items: center; margin: 8px 0; font-size: 0.85rem; }
+.cg-root .cg-bar { height: 10px; border-radius: var(--rounded-full); background: var(--surface-container); overflow: hidden; }
+.cg-root .cg-bar > div { height: 100%; background: var(--tertiary); }
+.cg-root .cg-badge-chip { display: inline-block; font-size: 0.72rem; font-weight: 700; border-radius: var(--rounded-full); padding: 2px 8px; margin-left: 6px;
+  background: var(--tertiary-container); color: var(--on-tertiary-container); }
+.cg-root .cg-badge-chip.is-master { background: var(--primary-container); color: var(--on-primary-container); }
+.cg-root .cg-badge-chip.is-sage { background: var(--secondary); color: var(--on-primary); }
+.cg-root .cg-kv { display: grid; grid-template-columns: 1fr auto; gap: 4px var(--space-md); font-size: 0.92rem; }
+.cg-root .cg-kv dt { color: var(--on-surface-variant); }
+.cg-root .cg-kv dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
+.cg-root .cg-log-ok { color: var(--on-tertiary-container); font-weight: 700; }
+.cg-root .cg-log-bad { color: var(--error); font-weight: 700; }
+
+/* ---------- related-law modal (mobile-first, vertical scroll only) ---------- */
+.cg-root .cg-law-modal { position: fixed; inset: 0; z-index: 80; display: flex; align-items: flex-end; justify-content: center; }
+.cg-root .cg-law-modal.is-hidden { display: none; }
+@supports (height: 100dvh) { .cg-root .cg-law-modal { height: 100dvh; } }
+
+.cg-root .cg-law-modal-backdrop {
+  position: absolute; inset: 0; background: rgb(15 10 6 / 0.55);
+  -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px);
+  touch-action: none;
+}
+
+.cg-root .cg-law-modal-panel {
+  position: relative; z-index: 1;
+  width: min(560px, 100%);
+  max-height: calc(100dvh - 3.5rem);
+  height: auto;
+  display: flex; flex-direction: column;
+  background: var(--background, #f9f3eb);
+  color: inherit;
+  border: var(--warm-hairline, 1px solid #dfd0be);
+  border-radius: 16px 16px 0 0;
+  box-shadow: 0 -12px 40px rgb(20 12 6 / 0.35);
+  overflow: hidden;
+  margin: 0 0 env(safe-area-inset-bottom, 0px);
+  overscroll-behavior: contain;
+}
+@supports (height: 100dvh) {
+  .cg-root .cg-law-modal-panel { max-height: calc(100dvh - 3.5rem); }
+}
+
+/* on larger screens: centered card instead of bottom sheet */
+@media (min-width: 721px) and (min-height: 560px) {
+  .cg-root .cg-law-modal { align-items: center; }
+  .cg-root .cg-law-modal-panel {
+    border-radius: 14px;
+    max-height: min(78vh, 720px);
+    margin-bottom: 0;
+  }
+}
+
+.cg-root .cg-law-modal-header {
+  flex: none;
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;
+  padding: 14px 16px 10px;
+  border-bottom: 1px solid var(--outline-variant, #dfd0be);
+  background: var(--surface-container-low, #f3e9dc);
+}
+.cg-root .cg-law-modal-kicker { margin: 0; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; }
+.cg-root .cg-law-modal-title { margin: 2px 0 0; font-size: 1.15rem; line-height: 1.25; overflow-wrap: anywhere; }
+.cg-root .cg-law-modal-sub { margin: 4px 0 0; font-size: 0.82rem; }
+.cg-root .cg-law-modal-x {
+  flex: none; width: 38px; height: 38px; margin: -4px -6px 0 0;
+  border: 1px solid var(--outline-variant, #dfd0be); border-radius: 999px;
+  background: var(--surface-container, #ede0d0); color: inherit;
+  font-size: 1.25rem; line-height: 1; cursor: pointer;
+}
+.cg-root .cg-law-modal-x:active { transform: scale(0.94); }
+
+.cg-root .cg-law-modal-body {
+  flex: 1 1 auto; min-height: 0;
+  overflow-y: auto; overflow-x: hidden;   /* vertical scrolling only */
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;           /* stops the page behind from rubber-banding */
+  scroll-behavior: smooth;
+  padding: 12px 14px calc(16px + env(safe-area-inset-bottom, 0px));
+  display: grid; gap: 10px; align-content: start;
+  scrollbar-gutter: stable;
+}
+
+.cg-root .cg-law-modal-body .codex-card {
+  border-radius: 12px;
+  margin: 0;
+}
+.cg-root .cg-law-modal-empty {
+  padding: 18px 10px; text-align: center; color: var(--on-surface-variant, #57483f); font-style: italic; margin: 0;
+}
+
+.cg-root .cg-law-modal-footer {
+  flex: none;
+  display: flex; gap: 8px; justify-content: space-between;
+  padding: 10px 14px calc(10px + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--outline-variant, #dfd0be);
+  background: var(--surface-container-low, #f3e9dc);
+}
+.cg-root .cg-law-modal-footer button { flex: 1 1 auto; min-height: 44px; } /* comfortable touch targets */
+
+@media (prefers-reduced-motion: reduce) {
+  .cg-root .cg-law-modal-panel, .cg-root .cg-law-modal-backdrop { transition: none; }
+}
+
+/* lock the page behind the modal while it is open */
+html.cg-law-modal-open, html.cg-law-modal-open body { overflow: hidden !important; }
+
+/* ---------- dark wilderness theme ----------
+   Remaps the module's design tokens onto the game's own palette
+   (the sheet gradient, gold accents, parchment text) so the court
+   reads as part of the journey rather than a light web page.
+   Loaded after city-gate.base.css, which defines the light defaults. */
+.cg-root {
+  color-scheme: dark;
+
+  --background: #241708;
+  --surface-container-low: #2d1f11;
+  --surface-container: #362615;
+  --surface-container-high: #402d1a;
+
+  --on-surface: #f6e9d0;
+  --on-surface-variant: #cbb894;
+
+  --outline: #8a6d3f;
+  --outline-variant: #5c4527;
+
+  --primary: #d99a2b;
+  --on-primary: #2a1a10;
+  --primary-container: #4a3115;
+  --on-primary-container: #f2cc6b;
+  --primary-border-warm: #8a6d3f;
+
+  --secondary: #e8b84a;
+  --tertiary: #9dbb74;
+  --tertiary-container: #26331d;
+  --on-tertiary-container: #a8c981;
+  --tertiary-border: #3e5230;
+
+  --error: #e0584a;
+  --on-error: #2a1a10;
+  --error-container: #3a1712;
+  --on-error-container: #f0a294;
+  --error-border: #6e2a20;
+
+  --warning-container: #3a2a10;
+  --on-warning-container: #e8c06a;
+  --button-outline: #6d5330;
+  --brass-light: #4a3718;
+  --brass-mid: #a8843c;
+
+  --data-1: #d99a2b;
+  --data-2: #9dbb74;
+  --data-3: #a8843c;
+  --data-4: #e0584a;
+  --data-context: #a8916a;
+
+  --positive: #9dbb74;
+  --warning: #e8b84a;
+  --focus: #e8b84a;
+
+  --soft-shadow: 0 4px 18px rgb(0 0 0 / 0.35);
+  --soft-shadow-raised: 0 8px 28px rgb(0 0 0 / 0.5);
+
+  /* The journey's own faces: Cinzel for headings and labels,
+     EB Garamond for reading text — as used across the game. */
+  --font-headline: 'Cinzel', serif;
+  --font-body: 'EB Garamond', serif;
+  --font-label: 'Cinzel', serif;
+}
+
+/* Reading text sits a touch larger in Garamond at these sizes. */
+.cg-root .option-desc,
+.cg-root .witness-line,
+.cg-root .hint-panel,
+.cg-root .chronicle-desc,
+.cg-root .cg-breakdown,
+.cg-root .rationale-text { font-size: 0.95rem; }
+
+/* Titles are set in Cinzel: drop the tight italic emphasis to gold. */
+.cg-root .title em { font-style: normal; color: var(--on-primary-container); }
+
+/* Cards and petitions read as panels of the dark sheet, not paper. */
+.cg-root .petition-box,
+.cg-root .communal-outcome { background: rgb(232 184 74 / 0.05); }
+
+/* The docket and citations pick up the parchment-dot look of the HUD. */
+.cg-root .docket-dot { background: rgb(232 184 74 / 0.07); }
+
+/* Law modal keeps its sheet-style dark panel. */
+.cg-root .cg-law-modal-backdrop { background: rgb(10 6 3 / 0.6); }

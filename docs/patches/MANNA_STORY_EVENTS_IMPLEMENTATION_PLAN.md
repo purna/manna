@@ -442,13 +442,28 @@ The narrative names of other places do not imply individual playable stations.
 The Chronicle lists dated visits from `stationVisits` separately and retains
 legacy undated visits as undated. No route rules or station dates were changed.
 
-The tactical timetable is distinct from the story: for example Rephidim's
-story decision is year 1, month 2, but the tactical encounter is offered in
-month 5; Arad's story event is year 40, month 6, but the encounter is offered
-in month 2. Such opportunities may be skipped if the foe was defeated earlier
-or deferred. The yearly overview labels them as opportunities, never as
-actual wins. The diary shows only its retained records; the absence of an
-entry is not evidence of a quiet day.
+The tactical timetable now derives its exact day from the story registry.
+Each named camp is offered only after the corresponding story outcome is
+acknowledged; station arrival alone cannot reveal named foes. The yearly
+overview labels these optional opportunities as such, never as actual wins.
+
+| Tactical opportunity | Canonical story event | Campaign day | Game year/month/day |
+|---|---|---:|---|
+| Battle of Rephidim | amalek | 12 | 1.2.5 |
+| First Battle of Hormah | failed-invasion | 116 | 2.5.4 |
+| Second Battle of Hormah / Arad | arad | 3312 | 40.6.1 |
+| Battle of Jahaz / Sihon | sihon | 3319 | 40.7.1 |
+| Battle of Edrei / Og | og | 3321 | 40.7.3 |
+| War with Midian | midian | 3340 | 40.10.1 |
+
+First Hormah is distinct from the prior Amalek encounter and retains the
+recorded biblical defeat regardless of optional tactical play. Jahaz and
+Edrei can both remain available within month 7, with neither overwriting
+the other. Earlier victories in legacy saves keep their effects and are
+not replayed. Undated early hostile camps are filtered and recovered after
+their own story is complete; failed physical placements are retried.
+The monthly court and wildcard raids remain independent. The diary shows
+only its retained records; absence of an entry is not evidence of a quiet day.
 
 The Story Chronicle presents elapsed years as expandable panels and fetches
 the appropriate yearly locale only when opened. Current-year summaries are

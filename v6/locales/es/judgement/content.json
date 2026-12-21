@@ -1,0 +1,67 @@
+{
+  "questions": {
+    "life-premeditated": "¿Cómo debe el tribunal valorar las pruebas sobre la intención?",
+    "life-accidental": "¿Qué establecen los hechos acerca de cómo ocurrió la muerte?",
+    "life-unsolved": "¿Qué exige el pasaje cuando no se ha determinado quién fue responsable?",
+    "life-night-defense": "¿Qué diferencia hacen las circunstancias en la decisión del tribunal?",
+    "life-refuge-breach": "¿Cómo afecta la ubicación de la persona al fallo?",
+    "theft-multiplier": "¿Qué restitución corresponde a lo que ocurrió con el animal?",
+    "theft-insolvent": "¿Cómo debe el tribunal tener en cuenta los animales recuperados y la capacidad de pagar?",
+    "theft-trust": "¿Quién, si alguien, responde por la pérdida según estas pruebas?",
+    "prop-damage": "¿Qué remedio corresponde a este tipo de daño?",
+    "prop-ox": "¿Qué hechos acerca del animal y de su dueño son pertinentes para este fallo?",
+    "prop-borrowed": "¿Quién asume la pérdida en estas condiciones?",
+    "prop-lost": "¿Qué debe hacer ahora quien encontró la propiedad?",
+    "lex-assault": "¿Qué reparación corresponde a la lesión descrita?",
+    "lex-servant": "¿Qué interpretación del texto citado concuerda con los hechos?",
+    "lex-pregnant": "¿Qué debe valorar el tribunal acerca del daño denunciado?",
+    "lex-animal": "¿Cómo debe el tribunal tener en cuenta la pérdida del animal?",
+    "jud-witness": "¿Basta el testimonio para establecer la acusación?",
+    "jud-perjury": "¿Qué muestran las pruebas acerca del testimonio en disputa?",
+    "jud-stripes": "¿Qué opción respeta el límite establecido?",
+    "jud-impartial": "¿Qué debe determinar la resolución de la disputa entre estas partes?",
+    "jud-weights": "¿Qué deben exigir los ancianos al comerciante?",
+    "jud-wages": "¿Qué decisión sobre el pago corresponde a las circunstancias del trabajador?",
+    "jud-interest": "¿Qué permite la regla citada en estas condiciones del préstamo?",
+    "jud-pledge": "¿Cómo puede el prestamista tratar la prenda?",
+    "fam-kidnap": "¿Qué conclusión respaldan las pruebas que ha oído el tribunal?",
+    "fam-parents": "¿Qué interpretación concuerda con los hechos de esta disputa familiar?",
+    "fam-servant": "¿Qué condiciones de liberación corresponden en esta situación?",
+    "fam-runaway": "¿Cómo deben responder los ancianos a quien busca refugio?",
+    "fam-inheritance": "¿Cómo afecta la situación familiar a la herencia?",
+    "sac-karet": "¿Qué distinción establece el pasaje en esta situación?",
+    "sac-witnessed": "¿Cómo afectan las pruebas a la interpretación de este caso?",
+    "sac-second-passover": "¿Puede esta persona celebrar la festividad en la fecha posterior?"
+  },
+  "defaultQuestions": [
+    "¿Qué fallo deben emitir los ancianos?",
+    "¿Qué decisión concuerda con las pruebas?",
+    "¿Cómo debe decidir el tribunal?"
+  ],
+  "witness": "Registro del caso",
+  "hint": "Lee primero los hechos. Una cita indica la norma que se debe consultar; las pruebas determinan si corresponde aplicarla.",
+  "sourceOpeners": [
+    "Una familia ha oído dos versiones de una instrucción.",
+    "Un maestro quiere verificar una instrucción antes de enseñarla.",
+    "Un escriba está comprobando una norma antes de anotarla."
+  ],
+  "evidenceOpeners": [
+    "Las partes presentan versiones distintas de lo sucedido.",
+    "Todavía no ha declarado un testigo que podría aclarar los hechos.",
+    "Los ancianos coinciden en la cita, pero discrepan sobre lo que demuestran las pruebas."
+  ],
+  "citation": "La entrada cita {reference}.",
+  "title": "Registro de la Torá · Entrada {number}",
+  "options": {
+    "source": "Leer el pasaje citado en su contexto",
+    "hear": "Escuchar las pruebas antes de decidir",
+    "custom": "Usar en su lugar la formulación de la costumbre",
+    "punish": "Decidir ahora solo a partir de la cita"
+  },
+  "sourceQuestion": "¿Cómo deben comprobar los ancianos la redacción exacta?",
+  "evidenceQuestion": "¿Qué deben hacer los ancianos antes de dictar el fallo?",
+  "sourceRationale": "Lee {reference} en su contexto antes de enseñar o registrar su redacción.",
+  "evidenceRationale": "La cita identifica la norma que se debe comprobar. El tribunal aún debe determinar qué sucedió y si esa norma resulta aplicable.",
+  "sourceWrong": "La costumbre puede ayudar a explicar una práctica, pero no permite verificar lo que dice el pasaje citado.",
+  "evidenceWrong": "Una cita por sí sola no resuelve hechos controvertidos ni demuestra que la norma sea aplicable."
+}

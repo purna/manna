@@ -1,0 +1,122 @@
+{
+  "lost-property": {
+    "title": "Un animal extraviado entre las tiendas",
+    "ruling": "Devolver el animal a su dueño",
+    "alternative": "Permitir que se quede con él quien lo encontró",
+    "reason": "La marca identifica al dueño. Encontrar el animal no transfiere su propiedad.",
+    "examples": [
+      "Un pastor encuentra un buey extraviado y reconoce la marca de una familia de la siguiente fila de tiendas.",
+      "Una pastora lleva una oveja extraviada a su corral. La marca de la oreja identifica a un vecino.",
+      "Dos niños llevan una cabra suelta ante los ancianos. Su dueño figura en el registro del rebaño."
+    ],
+    "wrongReason": "Se custodia el animal cuando no se encuentra a su dueño. En este caso, se conoce al dueño."
+  },
+  "unknown-owner": {
+    "title": "Propiedad de dueño desconocido",
+    "ruling": "Custodiarla hasta que aparezca su dueño",
+    "alternative": "Entregarla a quien la encontró",
+    "reason": "Cuando no se puede localizar al dueño, quien encuentra la propiedad debe custodiarla hasta que pueda devolverla.",
+    "examples": [
+      "Un burro llega al campamento sin ninguna marca. Nadie sabe quién es su dueño.",
+      "Un viajero encuentra un manto en el camino. Nadie en el campamento más cercano lo reconoce.",
+      "Un jornalero recoge una herramienta perdida después del mercado. Nadie puede identificar al dueño."
+    ],
+    "wrongReason": "Desconocer al dueño es motivo para custodiar la propiedad, no para adjudicársela a quien la encontró."
+  },
+  "wages": {
+    "title": "El salario de un día",
+    "ruling": "Pagar el salario acordado antes de la puesta del sol",
+    "alternative": "Esperar y pagar el próximo día de mercado",
+    "reason": "El pasaje protege al trabajador pobre, incluido el extranjero residente, y exige el pago ese mismo día.",
+    "examples": [
+      "Un jornalero pobre termina su trabajo poco antes de la puesta del sol. El patrón tiene el salario a mano pero pide pagar mañana.",
+      "Un extranjero residente termina una jornada acarreando agua. El patrón quiere retener el salario acordado durante la noche.",
+      "Un trabajador termina de descargar grano. El patrón propone retener el pago de ese día hasta que abra el mercado."
+    ],
+    "wrongReason": "El trabajador depende del salario de ese día. El próximo mercado no sustituye el plazo establecido."
+  },
+  "gleanings": {
+    "title": "Lo que queda después de la cosecha",
+    "ruling": "Dejar el rebusco para los pobres y los extranjeros residentes",
+    "alternative": "Recoger el rebusco para el dueño del terreno",
+    "reason": "El pasaje reserva los bordes del campo y el rebusco para sustentar a los pobres y a los extranjeros residentes.",
+    "examples": [
+      "La cosecha principal de grano ha terminado. El encargado pregunta si la cuadrilla debe volver a recoger las espigas caídas.",
+      "El dueño de una viña quiere que la cuadrilla recoja las uvas caídas para venderlas.",
+      "La cuadrilla ha segado la parte principal del campo. Solo queda sin segar la franja exterior."
+    ],
+    "wrongReason": "La instrucción es dejar esas porciones, no recogerlas para el dueño."
+  },
+  "weights": {
+    "title": "La medida del comerciante",
+    "ruling": "Exigir que el comerciante utilice una medida justa",
+    "alternative": "Permitir que siga usando la medida marcada",
+    "reason": "El pasaje exige pesos y medidas justos. Una marca estampada no convierte una medida inexacta en justa.",
+    "examples": [
+      "La medida de venta de un comerciante de grano contiene menos que la de compra, aunque ambas llevan la misma marca.",
+      "Se descubre que una pesa marcada de un comerciante es más ligera que el patrón del campamento.",
+      "Un inspector comprueba dos vasijas que se venden como si tuvieran la misma capacidad. La que el comerciante usa para vender contiene menos."
+    ],
+    "wrongReason": "El tribunal tiene pruebas de que la medida es inexacta; la marca no sustituye su comprobación."
+  },
+  "bribe": {
+    "title": "Un regalo antes de la audiencia",
+    "ruling": "Rechazar la oferta y oír el caso con imparcialidad",
+    "alternative": "Aceptar la oferta antes de oír el caso",
+    "reason": "Un regalo ofrecido para influir en el veredicto compromete la imparcialidad de la audiencia.",
+    "examples": [
+      "Antes de la audiencia, un demandante ofrece plata si el juez falla a su favor.",
+      "Una familia ofrece grano a un anciano a cambio de un fallo favorable.",
+      "Un comerciante promete entregar provisiones si los ancianos desestiman una reclamación."
+    ],
+    "wrongReason": "La oferta está condicionada a un resultado favorable. Oír el caso después no elimina ese conflicto."
+  },
+  "pledge": {
+    "title": "Una prenda para dormir",
+    "ruling": "Devolver la prenda antes de la puesta del sol",
+    "alternative": "Retener la prenda hasta la mañana",
+    "reason": "El pasaje exige devolver antes de la puesta del sol la prenda que un prestatario pobre necesita para dormir.",
+    "examples": [
+      "Un prestatario pobre ha dejado en prenda su único manto. Se acerca la puesta del sol y el prestamista aún lo tiene.",
+      "Un prestamista pide conservar durante la noche el manto de un vecino pobre para garantizar el pago.",
+      "Un prestatario acude al tribunal antes del anochecer. La prenda que retiene el prestamista es su única protección durante la noche."
+    ],
+    "wrongReason": "La mañana siguiente es demasiado tarde según el pasaje. La prenda se necesita esa misma noche."
+  },
+  "parapet": {
+    "title": "Una azotea sin protección",
+    "ruling": "Exigir una barrera protectora en la nueva azotea",
+    "alternative": "Dejar la azotea accesible sin barrera",
+    "reason": "El pasaje exige un pretil al construir una casa nueva para evitar caídas.",
+    "examples": [
+      "Un constructor pide a los ancianos que aprueben una casa nueva cuya azotea accesible no tiene protección en el borde.",
+      "Una familia quiere recibir invitados en una azotea nueva antes de añadir el pretil.",
+      "Un propietario afirma que nadie se ha caído de la azotea nueva, así que puede dejar el borde sin protección."
+    ],
+    "wrongReason": "El pasaje no exige que alguien se caiga antes de construir la barrera."
+  },
+  "witnesses": {
+    "title": "Una acusación disputada",
+    "ruling": "No considerar probada la acusación con un solo testigo",
+    "alternative": "Considerar suficiente el único testigo para probar la acusación",
+    "reason": "El pasaje citado no permite dar por probada una acusación con la declaración de un solo testigo.",
+    "examples": [
+      "Un testigo acusa a un vecino de una falta. No hay un segundo testigo.",
+      "Un viajero denuncia una infracción que la otra parte niega. Nadie más ha declarado.",
+      "Un demandante presenta un solo testigo y solicita una resolución sin más declaraciones."
+    ],
+    "wrongReason": "Una sola declaración no equivale al número de testigos que exige el pasaje."
+  },
+  "impartiality": {
+    "title": "Una reclamación ante los ancianos",
+    "ruling": "Juzgar la reclamación según las pruebas",
+    "alternative": "Decidir de acuerdo con la posición social de las partes",
+    "reason": "El pasaje prohíbe favorecer a cualquiera de las partes por su pobreza o su rango.",
+    "examples": [
+      "Un anciano destacado pide una resolución favorable porque su familia es importante.",
+      "Una demandante afirma que el tribunal debe aceptar su versión sin pruebas porque es pobre.",
+      "La multitud favorece a un comerciante conocido. Todavía no se han examinado el registro ni los testimonios."
+    ],
+    "wrongReason": "Ni la compasión ni la influencia social demuestran lo sucedido."
+  }
+}

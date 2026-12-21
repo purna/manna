@@ -76,9 +76,10 @@ The siege combat system ported from `examples/desert-siege-13.html`:
   strike the camp with an attack battle to recover it (Raider camp chip).
 - **Destroyed towers draw their own ruin** — cracked stump, scattered
   masonry and the fallen crown, settling over about a second (`drawTowerRuin`).
-- **The six wilderness battles** arrive in their appointed months (SIEGE_BATTLES
-  in index.html: Rephidim Y1M5, Hormah I Y2M5, Hormah II/Arad Y40M2, Jahaz Y40M4,
-  Edrei Y40M6, War with Midian Y40M9): the foe pitches camp via the existing
+- **The six wilderness battles** unlock once the corresponding narrative
+  outcome is acknowledged (SIEGE_BATTLES in js/game/06-encounters.js):
+  Rephidim Y1M2D5, Hormah I Y2M5D4, Arad Y40M6D1, Jahaz Y40M7D1,
+  Edrei Y40M7D3, Midian Y40M10D1. The foe pitches camp via the existing
   red-tents war council and the battle is fought as a tactical assault (attack)
   — or a defense of the camp for foes that march out on Israel — replacing the
   old single dice roll. Victory applies the foe's spoils through the shared

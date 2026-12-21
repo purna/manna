@@ -24,7 +24,7 @@ function spawnFoeCamp(id, near){
       const camp = { id, x, y, phase:Math.random()*6.28 };
       foeCamps.push(camp);
       state.foeCamp = camp;
-      say(t('{name} have pitched their camp nearby. Open the map (M) and select their position to seek counsel — {n} fighting men are needed ({a} mustered).', { name: foeTargetName(foe), n: foe.required.toLocaleString(), a: armySize().toLocaleString() }));
+      say(t('{name} have pitched their camp nearby. Open the map (M) and select their position to seek counsel — {n} fighting men are needed ({a} mustered).', { name: foeDisplayName(foe), n: foe.required.toLocaleString(), a: armySize().toLocaleString() }));
       updateStageMenu();
       playSfx('hurt', 0.3);
       return true;
@@ -175,7 +175,7 @@ function applyBattleVictory(foe, fallen){
   state.foeCamp = null;
   updateStageMenu();
   if (camp) burst(camp.x, camp.y, '#e8b84a', 14);
-  say(t('Victory! {name} are defeated: {f} flocks and {s} silver are taken as spoil. {n} men of Israel fell.', { name: foeTargetName(foe), f: foe.spoils.livestock, s: foe.spoils.silver, n: fallen.toLocaleString() }));
+  say(t('Victory! {name} are defeated: {f} flocks and {s} silver are taken as spoil. {n} men of Israel fell.', { name: foeDisplayName(foe), f: foe.spoils.livestock, s: foe.spoils.silver, n: fallen.toLocaleString() }));
   playSfx('coins', 0.35);
   haptic(25);
   saveGame();
@@ -262,10 +262,11 @@ const ATTACK_COUNSEL = {
   midian:'You may send the appointed host against the Midianite encampment. Keep the muster to this encounter.'
 };
 
-function foeTargetName(foe){
-  const name = FOE_CITY_NAME[foe.id] || t(foe.name);
+function foeDisplayName(foe){
+  const name=t(foe.name);
   return name.charAt(0).toUpperCase()+name.slice(1);
 }
+function foeTargetName(foe){ return FOE_CITY_NAME[foe.id] || foeDisplayName(foe); }
 
 /* Campaign-scale battle maths: the field is squad-grids; the journey army
    is thousands. Each deployed squad stands for menPerSquad fighting men. */

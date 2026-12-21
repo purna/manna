@@ -64,11 +64,31 @@ test('actual map coastal and inland examples retain all original sea cells',()=>
  const html=read('locations-viewer-v3.html');
  const grid=JSON.parse(html.match(/^const GRID = (.*);$/m)[1]);
  const sites=JSON.parse(html.match(/^const SITES = (.*);$/m)[1]);
- const snap=html.slice(html.indexOf('function snapCell(site){'),html.indexOf('function renderScene(cv, site, cam, geo){'));
+ const snap=html.slice(html.indexOf('function snapCell(site){'),html.indexOf('function renderScene('));
  const ctx=vm.createContext({GRID:grid});vm.runInContext(snap,ctx);
  for(const site of sites.filter(s=>['rameses','elim','yam-suf','rephidim','moab','sinai','jahaz'].includes(s.id))){
   const [x,z]=ctx.snapCell(site),coast=Array.from({length:28},(_,r)=>Array.from({length:28},(_,c)=>grid[Math.max(0,Math.min(107,z+r-14))][Math.max(0,Math.min(107,x+c-14))]));
   const data=w.generate(weights,456,{coast});
   for(let r=0;r<28;r++)for(let c=0;c<28;c++)assert.equal('Ss'.includes(data.grid[r][c]),'Ss'.includes(coast[r][c]),site.id);
  }
+});
+
+test('authored thumbnails preserve the entire real grid and sculpt dry levels, water and centre stay protected',()=>{
+ const grid=Array.from({length:28},(_,z)=>Array.from({length:28},(_,x)=>x<4?'S':z>20?'H':'D'));
+ const data=w.fromGeography(grid,17);
+ assert.equal(JSON.stringify(data.grid),JSON.stringify(grid));
+ const initial=w.heightAt(data,8,8);
+ assert.equal(w.sculpt(data,8,8,1,0),1);
+ assert.equal(w.levelAt(data,8-14,8-14),1);
+ assert.ok(w.heightAt(data,8,8)>initial);
+ const visited=new Set();
+ assert.equal(w.sculpt(data,8,8,1,1,visited),9);
+ assert.equal(w.sculpt(data,8,8,1,1,visited),0);
+ assert.equal(w.sculpt(data,2,8,1,0),0);
+ assert.equal(w.sculpt(data,14,14,1,0),0);
+ assert.equal(w.levelAt(data,2-14,8-14),null);
+ assert.equal(w.levelAt(data,0,0),null);
+ assert.equal(w.sculpt(data,8,8,-1,0),1);
+ assert.equal(w.levelAt(data,8-14,8-14),1);
+ assert.equal(JSON.stringify(data.grid),JSON.stringify(grid));
 });

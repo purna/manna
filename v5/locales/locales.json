@@ -1,10 +1,10 @@
 {
   "en": {
     "name": "English",
-    "files": ["boot", "encounters", "gameplay", "havens", "hud", "muster", "overlays", "save", "siege", "survival", "trials", "ui", "weekly", "world", "citygate"]
+    "files": ["boot", "encounters", "gameplay", "havens", "hud", "muster", "overlays", "save", "siege", "survival", "trials", "ui", "weekly", "world", "judgement/citygate"]
   },
   "es": {
     "name": "Español",
-    "files": ["boot", "encounters", "gameplay", "havens", "hud", "muster", "overlays", "save", "siege", "survival", "trials", "ui", "weekly", "world", "citygate"]
+    "files": ["boot", "encounters", "gameplay", "havens", "hud", "muster", "overlays", "save", "siege", "survival", "trials", "ui", "weekly", "world", "judgement/citygate"]
   }
 }

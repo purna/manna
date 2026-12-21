@@ -366,3 +366,58 @@
 
 .muster-overview-tabs{flex:none;justify-content:center;margin:4px 0 10px}
 .muster-overview-tabs[hidden],.roles-body > [role="tabpanel"][hidden]{display:none}
+
+/* Morning muster: a non-grid wrapper prevents the two need groups from
+   being squeezed into the columns intended for individual cards. */
+#roleNeeds.need-groups{display:flex;flex-direction:column;gap:12px;width:100%;max-width:1040px;margin:10px auto;align-items:stretch;min-width:0}
+#roleNeeds .need-chips{width:100%;max-width:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:10px;margin:0;align-items:start}
+#roleNeeds .need-chips.calm{grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr))}
+#roleNeeds .need-chip{min-width:0;min-height:0;padding:12px 14px;gap:8px}
+#roleNeeds .need-chip .need-head{display:grid;grid-template-columns:auto auto minmax(0,1fr);align-items:center;gap:8px}
+#roleNeeds .need-chip .need-state{text-align:right;overflow-wrap:anywhere;font-size:13px}
+#roleNeeds .need-chip b{font-size:13px}
+#roleNeeds .need-chip button{padding:7px 12px;max-width:100%;white-space:normal}
+#roleNeeds .need-chips.calm .need-chip{display:flex;flex-direction:column;align-items:stretch;padding:9px 12px}
+@media(max-width:600px){#roleNeeds .need-chip .need-state{grid-column:2/-1;text-align:left}}
+
+/* Direct crew assignment: one readable table, with a dedicated scroll area
+   on narrow screens rather than shrinking interactive controls. */
+#musterDetail .ov-list{display:block;width:100%;max-width:1200px;margin:auto;overflow-x:auto;padding:2px}
+#musterDetail .ov-col{min-width:850px;gap:4px}
+#musterDetail .ov-row{cursor:default;padding:3px 8px;gap:8px}
+#musterDetail .ov-who{width:118px;flex:none}
+#musterDetail .ov-tribe-button{display:flex;text-align:left;background:transparent;border:1px solid transparent;padding:3px 2px;min-width:0}
+#musterDetail .ov-tribe-button:hover{border-color:#e8b84a88}
+#musterDetail .ov-crews{width:65px}
+#musterDetail .ov-act{width:42px}
+#musterDetail .ov-roles{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;flex:1}
+#musterDetail .ov-row.ov-head .mini-head{width:auto;min-width:0;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center}
+#musterDetail .ov-cell{display:flex;gap:3px;align-items:center;justify-content:center;min-width:0;padding:2px}
+#musterDetail .ov-cell output{min-width:1.2em;text-align:center;font-variant-numeric:tabular-nums;color:#f7e8bf}
+#musterDetail .ov-cell .muster-stepper{width:24px;height:25px;min-width:24px;max-width:none;border-radius:5px}
+#musterDetail .ov-cell .muster-stepper svg{width:13px;height:13px}
+#musterDetail .ov-list[data-role] .ov-cell{opacity:1;filter:none}
+#musterDetail .ov-cell.muted{opacity:.5}
+@media(max-width:760px){#musterDetail .ov-cell .muster-stepper{width:33px;height:34px;min-width:33px}#musterDetail .ov-col{min-width:1050px}}
+
+/* Projected stores report: actual values, forecast, daily needs and choices. */
+#musterSupplies{max-width:1080px;width:100%;margin:10px auto;padding:14px;text-align:left}
+#musterSupplies h3{font-size:15px;color:#f2cc6b;margin:8px 0 6px;text-align:left}
+#musterSupplies p{font-size:13px;line-height:1.4;color:#cbb894;margin:5px 0 12px}
+.forecast-table-wrap{overflow-x:auto}
+.forecast-table{width:100%;min-width:540px;border-collapse:collapse;font-size:13px;line-height:1.35}
+.forecast-table th,.forecast-table td{text-align:right;padding:9px 10px;border-bottom:1px solid #e8b84a22}
+.forecast-table th:first-child,.forecast-table td:last-child,.forecast-table th:last-child{text-align:left}
+.forecast-table thead th{font-size:11px;color:#cbb894;font-weight:600}
+.forecast-table tbody th{font-weight:600;color:#f7e8bf}
+.forecast-table td b{color:#f2cc6b;font-size:16px}
+.forecast-incoming,.forecast-status{color:#b9d18f}
+.forecast-short{color:#ffab9e;font-weight:600}
+.forecast-build-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:8px;margin:8px 0}
+.forecast-build{display:flex;flex-direction:column;gap:4px;align-items:center;text-align:center;border:1px solid #e8b84a44;border-radius:8px;padding:10px 8px;background:#0002}
+.forecast-build b{color:#f7e8bf;font-size:13px}
+.forecast-build strong{font-size:24px;color:#f2cc6b;line-height:1.2}
+.forecast-build span{font-size:12px;color:#cbb894}
+#musterSupplies .forecast-build small{font-size:11px;line-height:1.4}
+.forecast-actions{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:8px}
+.forecast-actions button{padding:8px 14px}

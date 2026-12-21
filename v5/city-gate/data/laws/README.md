@@ -7,3 +7,53 @@ The reference index follows [Wikipedia’s canonical ordering](https://en.wikipe
 Each entry has two procedural exercises (1,226 total across 613 entries), with six shared question setups. This is not 1,226 individually authored legal disputes. They practise checking the written source or assessing evidence before applying it. The register includes ritual and institutional obligations as well as civil rules, and a verse can anchor more than one entry.
 
 `petitions.json` adds three authored disputes per subject (30 across ten topics), with a ruling, an alternative and a rationale. These fictional hearings use the same court scoring and review system as the existing case bank.
+
+
+## Bilingual Judgement (v5)
+
+All court-specific language files live under `v5/locales/<language>/judgement/`.
+The `locales.json` manifest loads `judgement/citygate.json` for the main game.
+
+The court retains canonical IDs, citations, answer keys, scoring and saved-session
+data in the shared generator and engine. Language is a display choice; switching
+language must not re-roll a case or move its answers.
+
+- `v5/locales/en/judgement/content.json` and `es/judgement/content.json`: shared
+  procedural prompts, question variants and feedback.
+- `v5/locales/{en,es}/judgement/petitions.json`: authored case copy indexed by
+  stable petition IDs. `data/laws/petitions.json` holds the IDs and references only.
+- `v5/locales/es/judgement/ui.json`: court labels, interpolated metrics, and the
+  original 32 case templates' question/answer-label translations.
+- `v5/locales/{en,es}/judgement/legacy.json`: all 32 original templates' display
+  content (titles, frames, evidence, witness, hints, axes, ruling descriptions,
+  consequences and legal rationales). The English locale is applied to the
+  shared data bundle and the Spanish locale renders the same case recipe.
+- `v5/locales/es/judgement/scripture.json`: Spanish Reina-Valera excerpts indexed
+  by stable mitzvah IDs, using the existing KJV reading reference to select the
+  corresponding verse. 611 entries have an excerpt; two entries already had
+  no verified reading reference and remain citation-only.
+
+Spanish excerpts are from [Arul John's Reina-Valera JSON dataset](https://github.com/aruljohn/Reina-Valera)
+(MIT; see the accompanying source licence). The wording is labelled Reina-Valera,
+not presented as a newly translated KJV or as a verified modern Bible edition.
+
+The live walkthrough follows the MANNA language setting. The standalone
+`judgement-test.html?lang=es` exercises the same Spanish walkthrough.
+English remains the fallback. All 32 original procedural templates (628 variants),
+the 1,226 Torah register prompts and 30 authored disputes now have bilingual
+display content. The generator saves a presentation recipe (slot values, axis
+choices, frame, rule, and selected title/opener/closer), without changing the
+order of random draws, ruling IDs or scoring. The Spanish renderer validates
+that the saved English reconstruction matches before translating; pre-existing
+active saves without a presentation recipe retain their original narrative and
+show an explanatory notice. The next hearing uses the new recipe. The archived examples outside v5 remain outside this migration. The full-bench
+UI in v5 now uses the same display adapter. Its codex can be searched using
+English or Spanish (accent-insensitive) without changing canonical filter values.
+Additional translations in `v5/locales/es/judgement/codex.json` cover 36
+legacy codex entries, four Ancient Near East comparisons, campaign epilogues,
+full-bench status text and the standalone test page. The test page has an
+in-place English/Spanish selector; the current hearing and answer order are
+not regenerated. The CSV export remains canonical English for data portability.
+
+Run `node --test tests/judgement-localization.test.mjs tests/judgement-v09.test.mjs tests/torah-register.test.mjs`
+from `v5` to verify bilingual coverage and gameplay invariants.

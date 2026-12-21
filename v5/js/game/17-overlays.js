@@ -156,6 +156,8 @@ $('musterDetail').addEventListener('click', (e) => {
   $("muster-panel-cases")?.focus({preventScroll:true});
 });
 $('rolesOverlay').addEventListener('click', e => {
+  const forecastTab = e.target.closest('[data-forecast-tab]');
+  if (forecastTab){ selectMusterOverviewTab(forecastTab.dataset.forecastTab, true); return; }
   const need = e.target.closest('[data-muster-need]');
   if (need){
     assignMusterNeed(need.dataset.musterNeed);
@@ -212,10 +214,10 @@ $('rolesOverlay').addEventListener('click', e => {
     return;
   }
   const btn = e.target.closest('[data-role-tribe]');
-  if (btn){
+  if (btn && !btn.disabled){
     const { roleTribe:tribe,roleKey:key,roleDelta:delta } = btn.dataset;
     adjustRole(tribe,key,Number(delta));
-    const selector = `[data-role-key="${key}"]:not(:disabled)`;
+    const selector = `[data-role-tribe="${tribe}"][data-role-key="${key}"]:not(:disabled)`;
     ($('musterDetail').querySelector(`${selector}[data-role-delta="${delta}"]`) ||
       $('musterDetail').querySelector(selector))?.focus({preventScroll:true});
     return;
@@ -338,7 +340,7 @@ document.querySelectorAll('[data-camp-gather]').forEach(button => {
     closeCamp();
   });
 });
-document.querySelectorAll('#buildButtons button').forEach(btn => {
+document.querySelectorAll('#buildButtons button[data-build]').forEach(btn => {
   btn.addEventListener('click', () => startBuild(btn.dataset.build, $('campBuildTribe').value));
 });
 $('pauseResume').addEventListener('click', closePause);

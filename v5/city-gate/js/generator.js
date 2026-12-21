@@ -10,41 +10,6 @@
     m: { he: 'he', His: 'His', his: 'his', him: 'him', himself: 'himself' },
     f: { he: 'she', His: 'Her', his: 'her', him: 'her', himself: 'herself' }
   };
-  const CASE_QUESTIONS = {
-    "life-premeditated": "How should the court weigh the evidence about intent?",
-    "life-accidental": "What do the facts establish about how the death happened?",
-    "life-unsolved": "What does the passage require when no one has established who was responsible?",
-    "life-night-defense": "What difference do the circumstances make to the court’s decision?",
-    "life-refuge-breach": "How does the person’s location affect the ruling?",
-    "theft-multiplier": "What restitution fits what happened to the animal?",
-    "theft-insolvent": "How should the court account for the recovered animals and the ability to repay?",
-    "theft-trust": "Who, if anyone, is responsible for the loss on this evidence?",
-    "prop-damage": "What remedy fits this type of damage?",
-    "prop-ox": "Which facts about the animal and the owner matter to this ruling?",
-    "prop-borrowed": "Who bears the loss under these terms?",
-    "prop-lost": "What should the finder do with the property now?",
-    "lex-assault": "What remedy follows from the injury described?",
-    "lex-servant": "Which reading of the cited text fits the facts of this case?",
-    "lex-pregnant": "What does the court need to weigh about the harm reported?",
-    "lex-animal": "How should the court account for the loss of the animal?",
-    "jud-witness": "Is the testimony enough to establish the charge?",
-    "jud-perjury": "What does the evidence show about the disputed testimony?",
-    "jud-stripes": "Which option stays within the stated limit?",
-    "jud-impartial": "What should decide the dispute between these parties?",
-    "jud-weights": "What should the elders require of the trader?",
-    "jud-wages": "What payment decision fits the worker’s circumstances?",
-    "jud-interest": "What does the cited rule permit under these loan terms?",
-    "jud-pledge": "How may the lender handle the pledge?",
-    "fam-kidnap": "Which finding is supported by the evidence the court has heard?",
-    "fam-parents": "Which reading fits the facts of this family dispute?",
-    "fam-servant": "Which release terms apply in this situation?",
-    "fam-runaway": "How should the elders respond to the person seeking refuge?",
-    "fam-inheritance": "How does the family situation affect the inheritance?",
-    "sac-karet": "What distinction does the passage make in this situation?",
-    "sac-witnessed": "How does the evidence affect the reading of this case?",
-    "sac-second-passover": "Does this person qualify for the later observance?"
-  };
-  const DEFAULT_QUESTIONS = ['What ruling should the elders give?', 'Which decision fits the evidence?', 'How should the court decide?'];
   const SMALL = new Set(['of', 'the', 'a', 'an', 'at', 'in', 'on', 'to', 'and', 'for', 's']);
 
   function titleCase(s) {
@@ -55,6 +20,8 @@
   function create(data) {
     const cfg = data.config;
     const pools = data.pools;
+    const copy = data.judgementCopy || {};
+    const defaultQuestions = copy.defaultQuestions || ['What ruling should the elders give?'];
     const templates = data.templates;
     const byId = {};
     templates.forEach((t) => { byId[t.id] = t; });
@@ -243,16 +210,27 @@
       });
       const blessing = rule.blessing || cfg.defaults.blessing;
       const witness = tpl.witness ? render(tpl.witness, ctx) : 'Court Record';
+      // Draw in exactly the same order as before. Store the presentation
+      // recipe, never the selected language, so saves can switch languages.
+      const titleSource = rng.pick(tpl.titles);
+      const openerSource = rng.pick(pools.openers || ['']);
+      const closerSource = rng.pick(pools.closers || ['']);
+      const presentation = {
+        slots, picks: combo.picks, frame: variant.frame,
+        title: tpl.titles.indexOf(titleSource), rule: tpl.rules.indexOf(rule),
+        opener: openerSource, closer: closerSource
+      };
       return {
         sig: sigOf(tpl.id, combo.key, variant.frame),
         templateId: tpl.id,
         comboKey: combo.key,
         category: tpl.category,
         tier: tpl.tier,
-        title: render(rng.pick(tpl.titles), ctx),
-        petition: [rng.pick(pools.openers || ['']), render(tpl.frames[variant.frame], ctx), rng.pick(pools.closers || [''])]
+        title: render(titleSource, ctx),
+        presentation,
+        petition: [openerSource, render(tpl.frames[variant.frame], ctx), closerSource]
           .map((x, i) => (i === 1 ? x : render(x, ctx))).filter(Boolean).join(' '),
-        question: render(rule.question || CASE_QUESTIONS[tpl.id] || (tpl.questions || DEFAULT_QUESTIONS)[variant.frame % (tpl.questions || DEFAULT_QUESTIONS).length], ctx),
+        question: render(rule.question || copy.questions?.[tpl.id] || (tpl.questions || defaultQuestions)[variant.frame % (tpl.questions || defaultQuestions).length], ctx),
         wrongRationale: rule.wrongRationale ? render(rule.wrongRationale, ctx) : null,
         evidence: render(tpl.evidence || '', ctx).replace(/;\s*;/g, ';').replace(/^[;\s]+/, ''),
         witness: witness,
@@ -297,45 +275,65 @@
     };
     const books = ['genesis','exodus','leviticus','numbers','deuteronomy'];
     const [authored,...register] = await Promise.all(['petitions',...books].map(read));
+    const readCopy = async name => {
+      const res = await fetch('locales/en/judgement/' + name + '.json' + registerRevision);
+      if (!res.ok) throw new Error('Cannot load Judgement language content: ' + name);
+      return res.json();
+    };
+    const [copy, petitionCopy, legacyCopy] = await Promise.all(['content','petitions','legacy'].map(readCopy));
+    // English display content is supplied from the locale folder. Keep the
+    // original bundle as an offline/standalone fallback. The overlay whitelists
+    // presentation fields; its keys cannot change a case's rules or answer IDs.
+    const fields = (src, names) => Object.fromEntries(names.filter(name => src?.[name] != null).map(name => [name,src[name]]));
+    const legacyTemplates = data.templates.map(t => {
+      const tr = legacyCopy.templates[t.id];
+      if (!tr) return t;
+      return {
+        ...t,...fields(tr,['titles','frames','evidence','witness','hint']),
+        axes:t.axes.map(a=>({...a,options:a.options.map(o=>({...o,...fields(tr.axes[a.id]?.[o.id],['text','ev','w'])}))})),
+        rulings:Object.fromEntries(Object.entries(t.rulings).map(([id,r])=>[id,{...r,...fields(tr.rulings[id],['label','summary','penalty'])}])),
+        rules:t.rules.map((r,i)=>({...r,...fields(tr.rules[i],['rationale','wrongRationale','blessing'])}))
+      };
+    });
+    const format = (key, vars) => copy[key].replace(/\{(\w+)\}/g, (_, name) => vars[name] ?? '');
     const category = 'Judicial Integrity';
     const make = (id,title,reference,examples,rulings,rules,axes=[]) => ({
       id, category, tier:1, titles:[title], slots:{}, axes, frames:examples,
-      witness:'Case record',
-      hint:'Read the facts first. A citation shows the rule to consult, and evidence determines whether it applies.',
+      witness:copy.witness,
+      hint:copy.hint,
       rulings, rules:rules.map(rule => ({ ...rule,citations:[reference] }))
     });
-    const petitions = authored.map(law => make('torah-' + law.id,law.title,law.reference,law.examples,{
+    const petitions = authored.map(meta => ({...meta,...petitionCopy[meta.id]})).map(law => make('torah-' + law.id,law.title,law.reference,law.examples,{
       correct:{label:law.ruling,summary:'',harm:0},
       wrong:{label:law.alternative,summary:'',harm:2}
     },[{ruling:'correct',rationale:law.reason,wrongRationale:law.wrongReason}]));
-    const sourceOpeners = ['A family has heard two versions of an instruction.', 'A teacher wants to verify an instruction before teaching it.', 'A scribe is checking a rule before recording it.'];
-    const evidenceOpeners = ['The parties give different accounts of what happened.', 'A witness who could clarify the facts has not yet been heard.', 'The elders agree on the citation but disagree about what the evidence proves.'];
     const referenceCases = register.flatMap(book => book.laws.map(law => {
-      const frame = (law.number - 1) % sourceOpeners.length;
+      const frame = (law.number - 1) % copy.sourceOpeners.length;
       const variants = law.examples.map(example => ({
-        id:example.id, text:(example.answer==='source'?sourceOpeners:evidenceOpeners)[frame] + ' The entry cites ' + law.reference + '.'
+        id:example.id, text:(example.answer==='source'?copy.sourceOpeners:copy.evidenceOpeners)[frame] + ' ' + format('citation', {reference:law.reference})
       }));
-      return make(law.id,'Torah register · Entry ' + law.number,law.reference,['{@example}'],{
-        source:{label:'Read the cited passage in context',summary:'',harm:0},
-        hear:{label:'Hear the evidence before deciding',summary:'',harm:0},
-        custom:{label:'Use the customary wording instead',summary:'',harm:2},
-        punish:{label:'Decide now from the citation alone',summary:'',harm:3}
+      return make(law.id,format('title', {number:law.number}),law.reference,['{@example}'],{
+        source:{label:copy.options.source,summary:'',harm:0},
+        hear:{label:copy.options.hear,summary:'',harm:0},
+        custom:{label:copy.options.custom,summary:'',harm:2},
+        punish:{label:copy.options.punish,summary:'',harm:3}
       },law.examples.map(example => ({
         when:{example:example.id},ruling:example.answer,
-        question:example.answer==='source' ? 'How should the elders check the exact wording?' : 'What should the elders do before ruling?',
+        question:example.answer==='source' ? copy.sourceQuestion : copy.evidenceQuestion,
         exclude:example.answer==='source' ? ['hear','punish'] : ['source','custom'],
         rationale:example.answer==='source'
-          ? 'Read ' + law.reference + ' in context before teaching or recording the wording.'
-          : 'The citation identifies the rule to check. The court still needs to establish what happened and whether that rule applies.',
+          ? format('sourceRationale', {reference:law.reference})
+          : copy.evidenceRationale,
         wrongRationale:example.answer==='source'
-          ? 'Custom may help explain a practice, but it does not verify what the cited passage says.'
-          : 'A citation alone cannot settle disputed facts or establish that the rule applies to them.'
+          ? copy.sourceWrong
+          : copy.evidenceWrong
       })),[{id:'example',options:variants}]);
     }));
     return {
       ...data,
+      judgementCopy:copy,
       lawRegister:register.flatMap(book => book.laws),
-      templates:[...data.templates,...petitions,...referenceCases.map(t => ({...t,weight:.015}))]
+      templates:[...legacyTemplates,...petitions,...referenceCases.map(t => ({...t,weight:.015}))]
     };
   }
 

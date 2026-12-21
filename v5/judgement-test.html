@@ -55,6 +55,8 @@
     </div>
     <span class="spacer"></span>
     <span class="chip" id="jtStanding"></span>
+    <label for="jtLanguage" class="chip">Language</label>
+    <select id="jtLanguage" aria-label="Language"><option value="en">English</option><option value="es">Spanish</option></select>
   </header>
 
   <div class="sheet">
@@ -79,6 +81,7 @@
 <script src="city-gate/js/engine.js"></script>
 <script src="city-gate/js/ui.js"></script>
 <script src="city-gate/js/boot.js"></script>
+<script src="city-gate/js/localization.js"></script>
 <script src="city-gate/js/walkthrough.js"></script>
 <script>
 (function(){
@@ -119,6 +122,15 @@
     onContinue(){ if (pending) showJourney(pending); }
   })).then(api => {
     window.gateApi = api;
+    const locale = CityGate.Locale;
+    const localizeShell = () => {
+      locale.localizeTree($('walk'));
+      document.title = locale.text('Judgement Walkthrough — Court at the City Gate (MANNA)');
+    };
+    $('jtLanguage').value = locale.language();
+    $('jtLanguage').onchange = () => locale.setLanguage($('jtLanguage').value);
+    locale.onChange(localizeShell);
+    locale.setLanguage(locale.language());
     api.startSession({ round: api.engine.state.session?.round ?? api.engine.state.round + 1 });
     $('jtAgain').onclick = () => { hideJourney(); api.startSession({ round: api.engine.state.round + 1 }); };
   }).catch(e => {
@@ -147,17 +159,20 @@
     $('cityGateRoot').style.flex = '0';
     $('cityGateRoot').firstElementChild && ($('cityGateRoot').style.display = 'none');
     updateHud();
+    CityGate.Locale?.localizeTree($('walk'));
   }
   function hideJourney(){
     $('journey').classList.remove('is-open');
     $('cityGateRoot').style.display = 'flex';
     $('cityGateRoot').style.flex = '1 1 auto';
     updateHud();
+    CityGate.Locale?.localizeTree($('walk'));
   }
   function updateHud(){
     if (!window.gateApi) return;
     const st = gateApi.getState(), band = gateApi.getBand(), rank = gateApi.getRank();
     $('jtStanding').innerHTML = `Standing <b>${st.standing}</b> · ${band.label} · ${rank.title}`;
+    CityGate.Locale?.localizeTree($('walk'));
   }
 })();
 </script>

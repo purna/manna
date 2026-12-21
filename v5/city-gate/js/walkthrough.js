@@ -17,17 +17,18 @@
   'use strict';
   const CG = (g.CityGate = g.CityGate || {});
 
-  const translate = key => typeof g.t === 'function' ? g.t(key) : key;
+  const translate = key => key; // The display localisation adapter translates the rendered text nodes.
   function verdictFeedback(v, current) {
     const correct = !!v.rawCorrect && !v.timedOut;
     const title = v.timedOut ? 'Time expired' : correct ? (v.appealed ? 'Correct on appeal' : 'Correct') : 'Incorrect';
     return { title, correct, detail: !correct && !v.timedOut ? current.wrongRationale || '' : '', rationale: current.rationale || '' };
   }
 
-  function boot(root, options) {
+  async function boot(root, options) {
     options = options || {};
     const data = options.data;
     if (!data) throw new Error('Walkthrough needs CityGateData (city-gate/data/bundle.js)');
+    if (CG.Locale) await CG.Locale.load(data).catch(error => console.warn(error));
 
     const TIER = ['', 'Routine', 'Contested', 'Complex'];
     const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -180,6 +181,7 @@
     </div>
     <h3 data-w="p-title" style="margin:0 0 4px"></h3>
     <div><span class="cgw-badge" data-w="p-cat"></span><span class="cgw-badge" data-w="p-tier"></span></div>
+    <p class="cgw-small cgw-muted is-hidden" data-w="p-language-note">Spanish narrative unavailable for this saved case.</p>
     <p class="cgw-small cgw-muted" data-w="p-witness" style="margin:2px 0"></p>
     <div class="cgw-petition"><p data-w="p-petition" style="margin:0"></p><p class="cgw-small cgw-muted" data-w="p-evidence2" style="margin:4px 0 0"></p></div>
     <div class="cgw-pressure is-hidden" data-w="p-pressure"></div>
@@ -252,17 +254,19 @@
       const selector = '[data-w="' + n + '"]';
       return root.querySelector(selector) || footer?.querySelector(selector);
     };
+    let renderRegister = null;
     if (data.lawRegister){
       const register = $('p-register'), search = $('p-register-search');
-      const renderRegister = () => {
-        const value = search.value.trim().toLowerCase();
+      renderRegister = () => {
+        const normalize = value => value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+        const value = normalize(search.value.trim());
         const matches = data.lawRegister.filter(law =>
-          String(law.number) === value || law.reference.toLowerCase().includes(value));
+          String(law.number) === value || normalize(law.reference).includes(value) || normalize(CG.Locale?.reference(law.reference) || law.reference).includes(value));
         $('p-register-count').textContent = matches.length > 30
           ? `Showing 30 of ${matches.length} entries. Narrow the search to see more.`
           : `${matches.length} entries`;
         $('p-register-list').innerHTML = matches.slice(0,30).map(law =>
-          `<li value="${law.number}"><b>${esc(law.reference)}</b>${law.excerpt ? ' · ' + (law.reading !== law.reference ? esc(law.reading) + ' in the KJV · ' : '') + esc(law.excerpt) : ''}<br><small>${law.examples.length} ${esc(translate('practice variants'))}</small></li>`
+          `<li value="${law.number}"><b>${esc(CG.Locale?.reference(law.reference) || law.reference)}</b>${law.excerpt ? ' · ' + (law.reading !== law.reference ? esc(CG.Locale?.reference(law.reading) || law.reading) + ' · ' : '') + esc(CG.Locale?.scripture(law) || law.excerpt) + ' (' + (CG.Locale?.scriptureEdition(law) || 'KJV') + ')' : ' · No source excerpt available.'}<br><small>${law.examples.length} ${esc(translate('practice variants'))}</small></li>`
         ).join('');
       };
       register.addEventListener('toggle', () => { if (register.open) renderRegister(); });
@@ -281,6 +285,23 @@
       }
       $('continue').classList.add('is-hidden');
     }
+    let legacyCase = false;
+    const localize = () => {
+      const note = $('p-language-note');
+      if (note) note.classList.toggle('is-hidden', !legacyCase || CG.Locale?.language() !== 'es');
+      CG.Locale?.localizeTree(root);
+      if (footer) CG.Locale?.localizeTree(footer);
+    };
+    if (CG.Locale && typeof MutationObserver !== 'undefined') {
+      const observer = new MutationObserver(localize);
+      observer.observe(root, {childList:true, subtree:true, characterData:true});
+      if (footer) observer.observe(footer, {childList:true, subtree:true, characterData:true});
+    }
+    CG.Locale?.onChange(() => {
+      if ($('p-register')?.open) renderRegister?.();
+      localize();
+    });
+    localize();
     const stepEls = Array.prototype.slice.call(root.querySelectorAll('[data-w="rail"] span'));
     const blockEls = Array.prototype.slice.call(root.querySelectorAll('[data-step-block]'));
 
@@ -427,6 +448,7 @@
         hud();
         const s = engine.state.session; if (!s) return;
         const c = engine.currentCase(), u = engine.cur();
+        legacyCase = !/^(mitzvah-|torah-)/.test(c.templateId) && !CG.Locale?.registerCase(c);
         $('p-kicker').textContent = `Petition ${s.index + 1} of ${s.cases.length} · Year ${s.calendar.year}, Month ${s.calendar.month} · ${TIER[c.tier]}`;
         $('p-title').textContent = c.title;
         $('p-cat').textContent = c.category;
@@ -488,7 +510,7 @@
         const shownTorah = !feedback.correct;
         panel.innerHTML =
           `<div class="cgw-v-hero"><span class="cgw-v-medal">${verdictIcon}</span><div>` +
-            `<h4 class="cgw-v-title">${esc(translate(feedback.title))}</h4>` +
+            `<h4 class="cgw-v-title">${esc(feedback.title)}</h4>` +
             `<p class="cgw-v-issue">The issue: ${esc(v.title)}</p></div></div>` +
           `<div class="cgw-v-stats">` +
             `<span class="cgw-v-stat"><b class="${v.standingDelta >= 0 ? 'up' : 'down'}">${sign(v.standingDelta)}</b><small>Standing</small></span>` +
@@ -560,6 +582,7 @@
           $('stage').scrollTop = 0;
           syncDifficulty(o && o.round);
           engine.startSession(o || {});
+          CG.Locale?.registerCases(engine.state.session?.cases);
           show(1); renderStep2();
         },
         render: hud,

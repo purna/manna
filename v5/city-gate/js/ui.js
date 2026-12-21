@@ -15,6 +15,9 @@
   function mount(root, engine, options) {
     options = options || {};
     const cfg = engine.cfg, data = engine.data;
+    const localize = () => CG.Locale?.localizeTree(root);
+    const tr = value => CG.Locale?.text(value) || value;
+    const normalize = value => String(value).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
     const $ = (n) => root.querySelector('[data-cg="' + n + '"]');
     const $$ = (n) => Array.prototype.slice.call(root.querySelectorAll('[data-cg="' + n + '"]'));
     const ui = { view: 'bench', selected: null, wager: 'cautious', summary: null, codexFocus: null, caseKey: null, timer: null, resetArmed: false, lawOpen: false, lawReturnFocus: null };
@@ -150,6 +153,7 @@
       const key = s.round + ':' + s.index;
       if (ui.caseKey !== key) { ui.caseKey = key; ui.selected = null; ui.wager = 'cautious'; }
       const c = engine.currentCase(), u = engine.cur();
+      CG.Locale?.registerCase(c);
 
       $('case-cat').textContent = c.category;
       $('case-tier').textContent = 'Tier ' + c.tier + ' · ' + TIER[c.tier] + (c.review ? ' · Review' : '');
@@ -182,8 +186,8 @@
 
     function renderStart() {
       const st = engine.state, cal = engine.calendar(st.round + 1), n = cfg.session.casesPerSession;
-      $('start-text').textContent = 'Court is in session for Year ' + cal.year + ', Month ' + cal.month + '. ' + n + ' petition' + (n > 1 ? 's' : '') +
-        ' await your judgement. Your Standing is ' + st.standing + ' (' + engine.getBand().label + ').';
+      $('start-text').textContent = 'Court is in session for Year ' + cal.year + ', Month ' + cal.month + '. ' + n + ' petition' + (n > 1 ? 's await' : ' awaits') +
+        ' your judgement. Your Standing is ' + st.standing + ' (' + engine.getBand().label + ').';
       const b = $('begin'); b.textContent = 'Hear Today\'s Petitions'; b.onclick = () => { ui.summary = null; engine.startSession({ round: st.round + 1 }); ui.view = 'bench'; switchView('bench'); renderAll(); };
       const ls = st.lastSession;
       $('last-session').innerHTML = ls ? '<h3 class="section-subhead cg-spaced">Last Session</h3><p class="rationale-text">Round ' + ls.round + ': ' + ls.correctCount + ' of ' + ls.total +
@@ -320,13 +324,13 @@
       $('ane-body').innerHTML = data.ane.map((r) => '<tr><td><strong>' + esc(r.dimension) + '</strong></td><td style="color:var(--on-surface-variant)">' + esc(r.ane) + '</td><td>' + esc(r.mosaic) + '</td></tr>').join('');
     }
     function renderCodex() {
-      const q = $('codex-search').value.trim().toLowerCase(), cat = $('codex-category').value, jur = $('codex-jurisdiction').value;
+      const q = normalize($('codex-search').value.trim()), cat = $('codex-category').value, jur = $('codex-jurisdiction').value;
       const focus = ui.codexFocus;
       const list = data.codex.filter((x) => {
         if (focus && focus.length && focus.indexOf(x.id) === -1) return false;
         if (cat !== 'all' && x.category !== cat) return false;
         if (jur !== 'all' && x.jurisdiction !== jur) return false;
-        if (q && (x.offence + ' ' + x.penalty + ' ' + x.rationale + ' ' + x.citations.join(' ')).toLowerCase().indexOf(q) === -1) return false;
+        if (q && !normalize([x.offence,x.penalty,x.rationale,x.category,x.jurisdiction,...x.citations].flatMap(v=>[v,tr(v)]).join(' ')).includes(q)) return false;
         return true;
       });
       $('codex-focus-note').textContent = focus && focus.length ? 'Showing the entries related to the petition you were hearing.' : '';
@@ -399,14 +403,22 @@
       $('inspect').onclick = () => { const c = engine.currentCase(); openLawModal(c ? c.codex : null); };
       $('export').onclick = exportCsv;
       $('reset').onclick = () => { if (!ui.resetArmed) { ui.resetArmed = true; renderRecord(); return; } ui.resetArmed = false; engine.reset(); ui.summary = null; renderAll(); renderRecord(); };
-      engine.on('sessionStart', () => { ui.summary = null; renderAll(); });
+      engine.on('sessionStart', () => { CG.Locale?.registerCases(engine.state.session?.cases); ui.summary = null; renderAll(); });
       engine.on('reset', () => { ui.summary = null; renderAll(); });
       $('law-modal-close').onclick = closeLawModal;
       $('law-modal-codex').onclick = openFullCodex;
       switchView('bench'); renderAll();
     }
 
+    CG.Locale?.registerCases(engine.state.session?.cases);
     init();
+    localize();
+    if (CG.Locale && typeof MutationObserver !== 'undefined') {
+      // Rendering remains English/canonical; translate only the display nodes.
+      const observer = new MutationObserver(localize);
+      observer.observe(root,{childList:true,subtree:true,characterData:true});
+    }
+    CG.Locale?.onChange(() => { localize(); if (ui.view === 'codex') { renderCodex(); localize(); } });
     return { render: renderAll, switchView: switchView, state: ui };
   }
 

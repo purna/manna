@@ -1,0 +1,2666 @@
+{
+  "templates": {
+    "life-premeditated": {
+      "axes": {
+        "deed": {
+          "ambush": {
+            "text": "{k} esperó oculto tras un muro de piedra con una azada de hierro y mató a {v}",
+            "ev": "premeditación demostrada por la emboscada"
+          },
+          "tracked": {
+            "text": "{k} siguió a {v} por el camino durante dos días y arrojó una roca desde una loma, matándolo al instante",
+            "ev": "premeditación demostrada por el seguimiento"
+          },
+          "threat": {
+            "text": "{k}, tras semanas de amenazar públicamente con matar a {v}, lo derribó con una vara de hierro",
+            "ev": "premeditación demostrada por amenazas reiteradas"
+          }
+        },
+        "plea": {
+          "ransom": {
+            "text": "el clan adinerado de {k} ofrece {amt} siclos de plata como rescate por su vida",
+            "ev": "la familia del responsable ofrece un rescate"
+          },
+          "altar": {
+            "text": "{k} ha huido al tabernáculo y se aferra a los cuernos del altar",
+            "ev": "el acusado reclama asilo en el altar"
+          },
+          "both": {
+            "text": "{k} se aferra a los cuernos del altar mientras su clan ofrece {amt} siclos por su vida",
+            "ev": "se solicita asilo y se ofrece rescate"
+          }
+        },
+        "wit": {
+          "two": {
+            "text": "Dos testigos presenciales independientes lo confirman.",
+            "ev": "dos testigos presenciales coinciden",
+            "w": "Dos testigos presenciales independientes"
+          },
+          "one": {
+            "text": "Solo un hombre jura haberlo visto; nadie más presenció el hecho.",
+            "ev": "un solo testigo presencial",
+            "w": "Un solo testigo presencial"
+          }
+        }
+      },
+      "rulings": {
+        "execute": {
+          "label": "Ejecutar a espada, incluso desde el altar",
+          "summary": "Denegar el asilo, rechazar todo rescate e imponer la pena de muerte a {k}.",
+          "penalty": {
+            "title": "Sangre inocente derramada",
+            "effect": "Ejecutar con pruebas insuficientes hace al propio tribunal culpable de derramar sangre inocente y provoca temor entre los vecinos."
+          }
+        },
+        "ransom": {
+          "label": "Aceptar el rescate en plata",
+          "summary": "Perdonar la vida a {k} y entregar la plata a la familia de {v} como compensación por la muerte.",
+          "penalty": {
+            "title": "La culpa de sangre profana la tierra",
+            "effect": "Vender una vida por plata profana la imagen de Dios (Gn 9:6) y enseña a los ricos que pueden comprar su impunidad por homicidio."
+          }
+        },
+        "altar": {
+          "label": "Respetar el refugio del altar",
+          "summary": "Conceder asilo religioso permanente a {k} y expulsarlo de la tribu.",
+          "penalty": {
+            "title": "Un asilo falso protege al homicida",
+            "effect": "El altar se convierte en escondite de homicidas y los familiares de la víctima recurren a la venganza privada."
+          }
+        },
+        "refuge": {
+          "label": "Desterrar a una ciudad de refugio",
+          "summary": "Enviar a {k} a {refuge} hasta la muerte del sumo sacerdote, como a quien mata accidentalmente.",
+          "penalty": {
+            "title": "Abuso del refugio",
+            "effect": "Tratar una muerte calculada como accidental convierte las ciudades de refugio en escondites de homicidas."
+          }
+        },
+        "acquit": {
+          "label": "Impedir la condena por falta de testigos",
+          "summary": "Determinar que un solo testigo no basta para una pena capital y liberar a {k}.",
+          "penalty": {
+            "title": "Un homicida queda libre",
+            "effect": "Dos testigos habían probado la muerte, pero el tribunal dejó libre al acusado; la familia de la víctima pierde toda confianza en la puerta."
+          }
+        }
+      },
+      "rules": [
+        {
+          "rationale": "Una acusación capital no puede sostenerse con un solo testigo (Nm 35:30; Dt 17:6; 19:15). Por convincente que parezca el único acusador, el tribunal no puede condenar; ni la plata ni el altar cambian la regla probatoria.",
+          "blessing": {
+            "title": "Regla probatoria respetada",
+            "effect": "El tribunal se niega a derramar sangre basándose en un solo hombre; la ciudadanía confía en que no se quitan vidas por rumores."
+          }
+        },
+        {
+          "rationale": "La ley mosaica prohíbe el rescate monetario por homicidio premeditado (Nm 35:31) porque el ser humano lleva la imagen de Dios (Gn 9:6). El asilo en el altar (Éx 21:14) protege solo a quien mata sin intención; al homicida que actúa con premeditación se le puede sacar incluso del altar.",
+          "blessing": {
+            "title": "La tierra se mantiene limpia",
+            "effect": "Se purga la sangre inocente de Israel y se fortalece el respeto por la dignidad de la vida humana entre las tribus."
+          }
+        }
+      ],
+      "titles": [
+        "Emboscada en {place}",
+        "Sangre en el camino a {town}",
+        "El juicio de {k}",
+        "Una muerte cerca de {town}"
+      ],
+      "frames": [
+        "{k} y {v} habían discutido por el lindero de un campo cerca de {place}. {@deed}. {@wit} Mientras tanto, {@plea}.",
+        "A la puerta de {town}, los ancianos reciben noticia de que {@deed}. {@wit} {@plea:c}.",
+        "La culpa de sangre pesa sobre {town}: {@deed}. {@plea}. {@wit}",
+        "Un hombre yace muerto cerca de {place}, y {k} está acusado. {@deed}. {@wit} {@plea:c}."
+      ],
+      "evidence": "{@deed.ev}; {@wit.ev}; {@plea.ev}.",
+      "witness": "{@wit.w}",
+      "hint": "Dos preguntas determinan el caso: ¿hay testimonio suficiente para condenar y fue la muerte intencional o accidental?"
+    },
+    "life-accidental": {
+      "axes": {
+        "scene": {
+          "forest": {
+            "text": "talando árboles en el bosque por encima de {town}"
+          },
+          "terrace": {
+            "text": "retirando piedras sueltas de una terraza en la ladera"
+          },
+          "quarry": {
+            "text": "cortando piedra juntos en la cantera"
+          }
+        },
+        "event": {
+          "axe": {
+            "text": "la cabeza de hierro de la herramienta de {a} salió despedida del mango y mató a {b} al instante. Los testigos confirman que no había odio previo ni emboscada",
+            "ev": "muerte involuntaria; sin odio previo",
+            "w": "Dos testigos (sin malicia previa)"
+          },
+          "slip": {
+            "text": "{a} tropezó en terreno inestable y una piedra pesada se le escapó de las manos y cayó sobre {b}. Dos testigos confirman que eran amigos y fue una desgracia",
+            "ev": "caída accidental de una piedra; amistad confirmada",
+            "w": "Dos testigos (amigos)"
+          },
+          "push": {
+            "text": "dos testigos juran que {a}, que odiaba a {b} desde hacía años, lo empujó por detrás hacia una piedra que caía",
+            "ev": "empujón deliberado demostrado; odio antiguo",
+            "w": "Dos testigos (odio previo)"
+          }
+        }
+      },
+      "rulings": {
+        "refuge": {
+          "label": "Desterrar a una ciudad de refugio (Arei Miklat)",
+          "summary": "Conceder a {a} paso seguro a {refuge} hasta la muerte del sumo sacerdote; prohibir todo rescate."
+        },
+        "avenger": {
+          "label": "Entregar al vengador de sangre",
+          "summary": "Permitir al pariente más cercano de la víctima ejecutar a {a} según la costumbre de sangre por sangre.",
+          "penalty": {
+            "title": "Estalla la lucha por venganza",
+            "effect": "No respetar las ciudades de refugio desencadena venganzas de sangre entre tribus del distrito."
+          }
+        },
+        "silver": {
+          "label": "Ordenar una compensación en plata y liberar",
+          "summary": "Permitir a {a} pagar una compensación y regresar directamente a su parcela."
+        },
+        "stripes": {
+          "label": "Administrar 39 azotes y confiscar las herramientas",
+          "summary": "Castigar corporalmente la negligencia de {a} y desestimar la reclamación del vengador."
+        },
+        "execute": {
+          "label": "Ejecutar a {a} por homicidio intencional",
+          "summary": "Tratar el hecho como homicidio deliberado e imponer la pena de muerte a espada.",
+          "penalty": {
+            "title": "Sangre inocente derramada",
+            "effect": "Dar muerte a quien mató sin intención convierte al tribunal en instrumento de una venganza de sangre."
+          }
+        }
+      },
+      "rules": [
+        {
+          "rationale": "Cuando dos testigos prueban el odio y el empujón deliberado, el responsable es homicida; la ciudad de refugio es para quien no odiaba antes a la víctima (Dt 19:4–6; Nm 35:20–21), y no debe acoger al homicida intencional.",
+          "blessing": {
+            "title": "No se abusa del refugio",
+            "effect": "Las ciudades de refugio conservan su honor; quienes matan con premeditación no pueden esconderse en ellas."
+          }
+        },
+        {
+          "rationale": "Sin precedente en los códigos vecinos del antiguo Oriente Próximo, la Torá instituyó seis ciudades levíticas de refugio para quienes mataban accidentalmente (Éx 21:13; Dt 19:3–5). Ningún rescate puede sustituir ese exilio (Nm 35:32), garantizando seguridad y respeto por la vida.",
+          "blessing": {
+            "title": "Venganza de sangre evitada",
+            "effect": "El refugio levítico calma las pasiones de los clanes y preserva una vida inocente de la escalada de venganza."
+          }
+        }
+      ],
+      "titles": [
+        "La cabeza del hacha desprendida cerca de {town}",
+        "Una jornada de trabajo fatal",
+        "Un vengador a la puerta de {town}",
+        "La piedra caída"
+      ],
+      "frames": [
+        "Mientras {a} y {b} estaban {@scene}, {@event}. El pariente del fallecido, {k}, vengador de sangre, espera en la puerta.",
+        "A la puerta de {town}, {k}, el vengador de sangre, exige justicia. {a} y {b} habían estado {@scene}. {@event:c}.",
+        "{k}, vengador de sangre de {b}, lleva a {a} ante los ancianos. Los dos hombres habían estado {@scene}. {@event:c}.",
+        "Llega a {town} la noticia de la muerte de {b}. {a} y {b} habían estado {@scene}. {@event:c}. {k}, pariente de {b} y vengador de sangre, ya va camino de la puerta."
+      ],
+      "evidence": "{@event.ev}; el vengador de sangre persigue al acusado hasta la puerta.",
+      "witness": "{@event.w}",
+      "hint": "Examina cuidadosamente lo que dicen los testigos sobre la intención del acusado y su relación anterior con la víctima."
+    },
+    "life-unsolved": {
+      "axes": {
+        "body": {
+          "wadi": {
+            "text": "Se encuentra el cuerpo de un viajero en un cauce seco más allá de los campos"
+          },
+          "road": {
+            "text": "Se encuentra a un pastor muerto junto al camino, lejos de toda casa"
+          },
+          "field": {
+            "text": "Se encuentra a un hombre asesinado en un campo sin cultivar entre dos localidades"
+          }
+        },
+        "who": {
+          "unknown": {
+            "text": "Nadie vio el homicidio, no hay rastros útiles y ningún testigo se ha presentado.",
+            "ev": "homicida desconocido; sin testigos",
+            "w": "Homicida desconocido"
+          },
+          "known": {
+            "text": "Entonces dos pastores se presentan y juran haber visto a {k} asestar el golpe.",
+            "ev": "dos testigos identifican al homicida",
+            "w": "Dos testigos identifican a {k}"
+          }
+        },
+        "dispute": {
+          "near": {
+            "text": "Cada localidad insiste en que la otra está más cerca del cadáver."
+          },
+          "clan": {
+            "text": "Los clanes locales ya exigen que alguien pague por ello."
+          },
+          "quiet": {
+            "text": "Los ancianos preguntan qué exige la ley."
+          }
+        }
+      },
+      "rulings": {
+        "heifer": {
+          "label": "Rito de la novilla en un valle sin cultivar",
+          "summary": "Los ancianos de la localidad más cercana quiebran el cuello de una novilla junto a un arroyo y declaran limpias sus manos."
+        },
+        "execute": {
+          "label": "Condenar y ejecutar al hombre identificado",
+          "summary": "Juzgar al acusado identificado por dos testigos presenciales e imponer la pena de muerte al homicida."
+        },
+        "blame": {
+          "label": "Multar a la localidad más cercana como compensación por la muerte",
+          "summary": "Ordenar a las familias de la localidad más cercana pagar {amt} siclos a la familia de la víctima."
+        },
+        "close": {
+          "label": "Cerrar el caso sin resolver",
+          "summary": "Registrar la muerte y no tomar ninguna otra medida."
+        }
+      },
+      "rules": [
+        {
+          "rationale": "Cuando dos testigos presenciales identifican al homicida, rige la ley ordinaria sobre homicidio (Nm 35:30); el rito de la novilla se reserva para una muerte que no puede esclarecerse (Dt 21:1–9).",
+          "blessing": {
+            "title": "Justicia sin atajos",
+            "effect": "Se juzga al homicida con testimonio válido; no se utiliza el rito de la novilla para eludir un caso que puede resolverse."
+          }
+        },
+        {
+          "rationale": "Cuando se desconoce al homicida, los ancianos de la ciudad más cercana quiebran el cuello de una novilla en un valle áspero y sin sembrar y declaran que sus manos no derramaron esa sangre (Dt 21:1–9). El rito expía la culpa de sangre comunitaria sin exigir compensación a una localidad inocente.",
+          "blessing": {
+            "title": "Culpa de sangre comunitaria expiada",
+            "effect": "La tierra queda limpia y las localidades vecinas evitan acusaciones y represalias."
+          }
+        }
+      ],
+      "titles": [
+        "El cuerpo en el cauce seco",
+        "Un viajero hallado muerto",
+        "Manos que no derramaron esta sangre",
+        "El valle sin cultivar"
+      ],
+      "frames": [
+        "{@body}. {@who} {@dispute}",
+        "Se convoca a los ancianos de {t1} y {t2}: {@body}. {@who} {@dispute}",
+        "Los viajeros dan la alarma: {@body}. {@who} {@dispute}"
+      ],
+      "evidence": "{@who.ev}.",
+      "witness": "{@who.w}",
+      "hint": "¿Se sabe quién lo hizo? Lo que exige la ley depende de si se puede identificar al homicida."
+    },
+    "life-night-defense": {
+      "axes": {
+        "hour": {
+          "night": {
+            "text": "En plena noche",
+            "ev": "el allanamiento ocurrió de noche",
+            "w": "Allanamiento nocturno"
+          },
+          "day": {
+            "text": "Poco después del amanecer, con el sol ya levantado",
+            "ev": "el allanamiento ocurrió de día",
+            "w": "Allanamiento diurno"
+          }
+        },
+        "entry": {
+          "wall": {
+            "text": "abriendo un agujero en el muro de la casa de {owner}"
+          },
+          "pen": {
+            "text": "forzando la puerta del aprisco de {owner}"
+          },
+          "store": {
+            "text": "forzando la entrada del granero de {owner}"
+          }
+        }
+      },
+      "rulings": {
+        "free": {
+          "label": "Declarar al dueño de la casa libre de culpa de sangre",
+          "summary": "Determinar que {owner} no incurre en culpa de sangre por la muerte del ladrón."
+        },
+        "guilty": {
+          "label": "Acusar al dueño de la casa de culpa de sangre",
+          "summary": "Hacer que {owner} responda por la muerte del ladrón como por un homicidio."
+        },
+        "money": {
+          "label": "Ordenar compensación por la muerte a los familiares del ladrón",
+          "summary": "Entregar {amt} siclos a la familia de {thief} y eximir a {owner} de toda otra responsabilidad."
+        },
+        "excess": {
+          "label": "Multar al dueño por fuerza excesiva",
+          "summary": "Ordenar a {owner} pagar una multa a la familia de {thief} y cerrar el caso."
+        },
+        "kin": {
+          "label": "Permitir la venganza de los familiares del ladrón",
+          "summary": "Permitir al pariente más cercano de {thief} tomar una vida por la vida perdida."
+        }
+      },
+      "rules": [
+        {
+          "rationale": "Si se sorprende a un ladrón entrando de noche y muere al ser golpeado, no hay culpa de sangre (Éx 22:2). En la oscuridad, el dueño no puede conocer sus intenciones ni detenerlo con seguridad.",
+          "blessing": {
+            "title": "Defensa legítima del hogar",
+            "effect": "Los dueños de las casas saben que la ley no los castigará por defender a sus familias en la oscuridad."
+          }
+        },
+        {
+          "rationale": "Si ya ha salido el sol, sí hay culpa de sangre (Éx 22:3). De día se puede ver, identificar y detener al intruso, por lo que matarlo deja de ser defensa de la casa y constituye derramamiento de sangre.",
+          "blessing": {
+            "title": "Una vida no se considera de poco valor",
+            "effect": "Incluso la vida de un ladrón está protegida una vez pasado el peligro; se desalienta la justicia por mano propia."
+          }
+        }
+      ],
+      "titles": [
+        "El ladrón y el dueño de la casa",
+        "Una muerte junto al muro de {town}",
+        "Allanamiento de la casa de {owner}",
+        "Sangre en la entrada"
+      ],
+      "frames": [
+        "{@hour}, sorprendieron a {thief} {@entry}. {owner} golpeó a {thief}, quien murió del golpe. Los familiares de {thief} exigen que {owner} responda como homicida.",
+        "{owner} comparece ante los ancianos de {town}. {@hour}, encontró a {thief} {@entry} y lo golpeó; {thief} murió. Su familia exige justicia.",
+        "Convocan a {owner} a la puerta de {town} tras la muerte de {thief} en su propiedad. {@hour}, sorprendieron a {thief} {@entry}, y {owner} lo derribó. Los parientes del fallecido exigen una respuesta."
+      ],
+      "evidence": "{@hour.ev}.",
+      "witness": "{@hour.w}",
+      "hint": "La Torá distingue el allanamiento nocturno del diurno. Pregunta qué podía ver y hacer el dueño de la casa."
+    },
+    "life-refuge-breach": {
+      "axes": {
+        "where": {
+          "outside": {
+            "text": "{m} salió de {refuge} para visitar a su madre enferma en una localidad fuera del límite de la ciudad, antes de que muriera el sumo sacerdote. Allí lo encontró y mató {g}, el vengador de sangre.",
+            "ev": "fuera del límite del refugio; sumo sacerdote aún vivo",
+            "w": "Muerte fuera del límite"
+          },
+          "inside": {
+            "text": "{m}, acogido por los ancianos tras una muerte accidental, vivía dentro de {refuge}. {g}, el vengador de sangre, entró en la ciudad y lo mató allí.",
+            "ev": "la muerte ocurrió dentro de la ciudad de refugio",
+            "w": "Muerte dentro de la ciudad de refugio"
+          },
+          "after": {
+            "text": "El sumo sacerdote ha muerto y {m}, que se había refugiado en {refuge} tras una muerte accidental, ha regresado a su casa, como permite la ley. Días después {g}, el vengador de sangre, lo encontró y mató allí.",
+            "ev": "sumo sacerdote fallecido; el refugiado estaba en casa",
+            "w": "Muerte tras el fallecimiento del sumo sacerdote"
+          }
+        }
+      },
+      "rulings": {
+        "free": {
+          "label": "Declarar al vengador libre de culpa de sangre",
+          "summary": "Determinar que {g} no incurre en culpa de sangre por matar al refugiado."
+        },
+        "murder": {
+          "label": "Juzgar al vengador por homicidio intencional",
+          "summary": "Tratar el acto de {g} como homicidio premeditado conforme a la ley de homicidio."
+        },
+        "money": {
+          "label": "Ordenar al vengador pagar compensación por la muerte",
+          "summary": "Exigir a {g} pagar plata a los parientes de {m} y no imponerle otra pena."
+        },
+        "stripes": {
+          "label": "Azotar al vengador por actuar por su cuenta",
+          "summary": "Administrar azotes a {g} y liberarlo sin acusación de culpa de sangre."
+        },
+        "exile": {
+          "label": "Desterrar al vengador a una ciudad de refugio",
+          "summary": "Tratar la muerte causada por {g} como accidental y enviarlo a {refuge}."
+        }
+      },
+      "rules": [
+        {
+          "rationale": "Quien mata accidentalmente debe permanecer dentro de la ciudad de refugio hasta que muera el sumo sacerdote. Si sale del límite y el vengador lo encuentra y mata fuera, el vengador no incurre en culpa de sangre (Nm 35:26–27).",
+          "blessing": {
+            "title": "Límite respetado",
+            "effect": "Se respetan tanto la ciudad de refugio como el derecho limitado del vengador; la disputa concluye bajo la ley."
+          }
+        },
+        {
+          "rationale": "Dentro de la ciudad de refugio la congregación debe proteger al refugiado del vengador (Nm 35:25), y después de la muerte del sumo sacerdote puede regresar a casa sin peligro (Nm 35:28). En ambos casos, el vengador que lo mata es homicida.",
+          "blessing": {
+            "title": "Refugio protegido",
+            "effect": "Las ciudades de refugio conservan su autoridad; los vengadores aprenden sus límites."
+          }
+        }
+      ],
+      "titles": [
+        "El vengador y el límite",
+        "Una muerte en las afueras de {refuge}",
+        "La muerte del sumo sacerdote",
+        "Sangre fuera de los muros"
+      ],
+      "frames": [
+        "Hace años se determinó que {m} había matado accidentalmente. {@where} Los parientes de {g} dicen que fue venganza legítima; los de {m} exigen que se juzgue a {g} por homicidio.",
+        "Los ancianos de {town} deben decidir sobre una muerte relacionada con {refuge}: {@where} Ambas familias han acudido a la puerta.",
+        "Llega una noticia grave a {town}: {@where} Ambas familias han acudido a la puerta con sus reclamaciones.",
+        "Dos clanes, los de {m} y {g}, han llegado a {town} por una disputa que comenzó en {refuge}. {@where} Cada uno exige justicia."
+      ],
+      "evidence": "{@where.ev}.",
+      "witness": "{@where.w}",
+      "hint": "Las ciudades de refugio tienen un límite territorial y temporal. ¿Dónde estaba quien mató accidentalmente y seguía vivo el sumo sacerdote?"
+    },
+    "theft-multiplier": {
+      "axes": {
+        "animal": {
+          "ox": {
+            "text": "el valioso buey de arar de {o}",
+            "ev": "el animal robado es un buey"
+          },
+          "sheep": {
+            "text": "la mejor oveja reproductora de {o}",
+            "ev": "el animal robado es una oveja"
+          }
+        },
+        "fate": {
+          "sold": {
+            "text": "vendió el animal a un carnicero más allá de las colinas antes de que {o} pudiera encontrarlo",
+            "ev": "animal ya vendido"
+          },
+          "slaughtered": {
+            "text": "sacrificó el animal y compartió la carne en un banquete",
+            "ev": "animal ya sacrificado"
+          },
+          "alive": {
+            "text": "fue sorprendido al amanecer llevándose el animal, aún vivo e ileso",
+            "ev": "animal recuperado vivo"
+          }
+        },
+        "means": {
+          "rich": {
+            "text": "{t} es un hombre próspero que puede pagar cualquier fallo",
+            "ev": "el ladrón es solvente"
+          },
+          "flocks": {
+            "text": "{t} posee varios rebaños y una buena casa",
+            "ev": "el ladrón posee bienes suficientes"
+          }
+        }
+      },
+      "rulings": {
+        "double": {
+          "label": "Restitución doble",
+          "summary": "Exigir a {t} restituir el doble del valor del animal."
+        },
+        "four": {
+          "label": "Restitución cuádruple",
+          "summary": "Ordenar a {t} pagar el valor de cuatro animales por el robado."
+        },
+        "five": {
+          "label": "Restitución quíntuple",
+          "summary": "Ordenar a {t} pagar el valor de cinco animales por el robado."
+        },
+        "death": {
+          "label": "Pena capital por robo de ganado",
+          "summary": "Condenar a muerte a {t}, como en los códigos reales vecinos.",
+          "penalty": {
+            "title": "La vida valorada por debajo de los bienes",
+            "effect": "Ejecutar a un ladrón que puede restituir invierte el orden de la Torá: los delitos patrimoniales se reparan con bienes, no con sangre."
+          }
+        },
+        "waive": {
+          "label": "Devolver el animal sin multa",
+          "summary": "Cerrar el caso cuando el dueño recupere el animal o su precio."
+        }
+      },
+      "rules": [
+        {
+          "rationale": "Cuando se encuentra vivo el animal robado en posesión del ladrón, la restitución es doble (Éx 22:4), sea cual sea su especie.",
+          "blessing": {
+            "title": "Medida justa restaurada",
+            "effect": "El dueño recibe el doble y los vecinos comprueban que el robo no compensa."
+          }
+        },
+        {
+          "rationale": "Un buey sacrificado o vendido exige restitución quíntuple (Éx 22:1). La tasa mayor refleja tanto la intención del ladrón al disponer del animal como la función esencial del buey en el arado.",
+          "blessing": {
+            "title": "El buey de arar restituido",
+            "effect": "El agricultor recupera más de lo que perdió y robar animales de trabajo deja de ser rentable."
+          }
+        },
+        {
+          "rationale": "Una oveja sacrificada o vendida exige restitución cuádruple (Éx 22:1), inferior a la del buey porque no es un animal de trabajo.",
+          "blessing": {
+            "title": "Rebaño restituido",
+            "effect": "El pastor recibe cuatro veces lo perdido y los rebaños del distrito están más seguros."
+          }
+        }
+      ],
+      "titles": [
+        "El animal robado de {town}",
+        "Un robo nocturno en el corral de {o}",
+        "El ladrón que vendió al amanecer",
+        "Robo de ganado cerca de {town}"
+      ],
+      "frames": [
+        "{t} robó de noche {@animal} y {@fate}. Dos testigos declaran sobre el robo. {@means}.",
+        "En {town}, {o} acusa a {t} de llevarse {@animal}. {t} {@fate}. Dos testigos lo confirman. {@means}.",
+        "{o} acude ante los ancianos con pruebas de que {t} se llevó {@animal}: {t} {@fate}. Dos testigos lo acompañan. {@means}."
+      ],
+      "evidence": "{@animal.ev}; {@fate.ev}; {@means.ev}.",
+      "witness": "Dos testigos presenciales del robo",
+      "hint": "El multiplicador depende de dos hechos: qué animal era y qué le sucedió."
+    },
+    "theft-insolvent": {
+      "axes": {
+        "goods": {
+          "a": {
+            "text": "oveja y burro",
+            "ev": "animales recuperados vivos"
+          },
+          "b": {
+            "text": "buey de arar y burro",
+            "ev": "animales recuperados vivos"
+          },
+          "c": {
+            "text": "cabritos",
+            "ev": "animales recuperados vivos"
+          }
+        },
+        "means": {
+          "poor": {
+            "text": "{t} no posee plata ni tierras con las que pagar el fallo.",
+            "ev": "el responsable es completamente insolvente"
+          },
+          "ok": {
+            "text": "{t} posee una buena parcela y puede pagar lo que ordene el tribunal.",
+            "ev": "el responsable puede pagar"
+          }
+        }
+      },
+      "rulings": {
+        "double_serve": {
+          "label": "Restitución doble con servidumbre temporal",
+          "summary": "Determinar el doble del valor y someter a {t} a servicio temporal hasta saldar la deuda con su trabajo."
+        },
+        "double": {
+          "label": "Restitución doble con los bienes de {t}",
+          "summary": "Ordenar a {t} pagar el doble del valor de los animales con sus propios bienes."
+        },
+        "execute": {
+          "label": "Ejecutar al ladrón",
+          "summary": "Imponer la pena de muerte a {t} porque no puede o no quiere pagar el fallo."
+        },
+        "jail": {
+          "label": "Multa cuádruple y prisión indefinida",
+          "summary": "Imponer el valor de cuatro animales y mantener a {t} preso hasta que su familia pague toda la suma."
+        },
+        "waive": {
+          "label": "Eximir de toda restitución",
+          "summary": "Devolver únicamente los animales vivos y eximir a {t} de cualquier otra obligación con el dueño."
+        }
+      },
+      "rules": [
+        {
+          "rationale": "Los animales robados que se recuperan vivos exigen restitución doble (Éx 22:4). Al ladrón que no puede pagar se le vende por su robo (Éx 22:3), es decir, se le somete a servicio temporal para saldar la deuda, no a ejecución ni prisión perpetua por deudas.",
+          "blessing": {
+            "title": "Restitución sin crueldad",
+            "effect": "El dueño recibe restitución y el ladrón conserva la vida y una vía de regreso a la comunidad."
+          }
+        },
+        {
+          "rationale": "Los animales robados que se recuperan vivos exigen restitución doble (Éx 22:4). El ladrón puede pagar, de modo que no se necesita servidumbre.",
+          "blessing": {
+            "title": "Medida por medida",
+            "effect": "La pena es clara y proporcional; los vecinos conocen el coste del robo."
+          }
+        }
+      ],
+      "titles": [
+        "El cordero vivo y el ladrón insolvente",
+        "{t} no puede pagar",
+        "Un corral saqueado en {town}",
+        "El ladrón sin recursos"
+      ],
+      "frames": [
+        "Los ancianos registran el corral de {t} en {town} y encuentran vivos e ilesos los animales robados a {o}: {@goods}. {t} confiesa. {@means}",
+        "{o} acusa a {t} de robar sus animales: {@goods}. Se encuentran vivos en el corral de {t}, que confiesa. {@means}",
+        "{t} comparece ante los ancianos de {town} tras desaparecer los animales de {o}: {@goods}. Se encontraron vivos en el corral de {t}. {@means}"
+      ],
+      "evidence": "{@goods.ev}; {@means.ev}.",
+      "witness": "Bienes robados encontrados en posesión del ladrón",
+      "hint": "Comprueba qué sucedió con los animales y si el ladrón puede pagar."
+    },
+    "theft-trust": {
+      "axes": {
+        "case": {
+          "found": {
+            "text": "{o} dejó una cantidad de plata con {k} para que la custodiara. Fue robada de su casa y se ha capturado al ladrón, {t}.",
+            "ev": "bienes en custodia robados; ladrón capturado",
+            "w": "Ladrón identificado y capturado"
+          },
+          "notfound": {
+            "text": "{o} dejó una cantidad de plata con {k} y desapareció de su casa. No se ha encontrado al ladrón y {o} sospecha del propio {k}.",
+            "ev": "bienes en custodia desaparecidos; sin ladrón identificado",
+            "w": "No se ha encontrado al ladrón"
+          },
+          "dispute": {
+            "text": "{o} y {k} reclaman el mismo buey y ninguno puede acreditar su propiedad. Ambos comparecen ante los jueces.",
+            "ev": "dos demandantes; sin prueba",
+            "w": "Reclamaciones enfrentadas, sin prueba"
+          }
+        }
+      },
+      "rulings": {
+        "thief_double": {
+          "label": "El ladrón devuelve el doble al dueño",
+          "summary": "Ordenar a {t} pagar a {o} el doble del valor de los bienes sustraídos."
+        },
+        "oath": {
+          "label": "El custodio presta juramento ante los jueces",
+          "summary": "{k} declara bajo juramento que no se apropió de los bienes de {o}; si queda exento, no paga."
+        },
+        "judges_double": {
+          "label": "Los jueces identifican al demandante culpable, que paga el doble",
+          "summary": "El tribunal decide quién tiene la culpa y esa parte paga a la otra el doble del valor."
+        },
+        "keeper_pays": {
+          "label": "El custodio paga de inmediato el valor total",
+          "summary": "Hacer a {k} responsable de toda la pérdida, aunque nadie demuestre que se apropió de los bienes."
+        },
+        "split": {
+          "label": "Dividir la pérdida por igual",
+          "summary": "Dividir la pérdida por igual entre el dueño y el custodio."
+        }
+      },
+      "rules": [
+        {
+          "rationale": "Si se encuentra al ladrón, paga el doble (Éx 22:7). El custodio que actuó de buena fe no debe nada.",
+          "blessing": {
+            "title": "El culpable paga",
+            "effect": "Los vecinos pueden dejar bienes en custodia con seguridad; el ladrón, no el custodio, asume la pérdida."
+          }
+        },
+        {
+          "rationale": "Si no se encuentra al ladrón, el custodio comparece ante los jueces y jura que no se apropió de los bienes de su vecino (Éx 22:8). La Torá no obliga a un custodio honrado a pagar solo porque algo desapareció.",
+          "blessing": {
+            "title": "Confianza protegida",
+            "effect": "Los custodios honrados no quedan arruinados por los ladrones; un juramento ante Dios limita las acusaciones falsas."
+          }
+        },
+        {
+          "rationale": "Cuando dos demandantes disputan el mismo bien, los jueces deciden, y a quien condenen le corresponde pagar el doble a la otra parte (Éx 22:9).",
+          "blessing": {
+            "title": "Un tribunal digno de confianza",
+            "effect": "Los mentirosos aprenden que una reclamación falsa cuesta el doble de una pérdida honesta."
+          }
+        }
+      ],
+      "titles": [
+        "Bienes dejados en custodia",
+        "Los vellones desaparecidos",
+        "Dos demandantes y un buey",
+        "El juramento del custodio"
+      ],
+      "frames": [
+        "En {town}, los ancianos oyen un caso sobre bienes dejados con un vecino. {@case}",
+        "{@case} Ambos han acudido ante los ancianos de {town} para solicitar un fallo.",
+        "Los ancianos de {town} oyen una disputa que ha dividido a dos familias. {@case}"
+      ],
+      "evidence": "{@case.ev}.",
+      "witness": "{@case.w}",
+      "hint": "Los bienes en custodia tienen tres posibles resultados. Determina de quién se ha probado la responsabilidad, si la hay."
+    },
+    "prop-damage": {
+      "axes": {
+        "damage": {
+          "graze": {
+            "text": "Por un cercado deficiente, las cabras de {a} entraron en la viña de {b} y dañaron las vides",
+            "ev": "ganado que pastó en viña ajena"
+          },
+          "fire": {
+            "text": "Un fuego que {a} encendió para limpiar espinos se propagó y consumió las gavillas de grano de {b}",
+            "ev": "fuego sin control destruyó el grano"
+          },
+          "pit": {
+            "text": "{a} excavó una cisterna junto al camino y la dejó sin cubrir; el buey de {b} cayó dentro y murió",
+            "ev": "buey muerto en un pozo sin cubrir"
+          }
+        }
+      },
+      "rulings": {
+        "best": {
+          "label": "Restituir con lo mejor del campo del responsable",
+          "summary": "Obligar a {a} a pagar con los mejores frutos de su campo o viña."
+        },
+        "fire": {
+          "label": "Compensación íntegra por toda la pérdida",
+          "summary": "Ordenar a {a} restituir por completo todo lo que se quemó."
+        },
+        "pit": {
+          "label": "Pagar el valor del animal y conservar el cadáver",
+          "summary": "Ordenar a {a} pagar a {b} el valor del animal muerto y quedarse con el cadáver."
+        },
+        "stripes": {
+          "label": "Treinta y nueve azotes sin compensación",
+          "summary": "Castigar corporalmente la negligencia de {a} sin compensar a {b}."
+        },
+        "split": {
+          "label": "Dividir la pérdida por igual",
+          "summary": "Dividir la pérdida por igual, dado que no hubo malicia."
+        },
+        "five": {
+          "label": "Aplicar el multiplicador quíntuple del robo",
+          "summary": "Tratar la pérdida negligente como el robo y sacrificio de un buey."
+        }
+      },
+      "rules": [
+        {
+          "rationale": "Quien deja que el ganado paste en el campo ajeno debe restituir con lo mejor de su campo o viña (Éx 22:5).",
+          "blessing": {
+            "title": "Linderos respetados",
+            "effect": "Los agricultores mantienen sus animales cercados y los vecinos conservan la paz."
+          }
+        },
+        {
+          "rationale": "Quien prende un fuego que se propaga debe restituir por completo lo quemado (Éx 22:6).",
+          "blessing": {
+            "title": "Fuego controlado",
+            "effect": "Los agricultores proceden con cuidado al quemar espinos; la cosecha está más segura."
+          }
+        },
+        {
+          "rationale": "El dueño de un pozo sin cubrir paga en plata al dueño del animal y conserva su cadáver (Éx 21:33–34).",
+          "blessing": {
+            "title": "Peligros cubiertos",
+            "effect": "La gente cubre sus cisternas y el ganado de los viajeros está más seguro."
+          }
+        }
+      ],
+      "titles": [
+        "Cabras extraviadas y un fuego negligente",
+        "La cisterna sin cubrir",
+        "Daños en {town}",
+        "La negligencia de {a}"
+      ],
+      "frames": [
+        "{b} lleva a {a} ante los ancianos de {town}. {@damage}. No hubo malicia, solo negligencia.",
+        "A la puerta de {town}, {b} exige que {a} responda por una pérdida: {@damage}. {a} lo admite, pero alega que no pretendía causar daño.",
+        "{a} comparece ante los ancianos de {town}. {@damage}. {b} quiere que se repare la pérdida y {a} dice que fue un accidente.",
+        "{b} reclama que {a} pague por una pérdida en {town}: {@damage}. {a} jura que no fue deliberado."
+      ],
+      "evidence": "{@damage.ev}.",
+      "witness": "Daño material y negligencia verificados",
+      "hint": "La Torá establece una reparación distinta para cada daño: pastoreo, fuego y pozos abiertos."
+    },
+    "prop-ox": {
+      "axes": {
+        "history": {
+          "warned": {
+            "text": "el buey de {o} había corneado dos veces a vecinos, los ancianos habían advertido formalmente a {o} que lo mantuviera encerrado y {o} dejó la puerta sin cerrojo",
+            "ev": "negligencia del dueño tras advertencia formal",
+            "w": "Advertencia formal previa demostrada"
+          },
+          "unwarned": {
+            "text": "el buey de {o} siempre había sido dócil y nunca había herido a nadie",
+            "ev": "sin antecedentes de cornadas",
+            "w": "Sin cornadas anteriores"
+          }
+        },
+        "target": {
+          "free": {
+            "text": "mató a {v}, un hombre libre del pueblo",
+            "ev": "hombre libre muerto"
+          },
+          "slave": {
+            "text": "mató a {v}, siervo de {m}",
+            "ev": "siervo muerto"
+          },
+          "ox": {
+            "text": "corneó y mató al buey de {m}",
+            "ev": "buey ajeno muerto"
+          }
+        }
+      },
+      "rulings": {
+        "clear": {
+          "label": "Apedrear al buey; el dueño queda exento",
+          "summary": "Dar muerte al buey sin comer su carne; {o} no debe nada."
+        },
+        "liable": {
+          "label": "Apedrear al buey; el dueño responde con su vida o rescate",
+          "summary": "Apedrear al buey sin comer su carne y considerar a {o} sujeto a pena capital, salvo que el tribunal fije un rescate."
+        },
+        "thirty": {
+          "label": "Apedrear al buey y pagar treinta siclos al amo",
+          "summary": "Dar muerte al buey y pagar treinta siclos de plata al amo del siervo."
+        },
+        "split": {
+          "label": "Vender el buey vivo y repartir el precio y el cadáver",
+          "summary": "Dividir por igual el precio del buey vivo y el cadáver del muerto."
+        },
+        "oxforox": {
+          "label": "El dueño repone buey por buey",
+          "summary": "Ordenar a {o} entregar un buey por el muerto y conservar el cadáver."
+        },
+        "exile": {
+          "label": "Desterrar al dueño a una ciudad de refugio",
+          "summary": "Tratar la muerte como homicidio accidental cometido por el dueño."
+        },
+        "fine": {
+          "label": "Imponer una multa fija de 10 siclos",
+          "summary": "Tratar el incidente como una invasión ordinaria de terreno por ganado."
+        },
+        "meat": {
+          "label": "Apedrear al buey y vender la carne",
+          "summary": "Pagar a los familiares de la víctima con lo obtenido por el cadáver."
+        }
+      },
+      "rules": [
+        {
+          "rationale": "Cuando un buey mata a un siervo, el dueño paga treinta siclos de plata al amo del siervo y el buey es apedreado (Éx 21:32), con independencia de advertencias previas.",
+          "blessing": {
+            "title": "Valor del siervo reconocido",
+            "effect": "Se compensa al amo y los dueños vigilan a los animales peligrosos."
+          }
+        },
+        {
+          "rationale": "Si el dueño sabía que el buey corneaba, debe pagar buey por buey y conservar el cadáver (Éx 21:36).",
+          "blessing": {
+            "title": "Las advertencias importan",
+            "effect": "Los dueños que ignoran un peligro conocido asumen todo el coste."
+          }
+        },
+        {
+          "rationale": "Si no se sabía que el buey corneaba, ambos dueños venden el buey vivo, reparten el precio y también el buey muerto (Éx 21:35).",
+          "blessing": {
+            "title": "Reparto equitativo",
+            "effect": "Nadie queda arruinado por un accidente que nadie podía prever."
+          }
+        },
+        {
+          "rationale": "El buey conocido por cornear es apedreado sin comer su carne; el dueño negligente que desoyó los avisos responde con su vida, el único caso de homicidio en que el tribunal puede fijar un rescate por la vida del dueño (Éx 21:28–30).",
+          "blessing": {
+            "title": "Advertencias atendidas",
+            "effect": "Los dueños aprenden que ignorar el aviso de los ancianos puede costar una vida."
+          }
+        },
+        {
+          "rationale": "Cuando un buey antes inofensivo mata a una persona, se apedrea sin comer su carne, pero el dueño queda exento de culpa (Éx 21:28).",
+          "blessing": {
+            "title": "Responsabilidad donde corresponde",
+            "effect": "No se castiga a un dueño sin aviso por algo que no podía prever."
+          }
+        }
+      ],
+      "titles": [
+        "El buey que cornea",
+        "El buey de {o} se escapa",
+        "Una muerte en {town}",
+        "La puerta sin cerrojo"
+      ],
+      "frames": [
+        "{@history:c}. Esta vez el animal escapó y {@target}.",
+        "En {town}, {o} comparece ante los ancianos. {@history}. El buey escapó y {@target}.",
+        "Se pide a los ancianos de {town} juzgar una tragedia. Esta vez el animal escapó y {@target}. Antes de eso, {@history}."
+      ],
+      "evidence": "{@history.ev}; {@target.ev}.",
+      "witness": "{@history.w}",
+      "hint": "Importan dos hechos: ¿había recibido aviso el dueño y a quién o qué mató el animal?"
+    },
+    "prop-borrowed": {
+      "axes": {
+        "case": {
+          "absent": {
+            "text": "{k} tomó prestado el burro de {o} para una jornada de viaje. El animal cayó y murió mientras {o} estaba en otra localidad.",
+            "ev": "animal prestado muerto; dueño ausente",
+            "w": "Préstamo; dueño ausente"
+          },
+          "present": {
+            "text": "{k} tomó prestado el burro de {o}, y murió en el camino mientras {o} caminaba a su lado.",
+            "ev": "animal prestado muerto; dueño presente",
+            "w": "Préstamo; dueño presente"
+          },
+          "hired": {
+            "text": "{k} alquiló el buey de {o} para una semana de arado, y murió de enfermedad repentina en el campo.",
+            "ev": "animal alquilado muerto por enfermedad",
+            "w": "Animal alquilado"
+          },
+          "stolen": {
+            "text": "{o} dejó una oveja al cuidado de {k}. Unos ladrones la sacaron del aprisco mientras {k} dormía.",
+            "ev": "animal en custodia robado",
+            "w": "Custodia; robo"
+          },
+          "torn": {
+            "text": "{o} dejó una oveja al cuidado de {k}. Una fiera la despedazó, y {k} llevó los restos a los ancianos.",
+            "ev": "animal en custodia despedazado; restos presentados",
+            "w": "Custodia; ataque de una fiera"
+          }
+        }
+      },
+      "rulings": {
+        "pay": {
+          "label": "Ordenar restitución íntegra al dueño",
+          "summary": "{k} debe reponer el animal o pagar su precio íntegro."
+        },
+        "nopay": {
+          "label": "Eximir de pago al custodio",
+          "summary": "Determinar que la pérdida corresponde al dueño y no se debe restitución."
+        },
+        "double": {
+          "label": "Ordenar restitución doble",
+          "summary": "Exigir a {k} pagar el doble del valor del animal como penalización."
+        },
+        "half": {
+          "label": "Dividir la pérdida por igual",
+          "summary": "Dividir el valor del animal por igual entre el dueño y el custodio."
+        },
+        "stripes": {
+          "label": "Azotar al custodio por negligencia",
+          "summary": "Dar azotes a {k} en lugar de imponer un pago."
+        }
+      },
+      "rules": [
+        {
+          "rationale": "Quien toma prestado un animal cuando su dueño está ausente debe restituirlo íntegramente (Éx 22:14).",
+          "blessing": {
+            "title": "Los prestatarios tienen cuidado",
+            "effect": "Quienes toman animales prestados los tratan como propios."
+          }
+        },
+        {
+          "rationale": "Si el animal fue robado al custodio, este debe restituirlo al dueño (Éx 22:12).",
+          "blessing": {
+            "title": "Custodios atentos",
+            "effect": "La gente vigila los bienes que se le confían."
+          }
+        },
+        {
+          "rationale": "Si el dueño estaba con el animal, quien lo tomó prestado no paga (Éx 22:14–15).",
+          "blessing": {
+            "title": "Riesgo justo",
+            "effect": "Los prestatarios no quedan arruinados por pérdidas que presenció el dueño."
+          }
+        },
+        {
+          "rationale": "Si el animal fue alquilado, el alquiler cubre su uso (Éx 22:15); el dueño ha recibido pago por el riesgo.",
+          "blessing": {
+            "title": "El alquiler incluye el riesgo",
+            "effect": "El trabajo con animales alquilados sigue siendo asequible porque el precio ya cubre el riesgo."
+          }
+        },
+        {
+          "rationale": "Si una fiera despedazó al animal y el custodio presenta los restos como prueba, no paga (Éx 22:13).",
+          "blessing": {
+            "title": "Pruebas respetadas",
+            "effect": "Los custodios honrados quedan protegidos cuando la pérdida escapaba a su control."
+          }
+        }
+      ],
+      "titles": [
+        "El burro muerto",
+        "Una oveja dejada en custodia",
+        "Buey alquilado, muerte repentina",
+        "¿Quién asume la pérdida?"
+      ],
+      "frames": [
+        "{o} y {k} comparecen ante los ancianos de {town}. {@case} {o} pregunta quién debe asumir la pérdida.",
+        "Disputa en {town}: {@case} {k} dice que no debe nada; {o} sostiene que debe pagar.",
+        "{@case} La pérdida ha deteriorado la relación entre {o} y {k}, quienes preguntan a los ancianos de {town} quién debe pagar.",
+        "{@case} Los dos hombres discuten ante los ancianos de {town} y ninguno cede."
+      ],
+      "evidence": "{@case.ev}.",
+      "witness": "{@case.w}",
+      "hint": "La responsabilidad depende de quién tenía el control del animal y de si la pérdida escapaba al control del custodio."
+    },
+    "prop-lost": {
+      "axes": {
+        "case": {
+          "near": {
+            "text": "Encontró al buey de {b} suelto en el camino. {b} vive al lado y {a} sabe exactamente de quién es.",
+            "ev": "dueño conocido y cercano"
+          },
+          "far": {
+            "text": "Encontró un buey extraviado en el camino y no sabe de quién es ni dónde vive su dueño.",
+            "ev": "dueño desconocido o lejano"
+          },
+          "fallen": {
+            "text": "Vio al burro de {b} desplomado bajo su carga junto al camino. {b}, un hombre que desagrada a {a}, intenta levantarlo solo.",
+            "ev": "animal caído; el dueño es un rival"
+          }
+        }
+      },
+      "rulings": {
+        "return": {
+          "label": "Devolverlo directamente a su dueño",
+          "summary": "Llevar el animal de vuelta a {b} sin demora."
+        },
+        "keep": {
+          "label": "Custodiarlo hasta que su dueño lo reclame",
+          "summary": "Llevar el animal a casa, cuidarlo y devolvérselo al dueño cuando venga a buscarlo."
+        },
+        "help": {
+          "label": "Detenerse y ayudar a levantar al animal",
+          "summary": "Ayudar a {b} a levantar el animal, aunque sean rivales."
+        },
+        "salvage": {
+          "label": "Quedarse con lo hallado como recompensa",
+          "summary": "Determinar que el hallazgo concede a {a} la propiedad del animal."
+        },
+        "ignore": {
+          "label": "Dejarlo: no es asunto de {a}",
+          "summary": "Determinar que {a} no tiene deber alguno hacia extraños o rivales."
+        },
+        "sell": {
+          "label": "Venderlo y guardar la plata",
+          "summary": "Vender el animal y guardar su precio hasta que aparezca el dueño."
+        }
+      },
+      "rules": [
+        {
+          "rationale": "Si encuentras extraviado el buey o el burro de un vecino, debes devolvérselo (Éx 23:4; Dt 22:1).",
+          "blessing": {
+            "title": "Los vecinos se cuidan entre sí",
+            "effect": "Los animales extraviados regresan a casa."
+          }
+        },
+        {
+          "rationale": "Si el dueño es desconocido o está lejos, quien encuentra el animal lo guarda en casa hasta que el dueño lo busque y entonces lo devuelve (Dt 22:2).",
+          "blessing": {
+            "title": "Nadie pierde por ser honrado",
+            "effect": "Quienes encuentran animales los cuidan y los dueños los recuperan."
+          }
+        },
+        {
+          "rationale": "No puedes desentenderte de un animal caído en el camino; debes ayudar a levantarlo, incluso si pertenece a un enemigo (Dt 22:4; Éx 23:5).",
+          "blessing": {
+            "title": "Rivales reconciliados",
+            "effect": "Ayudar al animal de un rival rompe el ciclo de disputas."
+          }
+        }
+      ],
+      "titles": [
+        "Un animal extraviado en el camino a {town}",
+        "El deber de quien encuentra algo",
+        "El burro caído",
+        "¿El hallazgo da derecho de propiedad?"
+      ],
+      "frames": [
+        "{a} acude a los ancianos de {town} para preguntar qué exige la ley. {@case}",
+        "En {town}, {a} pregunta a los ancianos cuál es su deber. {@case}",
+        "{a}, vecino de {town}, duda de su deber. {@case} Pide a los ancianos que le indiquen qué exige la Torá.",
+        "{a}, de {town}, debe tomar una decisión. {@case} Se pide a los ancianos que digan qué hacer."
+      ],
+      "evidence": "{@case.ev}.",
+      "witness": "Una cuestión de deber hacia el prójimo",
+      "hint": "La Torá establece un deber distinto según se conozca al dueño y según el animal esté en peligro."
+    },
+    "lex-assault": {
+      "axes": {
+        "injury": {
+          "temp": {
+            "text": "golpeó a {b} con una piedra. {b} no murió, pero estuvo en cama seis semanas antes de caminar con un bastón",
+            "ev": "agresión no mortal; incapacidad temporal"
+          },
+          "eye": {
+            "text": "golpeó a {b} con una piedra y le destruyó un ojo permanentemente",
+            "ev": "pérdida permanente de un ojo confirmada"
+          },
+          "tooth": {
+            "text": "golpeó a {b} en el rostro con una piedra y le hizo perder un diente delantero",
+            "ev": "pérdida permanente de un diente confirmada"
+          }
+        },
+        "demand": {
+          "leg": {
+            "text": "{b} exige que se rompa la pierna de {a} en represalia literal"
+          },
+          "same": {
+            "text": "la familia de {b} exige que {a} sufra exactamente la misma lesión"
+          }
+        }
+      },
+      "rulings": {
+        "time": {
+          "label": "Compensar el tiempo perdido y toda la atención médica",
+          "summary": "Ordenar a {a} pagar el salario perdido por {b} y los gastos de curación hasta su recuperación completa."
+        },
+        "damages": {
+          "label": "Determinar una indemnización proporcional a la pérdida",
+          "summary": "Ordenar a {a} pagar una indemnización equivalente al daño permanente, además de todos los gastos de curación."
+        },
+        "literal": {
+          "label": "Infligir la misma lesión a {a}",
+          "summary": "Aplicar represalia corporal literal, mutilando a {a} del mismo modo que resultó herido {b}."
+        },
+        "stripes": {
+          "label": "Azotar a {a} sin compensación",
+          "summary": "Administrar públicamente 39 azotes a {a} y descartar toda la reclamación económica."
+        },
+        "dismiss": {
+          "label": "Desestimar ambas reclamaciones",
+          "summary": "Determinar que la disputa mutua anula el derecho de cualquiera de los dos a ser indemnizado."
+        }
+      },
+      "rules": [
+        {
+          "rationale": "Si la víctima se recupera, Éxodo 21:18–19 exige que el agresor pague el tiempo perdido y la curación completa. La ley del talión es un principio de indemnización proporcional, no de mutilación literal.",
+          "blessing": {
+            "title": "Venganza limitada",
+            "effect": "Las peleas terminan en restitución en vez de un ciclo de mutilaciones."
+          }
+        },
+        {
+          "rationale": "Ante una lesión permanente, «ojo por ojo, diente por diente» (Éx 21:24; Lv 24:19–20; Dt 19:21) fija la medida: el tribunal determina una indemnización equivalente al daño, ni mayor ni menor, además de los gastos de curación.",
+          "blessing": {
+            "title": "Proporción conservada",
+            "effect": "La pena corresponde al daño; nadie queda mutilado ni recibe menos compensación de la debida."
+          }
+        }
+      ],
+      "titles": [
+        "La pelea en la cantera",
+        "Golpes cerca de {place}",
+        "¿Ojo por ojo?",
+        "El albañil postrado"
+      ],
+      "frames": [
+        "Durante una disputa cerca de {place}, {a} {@injury}. {@demand}.",
+        "{b} lleva a {a} ante los ancianos: en una disputa cerca de {place}, {a} {@injury}. {@demand}.",
+        "{b} presenta una denuncia ante los ancianos. {a} {@injury} cerca de {place}. {@demand}."
+      ],
+      "evidence": "{@injury.ev}.",
+      "witness": "Dos testigos e inspección médica",
+      "hint": "Compara qué ha perdido el herido: solo tiempo y salud, o algo que no recuperará."
+    },
+    "lex-servant": {
+      "axes": {
+        "outcome": {
+          "eye": {
+            "text": "en un arrebato de ira, {m} golpeó en el rostro a {s}, a quien tenía en servidumbre, y le destruyó un ojo",
+            "ev": "pérdida permanente de un ojo",
+            "w": "Pérdida permanente de un ojo confirmada"
+          },
+          "tooth": {
+            "text": "{m} hizo perder un diente a {s} en un arrebato de ira",
+            "ev": "pérdida permanente de un diente",
+            "w": "Pérdida permanente de un diente confirmada"
+          },
+          "died": {
+            "text": "{m} golpeó con una vara a {s}, a quien tenía en servidumbre, y {s} murió bajo su mano",
+            "ev": "muerte inmediata de la persona en servidumbre",
+            "w": "Muerte inmediata"
+          },
+          "later": {
+            "text": "{m} golpeó con una vara a {s}, a quien tenía en servidumbre; {s} sobrevivió uno o dos días y luego murió",
+            "ev": "la persona en servidumbre sobrevivió uno o dos días",
+            "w": "Supervivencia de uno o dos días"
+          }
+        }
+      },
+      "rulings": {
+        "free": {
+          "label": "Conceder la libertad por la lesión",
+          "summary": "Ordenar la liberación inmediata e incondicional de {s}."
+        },
+        "avenge": {
+          "label": "Vengar la muerte del siervo",
+          "summary": "Hacer que {m} responda por la muerte como por cualquier homicidio."
+        },
+        "later": {
+          "label": "Sin venganza: el amo soporta la pérdida",
+          "summary": "No aplicar venganza, dado que la persona en servidumbre sobrevivió uno o dos días y la pérdida recae en {m}."
+        },
+        "literal": {
+          "label": "Arrancar el ojo al amo",
+          "summary": "Aplicar literalmente la ley del talión y mantener a la persona en servidumbre."
+        },
+        "dismiss": {
+          "label": "Desestimar: el amo es inmune",
+          "summary": "Determinar que un amo no responde de nada salvo que la persona en servidumbre muera en el acto."
+        },
+        "fine": {
+          "label": "Multar al amo con 15 siclos",
+          "summary": "Mantener a la persona en servidumbre e imponer una multa al amo."
+        }
+      },
+      "rules": [
+        {
+          "rationale": "En marcado contraste con el código de Hammurabi, que trataba a los siervos como bienes, Éxodo 21:26–27 concede libertad inmediata e incondicional al siervo cuyo amo le destruye un ojo o incluso un solo diente.",
+          "blessing": {
+            "title": "Dignidad del siervo respetada",
+            "effect": "Los amos aprenden que el cuerpo de quien sirve no es propiedad que puedan destruir."
+          }
+        },
+        {
+          "rationale": "Si el siervo muere bajo la mano de su amo, debe ser vengado (Éx 21:20); la muerte no se trata como una mera pérdida patrimonial.",
+          "blessing": {
+            "title": "Nadie está por encima de la ley",
+            "effect": "Ni siquiera la autoridad de un amo puede excusar una muerte."
+          }
+        },
+        {
+          "rationale": "Si el siervo sobrevive uno o dos días, el texto no exige venganza, pues el siervo es propiedad del amo y la pérdida recae en él (Éx 21:21). Distingue ese caso de la muerte en el acto.",
+          "blessing": {
+            "title": "El texto aplicado tal como está escrito",
+            "effect": "El tribunal respeta la distinción cuidadosa del texto."
+          }
+        }
+      ],
+      "titles": [
+        "El amo que golpeó a su siervo",
+        "La vara de {m}",
+        "El ojo de un siervo",
+        "Golpes en la casa"
+      ],
+      "frames": [
+        "En {town}, la familia de un siervo presenta una denuncia: {@outcome}. {m} argumenta que un amo puede hacer lo que quiera en su casa.",
+        "Los parientes de {s} llevan a {m} ante los ancianos. {@outcome}. {m} alega que al amo no se le aplica pena alguna.",
+        "La casa de {m} está en boca de todo {town}. {@outcome}. {m} afirma que un amo no responde ante nadie por lo que ocurre en su casa.",
+        "La familia de un siervo acusa a {m} a la puerta de {town}: {@outcome}. {m} dice que su casa es asunto suyo."
+      ],
+      "evidence": "{@outcome.ev}.",
+      "witness": "{@outcome.w}",
+      "hint": "La Torá protege a los siervos, pero la reparación varía entre lesión permanente, muerte inmediata y muerte posterior."
+    },
+    "lex-pregnant": {
+      "axes": {
+        "outcome": {
+          "none": {
+            "text": "Las parteras confirman que ni la madre ni el bebé sufrieron lesión permanente o muerte",
+            "ev": "parto prematuro sin daño permanente",
+            "w": "Parteras: sin daño permanente"
+          },
+          "eye": {
+            "text": "Las parteras informan de que {w} perdió la vista de un ojo en la caída",
+            "ev": "lesión permanente de la madre",
+            "w": "Parteras: lesión permanente"
+          },
+          "died": {
+            "text": "Las parteras informan de que {w} murió de sus lesiones",
+            "ev": "la madre murió",
+            "w": "Parteras: la madre murió"
+          }
+        }
+      },
+      "rulings": {
+        "fine": {
+          "label": "Multa monetaria aprobada por el tribunal",
+          "summary": "Exigir a quienes se pelearon pagar la multa solicitada por {h}, ajustada por los jueces."
+        },
+        "talion": {
+          "label": "Aplicar la ley del talión según el daño",
+          "summary": "Determinar la pena que exige el daño: vida por vida, ojo por ojo, sin excederla."
+        },
+        "execute": {
+          "label": "Ejecutar a ambos contendientes («vida por vida»)",
+          "summary": "Imponer automáticamente la pena capital, cualquiera que sea el resultado médico."
+        },
+        "exile": {
+          "label": "Desterrar a ambos a una ciudad de refugio",
+          "summary": "Tratar la pelea como homicidio accidental y enviar a ambos hombres a una ciudad de refugio."
+        },
+        "acquit": {
+          "label": "Absolver por completo",
+          "summary": "Desestimar por completo el caso contra ambos sin imponer pena."
+        }
+      },
+      "rules": [
+        {
+          "rationale": "Éxodo 21:22 prescribe una multa propuesta por el marido y ajustada por los jueces cuando el parto prematuro no causa más daños; «vida por vida, ojo por ojo» (vv. 23–25) se aplica solo si sobreviene lesión grave o muerte.",
+          "blessing": {
+            "title": "Pena acorde al daño",
+            "effect": "Quienes se pelearon pagan, la familia queda satisfecha y nadie es mutilado por una pelea."
+          }
+        },
+        {
+          "rationale": "Cuando sobreviene lesión grave o muerte, Éxodo 21:23–25 aplica toda la escala: vida por vida, ojo por ojo, diente por diente, y los jueces garantizan que la pena corresponda exactamente al daño.",
+          "blessing": {
+            "title": "Medida por medida",
+            "effect": "El daño se responde proporcionalmente, ni más ni menos."
+          }
+        }
+      ],
+      "titles": [
+        "La pelea junto a los puestos de especias",
+        "Una caída en el mercado",
+        "La esposa de {h}",
+        "Golpes cerca del pozo"
+      ],
+      "frames": [
+        "En {town}, {a} y {b} se pelearon junto a los puestos de especias y derribaron a {w}, esposa embarazada de {h}, causando un parto prematuro. {@outcome}. {h} exige justicia severa.",
+        "{h} lleva a {a} y {b} ante los ancianos. En su pelea, derribaron a {w}, esposa embarazada de {h}, y dio a luz antes de tiempo. {@outcome}. {h} exige justicia severa.",
+        "Una mujer embarazada, {w}, fue derribada durante una pelea entre {a} y {b} en el mercado de {town} y dio a luz antes de tiempo. {@outcome}. Su marido {h} pide un castigo severo."
+      ],
+      "evidence": "{@outcome.ev}.",
+      "witness": "{@outcome.w}",
+      "hint": "La reparación depende por completo de las consecuencias para la madre y el hijo."
+    },
+    "lex-animal": {
+      "axes": {
+        "animal": {
+          "donkey": {
+            "text": "burro",
+            "ev": "murió un burro"
+          },
+          "ox": {
+            "text": "buey de arar",
+            "ev": "murió un buey de arar"
+          },
+          "goat": {
+            "text": "cabra lechera",
+            "ev": "murió una cabra lechera"
+          }
+        },
+        "deed": {
+          "rage": {
+            "text": "golpeó mortalmente al animal en un arrebato de ira",
+            "ev": "muerte causada por ira"
+          },
+          "ravine": {
+            "text": "arrojó al animal por el borde de un barranco en un arrebato de ira",
+            "ev": "animal precipitado por un barranco"
+          }
+        }
+      },
+      "rulings": {
+        "replace": {
+          "label": "Reponer el animal, vida por vida",
+          "summary": "Ordenar a {a} entregar a {b} un animal vivo de valor equivalente."
+        },
+        "execute": {
+          "label": "Ejecutar a {a} por la vida del animal",
+          "summary": "Tomar una vida humana por la del animal, aplicando sangre por sangre a un animal."
+        },
+        "dismiss": {
+          "label": "Desestimar: los animales son meros bienes",
+          "summary": "Determinar que no hay reparación por la muerte de un animal, pues carece de condición jurídica."
+        },
+        "stripes": {
+          "label": "Azotar a {a} sin ordenar pago",
+          "summary": "Dar azotes a {a} por su ira y no compensar a {b} por la pérdida del animal."
+        },
+        "double": {
+          "label": "Ordenar restitución doble",
+          "summary": "Exigir a {a} pagar a {b} el doble del valor del animal como pena por matarlo."
+        }
+      },
+      "rules": [
+        {
+          "rationale": "Quien quita la vida a un animal debe reponerlo, vida por vida (Lv 24:18, 21): entrega otro de valor equivalente. Para un animal, la ley del talión significa reposición exacta, no la muerte del responsable.",
+          "blessing": {
+            "title": "Reposición justa",
+            "effect": "El dueño recupera lo perdido y la disputa termina sin derramamiento de sangre."
+          }
+        }
+      ],
+      "titles": [
+        "El burro muerto",
+        "Animal por animal",
+        "El arrebato de {a}",
+        "Un buey muerto en {town}"
+      ],
+      "frames": [
+        "En {town}, {b} acusa a {a} de matar su animal, que era {@animal}: {a} {@deed}. {b} exige la vida de {a} a cambio.",
+        "{b} lleva a {a} ante los ancianos. {a} {@deed} y el animal de {b}, que era {@animal}, está muerto. {b} exige sangre por sangre.",
+        "Un animal yace muerto en {town}. El animal de {b}, que era {@animal}, murió cuando {a} {@deed}. {b} afirma que solo la sangre resolverá el asunto."
+      ],
+      "evidence": "{@animal.ev}; {@deed.ev}.",
+      "witness": "Dos testigos de la muerte del animal",
+      "hint": "Lee cómo emplea la Torá la expresión «vida por vida» cuando la víctima es un animal."
+    },
+    "jud-witness": {
+      "axes": {
+        "charge": {
+          "blasphemy": {
+            "text": "blasfemia",
+            "ev": ""
+          },
+          "idolatry": {
+            "text": "postrarse ante otro dios",
+            "ev": ""
+          }
+        },
+        "wit": {
+          "one": {
+            "text": "{w} jura con insistencia haberlo visto y oído personalmente, pero no se presenta un segundo testigo.",
+            "ev": "un único testigo presencial; sin corroboración",
+            "w": "Un solo testigo"
+          },
+          "hearsay": {
+            "text": "{w} dice que se enteró por dos personas que difundían rumores en el mercado y no quieren declarar.",
+            "ev": "solo rumores",
+            "w": "Testimonio de oídas (sin testigo directo)"
+          },
+          "two": {
+            "text": "Dos testigos presenciales independientes, {w} y {w2}, lo vieron personalmente y coinciden en todos los detalles.",
+            "ev": "dos testigos directos coinciden",
+            "w": "Dos testigos presenciales independientes"
+          }
+        }
+      },
+      "rulings": {
+        "stone": {
+          "label": "Condenar a {d} a lapidación",
+          "summary": "Condenar por el testimonio y ejecutar la pena capital, comenzando por los testigos."
+        },
+        "acquit": {
+          "label": "Impedir la condena y absolver a {d}",
+          "summary": "Rechazar toda pena capital o corporal por insuficiencia legal de las pruebas."
+        },
+        "half": {
+          "label": "Imponer la mitad de la pena (20 azotes)",
+          "summary": "Imponer azotes moderados basados en sospechas para disuadir futuras impiedades."
+        },
+        "jail": {
+          "label": "Encarcelar a {d} indefinidamente",
+          "summary": "Mantener al acusado recluido hasta que aparezca un segundo testigo."
+        },
+        "oath": {
+          "label": "Condenar por el juramento de {w}",
+          "summary": "Aceptar el juramento solemne del acusador como prueba suficiente para la ejecución."
+        }
+      },
+      "rules": [
+        {
+          "rationale": "Con dos testigos presenciales independientes se cumple la exigencia probatoria (Dt 17:6), y procede la pena capital, iniciada por los testigos (Dt 17:7).",
+          "blessing": {
+            "title": "Pruebas debidamente valoradas",
+            "effect": "Los culpables responden por sus actos y la gente confía en que las pruebas importan."
+          }
+        },
+        {
+          "rationale": "La jurisprudencia mosaica exige al menos dos testigos presenciales directos para condenar (Nm 35:30; Dt 17:6; 19:15). Un acusador único o un rumor jamás justifican la ejecución, el castigo por sospecha ni la detención indefinida.",
+          "blessing": {
+            "title": "Integridad probatoria respetada",
+            "effect": "La ciudadanía confía en la imparcialidad del tribunal; las acusaciones maliciosas no prosperan."
+          }
+        }
+      ],
+      "titles": [
+        "El único acusador a la puerta",
+        "Una acusación capital en {town}",
+        "La palabra de {w} contra {d}",
+        "Rumores en el mercado"
+      ],
+      "frames": [
+        "{w} presenta una acusación capital por {@charge} contra {d}, rival comercial. {@wit}",
+        "A la puerta de {town}, {d} está acusado de {@charge}. {@wit}",
+        "Una acusación grave divide a {town}: se acusa a {d} de {@charge}. {@wit}"
+      ],
+      "evidence": "{@wit.ev}.",
+      "witness": "{@wit.w}",
+      "hint": "Antes de preguntar qué pena corresponde, averigua si el tribunal tiene las pruebas que exige la Torá."
+    },
+    "jud-perjury": {
+      "axes": {
+        "plot": {
+          "capital": {
+            "text": "para que {d}, propietario inocente, fuera ejecutado y se incautara su viña ancestral",
+            "ev": "la pena tramada era la muerte"
+          },
+          "fine": {
+            "text": "para obligar a {d} a pagar {amt} siclos que no debía",
+            "ev": "la pena tramada era una multa de {amt} siclos"
+          },
+          "stripes": {
+            "text": "para que {d} recibiera azotes por una infracción que nunca cometió",
+            "ev": "la pena tramada era de azotes"
+          }
+        }
+      },
+      "rulings": {
+        "death": {
+          "label": "Imponer a los testigos la pena de muerte que tramaron",
+          "summary": "Aplicar la ley del talión: hacer a los testigos falsos lo que pretendían hacer a {d}."
+        },
+        "pay": {
+          "label": "Obligar a los testigos a pagar la suma que pretendían",
+          "summary": "Ordenar a {w1} y {w2} pagar {amt} siclos a {d}."
+        },
+        "lashes": {
+          "label": "Dar a los testigos falsos los mismos azotes",
+          "summary": "Administrar los azotes que pretendían que sufriera {d}."
+        },
+        "double": {
+          "label": "Imponer multa doble y liberarlos",
+          "summary": "Imponer una pena civil a los conspiradores y dejarlos marchar."
+        },
+        "rebuke": {
+          "label": "Exhortarlos al arrepentimiento",
+          "summary": "Desestimar el caso con una severa reprimenda sacerdotal, dado que no se llegó a ejecutar la pena."
+        }
+      },
+      "rules": [
+        {
+          "rationale": "Según Dt 19:19, los testigos falsos reciben exactamente la pena que tramaron contra el acusado. En un juicio capital, es la muerte. Esta estricta simetría busca disuadir el homicidio judicial.",
+          "blessing": {
+            "title": "El falso testimonio queda disuadido",
+            "effect": "Los conspiradores ven que instrumentalizar los tribunales se vuelve contra ellos; los inocentes descansan seguros."
+          }
+        },
+        {
+          "rationale": "Se aplica la misma medida: se le hará lo que pretendía hacer a su hermano (Dt 19:19). Ante una trama para extraer dinero, los conspiradores deben pagar ese dinero.",
+          "blessing": {
+            "title": "La trama se vuelve contra sus autores",
+            "effect": "Los posibles extorsionadores aprenden que testificar falsamente les cuesta lo que pretendían obtener."
+          }
+        },
+        {
+          "rationale": "Los testigos reciben la pena que buscaban imponer (Dt 19:19); una trama para azotar a un hombre se responde con los mismos azotes, limitados por Dt 25:3.",
+          "blessing": {
+            "title": "Un espejo de la pena",
+            "effect": "Los testigos falsos sufren lo mismo que pretendían para el inocente."
+          }
+        }
+      ],
+      "titles": [
+        "La conspiración de falso testimonio",
+        "Testigos falsos en {town}",
+        "Una trama descubierta en el tribunal",
+        "La vindicación de {d}"
+      ],
+      "frames": [
+        "Durante un juicio en {town}, el interrogatorio minucioso de los jueces revela que {w1} y {w2} conspiraron para fabricar testimonios {@plot}.",
+        "{d} está acusado en {town}, pero el contrainterrogatorio de los jueces hace ceder a {w1} y {w2}: admiten que mintieron {@plot}.",
+        "El juicio de {d} en {town} se desmorona cuando {w1} y {w2} se contradicen al declarar y confiesan que inventaron su relato {@plot}."
+      ],
+      "evidence": "Falso testimonio malicioso demostrado; {@plot.ev}.",
+      "witness": "El contrainterrogatorio revela falso testimonio",
+      "hint": "¿Cuál era el propósito de los testigos falsos? La Torá vuelve su plan contra ellos."
+    },
+    "jud-stripes": {
+      "axes": {
+        "offence": {
+          "a": {
+            "text": "golpear a un vecino durante una disputa"
+          },
+          "b": {
+            "text": "dañar el canal de riego de un vecino"
+          },
+          "c": {
+            "text": "injuriar a un anciano a la puerta"
+          }
+        },
+        "verdict": {
+          "guilty": {
+            "text": "Dos testigos probaron la infracción y el tribunal ha determinado que merece azotes.",
+            "ev": "culpable; merece azotes",
+            "w": "Culpable; merece azotes"
+          },
+          "innocent": {
+            "text": "Las pruebas exculparon completamente a {d}, pero {j} propone unos azotes «por si acaso».",
+            "ev": "inocencia demostrada",
+            "w": "Acusado exculpado"
+          }
+        }
+      },
+      "rulings": {
+        "cap": {
+          "label": "Limitar los azotes a cuarenta",
+          "summary": "Ordenar como máximo cuarenta azotes para que {d} no sea degradado."
+        },
+        "asked": {
+          "label": "Ordenar los {n} azotes solicitados",
+          "summary": "Seguir la opinión de {j} y azotar a {d} hasta completar {n}."
+        },
+        "fine": {
+          "label": "Sustituir los azotes por una multa",
+          "summary": "Sustituir los azotes por una multa destinada a los ancianos."
+        },
+        "acquit": {
+          "label": "Absolver a {d} sin imponer pena",
+          "summary": "Se ha probado la inocencia del acusado; no corresponde azotarlo."
+        }
+      },
+      "rules": [
+        {
+          "rationale": "Los jueces deben absolver al inocente (Dt 25:1). No puede azotarse por sospecha a quien ha sido exculpado por las pruebas.",
+          "blessing": {
+            "title": "El inocente protegido",
+            "effect": "La ciudadanía sabe que una persona exculpada sale libre."
+          }
+        },
+        {
+          "rationale": "El culpable que merece azotes puede recibir cuarenta como máximo (Dt 25:2–3), para que no sea degradado ante la comunidad.",
+          "blessing": {
+            "title": "Castigo con límites",
+            "effect": "El tribunal demuestra que incluso los infractores conservan su dignidad."
+          }
+        }
+      ],
+      "titles": [
+        "¿Cuántos azotes?",
+        "Los ancianos discrepan",
+        "Sentencia en {town}",
+        "Disputa sobre los azotes"
+      ],
+      "frames": [
+        "En {town}, se ha juzgado a {d} por {@offence}. {@verdict} El juez más joven, {j}, propone {n} azotes.",
+        "{d} fue juzgado en {town} por {@offence}. {@verdict} {j}, un juez, sostiene que corresponderían {n} azotes.",
+        "Los jueces de {town} deben fijar la sentencia. {d} comparece por {@offence}. {@verdict} {j} considera que {n} azotes es la cantidad correcta."
+      ],
+      "evidence": "{@verdict.ev}.",
+      "witness": "{@verdict.w}",
+      "hint": "Comprueba primero el veredicto y luego recuerda el límite legal de los azotes."
+    },
+    "jud-impartial": {
+      "axes": {
+        "evidence": {
+          "poor": {
+            "text": "Los mojones y dos testigos indican que el campo pertenece a {p}.",
+            "ev": "las pruebas favorecen al pobre"
+          },
+          "rich": {
+            "text": "Los mojones y dos testigos indican que el campo pertenece a {r}.",
+            "ev": "las pruebas favorecen al rico"
+          }
+        },
+        "pull": {
+          "gift": {
+            "text": "Antes de la audiencia, {r} envía a tu casa un regalo de {amt} siclos.",
+            "ev": "la parte rica ofrece un regalo"
+          },
+          "prestige": {
+            "text": "{r} es el hombre más respetado del distrito y nadie quiere ofenderlo.",
+            "ev": "presión para favorecer al poderoso"
+          },
+          "pity": {
+            "text": "Todos en la puerta se compadecen de {p}, hijo de una viuda, y te instan a fallar a su favor sin importar los hechos.",
+            "ev": "presión pública para favorecer al pobre"
+          }
+        }
+      },
+      "rulings": {
+        "rich": {
+          "label": "Fallar a favor de {r}, el propietario",
+          "summary": "Adjudicar el campo en disputa a {r}."
+        },
+        "poor": {
+          "label": "Fallar a favor de {p}, el pobre",
+          "summary": "Adjudicar el campo en disputa a {p}."
+        },
+        "split": {
+          "label": "Dividir el campo entre ambos",
+          "summary": "Dividir la tierra por igual para mantener la paz."
+        },
+        "adjourn": {
+          "label": "Aplazar hasta que se calmen los ánimos",
+          "summary": "Aplazar el caso hasta que cese la presión sobre el tribunal."
+        }
+      },
+      "rules": [
+        {
+          "rationale": "No debes aceptar soborno (Éx 23:8) ni favorecer al poderoso (Lv 19:15). El juez sigue las pruebas, que en este caso favorecen al pobre.",
+          "blessing": {
+            "title": "El tribunal no está en venta",
+            "effect": "Los pobres confían en el tribunal y los ricos aprenden que la plata no compra un fallo."
+          }
+        },
+        {
+          "rationale": "No debes favorecer al pobre en su disputa (Éx 23:3) ni mostrar parcialidad por compasión (Lv 19:15). Las pruebas respaldan al propietario, por lo que el tribunal falla a su favor.",
+          "blessing": {
+            "title": "Justicia imparcial",
+            "effect": "Ricos y pobres confían en el tribunal porque la compasión no decide los casos."
+          }
+        }
+      ],
+      "titles": [
+        "El campo en disputa",
+        "Plata, compasión y balanza",
+        "{r} y {p} a la puerta",
+        "Linderos en disputa en {town}"
+      ],
+      "frames": [
+        "En {town}, {r}, un propietario rico, y {p}, un hombre pobre, disputan un campo. {@evidence} {@pull}",
+        "{r}, un propietario rico, y {p}, un hombre pobre, comparecen ante los ancianos de {town} por un campo. {@evidence} {@pull}",
+        "{r}, un propietario rico, y {p}, un hombre pobre, disputan un campo, y los jueces de {town} deben decidir. {@evidence} {@pull}"
+      ],
+      "evidence": "{@evidence.ev}; {@pull.ev}.",
+      "witness": "Una disputa entre ricos y pobres",
+      "hint": "Deja a un lado el regalo, la reputación y la compasión. ¿Qué dicen los mojones y los testigos?"
+    },
+    "jud-weights": {
+      "axes": {
+        "fraud": {
+          "stones": {
+            "text": "pesas de piedra trucadas al vender grano",
+            "ev": "pesas inexactas incautadas"
+          },
+          "jar": {
+            "text": "una vasija de medir demasiado pequeña al vender aceite",
+            "ev": "medida demasiado pequeña incautada"
+          },
+          "balance": {
+            "text": "una balanza falsa al pesar plata",
+            "ev": "balanza falsa incautada"
+          }
+        },
+        "victim": {
+          "ger": {
+            "text": "un extranjero residente (ger)"
+          },
+          "labourer": {
+            "text": "un jornalero extranjero pobre que vive entre las tribus"
+          }
+        },
+        "hurt": {
+          "hit": {
+            "text": "Al ser confrontado, {m} también golpeó a {v}, causándole contusiones e impidiéndole trabajar durante tres días.",
+            "ev": "lesión y trabajo perdido"
+          },
+          "nohit": {
+            "text": "{m} no hizo nada más y {v} no sufrió lesiones.",
+            "ev": "sin lesiones"
+          }
+        }
+      },
+      "rulings": {
+        "full": {
+          "label": "Aplicar la misma ley: restitución e incautar las pesas",
+          "summary": "Restituir a {v} íntegramente lo sustraído y destruir la medida falsa."
+        },
+        "wages": {
+          "label": "Aplicar la misma ley: restitución, salario perdido e incautación",
+          "summary": "Restituir a {v} íntegramente lo sustraído, pagarle el tiempo perdido y la curación y destruir la medida falsa."
+        },
+        "half": {
+          "label": "Otorgar media indemnización debido a su condición",
+          "summary": "Aplicar penas reducidas como en los códigos vecinos basados en la condición social."
+        },
+        "dismiss": {
+          "label": "Desestimar: los extranjeros carecen de derechos",
+          "summary": "Limitar la protección civil mosaica a los israelitas de nacimiento."
+        },
+        "stripes": {
+          "label": "Administrar 45 azotes sin compensación",
+          "summary": "Azotar al comerciante por encima del límite de cuarenta azotes sin compensar a {v}."
+        }
+      },
+      "rules": [
+        {
+          "rationale": "Levítico 24:22 establece una norma legal idéntica para extranjero residente y natural. Las pesas honestas (Lv 19:35–36) y la compensación por tiempo perdido debido a lesiones (Éx 21:18–19) se aplican íntegramente.",
+          "blessing": {
+            "title": "Una ley para todos",
+            "effect": "Los extranjeros confían en los tribunales de las tribus y prospera el comercio honrado."
+          }
+        },
+        {
+          "rationale": "Levítico 24:22 concede al extranjero residente la misma ley que al natural, y las pesas falsas son una abominación (Lv 19:35–36; Dt 25:13–16). Sin lesión, la restitución íntegra y la destrucción de la medida completan la reparación.",
+          "blessing": {
+            "title": "Comercio justo restaurado",
+            "effect": "Los comerciantes saben que quien engaña responde ante el mismo tribunal, sin importar a quién engañó."
+          }
+        }
+      ],
+      "titles": [
+        "Pesas fraudulentas",
+        "Un comerciante y un extranjero",
+        "La medida trucada en {town}",
+        "Una misma ley para el extranjero"
+      ],
+      "frames": [
+        "En {town}, los ancianos comprueban que {m} utilizó {@fraud} para engañar a {v}, {@victim}. {@hurt} {m} argumenta que {v} no merece la misma reparación que un israelita de nacimiento.",
+        "{v}, {@victim}, acusa al comerciante {m}, que utilizó {@fraud}. {@hurt} {m} alega que {v} no tiene derecho a restitución íntegra.",
+        "{v}, {@victim}, descubrió que {m} lo engañó usando {@fraud}. {@hurt} Ante los ancianos de {town}, {m} sostiene que {v} no tiene derecho a restitución íntegra."
+      ],
+      "evidence": "{@fraud.ev}; {@hurt.ev}.",
+      "witness": "Dos testigos y pesas falsas incautadas",
+      "hint": "La Torá establece una misma norma para el natural y el extranjero. Comprueba si hay algo más que el fraude que deba repararse."
+    },
+    "jud-wages": {
+      "axes": {
+        "worker": {
+          "day": {
+            "text": "un jornalero pobre de la localidad"
+          },
+          "ger": {
+            "text": "un extranjero residente pobre que trabaja por jornal"
+          },
+          "shepherd": {
+            "text": "un pastor pobre contratado"
+          }
+        },
+        "delay": {
+          "night": {
+            "text": "retuvo su salario durante la noche y se niega a pagarlo antes de la mañana",
+            "ev": "salario retenido durante la noche"
+          },
+          "week": {
+            "text": "ha retenido su salario durante una semana entera",
+            "ev": "salario retenido una semana"
+          },
+          "dock": {
+            "text": "dedujo un tercio del salario alegando que {w} le debe «gratitud»",
+            "ev": "salario reducido sin causa"
+          }
+        }
+      },
+      "rulings": {
+        "pay": {
+          "label": "Ordenar el pago íntegro del salario antes de la puesta del sol",
+          "summary": "Exigir a {e} pagar íntegramente ese mismo día porque el jornalero depende de su salario."
+        },
+        "month": {
+          "label": "Permitir que el patrón pague a fin de mes",
+          "summary": "Permitir a {e} liquidar las cuentas de todos sus trabajadores a fin de mes, cuando le convenga."
+        },
+        "deduct": {
+          "label": "Permitir la deducción del patrón",
+          "summary": "Permitir a {e} retener la suma que dice que le deben en gratitud y pagar solo el resto."
+        },
+        "fine": {
+          "label": "Multar al patrón y dejar el salario sin pagar",
+          "summary": "Cobrar a {e} una multa destinada a los ancianos sin ordenar el pago efectivo del salario."
+        }
+      },
+      "rules": [
+        {
+          "rationale": "No se debe retener durante toda la noche hasta la mañana el salario de un trabajador (Lv 19:13). El salario de un pobre vence ese mismo día, antes de ponerse el sol, sea compatriota o extranjero (Dt 24:14–15).",
+          "blessing": {
+            "title": "El pobre recibe sustento",
+            "effect": "Los jornaleros cobran el día en que ganan su salario y el clamor de los pobres no llega al cielo contra el tribunal."
+          }
+        }
+      ],
+      "titles": [
+        "El jornalero sin pagar",
+        "Salario retenido durante la noche",
+        "Los trabajadores de {e}",
+        "El salario de un pobre"
+      ],
+      "frames": [
+        "En {town}, {w}, {@worker}, denuncia que {e} {@delay}. {e} dice que pagará «cuando le convenga».",
+        "{w}, {@worker}, lleva a {e} ante los ancianos de {town}: {e} {@delay}.",
+        "En {town} se acusa a {e} de tratar injustamente a un trabajador. {w}, {@worker}, dice que {e} {@delay}."
+      ],
+      "evidence": "{@delay.ev}.",
+      "witness": "El salario de un jornalero pobre",
+      "hint": "¿Cómo trata la Torá el salario de un trabajador pobre y cuándo debe pagarse?"
+    },
+    "jud-interest": {
+      "axes": {
+        "borrower": {
+          "poor": {
+            "text": "un vecino pobre que tomó grano prestado para alimentar a su familia",
+            "ev": "compatriota necesitado",
+            "w": "Préstamo a un vecino pobre"
+          },
+          "ger": {
+            "text": "un extranjero residente pobre que pidió prestado para sobrevivir al invierno",
+            "ev": "extranjero residente necesitado",
+            "w": "Préstamo a un extranjero residente pobre"
+          },
+          "nokhri": {
+            "text": "un comerciante extranjero de paso que pidió prestado para comprar mercancías",
+            "ev": "prestatario comercial extranjero",
+            "w": "Préstamo a un comerciante extranjero"
+          }
+        }
+      },
+      "rulings": {
+        "none": {
+          "label": "Eliminar los intereses; solo el principal",
+          "summary": "Ordenar a {b} devolver el capital y cancelar todo interés."
+        },
+        "ok": {
+          "label": "Permitir el interés acordado",
+          "summary": "Hacer cumplir el contrato tal como está escrito, incluyendo el interés en la suma adeudada."
+        },
+        "double": {
+          "label": "Otorgar el doble de interés como penalización",
+          "summary": "Penalizar a {b} por la demora otorgando el doble del interés estipulado."
+        },
+        "cancel": {
+          "label": "Cancelar toda la deuda",
+          "summary": "Perdonar tanto el capital como el interés y declarar cancelada la deuda."
+        }
+      },
+      "rules": [
+        {
+          "rationale": "La Torá permite cobrar intereses por préstamos a extranjeros (nokhri) dedicados al comercio (Dt 23:20). La prohibición protege a los necesitados, no a prestatarios comerciales del extranjero.",
+          "blessing": {
+            "title": "Comercio respetado",
+            "effect": "El comercio con mercaderes extranjeros continúa en condiciones claras."
+          }
+        },
+        {
+          "rationale": "No se debe cobrar interés a un compatriota pobre (Éx 22:25) ni a un extranjero residente necesitado (Lv 25:35–37). Prestar al necesitado es una muestra de bondad del pacto, no un negocio.",
+          "blessing": {
+            "title": "Bondad protegida",
+            "effect": "Los pobres pueden pedir prestado sin quedar aplastados por los intereses."
+          }
+        }
+      ],
+      "titles": [
+        "Interés de un préstamo",
+        "La deuda del comerciante extranjero",
+        "{c} y {b}",
+        "Un préstamo en disputa en {town}"
+      ],
+      "frames": [
+        "En {town}, {c} reclama judicialmente {amt} siclos de interés por un préstamo a {b}, {@borrower}. {c} afirma que el contrato lo permite claramente.",
+        "{b}, {@borrower}, tomó plata prestada de {c} y ahora se niega a pagar los {amt} siclos de interés. {c} invoca el contrato.",
+        "Una deuda ha provocado una disputa en {town}. {b}, {@borrower}, debe dinero a {c}, que exige {amt} siclos de interés porque lo estipula el contrato."
+      ],
+      "evidence": "{@borrower.ev}.",
+      "witness": "{@borrower.w}",
+      "hint": "¿Quién es el prestatario y para qué sirve el préstamo? La Torá no trata todos los préstamos por igual."
+    },
+    "jud-pledge": {
+      "axes": {
+        "pledge": {
+          "cloak": {
+            "text": "tomó el único manto de {b} en prenda y lo retiene durante la noche",
+            "ev": "único manto del pobre retenido de noche"
+          },
+          "mill": {
+            "text": "se apoderó de la piedra superior del molino de mano de {b} como garantía",
+            "ev": "piedra de molino tomada en prenda"
+          },
+          "widow": {
+            "text": "tomó la ropa de una viuda en prenda por su deuda",
+            "ev": "ropa de una viuda tomada en prenda"
+          },
+          "door": {
+            "text": "irrumpió en la casa de {b} para elegir a su antojo una prenda",
+            "ev": "el acreedor entró en la casa del deudor"
+          }
+        }
+      },
+      "rulings": {
+        "sunset": {
+          "label": "Devolver el manto antes de la puesta del sol",
+          "summary": "Exigir al acreedor que devuelva la prenda antes del anochecer para que el pobre pueda dormir con ella."
+        },
+        "forbid": {
+          "label": "Prohibir tomarlo en prenda",
+          "summary": "Ordenar la devolución del objeto; es un medio de subsistencia o una prenda de una persona protegida."
+        },
+        "outside": {
+          "label": "El acreedor espera fuera; el deudor trae la prenda",
+          "summary": "Prohibir entrar en la vivienda y permitir al deudor elegir qué entregar."
+        },
+        "keep": {
+          "label": "Permitir al acreedor retenerlo hasta el pago",
+          "summary": "Hacer cumplir la prenda acordada mientras dure la deuda."
+        },
+        "forfeit": {
+          "label": "Adjudicar el objeto al acreedor",
+          "summary": "Entregar el objeto definitivamente al acreedor como pago."
+        }
+      },
+      "rules": [
+        {
+          "rationale": "El manto tomado en prenda debe devolverse antes de que se ponga el sol porque es la única protección del pobre (Éx 22:26–27; Dt 24:12–13).",
+          "blessing": {
+            "title": "Una noche abrigada para el pobre",
+            "effect": "Los acreedores aprenden a no tomar lo que una persona necesita para vivir."
+          }
+        },
+        {
+          "rationale": "No se puede tomar en prenda un molino ni su piedra superior (Dt 24:6), ni la ropa de una viuda (Dt 24:17), pues eso privaría a alguien de su sustento o protección.",
+          "blessing": {
+            "title": "Medios de subsistencia protegidos",
+            "effect": "Los acreedores no pueden privar a los pobres de sus medios de vida."
+          }
+        },
+        {
+          "rationale": "El acreedor debe permanecer fuera y el deudor lleva la prenda hasta él (Dt 24:10–11), preservando la dignidad y privacidad del hogar.",
+          "blessing": {
+            "title": "El hogar pertenece a quien lo habita",
+            "effect": "Los deudores conservan su dignidad incluso cuando deben dinero."
+          }
+        }
+      ],
+      "titles": [
+        "La reclamación del acreedor",
+        "Una deuda y una prenda",
+        "Garantía en {town}",
+        "Una prenda en disputa"
+      ],
+      "frames": [
+        "En {town}, {b} denuncia a {c}, que {@pledge}. {c} dice que la deuda es real y que tiene derecho a la prenda.",
+        "{c} se defiende ante los ancianos de {town}: {@pledge}, ya que {b} le debe dinero.",
+        "{b} acude a la puerta de {town} para denunciar cómo cobra la deuda {c}: {@pledge}."
+      ],
+      "evidence": "{@pledge.ev}.",
+      "witness": "Una disputa sobre una garantía",
+      "hint": "La Torá limita qué puede tomar un acreedor, cuándo debe devolverlo y cómo puede cobrar."
+    },
+    "fam-kidnap": {
+      "axes": {
+        "act": {
+          "holding": {
+            "text": "{k} encadenó a {v} y lo retenía en un sótano mientras negociaba venderlo a comerciantes de caravanas extranjeras",
+            "ev": "víctima retenida para su venta"
+          },
+          "sold": {
+            "text": "{k} ya había vendido a {v} a una caravana de paso, y se rescató a {v} en la frontera",
+            "ev": "víctima ya vendida"
+          },
+          "labour": {
+            "text": "{k} obligó a {v} a trabajar en sus campos como esclavo sin pagarle",
+            "ev": "víctima sometida a esclavitud"
+          }
+        },
+        "proof": {
+          "two": {
+            "text": "Dos hombres que rescataron a {v} declaran sobre lo que vieron.",
+            "ev": "dos testigos presenciales",
+            "w": "Dos testigos y víctima rescatada"
+          },
+          "one": {
+            "text": "Solo la palabra de {v} respalda la acusación; nadie más vio nada.",
+            "ev": "solo la palabra de la víctima",
+            "w": "Únicamente la palabra de la víctima"
+          }
+        }
+      },
+      "rulings": {
+        "death": {
+          "label": "Condenar a {k} a muerte",
+          "summary": "Imponer la pena capital por secuestrar a una persona con fines de venta o servicio forzado."
+        },
+        "price": {
+          "label": "Ordenar el doble del precio de venta",
+          "summary": "Tratar el secuestro como una infracción económica e imponer una pena monetaria."
+        },
+        "stripes": {
+          "label": "Condenar a {k} a 39 azotes",
+          "summary": "Azotar a {k} y liberarlo."
+        },
+        "serve": {
+          "label": "Someter a {k} a servidumbre temporal",
+          "summary": "Obligar a {k} a servir a {v} durante un año, en compensación por su cautiverio."
+        },
+        "acquit": {
+          "label": "Impedir la condena por falta de testigos",
+          "summary": "La palabra de un único acusador no basta para una sentencia capital."
+        }
+      },
+      "rules": [
+        {
+          "rationale": "Incluso en un delito capital como el secuestro, la condena necesita dos testigos (Dt 19:15). Por creíble que resulte, un acusador único no basta para dictar sentencia.",
+          "blessing": {
+            "title": "El procedimiento por encima de la pasión",
+            "effect": "El tribunal respeta su regla probatoria incluso ante un caso terrible."
+          }
+        },
+        {
+          "rationale": "A diferencia de los códigos vecinos del antiguo Oriente Próximo, que trataban el secuestro como infracción económica, Éxodo 21:16 y Deuteronomio 24:7 lo consideran un delito capital, tanto si la víctima ha sido vendida como si aún está en poder del secuestrador.",
+          "blessing": {
+            "title": "Libertad defendida",
+            "effect": "Todos los viajeros de los caminos de Israel están más seguros."
+          }
+        }
+      ],
+      "titles": [
+        "El peregrino secuestrado",
+        "Un cautivo en el sótano",
+        "Cadenas en el camino a {town}",
+        "Raptado"
+      ],
+      "frames": [
+        "{k} tendió una emboscada a otro israelita, {v}, en el camino a {town}. {@act}. {@proof}",
+        "En {town}, los ancianos oyen que {k} apresó a {v}, otro israelita. {@act}. {@proof}",
+        "{v}, otro israelita, desapareció en el camino y los ancianos de {town} sospechan de {k}. {@act}. {@proof}"
+      ],
+      "evidence": "{@act.ev}; {@proof.ev}.",
+      "witness": "{@proof.w}",
+      "hint": "Valora la gravedad que concede la Torá a la infracción y si el tribunal dispone de las pruebas que exige."
+    },
+    "fam-parents": {
+      "axes": {
+        "act": {
+          "both": {
+            "text": "{c} golpeó cruelmente a su padre anciano con intención de herirlo y maldijo públicamente a ambos padres en la puerta",
+            "ev": "agresión cruel y maldición pública",
+            "w": "Dos testigos: agresión y maldición"
+          },
+          "struck": {
+            "text": "{c} golpeó cruelmente a su padre anciano con intención de herirlo",
+            "ev": "agresión cruel contra un progenitor",
+            "w": "Dos testigos: agresión cruel"
+          },
+          "cursed": {
+            "text": "{c} injurió públicamente a su padre y a su madre ante todos en la puerta, aunque nunca los tocó",
+            "ev": "maldición pública de sus padres",
+            "w": "Dos testigos: maldición pública"
+          },
+          "accident": {
+            "text": "{c} tropezó mientras ayudaba a su padre anciano a bajar una escalera, y su padre cayó y sufrió contusiones",
+            "ev": "caída accidental al ayudar",
+            "w": "Dos testigos: accidente"
+          }
+        }
+      },
+      "rulings": {
+        "death": {
+          "label": "Dictar sentencia de muerte",
+          "summary": "Aplicar la norma capital por golpear cruelmente o maldecir a los padres."
+        },
+        "pay": {
+          "label": "Pagar los gastos médicos y pedir disculpas",
+          "summary": "Tratar el caso como una desgracia entre vecinos, con compensación y disculpas."
+        },
+        "disinherit": {
+          "label": "Desheredar y administrar 39 azotes",
+          "summary": "Privar al hijo de su parte de la herencia sin imponer pena capital."
+        },
+        "karet": {
+          "label": "Dejarlo por completo al karet divino",
+          "summary": "No emprender ninguna acción judicial humana."
+        },
+        "private": {
+          "label": "Declarar que es un asunto familiar privado",
+          "summary": "Negarse a oír el caso en la puerta."
+        }
+      },
+      "rules": [
+        {
+          "rationale": "La norma capital comprende el golpe cruel (hebreo naka) y la maldición. Un tropiezo al ayudar, sin intención de dañar, no es una infracción del quinto mandamiento; el hijo paga los daños y repara la falta.",
+          "blessing": {
+            "title": "Intención valorada",
+            "effect": "Un hijo que cumple su deber no es castigado por un accidente."
+          }
+        },
+        {
+          "rationale": "El verbo naka en Éxodo 21:15 indica una agresión cruel y lesiva, y maldecir a un progenitor (Éx 21:17; Lv 20:9) es igualmente capital, en defensa del quinto mandamiento y de los padres ancianos.",
+          "blessing": {
+            "title": "Padres protegidos",
+            "effect": "Se preserva el honor de los ancianos; las personas vulnerables están seguras en sus propios hogares."
+          }
+        }
+      ],
+      "titles": [
+        "Honra a tu padre",
+        "{c} y sus padres ancianos",
+        "¿Un asunto familiar en {town}?",
+        "Palabras y golpes en casa"
+      ],
+      "frames": [
+        "Dos ancianos de {town} declaran ante el tribunal: {@act}. {c} sostiene que las disputas familiares deben ser privadas.",
+        "En {town}, se lleva a {c} ante la puerta. {@act}. {c} dice que es un asunto privado entre él y sus padres.",
+        "Se pide a los ancianos de {town} juzgar a {c} por cómo trató a sus padres. {@act}. {c} afirma que es un asunto familiar privado."
+      ],
+      "evidence": "{@act.ev}.",
+      "witness": "{@act.w}",
+      "hint": "Examina detenidamente lo que hizo {c} y si tenía intención de hacer daño."
+    },
+    "fam-servant": {
+      "axes": {
+        "case": {
+          "alone": {
+            "text": "Llegó solo y ahora pide salir libre en el séptimo año.",
+            "ev": "entró solo; solicita libertad",
+            "w": "Sirvió seis años; entró solo"
+          },
+          "wife": {
+            "text": "Entró al servicio ya casado con {w} y pide salir libre con ella.",
+            "ev": "entró con su esposa",
+            "w": "Sirvió seis años; entró con esposa"
+          },
+          "master": {
+            "text": "Durante el servicio, {m} le dio por esposa a {w}, y tienen dos hijos. {s} pide salir libre.",
+            "ev": "esposa dada por el amo; dos hijos",
+            "w": "Esposa dada por el amo"
+          },
+          "love": {
+            "text": "Declara: «Amo a mi señor, a mi esposa y a mis hijos; no saldré libre».",
+            "ev": "el siervo decide voluntariamente quedarse",
+            "w": "El siervo declara amor por su amo"
+          }
+        }
+      },
+      "rulings": {
+        "alone": {
+          "label": "Liberarlo en el séptimo año sin pago",
+          "summary": "Liberar a {s} sin exigir pago."
+        },
+        "withwife": {
+          "label": "Liberarlo junto con la esposa con la que llegó",
+          "summary": "Liberar a {s} y {w} juntos."
+        },
+        "stay": {
+          "label": "Liberarlo solo; la esposa y los hijos permanecen",
+          "summary": "{s} sale libre; la esposa y los hijos dados por el amo permanecen con {m}."
+        },
+        "pierce": {
+          "label": "Perforar su oreja en el poste de la puerta; servicio permanente",
+          "summary": "Llevarlo ante los jueces, perforarle la oreja y dejarlo servir de por vida."
+        },
+        "extend": {
+          "label": "Retenerlo hasta saldar toda la deuda",
+          "summary": "Negar la libertad hasta que salde con trabajo todos los siclos adeudados."
+        },
+        "sell": {
+          "label": "Venderlo a comerciantes extranjeros",
+          "summary": "Tratar a {s} como propiedad de {m} y venderlo al extranjero."
+        }
+      },
+      "rules": [
+        {
+          "rationale": "Un siervo hebreo sirve seis años y sale libre en el séptimo, sin pago (Éx 21:2; Dt 15:12).",
+          "blessing": {
+            "title": "Un nuevo comienzo",
+            "effect": "La servidumbre tiene límite temporal y las familias pueden reconstruir su vida."
+          }
+        },
+        {
+          "rationale": "Si entró con esposa, ella sale con él (Éx 21:3).",
+          "blessing": {
+            "title": "Familias que permanecen juntas",
+            "effect": "La familia del hombre sale con él."
+          }
+        },
+        {
+          "rationale": "Si el amo le dio esposa y ella tuvo hijos, la esposa y los hijos pertenecen al amo y el hombre sale solo (Éx 21:4).",
+          "blessing": {
+            "title": "Ley aplicada tal como está escrita",
+            "effect": "El tribunal respeta la distinción del texto, por dura que sea."
+          }
+        },
+        {
+          "rationale": "Al siervo que declara amar a su amo, esposa e hijos y no querer salir libre se le lleva ante los jueces y al poste de la puerta; se le perfora la oreja y sirve permanentemente (Éx 21:5–6).",
+          "blessing": {
+            "title": "Elección respetada",
+            "effect": "Se registra ante los jueces la elección libremente realizada por el hombre."
+          }
+        }
+      ],
+      "titles": [
+        "El séptimo año",
+        "Un siervo pide su libertad",
+        "Los seis años de servicio de {s}",
+        "En el poste de la puerta"
+      ],
+      "frames": [
+        "En {town}, {s}, un hebreo que se vendió a {m} por una deuda, ha servido seis años completos. {@case}",
+        "{s} acude ante los ancianos de {town}: entró al servicio de {m} por deudas hace seis años. {@case}",
+        "{s} comparece ante los jueces de {town} para resolver su situación con {m}. Ha servido seis años completos. {@case}",
+        "En {town}, se pide a los jueces que decidan la situación de {s} tras seis años con {m}. {@case}"
+      ],
+      "evidence": "{@case.ev}.",
+      "witness": "{@case.w}",
+      "hint": "Examina cómo entró al servicio y qué dice querer ahora."
+    },
+    "fam-runaway": {
+      "axes": {
+        "claim": {
+          "return": {
+            "text": "{m} exige que le devuelvan a {s} encadenado.",
+            "ev": "el amo exige su devolución"
+          },
+          "bounty": {
+            "text": "{m} ofrece una recompensa de {amt} siclos a quien devuelva a {s}.",
+            "ev": "recompensa ofrecida"
+          },
+          "punish": {
+            "text": "{m} exige castigar a {h} por acoger a quien considera su propiedad.",
+            "ev": "se acusa a quien dio refugio"
+          }
+        }
+      },
+      "rulings": {
+        "shelter": {
+          "label": "Permitir que {s} viva libremente entre ellos",
+          "summary": "Negarse a devolver a {s}; puede establecerse donde quiera y no debe ser oprimido."
+        },
+        "return": {
+          "label": "Devolver a {s} a su amo {m}",
+          "summary": "Entregar a {s} a {m} como su propiedad, encadenado si fuera necesario, y cerrar el caso."
+        },
+        "execute": {
+          "label": "Ejecutar a quien lo acogió",
+          "summary": "Condenar a muerte a {h} por acoger a un siervo fugitivo, como harían los códigos vecinos."
+        },
+        "fine": {
+          "label": "Multar a {h} con {amt} siclos y devolver a {s}",
+          "summary": "Penalizar a {h} por acoger al siervo y devolver a {s} al servicio de {m}."
+        }
+      },
+      "rules": [
+        {
+          "rationale": "No se debe entregar a su amo un siervo que haya huido de él buscando refugio (Dt 23:15–16). Vivirá donde elija y no se le oprimirá. Esto invierte los códigos vecinos del antiguo Oriente Próximo que castigaban con muerte el dar refugio a un fugitivo.",
+          "blessing": {
+            "title": "Refugio para los oprimidos",
+            "effect": "Se conoce a Israel como refugio para quienes huyen de un servicio cruel."
+          }
+        }
+      ],
+      "titles": [
+        "El fugitivo de {town}",
+        "Refugio en la puerta",
+        "La exigencia de un amo",
+        "{s} escapa"
+      ],
+      "frames": [
+        "{s} escapó del duro servicio de {m} y se refugió en {town}, donde {h} le dio alojamiento. {@claim}",
+        "{m} llega a {town}. {@claim} {s} había huido de su servicio y {h} le había dado refugio.",
+        "{h}, de {town}, ha acogido a {s}, que huyó del duro servicio de {m}. {@claim}",
+        "{m} llega a {town} persiguiendo a su siervo fugitivo {s}, ahora refugiado con {h}. {@claim}"
+      ],
+      "evidence": "{@claim.ev}.",
+      "witness": "Un siervo fugitivo acogido",
+      "hint": "Recuerda cómo trata la Torá a quien huye de la opresión y cuál es el deber del prójimo."
+    },
+    "fam-inheritance": {
+      "axes": {
+        "case": {
+          "daughters": {
+            "text": "Dejó cinco hijas y ningún hijo varón. Su hermano {b} reclama todas las tierras.",
+            "ev": "sin hijos varones; sobreviven hijas",
+            "w": "Sin hijos varones; sobreviven hijas"
+          },
+          "firstborn": {
+            "text": "Tuvo dos hijos: {s1}, el primogénito, hijo de su esposa menos amada, y {s2}, hijo de su esposa favorita. Antes de morir dijo que {s2} debía recibir la doble porción del primogénito.",
+            "ev": "el primogénito es hijo de la esposa menos amada",
+            "w": "Primogénito frente al hijo favorito"
+          },
+          "none": {
+            "text": "Murió sin descendencia alguna. El santuario y su hermano {b} reclaman la herencia.",
+            "ev": "sin descendencia",
+            "w": "Sin descendencia; sobreviven hermanos"
+          }
+        }
+      },
+      "rulings": {
+        "daughters": {
+          "label": "Las hijas heredan las tierras de su padre",
+          "summary": "Dar la herencia a las hijas de {f}, pues no dejó hijo varón."
+        },
+        "firstborn": {
+          "label": "{s1}, el primogénito, recibe la porción doble",
+          "summary": "Respetar el derecho del primogénito, con independencia del afecto del padre."
+        },
+        "brothers": {
+          "label": "La herencia pasa a sus hermanos",
+          "summary": "Al no haber descendencia, dar las tierras a los hermanos de {f}."
+        },
+        "loved": {
+          "label": "{s2}, el hijo preferido, recibe la porción doble",
+          "summary": "Cumplir el deseo del padre fallecido respecto al hijo de su esposa favorita."
+        },
+        "temple": {
+          "label": "La herencia pasa al santuario",
+          "summary": "Determinar que las tierras sin heredero directo pertenecen al santuario."
+        },
+        "equal": {
+          "label": "Dividirla por igual entre todos los demandantes",
+          "summary": "Repartir la herencia entre todos los que la reclaman."
+        }
+      },
+      "rules": [
+        {
+          "rationale": "Si un hombre muere sin hijo varón, su herencia pasa a sus hijas (Nm 27:8), como en el caso de las hijas de Zelofehad.",
+          "blessing": {
+            "title": "Hijas provistas",
+            "effect": "Las tierras de la familia permanecen dentro de ella."
+          }
+        },
+        {
+          "rationale": "El primogénito es el principio de la fuerza del hombre y recibe una porción doble, aunque su madre sea la esposa menos amada (Dt 21:15–17). El padre no puede otorgar ese derecho al hijo de la favorita.",
+          "blessing": {
+            "title": "Favoritismo rechazado",
+            "effect": "El afecto de un padre no puede anular la ley de herencia."
+          }
+        },
+        {
+          "rationale": "Si un hombre no tiene hijo ni hija, su herencia pasa a sus hermanos (Nm 27:9).",
+          "blessing": {
+            "title": "Tierra del clan preservada",
+            "effect": "La herencia permanece en la línea familiar."
+          }
+        }
+      ],
+      "titles": [
+        "La reclamación de las hijas",
+        "Dos hijos, una porción doble",
+        "Una herencia sin descendientes",
+        "La tierra de {f}"
+      ],
+      "frames": [
+        "En {town}, los ancianos deben distribuir la herencia de {f}. {@case}",
+        "{f} ha muerto y se pide a los ancianos de {town} repartir su herencia. {@case}",
+        "La familia de {f} está en conflicto en {town}. {@case} Los ancianos deben decidir quién hereda.",
+        "Los parientes llenan la puerta de {town} mientras los ancianos deliberan sobre la herencia de {f}. {@case}"
+      ],
+      "evidence": "{@case.ev}.",
+      "witness": "{@case.w}",
+      "hint": "La herencia sigue un orden jurídico, no las preferencias del fallecido."
+    },
+    "sac-karet": {
+      "axes": {
+        "sin": {
+          "leaven": {
+            "text": "comió pan con levadura durante la fiesta de los panes sin levadura"
+          },
+          "blood": {
+            "text": "consumió sangre animal en una comida privada"
+          },
+          "fat": {
+            "text": "comió la grasa prohibida de un buey"
+          }
+        },
+        "intent": {
+          "defiant": {
+            "text": "Admite que conocía perfectamente la ley y lo hizo deliberadamente.",
+            "ev": "pecado deliberado y desafiante"
+          },
+          "unwitting": {
+            "text": "Dice que no lo sabía: un siervo lo había mezclado en la comida sin avisarle.",
+            "ev": "pecado involuntario"
+          }
+        }
+      },
+      "rulings": {
+        "karet": {
+          "label": "Declarar sujeto a karet",
+          "summary": "Reconocer el karet, separación del pueblo, como sanción del Cielo por el pecado deliberado."
+        },
+        "offering": {
+          "label": "Prescribir una ofrenda por el pecado involuntario",
+          "summary": "Indicar a {p} que lleve una cabra de un año como expiación del pecado involuntario."
+        },
+        "burn": {
+          "label": "Ejecutar inmediatamente por fuego",
+          "summary": "Condenar a {p} a muerte por fuego en la puerta, como en los delitos rituales más graves."
+        },
+        "fivefold": {
+          "label": "Imponer una multa quíntuple de ganado",
+          "summary": "Imponer a {p} el multiplicador monetario del buey robado, pagadero a los sacerdotes del santuario."
+        },
+        "stripes": {
+          "label": "Administrar 45 azotes a la puerta",
+          "summary": "Superar cuarenta azotes en la puerta para igualar la gravedad de la infracción ritual."
+        }
+      },
+      "rules": [
+        {
+          "rationale": "Quien peca involuntariamente lleva una cabra de un año como ofrenda por el pecado (Nm 15:27–29; Lv 4:27–28). El karet se reserva para el pecado deliberado y desafiante.",
+          "blessing": {
+            "title": "Misericordia para quien yerra sin saberlo",
+            "effect": "El error queda expiado y el hombre se reincorpora a la comunidad."
+          }
+        },
+        {
+          "rationale": "Comer deliberadamente sangre o levadura conlleva karet («separado de su pueblo»), no ejecución judicial (Éx 12:15, 19; Lv 7:27; 17:10–14; Nm 15:30–31). Los estudiosos debaten si el karet es expulsión (Hobson, 2010) o separación divina (Milgrom; el Talmud), pero coinciden en que los tribunales humanos no ejecutan por esa causa.",
+          "blessing": {
+            "title": "Jurisdicción del Cielo respetada",
+            "effect": "El tribunal no reclama una pena que corresponde al Cielo."
+          }
+        }
+      ],
+      "titles": [
+        "Levadura y sangre ocultas",
+        "Un pecado sin testigos",
+        "La confesión del dueño de la casa",
+        "¿Separado de su pueblo?"
+      ],
+      "frames": [
+        "Después de la fiesta, {p} de {town} se presenta y confiesa que {@sin}. {@intent} No hubo testigos humanos ni advertencia previa.",
+        "{p} confiesa en privado a los ancianos de {town} que {@sin}. {@intent} No lo vieron dos testigos ni le advirtió antes un tribunal.",
+        "{p} de {town} pide a los ancianos que le orienten sobre su conciencia: {@sin}. {@intent} Nadie más lo sabe."
+      ],
+      "evidence": "{@intent.ev}; sin testigos presenciales humanos.",
+      "witness": "Confesión privada (sin advertencia judicial)",
+      "hint": "En la ley ritual, la sanción depende de si quien pecó sabía lo que hacía."
+    },
+    "sac-witnessed": {
+      "axes": {
+        "crime": {
+          "sabbath": {
+            "text": "recogió deliberadamente leña en sábado en abierto desafío",
+            "ev": "infracción desafiante del sábado"
+          },
+          "molech": {
+            "text": "incitó públicamente a sus vecinos a entregar sus hijos a Moloc",
+            "ev": "incitación pública al culto de Moloc"
+          }
+        },
+        "wit": {
+          "two": {
+            "text": "Dos testigos presenciales que le habían advertido formalmente declaran sobre el hecho.",
+            "ev": "dos testigos presenciales tras advertencia formal",
+            "w": "Dos testigos presenciales tras advertencia formal"
+          },
+          "none": {
+            "text": "Pero el relato procede solo de un viajero que no vio nada personalmente y nadie quiere declarar.",
+            "ev": "ningún testigo presencial declara",
+            "w": "Ningún testigo presencial declara"
+          }
+        }
+      },
+      "rulings": {
+        "stone": {
+          "label": "Lapidación judicial, comenzando por los testigos",
+          "summary": "Imponer la lapidación comunitaria, con los testigos responsables de su testimonio."
+        },
+        "karet": {
+          "label": "Sin sentencia humana; dejarlo al karet",
+          "summary": "El tribunal no puede condenar sin testigos, de modo que el asunto queda sujeto a la separación divina."
+        },
+        "offering": {
+          "label": "Aceptar una ofrenda de {amt} siclos al santuario",
+          "summary": "Permitir un rescate mediante ofrenda por el pecado para cubrir el acto desafiante."
+        },
+        "refuge": {
+          "label": "Desterrar a una ciudad de refugio",
+          "summary": "Tratar el acto público como error involuntario."
+        }
+      },
+      "rules": [
+        {
+          "rationale": "Cuando la profanación del sábado o el culto a Moloc son públicos y están atestiguados, la Torá prescribe la lapidación, comenzando por los testigos (Nm 15:35; Dt 17:7), y el karet subsiste si la comunidad no actúa (Lv 20:3–5).",
+          "blessing": {
+            "title": "La ley respetada públicamente",
+            "effect": "El desafío abierto recibe la respuesta de la comunidad conforme a la ley."
+          }
+        },
+        {
+          "rationale": "Sin dos testigos presenciales, el tribunal humano no puede condenar (Dt 17:6; 19:15). La infracción no queda olvidada: permanece bajo la sanción divina del karet (Lv 20:3–5), pero el tribunal no actúa.",
+          "blessing": {
+            "title": "Humildad ante el Cielo",
+            "effect": "El tribunal evita condenar por rumores y deja al Cielo lo que no puede probar."
+          }
+        }
+      ],
+      "titles": [
+        "Leña en sábado",
+        "Desafío público en {town}",
+        "Quien incita al culto de Moloc",
+        "Pecado desafiante"
+      ],
+      "frames": [
+        "En {town}, se acusa a un hombre llamado {p}: {@crime}. {@wit}",
+        "Se lleva a {p} ante los ancianos de {town}. {@crime:c}. {@wit}",
+        "Un escándalo sacude a {town}, donde se dice que {p} ha actuado desafiando la ley: {@crime}. {@wit}"
+      ],
+      "evidence": "{@crime.ev}; {@wit.ev}.",
+      "witness": "{@wit.w}",
+      "hint": "¿Puede actuar un tribunal humano con estas pruebas? Distingue lo que puede hacer el tribunal de lo que corresponde al Cielo."
+    },
+    "sac-second-passover": {
+      "axes": {
+        "reason": {
+          "unclean": {
+            "text": "Había tocado un cadáver dos días antes y ese día estaba ritualmente impuro.",
+            "ev": "impuro por contacto con un cadáver",
+            "w": "Impuro por contacto con un cadáver"
+          },
+          "journey": {
+            "text": "Estaba de viaje lejos de casa cuando llegó la fiesta.",
+            "ev": "de viaje lejano",
+            "w": "De viaje lejos de casa"
+          },
+          "neglect": {
+            "text": "Estaba puro y en casa, pero sencillamente decidió no celebrarla.",
+            "ev": "puro y en casa; omitió deliberadamente la celebración",
+            "w": "Puro y en casa"
+          }
+        }
+      },
+      "rulings": {
+        "second": {
+          "label": "Celebrar la Pascua un mes más tarde",
+          "summary": "Fijar el día catorce del segundo mes para que {p} celebre la fiesta."
+        },
+        "karet": {
+          "label": "Declarar sujeto a karet",
+          "summary": "Determinar que {p} queda separado de su pueblo por omitir la fiesta."
+        },
+        "exempt": {
+          "label": "Eximirlo de la celebración este año",
+          "summary": "Eximir a {p} de toda obligación ese año sin fijar otra fecha para la fiesta."
+        },
+        "fine": {
+          "label": "Multarlo sin admitir una fecha alternativa",
+          "summary": "Multar a {p} por no celebrar la fiesta y dar por cerrado el asunto."
+        }
+      },
+      "rules": [
+        {
+          "rationale": "El hombre que está puro y no está de viaje, pero omite celebrar la Pascua, queda separado de su pueblo (Nm 9:13).",
+          "blessing": {
+            "title": "Omisión deliberada no excusada",
+            "effect": "La festividad del pacto conserva su importancia."
+          }
+        },
+        {
+          "rationale": "Quienes están impuros por contacto con cadáveres o de viaje lejos pueden celebrar la Pascua un mes después, el día catorce del segundo mes (Nm 9:6–11).",
+          "blessing": {
+            "title": "Misericordia ante una imposibilidad real",
+            "effect": "Quienes no pudieron celebrar la fiesta en su día todavía pueden hacerlo."
+          }
+        }
+      ],
+      "titles": [
+        "La Pascua no celebrada",
+        "Un mes de retraso",
+        "{p} y la fiesta",
+        "Impuro el día catorce"
+      ],
+      "frames": [
+        "En {town}, se pregunta a los ancianos qué hacer con {p}, que no celebró la Pascua en su día. {@reason}",
+        "Tras la fiesta, {p} de {town} comparece ante los ancianos. {@reason}",
+        "{p} de {town} no celebró la Pascua y pregunta a los ancianos qué se le exige. {@reason}",
+        "Llega a los ancianos de {town} una cuestión sobre la fiesta: {p} no celebró la Pascua en su día. {@reason}"
+      ],
+      "evidence": "{@reason.ev}.",
+      "witness": "{@reason.w}",
+      "hint": "¿No pudo celebrarla o no quiso?"
+    }
+  },
+  "slotValues": {
+    "the threshing floor": "la era",
+    "the boundary wall": "el muro del lindero",
+    "the sheep-fold gate": "la entrada del aprisco",
+    "the village well": "el pozo del pueblo",
+    "the vineyard terrace": "la terraza de la viña",
+    "the olive press": "el lagar de aceite",
+    "the terebinth grove": "el bosquecillo de terebintos",
+    "the stone quarry": "la cantera",
+    "the spice market": "el mercado de especias",
+    "the ford of the stream": "el vado del arroyo"
+  }
+}

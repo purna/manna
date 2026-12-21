@@ -40,6 +40,7 @@
     options = options || {};
     try {
       const data = options.data || (await loadData(options.dataBase || 'data/'));
+      if (CG.Locale) await CG.Locale.load(data).catch(error => console.warn(error));
       if (options.casesPerSession) data.config.session.casesPerSession = options.casesPerSession;
       const engine = CG.Engine.create(data, options);
       await engine.load();

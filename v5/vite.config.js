@@ -24,6 +24,11 @@ export default defineConfig({
     for (const file of readdirSync(lawsDir).filter(name => name.endsWith('.json')).sort()){
       revision.update(file).update(readFileSync(`${lawsDir}/${file}`));
     }
+    // A language-only update must also invalidate the offline shell.
+    const localeDir = 'dist/locales';
+    for (const file of readdirSync(localeDir, {recursive:true}).filter(name=>name.endsWith('.json')).sort()){
+      revision.update(file).update(readFileSync(`${localeDir}/${file}`));
+    }
     const modelAssets = 'dist/assets/game-models';
     for (const file of readdirSync(modelAssets, { recursive: true }).filter(name => /\.(json|gltf|bin|webp)$/.test(name)).sort()){
       revision.update(file).update(readFileSync(`${modelAssets}/${file}`));

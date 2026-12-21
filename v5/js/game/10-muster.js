@@ -136,6 +136,43 @@ function stepperButton(type,tribe,key,delta,enabled,label){
     `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12${delta > 0 ? 'M12 6v12' : ''}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>`;
 }
 
+/* The forecast separates communal stores from household contributions and
+   distinguishes possible new construction from already stored defenses. */
+function musterForecastHTML(needs){
+  const incoming = campMaterialPlan();
+  const now = {manna:state.manna || 0,water:state.campWater || 0,wood:state.wood || 0,stone:state.stone || 0,wool:state.wool || 0};
+  const projected = Object.fromEntries(TRIBE_RESOURCES.map(k=>[k,now[k]+incoming[k]]));
+  projected.water = Math.min(100, projected.water);
+  const {sabbath,sixth} = musterDayInfo();
+  const foodTarget = sabbath ? Math.max(2,Math.round(dailyQuota()*.6)) : dailyQuota()*(sixth?2:1);
+  const waterTarget = dailyWaterNeed();
+  const foodShort = Math.max(0,Math.ceil(foodTarget-projected.manna-incoming.householdManna));
+  const waterShort = Math.max(0,Math.ceil(waterTarget-projected.water-incoming.householdWater));
+  const labels = {manna:t('Manna'),water:t('Water'),wood:t('Wood'),stone:t('Stone'),wool:t('Wool')};
+  const rows = TRIBE_RESOURCES.map(kind=>{
+    const need=needs.find(n=>n.id===kind);
+    const target=kind==='manna'?foodTarget:kind==='water'?waterTarget:null;
+    const household=kind==='manna'?incoming.householdManna:kind==='water'?incoming.householdWater:0;
+    const short=kind==='manna'?foodShort:kind==='water'?waterShort:null;
+    const status=target!==null
+      ? (short ? t('{n} short of {target}',{n:short,target}) : t('Target {target} met',{target})) + (household ? ' · '+t('{n} kept by households',{n:household}) : '')
+      : need?.note || (need && !need.met ? need.text : t('Available for building'));
+    return '<tr><th scope="row">'+labels[kind]+'</th><td>'+now[kind]+'</td><td class="forecast-incoming">+'+incoming[kind]+'</td><td><b>'+projected[kind]+'</b></td><td class="'+((short>0||need?.met===false)?'forecast-short':'forecast-status')+'">'+status+'</td></tr>';
+  }).join('');
+  const cards=CAMP_BUILDINGS.map(kind=>{
+    const stored=state.defenseStore?.[kind]||0;
+    const count=Math.max(0,buildingCapacity(kind,projected.wood,projected.stone,projected.wool)-stored);
+    const cost=costOf(kind);
+    const costText=CONSTRUCTION_MATERIALS.filter(k=>cost[k]).map(k=>cost[k]+' '+labels[k]).join(' · ');
+    return '<div class="forecast-build"><b>'+t(BUILD_LABELS[kind])+'</b><strong>'+count+'</strong><span>'+t('Could build')+'</span><small>'+costText+'</small>'+(stored?'<small>'+t('{n} already in storage',{n:stored})+'</small>':'')+'</div>';
+  }).join('');
+  return '<h3>'+t('Camp supplies forecast')+'</h3><p>'+t('Based on the current crew plan, before tonight’s consumption.')+'</p>'+
+    '<div class="forecast-table-wrap"><table class="forecast-table"><thead><tr><th>'+t('Resource')+'</th><th>'+t('Now')+'</th><th>'+t('Incoming to camp')+'</th><th>'+t('At dusk')+'</th><th>'+t('Daily needs')+'</th></tr></thead><tbody>'+rows+'</tbody></table></div>'+
+    '<h3>'+t('Construction options at dusk')+'</h3><div class="forecast-build-grid">'+cards+'</div>'+
+    '<p>'+t('Each construction count assumes all available materials are spent on that type alone. Counts cannot be added together.')+'</p>'+
+    '<div class="forecast-actions"><button type="button" data-forecast-tab="tribes">'+t('Adjust crew assignments')+'</button><button type="button" data-forecast-tab="needs">'+t('Review camp needs')+'</button></div>';
+}
+
 function renderRoleMuster(){
   const totals = laborTotals();
   const yields = laborYields(totals);
@@ -173,24 +210,7 @@ function renderRoleMuster(){
   }
   $('roleAssignmentStatus').textContent = '';
   $('roleSummary').hidden = !overview;
-  if (overview){
-    const contributions = campMaterialPlan();
-    const wood = state.wood + contributions.wood, stone = state.stone + contributions.stone;
-    const wool = (state.wool || 0) + contributions.wool;
-    const availableWater = Math.min(100, state.campWater + contributions.water);
-    $('musterSupplies').innerHTML =
-      '<div class="supplies-stores role-summary">' +
-        `<span class="sup-store">${t("Manna")} <b>${state.manna + contributions.manna}</b></span>` +
-        `<span class="sup-store">${t("Water")} <b>${availableWater}</b></span>` +
-        `<span class="sup-store">Wood <b>${wood}</b><i>+${contributions.wood}</i></span>` +
-        `<span class="sup-store">${t("Stone")} <b>${stone}</b><i>+${contributions.stone}</i></span>` +
-        `<span class="sup-store">Wool <b>${wool}</b><i>+${contributions.wool}</i></span>` +
-      '</div>' +
-      '<div class="supplies-build role-summary">' + CAMP_BUILDINGS.map(kind =>
-        `<span title="Cost: ${costLabel(kind)}">${BUILD_LABELS[kind]} <b>${buildingCapacity(kind,wood,stone,wool)}</b></span>`).join('') +
-      '</div>' +
-      '<small>Stores at dusk, and how many of each structure they could build. Select a tribe to change its contribution.</small>';
-  }
+  if (overview) $('musterSupplies').innerHTML = musterForecastHTML(needs);
   if (overview){
     // The summary chips double as column keys: each carries its role's icon
     // and clicking one spotlights that column in the tribe table below
@@ -289,40 +309,46 @@ function renderRoleMuster(){
         : musterCopyFrom
           ? `<button class="paste-btn" data-paste-tribe="${tribe.name}" title="Copy ${musterCopyFrom}'s plan onto ${tribe.name}">Paste</button>`
           : `<button class="copy-btn" data-copy-tribe="${tribe.name}" title="Copy ${tribe.name}'s plan to another tribe" aria-label="Copy ${tribe.name}'s plan">⧉</button>`;
-      return `<div class="ov-row${caseCounts[tribe.name] ? ' has-cases' : ''}" data-muster-nav="${tribe.name}" role="button" tabindex="0">` +
-        `<div class="ov-who">${tribeBadge(tribe.name)}<b>${tribe.name}</b>${caseChip(tribe.name)}${materials.gathered.wood || materials.gathered.stone ? `<small class="ov-levy" title="Contribution to camp">${materials.camp.wood}/${materials.gathered.wood} wood · ${materials.camp.stone}/${materials.gathered.stone} stone</small>` : ''}</div>` +
+      return `<div class="ov-row${caseCounts[tribe.name] ? ' has-cases' : ''}" >` +
+        `<button type="button" class="ov-who ov-tribe-button" data-muster-nav="${tribe.name}">${tribeBadge(tribe.name)}<b>${tribe.name}</b>${caseChip(tribe.name)}</button>` +
         `<div class="ov-crews"><b>${used}</b><i>/${cap}</i></div>` +
         `<div class="ov-roles">${LABOR_ROLES.map(role =>
-          `<span class="ov-cell" data-role-cell="${role.id}"${role.id === 'watch' && !canAssignRole(tribe.name, role.id) ? ' class="muted"' : ''} title="${role.label}">${alloc[role.id] || 0}</span>`).join('')}</div>` +
+          {
+            const n=alloc[role.id]||0, allowed=canAssignRole(tribe.name,role.id);
+            const canAdd=allowed && used<cap && !(sabbath && role.id==='manna');
+            return `<span class="ov-cell${allowed?'':' muted'}" data-role-cell="${role.id}" title="${role.label}">`+
+              stepperButton('role',tribe.name,role.id,-1,n>0,t('Remove {role} crew from {tribe}',{role:role.label,tribe:tribe.name}))+
+              `<output>${n}</output>`+
+              stepperButton('role',tribe.name,role.id,1,canAdd,t('Add {role} crew to {tribe}',{role:role.label,tribe:tribe.name}))+
+              '</span>';
+          }).join('')}</div>` +
         `<div class="ov-act">${actions}</div>` +
       `</div>`;
     });
-    const half = Math.ceil(rows.length/2);
     $('musterDetail').innerHTML =
       `<div class="ov-list"${spotRole ? ` data-role="${spotRole}"` : ''}>` +
-        `<div class="ov-col">${head}${rows.slice(0, half).join('')}</div>` +
-        `<div class="ov-col">${head}${rows.slice(half).join('')}</div>` +
+        `<div class="ov-col">${head}${rows.join('')}</div>` +
       `</div>`;
     $('roleHint').textContent = musterCopyFrom
       ? `${t("Tap Paste on a tribe to stamp")} ${musterCopyFrom}${t("'s plan onto it, or paste onto all idle tribes at once.")}`
-      : `${t("Select a tribe to edit its crew assignments. Red numbers count cases for the elders.")}`;
+      : `${t("Use + and − to assign crews directly. Select a tribe for detailed assignments, contributions and cases.")}`;
   } else {
-    const t = TRIBES.find(tr => tr.name === view);
-    if (!t){ musterView = 'overview'; return renderRoleMuster(); }
-    const cap = tribeCrewCap(t.name);
-    const alloc = state.tribeRoles[t.name] || emptyTribeRoles()[t.name];
+    const tribe = TRIBES.find(tr => tr.name === view);
+    if (!tribe){ musterView = 'overview'; return renderRoleMuster(); }
+    const cap = tribeCrewCap(tribe.name);
+    const alloc = state.tribeRoles[tribe.name] || emptyTribeRoles()[tribe.name];
     const used = roleAllocationTotal(alloc);
-    const row = state.tribeStats[t.name] || { population:t.population, unrest:0 };
+    const row = state.tribeStats[tribe.name] || { population:tribe.population, unrest:0 };
     const unrest = Math.round(row.unrest || 0);
-    const isSource = musterCopyFrom === t.name;
+    const isSource = musterCopyFrom === tribe.name;
     const actions = isSource
       ? `<span class="copy-chip">source</span>`
       : musterCopyFrom
-        ? `<button class="paste-btn" data-paste-tribe="${t.name}" title="Copy ${musterCopyFrom}'s plan onto ${t.name}">Paste</button>`
-        : `<button class="copy-btn" data-copy-tribe="${t.name}" title="Copy ${t.name}'s plan to another tribe" aria-label="Copy ${t.name}'s plan">⧉</button>`;
+        ? `<button class="paste-btn" data-paste-tribe="${tribe.name}" title="Copy ${musterCopyFrom}'s plan onto ${tribe.name}">Paste</button>`
+        : `<button class="copy-btn" data-copy-tribe="${tribe.name}" title="Copy ${tribe.name}'s plan to another tribe" aria-label="Copy ${tribe.name}'s plan">⧉</button>`;
     const cells = LABOR_ROLES.map(role => {
       const n = alloc[role.id] || 0;
-      if (!canAssignRole(t.name, role.id)){
+      if (!canAssignRole(tribe.name, role.id)){
         return `<div class="unit-cell locked" title="Levi is set apart for service at the tabernacle and was excluded from the military census (Numbers 1:47-49). Its crews do not stand guard.">` +
           `<span class="u-ico">${role.icon}</span>` +
           `<span class="u-lock" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="#a8916a" stroke-width="2.4" stroke-linecap="round"/></svg></span>` +
@@ -336,21 +362,21 @@ function renderRoleMuster(){
         `<span class="u-name">${role.short}</span>` +
         `<b class="u-count">${n}</b>` +
         `<div class="u-btns">` +
-          stepperButton('role',t.name,role.id,-1,n>0,`Fewer ${role.label} crews for ${t.name}`) +
-          stepperButton('role',t.name,role.id,1,canAdd,addTitle + ' for ' + t.name) +
+          stepperButton('role',tribe.name,role.id,-1,n>0,`Fewer ${role.label} crews for ${tribe.name}`) +
+          stepperButton('role',tribe.name,role.id,1,canAdd,addTitle + ' for ' + tribe.name) +
         `</div></div>`;
     }).join('');
-    const materials = tribeMaterialPlan(t.name);
+    const materials = tribeMaterialPlan(tribe.name);
     const owned = row.familyMaterials || {};
-    const cases = caseOffenders.filter(o => o.tribe === t.name);
+    const cases = caseOffenders.filter(o => o.tribe === tribe.name);
     const projects = row.familyProjects || {};
     const contributionControls = TRIBE_RESOURCES.map(kind => {
       const total = materials.gathered[kind], sent = materials.camp[kind];
       const label = kind[0].toUpperCase() + kind.slice(1);
       return `<div class="levy-row"><b>${label}</b><div class="levy-stepper">` +
-        stepperButton('levy',t.name,kind,-1,sent>0,`Keep more ${kind} with ${t.name}`) +
+        stepperButton('levy',tribe.name,kind,-1,sent>0,`Keep more ${kind} with ${tribe.name}`) +
         `<output aria-label="${label} sent to camp">${sent}/${total}</output>` +
-        stepperButton('levy',t.name,kind,1,sent<total,`Send more ${kind} from ${t.name} to camp`) +
+        stepperButton('levy',tribe.name,kind,1,sent<total,`Send more ${kind} from ${tribe.name} to camp`) +
         `</div><span>${sent} to camp · ${materials.kept[kind]} stays</span></div>`;
     }).join('');
     const household = `<div class="muster-materials"><h3>Share the harvest</h3><p>Choose what goes to the camp. Households use their food and water today and save building materials.</p>${contributionControls}` +
@@ -361,17 +387,17 @@ function renderRoleMuster(){
     const tabs = [['work','Crew assignments'],['cases',`Before the elders (${cases.length})`]];
     $('musterDetail').innerHTML =
       `<div class="tribe-head">` +
-        `${tribeBadge(t.name)}` +
-        `<div class="tribe-head-name"><b>${t.name}</b><i>${t.camp}</i></div>` +
+        `${tribeBadge(tribe.name)}` +
+        `<div class="tribe-head-name"><b>${tribe.name}</b><i>${tribe.camp}</i></div>` +
         `<span class="tribe-unrest" style="--uc:${unrestColor(unrest)}">Unrest ${unrest}%</span>` +
         `${actions}` +
       `</div>` +
-      `<div class="muster-tribe-tabs" role="tablist" aria-label="${t.name} muster">` +
+      `<div class="muster-tribe-tabs" role="tablist" aria-label="${tribe.name} muster">` +
         tabs.map(([id,label]) => `<button type="button" id="muster-tab-${id}" role="tab" aria-selected="${id === musterTribeTab}" aria-controls="muster-panel-${id}" tabindex="${id === musterTribeTab ? 0 : -1}" data-muster-tab="${id}">${label}</button>`).join('') +
       `</div><section id="muster-panel-work" role="tabpanel" aria-labelledby="muster-tab-work" ${showCases ? 'hidden' : ''}>` +
       `<div class="tribe-deploy">` +
         `<span class="deploy-label">${t("Crews deployed")} <b>${used}/${cap}</b></span>` +
-        `<progress class="deploy-progress" max="${cap}" value="${used}" aria-label="Crews deployed by ${t.name}"></progress>` +
+        `<progress class="deploy-progress" max="${cap}" value="${used}" aria-label="Crews deployed by ${tribe.name}"></progress>` +
         `<span class="deploy-pct">${Math.round(used/cap*100)}%</span>` +
       `</div>` +
       `<div class="tribe-cells">${cells}</div>` +
@@ -380,7 +406,7 @@ function renderRoleMuster(){
       (() => {
         // Answered cases stay visible with their verdict until tapped away;
         // the still-open cases keep their response buttons below them.
-        const verdicts = musterCaseVerdicts.filter(v => v.tribe === t.name).reverse();
+        const verdicts = musterCaseVerdicts.filter(v => v.tribe === tribe.name).reverse();
         if (!cases.length && !verdicts.length) return '<p>This tribe has no cases before the elders.</p>';
         return (cases.length ? '<p>Choose a response for each person.</p>' : '') +
           verdicts.map(v => trialVerdictHTML(v)).join('') +
@@ -399,7 +425,6 @@ function openDailyRoles(force = false, tribe = null){
   if (state.roleDay !== state.day) state.tribeRoles = emptyTribeRoles();
   musterCopyFrom = null;
   state.rolesReturn = state.mode === 'camp' ? 'camp' : 'playing';
-  state.mode = 'roles';
   state.raidDefense = null;
   musterView = TRIBES.some(t => t.name === tribe) ? tribe : 'overview';
   musterTribeTab = 'work';
@@ -407,6 +432,7 @@ function openDailyRoles(force = false, tribe = null){
   $('raidOverlay').classList.remove('open');
   $('pauseOverlay').classList.remove('open');
   renderRoleMuster();
+  state.mode = 'roles';
   $('rolesOverlay').classList.add('open');
   $('rolesOverlay').querySelector('.roles-body').scrollTop = 0;
 }
@@ -472,7 +498,7 @@ function assignMusterNeed(roleId){
 function adjustRole(tribeName, roleKey, delta){
   const alloc = state.tribeRoles[tribeName];
   if (!alloc) return;
-  if (delta > 0 && !canAssignRole(tribeName, roleKey)) return;
+  if (delta > 0 && (!canAssignRole(tribeName, roleKey) || (roleKey === 'manna' && musterDayInfo().sabbath))) return;
   const cap = tribeCrewCap(tribeName);
   const used = roleAllocationTotal(alloc);
   if (delta > 0 && used >= cap) return;

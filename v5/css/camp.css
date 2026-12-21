@@ -403,3 +403,26 @@
   .defend-dock{width:min(275px,72vw);right:7px;bottom:57px}
   .defend-dock .sheet{max-height:55dvh}
 }
+
+/* Compact construction workshop: keep options and material actions visible
+   above the fixed Return footer, with full-width controls on mobile. */
+#campOverlay #campWorkshop{padding:12px 14px;max-width:1120px;width:100%;margin-inline:auto;box-sizing:border-box}
+#campWorkshop .camp-workshop-head{gap:8px;margin:0 0 6px}
+#campWorkshop #campBuildNote{margin:0 0 9px;line-height:1.35}
+#campWorkshop .camp-build-tribe{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:0 0 10px}
+#campWorkshop .camp-build-tribe select{min-width:150px;max-width:100%;padding:6px 10px}
+#campWorkshop .build-buttons{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));align-items:stretch;gap:10px;margin:0 0 12px}
+#campWorkshop .camp-build-card{display:grid;grid-template-columns:34px minmax(0,1fr);grid-template-rows:auto 1fr auto auto;align-items:center;gap:7px 9px;padding:10px;min-width:0}
+#campWorkshop .camp-build-icon{grid-column:1;grid-row:1;width:34px;height:34px;border-radius:7px}
+#campWorkshop .camp-build-icon svg{width:21px;height:21px}
+#campWorkshop .camp-build-card h4{grid-column:2;grid-row:1;font-size:13px;line-height:1.25}
+#campWorkshop .camp-build-card > p:not(.camp-build-cost){grid-column:1/-1;grid-row:2;align-self:start;font-size:12px;line-height:1.35}
+#campWorkshop .camp-build-card .camp-build-cost{grid-column:1/-1;grid-row:3;gap:4px;padding:0;margin:0}
+#campWorkshop .camp-build-card .camp-build-cost i{font-size:11px;white-space:normal}
+#campWorkshop .camp-build-card > button{grid-column:1/-1;grid-row:4;min-height:34px;padding:6px;align-self:end}
+#campWorkshop .camp-build-card > button:not(:disabled){background:linear-gradient(135deg,#ffe6a2,#e8b84a);color:#332312;border-color:#e8b84a;font-weight:700}
+#campWorkshop .camp-build-card > button:not(:disabled):hover{background:linear-gradient(135deg,#fff1c1,#f2cc6b)}
+#campWorkshop .camp-build-card > button:disabled{opacity:.55;color:#cbb894;background:#281b10;border-color:#e8b84a33}
+#campWorkshop .camp-supply-actions{display:flex;flex-wrap:wrap;justify-content:flex-start;align-items:center;gap:8px;margin-top:0;padding-top:9px;border-top:1px solid #e8b84a33}
+#campWorkshop .camp-supply-actions button{flex:1 1 125px;min-height:34px;padding:6px 10px}
+@media(max-width:500px){#campOverlay #campWorkshop{padding:10px}#campWorkshop .build-buttons{grid-template-columns:1fr}#campWorkshop .camp-build-card{gap:6px 9px}}

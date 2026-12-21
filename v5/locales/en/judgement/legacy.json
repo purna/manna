@@ -1,0 +1,2666 @@
+{
+  "templates": {
+    "life-premeditated": {
+      "titles": [
+        "Ambush at {place:t}",
+        "Blood on the Road to {town}",
+        "The Reckoning of {k}",
+        "A Killing Near {town}"
+      ],
+      "frames": [
+        "{k} and {v} had quarrelled over a field boundary near {place}. {@deed}. {@wit} Meanwhile {@plea}.",
+        "At the gate of {town} the elders are told that {@deed}. {@wit} {@plea}.",
+        "Bloodguilt hangs over the village of {town}: {@deed}. {@plea}. {@wit}",
+        "A man lies dead near {place}, and {k} stands accused. {@deed}. {@wit} {@plea}."
+      ],
+      "evidence": "{@deed.ev}; {@wit.ev}; {@plea.ev}.",
+      "witness": "{@wit.w}",
+      "hint": "Two questions decide this case: is there enough testimony to convict at all, and was the killing planned or unintended?",
+      "axes": {
+        "deed": {
+          "ambush": {
+            "text": "{k} lay in wait behind a stone wall with an iron mattock and struck {v} dead",
+            "ev": "Premeditation shown by lying in wait"
+          },
+          "tracked": {
+            "text": "{k} followed {v} along the road for two days and hurled a boulder from a ridge, killing {v:him} instantly",
+            "ev": "Premeditation shown by stalking"
+          },
+          "threat": {
+            "text": "{k}, after weeks of publicly vowing to kill {v}, struck {v:him} down with an iron rod",
+            "ev": "Premeditation shown by repeated threats"
+          }
+        },
+        "plea": {
+          "ransom": {
+            "text": "{k}'s wealthy clan offers {amt} shekels of silver to ransom {k:his} life",
+            "ev": "silver ransom tendered by the offender's family"
+          },
+          "altar": {
+            "text": "{k} has fled to the Tabernacle and clings to the horns of the altar",
+            "ev": "offender claims altar sanctuary"
+          },
+          "both": {
+            "text": "{k} clings to the horns of the altar while {k:his} clan offers {amt} shekels for {k:his} life",
+            "ev": "sanctuary claimed and ransom tendered"
+          }
+        },
+        "wit": {
+          "two": {
+            "text": "Two independent eyewitnesses confirm it.",
+            "ev": "two eyewitnesses agree",
+            "w": "Two Independent Eyewitnesses"
+          },
+          "one": {
+            "text": "Only one man swears he saw it; nobody else saw the act.",
+            "ev": "a single eyewitness only",
+            "w": "One Eyewitness Only"
+          }
+        }
+      },
+      "rulings": {
+        "execute": {
+          "label": "Execute by the Sword, Even from the Altar",
+          "summary": "Deny sanctuary, refuse every ransom, and impose the death penalty on {k}.",
+          "penalty": {
+            "title": "Innocent Blood Spilled",
+            "effect": "Executing on defective proof makes the court itself guilty of shedding innocent blood and leaves every neighbour afraid of the gate."
+          }
+        },
+        "ransom": {
+          "label": "Accept the Silver Ransom",
+          "summary": "Spare {k}'s life and award the silver to {v}'s family as blood-money for the killing.",
+          "penalty": {
+            "title": "Bloodguilt Defiles the Land",
+            "effect": "Selling a life for silver profanes the image of God (Gen 9:6) and teaches the rich that they can buy their way out of murder."
+          }
+        },
+        "altar": {
+          "label": "Honour the Altar's Sanctuary",
+          "summary": "Grant {k} permanent religious asylum and banish {k:him} from the tribe.",
+          "penalty": {
+            "title": "False Asylum Shields a Killer",
+            "effect": "The altar becomes a hiding place for murderers, and the victim's kin turn to private vengeance."
+          }
+        },
+        "refuge": {
+          "label": "Exile to a City of Refuge",
+          "summary": "Send {k} to {refuge} until the High Priest dies, as for an accidental killer.",
+          "penalty": {
+            "title": "Refuge Abused",
+            "effect": "Treating a calculated killing as manslaughter turns the cities of refuge into a hiding place for murderers."
+          }
+        },
+        "acquit": {
+          "label": "Bar Conviction for Want of Witnesses",
+          "summary": "Rule that one eyewitness cannot support a capital sentence and release {k}.",
+          "penalty": {
+            "title": "A Murderer Walks Free",
+            "effect": "Two witnesses had proved the killing, yet the court let it go; the victim's family loses all faith in the gate."
+          }
+        }
+      },
+      "rules": [
+        {
+          "rationale": "A capital charge cannot stand on a single witness (Num 35:30; Deut 17:6; 19:15). However sure the lone accuser seems, the court may not convict; neither silver nor the altar changes the evidence rule.",
+          "blessing": {
+            "title": "Evidence Rule Upheld",
+            "effect": "The court refuses to shed blood on one man's word; citizens trust that no life is taken on rumour."
+          }
+        },
+        {
+          "rationale": "Mosaic Law forbids a monetary ransom for premeditated murder (Num 35:31) because humanity bears the image of God (Gen 9:6). Altar asylum (Exod 21:14) protects only the unintended killer; a scheming murderer may be taken even from the altar.",
+          "blessing": {
+            "title": "Land Kept Unpolluted",
+            "effect": "Innocent blood is purged from Israel; reverence for the sanctity of human life strengthens throughout the tribes."
+          }
+        }
+      ]
+    },
+    "life-accidental": {
+      "titles": [
+        "The Slipped Axe-Head near {town}",
+        "A Fatal Day's Work",
+        "An Avenger at the Gate of {town}",
+        "The Fallen Stone"
+      ],
+      "frames": [
+        "While {a} and {b} were {@scene}, {@event}. The dead man's kinsman, {k}, the avenger of blood, waits at the gate.",
+        "At the gate of {town}, {k} the avenger of blood demands justice. {a} and {b} had been {@scene}. {@event:c}.",
+        "{k}, avenger of blood for {b}, brings {a} before the elders. The two men had been {@scene}. {@event:c}.",
+        "Word reaches {town} that {b} is dead. {a} and {b} had been {@scene}. {@event:c}. {k}, {b}'s kinsman and avenger of blood, is already on the road to the gate."
+      ],
+      "evidence": "{@event.ev}; avenger of blood pursuing at the gate.",
+      "witness": "{@event.w}",
+      "hint": "Look closely at what the eyewitnesses actually say about the killer's intent and history with the victim.",
+      "axes": {
+        "scene": {
+          "forest": {
+            "text": "felling timber in the forest above {town}"
+          },
+          "terrace": {
+            "text": "clearing loose stones from a hillside terrace"
+          },
+          "quarry": {
+            "text": "cutting stone together in the quarry"
+          }
+        },
+        "event": {
+          "axe": {
+            "text": "the iron head of {a}'s tool flew from its handle and killed {b} instantly. Eyewitnesses confirm there was no prior hatred or ambush",
+            "ev": "unintentional fatality; no prior hatred",
+            "w": "Two Eyewitnesses (No Prior Malice)"
+          },
+          "slip": {
+            "text": "{a} stumbled on loose ground and a heavy stone slipped from {a:his} hands onto {b}. Two eyewitnesses confirm the men were friends and it was pure misfortune",
+            "ev": "accidental fall of a stone; friendship confirmed",
+            "w": "Two Eyewitnesses (Friends)"
+          },
+          "push": {
+            "text": "two eyewitnesses swear that {a}, who had hated {b} for years, shoved {b} from behind into the path of a falling stone",
+            "ev": "deliberate shove proven; long-standing hatred",
+            "w": "Two Eyewitnesses (Prior Hatred)"
+          }
+        }
+      },
+      "rulings": {
+        "refuge": {
+          "label": "Exile to a City of Refuge (Arei Miklat)",
+          "summary": "Grant {a} safe passage to {refuge} until the High Priest's death; bar any ransom."
+        },
+        "avenger": {
+          "label": "Surrender to the Avenger of Blood",
+          "summary": "Permit the victim's nearest kinsman to execute {a} under the custom of blood for blood.",
+          "penalty": {
+            "title": "Vengeful Strife Erupts",
+            "effect": "Failing to uphold the Cities of Refuge sparks tribal blood feuds across the district."
+          }
+        },
+        "silver": {
+          "label": "Order a Silver Settlement & Release",
+          "summary": "Allow {a} to pay a compensation fee and return directly to {a:his} farm."
+        },
+        "stripes": {
+          "label": "Administer 39 Stripes & Confiscate Tools",
+          "summary": "Punish {a}'s carelessness corporally and dismiss the avenger's claim."
+        },
+        "execute": {
+          "label": "Execute {a} as a Murderer",
+          "summary": "Treat the deed as deliberate killing and impose the death penalty by the sword.",
+          "penalty": {
+            "title": "Innocent Blood Spilled",
+            "effect": "Putting an unintentional killer to death turns the court into an instrument of the blood feud."
+          }
+        }
+      },
+      "rules": [
+        {
+          "rationale": "Where hatred and a deliberate push are proven by two witnesses, the killer is a murderer; the city of refuge is for the one who 'did not hate him in time past' (Deut 19:4–6; Num 35:20–21), and such a man may not be sheltered.",
+          "blessing": {
+            "title": "Refuge Not Abused",
+            "effect": "The cities of refuge keep their honour; premeditated killers cannot hide behind them."
+          }
+        },
+        {
+          "rationale": "Without precedent in neighbouring ANE codes, the Torah instituted six Levitical Cities of Refuge for accidental manslayers (Exod 21:13; Deut 19:3–5). No ransom may buy out the exile (Num 35:32), preserving both safety and solemn respect for life.",
+          "blessing": {
+            "title": "Blood-Feud Prevented",
+            "effect": "The Levitical sanctuary cools clan passions and preserves an innocent life from vengeful escalation."
+          }
+        }
+      ]
+    },
+    "life-unsolved": {
+      "titles": [
+        "The Body in the Wadi",
+        "A Traveller Found Slain",
+        "Hands That Did Not Shed This Blood",
+        "The Unploughed Valley"
+      ],
+      "frames": [
+        "{@body}. {@who} {@dispute}",
+        "The elders of {t1} and {t2} are called out: {@body}. {@who} {@dispute}",
+        "Travellers raise the alarm: {@body}. {@who} {@dispute}"
+      ],
+      "evidence": "{@who.ev}.",
+      "witness": "{@who.w}",
+      "hint": "Does anyone know who did it? What the law does depends on whether the killer can be named.",
+      "axes": {
+        "body": {
+          "wadi": {
+            "text": "A traveller's body is found in a dry wadi beyond the fields"
+          },
+          "road": {
+            "text": "A slain shepherd is found beside the open road, far from any house"
+          },
+          "field": {
+            "text": "A murdered man is found lying in an unworked field between two towns"
+          }
+        },
+        "who": {
+          "unknown": {
+            "text": "No one saw the killing, no tracks lead anywhere, and no witness has come forward.",
+            "ev": "killer unknown; no witnesses",
+            "w": "Killer Unknown"
+          },
+          "known": {
+            "text": "Then two herdsmen come forward and swear they saw {k} strike the blow.",
+            "ev": "two eyewitnesses name the killer",
+            "w": "Two Eyewitnesses Name {k}"
+          }
+        },
+        "dispute": {
+          "near": {
+            "text": "Each town insists the other lies nearer to the body."
+          },
+          "clan": {
+            "text": "Local clans are already demanding that someone be made to pay."
+          },
+          "quiet": {
+            "text": "The elders ask what the law requires."
+          }
+        }
+      },
+      "rulings": {
+        "heifer": {
+          "label": "Heifer Rite in an Unploughed Valley",
+          "summary": "The nearest town's elders break a heifer's neck by a stream and declare their hands clean."
+        },
+        "execute": {
+          "label": "Convict the Named Man and Execute Him",
+          "summary": "Try the accused named by two eyewitnesses and put the killer to death."
+        },
+        "blame": {
+          "label": "Fine the Nearest Town as Blood-Money",
+          "summary": "Order the nearest town's households to pay {amt} shekels to the victim's family."
+        },
+        "close": {
+          "label": "Close the Matter as Unsolved",
+          "summary": "Record the death and take no further action of any kind."
+        }
+      },
+      "rules": [
+        {
+          "rationale": "When two eyewitnesses can name the killer, ordinary murder law applies (Num 35:30); the heifer rite is reserved for a death that cannot be solved (Deut 21:1–9).",
+          "blessing": {
+            "title": "Justice Done Without Shortcuts",
+            "effect": "The killer is tried on proper witness; the heifer rite is not used to dodge a solvable case."
+          }
+        },
+        {
+          "rationale": "When a slain man's killer is unknown, the elders of the nearest city break a heifer's neck in a rough, unsown valley and declare 'our hands did not shed this blood' (Deut 21:1–9). The rite expiates communal bloodguilt without making an innocent town pay blood-money.",
+          "blessing": {
+            "title": "Communal Bloodguilt Removed",
+            "effect": "The land is cleansed and neighbouring towns avoid blame and reprisals."
+          }
+        }
+      ]
+    },
+    "life-night-defense": {
+      "titles": [
+        "The Burglar and the Householder",
+        "A Death at {town}'s Wall",
+        "Break-In at {owner}'s House",
+        "Blood in the Doorway"
+      ],
+      "frames": [
+        "{@hour}, {thief} was caught {@entry}. {owner} struck {thief} and the thief died of the blow. {thief}'s kin demand that {owner} answer for it as a killer.",
+        "{owner} comes before the elders of {town}. {@hour}, {owner} found {thief} {@entry} and struck {thief:him}; {thief} died of it. {thief}'s family demands justice.",
+        "{owner} is summoned to the gate of {town} after {thief} died on his property. {@hour}, {thief} had been caught {@entry}, and {owner} had struck {thief:him} down. The dead man's kin demand an answer."
+      ],
+      "evidence": "{@hour.ev}.",
+      "witness": "{@hour.w}",
+      "hint": "The Torah treats a break-in at night differently from one in daylight. Ask what the householder could see and do.",
+      "axes": {
+        "hour": {
+          "night": {
+            "text": "In the dead of night",
+            "ev": "break-in occurred at night",
+            "w": "Break-In at Night"
+          },
+          "day": {
+            "text": "Just after sunrise, with the sun already up",
+            "ev": "break-in occurred in daylight",
+            "w": "Break-In by Daylight"
+          }
+        },
+        "entry": {
+          "wall": {
+            "text": "tunnelling through the wall of {owner}'s house"
+          },
+          "pen": {
+            "text": "forcing the gate of {owner}'s sheep-pen"
+          },
+          "store": {
+            "text": "breaking into {owner}'s grain store"
+          }
+        }
+      },
+      "rulings": {
+        "free": {
+          "label": "No Bloodguilt on the Householder",
+          "summary": "Rule that {owner} bears no bloodguilt for the thief's death."
+        },
+        "guilty": {
+          "label": "Charge the Householder with Bloodguilt",
+          "summary": "Hold {owner} answerable for the thief's death as for a killing."
+        },
+        "money": {
+          "label": "Order Blood-Money to the Thief's Kin",
+          "summary": "Award {amt} shekels to {thief}'s family and clear {owner} of anything further."
+        },
+        "excess": {
+          "label": "Fine the Householder for Excessive Force",
+          "summary": "Order {owner} to pay a money penalty to {thief}'s family and call the matter settled."
+        },
+        "kin": {
+          "label": "Let the Thief's Kin Take Vengeance",
+          "summary": "Allow {thief}'s nearest relative to take a life for the life lost."
+        }
+      },
+      "rules": [
+        {
+          "rationale": "If a thief is found breaking in at night and is struck so that he dies, there is no bloodguilt (Exod 22:2). In the dark the householder cannot tell the intruder's aims or restrain him safely.",
+          "blessing": {
+            "title": "The Home Defended Lawfully",
+            "effect": "Householders know the law will not punish them for defending their families in the dark."
+          }
+        },
+        {
+          "rationale": "'If the sun has risen on him, there is bloodguilt for him' (Exod 22:3). By day the intruder can be seen, identified and caught, so killing him is no longer defence of the household but bloodshed.",
+          "blessing": {
+            "title": "A Life Not Cheapened",
+            "effect": "Even a thief's life is protected once the danger has passed; vigilantism is discouraged."
+          }
+        }
+      ]
+    },
+    "life-refuge-breach": {
+      "titles": [
+        "The Avenger and the Boundary",
+        "A Death at the Edge of {refuge}",
+        "The High Priest's Passing",
+        "Blood Beyond the Walls"
+      ],
+      "frames": [
+        "{m} was ruled an accidental manslayer years ago. {@where} {g}'s kin say it was lawful vengeance; {m}'s kin demand that {g} be tried as a murderer.",
+        "The elders of {town} must decide a killing connected with {refuge}: {@where} Both families have come to the gate.",
+        "A grim report reaches {town}: {@where} Both families have come to the gate with their demands.",
+        "Two clans, {m}'s and {g}'s, have come to {town} with a grievance that began in {refuge}. {@where} Each demands justice from the elders."
+      ],
+      "evidence": "{@where.ev}.",
+      "witness": "{@where.w}",
+      "hint": "Cities of refuge have a boundary and a time limit. Where was the manslayer standing, and was the High Priest still alive?",
+      "axes": {
+        "where": {
+          "outside": {
+            "text": "{m} left {refuge} to visit a sick mother in a village beyond the city boundary, before the High Priest's death. There {g}, the avenger of blood, found and killed {m:him}.",
+            "ev": "manslayer was outside the refuge boundary; High Priest still alive",
+            "w": "Killed Outside the Boundary"
+          },
+          "inside": {
+            "text": "{m}, a manslayer sheltered by the elders, was living inside {refuge}. {g}, the avenger of blood, entered the city and killed {m:him} there.",
+            "ev": "killing took place inside the city of refuge",
+            "w": "Killed Inside the City of Refuge"
+          },
+          "after": {
+            "text": "The High Priest has died, and {m}, a manslayer who had sheltered in {refuge}, has gone home to {m:his} own house, as the law allows. Some days later {g}, the avenger of blood, caught and killed {m:him} there.",
+            "ev": "High Priest already dead; manslayer was back home",
+            "w": "Killed After the High Priest's Death"
+          }
+        }
+      },
+      "rulings": {
+        "free": {
+          "label": "Avenger Free of Bloodguilt",
+          "summary": "Rule that {g} bears no bloodguilt for killing the manslayer."
+        },
+        "murder": {
+          "label": "Try the Avenger as a Murderer",
+          "summary": "Treat {g}'s act as a premeditated killing under the murder statute."
+        },
+        "money": {
+          "label": "Order the Avenger to Pay Blood-Money",
+          "summary": "Require {g} to pay {m}'s kin silver and go unpunished otherwise."
+        },
+        "stripes": {
+          "label": "Flog the Avenger for Taking the Law into His Hands",
+          "summary": "Administer stripes to {g} and release {g:him} without any bloodguilt charge."
+        },
+        "exile": {
+          "label": "Exile the Avenger to a City of Refuge",
+          "summary": "Treat {g}'s killing as accidental manslaughter and send {g:him} to {refuge}."
+        }
+      },
+      "rules": [
+        {
+          "rationale": "The manslayer must stay inside the city of refuge until the High Priest dies. If he leaves its boundary and the avenger finds and kills him there, the avenger is not guilty of bloodshed (Num 35:26–27).",
+          "blessing": {
+            "title": "Boundary Honoured",
+            "effect": "Both the refuge city and the avenger's limited right are respected; the feud ends under the law."
+          }
+        },
+        {
+          "rationale": "Inside the city of refuge the congregation must protect the manslayer from the avenger (Num 35:25), and after the High Priest's death he may return home safely (Num 35:28). In either case the avenger who kills him is a murderer.",
+          "blessing": {
+            "title": "Refuge Protected",
+            "effect": "The cities of refuge keep their authority; avengers learn their limits."
+          }
+        }
+      ]
+    },
+    "theft-multiplier": {
+      "titles": [
+        "The Stolen Beast of {town}",
+        "A Night Raid on {o}'s Pen",
+        "The Thief Who Sold at Dawn",
+        "Livestock Theft near {town}"
+      ],
+      "frames": [
+        "{t} stole {@animal} by night and {@fate}. Two witnesses testify to the theft. {@means}.",
+        "At {town}, {o} accuses {t} of taking {@animal}. {t} {@fate}. Two witnesses confirm it. {@means}.",
+        "{o} comes to the elders with proof that {t} took {@animal}: {t} {@fate}. Two witnesses stand beside him. {@means}."
+      ],
+      "evidence": "{@animal.ev}; {@fate.ev}; {@means.ev}.",
+      "witness": "Two Witnesses to the Theft",
+      "hint": "The multiplier depends on two facts: what kind of animal it was, and what happened to it.",
+      "axes": {
+        "animal": {
+          "ox": {
+            "text": "{o}'s prized plough-ox",
+            "ev": "stolen animal is an ox"
+          },
+          "sheep": {
+            "text": "{o}'s best breeding ewe",
+            "ev": "stolen animal is a sheep"
+          }
+        },
+        "fate": {
+          "sold": {
+            "text": "sold it to a butcher beyond the hills before {o} could track it down",
+            "ev": "animal already sold"
+          },
+          "slaughtered": {
+            "text": "slaughtered it and shared the meat at a feast",
+            "ev": "animal already slaughtered"
+          },
+          "alive": {
+            "text": "was caught at dawn driving it home, still alive and unharmed",
+            "ev": "animal recovered alive"
+          }
+        },
+        "means": {
+          "rich": {
+            "text": "{t} is a prosperous man who can pay any judgement",
+            "ev": "thief is solvent"
+          },
+          "flocks": {
+            "text": "{t} owns several flocks and a good house",
+            "ev": "thief owns ample property"
+          }
+        }
+      },
+      "rulings": {
+        "double": {
+          "label": "Double Restitution",
+          "summary": "Require {t} to repay twice the animal's value."
+        },
+        "four": {
+          "label": "Fourfold Restitution",
+          "summary": "Order {t} to pay four animals' worth for the one stolen."
+        },
+        "five": {
+          "label": "Fivefold Restitution",
+          "summary": "Order {t} to pay five animals' worth for the one stolen."
+        },
+        "death": {
+          "label": "Capital Execution for Livestock Theft",
+          "summary": "Sentence {t} to death, as under neighbouring royal codes.",
+          "penalty": {
+            "title": "Life Valued Below Property",
+            "effect": "Executing a thief who can simply repay inverts the Torah's order: property crimes are repaid in property, never in blood."
+          }
+        },
+        "waive": {
+          "label": "Return the Animal and Fine Nothing",
+          "summary": "Close the matter once the owner has his animal or its price back."
+        }
+      },
+      "rules": [
+        {
+          "rationale": "When the stolen animal is found alive in the thief's possession, the penalty is double (Exod 22:4), whatever the species.",
+          "blessing": {
+            "title": "Honest Measure Restored",
+            "effect": "The owner is repaid twice over and neighbours see theft does not pay."
+          }
+        },
+        {
+          "rationale": "An ox that has been slaughtered or sold carries a fivefold penalty (Exod 22:1). The heavier rate reflects both the thief's hardened intent in disposing of the animal and the ox's irreplaceable role in ploughing.",
+          "blessing": {
+            "title": "The Plough-Ox Restored",
+            "effect": "The farmer recovers more than he lost; theft of working animals becomes unprofitable."
+          }
+        },
+        {
+          "rationale": "A sheep that has been slaughtered or sold carries a fourfold penalty (Exod 22:1), lower than the ox because it is not a working animal.",
+          "blessing": {
+            "title": "Flock Restored",
+            "effect": "The shepherd is repaid fourfold and the district's flocks are safer."
+          }
+        }
+      ]
+    },
+    "theft-insolvent": {
+      "titles": [
+        "The Live Lamb and the Insolvent Thief",
+        "{t} Cannot Pay",
+        "A Pen Raided at {town}",
+        "The Penniless Thief"
+      ],
+      "frames": [
+        "Elders searching {t}'s pen at {town} find {o}'s stolen {@goods} alive and unharmed. {t} confesses. {@means}",
+        "{o} accuses {t} of stealing his {@goods}. The animals are found alive in {t}'s pen and {t} confesses. {@means}",
+        "{t} is brought before the elders of {town} after {o}'s {@goods} went missing. The animals were found alive in {t}'s pen. {@means}"
+      ],
+      "evidence": "{@goods.ev}; {@means.ev}.",
+      "witness": "Stolen Property Found in Possession",
+      "hint": "Check what happened to the animals, and whether the thief is able to pay.",
+      "axes": {
+        "goods": {
+          "a": {
+            "text": "sheep and donkey",
+            "ev": "animals recovered alive"
+          },
+          "b": {
+            "text": "plough-ox and donkey",
+            "ev": "animals recovered alive"
+          },
+          "c": {
+            "text": "young goats",
+            "ev": "animals recovered alive"
+          }
+        },
+        "means": {
+          "poor": {
+            "text": "{t} owns neither silver nor land with which to pay any judgement.",
+            "ev": "perpetrator completely insolvent"
+          },
+          "ok": {
+            "text": "{t} owns a good farm and can pay what the court orders.",
+            "ev": "perpetrator can pay"
+          }
+        }
+      },
+      "rulings": {
+        "double_serve": {
+          "label": "Double Restitution with Temporary Servitude",
+          "summary": "Assess twice the value and bind {t} to temporary service until it is worked off."
+        },
+        "double": {
+          "label": "Double Restitution from {t}'s Property",
+          "summary": "Order {t} to pay twice the animals' value from {t:his} own means."
+        },
+        "execute": {
+          "label": "Execute the Thief",
+          "summary": "Impose the death penalty on {t} because {t:he} cannot or will not pay the judgement."
+        },
+        "jail": {
+          "label": "Fourfold Fine and Indefinite Prison",
+          "summary": "Levy four animals' worth and keep {t} in prison until his kin settle the whole sum."
+        },
+        "waive": {
+          "label": "Waive All Restitution",
+          "summary": "Return the live animals alone and excuse {t} from any further duty to the owner."
+        }
+      },
+      "rules": [
+        {
+          "rationale": "Live stolen animals carry double restitution (Exod 22:4). A thief who cannot pay is sold for his theft (Exod 22:3), meaning temporary bonded service to work off the debt, never execution or perpetual debtors' prison.",
+          "blessing": {
+            "title": "Restitution Without Cruelty",
+            "effect": "The owner is repaid and the thief keeps his life and a way back into the community."
+          }
+        },
+        {
+          "rationale": "Live stolen animals carry double restitution (Exod 22:4). The thief can pay, so no servitude is needed.",
+          "blessing": {
+            "title": "Measure for Measure",
+            "effect": "The penalty is clear and proportionate; neighbours know what theft will cost."
+          }
+        }
+      ]
+    },
+    "theft-trust": {
+      "titles": [
+        "Goods Left in Trust",
+        "The Missing Fleeces",
+        "Two Claimants and One Ox",
+        "The Keeper's Oath"
+      ],
+      "frames": [
+        "At {town}, the elders hear a matter about goods left with a neighbour. {@case}",
+        "{@case} Both men have come to the elders of {town} seeking a ruling.",
+        "The elders of {town} hear a dispute that has divided two households. {@case}"
+      ],
+      "evidence": "{@case.ev}.",
+      "witness": "{@case.w}",
+      "hint": "Entrusted goods have three different outcomes. Work out who has been proven to be at fault, if anyone.",
+      "axes": {
+        "case": {
+          "found": {
+            "text": "{o} left a quantity of silver with {k} for safekeeping. It was stolen from {k}'s house, and the thief, {t}, has been caught.",
+            "ev": "entrusted goods stolen; thief caught",
+            "w": "Thief Identified and Caught"
+          },
+          "notfound": {
+            "text": "{o} left a quantity of silver with {k}, and it vanished from {k}'s house. No thief has been found, and {o} suspects {k} himself.",
+            "ev": "entrusted goods missing; no thief found",
+            "w": "No Thief Found"
+          },
+          "dispute": {
+            "text": "{o} and {k} each claim the same ox, and neither can prove it. Both come before the judges.",
+            "ev": "two claimants, no proof",
+            "w": "Rival Claims, No Proof"
+          }
+        }
+      },
+      "rulings": {
+        "thief_double": {
+          "label": "The Thief Repays Double to the Owner",
+          "summary": "Order {t} to pay {o} twice the value of the goods taken."
+        },
+        "oath": {
+          "label": "Keeper Swears Before the Judges",
+          "summary": "{k} declares under oath that he did not lay a hand on {o}'s property; if cleared, no payment."
+        },
+        "judges_double": {
+          "label": "Judges Name the Guilty Claimant, Who Pays Double",
+          "summary": "The court decides who is at fault and that party pays the other twice the value."
+        },
+        "keeper_pays": {
+          "label": "Keeper Repays the Full Value at Once",
+          "summary": "Hold {k} liable for the whole loss even though no one proves he took it."
+        },
+        "split": {
+          "label": "Split the Loss Evenly",
+          "summary": "Divide the loss equally between the owner and the keeper."
+        }
+      },
+      "rules": [
+        {
+          "rationale": "If the thief is found, he pays double (Exod 22:7). The keeper who guarded in good faith owes nothing.",
+          "blessing": {
+            "title": "The Guilty Party Pays",
+            "effect": "Neighbours can safely leave goods in trust; the thief, not the keeper, carries the loss."
+          }
+        },
+        {
+          "rationale": "If no thief is found, the keeper comes before the judges and swears he did not lay hands on his neighbour's goods (Exod 22:8). The Torah does not make an honest keeper pay merely because something went missing.",
+          "blessing": {
+            "title": "Trust Protected",
+            "effect": "Honest keepers are not ruined by thieves; an oath before God keeps false claims in check."
+          }
+        },
+        {
+          "rationale": "When two claimants dispute the same property, the judges decide, and the party they condemn pays double to the other (Exod 22:9).",
+          "blessing": {
+            "title": "A Court Worth Trusting",
+            "effect": "Liars learn that a false claim costs twice as much as the honest loss."
+          }
+        }
+      ]
+    },
+    "prop-damage": {
+      "titles": [
+        "Straying Goats and a Careless Fire",
+        "The Uncovered Cistern",
+        "Damage at {town}",
+        "{a}'s Carelessness"
+      ],
+      "frames": [
+        "{b} brings {a} before the elders of {town}. {@damage}. There was no malice, only carelessness.",
+        "At the gate of {town}, {b} demands that {a} answer for a loss: {@damage}. {a} admits it but pleads that he never meant harm.",
+        "{a} stands before the elders of {town}. {@damage}. {b} wants his loss made good, and {a} says it was an accident.",
+        "{b} claims that {a} must pay for a loss at {town}: {@damage}. {a} swears it was not deliberate."
+      ],
+      "evidence": "{@damage.ev}.",
+      "witness": "Physical Damage & Negligence Verified",
+      "hint": "The Torah gives a different remedy for each kind of damage: grazing, fire and open pits.",
+      "axes": {
+        "damage": {
+          "graze": {
+            "text": "Through careless fencing, {a}'s goats strayed into {b}'s vineyard and stripped the vines",
+            "ev": "livestock grazed another man's vineyard"
+          },
+          "fire": {
+            "text": "A brush-fire {a} lit to clear thorns spread and consumed {b}'s stacked sheaves of grain",
+            "ev": "uncontrolled fire destroyed grain"
+          },
+          "pit": {
+            "text": "{a} dug a cistern by the road and left it uncovered; {b}'s ox fell in and died",
+            "ev": "ox died in an uncovered pit"
+          }
+        }
+      },
+      "rulings": {
+        "best": {
+          "label": "Repay from the Best of the Offender's Field",
+          "summary": "Compel {a} to pay from the best produce of his own field or vineyard."
+        },
+        "fire": {
+          "label": "Full Compensation for the Whole Loss",
+          "summary": "Order {a} to make complete restitution for everything that was burned."
+        },
+        "pit": {
+          "label": "Pay the Animal's Price; Keep the Carcass",
+          "summary": "Order {a} to pay {b} the value of the dead beast and take the carcass."
+        },
+        "stripes": {
+          "label": "Thirty-Nine Stripes Without Payment",
+          "summary": "Punish {a}'s carelessness corporally and award nothing to {b}."
+        },
+        "split": {
+          "label": "Split the Loss 50/50",
+          "summary": "Divide the loss equally, since nothing was done out of malice."
+        },
+        "five": {
+          "label": "Apply the Fivefold Theft Multiplier",
+          "summary": "Treat the negligent loss like a stolen and slaughtered ox."
+        }
+      },
+      "rules": [
+        {
+          "rationale": "Whoever lets livestock graze in another's field must repay from the best of his own field or vineyard (Exod 22:5).",
+          "blessing": {
+            "title": "Boundaries Respected",
+            "effect": "Farmers keep their animals penned and neighbours keep the peace."
+          }
+        },
+        {
+          "rationale": "Whoever starts a fire that spreads must make full restitution for what burned (Exod 22:6).",
+          "blessing": {
+            "title": "Fire Kept in Check",
+            "effect": "Farmers take care when burning thorns; the harvest is safer."
+          }
+        },
+        {
+          "rationale": "The owner of an uncovered pit pays the animal's owner in silver and keeps the carcass (Exod 21:33–34).",
+          "blessing": {
+            "title": "Hazards Covered",
+            "effect": "People cover their cisterns, and travellers' livestock are safer."
+          }
+        }
+      ]
+    },
+    "prop-ox": {
+      "titles": [
+        "The Goring Ox",
+        "{o}'s Ox Breaks Out",
+        "A Death in {town}",
+        "The Unlatched Gate"
+      ],
+      "frames": [
+        "{@history}. This time the beast broke out and {@target}.",
+        "At {town}, {o} stands before the elders. {@history}. The ox escaped and {@target}.",
+        "The elders of {town} are asked to judge a tragedy. This time the beast broke out and {@target}. Before that, {@history}."
+      ],
+      "evidence": "{@history.ev}; {@target.ev}.",
+      "witness": "{@history.w}",
+      "hint": "Two facts matter: had the owner been warned, and who or what was killed?",
+      "axes": {
+        "history": {
+          "warned": {
+            "text": "{o}'s ox had twice gored neighbours, the elders formally warned {o} to keep it penned, and {o} left the gate unlatched",
+            "ev": "owner negligent after formal warning",
+            "w": "Prior Formal Warning Proven"
+          },
+          "unwarned": {
+            "text": "{o}'s ox had always been docile and had never hurt anyone",
+            "ev": "ox had no history of goring",
+            "w": "No Prior Goring"
+          }
+        },
+        "target": {
+          "free": {
+            "text": "killed {v}, a free townsman",
+            "ev": "free man killed"
+          },
+          "slave": {
+            "text": "killed {v}, a bondservant of {m}",
+            "ev": "servant killed"
+          },
+          "ox": {
+            "text": "gored and killed {m}'s ox",
+            "ev": "another man's ox killed"
+          }
+        }
+      },
+      "rulings": {
+        "clear": {
+          "label": "Stone the Ox; Owner Blameless",
+          "summary": "Execute the ox without eating its flesh; {o} owes nothing."
+        },
+        "liable": {
+          "label": "Stone the Ox; Owner Liable to Death or Ransom",
+          "summary": "Stone the ox, flesh uneaten, and hold {o} capitally liable unless a court sets a ransom."
+        },
+        "thirty": {
+          "label": "Stone the Ox; Pay Thirty Shekels to the Master",
+          "summary": "Execute the ox and pay thirty shekels of silver to the servant's master."
+        },
+        "split": {
+          "label": "Sell the Live Ox; Divide Price and Carcass",
+          "summary": "Divide the price of the living ox and the dead one's carcass equally."
+        },
+        "oxforox": {
+          "label": "Owner Pays Ox for Ox",
+          "summary": "Order {o} to give an ox for the dead one and keep the carcass."
+        },
+        "exile": {
+          "label": "Exile Owner to a City of Refuge",
+          "summary": "Treat the death as accidental manslaughter by the owner."
+        },
+        "fine": {
+          "label": "Impose a Fixed 10-Shekel Fine",
+          "summary": "Treat the incident as ordinary livestock trespass."
+        },
+        "meat": {
+          "label": "Stone the Ox & Sell Its Meat",
+          "summary": "Pay the victim's family from the proceeds of the carcass."
+        }
+      },
+      "rules": [
+        {
+          "rationale": "When an ox kills a servant, the owner pays thirty shekels of silver to the servant's master and the ox is stoned (Exod 21:32), regardless of prior warnings.",
+          "blessing": {
+            "title": "Servant's Worth Recognised",
+            "effect": "The master is compensated and owners guard dangerous animals."
+          }
+        },
+        {
+          "rationale": "If the owner knew the ox was a gorer, he must pay ox for ox and keep the carcass (Exod 21:36).",
+          "blessing": {
+            "title": "Warnings Count",
+            "effect": "Owners who ignore a known danger bear the full cost."
+          }
+        },
+        {
+          "rationale": "If the ox was not a known gorer, the two owners sell the living ox and share the price, and share the dead ox as well (Exod 21:35).",
+          "blessing": {
+            "title": "An Even Share",
+            "effect": "No one is ruined by an accident that nobody saw coming."
+          }
+        },
+        {
+          "rationale": "A known gorer is stoned with its flesh uneaten, and the negligent owner who ignored warnings is liable to death, the one homicide case where a court may set a ransom on the owner's life (Exod 21:28–30).",
+          "blessing": {
+            "title": "Warnings Heeded",
+            "effect": "Owners learn that ignoring the elders' warning costs a life."
+          }
+        },
+        {
+          "rationale": "When a previously harmless ox kills a person, the ox is stoned and its flesh not eaten, but the owner is free of blame (Exod 21:28).",
+          "blessing": {
+            "title": "Fault Where It Belongs",
+            "effect": "An owner with no warning is not punished for what he could not foresee."
+          }
+        }
+      ]
+    },
+    "prop-borrowed": {
+      "titles": [
+        "The Dead Donkey",
+        "A Ewe Left in Trust",
+        "Hired Ox, Sudden Death",
+        "Who Bears the Loss?"
+      ],
+      "frames": [
+        "{o} and {k} come before the elders of {town}. {@case} {o} asks who must bear the loss.",
+        "Dispute at {town}: {@case} {k} says he owes nothing; {o} says he must pay.",
+        "{@case} The loss has strained relations between {o} and {k}, and they ask the elders of {town} to say who pays.",
+        "{@case} The two men argue before the elders of {town}, and neither will give way."
+      ],
+      "evidence": "{@case.ev}.",
+      "witness": "{@case.w}",
+      "hint": "Liability follows who had control of the animal and whether the loss was beyond the keeper's power.",
+      "axes": {
+        "case": {
+          "absent": {
+            "text": "{k} borrowed {o}'s donkey for a day's journey. The animal fell and died while {o} was away in another village.",
+            "ev": "borrowed animal died; owner absent",
+            "w": "Borrowed; Owner Absent"
+          },
+          "present": {
+            "text": "{k} borrowed {o}'s donkey, and it died on the road while {o} was walking alongside it.",
+            "ev": "borrowed animal died; owner present",
+            "w": "Borrowed; Owner Present"
+          },
+          "hired": {
+            "text": "{k} hired {o}'s ox for a week of ploughing, and it died of a sudden sickness in the field.",
+            "ev": "hired animal died of sickness",
+            "w": "Hired Animal"
+          },
+          "stolen": {
+            "text": "{o} left a ewe in {k}'s keeping. Thieves took it from the fold while {k} slept.",
+            "ev": "kept animal stolen",
+            "w": "Entrusted; Stolen"
+          },
+          "torn": {
+            "text": "{o} left a ewe in {k}'s keeping. A wild beast tore it, and {k} carried the mangled remains to the elders.",
+            "ev": "kept animal torn by beast; remains produced",
+            "w": "Entrusted; Torn by a Beast"
+          }
+        }
+      },
+      "rulings": {
+        "pay": {
+          "label": "Order Full Restitution to the Owner",
+          "summary": "{k} must replace the animal or repay its full price."
+        },
+        "nopay": {
+          "label": "Release the Keeper from Payment",
+          "summary": "Rule that the loss falls on the owner and no restitution is due."
+        },
+        "double": {
+          "label": "Order Double Restitution",
+          "summary": "Require {k} to repay twice the animal's value as a penalty."
+        },
+        "half": {
+          "label": "Split the Loss Evenly",
+          "summary": "Divide the animal's value equally between owner and keeper."
+        },
+        "stripes": {
+          "label": "Flog the Keeper for Carelessness",
+          "summary": "Give {k} stripes in place of any payment."
+        }
+      },
+      "rules": [
+        {
+          "rationale": "A borrower who has the animal while the owner is absent must make full restitution (Exod 22:14).",
+          "blessing": {
+            "title": "Borrowers Take Care",
+            "effect": "Borrowers treat other people's animals as their own."
+          }
+        },
+        {
+          "rationale": "If the animal was stolen from the keeper, he must make restitution to its owner (Exod 22:12).",
+          "blessing": {
+            "title": "Keepers Stay Alert",
+            "effect": "People guard what is entrusted to them."
+          }
+        },
+        {
+          "rationale": "If the owner was with the animal, the borrower does not pay (Exod 22:14–15).",
+          "blessing": {
+            "title": "Fair Risk",
+            "effect": "Borrowers are not ruined by losses the owner witnessed."
+          }
+        },
+        {
+          "rationale": "If the animal was hired, 'it came for its hire' (Exod 22:15); the owner has been paid for the risk.",
+          "blessing": {
+            "title": "Hire Includes Risk",
+            "effect": "Hired work stays affordable because the hire price already covers the risk."
+          }
+        },
+        {
+          "rationale": "If a beast tore the animal and the keeper brings the remains as evidence, he does not pay (Exod 22:13).",
+          "blessing": {
+            "title": "Evidence Honoured",
+            "effect": "Honest keepers are protected when the loss was beyond their control."
+          }
+        }
+      ]
+    },
+    "prop-lost": {
+      "titles": [
+        "A Stray on the Road to {town}",
+        "What the Finder Owes",
+        "The Fallen Donkey",
+        "Finders and Keepers?"
+      ],
+      "frames": [
+        "{a} comes to the elders of {town} asking what the law requires of him. {@case}",
+        "At {town}, {a} asks the elders what he owes. {@case}",
+        "{a}, a man of {town}, is unsure of his duty. {@case} He asks the elders to tell him what the Torah requires.",
+        "{a} of {town} has a decision to make. {@case} The elders are asked to say what must be done."
+      ],
+      "evidence": "{@case.ev}.",
+      "witness": "A Question of Neighbourly Duty",
+      "hint": "The Torah has a different duty depending on whether the owner is known and whether the beast is in distress.",
+      "axes": {
+        "case": {
+          "near": {
+            "text": "He found {b}'s ox wandering loose on the road. {b} lives next door and {a} knows exactly whose it is.",
+            "ev": "owner known and nearby"
+          },
+          "far": {
+            "text": "He found a strayed ox on the road and has no idea whose it is or where the owner lives.",
+            "ev": "owner unknown or far away"
+          },
+          "fallen": {
+            "text": "He saw {b}'s donkey collapsed under its load by the road. {b}, a man {a} dislikes, is struggling to lift it alone.",
+            "ev": "animal fallen; owner is a rival"
+          }
+        }
+      },
+      "rulings": {
+        "return": {
+          "label": "Return It Directly to Its Owner",
+          "summary": "Lead the animal home to {b} without delay."
+        },
+        "keep": {
+          "label": "Keep It Safe Until the Owner Asks",
+          "summary": "Take the animal home, care for it, and restore it whenever the owner comes looking."
+        },
+        "help": {
+          "label": "Stop and Help Lift the Beast",
+          "summary": "Join {b} in raising the animal, even though the two are rivals."
+        },
+        "salvage": {
+          "label": "Keep the Find as Salvage",
+          "summary": "Rule that finding gives {a} ownership of the animal."
+        },
+        "ignore": {
+          "label": "Leave It: It Is Not {a}'s Concern",
+          "summary": "Rule that {a} owes no duty to strangers or rivals."
+        },
+        "sell": {
+          "label": "Sell It and Hold the Silver",
+          "summary": "Sell the animal and keep the price until the owner appears."
+        }
+      },
+      "rules": [
+        {
+          "rationale": "If you meet a neighbour's straying ox or donkey you must bring it back to him (Exod 23:4; Deut 22:1).",
+          "blessing": {
+            "title": "Neighbours Look Out for Each Other",
+            "effect": "Strayed animals find their way home."
+          }
+        },
+        {
+          "rationale": "If the owner is unknown or far away, the finder keeps the animal at home until the owner comes looking, then restores it (Deut 22:2).",
+          "blessing": {
+            "title": "No One Loses by Honesty",
+            "effect": "Finders care for the animals in their keeping, and owners recover them."
+          }
+        },
+        {
+          "rationale": "You may not hide yourself from a fallen animal on the road; you must help raise it, even if it belongs to an enemy (Deut 22:4; Exod 23:5).",
+          "blessing": {
+            "title": "Rivals Reconciled",
+            "effect": "Helping a rival's beast breaks down feuds."
+          }
+        }
+      ]
+    },
+    "lex-assault": {
+      "titles": [
+        "The Quarry Brawl",
+        "Blows at the {place:t}",
+        "An Eye for an Eye?",
+        "The Bedridden Mason"
+      ],
+      "frames": [
+        "During a quarrel at {place}, {a} {@injury}. {@demand}.",
+        "{b} brings {a} before the elders: in a quarrel at {place}, {a} {@injury}. {@demand}.",
+        "{b} brings a complaint to the elders. {a} {@injury} at {place}. {@demand}."
+      ],
+      "evidence": "{@injury.ev}.",
+      "witness": "Two Witnesses & Medical Inspection",
+      "hint": "Compare what the injured man has lost: only time and health, or something that will never come back.",
+      "axes": {
+        "injury": {
+          "temp": {
+            "text": "struck {b} with a rock. {b} did not die but lay bedridden for six weeks before walking with a staff",
+            "ev": "non-fatal assault; temporary incapacity"
+          },
+          "eye": {
+            "text": "struck {b} with a rock and destroyed one of {b:his} eyes for good",
+            "ev": "permanent loss of an eye confirmed"
+          },
+          "tooth": {
+            "text": "struck {b} in the face with a rock and knocked out {b:his} front tooth",
+            "ev": "permanent loss of a tooth confirmed"
+          }
+        },
+        "demand": {
+          "leg": {
+            "text": "{b} demands that {a}'s own leg be broken in literal retaliation"
+          },
+          "same": {
+            "text": "{b}'s family demands that {a} suffer exactly the same injury"
+          }
+        }
+      },
+      "rulings": {
+        "time": {
+          "label": "Compensate Lost Time & Full Medical Care",
+          "summary": "Order {a} to pay {b}'s lost wages and healing costs until fully recovered."
+        },
+        "damages": {
+          "label": "Assess Proportional Damages for the Loss",
+          "summary": "Order {a} to pay damages equal to the permanent harm, plus all healing costs."
+        },
+        "literal": {
+          "label": "Inflict the Identical Injury on {a}",
+          "summary": "Enforce literal bodily retaliation by maiming {a} in exactly the way {b} was hurt."
+        },
+        "stripes": {
+          "label": "Flog {a} Without Payment",
+          "summary": "Administer 39 stripes to {a} in public and dismiss the financial claim entirely."
+        },
+        "dismiss": {
+          "label": "Dismiss Both Claims",
+          "summary": "Rule that mutual quarrelling voids any right to recovery for either man."
+        }
+      },
+      "rules": [
+        {
+          "rationale": "When the victim recovers, Exodus 21:18–19 requires the assailant to pay for the lost time and complete healing. Lex talionis is a principle of proportional damages, not literal mutilation.",
+          "blessing": {
+            "title": "Vengeance Capped",
+            "effect": "Quarrels end with repayment instead of a cycle of maiming."
+          }
+        },
+        {
+          "rationale": "For a permanent injury, 'eye for eye, tooth for tooth' (Exod 21:24; Lev 24:19–20; Deut 19:21) sets a measure: the court assesses damages equal to the harm, no more and no less, in addition to healing costs.",
+          "blessing": {
+            "title": "Proportion Preserved",
+            "effect": "The penalty matches the harm; no one is mutilated and no one is under-compensated."
+          }
+        }
+      ]
+    },
+    "lex-servant": {
+      "titles": [
+        "The Master Who Struck His Servant",
+        "{m}'s Rod",
+        "A Servant's Eye",
+        "Blows in the Household"
+      ],
+      "frames": [
+        "At {town}, a bondservant's household brings a complaint: {@outcome}. {m} argues that a master may do as he pleases with his own household.",
+        "{s}'s kin bring {m} before the elders. {@outcome}. {m} claims that no penalty applies to a master.",
+        "The household of {m} is the talk of {town}. {@outcome}. {m} says a master answers to no one for what happens in his own house.",
+        "A servant's family accuses {m} at the gate of {town}: {@outcome}. {m} says a master's household is his own business."
+      ],
+      "evidence": "{@outcome.ev}.",
+      "witness": "{@outcome.w}",
+      "hint": "The Torah protects bondservants, but the remedy differs for lasting injury, immediate death, and later death.",
+      "axes": {
+        "outcome": {
+          "eye": {
+            "text": "in a rage {m} struck {s}, {m:his} bondservant, across the face and destroyed one eye",
+            "ev": "permanent loss of an eye",
+            "w": "Permanent Loss of Eye Confirmed"
+          },
+          "tooth": {
+            "text": "{m} knocked out one of {s}'s teeth in a fit of temper",
+            "ev": "permanent loss of a tooth",
+            "w": "Permanent Loss of Tooth Confirmed"
+          },
+          "died": {
+            "text": "{m} beat {s}, {m:his} bondservant, with a rod and {s} died under {m:his} hand",
+            "ev": "servant died immediately",
+            "w": "Servant Died at Once"
+          },
+          "later": {
+            "text": "{m} beat {s}, {m:his} bondservant, with a rod; {s} lingered a day or two and then died",
+            "ev": "servant survived a day or two",
+            "w": "Servant Survived a Day or Two"
+          }
+        }
+      },
+      "rulings": {
+        "free": {
+          "label": "Set the Servant Free for the Injury",
+          "summary": "Order {s} released immediately and unconditionally."
+        },
+        "avenge": {
+          "label": "Avenge the Servant's Death",
+          "summary": "Hold {m} answerable for the killing as for any homicide."
+        },
+        "later": {
+          "label": "No Vengeance: the Master Bears the Loss",
+          "summary": "Decline to avenge, since the servant survived a day or two and the loss is {m}'s own."
+        },
+        "literal": {
+          "label": "Gouge Out the Master's Eye",
+          "summary": "Apply literal Lex Talionis and keep the servant bound."
+        },
+        "dismiss": {
+          "label": "Dismiss: a Master Is Immune",
+          "summary": "Rule that a master answers for nothing unless the servant dies on the spot."
+        },
+        "fine": {
+          "label": "Fine the Master 15 Shekels",
+          "summary": "Leave the servant in bondage and fine the master."
+        }
+      },
+      "rules": [
+        {
+          "rationale": "In stark contrast to the Code of Hammurabi, which treated servants as chattel, Exodus 21:26–27 gives immediate, unconditional freedom to a servant whose eye or even a single tooth is destroyed by his master.",
+          "blessing": {
+            "title": "A Servant's Dignity Upheld",
+            "effect": "Masters learn that a servant's body is not their property to destroy."
+          }
+        },
+        {
+          "rationale": "If a servant dies under the master's hand, the master is to be avenged upon (Exod 21:20); the killing is not treated as a mere loss of property.",
+          "blessing": {
+            "title": "No One Above the Law",
+            "effect": "Even a master's authority cannot excuse a killing."
+          }
+        },
+        {
+          "rationale": "If the servant survives a day or two, the text declines vengeance because the servant is the master's own property and loss (Exod 21:21). It distinguishes this from death on the spot.",
+          "blessing": {
+            "title": "The Text Applied as Written",
+            "effect": "The court holds to the text's careful distinction."
+          }
+        }
+      ]
+    },
+    "lex-pregnant": {
+      "titles": [
+        "The Brawl by the Spice Stalls",
+        "A Fall in the Market",
+        "{h}'s Wife",
+        "Blows Near the Well"
+      ],
+      "frames": [
+        "At {town}, {a} and {b} brawled near the spice stalls and knocked down {h}'s pregnant wife {w}, causing a premature birth. {@outcome}. {h} demands harsh justice.",
+        "{h} brings {a} and {b} before the elders. In their brawl, {h}'s pregnant wife {w} was knocked down and gave birth early. {@outcome}. {h} demands harsh justice.",
+        "A pregnant woman, {w}, was knocked down in a brawl between {a} and {b} at the market of {town} and gave birth early. {@outcome}. Her husband {h} calls for harsh punishment."
+      ],
+      "evidence": "{@outcome.ev}.",
+      "witness": "{@outcome.w}",
+      "hint": "The remedy depends entirely on the outcome for the mother and child.",
+      "axes": {
+        "outcome": {
+          "none": {
+            "text": "Midwives confirm that neither mother nor child suffered lasting injury or death",
+            "ev": "premature birth without lasting harm",
+            "w": "Midwives: No Lasting Harm"
+          },
+          "eye": {
+            "text": "Midwives report that {w} lost the sight of one eye in the fall",
+            "ev": "lasting injury to the mother",
+            "w": "Midwives: Lasting Injury"
+          },
+          "died": {
+            "text": "Midwives report that {w} died of her injuries",
+            "ev": "the mother died",
+            "w": "Midwives: Mother Died"
+          }
+        }
+      },
+      "rulings": {
+        "fine": {
+          "label": "Court-Approved Monetary Fine",
+          "summary": "Require the fighters to pay the fine {h} requests, as moderated by the judges."
+        },
+        "talion": {
+          "label": "Apply Lex Talionis Matching the Harm",
+          "summary": "Assess the penalty the harm requires: life for life, eye for eye, no more."
+        },
+        "execute": {
+          "label": "Execute Both Brawlers ('Life for Life')",
+          "summary": "Impose capital punishment automatically, whatever the medical outcome."
+        },
+        "exile": {
+          "label": "Exile Both Fighters to a City of Refuge",
+          "summary": "Treat the scuffle as manslaughter and send both men to a refuge city."
+        },
+        "acquit": {
+          "label": "Acquit Completely",
+          "summary": "Dismiss the case against both men with no penalty at all."
+        }
+      },
+      "rules": [
+        {
+          "rationale": "Exodus 21:22 prescribes a fine proposed by the husband and moderated by the judges when the premature birth causes no further harm; 'life for life, eye for eye' (vv. 23–25) applies only when serious injury or death follows.",
+          "blessing": {
+            "title": "Penalty Fits the Harm",
+            "effect": "The fighters pay, the family is satisfied, and no one is maimed over a scuffle."
+          }
+        },
+        {
+          "rationale": "When serious injury or death follows, Exodus 21:23–25 applies the full scale: life for life, eye for eye, tooth for tooth, with the judges ensuring the penalty matches the harm exactly.",
+          "blessing": {
+            "title": "Measure for Measure",
+            "effect": "The harm is answered in proportion, neither more nor less."
+          }
+        }
+      ]
+    },
+    "lex-animal": {
+      "titles": [
+        "The Slain Donkey",
+        "Beast for Beast",
+        "{a}'s Temper",
+        "A Dead Ox at {town}"
+      ],
+      "frames": [
+        "At {town}, {b} accuses {a} of killing {b}'s {@animal}: {a} {@deed}. {b} demands {a}'s life in return.",
+        "{b} brings {a} before the elders. {a} {@deed}, and {b}'s {@animal} is dead. {b} demands blood for blood.",
+        "A beast lies dead at {town}. {b}'s {@animal} was killed when {a} {@deed}. {b} says only blood will settle it."
+      ],
+      "evidence": "{@animal.ev}; {@deed.ev}.",
+      "witness": "Two Witnesses to the Killing of the Animal",
+      "hint": "Read 'life for life' in the Torah's own words when the victim is an animal.",
+      "axes": {
+        "animal": {
+          "donkey": {
+            "text": "donkey",
+            "ev": "a donkey was killed"
+          },
+          "ox": {
+            "text": "plough-ox",
+            "ev": "a plough-ox was killed"
+          },
+          "goat": {
+            "text": "milking goat",
+            "ev": "a milking goat was killed"
+          }
+        },
+        "deed": {
+          "rage": {
+            "text": "struck it down in a rage",
+            "ev": "killed in anger"
+          },
+          "ravine": {
+            "text": "drove it over the edge of a ravine in a fit of temper",
+            "ev": "driven into a ravine"
+          }
+        }
+      },
+      "rulings": {
+        "replace": {
+          "label": "Replace the Animal, Life for Life",
+          "summary": "Order {a} to give {b} a living animal of equal worth in its place."
+        },
+        "execute": {
+          "label": "Execute {a} for the Beast's Life",
+          "summary": "Take a human life for the animal's life, applying blood-for-blood to a beast."
+        },
+        "dismiss": {
+          "label": "Dismiss: Beasts Are Mere Property",
+          "summary": "Rule that no remedy lies for the death of a beast, since animals have no standing at law."
+        },
+        "stripes": {
+          "label": "Flog {a} and Order No Payment",
+          "summary": "Give {a} stripes for his temper and award {b} nothing for the loss of the animal."
+        },
+        "double": {
+          "label": "Order Double Restitution",
+          "summary": "Require {a} to pay {b} twice the animal's value as a penalty for the killing."
+        }
+      },
+      "rules": [
+        {
+          "rationale": "'Whoever takes an animal's life shall make it good, life for life' (Lev 24:18, 21): he replaces the animal with one of equal worth. Lex talionis for an animal means exact replacement, not the offender's death.",
+          "blessing": {
+            "title": "Fair Replacement",
+            "effect": "The owner is made whole and the quarrel ends without bloodshed."
+          }
+        }
+      ]
+    },
+    "jud-witness": {
+      "titles": [
+        "The Lone Accuser at the Gate",
+        "A Capital Charge at {town}",
+        "{w}'s Word Against {d}",
+        "Rumour in the Market"
+      ],
+      "frames": [
+        "{w} brings a capital charge of {@charge} against {d}, a business rival. {@wit}",
+        "At the gate of {town}, {d} stands accused of {@charge}. {@wit}",
+        "A serious accusation divides {town}: {d} is charged with {@charge}. {@wit}"
+      ],
+      "evidence": "{@wit.ev}.",
+      "witness": "{@wit.w}",
+      "hint": "Before asking what the penalty is, ask whether the court has the proof the Torah demands.",
+      "axes": {
+        "charge": {
+          "blasphemy": {
+            "text": "blasphemy",
+            "ev": ""
+          },
+          "idolatry": {
+            "text": "bowing down to another god",
+            "ev": ""
+          }
+        },
+        "wit": {
+          "one": {
+            "text": "{w} swears earnestly that he saw and heard it himself, but no second witness can be produced.",
+            "ev": "single eyewitness; no corroboration",
+            "w": "One Witness Only"
+          },
+          "hearsay": {
+            "text": "{w} says he heard of it from two market gossips who will not come forward.",
+            "ev": "hearsay only",
+            "w": "Hearsay Only (No Direct Witness)"
+          },
+          "two": {
+            "text": "Two independent eyewitnesses, {w} and {w2}, each saw it themselves and agree on every detail.",
+            "ev": "two direct eyewitnesses agree",
+            "w": "Two Independent Eyewitnesses"
+          }
+        }
+      },
+      "rulings": {
+        "stone": {
+          "label": "Sentence {d} to Stoning",
+          "summary": "Convict on the testimony and carry out the capital sentence, with the witnesses throwing first."
+        },
+        "acquit": {
+          "label": "Bar Conviction & Acquit {d}",
+          "summary": "Refuse capital or corporal punishment because the proof is legally insufficient."
+        },
+        "half": {
+          "label": "Inflict Half-Penalty (20 Stripes)",
+          "summary": "Impose moderate stripes on suspicion to deter future impiety."
+        },
+        "jail": {
+          "label": "Imprison {d} Indefinitely",
+          "summary": "Hold the accused in confinement until a second witness appears."
+        },
+        "oath": {
+          "label": "Sentence on {w}'s Sworn Oath",
+          "summary": "Accept the accuser's solemn oath as proof sufficient for execution."
+        }
+      },
+      "rules": [
+        {
+          "rationale": "With two independent eyewitnesses the evidentiary threshold is met (Deut 17:6), and the capital sentence stands, carried out with the witnesses throwing first (Deut 17:7).",
+          "blessing": {
+            "title": "Proof Properly Weighed",
+            "effect": "The guilty are held to account, and the people trust that proof matters."
+          }
+        },
+        {
+          "rationale": "Mosaic jurisprudence strictly requires at least two direct eyewitnesses for conviction (Num 35:30; Deut 17:6; 19:15). A lone accuser or hearsay can never justify execution, punishment on suspicion, or indefinite detention.",
+          "blessing": {
+            "title": "Evidentiary Integrity Upheld",
+            "effect": "Citizens trust the court's impartiality; malicious accusations fail at the threshold."
+          }
+        }
+      ]
+    },
+    "jud-perjury": {
+      "titles": [
+        "The Perjured Conspiracy",
+        "False Witnesses at {town}",
+        "A Plot Exposed in Court",
+        "{d}'s Vindication"
+      ],
+      "frames": [
+        "During a trial at {town}, close questioning by the judges exposes that {w1} and {w2} conspired to fabricate testimony {@plot}.",
+        "{d} stands accused at {town}, but the judges' cross-examination breaks {w1} and {w2}: they admit they lied {@plot}.",
+        "The trial of {d} at {town} collapses when {w1} and {w2} contradict each other under questioning and confess that they invented their story {@plot}."
+      ],
+      "evidence": "Malicious perjury proven; {@plot.ev}.",
+      "witness": "Cross-Examination Exposes Perjury",
+      "hint": "What was the false witnesses' aim? The Torah turns their plan back on them.",
+      "axes": {
+        "plot": {
+          "capital": {
+            "text": "so that {d}, an innocent landholder, would be executed and his ancestral vineyard seized",
+            "ev": "the plotted punishment was death"
+          },
+          "fine": {
+            "text": "so that {d} would be forced to pay {amt} shekels he did not owe",
+            "ev": "the plotted punishment was a fine of {amt} shekels"
+          },
+          "stripes": {
+            "text": "so that {d} would be flogged for an offence he never committed",
+            "ev": "the plotted punishment was flogging"
+          }
+        }
+      },
+      "rulings": {
+        "death": {
+          "label": "Inflict the Plotted Death Penalty on the Witnesses",
+          "summary": "Apply Lex Talionis: do to the false witnesses what they meant to do to {d}."
+        },
+        "pay": {
+          "label": "Make the Witnesses Pay the Sum They Plotted",
+          "summary": "Order {w1} and {w2} to pay {amt} shekels to {d}."
+        },
+        "lashes": {
+          "label": "Give the False Witnesses the Same Stripes",
+          "summary": "Administer the flogging they meant {d} to suffer."
+        },
+        "double": {
+          "label": "Fine Double and Release Them",
+          "summary": "Assess a civil penalty on the conspirators and let them go."
+        },
+        "rebuke": {
+          "label": "Exhort Them to Repentance",
+          "summary": "Dismiss the case with a stern priestly rebuke since no punishment was carried out."
+        }
+      },
+      "rules": [
+        {
+          "rationale": "Under Deut 19:19 false witnesses receive the exact punishment they plotted against the accused. In a capital trial, that is death. This strict symmetry deters judicial murder.",
+          "blessing": {
+            "title": "Fear of Perjury Purged",
+            "effect": "Conspirators see that weaponising the courts rebounds upon themselves; the innocent rest secure."
+          }
+        },
+        {
+          "rationale": "The same measure applies: 'you shall do to him as he meant to do to his brother' (Deut 19:19). A plot to extract money is answered by making the plotters pay that money.",
+          "blessing": {
+            "title": "The Scheme Backfires",
+            "effect": "Would-be extortionists learn that false testimony costs them what they sought."
+          }
+        },
+        {
+          "rationale": "The punishment the witnesses sought is the punishment they receive (Deut 19:19), so a plot to have a man flogged is answered with the same flogging (capped under Deut 25:3).",
+          "blessing": {
+            "title": "A Mirror Held Up",
+            "effect": "False witnesses suffer exactly what they intended for the innocent."
+          }
+        }
+      ]
+    },
+    "jud-stripes": {
+      "titles": [
+        "How Many Stripes?",
+        "The Elders Disagree",
+        "Sentencing at {town}",
+        "A Flogging Dispute"
+      ],
+      "frames": [
+        "At {town}, {d} has been tried for {@offence}. {@verdict} The younger judge, {j}, urges {n} stripes.",
+        "{d} had been tried at {town} for {@offence}. {@verdict} {j}, a judge, argues that {n} stripes would be fitting.",
+        "The judges of {town} must fix a sentence. {d} faces them over {@offence}. {@verdict} {j} thinks {n} stripes is the right number."
+      ],
+      "evidence": "{@verdict.ev}.",
+      "witness": "{@verdict.w}",
+      "hint": "Check the verdict first, then recall the legal limit on beatings.",
+      "axes": {
+        "offence": {
+          "a": {
+            "text": "striking a neighbour in a quarrel"
+          },
+          "b": {
+            "text": "damaging a neighbour's irrigation channel"
+          },
+          "c": {
+            "text": "reviling an elder at the gate"
+          }
+        },
+        "verdict": {
+          "guilty": {
+            "text": "Two witnesses proved the offence and the court has found that he deserves a beating.",
+            "ev": "guilty; beating deserved",
+            "w": "Guilty; Beating Deserved"
+          },
+          "innocent": {
+            "text": "The evidence cleared {d} completely, yet {j} wants a few stripes 'to be safe'.",
+            "ev": "accused proven innocent",
+            "w": "Accused Cleared"
+          }
+        }
+      },
+      "rulings": {
+        "cap": {
+          "label": "Cap the Beating at Forty Stripes",
+          "summary": "Order no more than forty stripes, so {d} is not degraded."
+        },
+        "asked": {
+          "label": "Order the {n} Stripes Requested",
+          "summary": "Follow {j}'s view and flog {d} until {n} have been given."
+        },
+        "fine": {
+          "label": "Replace the Beating with a Fine",
+          "summary": "Waive stripes and take a fine to the elders in place of the beating."
+        },
+        "acquit": {
+          "label": "Acquit {d} and Inflict Nothing",
+          "summary": "The accused was proven innocent; no beating may follow."
+        }
+      },
+      "rules": [
+        {
+          "rationale": "Judges must 'acquit the innocent' (Deut 25:1). A man cleared by the evidence may not be beaten on suspicion.",
+          "blessing": {
+            "title": "The Innocent Protected",
+            "effect": "Citizens know a cleared man walks free."
+          }
+        },
+        {
+          "rationale": "A guilty man who deserves a beating may receive at most forty stripes (Deut 25:2–3), so that he is not degraded before the community.",
+          "blessing": {
+            "title": "Punishment With Limits",
+            "effect": "The court shows that even offenders keep their dignity."
+          }
+        }
+      ]
+    },
+    "jud-impartial": {
+      "titles": [
+        "The Disputed Field",
+        "Silver, Pity and the Scales",
+        "{r} and {p} at the Gate",
+        "A Boundary Dispute at {town}"
+      ],
+      "frames": [
+        "At {town}, {r}, a wealthy landowner, and {p}, a poor man, dispute a field. {@evidence} {@pull}",
+        "{r}, a wealthy landowner, and {p}, a poor man, come before the elders at {town} over a field. {@evidence} {@pull}",
+        "A field is disputed between {r}, a wealthy landowner, and {p}, a poor man, and the judges of {town} must decide. {@evidence} {@pull}"
+      ],
+      "evidence": "{@evidence.ev}; {@pull.ev}.",
+      "witness": "A Dispute Between Rich and Poor",
+      "hint": "Set aside the gift, the reputation and the pity. What do the stones and the witnesses say?",
+      "axes": {
+        "evidence": {
+          "poor": {
+            "text": "The boundary stones and two witnesses show the field belongs to {p}.",
+            "ev": "evidence favours the poor man"
+          },
+          "rich": {
+            "text": "The boundary stones and two witnesses show the field belongs to {r}.",
+            "ev": "evidence favours the rich man"
+          }
+        },
+        "pull": {
+          "gift": {
+            "text": "Before the hearing, {r} sends a gift of {amt} shekels to your house.",
+            "ev": "gift offered by the rich party"
+          },
+          "prestige": {
+            "text": "{r} is the most respected man in the district, and no one wants to offend him.",
+            "ev": "pressure to favour the great man"
+          },
+          "pity": {
+            "text": "The whole gate pities {p}, a widow's son, and urges you to rule for him whatever the facts.",
+            "ev": "public pressure to favour the poor man"
+          }
+        }
+      },
+      "rulings": {
+        "rich": {
+          "label": "Rule for {r}, the Landowner",
+          "summary": "Award the disputed field to {r}."
+        },
+        "poor": {
+          "label": "Rule for {p}, the Poor Man",
+          "summary": "Award the disputed field to {p}."
+        },
+        "split": {
+          "label": "Split the Field Between Them",
+          "summary": "Divide the land equally to keep the peace."
+        },
+        "adjourn": {
+          "label": "Adjourn Until Feelings Cool",
+          "summary": "Delay the case until the pressure on the gate has passed."
+        }
+      },
+      "rules": [
+        {
+          "rationale": "'You shall not accept a bribe' (Exod 23:8) and 'you shall not be partial to the great' (Lev 19:15). The judge follows the evidence, and here it supports the poor man.",
+          "blessing": {
+            "title": "The Bench Is Not for Sale",
+            "effect": "The poor trust the court, and the rich learn silver cannot buy a ruling."
+          }
+        },
+        {
+          "rationale": "'You shall not be partial to a poor man in his dispute' (Exod 23:3) or show favouritism out of pity (Lev 19:15). The evidence supports the landowner, so the court rules for him.",
+          "blessing": {
+            "title": "Even-Handed Justice",
+            "effect": "The court is trusted by rich and poor alike because pity does not decide cases."
+          }
+        }
+      ]
+    },
+    "jud-weights": {
+      "titles": [
+        "Deceitful Weights",
+        "A Merchant and a Stranger",
+        "The Rigged Measure at {town}",
+        "One Law for the Alien"
+      ],
+      "frames": [
+        "At {town}, the elders find that {m} used {@fraud} to cheat {v}, {@victim}. {@hurt} {m} argues that {v} does not merit the same remedy as a native-born Israelite.",
+        "{v}, {@victim}, accuses the merchant {m}, who used {@fraud}. {@hurt} {m} claims {v} is not entitled to full restitution.",
+        "{v}, {@victim}, has found that {m} cheated him using {@fraud}. {@hurt} Before the elders of {town}, {m} argues that {v} is not entitled to full restitution."
+      ],
+      "evidence": "{@fraud.ev}; {@hurt.ev}.",
+      "witness": "Two Witnesses & Seized False Weights",
+      "hint": "The Torah has one standard for native and alien alike. Check whether anything beyond the fraud itself needs repaying.",
+      "axes": {
+        "fraud": {
+          "stones": {
+            "text": "rigged stone weights when selling grain",
+            "ev": "inaccurate weights seized"
+          },
+          "jar": {
+            "text": "an undersized measuring jar when selling oil",
+            "ev": "undersized measure seized"
+          },
+          "balance": {
+            "text": "a false balance when weighing silver",
+            "ev": "false balance seized"
+          }
+        },
+        "victim": {
+          "ger": {
+            "text": "a resident alien (ger)"
+          },
+          "labourer": {
+            "text": "a poor foreign day-labourer living among the tribes"
+          }
+        },
+        "hurt": {
+          "hit": {
+            "text": "When confronted, {m} also struck {v}, leaving him bruised and out of work for three days.",
+            "ev": "injury and lost work"
+          },
+          "nohit": {
+            "text": "{m} did nothing further, and {v} suffered no injury.",
+            "ev": "no injury"
+          }
+        }
+      },
+      "rulings": {
+        "full": {
+          "label": "Apply the Same Law: Restitution & Seize the Weights",
+          "summary": "Give {v} full restoration of what was taken and destroy the false measure."
+        },
+        "wages": {
+          "label": "Apply the Same Law: Restitution, Lost Wages & Seizure",
+          "summary": "Give {v} full restoration, pay for his lost time and healing, and destroy the false measure."
+        },
+        "half": {
+          "label": "Award Half-Compensation Due to Status",
+          "summary": "Apply reduced penalties as under neighbouring class-based codes."
+        },
+        "dismiss": {
+          "label": "Dismiss: Strangers Have No Standing",
+          "summary": "Restrict Mosaic civil protections to native-born Israelites."
+        },
+        "stripes": {
+          "label": "Administer 45 Stripes Without Compensation",
+          "summary": "Flog the merchant beyond the forty-stripe cap and award {v} nothing."
+        }
+      },
+      "rules": [
+        {
+          "rationale": "Leviticus 24:22 mandates one identical standard of law for the foreign resident and the native-born. Honest weights (Lev 19:35–36) and lost-time injury pay (Exod 21:18–19) apply in full.",
+          "blessing": {
+            "title": "One Law for All",
+            "effect": "Foreigners trust the tribes' courts, and honest trade thrives."
+          }
+        },
+        {
+          "rationale": "Leviticus 24:22 gives the resident alien the same law as the native-born, and false weights are an abomination (Lev 19:35–36; Deut 25:13–16). With no injury, full restitution and destruction of the measure complete the remedy.",
+          "blessing": {
+            "title": "Fair Trade Restored",
+            "effect": "Merchants know a cheat answers to the same court whoever he cheats."
+          }
+        }
+      ]
+    },
+    "jud-wages": {
+      "titles": [
+        "The Unpaid Labourer",
+        "Wages Held Overnight",
+        "{e}'s Workers",
+        "A Poor Man's Pay"
+      ],
+      "frames": [
+        "At {town}, {w}, {@worker}, complains that {e} {@delay}. {e} says he will settle 'when it suits him'.",
+        "{w}, {@worker}, brings {e} to the elders of {town}: {e} {@delay}.",
+        "{e} is accused at {town} of treating a worker unfairly. {w}, {@worker}, says {e} {@delay}."
+      ],
+      "evidence": "{@delay.ev}.",
+      "witness": "A Poor Labourer's Wage",
+      "hint": "How does the Torah treat a poor labourer's wage, and when is it due?",
+      "axes": {
+        "worker": {
+          "day": {
+            "text": "a poor day-labourer of the town"
+          },
+          "ger": {
+            "text": "a poor resident alien who hires himself out"
+          },
+          "shepherd": {
+            "text": "a poor hired shepherd"
+          }
+        },
+        "delay": {
+          "night": {
+            "text": "kept his day's wage overnight and refuses to pay it before morning",
+            "ev": "wage held overnight"
+          },
+          "week": {
+            "text": "has withheld his pay for a full week",
+            "ev": "wage withheld for a week"
+          },
+          "dock": {
+            "text": "deducted a third of the wage, claiming {w:he} 'owes goodwill'",
+            "ev": "wage docked without cause"
+          }
+        }
+      },
+      "rulings": {
+        "pay": {
+          "label": "Order the Full Wage Paid Before Sunset",
+          "summary": "Require {e} to pay in full on the same day, since the labourer depends on it."
+        },
+        "month": {
+          "label": "Let the Employer Pay at Month's End",
+          "summary": "Allow {e} to settle with all of his workers together at the end of the month, as suits him."
+        },
+        "deduct": {
+          "label": "Allow the Employer's Deduction",
+          "summary": "Let {e} keep the sum he says is owed to him in goodwill and pay only the balance."
+        },
+        "fine": {
+          "label": "Fine the Employer and Leave the Wage Unpaid",
+          "summary": "Take a fine for the elders from {e} but make no order that the wage itself be paid."
+        }
+      },
+      "rules": [
+        {
+          "rationale": "'You shall not keep the wages of a hired worker with you all night until the morning' (Lev 19:13). A poor man's wage is due the same day, before the sun sets, whether he is a countryman or an alien (Deut 24:14–15).",
+          "blessing": {
+            "title": "The Poor Man Fed",
+            "effect": "Labourers are paid on the day they earn, and the cry of the poor does not reach heaven against the gate."
+          }
+        }
+      ]
+    },
+    "jud-interest": {
+      "titles": [
+        "Interest on a Loan",
+        "The Foreign Merchant's Debt",
+        "{c} and {b}",
+        "A Loan Gone Sour at {town}"
+      ],
+      "frames": [
+        "At {town}, {c} sues for {amt} shekels of interest on a loan to {b}, {@borrower}. {c} says the contract plainly allows it.",
+        "{b}, {@borrower}, borrowed silver from {c} and now refuses to pay the {amt} shekels of interest. {c} appeals to the contract.",
+        "A debt has soured at {town}. {b}, {@borrower}, owes {c} money, and {c} insists on {amt} shekels of interest because the contract says so."
+      ],
+      "evidence": "{@borrower.ev}.",
+      "witness": "{@borrower.w}",
+      "hint": "Who is the borrower, and what is the loan for? The Torah does not treat every loan alike.",
+      "axes": {
+        "borrower": {
+          "poor": {
+            "text": "a poor neighbour who borrowed grain to feed his family",
+            "ev": "needy countryman",
+            "w": "Loan to a Poor Neighbour"
+          },
+          "ger": {
+            "text": "a poor resident alien who borrowed to survive the winter",
+            "ev": "needy resident alien",
+            "w": "Loan to a Poor Resident Alien"
+          },
+          "nokhri": {
+            "text": "a foreign merchant passing through who borrowed to buy trade goods",
+            "ev": "foreign commercial borrower",
+            "w": "Loan to a Foreign Merchant"
+          }
+        }
+      },
+      "rulings": {
+        "none": {
+          "label": "Strike the Interest; Principal Only",
+          "summary": "Order {b} to repay the principal and cancel any interest."
+        },
+        "ok": {
+          "label": "Permit the Agreed Interest",
+          "summary": "Enforce the contract exactly as written, with the interest included in the sum owed."
+        },
+        "double": {
+          "label": "Award Double Interest as a Penalty",
+          "summary": "Penalise {b} for the delay by awarding twice the interest named in the contract."
+        },
+        "cancel": {
+          "label": "Cancel the Debt Entirely",
+          "summary": "Forgive both the principal and the interest and declare the debt wiped out."
+        }
+      },
+      "rules": [
+        {
+          "rationale": "The Torah permits interest on loans to a foreigner (nokhri) engaged in trade (Deut 23:20). The ban on interest protects the needy, not commercial borrowers from abroad.",
+          "blessing": {
+            "title": "Commerce Respected",
+            "effect": "Trade with foreign merchants continues on clear terms."
+          }
+        },
+        {
+          "rationale": "No interest may be charged to a poor countryman (Exod 22:25) or to a resident alien in need (Lev 25:35–37). A loan to the needy is covenant kindness, not a business.",
+          "blessing": {
+            "title": "Kindness Protected",
+            "effect": "The poor can borrow without being crushed by interest."
+          }
+        }
+      ]
+    },
+    "jud-pledge": {
+      "titles": [
+        "The Creditor's Claim",
+        "A Debt and a Pledge",
+        "Collateral at {town}",
+        "A Pledge in Dispute"
+      ],
+      "frames": [
+        "At {town}, {b} complains about {c}, who {@pledge}. {c} says the debt is real and the pledge is his right.",
+        "{c} defends himself before the elders of {town}: he {@pledge}, since {b} owes him money.",
+        "{b} comes to the gate of {town} to complain about how {c} collects a debt: {c} {@pledge}."
+      ],
+      "evidence": "{@pledge.ev}.",
+      "witness": "A Dispute over Collateral",
+      "hint": "The Torah sets limits on what a creditor may take, when he must give it back, and how he may collect.",
+      "axes": {
+        "pledge": {
+          "cloak": {
+            "text": "took {b}'s only cloak as a pledge and keeps it overnight",
+            "ev": "poor man's only cloak held overnight"
+          },
+          "mill": {
+            "text": "seized the upper millstone of {b}'s hand-mill as security",
+            "ev": "millstone taken as pledge"
+          },
+          "widow": {
+            "text": "took a widow's garment as a pledge for her debt",
+            "ev": "widow's garment taken as pledge"
+          },
+          "door": {
+            "text": "barged into {b}'s house to pick out whatever he fancied as a pledge",
+            "ev": "creditor entered the debtor's house"
+          }
+        }
+      },
+      "rulings": {
+        "sunset": {
+          "label": "Return the Cloak Before Sunset",
+          "summary": "Require the creditor to hand it back by nightfall so the poor man can sleep in it."
+        },
+        "forbid": {
+          "label": "Forbid Taking It as a Pledge at All",
+          "summary": "Order the item returned; it is a livelihood or a protected person's garment."
+        },
+        "outside": {
+          "label": "Creditor Waits Outside; Debtor Brings It Out",
+          "summary": "Forbid entering the home and let the debtor choose what to hand over."
+        },
+        "keep": {
+          "label": "Let the Creditor Hold It Until Repaid",
+          "summary": "Enforce the pledge as agreed for as long as the debt lasts."
+        },
+        "forfeit": {
+          "label": "Forfeit the Item to the Creditor",
+          "summary": "Give the item to the creditor outright as payment."
+        }
+      },
+      "rules": [
+        {
+          "rationale": "A cloak taken in pledge must be returned before the sun goes down, because it is the poor man's only covering (Exod 22:26–27; Deut 24:12–13).",
+          "blessing": {
+            "title": "A Warm Night for the Poor",
+            "effect": "Creditors learn not to take what a man needs to live."
+          }
+        },
+        {
+          "rationale": "A mill or upper millstone may not be taken in pledge (Deut 24:6), and neither may a widow's garment (Deut 24:17), since these take away a person's livelihood or protection.",
+          "blessing": {
+            "title": "Livelihoods Protected",
+            "effect": "Creditors cannot strip the poor of their means of living."
+          }
+        },
+        {
+          "rationale": "The creditor must stay outside, and the debtor brings the pledge out to him (Deut 24:10–11), preserving the dignity and privacy of the home.",
+          "blessing": {
+            "title": "A Man's House Is His Own",
+            "effect": "Debtors keep their dignity even when they owe."
+          }
+        }
+      ]
+    },
+    "fam-kidnap": {
+      "titles": [
+        "The Kidnapped Pilgrim",
+        "A Captive in the Cellar",
+        "Chains on the Road to {town}",
+        "Stolen Away"
+      ],
+      "frames": [
+        "{k} ambushed a fellow Israelite, {v}, on the road to {town}. {@act}. {@proof}",
+        "At {town}, the elders hear that {k} seized {v}, a fellow Israelite. {@act}. {@proof}",
+        "{v}, a fellow Israelite, vanished on the road, and the elders of {town} suspect {k}. {@act}. {@proof}"
+      ],
+      "evidence": "{@act.ev}; {@proof.ev}.",
+      "witness": "{@proof.w}",
+      "hint": "Weigh how serious the Torah considers the offence, and also whether the court has the proof it requires.",
+      "axes": {
+        "act": {
+          "holding": {
+            "text": "{k} bound {v} in chains and was holding him in a cellar while negotiating his sale to foreign caravan traders",
+            "ev": "victim held for sale"
+          },
+          "sold": {
+            "text": "{k} had already sold {v} to a passing caravan, and {v} was recovered at the border",
+            "ev": "victim already sold"
+          },
+          "labour": {
+            "text": "{k} forced {v} to work in his fields as a slave without pay",
+            "ev": "victim forced into slavery"
+          }
+        },
+        "proof": {
+          "two": {
+            "text": "Two men who rescued {v} testify to what they saw.",
+            "ev": "two eyewitnesses",
+            "w": "Two Witnesses & Victim Rescued"
+          },
+          "one": {
+            "text": "Only {v}'s own word supports the charge; nobody else saw anything.",
+            "ev": "the victim's word alone",
+            "w": "Victim's Word Alone"
+          }
+        }
+      },
+      "rulings": {
+        "death": {
+          "label": "Sentence {k} to Death",
+          "summary": "Impose the capital penalty for kidnapping a person for sale or forced service."
+        },
+        "price": {
+          "label": "Order Double the Sale Price",
+          "summary": "Treat the abduction as an economic offence and assess a money penalty."
+        },
+        "stripes": {
+          "label": "Sentence {k} to 39 Stripes",
+          "summary": "Flog {k} and release him."
+        },
+        "serve": {
+          "label": "Bind {k} to Temporary Servitude",
+          "summary": "Make {k} serve {v} for a year to match his captivity."
+        },
+        "acquit": {
+          "label": "Bar Conviction for Want of Witnesses",
+          "summary": "A single accuser's word cannot support a capital sentence."
+        }
+      },
+      "rules": [
+        {
+          "rationale": "Even for a capital crime like kidnapping, conviction needs two witnesses (Deut 19:15). A lone accuser, however credible, cannot carry the sentence.",
+          "blessing": {
+            "title": "Process Over Passion",
+            "effect": "The court holds to its evidence rule even in an ugly case."
+          }
+        },
+        {
+          "rationale": "Whereas neighbouring ancient Near Eastern codes treated abduction as an economic offence, Exodus 21:16 and Deuteronomy 24:7 make kidnapping a capital crime, whether the victim has been sold or is still found in the kidnapper's possession.",
+          "blessing": {
+            "title": "Liberty Defended",
+            "effect": "Every traveller on the roads of Israel is safer."
+          }
+        }
+      ]
+    },
+    "fam-parents": {
+      "titles": [
+        "Honour Your Father",
+        "{c} and His Aged Parents",
+        "A Family Matter at {town}?",
+        "Words and Blows at Home"
+      ],
+      "frames": [
+        "Two elders of {town} testify before the court: {@act}. {c} claims that family disputes should remain private.",
+        "At {town}, {c} is brought before the gate. {@act}. {c} says it is a private matter between him and his parents.",
+        "The elders of {town} are asked to judge {c} over how he treated his parents. {@act}. {c} says it is a private family matter."
+      ],
+      "evidence": "{@act.ev}.",
+      "witness": "{@act.w}",
+      "hint": "Look closely at what {c} actually did and whether he meant any harm.",
+      "axes": {
+        "act": {
+          "both": {
+            "text": "{c} viciously struck his aged father with intent to injure and publicly cursed both parents at the gate",
+            "ev": "vicious assault and public reviling",
+            "w": "Two Witnesses: Attack & Curse"
+          },
+          "struck": {
+            "text": "{c} viciously struck his aged father with intent to injure",
+            "ev": "vicious assault on a parent",
+            "w": "Two Witnesses: Vicious Assault"
+          },
+          "cursed": {
+            "text": "{c} publicly reviled his father and mother before the whole gate, though he never touched them",
+            "ev": "public reviling of parents",
+            "w": "Two Witnesses: Public Reviling"
+          },
+          "accident": {
+            "text": "{c} stumbled while helping his aged father down a flight of steps, and his father fell and was bruised",
+            "ev": "accidental fall while helping",
+            "w": "Two Witnesses: Accident"
+          }
+        }
+      },
+      "rulings": {
+        "death": {
+          "label": "Pass the Sentence of Death",
+          "summary": "Enforce the capital statute for viciously striking or cursing parents."
+        },
+        "pay": {
+          "label": "Pay Medical Expenses & Apologise",
+          "summary": "Treat the matter as a neighbourly misfortune with compensation and an apology."
+        },
+        "disinherit": {
+          "label": "Disinherit and Give 39 Stripes",
+          "summary": "Remove the son's inheritance share without a capital penalty."
+        },
+        "karet": {
+          "label": "Leave Entirely to Divine Karet",
+          "summary": "Take no human judicial action."
+        },
+        "private": {
+          "label": "Rule It a Private Family Matter",
+          "summary": "Decline to hear the case at the gate."
+        }
+      },
+      "rules": [
+        {
+          "rationale": "The capital statute covers the vicious blow (Hebrew naka) and cursing. A stumble while helping, with no intent to harm, is not an offence against the fifth commandment; the son pays any harm and makes amends.",
+          "blessing": {
+            "title": "Intent Weighed",
+            "effect": "A dutiful son is not punished for an accident."
+          }
+        },
+        {
+          "rationale": "The verb naka in Exodus 21:15 signifies a vicious, injurious assault, and cursing a parent (Exod 21:17; Lev 20:9) is equally capital, upholding the fifth commandment and protecting aged parents.",
+          "blessing": {
+            "title": "Parents Protected",
+            "effect": "Honour for the aged is preserved; the vulnerable are safe in their own homes."
+          }
+        }
+      ]
+    },
+    "fam-servant": {
+      "titles": [
+        "The Seventh Year",
+        "A Servant Asks for His Freedom",
+        "{s}'s Six Years of Service",
+        "At the Doorpost"
+      ],
+      "frames": [
+        "At {town}, {s}, a Hebrew who sold himself to {m} for debt, has served six full years. {@case}",
+        "{s} comes before the elders of {town}: he entered {m}'s service for debt six years ago. {@case}",
+        "{s} comes before the judges of {town} to settle his status with {m}. He has served six full years. {@case}",
+        "At {town}, the judges are asked to rule on {s}'s status after six years with {m}. {@case}"
+      ],
+      "evidence": "{@case.ev}.",
+      "witness": "{@case.w}",
+      "hint": "Look at how he came into service and what he now says he wants.",
+      "axes": {
+        "case": {
+          "alone": {
+            "text": "He came alone and now asks to go free in the seventh year.",
+            "ev": "came alone; seeks release",
+            "w": "Served Six Years; Came Alone"
+          },
+          "wife": {
+            "text": "He came into service already married to {w}, and asks to go free with her.",
+            "ev": "came with his wife",
+            "w": "Served Six Years; Came with Wife"
+          },
+          "master": {
+            "text": "While in service, {m} gave him {w} as a wife, and they have two children. {s} asks to go free.",
+            "ev": "wife given by master; two children",
+            "w": "Wife Given by the Master"
+          },
+          "love": {
+            "text": "He declares: 'I love my master, my wife and my children; I will not go out free.'",
+            "ev": "servant voluntarily chooses to stay",
+            "w": "Servant Declares Love for Master"
+          }
+        }
+      },
+      "rulings": {
+        "alone": {
+          "label": "Free Him in the Seventh Year Without Payment",
+          "summary": "Release {s} with no payment demanded."
+        },
+        "withwife": {
+          "label": "Free Him Together with the Wife He Brought",
+          "summary": "Release {s} and {w} together."
+        },
+        "stay": {
+          "label": "Free Him Alone; Wife and Children Stay",
+          "summary": "{s} goes free; the wife and children given by the master remain with {m}."
+        },
+        "pierce": {
+          "label": "Pierce His Ear at the Doorpost; Serve Permanently",
+          "summary": "Bring him to the judges, pierce his ear, and let him serve for life."
+        },
+        "extend": {
+          "label": "Hold Him Until the Full Debt Is Repaid",
+          "summary": "Deny release until every shekel owed has been worked off."
+        },
+        "sell": {
+          "label": "Sell Him On to Foreign Traders",
+          "summary": "Treat {s} as {m}'s chattel and sell him abroad."
+        }
+      },
+      "rules": [
+        {
+          "rationale": "A Hebrew servant serves six years and goes out free in the seventh, without payment (Exod 21:2; Deut 15:12).",
+          "blessing": {
+            "title": "A Fresh Start",
+            "effect": "Servitude has a time limit, and families can rebuild."
+          }
+        },
+        {
+          "rationale": "If he came with a wife, she goes out with him (Exod 21:3).",
+          "blessing": {
+            "title": "Families Kept Together",
+            "effect": "A man's household leaves with him."
+          }
+        },
+        {
+          "rationale": "If the master gave him a wife and she bore children, the wife and children belong to the master, and the man goes out alone (Exod 21:4).",
+          "blessing": {
+            "title": "The Law Applied as Written",
+            "effect": "The court holds to the text's distinction, however hard."
+          }
+        },
+        {
+          "rationale": "A servant who declares he loves his master, wife and children and will not go free is brought to the judges and the doorpost; his ear is pierced and he serves permanently (Exod 21:5–6).",
+          "blessing": {
+            "title": "Choice Honoured",
+            "effect": "A man's freely made choice is recorded before the judges."
+          }
+        }
+      ]
+    },
+    "fam-runaway": {
+      "titles": [
+        "The Runaway at {town}",
+        "Shelter at the Gate",
+        "A Master's Demand",
+        "{s} Escapes"
+      ],
+      "frames": [
+        "{s} escaped from {m}'s harsh service and took refuge in {town}, where {h} gave him a place to stay. {@claim}",
+        "At {town}, {m} arrives {@claim} {s} had fled his service, and {h} sheltered him.",
+        "{h} of {town} has taken in {s}, who fled the harsh service of {m}. {@claim}",
+        "{m} arrives at {town} in pursuit of {s}, his runaway servant, who is now sheltering with {h}. {@claim}"
+      ],
+      "evidence": "{@claim.ev}.",
+      "witness": "A Runaway Servant Sheltered",
+      "hint": "Remember how the Torah treats someone who flees oppression and where neighbours' duty lies.",
+      "axes": {
+        "claim": {
+          "return": {
+            "text": "{m} demands that {s} be handed back in chains.",
+            "ev": "master demands return"
+          },
+          "bounty": {
+            "text": "{m} offers a reward of {amt} shekels to whoever brings {s} back.",
+            "ev": "bounty offered"
+          },
+          "punish": {
+            "text": "{m} demands that {h} be punished for harbouring his property.",
+            "ev": "harbourer accused"
+          }
+        }
+      },
+      "rulings": {
+        "shelter": {
+          "label": "Let {s} Dwell Freely Among Them",
+          "summary": "Refuse to return {s}; he may settle wherever he chooses and must not be oppressed."
+        },
+        "return": {
+          "label": "Return {s} to His Master {m}",
+          "summary": "Hand {s} back to {m} as his property, bound if need be, and close the matter."
+        },
+        "execute": {
+          "label": "Execute Whoever Harboured Him",
+          "summary": "Put {h} to death for sheltering a runaway servant, as the neighbouring codes would."
+        },
+        "fine": {
+          "label": "Fine {h} {amt} Shekels and Send {s} Back",
+          "summary": "Penalise {h} for harbouring the servant and return {s} to {m}'s service."
+        }
+      },
+      "rules": [
+        {
+          "rationale": "'You shall not give up to his master a servant who has escaped from his master to you' (Deut 23:15–16). He dwells where he chooses, and you must not oppress him. This reverses ANE codes that made harbouring a runaway a capital crime.",
+          "blessing": {
+            "title": "A Haven for the Oppressed",
+            "effect": "Israel is known as a refuge for those fleeing harsh service."
+          }
+        }
+      ]
+    },
+    "fam-inheritance": {
+      "titles": [
+        "The Daughters' Claim",
+        "Two Sons, One Double Portion",
+        "An Estate Without Heirs",
+        "{f}'s Land"
+      ],
+      "frames": [
+        "At {town}, the elders must settle the estate of {f}. {@case}",
+        "{f} has died, and the elders of {town} are asked to divide his estate. {@case}",
+        "The household of {f} is in turmoil at {town}. {@case} The elders must say who inherits.",
+        "Kin crowd the gate of {town} as the elders sit over the estate of {f}. {@case}"
+      ],
+      "evidence": "{@case.ev}.",
+      "witness": "{@case.w}",
+      "hint": "Inheritance follows a legal order, not the dead man's preferences.",
+      "axes": {
+        "case": {
+          "daughters": {
+            "text": "He left five daughters and no sons. His brother {b} claims all the land.",
+            "ev": "no sons; daughters survive",
+            "w": "No Sons; Daughters Survive"
+          },
+          "firstborn": {
+            "text": "He had two sons: {s1}, the firstborn, son of his unloved wife, and {s2}, son of his favourite wife. Before he died he said {s2} should have the firstborn's double portion.",
+            "ev": "firstborn is the son of the unloved wife",
+            "w": "Firstborn vs. Favourite Son"
+          },
+          "none": {
+            "text": "He died with no children at all. The sanctuary and his brother {b} both claim the estate.",
+            "ev": "no children",
+            "w": "No Children; Brothers Survive"
+          }
+        }
+      },
+      "rulings": {
+        "daughters": {
+          "label": "The Daughters Inherit Their Father's Land",
+          "summary": "Give the estate to {f}'s daughters, since he left no son."
+        },
+        "firstborn": {
+          "label": "{s1} the Firstborn Takes the Double Portion",
+          "summary": "Honour the firstborn's right regardless of the father's affection."
+        },
+        "brothers": {
+          "label": "The Estate Passes to His Brothers",
+          "summary": "With no children, give the land to {f}'s brothers."
+        },
+        "loved": {
+          "label": "{s2} the Favourite Son Takes the Double Portion",
+          "summary": "Honour the dying father's wish for his favourite wife's son."
+        },
+        "temple": {
+          "label": "The Estate Goes to the Sanctuary",
+          "summary": "Rule that land without a direct heir belongs to the sanctuary."
+        },
+        "equal": {
+          "label": "Divide Equally Among All Claimants",
+          "summary": "Split the estate among everyone who has made a claim."
+        }
+      },
+      "rules": [
+        {
+          "rationale": "If a man dies with no son, his inheritance passes to his daughters (Num 27:8), as in the case of the daughters of Zelophehad.",
+          "blessing": {
+            "title": "Daughters Provided For",
+            "effect": "A family's land stays within the family."
+          }
+        },
+        {
+          "rationale": "The firstborn is the first of the man's strength and receives a double portion, even if his mother is the unloved wife (Deut 21:15–17). The father may not give the right to the son of the favourite.",
+          "blessing": {
+            "title": "Favouritism Refused",
+            "effect": "A father's affection cannot override the law of inheritance."
+          }
+        },
+        {
+          "rationale": "If a man has neither son nor daughter, his inheritance goes to his brothers (Num 27:9).",
+          "blessing": {
+            "title": "The Clan Land Preserved",
+            "effect": "The estate stays within the family line."
+          }
+        }
+      ]
+    },
+    "sac-karet": {
+      "titles": [
+        "Secret Leaven, Hidden Blood",
+        "A Sin Without Witnesses",
+        "The Householder's Confession",
+        "Cut Off from the People?"
+      ],
+      "frames": [
+        "After the feast, {p} of {town} comes forward and confesses that {@sin}. {@intent} There were no human witnesses and no prior warning.",
+        "{p} confesses privately to the elders of {town} that {@sin}. {@intent} No two witnesses saw it, and no court warned him beforehand.",
+        "{p} of {town} asks the elders to rule on his conscience: {@sin}. {@intent} Nobody else knows of it."
+      ],
+      "evidence": "{@intent.ev}; no human eyewitnesses.",
+      "witness": "Private Confession (No Court Warning)",
+      "hint": "In sacral law the penalty turns on whether the sinner knew what he was doing.",
+      "axes": {
+        "sin": {
+          "leaven": {
+            "text": "he ate leavened bread during the Feast of Unleavened Bread"
+          },
+          "blood": {
+            "text": "he consumed animal blood at a private meal"
+          },
+          "fat": {
+            "text": "he ate the forbidden fat of an ox"
+          }
+        },
+        "intent": {
+          "defiant": {
+            "text": "He admits he knew the law perfectly well and did it deliberately.",
+            "ev": "deliberate, high-handed sin"
+          },
+          "unwitting": {
+            "text": "He says he did not know: a servant had mixed it into the dish without telling him.",
+            "ev": "unwitting sin"
+          }
+        }
+      },
+      "rulings": {
+        "karet": {
+          "label": "Declare Liable to Karet",
+          "summary": "Recognise Karet, cutting off from the people, as the sanction under Heaven for deliberate sin."
+        },
+        "offering": {
+          "label": "Appoint a Sin Offering for the Error",
+          "summary": "Direct {p} to bring a year-old female goat as atonement for the unwitting sin."
+        },
+        "burn": {
+          "label": "Execute Immediately by Burning",
+          "summary": "Sentence {p} to death by fire at the gate, as for the gravest sacral crimes."
+        },
+        "fivefold": {
+          "label": "Levy a Fivefold Livestock Fine",
+          "summary": "Impose the stolen-ox monetary multiplier on {p}, payable to the priests of the sanctuary."
+        },
+        "stripes": {
+          "label": "Administer 45 Stripes at the Gate",
+          "summary": "Exceed forty stripes at the gate to match the gravity of a sacral offence."
+        }
+      },
+      "rules": [
+        {
+          "rationale": "An individual who sins unintentionally brings a year-old female goat as a sin offering (Num 15:27–29; Lev 4:27–28). Karet is reserved for deliberate, high-handed sin.",
+          "blessing": {
+            "title": "Mercy for the Unwitting",
+            "effect": "The error is atoned for and the man restored to the community."
+          }
+        },
+        {
+          "rationale": "Deliberately eating blood or leaven carries Karet ('cut off from one's people'), not judicial execution (Exod 12:15, 19; Lev 7:27; 17:10–14; Num 15:30–31). Scholars debate whether Karet is expulsion (Hobson 2010) or divine excision (Milgrom; the Talmud), yet agree human tribunals do not execute for it.",
+          "blessing": {
+            "title": "Heaven's Jurisdiction Honoured",
+            "effect": "The court does not claim a penalty that belongs to Heaven."
+          }
+        }
+      ]
+    },
+    "sac-witnessed": {
+      "titles": [
+        "Firewood on the Sabbath",
+        "Open Defiance at {town}",
+        "The Molech Enticer",
+        "High-Handed Sin"
+      ],
+      "frames": [
+        "At {town}, a man named {p} stands accused: {@crime}. {@wit}",
+        "{p} is brought before the elders of {town}. {@crime}. {@wit}",
+        "A scandal grips {town}, where {p} is said to have acted in defiance: {@crime}. {@wit}"
+      ],
+      "evidence": "{@crime.ev}; {@wit.ev}.",
+      "witness": "{@wit.w}",
+      "hint": "Can a human court act on this evidence? Distinguish what the court can do from what belongs to Heaven.",
+      "axes": {
+        "crime": {
+          "sabbath": {
+            "text": "he deliberately gathered firewood on the Sabbath in open defiance",
+            "ev": "high-handed Sabbath breach"
+          },
+          "molech": {
+            "text": "he publicly enticed neighbours to give their children to Molech",
+            "ev": "open Molech enticement"
+          }
+        },
+        "wit": {
+          "two": {
+            "text": "Two eyewitnesses who formally warned him testify to the act.",
+            "ev": "two eyewitnesses after formal warning",
+            "w": "Two Eyewitnesses After Formal Warning"
+          },
+          "none": {
+            "text": "But the report comes only from a traveller who saw nothing himself, and no one will testify.",
+            "ev": "no eyewitness will testify",
+            "w": "No Eyewitness Will Testify"
+          }
+        }
+      },
+      "rulings": {
+        "stone": {
+          "label": "Judicial Stoning, Witnesses Casting First",
+          "summary": "Impose community stoning, with the witnesses accountable for their testimony."
+        },
+        "karet": {
+          "label": "No Human Sentence; Leave It to Karet",
+          "summary": "The court cannot convict without witnesses, so the matter stands under divine excision."
+        },
+        "offering": {
+          "label": "Accept a {amt}-Shekel Sanctuary Offering",
+          "summary": "Permit a sin-offering ransom to cover the high-handed act."
+        },
+        "refuge": {
+          "label": "Exile to a City of Refuge",
+          "summary": "Treat the public act as an unintentional error."
+        }
+      },
+      "rules": [
+        {
+          "rationale": "Where Sabbath desecration or Molech worship is overt and witnessed, the Torah commands stoning, with eyewitnesses casting the first stones (Num 15:35; Deut 17:7), and Karet stands if the community fails to act (Lev 20:3–5).",
+          "blessing": {
+            "title": "The Law Upheld Openly",
+            "effect": "Open defiance is answered by the community acting under the law."
+          }
+        },
+        {
+          "rationale": "Without two eyewitnesses a human court cannot convict (Deut 17:6; 19:15). The offence is not forgotten: it stands under the divine sanction of Karet (Lev 20:3–5), but the court takes no human action.",
+          "blessing": {
+            "title": "Humility Before Heaven",
+            "effect": "The court avoids condemning on rumour and leaves what it cannot prove to Heaven."
+          }
+        }
+      ]
+    },
+    "sac-second-passover": {
+      "titles": [
+        "The Missed Passover",
+        "A Month Late",
+        "{p} and the Feast",
+        "Unclean on the Fourteenth"
+      ],
+      "frames": [
+        "At {town}, the elders are asked what to do about {p}, who did not keep the Passover on its day. {@reason}",
+        "After the feast, {p} of {town} stands before the elders. {@reason}",
+        "{p} of {town} missed the Passover and asks the elders what is required of him. {@reason}",
+        "A question of the feast reaches the elders of {town}: {p} did not keep the Passover on its day. {@reason}"
+      ],
+      "evidence": "{@reason.ev}.",
+      "witness": "{@reason.w}",
+      "hint": "Was he unable to keep it, or unwilling?",
+      "axes": {
+        "reason": {
+          "unclean": {
+            "text": "He had touched a dead body two days earlier and was ritually unclean on the day.",
+            "ev": "unclean through a corpse",
+            "w": "Unclean Through a Corpse"
+          },
+          "journey": {
+            "text": "He was away on a distant journey when the feast fell.",
+            "ev": "on a distant journey",
+            "w": "On a Distant Journey"
+          },
+          "neglect": {
+            "text": "He was clean and at home, but simply chose not to keep it.",
+            "ev": "clean and at home; neglected deliberately",
+            "w": "Clean and at Home"
+          }
+        }
+      },
+      "rulings": {
+        "second": {
+          "label": "Keep the Passover One Month Later",
+          "summary": "Appoint the fourteenth day of the second month for {p} to keep the feast."
+        },
+        "karet": {
+          "label": "Declare Liable to Karet",
+          "summary": "Hold {p} to be cut off from his people for neglecting the feast."
+        },
+        "exempt": {
+          "label": "Exempt Him for This Year",
+          "summary": "Excuse {p} from any obligation this year and set no make-up date for the feast."
+        },
+        "fine": {
+          "label": "Fine Him and Allow No Make-Up Date",
+          "summary": "Levy a fine on {p} for missing the feast and treat the matter as closed."
+        }
+      },
+      "rules": [
+        {
+          "rationale": "A man who is clean and not on a journey, yet neglects the Passover, is cut off from his people (Num 9:13).",
+          "blessing": {
+            "title": "Deliberate Neglect Not Excused",
+            "effect": "The covenant feast keeps its weight."
+          }
+        },
+        {
+          "rationale": "Those unclean through a corpse or on a distant journey may keep the Passover a month later, on the fourteenth day of the second month (Num 9:6–11).",
+          "blessing": {
+            "title": "Mercy for Genuine Inability",
+            "effect": "Those who could not keep the feast on its day still can."
+          }
+        }
+      ]
+    }
+  },
+  "slotValues": {
+    "the threshing floor": "the threshing floor",
+    "the boundary wall": "the boundary wall",
+    "the sheep-fold gate": "the sheep-fold gate",
+    "the village well": "the village well",
+    "the vineyard terrace": "the vineyard terrace",
+    "the olive press": "the olive press",
+    "the terebinth grove": "the terebinth grove",
+    "the stone quarry": "the stone quarry",
+    "the spice market": "the spice market",
+    "the ford of the stream": "the ford of the stream"
+  }
+}

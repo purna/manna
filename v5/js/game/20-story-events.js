@@ -14,6 +14,29 @@ function storyNode(tag, text, parent, cls){
 }
 function storyIcon(kind, parent){
   const paths = {
+    lamp:["M5 15h14l-2 5H7z M12 3q5 5 0 9q-5-4 0-9z","M9 16h6M12 12v3"],
+    basket:["M3 9h18l-3 12H6z","M7 9l5-6 5 6M8 12l1 6M12 12v6M16 12l-1 6"],
+    shield:["M12 2l9 4v6q0 6-9 10-9-4-9-10V6z","M12 5v13M7 10h10"],
+    scales:["M11 3h2v17h6v2H5v-2h6z M2 13h8l-2 4H4z M14 13h8l-2 4h-4z","M3 13l3-7 3 7M15 13l3-7 3 7M5 6h14"],
+    mountain:["M1 21L10 4l5 10 3-5 5 12z","M7 10l3 3 3-3M15 14l2 2 2-2"],
+    tablets:["M2 7a4 4 0 0 1 8 0v14H2z M14 7a4 4 0 0 1 8 0v14h-8z","M4 10h4M4 14h4M4 18h4M16 10h4M16 14h4M16 18h4"],
+    calf:["M3 5l5 2h8l5-2-3 6v5l-3 4H9l-3-4v-5z","M9 11h1M14 11h1M9 17h6M3 5l4 2M21 5l-4 2"],
+    broken:["M2 7a4 4 0 0 1 8 0v6l-4 1 4 4v3H2z M14 7a4 4 0 0 1 8 0v14h-8v-6l4-2-4-4z","M4 10h4M4 18h2M16 10h4M17 19h3"],
+    hands:["M2 12l4-3 5 5 1-2 1 2 5-5 4 3-3 7H5z","M4 13l5 4M20 13l-5 4M12 3v5M6 5l3 3M18 5l-3 3"],
+    sun:["M12 5a7 7 0 1 1 0 14 7 7 0 0 1 0-14z","M12 1v2M12 21v2M1 12h2M21 12h2M4 4l2 2M18 18l2 2M4 20l2-2M18 6l2-2"],
+    tent:["M2 21L12 3l10 18z","M12 10l-5 11h10zM2 21h20"],
+    tools:["M4 3l6 2-1 5-5 1-2-4z M8 10l3-3 11 12-3 3z M17 2l5 5-3 3-5-5z M13 10l2 2-9 10-4-4z","M5 6l3 2M17 5l2 2"],
+    ark:["M3 9h18v10H3z M2 7h20v2H2z M5 5l4-3 3 5 3-5 4 3v2H5z","M1 15h22M7 10v9M17 10v9"],
+    incense:["M5 15h14l-3 6H8z M10 12q-4-4 0-6t0-4h3q3 3 0 6t1 4z","M4 15h16M9 18h6"],
+    people:["M12 2a3 3 0 1 1 0 6 3 3 0 0 1 0-6z M6 21v-6a6 6 0 0 1 12 0v6z M2 7a2 2 0 1 1 4 0 2 2 0 0 1-4 0z M18 7a2 2 0 1 1 4 0 2 2 0 0 1-4 0z M1 19v-6a3 3 0 0 1 5-2v8z M18 11a3 3 0 0 1 5 2v6h-5z","M12 13v6"],
+    cloud:["M4 17a4 4 0 0 1 0-8q1-5 6-5 5 0 6 5a4 4 0 0 1 4 8z","M8 20h8M9 13h6"],
+    flame:["M12 2c2 5 6 7 7 12a7 7 0 0 1-14 0c0-4 3-7 7-12z","M12 10c3 4 4 6 0 9-4-3-3-5 0-9z"],
+    grapes:["M8 5h8l-4 4z M5 9a4 4 0 1 1 4 4 4 4 0 0 1-4-4z M15 9a4 4 0 1 1-4 4 4 4 0 0 1 4-4z M12 13a4 4 0 1 1 0 8 4 4 0 0 1 0-8z","M12 5V2l4 1"],
+    hourglass:["M5 2h14v3l-5 7 5 7v3H5v-3l5-7-5-7z","M8 4h8M8 20h8M10 9h4"],
+    staff:["M10 2h3v20h-3z M13 7q7-5 8-2-1 5-8 5z M10 12q-7-6-8-3 0 5 8 6z","M15 7l4-2M8 12l-4-2"],
+    route:["M2 4a3 3 0 1 1 6 0q0 2-3 5-3-3-3-5z M16 15a3 3 0 1 1 6 0q0 2-3 5-3-3-3-5z","M5 10h7q4 0 4 3v1M9 20h8"],
+    serpent:["M11 2h2v20h-2z M5 3q9-4 13 1t-2 7l-6 2q-4 2 0 3l6 1v3l-7-1q-8-3-2-8l7-3q5-3-3-3L7 7z","M8 4h1M16 20h-2"],
+    music:["M9 4l12-2v14h-3V7l-6 1v12H9z M6 16a3 3 0 1 1 0 6 3 3 0 0 1 0-6z M15 12a3 3 0 1 1 0 6 3 3 0 0 1 0-6z","M12 5l6-1"],
     morale:['M12 21s-9-5.5-9-12a5 5 0 0 1 9-3 5 5 0 0 1 9 3c0 6.5-9 12-9 12Z','M6 12h3l2-4 2 7 2-3h3'],
     health:['M5 3h14v18H5z','M12 7v10M7 12h10'],
     faith:['M12 2l8 9-8 11-8-11z','M12 6v12M8 11h8'],
@@ -34,17 +57,19 @@ function storyButton(label, action, parent, cls){
   btn.type = 'button'; btn.dataset.eventAction = action;
   return btn;
 }
-function storyPanel(title, kicker, intro){
+function storyPanel(title, kicker, intro, icon = 'scroll'){
   $('eventTitle').textContent = title;
-  storyIcon('scroll',$('eventTitle'));
+  storyIcon(icon,$('eventTitle'));
   $('eventKicker').textContent = kicker;
   $('eventText').textContent = intro || '';
+  $('eventText').hidden = !intro;
   $('eventList').replaceChildren();
   $('eventList').classList.remove('split');
   $('eventChoices').replaceChildren();
   $('eventChoices').classList.remove('story-choice-grid');
   $('eventOverlay').classList.add('open');
   $('eventTitle').tabIndex = -1;
+  $('eventOverlay').querySelector('.panel-body').scrollTop = 0;
   $('eventTitle').focus({preventScroll:true});
 }
 function storyEffects(parent, record){
@@ -67,7 +92,8 @@ function storyRender(error){
   const ev = MannaStory.byId.get(state.story.pendingId);
   if (!ev) return;
   const record = state.story.completed[ev.id];
-  storyPanel(storyText(ev.id,'title'), storyDate(ev.day)+' · '+storyText(ev.id,'reference'), storyText(ev.id,'intro'));
+  const chapter = t('story.chapter.'+ev.chapter);
+  storyPanel(storyText(ev.id,'title'), chapter+' · '+storyDate(ev.day)+' · '+storyText(ev.id,'reference'), record ? '' : storyText(ev.id,'intro'), ev.icon);
   const body = $('eventList'), actions = $('eventChoices');
   if (error) storyNode('li', t('story.savedError'), body, 'story-down');
   if (record){
@@ -79,7 +105,7 @@ function storyRender(error){
     storyButton('story.continue','story:continue',actions,'primary');
   } else {
     const item = storyNode('li', null, body);
-    storyNode('h3', t('story.prompt'), item);
+    storyNode('h3', storyText(ev.id,'prompt'), item);
     const choices = storyNode('div',null,item,'story-choice-grid');
     for (const choice of ev.choices){
       const btn = storyButton('story.'+ev.id+'.'+choice.id,'story:select:'+choice.id,choices,'story-option');
@@ -173,8 +199,13 @@ async function handleEventAction(action){
   if (action.startsWith('story:select:') && state.story.phase === 'choosing'){
     const selection = action.slice('story:select:'.length);
     if (ev.choices.some(c => c.id === selection)){
-      storyChoice = selection; storyRender();
-      $('eventList').querySelector('button.selected')?.focus({preventScroll:true});
+      storyChoice = selection;
+      for (const btn of $('eventList').querySelectorAll('button.story-option')){
+        const selected = btn.dataset.eventAction === action;
+        btn.setAttribute('aria-pressed',String(selected));
+        btn.classList.toggle('selected',selected);
+      }
+      $('eventChoices').querySelector('button[data-event-action="story:confirm"]').disabled = false;
     }
     return;
   }
@@ -205,8 +236,10 @@ function renderStoryChronicle(){
     if (!record) continue;
     const item = storyNode('li',null,body,'story-chronicle-item');
     const details = storyNode('details',null,item);
-    storyNode('summary',storyDate(ev.day)+' · '+storyText(ev.id,'title'),details);
-    storyNode('p',storyText(ev.id,'reference'),details,'story-muted');
+    const summary = storyNode('summary',storyDate(ev.day)+' · '+storyText(ev.id,'title'),details);
+    storyIcon(ev.icon,summary);
+    storyNode('p',t('story.chapter.'+ev.chapter)+' · '+storyText(ev.id,'reference'),details,'story-muted');
+    storyNode('p',storyText(ev.id,'intro'),details);
     storyNode('p',storyText(ev.id,'reveal'),details);
     if (record.choiceId) storyNode('p',t('story.decision')+': '+storyText(ev.id,record.choiceId),details);
     storyEffects(details,record);
@@ -221,3 +254,30 @@ I18N.onChange(() => {
   $('campStoryChronicle').textContent = t('story.chronicle');
 });
 I18N.ready.then(() => { $('campStoryChronicle').textContent = t('story.chronicle'); });
+
+function storyModalKey(e){
+  if (!['event','story-chronicle'].includes(state.mode)) return false;
+  if (e.key === 'Escape'){
+    e.preventDefault();
+    if (state.mode === 'story-chronicle') void handleEventAction('story:close-chronicle');
+    return true;
+  }
+  const overlay = $('eventOverlay');
+  const focusable = [...overlay.querySelectorAll('button:not(:disabled), summary')].filter(el => el.getClientRects().length);
+  if (e.key === 'Tab'){
+    const n = focusable.indexOf(document.activeElement);
+    if (!focusable.length){ e.preventDefault(); return true; }
+    if (n < 0 || (!e.shiftKey && n === focusable.length-1) || (e.shiftKey && n === 0)){
+      e.preventDefault(); focusable[e.shiftKey ? focusable.length-1 : 0].focus();
+    }
+  } else if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key) && e.target.matches?.('.story-option')){
+    const opts = [...overlay.querySelectorAll('.story-option:not(:disabled)')];
+    const n = opts.indexOf(e.target);
+    if (n >= 0 && opts.length){
+      e.preventDefault();
+      opts[(n + (['ArrowUp','ArrowLeft'].includes(e.key) ? -1 : 1) + opts.length) % opts.length].focus();
+    }
+  }
+  // Let native Space/Enter activate focused buttons, never gameplay shortcuts.
+  return true;
+}

@@ -80,7 +80,7 @@ async function i18nLoadEvents(lang){
     if (!data || typeof data !== 'object' || !data['story.chronicle']) return false;
     if (lang === 'en' && typeof STORY_SEQUENCE !== 'undefined'){
       for (const event of STORY_SEQUENCE){
-        for (const key of ['title','intro','reveal','reference',...event.choices.map(c=>c.id)]){
+        for (const key of ['title','intro','prompt','reveal','reference',...event.choices.map(c=>c.id)]){
           if (typeof data['story.'+event.id+'.'+key] !== 'string') return false;
         }
       }

@@ -862,6 +862,7 @@ function endDay(){
     // Condition tracks (health, food, water, faith, order) move for explained
     // reasons; any track reaching zero ends the campaign.
     if (window.MannaWeekly && state.weekly){
+      const wt = state.monthTracking || {};
       const weekEvents = MannaWeekly.normalizeWeekEvents({
         daysShort: daysShort,
         thirsty: state.campWater <= 0,

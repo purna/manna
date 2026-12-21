@@ -221,11 +221,15 @@
 .tribe-cases{display:flex;flex-direction:column;gap:8px;margin-top:8px;text-align:left}
 .tribe-cases .raid-label{margin:0 0 2px}
 /* Tribe editor. */
-.tribe-head .tribe-badge{width:58px;height:65px}
-.tribe-head{display:flex;align-items:center;gap:11px;padding:8px 10px;border:1px solid rgba(232,184,74,.22);border-radius:10px;background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(0,0,0,.16))}
-.tribe-head-name{display:flex;flex-direction:column;flex:1;min-width:0}
+/* Tribe editor: badge aligned left, spanning the three rows beside it
+   (name, camp, then unrest + copy actions). */
+.tribe-head .tribe-badge{width:58px;height:65px;flex:none;align-self:center}
+.tribe-head{display:flex;align-items:stretch;gap:11px;padding:8px 10px;border:1px solid rgba(232,184,74,.22);border-radius:10px;background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(0,0,0,.16))}
+.tribe-head-body{display:flex;flex-direction:column;justify-content:center;gap:3px;flex:1;min-width:0}
+.tribe-head-name{display:flex;flex-direction:column;min-width:0}
 .tribe-head-name b{font-size:15px;color:#f7e8bf}
 .tribe-head-name i{font-style:normal;font-size:11px;color:var(--dim)}
+.tribe-head-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .tribe-unrest{flex:none;font-size:10.5px;font-weight:700;color:var(--uc,#c99a5a)}
 .tribe-deploy{display:flex;align-items:center;gap:9px;padding:4px 2px}
 .deploy-label{font-size:11.5px;color:var(--dim);white-space:nowrap}

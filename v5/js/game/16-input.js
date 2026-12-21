@@ -183,6 +183,7 @@ $('keymapList').addEventListener('click', e => {
 });
 
 document.addEventListener('keydown', e => {
+  if (storyModalKey(e)) return;
   const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
   if (state.mode === 'roles' && key !== 'Escape'){
     if (e.target.closest?.('#rolesOverlay button, #rolesOverlay select, #rolesOverlay input')) return;

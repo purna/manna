@@ -445,3 +445,14 @@
 .story-chronicle-item summary{cursor:pointer;color:#edc575}
 .story-icon{display:inline-block;width:1.3em;height:1.3em;vertical-align:-.2em;color:#a67b39;flex:none}
 #eventTitle .story-icon{margin-right:.4em}
+
+/* Readable long-form story cards, with scrolling body and fixed decision footer. */
+#eventText{text-align:left;line-height:1.65;margin:10px 0 17px;color:#efdfbf;white-space:pre-line}
+#eventText[hidden]{display:none}
+#eventOverlay .sheet > .kicker{line-height:1.5;overflow-wrap:anywhere}
+#eventOverlay .event-list{margin-top:0}
+#eventOverlay .story-option{line-height:1.45;min-height:44px;white-space:normal;overflow-wrap:anywhere}
+#eventOverlay .story-chronicle-item summary{line-height:1.5;cursor:pointer}
+#eventOverlay summary:focus-visible{outline:2px solid #f3ce7e;outline-offset:3px}
+#eventOverlay summary .story-icon{margin:0 6px}
+@media(max-width:500px){#eventOverlay .sheet{width:100%;padding-inline:14px}#eventOverlay .story-option{padding:11px}#eventOverlay .event-list h3{font-size:1rem}#eventOverlay .story-effects{gap:5px}}

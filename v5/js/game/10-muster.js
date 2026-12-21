@@ -451,9 +451,10 @@ function renderRoleMuster(){
     $('musterDetail').innerHTML =
       `<div class="tribe-head">` +
         `${tribeBadge(tribe.name)}` +
-        `<div class="tribe-head-name"><b>${tribe.name}</b><i>${tribe.camp}</i></div>` +
-        `<span class="tribe-unrest" style="--uc:${unrestColor(unrest)}">Unrest ${unrest}%</span>` +
-        `${actions}` +
+        `<div class="tribe-head-body">` +
+          `<div class="tribe-head-name"><b>${tribe.name}</b><i>${tribe.camp}</i></div>` +
+          `<div class="tribe-head-foot"><span class="tribe-unrest" style="--uc:${unrestColor(unrest)}">Unrest ${unrest}%</span>${actions}</div>` +
+        `</div>` +
       `</div>` +
       `<div class="muster-tribe-tabs" role="tablist" aria-label="${tribe.name} muster">` +
         tabs.map(([id,label]) => `<button type="button" id="muster-tab-${id}" role="tab" aria-selected="${id === musterTribeTab}" aria-controls="muster-panel-${id}" tabindex="${id === musterTribeTab ? 0 : -1}" data-muster-tab="${id}">${label}</button>`).join('') +

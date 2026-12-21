@@ -684,9 +684,10 @@ function labelSprite(txt,w){const c=document.createElement('canvas');c.width=512
   const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false}));s.scale.set(w,w*96/512,1);return s}
 function buildWorld(){while(WRG.children.length)WRG.remove(WRG.children[0]);while(GRIDS.children.length)GRIDS.remove(GRIDS.children[0]);
   if(SINAI_SITE)buildSinaiPath();else{SINP=[];PB=[1e9,1e9,1e9,1e9]}
-  // cache key: site, seed, wfc codes, and the camp rim heights (sculpting near the rim shifts the blend seam)
+  // cache key: site, seed, wfc codes (hash every code so painting invalidates), and the camp rim heights (sculpting near the rim shifts the blend seam)
   let rkey='';{let bh=0;for(let i=-N/2;i<=N/2;i+=2)bh=(bh*33+Math.round((hgAt(i,-N/2)+hgAt(i,N/2)+hgAt(-N/2,i)+hgAt(N/2,i))*40))|0;
-   rkey=CURSITE.id+'|'+seed+'|'+(CURSITE.wfc?'w'+CURSITE.wfc.seed+'g'+(CURSITE.wfc.grid&&CURSITE.wfc.grid.length):'-')+'|'+bh}
+   let gh=0;if(CURSITE.wfc&&CURSITE.wfc.grid)for(const row of CURSITE.wfc.grid){const rn=row.length;for(let c=0;c<rn;c++)gh=(gh*31+(typeof row==='string'?row.charCodeAt(c):row[c].charCodeAt(0)))|0};
+   rkey=CURSITE.id+'|'+seed+'|'+(CURSITE.wfc?'w'+CURSITE.wfc.seed+'h'+(gh>>>0):'-')+'|'+bh}
   const hit=RINGC.find(c=>c.key===rkey);
   if(hit){NH=hit.nh;for(const m of hit.meshes)WRG.add(m)}
   else{

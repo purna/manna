@@ -1,137 +1,98 @@
-# MANNA - Weekly Campaign Implementation Plan
+# MANNA — Implementation plan
 
-Updated: 2 December 2026  
-Authority: [Source of Truth](SOURCE_OF_TRUTH.md)  
-Active app: `v4/`
+Updated: 21 December 2026  
+Current source: `v6/` · game version **0.6.0** · flat Pages output: `dist/`.  
+Design authority: [Source of Truth](SOURCE_OF_TRUTH.md); current verification: [Testing guide](../v6/TESTING.md).
 
-This plan turns the agreed weekly campaign direction into small, testable implementation slices. It is incremental: retain the current game and its three interfaces; do not replace the world renderer or build a separate prototype that later has to be merged.
+## Current position
 
-## Guiding architecture
+The complete 40-year story sequence and core settlement loop are implemented. The game has an internally consistent, story-gated opening, functional daily crew management, judgement, migration, seasonal and tactical systems, bilingual narrative decisions and an illustrated journey map. The latest local build has expanded 5×5 visible terrain and a Journey objective checklist. The remaining work is **balance, hands-on gameplay quality, fuller geographical and educational coverage, and release verification**, not another rebuild of the campaign engine.
 
-- One serialisable campaign state is shared by camp layout, workforce management and Moses exploration.
-- A single weekly resolver applies the simulation once per campaign week.
-- Monthly and yearly milestones derive from the campaign calendar and trigger existing raids, battles and story events.
-- Random outcomes use the existing deterministic seed stream.
-- UI panels display and submit decisions; they do not own separate copies of population, resources or scores.
+The game calendar has twelve seven-day game months per year (84 game days per year; 3,360 total). A game week is one compressed month; morning muster and dusk consumption are daily. The earlier four-weeks-per-month proposal is not the current game calendar. Biblical dates are distinguished from compressed game dates and uncertain geography.
 
-## Phase 0 - baseline and state audit
+## Progress against the original campaign plan
 
-- [ ] Record the current state schema, save version and all existing population, tribe, flock, food, water, wood, stone, faith, order, camp-layout, army and calendar fields.
-- [ ] Trace existing month advancement, weekly watch reset, camp raid, migration and named-battle triggers in `v4/index.html` and supporting modules.
-- [ ] Identify which citizen-agent behaviours already produce manna/wood and how they interact with stores.
-- [ ] Identify the existing civilian workforce UI separately from military Muster; do not merge the two.
-- [ ] Add a baseline fixture/save for regression tests.
-- [ ] Document actual state ownership before moving logic.
+| Phase | Status | Implemented / remaining |
+|---|---|---|
+| 0. Baseline and state | Implemented | Shared state, saved campaign and migration, deterministic seed and active source inventory. Keep documentation current. |
+| 1. Calendar and resolver | Implemented; automated QA | Daily dawn/dusk and monthly weekly-condition resolver, 40 years, idempotent narrative sequencing. Longer pacing and difficult strategies need validation. |
+| 2. Camp condition | Implemented; balance open | Five health, food, water, faith and order tracks, distinct personal vitals, breakdown report and zero-track ending. Review disproportionate losses and recovery. |
+| 3. Workforce and resources | Implemented; tuning open | Daily tribal crews, food/water/wood/stone/wool and finite sources, household contributions, rest/faith, projected stores and historical charts. Improve prioritisation and forecast decisions. |
+| 4. Population and flocks | Implemented; balance open | Tribe totals, monthly growth, casualties and resource pressure; estimated population until census. Calibrate growth, density, carrying capacity and demand. |
+| 5. Law and judgement | Implemented; educational review open | Court begins after Jethro, expands by acknowledged legal milestones; bilingual cases, randomized ordering and distinct feedback. 613-law Codex and practice coverage, not 613 bespoke disputes. |
+| 6. Watch, raids and recovery | Implemented; balance and real combat QA open | Recruit/allocate defenders, towers and sentries, deploy tactical units, stolen supplies/animals and recovery raids. Correct loss severity relative to inventory and population. |
+| 7. Migration and named battles | Implemented; route expansion open | Eight playable landmark stops, 35 existing simulation halts, story-locked six named opportunities, camp relocation and retained history. Nine canonical itinerary sites remain editor-only. |
+| 8. Interface and onboarding | Implemented; playtesting open | Brown/gold responsive UI, Journey objective panel, bilingual completion feedback, maps, Chronicle, crew forecast, remappable controls. Physical-device and full tactical playtests remain. |
+| 9. Release and regression | Local build verified; release sign-off open | 172 game tests and 10 viewer tests pass. Favourable accelerated campaign wins, mixed campaign fails. Build exports directly to dist; owner publishes. Actual deployed revision must be checked. |
 
-**Exit:** a field map and event timeline; no gameplay behaviour changed.
+## Story, terrain and educational work completed
 
-## Phase 1 - calendar and weekly resolver
+- 66 ordered decisions, 147 choices, 70–130-word bilingual introductions and 40 annual Chronicle summaries. Narrative outcomes remain fixed, decisions affect camp condition, and historical legacy recaps do not replay effects.
+- Opening progression: day 1 departure provisions and ordinary camp; manna day 8, Sabbath day 9; Jethro judges day 14; commandments day 16, covenant day 17; sanctuary preparations day 36, Tabernacle day 85, priesthood day 86, census day 92. All applicable gates require acknowledgement.
+- Landmark visits: shoreline day 2, Marah day 3, Elim day 4, Wilderness of Sin day 8, Rephidim day 11, Sinai day 15, Kadesh day 113 and Moab day 3326 in the controlled arrival fixture. Final Jordan epilogue day 3360. No future landmark instructions or automatic legacy visits.
+- Named battle unlock dates: Amalek/Rephidim day 12; First Hormah day 116; Arad day 3312; Sihon/Jahaz day 3319; Og/Edrei day 3321; Midian day 3340. Ordinary raids and optional practices are separate.
+- The Mosaic Law study has 613 catalogue entries, 1,226 procedural practice variants, 30 authored hearing scenarios and 628 older case/wording combinations; these are separate measures. The campaign filters cases according to introduced scripture. Spanish translations and answer feedback are implemented.
+- Locations viewer: 67 exportable scenes (44 camps including the 42 Numbers 33 locations plus Arnon/Paran, 7 battles, 16 practices), geographic sources and candidate map links, WFC full-scene regeneration and coastline lock, terrain thumbnails, pan/zoom/rotate, overlay controls, voxel heights 0–8, validated paint and individual/all exports. Explicit import into the v6 registry preserves fixed anchors and rejects incompatible overlaps.
+- The game now draws 25 visible regions in an interior 5×5 window: detailed active 3×3 plus 16 affordable outer regions; near world boundaries it clips to the map. Active simulation and existing camp-travel limits remain unchanged. The illustrated route defaults to Saudi/Midian with Traditional Sinai optional; only recorded visits appear.
+- Journey: active landmark requirements and camp objective checklist, readiness versus actual completion, progress counters, localized green completion feedback, bounded daily outcomes and recent completed tasks. A saved arrival panel resumes without replaying rewards or skipping migration.
+- Corrected the semantic version to 0.6.0, root Pages layout and URLs, Spanish UI inconsistencies, HUD clock alignment, and offline asset cache isolation. Worker changes rotate the offline revision. No duplicate version directories are distributed.
 
-- [ ] Introduce a central campaign calendar: week number, month number, year number and configurable weeks per month.
-- [ ] Use four weeks per campaign month initially (48 weeks/year), configurable in one place.
-- [ ] Define phases: review, assign, lead/prepare, resolve, report.
-- [ ] Make weekly resolution idempotent: a week cannot resolve twice after reload or repeated UI action.
-- [ ] Integrate existing weekly watch reset/re-pitch at the correct boundary.
-- [ ] Preserve monthly raid and scheduled encounter hooks at month end; preserve year-40 deadline and station progression.
-- [ ] Test week start, month rollover, year rollover, year 40 and final victory.
+## Verification snapshot
 
-**Exit:** calendar tests pass and week-by-week advancement cannot skip or duplicate monthly/yearly events.
+| Measure | Favourable 40-year fixture | Mixed-strategy fixture |
+|---|---|---|
+| Result | Victory, day 3360 | Open unrest, day 1057 (year 13, month 7, day 7) |
+| Daily musters / shortage days | 3359 / 0 | 1057 / 0 |
+| Distinct story decisions | 66 | 41 |
+| Court sittings / petitions | 478 / 956, all correct | 149 / 298, 42 wrong |
+| Controlled raid or battle outcomes | 479, all successful | 150, 15 losses |
+| Final weekly condition | All tracks 100 | Health, food, water 100; faith 71; order 0 |
+| Final population / livestock | 3,326,441 / 9,071,530 | 971,153 / 5,764 |
 
-## Phase 2 - shared camp condition and report
+The mixed fixture's fatal week began at order 100 and ended at zero after 57 stolen units and one controlled lost battle; all three physical camp tracks and tribal morale were 100. The current weekly calculation applies absolute stolen-unit penalties, making small proportional herd losses increasingly catastrophic as livestock grows. The baseline's very large herd also signals an unbalanced growth model. These are reproducible game outcomes, not historical population estimates.
 
-- [ ] Add camp-level health/wellbeing, hunger/food security, thirst/water security, faith and order/peace tracks (0-100).
-- [ ] Keep Moses' personal warmth/stamina/survival vitals distinct from camp condition tracks.
-- [ ] Add a weekly report recording each track's start, gains, losses, end value and reason.
-- [ ] Add one game-over handler for any camp track reaching zero, with the cause in the ending summary.
-- [ ] Define and test catastrophic zero-population / zero-flock handling.
-- [ ] Test clamping, simultaneous changes, zero thresholds and save/load defaults.
+Latest local regression: 172/172 game tests, 10/10 terrain-editor tests, flat production build and diff check pass. English desktop (1440×900) and Spanish mobile (390×844) isolated browser checks verified 25 region meshes, checklist, completion notification and history, no horizontal overflow or page errors with GPU rendering substituted. Actual WebGL frame rate, physical phones, complete manual combat and public deployment after the latest push remain unverified. The accelerated campaign uses actual clock, economy, court and narrative logic with controlled walking, oasis and tactical results.
 
-**Exit:** condition changes are deterministic, explainable and visible in every interface.
+## Next implementation stages (priority order)
 
-## Phase 3 - workforce assignments and weekly production
+### 1. Campaign balance and recovery — next, highest priority
 
-- [ ] Model available workforce by tribe and availability.
-- [ ] Add weekly assignment categories: manna/quail, water, wood, stone, watch and rest.
-- [ ] Enforce that assignments do not exceed available people.
-- [ ] Calculate expected output before confirmation and actual output at resolution.
-- [ ] Connect output to shared stores and existing world resource nodes.
-- [ ] Add node depletion/regrowth rules and shortage feedback.
-- [ ] Add fatigue and job-history tracking; repeated heavy work increases fatigue.
-- [ ] Add rotation/rest effects that reduce fatigue and improve wellbeing/order.
-- [ ] Keep visible citizen agents as feedback where practical; do not simulate thousands of individual pathfinding agents.
+- [ ] Record pre-raid stores and flock counts and normalize stolen food/livestock using severity relative to available stock. Keep real goods and casualties exact.
+- [ ] Bound order and faith penalties for small proportional losses; distinguish serious or repeated losses, retain consequences and meaningful possibility of failure.
+- [ ] Scale population/flock growth and demand to camp capacity, health and resources; audit recovery and relationship between tribal morale and global order.
+- [ ] Add deterministic small-, moderate- and severe-loss fixtures, recovery and repeated-defeat tests; preserve existing saved data and meaningful end conditions.
+- [ ] Run several seeded favourable, mixed, neglected-camp and severe-stress 40-year campaigns. Good management should be viable, imperfect management recoverable, and genuinely unsustainable management still able to fail. Compare yearly population, livestock, condition and resource trends.
 
-**Exit:** the player allocates a workforce, forecasts the week, resolves it and sees explainable store/condition changes.
+Exit: no healthy camp falls from 100 order to zero solely because of a minor proportional raid loss; repeated severe losses or neglect remain consequential.
 
-## Phase 4 - population and flock growth
+### 2. Make camp and journey decisions more interesting
 
-- [ ] Define weekly population growth/decline and per-tribe totals.
-- [ ] Define flock birth, loss, food and water dependencies.
-- [ ] Tie growth to wellbeing, food, water, faith, order, shelter and events.
-- [ ] Tie food/water demand to actual population and flock counts.
-- [ ] Tie available workers and military strength to population.
-- [ ] Present weekly change and cause breakdowns by tribe and in total.
-- [ ] Test sustainable, stressed and collapsing settlement fixtures.
+- [ ] Add resource priorities in Projected Stores (e.g. food/water safety floor plus one player-selected construction/resource priority). Make crew redistribution transparent; show exactly which yields trade off, rather than free bonuses.
+- [ ] Add clearer success/shortage feedback, next useful action and recovery cues; teach the first daily/monthly cycle and mission completion with the new Journey checklist.
+- [ ] Add distinct optional historically relevant camp tasks, early objectives and longer-term goals, with no contradictory future instructions or automatic rewards.
+- [ ] Use collection-history charts to compare demand, gross deliveries, reserves and shortage trends.
 
-**Exit:** population and flocks can grow sustainably, and growth creates understandable resource and defence pressure.
+Exit: decisions improve measurable outcomes, priorities cannot silently exceed crew capacity, and the player understands why a task is incomplete.
 
-## Phase 5 - judgement, disputes and order
+### 3. Geography, encounters and educational depth
 
-- [ ] Connect City Gate/Judgement decisions to shared faith and order tracks.
-- [ ] Add/route citizen disputes, crimes and grievances into a weekly queue.
-- [ ] Present evidence/context and consequences before confirming judgement.
-- [ ] Test fair, poor, delayed and repeated judgements.
-- [ ] Make order feedback visible in weekly reports and camp behaviour.
+- [ ] Integrate the remaining nine editor-only Numbers 33 waypoints as meaningful journey stops where consistent with Scripture and pacing; do not invent exact dates or proven coordinates. Preserve old route IDs and saves.
+- [ ] Add location-specific terrain and resources selectively through validated exports; avoid conflicting scene overlays. Tune 5×5 performance and compare camp versus fortified-city encounters.
+- [ ] Review Scripture citations, story order, scenario nuance, Hebrew/English/Spanish names, court cases and the 613-law register. More authored fact-specific law scenarios should teach applicability, not just shuffled wording.
+- [ ] Distinguish actual camp visits, story events, optional tactical opportunities and disputed route hypotheses in the UI.
 
-**Exit:** Moses' leadership decisions affect the same camp state used by workforce and camp views.
+### 4. Gameplay QA and publish
 
-## Phase 6 - watch, raids and recovery
+- [ ] Real desktop and physical-phone gameplay, English/Spanish, touch/keyboard, resize, 5×5 zoom/pan/streaming, performance mode and battery/frame-rate checks.
+- [ ] Real graphical monthly defense, raider recovery, full camp/city assault and named battle; verify resource loss, casualty, construction-damage and reward reconciliation exactly once.
+- [ ] Check new, legacy and corrupted-save recovery, reload midway through story/hearing/station/combat, save export/import and offline update. Preserve other projects' offline data.
+- [ ] Owner pushes current source. Verify successful Pages deployment by commit SHA and fresh public browser, not by the unchanged 0.6.0 label; test both languages, update banner, root path, assets and Day 1 progression.
 
-- [ ] Connect weekly watch assignments to placed sentries/watchtowers and defensive coverage.
-- [ ] Preserve existing scout intel and expected-loss preview.
-- [ ] Connect raid losses to actual food stores, flocks, population and camp condition.
-- [ ] Preserve tactical siege and recovery raid systems.
-- [ ] Ensure casualties and recovered goods update shared state exactly once.
-- [ ] Test no watch, partial cover, strong cover, stolen goods and successful recovery.
+Exit: local tests and controlled campaigns pass, real-device and full tactical walkthroughs signed off; published source and visitor-facing build match.
 
-**Exit:** watch assignments and camp layout both matter; raid consequences persist across all three interfaces.
+## References and change history
 
-## Phase 7 - migration and campaign battles
-
-- [ ] Trigger migration when the pillar advances or a location becomes unsustainable under story rules.
-- [ ] Pack/re-pitch structures and defences without losing stores, population, assignments or tribe quarters.
-- [ ] Add a migration report and next-location resource preview.
-- [ ] Connect named battles to available army strength, population, faith, supplies, leadership and defensive readiness.
-- [ ] Keep the existing battle timeline and eight stations; validate final Holy Land victory and year-40 deadline.
-
-**Exit:** the campaign moves between stations and completes the final objective without state loss.
-
-## Phase 8 - shared interface and onboarding
-
-- [ ] Ensure camp layout, workforce management and Moses play read/write the same campaign state.
-- [ ] Add clear navigation between the three interfaces without resetting the current week.
-- [ ] Show urgent shortages and zero-risk warnings consistently.
-- [ ] Add a short tutorial teaching one complete weekly cycle.
-- [ ] Keep military Muster clearly labelled as army deployment, separate from civilian job assignments.
-- [ ] Test touch, keyboard, screen sizes and performance.
-
-**Exit:** a new player understands the weekly loop and can switch interfaces without contradictory information.
-
-## Phase 9 - release and regression
-
-- [ ] Add unit tests for calendar, resolver, production, consumption, fatigue, growth, judgement, raids, migration and game-over.
-- [ ] Add deterministic fixtures for successful, stressed and failed weeks.
-- [ ] Add save/load round-trip tests for the complete campaign state.
-- [ ] Run the full existing test suite and production build.
-- [ ] Complete a browser playthrough covering at least one month, one year milestone, a raid, a migration and one named battle.
-- [ ] Confirm the published Pages build still publishes `v4/`.
-
-**Exit:** all tests/build pass and the browser playthrough proves weekly integration with the existing campaign.
-
-## Scope guardrails
-
-- Do not replace the Three.js/WebGL isometric world with a legacy tilemap.
-- Do not remove camp placement, workforce management or direct Moses play.
-- Do not merge civilian job allocation with military Muster.
-- Do not silently convert month/year events into weekly events; map each event to its boundary.
-- Do not label planned systems as implemented until code and tests prove them.
-- Do not rebalance all survival values before the weekly resolver and reports make causes measurable.
+- [Story plan and earlier QA record](patches/MANNA_STORY_EVENTS_IMPLEMENTATION_PLAN.md)
+- [Terrain scene import guide](patches/MANNA_TERRAIN_SCENE_IMPORT.md)
+- [Features](../v6/FEATURES.md), [Architecture](../v6/ARCHITECTURE.md), [Testing](../v6/TESTING.md), [Changelog](../v6/CHANGELOG.md)
+- [Original 2 December weekly implementation plan](archive/2026-12-02-weekly-campaign-docs/IMPLEMENTATION_PLAN-2026-12-02-baseline.md) (historical only; superseded by the current status and priorities).

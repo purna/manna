@@ -887,10 +887,11 @@ function ensureSceneModal(){
         '<button data-ed="resetreal">Reset to real</button></div>' +
       '<div class="ed-hint">28 × 28 cells. WFC weights control the entire site; the real sea stays locked by default.</div>' +
       '<section class="ed-section"><h4>Shape the terrain</h4><div class="ed-tools">' +
-      '<button data-tool="pan" aria-pressed="true">Pan</button><button data-tool="raise" aria-pressed="false">Raise +</button><button data-tool="lower" aria-pressed="false">Lower −</button></div>' +
+      '<button data-tool="pan" aria-pressed="true">Pan</button><button data-tool="raise" aria-pressed="false">Raise +</button><button data-tool="lower" aria-pressed="false">Lower −</button><button data-tool="smooth" aria-pressed="false">Smooth</button><button data-tool="sharpen" aria-pressed="false">Sharpen</button></div>' +
       '<label class="ed-row"><span>Brush size</span><select id="ed-brush"><option value="0">1 cell</option><option value="1">3 × 3</option><option value="2">5 × 5</option></select></label>' +
+      '<div class="ed-tools"><button data-tool="grass" aria-pressed="false">Paint grass</button><button data-tool="scrub" aria-pressed="false">Paint scrub</button><button data-tool="desert" aria-pressed="false">Paint desert</button></div>' +
       '<div class="ed-tools"><button data-ed="expand">Expand ×2</button><button data-ed="undoheight">Undo stroke</button><button data-ed="resetheight">Reset heights</button></div>' +
-      '<p id="ed-sculpt-status" role="status">Choose Raise or Lower, then click or drag on the terrain. Water and the centre are protected.</p></section>' +
+      '<p id="ed-sculpt-status" role="status">Choose a tool, then click or drag on the terrain. Water and the centre are protected.</p></section>' +
       '<section class="ed-section"><h4>Export scene</h4><p class="ed-help">Export the biome grid, the sculpted height levels and preview layers. The game protects fixed camp and station foundations.</p>' +
       '<button type="button" id="ed-export" data-ed="export">Export terrain to Manna (JSON)</button>' +
       '<p id="ed-export-status" role="status"></p><div class="ed-help">Preview the import from the repository using <code>npm run terrain:import -- &lt;file&gt; --dry-run</code>.</div></section>' +
@@ -1212,7 +1213,7 @@ function wireScene(cv, site){
     if(modal&&SCULPT_TOOL!=='pan'){
       const hit=cv.__engine?wfcFromWorld(cv.__engine.pick?.(e.clientX,e.clientY)):MannaLocationWFC.pickTile(cv,e.clientX,e.clientY);
       if(!hit)return;
-      stroke={site:current(),visited:new Set(),before:overviewFor(current()).heightLevels.slice(),changed:0};
+      stroke={site:current(),visited:new Set(),before:overviewFor(current()).heightLevels.slice(),paintsBefore:{...(editOf(current())?.paints||{})},changed:0};
       sculptAt(cv,stroke,hit);return;
     }
     drag={x:e.clientX,y:e.clientY};
@@ -1234,12 +1235,12 @@ function wireScene(cv, site){
     drag={x:e.clientX,y:e.clientY};renderScene(cv,current(),cam);
   });
   const finish=()=>{drag=null;if(stroke){
-    if(stroke.changed){rememberHeight(stroke.site,stroke.before);persistEdits();refreshCard(stroke.site);updateHeightStatus(stroke.site);refreshScene(stroke.site);}
+    if(stroke.changed){rememberHeight(stroke.site,stroke.before,stroke.paintsBefore);persistEdits();refreshCard(stroke.site);updateHeightStatus(stroke.site);refreshScene(stroke.site);}
     stroke=null;
   }};
   cv.addEventListener('pointerup',finish);cv.addEventListener('pointercancel',finish);
   // Sculpt strokes can also come from the 3D engine's own canvas (the modal canvas is hidden in engine mode).
-  const startStroke=hit=>{if(!hit||stroke)return false;stroke={site:current(),visited:new Set(),before:overviewFor(current()).heightLevels.slice(),changed:0};sculptAt(cv,stroke,hit);return true};
+  const startStroke=hit=>{if(!hit||stroke)return false;stroke={site:current(),visited:new Set(),before:overviewFor(current()).heightLevels.slice(),paintsBefore:{...(editOf(current())?.paints||{})},changed:0};sculptAt(cv,stroke,hit);return true};
   const moveStroke=hit=>{if(stroke&&hit)sculptAt(cv,stroke,hit)};
   cv.__sculptHandlers={down:startStroke,move:moveStroke,up:finish};
   cv.addEventListener('pointerleave',()=>{if(!stroke&&cv.__wfcHover){cv.__wfcHover=null;renderScene(cv,current(),cv.__cam)}});
@@ -1261,7 +1262,7 @@ function tentsFor(site){
 const WFC_CACHE=new Map(),AUTHORED_CACHE=new Map(),HEIGHT_UNDO=new Map();
 let SCULPT_TOOL='pan';
 function setTool(tool){
- if(!['pan','raise','lower'].includes(tool))return;
+ if(!['pan','raise','lower','smooth','sharpen','grass','scrub','desert'].includes(tool))return;
  const m=document.getElementById('sceneModal'),cv=document.getElementById('sceneBig');
  if(tool!=='pan'&&m?.__pan3d){m.__pan3d=false;m?.__engine3d?.setPanMode?.(false);}
  if(m?.__engine3d)m.__engine3d.setSculptMode?.(tool!=='pan',cv?.__sculptHandlers);
@@ -1284,6 +1285,7 @@ function ensureEditable(site){
  }
  const data=terrainFor(site);
  e.heightLevels=data.heightLevels;
+ e.paints=data.paints||{};
  return data;
 }
 // Map an engine world-space pick (scene tiles, -16..16) back to wfc cell coordinates.
@@ -1300,6 +1302,7 @@ function refreshScene(site){
  const cs=cv.__engine?.camState?.();reopenScene(site);
  const eng=document.getElementById('sceneBig').__engine;if(cs&&eng)eng.setCam?.(cs);
 }
+const PAINT_CODES={grass:'G',scrub:'C',desert:'D'};
 function sculptAt(cv,stroke,hit){
  const preview=overviewFor(stroke.site),radius=Number(document.getElementById('ed-brush').value)||0;
  // Don't convert an untouched geographic scene to a custom scene on a blocked click.
@@ -1307,22 +1310,27 @@ function sculptAt(cv,stroke,hit){
   document.getElementById('ed-sculpt-status').textContent='Water and central site cells are protected.';return;
  }
  const data=ensureEditable(stroke.site);
- const changed=MannaLocationWFC.sculpt(data,hit.x,hit.z,SCULPT_TOOL==='raise'?1:-1,radius,stroke.visited);
+ let changed;
+ if(SCULPT_TOOL==='smooth')changed=MannaLocationWFC.smooth(data,hit.x,hit.z,radius,stroke.visited);
+ else if(SCULPT_TOOL==='sharpen')changed=MannaLocationWFC.sharpen(data,hit.x,hit.z,radius,stroke.visited);
+ else if(PAINT_CODES[SCULPT_TOOL])changed=MannaLocationWFC.paint(data,hit.x,hit.z,PAINT_CODES[SCULPT_TOOL],radius,stroke.visited);
+ else changed=MannaLocationWFC.sculpt(data,hit.x,hit.z,SCULPT_TOOL==='raise'?1:-1,radius,stroke.visited);
  stroke.changed+=changed;cv.__wfcHover=hit;if(!cv.__engine)renderScene(cv,stroke.site,cv.__cam);
  document.getElementById('ed-sculpt-status').textContent='Stroke: '+stroke.changed+' cells edited · click or drag to continue.';
 }
-function rememberHeight(site,before){let list=HEIGHT_UNDO.get(site.id)||[];list.push(before.slice());HEIGHT_UNDO.set(site.id,list.slice(-30));}
+function rememberHeight(site,before,paintsBefore){let list=HEIGHT_UNDO.get(site.id)||[];list.push({heights:before.slice(),paints:{...(paintsBefore!==undefined?paintsBefore:(editOf(site)?.paints||{}))}});HEIGHT_UNDO.set(site.id,list.slice(-30));}
 function updateHeightStatus(site){
- const e=editOf(site),count=(e?.heightLevels||[]).filter(Number.isInteger).length;
- const status=document.getElementById('ed-sculpt-status');if(status)status.textContent=count+' height overrides · raise/lower dry cells (0–8). Water and central site protected.';
+ const e=editOf(site),count=(e?.heightLevels||[]).filter(Number.isInteger).length,paints=Object.keys(e?.paints||{}).length;
+ const status=document.getElementById('ed-sculpt-status');if(status)status.textContent=count+' height overrides · '+paints+' painted cells · raise, lower, smooth, sharpen or paint dry cells. Water and central site protected.';
  const undo=document.querySelector('[data-ed="undoheight"]');if(undo)undo.disabled=!(HEIGHT_UNDO.get(site.id)||[]).length;
  const reset=document.querySelector('[data-ed="resetheight"]');if(reset)reset.disabled=!count;
 }
 function restoreHeights(site,undo){
  const e=editOf(site);if(!e?.custom)return;
  const list=HEIGHT_UNDO.get(site.id)||[];
- if(undo){if(!list.length)return;e.heightLevels=list.pop();}
- else{rememberHeight(site,e.heightLevels||MannaLocationWFC.EMPTY_HEIGHTS());e.heightLevels=MannaLocationWFC.EMPTY_HEIGHTS();}
+ const blank={heights:MannaLocationWFC.EMPTY_HEIGHTS(),paints:{}};
+ if(undo){if(!list.length)return;const snap=list.pop();e.heightLevels=snap.heights;e.paints=snap.paints||{};}
+ else{rememberHeight(site,e.heightLevels||MannaLocationWFC.EMPTY_HEIGHTS());e.heightLevels=blank.heights;e.paints={};}
  applyEdits(site);refreshCard(site);
  refreshScene(site);
  updateHeightStatus(site);
@@ -1371,7 +1379,15 @@ function terrainFor(site){
     MannaLocationWFC.generate(e.weights||defaultWeights(site),e.seed??1234,locked?{coast:realCoast(site).sample}:{});
   data.heightLevels=MannaLocationWFC.EMPTY_HEIGHTS().map((_,i)=>{
     const v=e.heightLevels?.[i];return Number.isInteger(v)&&v>=0&&v<=8&&!('Ss'.includes(data.grid[Math.floor(i/28)][i%28]))&&!MannaLocationWFC.protectedCell(i%28,Math.floor(i/28))?v:null;
-  });e.heightLevels=data.heightLevels;
+  });
+ // Painted biome codes reapply over the regenerated grid (dry cells only).
+ data.paints={...(e.paints||{})};
+ for(const [i,code] of Object.entries(data.paints)){
+  const idx=Number(i),z=Math.floor(idx/28),x=idx%28;
+  if(!Number.isInteger(idx)||idx<0||idx>=28*28||!MannaLocationWFC.TYPES.includes(code)||'Ss'.includes(data.grid[z][x])||MannaLocationWFC.protectedCell(x,z))delete data.paints[idx];
+  else data.grid[z][x]=code;
+ }
+ e.heightLevels=data.heightLevels;e.paints=data.paints;
   WFC_CACHE.set(site.id,{key,data});
   return data;
 }
@@ -1383,7 +1399,7 @@ function exportTerrain(site){
     origin:{x:centre.x-half,z:centre.z-half},center:{x:centre.x,z:centre.z},
     cellTiles:4,metersPerTile:25,size:data.size,seed:data.seed,weights:{...(e.weights||defaultWeights(site))},
     seaLocked:e.seaLocked!==false,grid:data.grid.map(row=>row.join('')),
-    covers:[...data.covers],decorations:[...data.decorations],heightLevels:[...data.heightLevels]};
+    covers:[...data.covers],decorations:[...data.decorations],heightLevels:[...data.heightLevels],paints:{...(data.paints||{})}};
 }
 function downloadBlob(blob,name){
   const url=URL.createObjectURL(blob),a=document.createElement('a');

@@ -2,6 +2,9 @@
 
 ## v0.6.0 — v6 development build
 
+- Expanded the visible terrain window to 5×5 regions with an affordable, geography-aware outer ring, wider camera bounds and unchanged 3×3 active simulation and saves. The terrain importer now accepts the viewer’s 0–8 sculpted elevations and validated dry biome paint metadata.
+- Added the Journey objective panel: live camp and landmark requirements, progress and recent actual completions, with bilingual feedback at station arrivals and successful daily provisioning. Existing gameplay rewards are unchanged.
+
 - Isolated Manna’s offline asset cache from sibling GitHub Pages projects, restricted cache reads to the current Manna release, and included worker changes in the build revision. Saved games and other applications’ caches are preserved.
 
 - Promoted v6 to the default project and exported the game directly to `dist/`, preserving v5 source and save compatibility.

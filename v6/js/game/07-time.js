@@ -161,6 +161,7 @@ function duskMeal(){
     say(t('Sabbath rest restores the people.'));
   }
   state.score += Math.round(state.faith);
+  recordJourneyDayOutcome();
 }
 
 function nightFalls(){

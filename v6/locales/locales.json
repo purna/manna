@@ -23,7 +23,8 @@
       "route-chronology",
       "judgement-chronology",
       "food-chronology",
-      "sanctuary-chronology"
+      "sanctuary-chronology",
+      "journey-tasks"
     ],
     "events": "events/en/common.json",
     "eventsDir": "events/en"
@@ -52,7 +53,8 @@
       "route-chronology",
       "judgement-chronology",
       "food-chronology",
-      "sanctuary-chronology"
+      "sanctuary-chronology",
+      "journey-tasks"
     ],
     "events": "events/es/common.json",
     "eventsDir": "events/es"

@@ -85,6 +85,8 @@ function openStation(){
   // Remember when each halt was reached, so the journey chart can retell it.
   state.stationVisits = state.stationVisits || {};
   if (!state.stationVisits[s.id]) state.stationVisits[s.id] = { d: state.day };
+  const completeBadge=$('stationTaskComplete');
+  if(completeBadge)completeBadge.hidden=true;
   $('stationKicker').textContent = t(s.scripture);
   $('stationTitle').textContent = t(s.title);
   $('stationText').textContent = t(s.text);
@@ -100,12 +102,14 @@ function openStation(){
   state.score += 100;
   $('stationBlessing').textContent = bits.length ? t('Blessing: {list}', { list: bits.join(' · ') }) : '';
   $('stationOverlay').classList.add('open');
+  journeyStationCompleted(s);
   playSfx('coins', 0.3);
   revealAround(s.x, s.y, 6);
   updateHud(true);
 }
 
 function advanceStation(){
+  state.pendingStationDeparture = null;
   state.focusStation = null;
   state.mode = 'playing';
   syncWorldExtent();
@@ -198,6 +202,8 @@ function openAbout(){
   renderTribeStats();
   renderJourneyMap();
   renderJourneyStations();
+  renderJourneyTasks();
+  selectAboutTab('journey');
   $('aboutOverlay').classList.add('open');
 }
 

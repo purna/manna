@@ -1235,9 +1235,9 @@ function draw(dt = 0){
   }
   tgt.x += (px + camX - tgt.x)*k;
   tgt.z += (pz + camY - tgt.z)*k;
-  const m = N/2;
-  tgt.x = clamp(tgt.x, -m, m);
-  tgt.z = clamp(tgt.z, -m, m);
+  const bounds = sceneViewBounds();
+  tgt.x = clamp(tgt.x, bounds.minX, bounds.maxX);
+  tgt.z = clamp(tgt.z, bounds.minZ, bounds.maxZ);
   // Acknowledging instructions / erection, loading an older journey, or
   // entering/leaving a challenge can change the sanctuary without touching
   // terrain or structures. Rebuild camp props once for each stage change.

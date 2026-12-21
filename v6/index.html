@@ -116,7 +116,7 @@
   <div id="contextNote"></div>
 
   <div id="stageMenu" role="toolbar" aria-label="Stages of leadership" data-i18n-aria="Stages of leadership">
-    <button class="stage-btn on" id="stageWalk" data-stage="walk" title="Walk as Moses — click the ground to move (Esc)" data-i18n-title="Walk as Moses — click the ground to move (Esc)"><b data-i18n="Journey">Journey</b></button>
+    <button class="stage-btn on" id="stageWalk" data-stage="walk" title="Journey objectives" data-i18n-title="Journey objectives"><b data-i18n="Journey">Journey</b></button>
     <button class="stage-btn" id="stageCamp" data-stage="camp" title="Manage the camp — build and set the watch (C)" data-i18n-title="Manage the camp — build and set the watch (C)"><b data-i18n="Camp">Camp</b></button>
     <button class="stage-btn" id="stageJudge" data-stage="judge" title="Judge the people at the gate (J)" data-i18n-title="Judge the people at the gate (J)"><b data-i18n="Judge">Judge</b></button>
     <button class="stage-btn" id="stageBattle" data-stage="battle" title="Attack — open the map to find foe camps" data-i18n-title="Attack — open the map to find foe camps"><b data-i18n="Attack">Attack</b></button>
@@ -158,7 +158,7 @@
     <button class="icon-btn" id="btnMap" title="Wilderness Map (M)" data-i18n-title="Wilderness Map (M)" aria-label="Wilderness map" data-i18n-aria="Wilderness map"></button>
     <button class="icon-btn" id="btnMute" title="Toggle audio" data-i18n-title="Toggle audio" aria-label="Toggle audio" data-i18n-aria="Toggle audio"></button>
     <button class="icon-btn" id="btnSettings" title="Settings" data-i18n-title="Settings" aria-label="Settings" data-i18n-aria="Settings"></button>
-    <button class="icon-btn" id="btnAbout" title="About" data-i18n-title="About" aria-label="About" data-i18n-aria="About"></button>
+    <button class="icon-btn" id="btnAbout" title="Journey objectives" data-i18n-title="Journey objectives" aria-label="Journey objectives" data-i18n-aria="Journey objectives"></button>
   </div>
 </div>
 
@@ -197,6 +197,7 @@
     <div class="kicker" id="stationKicker"></div>
     <h2 id="stationTitle"></h2>
     <div class="panel-body">
+      <div id="stationTaskComplete" class="station-task-complete" role="status" hidden></div>
       <p id="stationText"></p>
       <p><b style="color:var(--gold)" data-i18n="Trial.">Trial.</b> <span id="stationTrial"></span></p>
       <p style="color:var(--sage)" id="stationBlessing"></p>
@@ -596,14 +597,22 @@
         </div>
         <div class="about-content">
           <section class="about-panel active" role="tabpanel" id="aboutPanel-journey" aria-labelledby="aboutTab-journey" tabindex="0">
-            <p><b data-i18n="Follow the Pillar.">Follow the Pillar.</b> <span data-i18n="The compass points to the next station; reach it for its story and blessing. Survive on manna and water, keep the Sabbath, and mind the camp — shortages cost faith and lives. Reach all eight stations before the fortieth year ends.">The compass points to the next station; reach it for its story and blessing. Survive on manna and water, keep the Sabbath, and mind the camp — shortages cost faith and lives. Reach all eight stations before the fortieth year ends.</span></p>
-            <p><b data-i18n="Morning muster.">Morning muster.</b> <span data-i18n="Each dawn, assign each tribe's crews to manna, water, wood, camp or watch. Neglected or overworked tribes grow restless and may rebel.">Each dawn, assign each tribe's crews to manna, water, wood, camp or watch. Neglected or overworked tribes grow restless and may rebel.</span></p>
+            <div id="journeyTaskSummary" class="journey-task-summary"></div>
+            <div id="journeyTaskCards" class="journey-task-cards"></div>
+            <div id="journeyTaskActions" class="journey-task-actions">
+              <button type="button" class="primary" data-journey-action="resume" data-i18n="Continue journey">Continue journey</button>
+              <button type="button" data-journey-action="muster" data-journey-campaign data-i18n="Assign tribes">Assign tribes</button>
+              <button type="button" data-journey-action="map" data-i18n="Open journey map">Open journey map</button>
+              <button type="button" data-journey-action="chronicle" data-journey-campaign data-i18n="Open Chronicle">Open Chronicle</button>
+            </div>
+            <div class="journey-task-journal">
+              <div class="jm-heading" data-i18n="Recent completed tasks">Recent completed tasks</div>
+              <ul id="journeyTaskHistory" class="journey-task-history"></ul>
+            </div>
             <div class="jm-heading" data-i18n="The map of the journey">The map of the journey</div>
             <canvas id="aboutMapCanvas" width="640" height="330" aria-label="Map of the journey so far" data-i18n-aria="Map of the journey so far"></canvas>
             <div class="jm-legend" aria-hidden="true">
               <span><i class="jm-dot" style="background:#9dbb74"></i><span data-i18n="Blessing received">Blessing received</span></span>
-              <span><i class="jm-dot" style="background:#e8b84a"></i><span data-i18n="The pillar's next stop">The pillar's next stop</span></span>
-              <span><i class="jm-dot" style="background:transparent;border:2px solid #6d5330"></i><span data-i18n="Still ahead">Still ahead</span></span>
               <span><i class="jm-dot jm-dot-tent"></i><span data-i18n="Camp">Camp</span></span>
             </div>
             <div class="jm-heading" data-i18n="Stations of the journey">Stations of the journey</div>
@@ -855,6 +864,7 @@
 <script src="js/game/16-input.js"></script>
 <script src="js/game/17-overlays.js"></script>
 <script src="js/game/20-story-events.js"></script>
+<script src="js/game/21-journey-tasks.js"></script>
 <script src="js/game/18-loop.js"></script>
 <script src="js/game/19-muster.js"></script>
 </body>

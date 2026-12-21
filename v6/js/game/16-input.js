@@ -118,7 +118,11 @@ function act(name){
 $('stageMenu').addEventListener('click', e => {
   const btn = e.target.closest('.stage-btn[data-stage]');
   if (!btn || btn.hidden) return;
-  setStage(btn.dataset.stage);
+  if(btn.dataset.stage==='walk'){
+    if(state.mode==='about'){closeAbout();focusPlayer();return;}
+    setStage('walk');
+    if(state.mode==='playing')openAbout();
+  }else setStage(btn.dataset.stage);
 });
 
 /* The camera panel shares the same action router. */
@@ -297,9 +301,9 @@ function panView(dx,dy){
   const fx = -Math.cos(yaw), fz = -Math.sin(yaw);
   camX += -rx*dx*s + fx*dy*s/.577;
   camY += -rz*dx*s + fz*dy*s/.577;
-  const lim = N/2;
-  camX = clamp(camX, -lim, lim);
-  camY = clamp(camY, -lim, lim);
+  const bounds = sceneViewBounds();
+  camX = clamp(camX, bounds.minX-WT(state.player.x), bounds.maxX-WT(state.player.x));
+  camY = clamp(camY, bounds.minZ-WT(state.player.y), bounds.maxZ-WT(state.player.y));
 }
 
 cv.addEventListener('pointerdown', e => {

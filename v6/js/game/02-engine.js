@@ -26,7 +26,7 @@ const tgt = { x: 0, z: .5 };
 function proj3(){
   const a = Math.max(1, W) / Math.max(1, H), v = 9.5/zoom3;
   CAM.left = -v*a; CAM.right = v*a; CAM.top = v; CAM.bottom = -v;
-  CAM.near = .1; CAM.far = 260;
+  CAM.near = .1; CAM.far = 650;
   CAM.updateProjectionMatrix();
 }
 function cam3(dt){
@@ -38,7 +38,7 @@ function cam3(dt){
     zoom3 += (zoomT3 - zoom3)*k;
     proj3();
   }
-  const el = .6155, d = 60;
+  const el = .6155, d = 210;
   CAM.position.set(tgt.x + Math.cos(yaw)*Math.cos(el)*d, Math.sin(el)*d, tgt.z + Math.sin(yaw)*Math.cos(el)*d);
   CAM.lookAt(tgt.x, 0, tgt.z);
 }
@@ -49,7 +49,7 @@ function rotateView(dir){
   playSfx('click', 0.1);
 }
 function zoomView(factor){
-  zoomT3 = clamp(zoomT3 * factor, .3, 2.4);
+  zoomT3 = clamp(zoomT3 * factor, .075, 2.4);
 }
 /* Walk mode keeps Moses centred: the camera target is exactly him, any
    drag-pan offset glides back to zero, and dragging does not pan. */

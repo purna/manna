@@ -127,6 +127,60 @@ function sculpt(data,x,z,delta,radius=0,visited=new Set()){
  }
  return changed;
 }
+/* Blend each cell's effective level (sculpted override or biome level) toward
+   its neighbourhood average. Water cells anchor the field and are never moved. */
+const fieldAt=(data,a,b)=>{const lv=data.heightLevels[b*SIZE+a];return Number.isInteger(lv)&&lv>=0&&lv<=8?lv:LEVEL[data.grid[b][a]]};
+function smooth(data,x,z,radius=0,visited=new Set()){
+ let changed=0;
+ for(let dy=-radius;dy<=radius;dy++)for(let dx=-radius;dx<=radius;dx++){
+  const a=x+dx,b=z+dy;if(a<0||b<0||a>=SIZE||b>=SIZE||protectedCell(a,b)||wet(data.grid[b][a]))continue;
+  const i=b*SIZE+a;if(visited.has(i))continue;visited.add(i);
+  let sum=0,n=0;
+  for(let v=Math.max(0,b-1);v<=Math.min(SIZE-1,b+1);v++)for(let u=Math.max(0,a-1);u<=Math.min(SIZE-1,a+1);u++){
+   if(wet(data.grid[v][u]))continue;sum+=fieldAt(data,u,v);n++;
+  }
+  if(!n)continue;
+  const next=Math.max(0,Math.min(8,Math.round(sum/n)));
+  if(next!==fieldAt(data,a,b)){data.heightLevels[i]=next;changed++;}
+ }
+ return changed;
+}
+/* Push each cell away from its neighbourhood average for crisper relief. */
+function sharpen(data,x,z,radius=0,visited=new Set()){
+ let changed=0;
+ for(let dy=-radius;dy<=radius;dy++)for(let dx=-radius;dx<=radius;dx++){
+  const a=x+dx,b=z+dy;if(a<0||b<0||a>=SIZE||b>=SIZE||protectedCell(a,b)||wet(data.grid[b][a]))continue;
+  const i=b*SIZE+a;if(visited.has(i))continue;visited.add(i);
+  let sum=0,n=0;
+  for(let v=Math.max(0,b-1);v<=Math.min(SIZE-1,b+1);v++)for(let u=Math.max(0,a-1);u<=Math.min(SIZE-1,a+1);u++){
+   if(wet(data.grid[v][u]))continue;sum+=fieldAt(data,u,v);n++;
+  }
+  if(!n)continue;
+  const cur=fieldAt(data,a,b),next=Math.max(0,Math.min(8,Math.round(cur+(cur-sum/n)*.8)));
+  if(next!==cur){data.heightLevels[i]=next;changed++;}
+ }
+ return changed;
+}
+/* Painting overrides a dry cell's biome code. Overrides live in data.paints
+   (cell index -> code) so they survive regeneration, and each painted cell
+   re-rolls its ground decoration to suit the new biome. */
+const PAINT_DECO={S:1,s:1,B:17,D:25,K:17,C:29,G:27,O:31,H:25,M:9};
+function paint(data,x,z,code,radius=0,visited=new Set()){
+ if(!TYPES.includes(code)||wet(code))return 0;
+ if(!data.paints)data.paints={};
+ const opts=[];for(let t=0;t<5;t++)if(PAINT_DECO[code]>>t&1)opts.push(t);
+ let changed=0;
+ for(let dy=-radius;dy<=radius;dy++)for(let dx=-radius;dx<=radius;dx++){
+  const a=x+dx,b=z+dy;if(a<0||b<0||a>=SIZE||b>=SIZE||protectedCell(a,b)||wet(data.grid[b][a]))continue;
+  const i=b*SIZE+a;if(visited.has(i))continue;visited.add(i);
+  if(data.grid[b][a]===code)continue;
+  data.grid[b][a]=code;
+  data.paints[i]=code;
+  data.decorations[i]=hash(data.seed,b*SIZE+a+3000)<.55||!opts.length?0:opts[Math.floor(hash(data.seed,b*SIZE+a+4000)*opts.length)]||0;
+  changed++;
+ }
+ return changed;
+}
 // Double the size of the raised ground about its centroid: each raised cell is
 // resampled from half the distance to the centroid, so the whole mountain
 // (hills included) spreads to twice the width at the same heights.
@@ -214,5 +268,5 @@ function draw(cv,data,cam={},layers=true){
  }
 
 }
-return {SIZE,HALF,TYPES,terrainOK,generate,codeAt,draw,seaInfo,fromGeography,levelAt,heightAt,sculpt,expand,pickTile,EMPTY_HEIGHTS,protectedCell};
+return {SIZE,HALF,TYPES,terrainOK,generate,codeAt,draw,seaInfo,fromGeography,levelAt,heightAt,sculpt,smooth,sharpen,paint,expand,pickTile,EMPTY_HEIGHTS,protectedCell};
 })();

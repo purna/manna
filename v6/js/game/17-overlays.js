@@ -29,6 +29,16 @@ $('btnPause').addEventListener('click', openPause);
 $('btnMute').addEventListener('click', () => setMuted(!state.muted));
 $('btnMap').addEventListener('click', () => state.mode === 'playing' && openMap());
 $('btnAbout').addEventListener('click', openAbout);
+$('journeyTaskActions').addEventListener('click', e=>{
+  const button=e.target.closest('[data-journey-action]');
+  if(!button||button.hidden||state.mode!=='about')return;
+  closeAbout();
+  const action=button.dataset.journeyAction;
+  if(action==='muster')openDailyRoles(true);
+  else if(action==='map')openMap();
+  else if(action==='chronicle')openStoryChronicle();
+  else focusPlayer();
+});
 $('btnSettings').addEventListener('click', openSettings);
 $('aboutPanel-all').addEventListener('click', e => {
   const row = e.target.closest('[data-all-tribe]');
@@ -70,7 +80,7 @@ I18N.onChange(lang => {
   updateMusicToggle(); updateSettingsUI(); renderKeymapUI();
   state.log = []; renderLog(); // old transient notices were generated in the previous language
   updateHud(true);
-  if (state.mode === 'about') renderTribeStats();
+  if (state.mode === 'about'){ renderTribeStats(); renderJourneyTasks(); renderJourneyStations(); }
 });
 $('setRouteMode').value = mapRouteMode;
 $('setRouteMode').addEventListener('change', e => setMapRouteMode(e.target.value));

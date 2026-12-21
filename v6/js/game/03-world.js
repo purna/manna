@@ -289,7 +289,7 @@ function hillsForGrid(gx, gz){
   gridHillsCache.set(key, h);
   return h;
 }
-// null = normal procedural relief, 0–4 = explicit edit or protected flat
+// null = normal procedural relief, 0–8 = explicit edit or protected flat
 // ground. Protection is evaluated only for edited cells, leaving all old
 // maps (including their procedural relief) unchanged.
 function authoredTerrainLevel(x,y,ch=geoCharAt(absTileX(x),absTileY(y))){
@@ -484,6 +484,28 @@ function applyGeography(){
   }
 }
 
+/* Authoring preview uses five by five regions. The outer ring is a
+   low-resolution landscape only: keep the existing three by three live
+   simulation and its window-local save coordinates unchanged. */
+const SCENE_GRIDS = 5;
+function sceneRegionBounds(gx=windowGX, gz=windowGZ){
+  const extra = (SCENE_GRIDS-WINDOW_GRIDS)/2;
+  return {minGX:Math.max(0,gx-extra),maxGX:Math.min(GRID_N,gx+WINDOW_GRIDS+extra),
+    minGZ:Math.max(0,gz-extra),maxGZ:Math.min(GRID_N,gz+WINDOW_GRIDS+extra)};
+}
+function sceneOuterRegions(gx=windowGX,gz=windowGZ){
+  const b=sceneRegionBounds(gx,gz), regions=[];
+  for(let z=b.minGZ;z<b.maxGZ;z++) for(let x=b.minGX;x<b.maxGX;x++){
+    if(x>=gx&&x<gx+WINDOW_GRIDS&&z>=gz&&z<gz+WINDOW_GRIDS) continue;
+    regions.push({gx:x,gz:z});
+  }
+  return regions;
+}
+function sceneViewBounds(){
+  const b=sceneRegionBounds();
+  return {minX:(b.minGX-windowGX)*GSIZE-N/2,maxX:(b.maxGX-windowGX)*GSIZE-N/2,
+    minZ:(b.minGZ-windowGZ)*GSIZE-N/2,maxZ:(b.maxGZ-windowGZ)*GSIZE-N/2};
+}
 function buildTerrain(translateStations = true){
   seed = state.worldSeed || DEFAULT_WORLD_SEED;
   builtWorldSeed = seed;

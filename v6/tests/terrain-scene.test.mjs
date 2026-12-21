@@ -141,7 +141,13 @@ test('optional height levels are canonical, validated, and reject water edits',(
   s.heightLevels[i]=0;
   assert.deepEqual(api.validateScene(s).heightLevels,s.heightLevels);
   assert.equal(Object.hasOwn(api.validateScene(scene()),'heightLevels'),false);
-  for(const invalid of [-1,5,1.5,'4',undefined,NaN]){
+  s.heightLevels[i]=8;
+  s.paints={[i]:s.grid[Math.floor(i/28)][i%28]};
+  assert.deepEqual(api.validateScene(s).paints,s.paints);
+  assert.equal(api.validateScene(s).heightLevels[i],8);
+  const badPaint=clone(s);badPaint.paints[i]='S';
+  assert.throws(()=>api.validateScene(badPaint),/paints/);
+  for(const invalid of [-1,9,1.5,'4',undefined,NaN]){
     const bad=clone(s);bad.heightLevels[i]=invalid;
     assert.throws(()=>api.validateScene(bad),/heightLevels/);
   }
@@ -182,7 +188,7 @@ test('height-only imports and replacements round trip and report changed cells',
     const s=scene('sinai',snapSite(base,JSON.parse(read('examples/locations/camp-sinai.json'))));
     s.heightLevels=Array(784).fill(null);
     const i=s.grid.join('').split('').findIndex(c=>!wet(c));
-    s.heightLevels[i]=4;writeFileSync(input,JSON.stringify(s));
+    s.heightLevels[i]=8;writeFileSync(input,JSON.stringify(s));
     const run=args=>changeRegistry({root:tmp,...args});
     const dry=run({command:'import',file:input,dryRun:true});
     assert.equal(dry.changes,1);assert.equal(dry.heightChanges,1);

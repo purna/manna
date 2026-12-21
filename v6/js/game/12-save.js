@@ -20,7 +20,7 @@ function savePayload(){
     manna:state.manna, departureProvisions:state.departureProvisions, waterskin:state.waterskin, campWater:state.campWater,
     silver:state.silver, wood:state.wood, stone:state.stone, wool:state.wool, sick:state.sick, rot:state.rot, calf:state.calf,
     defenseStore:state.defenseStore, areaHarvest:state.areaHarvest, campSupply:state.campSupply, crewHarvest:state.crewHarvest, collectionHistory:state.collectionHistory, campSites:state.campSites,
-    stationVisits:state.stationVisits,
+    stationVisits:state.stationVisits, journeyDayOutcomes:state.journeyDayOutcomes, pendingStationDeparture:state.pendingStationDeparture,
     gateBand:state.gateBand, harvestMod:state.harvestMod,
     courtNeglect:state.courtNeglect, courtNeglectDay:state.courtNeglectDay,
     armyCasualties:state.armyCasualties, foeCamp:state.foeCamp, foeCamps, foesDefeated:state.foesDefeated,
@@ -233,6 +233,8 @@ function applySaveData(data){
   state.visited = new Set(data.visited || []);
   state.routeLog = Array.isArray(data.routeLog) ? data.routeLog.filter(x => typeof x === 'string') : [];
   state.stationVisits = (data.stationVisits && typeof data.stationVisits === 'object') ? data.stationVisits : {};
+  state.journeyDayOutcomes = validJourneyDayOutcomes(data.journeyDayOutcomes,state.day);
+  state.pendingStationDeparture = typeof data.pendingStationDeparture === 'string' ? data.pendingStationDeparture : null;
   if (!data.chronologicalStations && !state.routeLog.includes(STATIONS[state.stationIndex]?.id) && !state.stationVisits[STATIONS[state.stationIndex]?.id]) state.visited.delete(state.stationIndex);
   syncJourneyStation();
   state.player = { x:data.player?.x ?? CAMP.x, y:data.player?.y ?? CAMP.y, tx:null, ty:null, moving:false };
@@ -330,6 +332,12 @@ function applySaveData(data){
   state.speed = data.speed ?? 1;
   state.explored = new Set((data.explored || []).map(k => Number(k)|0).filter(k => k >= 0 && k < 1000*1000));
   state.log = []; state.keys = {}; state.duskDone = false; state.nightDone = false;
+  state.campFed=false;state.lastFoodShort=0;state.lastWaterShort=0;
+  const meal=journeyDayOutcome();
+  if(meal){
+    state.duskDone=true;state.campFed=meal.foodShort===0&&meal.waterShort===0;
+    state.lastFoodShort=meal.foodShort;state.lastWaterShort=meal.waterShort;
+  }
   state.mannaSpawned = false; state.interaction = null; state.endShown = false;
   manna = []; particles = []; pops = []; flights = []; tentFires = [];
   revealAround(state.player.x, state.player.y, 5);
@@ -345,6 +353,7 @@ function applySaveData(data){
   $('trialResultOverlay').classList.remove('open');
   $('shareOverlay').classList.remove('open');
   $('settingsOverlay').classList.remove('open');
+  $('stationOverlay').classList.remove('open');
   $('tutorialPanel').hidden = true;
   state.tutorialStep = -1; state.tutorialDone = true;
   state.monthOffenders = Array.isArray(data.monthOffenders) ? data.monthOffenders : [];
@@ -364,6 +373,7 @@ function applySaveData(data){
   startMusic();
   $('menuOverlay').classList.remove('open');
   document.body.classList.remove('menu-open');
+  if (restorePendingStationDeparture()){ updateHud(true); return; }
   updateHud(true);
   if (!maybeOpenStory()){
     syncNamedEncounterCamps();

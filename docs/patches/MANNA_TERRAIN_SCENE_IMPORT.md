@@ -52,8 +52,8 @@ duplicated canonical locations. Open the regional chooser or link directly
 using `examples/location/index.html?region=crossing` or
 `examples/location/index.html?site=shore` (the latter opens Pi-hahirot).
 The viewer includes all 42 Numbers 33 encampments plus Arnon and Paran
-(44 camping scenes total), six battle scenes and 16 practice scenes:
-66 exportable terrain scenes. The nine added camps (By the Red Sea, Rissah,
+(44 camping scenes total), seven battle scenes and 16 practice scenes:
+67 exportable terrain scenes. The nine added camps (By the Red Sea, Rissah,
 Kehelathah, Mount Shapher, Haradah, Hor-Haggidgad, Jotbathah, Abronah and
 Ezion-Geber) are editor-only terrain authoring locations. Their illustrative
 game-map coordinates use the existing 108 × 108 biome geography; neither
@@ -63,7 +63,7 @@ All previous 57 scene IDs, game halt indexes, and saved viewer edits are
 preserved.
 
 Select **Export** next to a thumbnail's zoom/reset controls for that scene's
-JSON, or **Export all 66 locations (ZIP)** for one archive containing every
+JSON, or **Export all locations (ZIP)** for one archive containing every
 scene's current authored/edited data, even when the list is filtered. The
 archive includes a manifest and a README. Extract it before calling the
 individual-scene importer; the ZIP and manifest are not directly importable.
@@ -109,8 +109,15 @@ an automatic publish.
 Both the game geography lookup and the local locations map use the merged
 absolute biome grid before generating terrain. Explicit edited heights become
 absolute game terrain levels on the sixteen 25 m terrain tiles in each dry
-100 m cell, including when the 3×3 terrain window is re-materialised. An
-edited level of zero is not the same as an unedited cell. Camp and station
+100 m cell, including when the active 3×3 terrain window is re-materialised.
+The game renders a **5×5 visible region window**: the 3×3 playable area streams
+with the player, and the additional 16 outer regions use lower-detail terrain
+(with fewer samples in performance/mobile mode). World boundaries and camp
+travel limits remain unchanged. The outer terrain uses the same merged
+absolute geography and approaches become playable as the active window moves.
+The 28×28 export footprint is unchanged; explicit height levels can be 0–8,
+and level zero is not the same as an unedited cell. Valid dry biome paint
+metadata is retained alongside the resulting grid. Camp and station
 approaches, the Tabernacle courtyard, Sinai and its ramp, and freshwater
 springs retain their gameplay protections (an explicit edit inside a protected
 area may not appear in play). The existing renderer still smooths tile

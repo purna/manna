@@ -20,7 +20,7 @@ async function setup(){
     localStorage:{getItem:()=>null,setItem(){}},
     document:{documentElement:{lang:'en'},querySelectorAll:()=>[],getElementById:()=>null,createElement:make,body:{appendChild(el){banner=el},classList:{remove(){}}}},
     fetch:async p=>{try{return {ok:true,json:async()=>json(p)}}catch{return {ok:false}}},
-    mannaEnabled:()=>true,clamp:(v,min,max)=>Math.min(max,Math.max(min,v)), settledYaw:()=>0,dist:()=>5,canEnterStation:()=>true,fmtDist:()=>'125 m',
+    mannaEnabled:()=>true,clamp:(v,min,max)=>Math.min(max,Math.max(min,v)), settledYaw:()=>0,dist:()=>5,canEnterStation:()=>true,journeyStationCompleted(){},fmtDist:()=>'125 m',
     setTimeout(){},playSfx(){},revealAround(){},updateHud(){},
   });
   vm.runInContext(read('js/i18n.js'),ctx);

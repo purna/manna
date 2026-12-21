@@ -333,3 +333,50 @@ button.jm-row:hover{border-color:rgba(232,184,74,.45)}
 .sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;clip:rect(0 0 0 0);clip-path:inset(50%);overflow:hidden;white-space:nowrap}
 /* The camp's current place, named under the year line. */
 .hud-place{font-family:Cinzel,Georgia,serif;font-size:11px;font-weight:700;letter-spacing:.05em;color:#7a4a12;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* Journey objectives: readiness is a live checklist, recorded completions
+   are the green journal entries. Flexible layout keeps the Return footer. */
+.journey-task-summary[hidden],.journey-task-actions button[hidden]{display:none}
+.journey-task-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:4px 0 12px}
+.journey-task-summary>span{display:grid;gap:4px;border:1px solid rgba(232,184,74,.22);background:rgba(232,184,74,.045);border-radius:9px;padding:10px}
+.journey-task-summary small,.journey-task-top small{color:#ccb78e;font-family:Cinzel,serif;font-size:10px;text-transform:uppercase;letter-spacing:.09em}
+.journey-task-summary b{font-size:13px;color:#f2cc6b;line-height:1.35;overflow-wrap:anywhere}
+.journey-task-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,255px),1fr));gap:10px}
+.journey-task-card{min-width:0;padding:12px;border:1px solid rgba(232,184,74,.35);border-radius:11px;background:linear-gradient(160deg,rgba(232,184,74,.085),rgba(0,0,0,.09));box-shadow:inset 0 1px rgba(232,184,74,.09)}
+.journey-task-card.complete{border-color:rgba(157,187,116,.6);box-shadow:inset 0 0 24px rgba(157,187,116,.04)}
+.journey-task-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.journey-task-status{font-size:10px;color:#f2cc6b;text-align:right;line-height:1.25}
+.journey-task-card.complete .journey-task-status{color:#b8d49a}
+.journey-task-card h3{font-family:Cinzel,serif;font-size:17px;color:#f2cc6b;line-height:1.35;margin:8px 0 5px}
+.journey-task-card p{color:#decba8;font-size:12px;line-height:1.45;min-height:2.7em;margin-bottom:9px}
+.journey-task-progress{display:grid;gap:5px;margin-bottom:10px;font-size:10.5px;color:#dfccaa}
+.journey-task-progress progress{width:100%;height:7px;border:0;border-radius:5px;overflow:hidden;appearance:none;background:#392918;color:#d5ae55}
+.journey-task-progress progress::-webkit-progress-bar{background:#392918}
+.journey-task-progress progress::-webkit-progress-value{background:linear-gradient(90deg,#aa7933,#efc361)}
+.journey-task-progress progress::-moz-progress-bar{background:#d5ae55}
+.journey-task-card.complete progress::-webkit-progress-value{background:#9dbb74}
+.journey-task-list,.journey-task-history{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.journey-task-row{display:grid;grid-template-columns:20px minmax(0,1fr) auto;align-items:center;gap:7px;padding:6px 0;border-bottom:1px solid rgba(232,184,74,.10)}
+.journey-task-check{display:grid;place-items:center;width:19px;height:19px;border-radius:50%;border:1px solid #8b7045;color:#c8ad76;font-size:12px;line-height:1;flex:none}
+.journey-task-row.ready .journey-task-check,.journey-task-history .journey-task-check,.journey-complete-check{background:rgba(157,187,116,.17);border-color:#9dbb74;color:#c2d9a1}
+.journey-task-item{display:grid;gap:4px;min-width:0}.journey-task-item b{font-size:12px;color:#eedfc0;overflow-wrap:anywhere}
+.journey-task-meter{height:3px;width:100%;border-radius:3px;background:#392918;overflow:hidden}.journey-task-meter i{display:block;height:100%;background:#d4a94e;border-radius:3px}
+.journey-task-row.ready .journey-task-meter i{background:#9dbb74}.journey-task-detail{font-size:11px;color:#dbbd81;max-width:90px;text-align:right;overflow-wrap:anywhere}
+.journey-task-row.ready .journey-task-detail{color:#b5d096}
+.journey-task-actions{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 14px}.journey-task-actions button{flex:1 1 115px;font-size:11px;min-height:35px;white-space:normal;padding:8px 10px}
+.journey-task-history li{display:grid;grid-template-columns:20px minmax(0,1fr) auto;gap:9px;align-items:center;padding:8px 10px;border:1px solid rgba(157,187,116,.22);border-radius:7px;background:rgba(157,187,116,.035)}
+.journey-task-history li.mi-hint{display:block;color:#c7b496}.journey-task-history b{font-size:12px;color:#d9e8c7}.journey-task-history small{display:block;font-size:10.5px;color:#bcb08f;margin-top:2px}.journey-task-history time{font-size:10px;color:#bca882;text-align:right;max-width:115px}
+.station-task-complete{margin:0 0 10px;padding:9px;border:1px solid rgba(157,187,116,.65);border-radius:8px;color:#c2d9a1;background:rgba(157,187,116,.10);font-family:Cinzel,serif;font-size:13px;text-align:center}
+.station-task-complete[hidden]{display:none}
+.journey-complete-toast{position:fixed;z-index:110;right:16px;bottom:100px;width:min(330px,calc(100vw - 28px));display:flex;gap:12px;align-items:center;padding:13px 15px;border:1px solid #9dbb74;border-radius:11px;color:#e7efd8;background:linear-gradient(135deg,#2b3320,#201b12);box-shadow:0 10px 32px #0009;pointer-events:none;transition:opacity .65s,transform .65s}
+.journey-complete-toast.fade{opacity:0;transform:translateY(8px)}
+.journey-complete-check{width:35px;height:35px;display:grid;place-items:center;border:1px solid #9dbb74;border-radius:50%;font-size:23px;flex:none}
+.journey-complete-toast small{display:block;text-transform:uppercase;letter-spacing:.13em;color:#c2d9a1;font-size:10px}
+.journey-complete-toast strong{display:block;color:#f2cc6b;font-family:Cinzel,serif;font-size:15px;margin:3px 0}
+.journey-complete-toast p{font-size:12px;color:#decba8;line-height:1.3;margin:0}
+@media(max-width:560px){
+  .journey-task-summary{gap:5px}.journey-task-summary>span{padding:7px 5px}.journey-task-summary small{font-size:8px;letter-spacing:.03em}.journey-task-summary b{font-size:11px}
+  .journey-task-card{padding:10px}.journey-task-card h3{font-size:15px}.journey-task-card p{min-height:0}.journey-task-actions button{flex-basis:120px}
+  .journey-task-history time{max-width:76px;font-size:9px}.journey-complete-toast{right:14px;bottom:82px}
+}
+@media(prefers-reduced-motion:reduce){.journey-complete-toast{transition:none}}

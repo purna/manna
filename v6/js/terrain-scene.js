@@ -28,8 +28,16 @@
     // elevation edit; absent arrays remain valid legacy scene exports.
     if (Object.hasOwn(scene,'heightLevels')){
       if (!Array.isArray(scene.heightLevels)||scene.heightLevels.length!==SIZE**2||
-          Array.from(scene.heightLevels).some((v,i)=>v!==null&&(!integer(v,0,4)||wet(scene.grid[Math.floor(i/SIZE)][i%SIZE]))))
-        fail('heightLevels must be 784 values (null or integers 0 to 4), with null on every water cell');
+          Array.from(scene.heightLevels).some((v,i)=>v!==null&&(!integer(v,0,8)||wet(scene.grid[Math.floor(i/SIZE)][i%SIZE]))))
+        fail('heightLevels must be 784 values (null or integers 0 to 8), with null on every water cell');
+    }
+    if (Object.hasOwn(scene,'paints')){
+      if(!object(scene.paints)||Object.entries(scene.paints).some(([key,value])=>{
+        const i=Number(key);
+        return !/^(0|[1-9][0-9]*)$/.test(key)||!integer(i,0,SIZE**2-1)||
+          typeof value!=='string'||value.length!==1||!CODES.includes(value)||
+          wet(value)||scene.grid[Math.floor(i/SIZE)][i%SIZE]!==value;
+      })) fail('paints must reference dry cells matching the final grid');
     }
     // Canonical data only: additional or nested arbitrary properties are not
     // copied into the registry, nor executed. Retain authoring preview layers.
@@ -37,7 +45,8 @@
       coordinateFrame:FRAME,origin:{x:scene.origin.x,z:scene.origin.z},center:{x:scene.center.x,z:scene.center.z},
       cellTiles:4,metersPerTile:25,size:SIZE,seed:scene.seed,weights:Object.fromEntries(Object.entries(scene.weights).sort(([a],[b])=>a<b?-1:a>b?1:0)),
       seaLocked:scene.seaLocked,grid:[...scene.grid],covers:[...scene.covers],decorations:[...scene.decorations],
-      ...(Object.hasOwn(scene,'heightLevels')?{heightLevels:[...scene.heightLevels]}:{})};
+      ...(Object.hasOwn(scene,'heightLevels')?{heightLevels:[...scene.heightLevels]}:{}),
+      ...(Object.hasOwn(scene,'paints')?{paints:{...scene.paints}}:{})};
   }
   function validateMap(map){
     if (!object(map)||map.world?.cells!==WORLD||map.world?.cellTiles!==4||map.world?.metersPerTile!==25||

@@ -69,8 +69,82 @@ const smstep = (a,b,x) => { const u = Math.max(0, Math.min(1, (x-a)/(b-a))); ret
 const _hx = h => [(h>>16&255)/255, (h>>8&255)/255, (h&255)/255];
 const RK_SAND = [0xd2b27a,0xc2975e,0xb88e58,0xa87a4c,0xc9a76e].map(_hx);
 const RK_GRAN = [0xa293a6,0x94849a,0x837389,0x77697d,0x8d7f93].map(_hx);
+/* The sixteen outer chunks give the viewer's five-by-five vista without
+   creating extra simulation entities, pathfinding cells or saved positions.
+   They share the world's absolute biome and height lookup, use 2 samples
+   per tile (1 on low-performance devices), and never cast expensive shadows. */
+function buildSceneHorizon(innerSample){
+  const stepSamples = perfActive || (typeof W !== "undefined" && W <= 900) ? 1 : 2, span=GSIZE*stepSamples, side=span+1;
+  const mat = new THREE.MeshStandardMaterial({vertexColors:true, roughness:.95});
+  const cached=new Map();
+  const palette={S:0x4a9ab8,s:0x5aa6c2,B:0xe8cf99,D:0xe6c590,K:0xdfbb84,C:0xc7b983,G:0x8fbf5f,O:0x84b455,H:0xc4a470,M:0xb49a78};
+  const maxLocal=GRID_N*GSIZE-1;
+  function centre(x,z){
+    x=clamp(x,-windowGX*GSIZE,maxLocal-windowGX*GSIZE);
+    z=clamp(z,-windowGZ*GSIZE,maxLocal-windowGZ*GSIZE);
+    const key=x+','+z;
+    if(cached.has(key))return cached.get(key);
+    const ch=geoCharAt(absTileX(x),absTileY(z));
+    const wet=inMap(x,z)?gtype[x][z]===2:geoIsWater(ch);
+    const lv=inMap(x,z)?ter[x][z]:tileTerrainLevel(x,z);
+    const isS=sinaiLevel(x,z)>0;
+    const h=wet?GROUND_Y-.06:GROUND_Y+lv*(isS?SINAI.lvh:LV);
+    const col=new THREE.Color(palette[ch]||palette.D);
+    if(!wet && lv>0)col.lerp(new THREE.Color(isS?0x8d7f93:0xc4a470),Math.min(1,.12*lv));
+    const value={h,r:col.r,g:col.g,b:col.b};
+    cached.set(key,value);return value;
+  }
+  function sample(x,z){
+    const u=x-.5,v=z-.5,a=Math.floor(u),b=Math.floor(v);
+    const fu=u-a,fv=v-b;
+    const out={h:0,r:0,g:0,b:0};
+    for(const [i,j,w] of [[a,b,(1-fu)*(1-fv)],[a+1,b,fu*(1-fv)],[a,b+1,(1-fu)*fv],[a+1,b+1,fu*fv]]){
+      const q=centre(i,j);
+      out.h+=q.h*w;out.r+=q.r*w;out.g+=q.g*w;out.b+=q.b*w;
+    }
+    // Match the active high-detail terrain exactly along the shared rim;
+    // blend over two tiles to avoid a sudden ridge at the transition.
+    const d=Math.max(0,-x,-z,x-N,z-N);
+    if(d<2){
+      const h=innerSample(clamp(x,0,N)-N/2,clamp(z,0,N)-N/2);
+      out.h=h+(out.h-h)*smstep(0,2,d);
+    }
+    return out;
+  }
+  const regions=sceneOuterRegions();
+  if(!regions.length){mat.dispose();return;}
+  for(const {gx,gz} of regions){
+    const x0=(gx-windowGX)*GSIZE,z0=(gz-windowGZ)*GSIZE;
+    const pos=new Float32Array(side*side*3),col=new Float32Array(side*side*3);
+    for(let iz=0;iz<side;iz++)for(let ix=0;ix<side;ix++){
+      const x=x0+ix/stepSamples,z=z0+iz/stepSamples,q=sample(x,z),i=(iz*side+ix)*3;
+      pos[i]=x-N/2;pos[i+1]=q.h;pos[i+2]=z-N/2;
+      col[i]=q.r;col[i+1]=q.g;col[i+2]=q.b;
+    }
+    const idx=new Uint16Array(span*span*6);let i=0;
+    for(let z=0;z<span;z++)for(let x=0;x<span;x++){
+      const a=z*side+x,b=a+1,c=a+side,d=c+1;
+      idx[i++]=a;idx[i++]=c;idx[i++]=b;idx[i++]=b;idx[i++]=c;idx[i++]=d;
+    }
+    const geo=new THREE.BufferGeometry();
+    geo.setAttribute('position',new THREE.BufferAttribute(pos,3));
+    geo.setAttribute('color',new THREE.BufferAttribute(col,3));
+    geo.setIndex(new THREE.BufferAttribute(idx,1));geo.computeVertexNormals();
+    const mesh=new THREE.Mesh(geo,mat);mesh.userData.sceneHorizon=true;
+    mesh.userData.region={gx,gz};GR3.add(mesh);
+    // Intentionally not part of groundMeshes raycasts. Walking reaches the
+    // edge of the active window and streams these regions in when allowed.
+  }
+}
 function rebuildGround(){
-  while (GR3.children.length) GR3.remove(GR3.children[0]);
+  // Ground meshes use owned geometries; dispose them on repeated stream loads.
+  const materials = new Set();
+  while (GR3.children.length){
+    const mesh = GR3.children[0];
+    GR3.remove(mesh); mesh.geometry?.dispose();
+    if (mesh.material) materials.add(mesh.material);
+  }
+  for (const material of materials) material.dispose();
   groundMeshes.length = 0;
   const tones = [0xe6c590,0xdfbb84,0xe9ca98], greens = [0x8fbf5f,0x84b455], blues = [0x4a9ab8,0x5aa6c2];
   const ROCKC = new THREE.Color(0xc4a470), GRANC = new THREE.Color(0x8d7f93), TCo = [];
@@ -97,7 +171,7 @@ function rebuildGround(){
           else TCo[x][z].lerp(new THREE.Color(0xc9a76e), .6);
           if (rampG[x][z]) TCo[x][z].lerp(new THREE.Color(0xe8d5a8), .3);
         }
-        else if (ter[x][z]) TCo[x][z].lerp(ROCKC, .14*ter[x][z]);
+        else if (ter[x][z]) TCo[x][z].lerp(ROCKC, Math.min(1,.14*ter[x][z]));
       }
     }
   }
@@ -211,6 +285,7 @@ function rebuildGround(){
     sgg.computeVertexNormals();
     GR3.add(new THREE.Mesh(sgg, new THREE.MeshStandardMaterial({ vertexColors:true, roughness:1, side:THREE.DoubleSide })));
   }
+  buildSceneHorizon((x,z)=>tileV(x,z)+2*LV*smstep(.36,.64,mesaField(x,z)));
 }
 
 

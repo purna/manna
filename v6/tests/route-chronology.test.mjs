@@ -55,7 +55,7 @@ test('new saves use explicit visited IDs in shared journeys and cannot mark a st
  const save=read('js/game/12-save.js');
  assert.doesNotMatch(part(save,'function loadGame(){','async function exportSave'),/visited\.add/);
  assert.match(save,/!data\.chronologicalStations && !state\.routeLog\.includes/);
- assert.match(save,/state\.stationVisits.*\n.*state\.visited\.delete/);
+ assert.match(save,/!data\.chronologicalStations[^\n]*state\.stationVisits[^\n]*state\.visited\.delete/);
 });
 
 test('later Edom and Moab passage markers require actual visits and their own later story events',()=>{

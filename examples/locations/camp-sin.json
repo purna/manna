@@ -1,0 +1,38 @@
+{
+ "schema": "manna-location/1",
+ "kind": "camp",
+ "id": "sin",
+ "name": "The Wilderness of Sin",
+ "also": "Not the sin of Adam — the moon-god's desert",
+ "marchOrder": 7,
+ "isStation": true,
+ "stationId": "sin",
+ "scripture": "Exodus 16; Numbers 33:10-11",
+ "region": "The Wilderness of Sin",
+ "anchor": "sin",
+ "coordinates": {
+  "ax": 185,
+  "ay": 262,
+  "windowX": 62,
+  "windowY": 87,
+  "note": "ax/ay absolute world tiles (0-431); windowX/Y approximate in-camp tiles"
+ },
+ "terrain": {
+  "biome": "D",
+  "biomeName": "Open desert",
+  "hazards": [
+   "no shade",
+   "scarce water"
+  ]
+ },
+ "campQualities": {
+  "water": 1,
+  "pasture": 1,
+  "wood": 0,
+  "stone": 1,
+  "shelter": 1
+ },
+ "capacitySouls": 60000,
+ "summary": "Where manna first fell, the Sabbath was taught, and the rock at Rephidim was yet to be struck.",
+ "history": "The name means 'the desert of the moon' — the great sandy tract south of Canaan between Elim and Sinai. Here the murmuring for bread ended in the gift of manna, 'bread which the Lord had given you to eat', gathered each morning with an omer per head, and on the sixth day a double portion — the first school of the Sabbath."
+}

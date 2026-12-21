@@ -1,0 +1,38 @@
+{
+ "schema": "manna-location/1",
+ "kind": "camp",
+ "id": "rameses",
+ "name": "Rameses",
+ "also": "The store-city of Ramesses II",
+ "marchOrder": 1,
+ "isStation": false,
+ "stationId": null,
+ "scripture": "Exodus 12:37; Numbers 33:3-5",
+ "region": "Egypt",
+ "anchor": null,
+ "coordinates": {
+  "ax": 227,
+  "ay": 211,
+  "windowX": 76,
+  "windowY": 70,
+  "note": "ax/ay absolute world tiles (0-431); windowX/Y approximate in-camp tiles"
+ },
+ "terrain": {
+  "biome": "D",
+  "biomeName": "Open desert",
+  "hazards": [
+   "no shade",
+   "scarce water"
+  ]
+ },
+ "campQualities": {
+  "water": 1,
+  "pasture": 1,
+  "wood": 0,
+  "stone": 1,
+  "shelter": 1
+ },
+ "capacitySouls": 60000,
+ "summary": "The delta city Israel left in haste, the day after the Passover night.",
+ "history": "Rameses was one of the store-cities built by Hebrew labour for Pharaoh (Exodus 1:11). From it the people went out 'by an high hand' in the morning after the angel passed over. Six hundred thousand on foot, beside children, a mixed multitude, and flocks and herds without number, moved out of the shadow of the brick kilns into the open country of Succoth."
+}

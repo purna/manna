@@ -1,0 +1,35 @@
+{
+ "schema": "manna-location/1",
+ "kind": "camp",
+ "id": "elim",
+ "name": "Elim",
+ "also": "The seventy palms",
+ "marchOrder": 6,
+ "isStation": true,
+ "stationId": "elim",
+ "scripture": "Exodus 15:27; Numbers 33:9",
+ "region": "The Wilderness of Sin",
+ "anchor": "elim",
+ "coordinates": {
+  "ax": 187,
+  "ay": 188,
+  "windowX": 62,
+  "windowY": 63,
+  "note": "ax/ay absolute world tiles (0-431); windowX/Y approximate in-camp tiles"
+ },
+ "terrain": {
+  "biome": "O",
+  "biomeName": "Oasis",
+  "hazards": []
+ },
+ "campQualities": {
+  "water": 5,
+  "pasture": 5,
+  "wood": 2,
+  "stone": 1,
+  "shelter": 3
+ },
+ "capacitySouls": 114000,
+ "summary": "An oasis of twelve wells and seventy date-palms — the camp's place of rest.",
+ "history": "Elim was the opposite of Marah: water enough, shade, and dates. The encyclopedist tradition counted its wells by the twelve tribes. It was the last comfortable place before the wilderness of Sin, where in the fifteenth day of the second month the store of Egyptian grain gave out — and manna began to fall each dawn with the dew."
+}

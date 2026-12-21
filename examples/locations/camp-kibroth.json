@@ -1,0 +1,37 @@
+{
+ "schema": "manna-location/1",
+ "kind": "camp",
+ "id": "kibroth",
+ "name": "Kibroth-hattaavah",
+ "also": "The graves of lust",
+ "marchOrder": 12,
+ "isStation": false,
+ "stationId": null,
+ "scripture": "Numbers 11; Numbers 33:16-17",
+ "region": "The Wilderness",
+ "anchor": "sinai",
+ "coordinates": {
+  "ax": 207,
+  "ay": 238,
+  "windowX": 69,
+  "windowY": 79,
+  "note": "ax/ay absolute world tiles (0-431); windowX/Y approximate in-camp tiles"
+ },
+ "terrain": {
+  "biome": "H",
+  "biomeName": "Hills",
+  "hazards": [
+   "narrow approaches"
+  ]
+ },
+ "campQualities": {
+  "water": 2,
+  "pasture": 2,
+  "wood": 2,
+  "stone": 5,
+  "shelter": 4
+ },
+ "capacitySouls": 81000,
+ "summary": "Where the craving for meat brought quail — and the plague that named the place.",
+ "history": "The mixed multitude lusted after the fleshpots of Egypt. Quail rose with the wind in clouds a day's journey on every side, and the people gathered it for three days and ate until they loathed it — then the smiting fell. 'The people were buried in the same place, and the name of it was called Kibroth-hattaavah, the graves of lust.' From there the camp went on to Hazeroth."
+}

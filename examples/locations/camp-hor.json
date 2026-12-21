@@ -1,0 +1,38 @@
+{
+ "schema": "manna-location/1",
+ "kind": "camp",
+ "id": "hor",
+ "name": "Mount Hor",
+ "also": null,
+ "marchOrder": 24,
+ "isStation": false,
+ "stationId": null,
+ "scripture": "Numbers 20:22-29; 33:31-32",
+ "region": "The Wilderness of Zin",
+ "anchor": "kadesh",
+ "coordinates": {
+  "ax": 232,
+  "ay": 177,
+  "windowX": 77,
+  "windowY": 59,
+  "note": "ax/ay absolute world tiles (0-431); windowX/Y approximate in-camp tiles"
+ },
+ "terrain": {
+  "biome": "M",
+  "biomeName": "Mountains",
+  "hazards": [
+   "cold nights",
+   "narrow approaches"
+  ]
+ },
+ "campQualities": {
+  "water": 2,
+  "pasture": 1,
+  "wood": 1,
+  "stone": 5,
+  "shelter": 5
+ },
+ "capacitySouls": 79500,
+ "summary": "The mountain on the Edom border where Aaron stripped off the priesthood and died.",
+ "history": "At Kadesh the camp was judged for the water-strife of Meribah, and the command came to go up Mount Hor. There Moses stripped Aaron, dressed Eleazar in the holy garments, and Aaron died on the top of the mount. Thirty days the house of Israel mourned him, and the pillar moved on."
+}

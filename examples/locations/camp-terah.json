@@ -1,0 +1,37 @@
+{
+ "schema": "manna-location/1",
+ "kind": "camp",
+ "id": "terah",
+ "name": "Terah",
+ "also": null,
+ "marchOrder": 19,
+ "isStation": false,
+ "stationId": null,
+ "scripture": "Numbers 33:24-25",
+ "region": "The Wilderness",
+ "anchor": "kadesh",
+ "coordinates": {
+  "ax": 215,
+  "ay": 166,
+  "windowX": 72,
+  "windowY": 55,
+  "note": "ax/ay absolute world tiles (0-431); windowX/Y approximate in-camp tiles"
+ },
+ "terrain": {
+  "biome": "C",
+  "biomeName": "Scrubland",
+  "hazards": [
+   "scrub snakes"
+  ]
+ },
+ "campQualities": {
+  "water": 2,
+  "pasture": 3,
+  "wood": 3,
+  "stone": 2,
+  "shelter": 2
+ },
+ "capacitySouls": 79500,
+ "summary": "The wandering station whose name is also a father's — Abraham's father Terah.",
+ "history": "The roll lists the stations with no comment, and Terah is one of them. The midrash turned the name into a sermon — 'the place that makes men heirs (yerashin) of the world to come' — but the plain reading is a halt on the road, one day of the long circling south of Canaan."
+}

@@ -1,0 +1,37 @@
+{
+ "schema": "manna-location/1",
+ "kind": "camp",
+ "id": "tahath",
+ "name": "Tahath",
+ "also": null,
+ "marchOrder": 18,
+ "isStation": false,
+ "stationId": null,
+ "scripture": "Numbers 33:23-24",
+ "region": "The Wilderness",
+ "anchor": "kadesh",
+ "coordinates": {
+  "ax": 222,
+  "ay": 172,
+  "windowX": 74,
+  "windowY": 57,
+  "note": "ax/ay absolute world tiles (0-431); windowX/Y approximate in-camp tiles"
+ },
+ "terrain": {
+  "biome": "C",
+  "biomeName": "Scrubland",
+  "hazards": [
+   "scrub snakes"
+  ]
+ },
+ "campQualities": {
+  "water": 2,
+  "pasture": 3,
+  "wood": 3,
+  "stone": 2,
+  "shelter": 2
+ },
+ "capacitySouls": 79500,
+ "summary": "A halt in the middle of the circuit of Kadesh.",
+ "history": "Tahath appears in the itinerary between Makheloth and Terah, and again as a landmark near Ephraim in Joshua's borders. In the wilderness list it is one of the 'silent stations' — proof that the forty years were real geography, walked by real feet, not a story stretched over empty time."
+}

@@ -1,0 +1,37 @@
+{
+ "schema": "manna-location/1",
+ "kind": "camp",
+ "id": "pihahirot",
+ "name": "Pi-hahirot",
+ "also": "The crossing of the sea",
+ "marchOrder": 4,
+ "isStation": true,
+ "stationId": "shore",
+ "scripture": "Exodus 14; Numbers 33:8-10",
+ "region": "The Red Sea",
+ "anchor": "shore",
+ "coordinates": {
+  "ax": 267,
+  "ay": 224,
+  "windowX": 89,
+  "windowY": 75,
+  "note": "ax/ay absolute world tiles (0-431); windowX/Y approximate in-camp tiles"
+ },
+ "terrain": {
+  "biome": "B",
+  "biomeName": "Shore sand",
+  "hazards": [
+   "exposed to wind off the sea"
+  ]
+ },
+ "campQualities": {
+  "water": 3,
+  "pasture": 1,
+  "wood": 0,
+  "stone": 2,
+  "shelter": 1
+ },
+ "capacitySouls": 75000,
+ "summary": "The camp trapped between the water and Pharaoh's chariots — and the night the sea became dry land.",
+ "history": "Encamped between Migdol and the sea, Israel saw the dust of the Egyptian host on the horizon and cried out in terror. Moses answered, 'Stand still, and see the salvation of the Lord.' That night the pillar moved behind the camp, the wind drove the water back, and the people went over on dry ground with walls of sea on either hand. The chariots that followed did not come out."
+}

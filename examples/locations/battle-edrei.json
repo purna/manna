@@ -1,0 +1,26 @@
+{
+ "schema": "manna-location/1",
+ "kind": "battle",
+ "mode": "set",
+ "id": "edrei",
+ "name": "Edrei — Og of Bashan",
+ "foe": "og",
+ "scripture": "Numbers 21:33-35",
+ "anchor": "moab",
+ "coordinates": {
+  "ax": 240,
+  "ay": 158,
+  "windowX": 80,
+  "windowY": 53,
+  "note": "ax/ay absolute world tiles (0-431)"
+ },
+ "terrain": {
+  "biome": "D",
+  "biomeName": "Open desert",
+  "terrainNote": "Rich pasture plain at the approach to Bashan."
+ },
+ "approach": "Og marches out with all his people to Edrei; his bed of iron is a proverb of giants.",
+ "cover": "Bashan’s fattened plains and walled towns; the Lord gives the giant into Israel’s hand.",
+ "foeProfile": "The last of the giants — defeated at Edrei in a single day, with sixty walled cities.",
+ "foeHistory": "Og came out against Israel at Edrei, he and all his people, the remnant of the Rephaim, whose bedstead of iron nine cubits long was still shown in Rabbath of the Ammonites. The Lord said, 'Fear him not: for I have delivered him into thine hand, and all his people'. Israel smote them until none remained, and took the whole region of Bashan — sixty cities, all the country of Argob, the kingdom of Og — and the two-and-a-half tribes got their inheritance there. In the game his host is the strongest field army of the journey."
+}

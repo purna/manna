@@ -1,0 +1,348 @@
+{
+ "schema": "manna-location-index/1",
+ "count": 57,
+ "locations": [
+  {
+   "kind": "camp",
+   "id": "rameses",
+   "name": "Rameses",
+   "file": "camp-rameses.json"
+  },
+  {
+   "kind": "camp",
+   "id": "succoth",
+   "name": "Succoth",
+   "file": "camp-succoth.json"
+  },
+  {
+   "kind": "camp",
+   "id": "etham",
+   "name": "Etham",
+   "file": "camp-etham.json"
+  },
+  {
+   "kind": "camp",
+   "id": "pihahirot",
+   "name": "Pi-hahirot",
+   "file": "camp-pihahirot.json"
+  },
+  {
+   "kind": "camp",
+   "id": "marah",
+   "name": "Marah",
+   "file": "camp-marah.json"
+  },
+  {
+   "kind": "camp",
+   "id": "elim",
+   "name": "Elim",
+   "file": "camp-elim.json"
+  },
+  {
+   "kind": "camp",
+   "id": "sin",
+   "name": "The Wilderness of Sin",
+   "file": "camp-sin.json"
+  },
+  {
+   "kind": "camp",
+   "id": "dophkah",
+   "name": "Dophkah",
+   "file": "camp-dophkah.json"
+  },
+  {
+   "kind": "camp",
+   "id": "alush",
+   "name": "Alush",
+   "file": "camp-alush.json"
+  },
+  {
+   "kind": "camp",
+   "id": "rephidim",
+   "name": "Rephidim",
+   "file": "camp-rephidim.json"
+  },
+  {
+   "kind": "camp",
+   "id": "sinai",
+   "name": "Mount Sinai / Horeb",
+   "file": "camp-sinai.json"
+  },
+  {
+   "kind": "camp",
+   "id": "kibroth",
+   "name": "Kibroth-hattaavah",
+   "file": "camp-kibroth.json"
+  },
+  {
+   "kind": "camp",
+   "id": "hazeroth",
+   "name": "Hazeroth",
+   "file": "camp-hazeroth.json"
+  },
+  {
+   "kind": "camp",
+   "id": "rithmah",
+   "name": "Rithmah",
+   "file": "camp-rithmah.json"
+  },
+  {
+   "kind": "camp",
+   "id": "rimmon",
+   "name": "Rimmon-parek",
+   "file": "camp-rimmon.json"
+  },
+  {
+   "kind": "camp",
+   "id": "libnah",
+   "name": "Libnah",
+   "file": "camp-libnah.json"
+  },
+  {
+   "kind": "camp",
+   "id": "makheloth",
+   "name": "Makheloth",
+   "file": "camp-makheloth.json"
+  },
+  {
+   "kind": "camp",
+   "id": "tahath",
+   "name": "Tahath",
+   "file": "camp-tahath.json"
+  },
+  {
+   "kind": "camp",
+   "id": "terah",
+   "name": "Terah",
+   "file": "camp-terah.json"
+  },
+  {
+   "kind": "camp",
+   "id": "mithcah",
+   "name": "Mithcah",
+   "file": "camp-mithcah.json"
+  },
+  {
+   "kind": "camp",
+   "id": "hoshel",
+   "name": "Hashmonah / Hoshel",
+   "file": "camp-hoshel.json"
+  },
+  {
+   "kind": "camp",
+   "id": "moseroth",
+   "name": "Moseroth",
+   "file": "camp-moseroth.json"
+  },
+  {
+   "kind": "camp",
+   "id": "benejaakan",
+   "name": "Bene-jaakan",
+   "file": "camp-benejaakan.json"
+  },
+  {
+   "kind": "camp",
+   "id": "hor",
+   "name": "Mount Hor",
+   "file": "camp-hor.json"
+  },
+  {
+   "kind": "camp",
+   "id": "zalmona",
+   "name": "Zalmona",
+   "file": "camp-zalmona.json"
+  },
+  {
+   "kind": "camp",
+   "id": "punon",
+   "name": "Punon",
+   "file": "camp-punon.json"
+  },
+  {
+   "kind": "camp",
+   "id": "oboth",
+   "name": "Oboth",
+   "file": "camp-oboth.json"
+  },
+  {
+   "kind": "camp",
+   "id": "ieabarim",
+   "name": "Iye-abarim",
+   "file": "camp-ieabarim.json"
+  },
+  {
+   "kind": "camp",
+   "id": "dibongad",
+   "name": "Dibon-gad",
+   "file": "camp-dibongad.json"
+  },
+  {
+   "kind": "camp",
+   "id": "almon",
+   "name": "Almon-diblathaim",
+   "file": "camp-almon.json"
+  },
+  {
+   "kind": "camp",
+   "id": "arnon",
+   "name": "The Brook of Arnon",
+   "file": "camp-arnon.json"
+  },
+  {
+   "kind": "camp",
+   "id": "zionwild",
+   "name": "The wilderness of Paran",
+   "file": "camp-zionwild.json"
+  },
+  {
+   "kind": "camp",
+   "id": "moab",
+   "name": "The Plains of Moab",
+   "file": "camp-moab.json"
+  },
+  {
+   "kind": "camp",
+   "id": "kadesh",
+   "name": "Kadesh-barnea",
+   "file": "camp-kadesh.json"
+  },
+  {
+   "kind": "camp",
+   "id": "nebo",
+   "name": "The mountains of Abarim / Nebo / Pisgah",
+   "file": "camp-nebo.json"
+  },
+  {
+   "kind": "battle",
+   "id": "yam-suf",
+   "name": "The Sea Crossing — Yam Suf",
+   "file": "battle-yam-suf.json"
+  },
+  {
+   "kind": "battle",
+   "id": "amalek-rephidim",
+   "name": "Battle of Rephidim",
+   "file": "battle-amalek-rephidim.json"
+  },
+  {
+   "kind": "battle",
+   "id": "hormah",
+   "name": "Hormah — the Arad Road",
+   "file": "battle-hormah.json"
+  },
+  {
+   "kind": "battle",
+   "id": "jahaz",
+   "name": "Jahaz — Sihon comes out",
+   "file": "battle-jahaz.json"
+  },
+  {
+   "kind": "battle",
+   "id": "edrei",
+   "name": "Edrei — Og of Bashan",
+   "file": "battle-edrei.json"
+  },
+  {
+   "kind": "battle",
+   "id": "midian-vengeance",
+   "name": "The Plains of Moab — vengeance on Midian",
+   "file": "battle-midian-vengeance.json"
+  },
+  {
+   "kind": "practice",
+   "id": "practice-shore-1",
+   "name": "undefined · Raider Outpost",
+   "file": "practice-practice-shore-1.json"
+  },
+  {
+   "kind": "practice",
+   "id": "practice-shore-2",
+   "name": "undefined · Raider Outpost",
+   "file": "practice-practice-shore-2.json"
+  },
+  {
+   "kind": "practice",
+   "id": "practice-marah-1",
+   "name": "undefined · Raider Outpost",
+   "file": "practice-practice-marah-1.json"
+  },
+  {
+   "kind": "practice",
+   "id": "practice-marah-2",
+   "name": "undefined · Raider Outpost",
+   "file": "practice-practice-marah-2.json"
+  },
+  {
+   "kind": "practice",
+   "id": "practice-elim-1",
+   "name": "undefined · Raider Outpost",
+   "file": "practice-practice-elim-1.json"
+  },
+  {
+   "kind": "practice",
+   "id": "practice-elim-2",
+   "name": "undefined · Raider Outpost",
+   "file": "practice-practice-elim-2.json"
+  },
+  {
+   "kind": "practice",
+   "id": "practice-sin-1",
+   "name": "undefined · Raider Outpost",
+   "file": "practice-practice-sin-1.json"
+  },
+  {
+   "kind": "practice",
+   "id": "practice-sin-2",
+   "name": "undefined · Raider Outpost",
+   "file": "practice-practice-sin-2.json"
+  },
+  {
+   "kind": "practice",
+   "id": "practice-rephidim-1",
+   "name": "undefined · Raider Outpost",
+   "file": "practice-practice-rephidim-1.json"
+  },
+  {
+   "kind": "practice",
+   "id": "practice-rephidim-2",
+   "name": "undefined · Raider Outpost",
+   "file": "practice-practice-rephidim-2.json"
+  },
+  {
+   "kind": "practice",
+   "id": "practice-sinai-1",
+   "name": "undefined · Raider Outpost",
+   "file": "practice-practice-sinai-1.json"
+  },
+  {
+   "kind": "practice",
+   "id": "practice-sinai-2",
+   "name": "undefined · Raider Outpost",
+   "file": "practice-practice-sinai-2.json"
+  },
+  {
+   "kind": "practice",
+   "id": "practice-kadesh-1",
+   "name": "undefined · Raider Outpost",
+   "file": "practice-practice-kadesh-1.json"
+  },
+  {
+   "kind": "practice",
+   "id": "practice-kadesh-2",
+   "name": "undefined · Raider Outpost",
+   "file": "practice-practice-kadesh-2.json"
+  },
+  {
+   "kind": "practice",
+   "id": "practice-moab-1",
+   "name": "undefined · Raider Outpost",
+   "file": "practice-practice-moab-1.json"
+  },
+  {
+   "kind": "practice",
+   "id": "practice-moab-2",
+   "name": "undefined · Raider Outpost",
+   "file": "practice-practice-moab-2.json"
+  }
+ ]
+}

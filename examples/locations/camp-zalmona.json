@@ -1,0 +1,35 @@
+{
+ "schema": "manna-location/1",
+ "kind": "camp",
+ "id": "zalmona",
+ "name": "Zalmona",
+ "also": null,
+ "marchOrder": 25,
+ "isStation": false,
+ "stationId": null,
+ "scripture": "Numbers 33:32-33",
+ "region": "The Wilderness",
+ "anchor": "moab",
+ "coordinates": {
+  "ax": 236,
+  "ay": 179,
+  "windowX": 79,
+  "windowY": 60,
+  "note": "ax/ay absolute world tiles (0-431); windowX/Y approximate in-camp tiles"
+ },
+ "terrain": {
+  "biome": "G",
+  "biomeName": "Grassy plain",
+  "hazards": []
+ },
+ "campQualities": {
+  "water": 3,
+  "pasture": 5,
+  "wood": 1,
+  "stone": 1,
+  "shelter": 2
+ },
+ "capacitySouls": 96000,
+ "summary": "The dark-mountain station between Hor and Punon.",
+ "history": "One of the shadow stations of the roll, Zalmona may take its name from a black, wooded height on the Edom road. Coming out of the mourning for Aaron, the camp passed Zalmona and Punon, where the copper mines of the Arabah glinted in the sun, and drew toward the Brook of Zered."
+}

@@ -1,0 +1,35 @@
+{
+ "schema": "manna-location/1",
+ "kind": "camp",
+ "id": "ieabarim",
+ "name": "Iye-abarim",
+ "also": "Ai of the Abarim, the crossing",
+ "marchOrder": 28,
+ "isStation": false,
+ "stationId": null,
+ "scripture": "Numbers 21:23; 33:35-36",
+ "region": "The Wilderness of Moab",
+ "anchor": "moab",
+ "coordinates": {
+  "ax": 249,
+  "ay": 192,
+  "windowX": 83,
+  "windowY": 64,
+  "note": "ax/ay absolute world tiles (0-431); windowX/Y approximate in-camp tiles"
+ },
+ "terrain": {
+  "biome": "G",
+  "biomeName": "Grassy plain",
+  "hazards": []
+ },
+ "campQualities": {
+  "water": 3,
+  "pasture": 5,
+  "wood": 1,
+  "stone": 1,
+  "shelter": 2
+ },
+ "capacitySouls": 96000,
+ "summary": "The frontier camp facing Sihon — where the messengers were sent and the war began.",
+ "history": "At Iye-abarim, on the edge of the Abarim range looking down into the Arnon gorge, Israel sent word to Sihon: 'Let me pass through thy land... give me water to drink'. Sihon gathered his people at Jahaz, refused, and fought — and Israel struck him and his sons and took Heshbon and its towns. The roll names the station of the first victory of the end of the wanderings."
+}

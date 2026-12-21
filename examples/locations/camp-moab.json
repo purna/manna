@@ -1,0 +1,35 @@
+{
+ "schema": "manna-location/1",
+ "kind": "camp",
+ "id": "moab",
+ "name": "The Plains of Moab",
+ "also": "Shittim, the acacia woods",
+ "marchOrder": 33,
+ "isStation": true,
+ "stationId": "moab",
+ "scripture": "Numbers 22:1; 25:1; 33:48-50; Joshua 2:1",
+ "region": "The Plains of Moab",
+ "anchor": "moab",
+ "coordinates": {
+  "ax": 231,
+  "ay": 189,
+  "windowX": 77,
+  "windowY": 63,
+  "note": "ax/ay absolute world tiles (0-431); windowX/Y approximate in-camp tiles"
+ },
+ "terrain": {
+  "biome": "G",
+  "biomeName": "Grassy plain",
+  "hazards": []
+ },
+ "campQualities": {
+  "water": 3,
+  "pasture": 5,
+  "wood": 1,
+  "stone": 1,
+  "shelter": 2
+ },
+ "capacitySouls": 96000,
+ "summary": "The final camp — across the Jordan from Jericho, where Balaam came and Israel fell to Baal-peor.",
+ "history": "Israel pitched in the plains of Moab from Beth-jeshimoth to Abel-shittim, a full month's camp opposite Jericho. There Balak hired Balaam to curse, and the donkey spoke instead; there Israel yoked itself to Baal-peor and the plague came; there Joshua sent the spies to Jericho from Shittim. From here the people went up, and the forty years ended at the water of Shiloh."
+}

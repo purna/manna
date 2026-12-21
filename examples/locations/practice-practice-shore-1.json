@@ -1,0 +1,24 @@
+{
+ "schema": "manna-location/1",
+ "kind": "practice",
+ "id": "practice-shore-1",
+ "name": "undefined · Raider Outpost",
+ "foe": "practice",
+ "scripture": "Practice encounter",
+ "anchor": "shore",
+ "coordinates": {
+  "ax": 235,
+  "ay": 232,
+  "windowX": 78,
+  "windowY": 77,
+  "note": "ax/ay absolute world tiles (0-431)"
+ },
+ "terrain": {
+  "biome": "D",
+  "biomeName": "Open desert",
+  "terrainNote": "Typical ground near the station."
+ },
+ "approach": "A small hostile camp off the trail — muster practice.",
+ "cover": "Light tents and a watchfire; no fortification.",
+ "foeProfile": "Strength 0.35 · about 1,200-1,600 men · light spoils (1 flock, 2 silver)."
+}

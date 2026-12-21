@@ -1,0 +1,35 @@
+{
+ "schema": "manna-location/1",
+ "kind": "camp",
+ "id": "nebo",
+ "name": "The mountains of Abarim / Nebo / Pisgah",
+ "also": "Mount Nebo, over against Jericho",
+ "marchOrder": 35,
+ "isStation": false,
+ "stationId": null,
+ "scripture": "Numbers 27:12-14; 33:38-41; Deuteronomy 32:48-34:12",
+ "region": "The Plains of Moab",
+ "anchor": "moab",
+ "coordinates": {
+  "ax": 247,
+  "ay": 178,
+  "windowX": 82,
+  "windowY": 59,
+  "note": "ax/ay absolute world tiles (0-431); windowX/Y approximate in-camp tiles"
+ },
+ "terrain": {
+  "biome": "G",
+  "biomeName": "Grassy plain",
+  "hazards": []
+ },
+ "campQualities": {
+  "water": 3,
+  "pasture": 5,
+  "wood": 1,
+  "stone": 1,
+  "shelter": 2
+ },
+ "capacitySouls": 96000,
+ "summary": "The ridge from which Moses saw the Promised Land — and did not enter it.",
+ "history": "'Get thee into this mountain... and die in the mount'. On Nebo, facing Jericho, the Lord showed Moses the whole land — Gilead to Dan, all Naphtali, the land of Ephraim and Judah to the great sea. Moses the servant of the Lord died there by the mouth of the Lord, and Israel buried him in the valley in the land of Moab, and no man knoweth of his sepulchre unto this day."
+}

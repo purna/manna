@@ -1,0 +1,38 @@
+{
+ "schema": "manna-location/1",
+ "kind": "camp",
+ "id": "succoth",
+ "name": "Succoth",
+ "also": "Booths, tents",
+ "marchOrder": 2,
+ "isStation": false,
+ "stationId": null,
+ "scripture": "Exodus 12:37; 13:20",
+ "region": "Egypt",
+ "anchor": null,
+ "coordinates": {
+  "ax": 216,
+  "ay": 249,
+  "windowX": 72,
+  "windowY": 83,
+  "note": "ax/ay absolute world tiles (0-431); windowX/Y approximate in-camp tiles"
+ },
+ "terrain": {
+  "biome": "D",
+  "biomeName": "Open desert",
+  "hazards": [
+   "no shade",
+   "scarce water"
+  ]
+ },
+ "campQualities": {
+  "water": 1,
+  "pasture": 1,
+  "wood": 0,
+  "stone": 1,
+  "shelter": 1
+ },
+ "capacitySouls": 60000,
+ "summary": "The first encampment out of Egypt — named for the booths the people slept in that first night free.",
+ "history": "Only a day's march from Rameses, Succoth was the edge of the cultivated land. Here Israel pitched for the first time under the open sky, in shelters of brush and hide. The name stuck: the festival of Booths (Sukkot) still remembers the dwellings of the wilderness, and the pillar of cloud that led the camp out of Egypt."
+}

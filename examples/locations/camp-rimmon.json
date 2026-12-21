@@ -1,0 +1,37 @@
+{
+ "schema": "manna-location/1",
+ "kind": "camp",
+ "id": "rimmon",
+ "name": "Rimmon-parek",
+ "also": null,
+ "marchOrder": 15,
+ "isStation": false,
+ "stationId": null,
+ "scripture": "Numbers 33:19-20",
+ "region": "The Wilderness",
+ "anchor": "kadesh",
+ "coordinates": {
+  "ax": 204,
+  "ay": 183,
+  "windowX": 68,
+  "windowY": 61,
+  "note": "ax/ay absolute world tiles (0-431); windowX/Y approximate in-camp tiles"
+ },
+ "terrain": {
+  "biome": "C",
+  "biomeName": "Scrubland",
+  "hazards": [
+   "scrub snakes"
+  ]
+ },
+ "campQualities": {
+  "water": 2,
+  "pasture": 3,
+  "wood": 3,
+  "stone": 2,
+  "shelter": 2
+ },
+ "capacitySouls": 79500,
+ "summary": "The pomegranate of the valley of Parek — a halt of the long circling years.",
+ "history": "After Kadesh the road ran south and east again, and the roll names a chain of stations that belong to the thirty-seven years of wandering: Rimmon, Libnah, Rissah, Makheloth, Tahath, Terah, Mithcah, Hoshel. No battle, no miracle is recorded at any of them. Their bare names are the monument of the sentence 'after this' — a generation out and home again, kept alive by daily manna."
+}

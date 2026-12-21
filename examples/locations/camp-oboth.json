@@ -1,0 +1,35 @@
+{
+ "schema": "manna-location/1",
+ "kind": "camp",
+ "id": "oboth",
+ "name": "Oboth",
+ "also": null,
+ "marchOrder": 27,
+ "isStation": false,
+ "stationId": null,
+ "scripture": "Numbers 21:19-20; 33:34-35",
+ "region": "The Wilderness of Moab",
+ "anchor": "moab",
+ "coordinates": {
+  "ax": 272,
+  "ay": 155,
+  "windowX": 91,
+  "windowY": 52,
+  "note": "ax/ay absolute world tiles (0-431); windowX/Y approximate in-camp tiles"
+ },
+ "terrain": {
+  "biome": "s",
+  "biomeName": "Shallows",
+  "hazards": []
+ },
+ "campQualities": {
+  "water": 4,
+  "pasture": 2,
+  "wood": 0,
+  "stone": 1,
+  "shelter": 1
+ },
+ "capacitySouls": 87000,
+ "summary": "The pits or skins — the camp's first place on the high road east of the Arabah.",
+ "history": "From Punon the route climbed the ascent of the Akrabbim scorpion-passes into the wilderness of Zin and Moab. At Oboth the well-song of Numbers 21 was sung: 'The well, the princes digged it'. Israel now skirted Moab's settled country, and Arnon, the great gorge, lay ahead."
+}

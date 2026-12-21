@@ -1,0 +1,35 @@
+{
+ "schema": "manna-location/1",
+ "kind": "camp",
+ "id": "dibongad",
+ "name": "Dibon-gad",
+ "also": null,
+ "marchOrder": 29,
+ "isStation": false,
+ "stationId": null,
+ "scripture": "Numbers 33:36-37; Joshua 13:9",
+ "region": "The Wilderness of Moab",
+ "anchor": "moab",
+ "coordinates": {
+  "ax": 239,
+  "ay": 182,
+  "windowX": 80,
+  "windowY": 61,
+  "note": "ax/ay absolute world tiles (0-431); windowX/Y approximate in-camp tiles"
+ },
+ "terrain": {
+  "biome": "G",
+  "biomeName": "Grassy plain",
+  "hazards": []
+ },
+ "campQualities": {
+  "water": 3,
+  "pasture": 5,
+  "wood": 1,
+  "stone": 1,
+  "shelter": 2
+ },
+ "capacitySouls": 96000,
+ "summary": "The city of the waters given afterward to the tribe of Gad.",
+ "history": "Dibon, capital of Sihon and later of Moab, fell to the tribes of Reuben and Gad, and the roll calls its station Dibon-gad after the tribe that held it. Here the two-and-a-half tribes asked Moses for the good pasture-land on the east of the Jordan, and swore to pass over armed before the rest."
+}

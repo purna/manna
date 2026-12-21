@@ -533,9 +533,10 @@ function laborYields(totals = effectiveLaborTotals()){
   // gather nothing on the Sabbath itself — no manna falls.
   const manna = sabbath ? 0 : Math.round(totals.manna * (sixth ? 2 : 1) / 3);
   /* Gathering crews can only bring home what the groves and quarries near
-     the camp still hold. Wood regrows; stone does not. */
-  const wood = Math.min(Math.round(totals.wood), nodeSupply('wood'));
-  const stone = Math.min(Math.round(totals.stone), nodeSupply('stone'));
+     the camp still hold. Wood regrows; stone does not. (nodeSupply comes
+     from the world module; headless tests without it run uncapped.) */
+  const wood = Math.min(Math.round(totals.wood), typeof nodeSupply === 'function' ? nodeSupply('wood') : Infinity);
+  const stone = Math.min(Math.round(totals.stone), typeof nodeSupply === 'function' ? nodeSupply('stone') : Infinity);
   return {
     manna,
     water: Math.round(totals.water / 2),

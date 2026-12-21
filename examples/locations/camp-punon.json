@@ -1,0 +1,35 @@
+{
+ "schema": "manna-location/1",
+ "kind": "camp",
+ "id": "punon",
+ "name": "Punon",
+ "also": null,
+ "marchOrder": 26,
+ "isStation": false,
+ "stationId": null,
+ "scripture": "Numbers 33:33-34; Genesis 36:37",
+ "region": "The Wilderness",
+ "anchor": "moab",
+ "coordinates": {
+  "ax": 256,
+  "ay": 199,
+  "windowX": 85,
+  "windowY": 66,
+  "note": "ax/ay absolute world tiles (0-431); windowX/Y approximate in-camp tiles"
+ },
+ "terrain": {
+  "biome": "G",
+  "biomeName": "Grassy plain",
+  "hazards": []
+ },
+ "campQualities": {
+  "water": 3,
+  "pasture": 5,
+  "wood": 1,
+  "stone": 1,
+  "shelter": 2
+ },
+ "capacitySouls": 96000,
+ "summary": "A royal Edomite town and mining place on the caravan road.",
+ "history": "Punon (Phauno) was famous for its copper and its hot springs; it was the seat of one of the kings of Edom. When Israel came to it at the end of the wandering, the request to pass through Edom was refused again, and the camp turned south to avoid the border — 'lest I forget thee, O Jerusalem' would one day remember these roads."
+}

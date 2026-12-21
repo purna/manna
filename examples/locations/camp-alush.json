@@ -1,0 +1,38 @@
+{
+ "schema": "manna-location/1",
+ "kind": "camp",
+ "id": "alush",
+ "name": "Alush",
+ "also": null,
+ "marchOrder": 9,
+ "isStation": false,
+ "stationId": null,
+ "scripture": "Numbers 33:13",
+ "region": "The Wilderness",
+ "anchor": "sin",
+ "coordinates": {
+  "ax": 178,
+  "ay": 249,
+  "windowX": 59,
+  "windowY": 83,
+  "note": "ax/ay absolute world tiles (0-431); windowX/Y approximate in-camp tiles"
+ },
+ "terrain": {
+  "biome": "D",
+  "biomeName": "Open desert",
+  "hazards": [
+   "no shade",
+   "scarce water"
+  ]
+ },
+ "campQualities": {
+  "water": 1,
+  "pasture": 1,
+  "wood": 0,
+  "stone": 1,
+  "shelter": 1
+ },
+ "capacitySouls": 60000,
+ "summary": "The last halt before Rephidim — a name with no story, and a story in every name.",
+ "history": "Alush appears nowhere else in scripture. The Rabbis counted it among the stations whose waters and manna were renewed daily with the moving camp. Wherever it lay on the road to the mountain, it marks the patience of the itinerary: forty years written as a travel list, each place a day the pillar stopped."
+}

@@ -1,0 +1,38 @@
+{
+ "schema": "manna-location/1",
+ "kind": "camp",
+ "id": "dophkah",
+ "name": "Dophkah",
+ "also": null,
+ "marchOrder": 8,
+ "isStation": false,
+ "stationId": null,
+ "scripture": "Numbers 33:12",
+ "region": "The Wilderness",
+ "anchor": "sin",
+ "coordinates": {
+  "ax": 174,
+  "ay": 246,
+  "windowX": 58,
+  "windowY": 82,
+  "note": "ax/ay absolute world tiles (0-431); windowX/Y approximate in-camp tiles"
+ },
+ "terrain": {
+  "biome": "D",
+  "biomeName": "Open desert",
+  "hazards": [
+   "no shade",
+   "scarce water"
+  ]
+ },
+ "campQualities": {
+  "water": 1,
+  "pasture": 1,
+  "wood": 0,
+  "stone": 1,
+  "shelter": 1
+ },
+ "capacitySouls": 60000,
+ "summary": "A halt known only from the roll of Numbers — perhaps the turquoise mines of Wadi Mukitt.",
+ "history": "The middle stations of the journey are named but once, and no story hangs on them. Dophkah is usually placed near the Egyptian turquoise workings of the south Sinai, where the Egyptians kept garrisons and miners. Its mention in the roll is enough: the whole four years of the going up were a day-by-day record, not a legend."
+}

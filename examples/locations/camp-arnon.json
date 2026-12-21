@@ -1,0 +1,35 @@
+{
+ "schema": "manna-location/1",
+ "kind": "camp",
+ "id": "arnon",
+ "name": "The Brook of Arnon",
+ "also": null,
+ "marchOrder": 31,
+ "isStation": false,
+ "stationId": null,
+ "scripture": "Numbers 21:12-20; Deuteronomy 2:13-16",
+ "region": "The Wilderness of Moab",
+ "anchor": "moab",
+ "coordinates": {
+  "ax": 248,
+  "ay": 178,
+  "windowX": 83,
+  "windowY": 59,
+  "note": "ax/ay absolute world tiles (0-431); windowX/Y approximate in-camp tiles"
+ },
+ "terrain": {
+  "biome": "G",
+  "biomeName": "Grassy plain",
+  "hazards": []
+ },
+ "campQualities": {
+  "water": 3,
+  "pasture": 5,
+  "wood": 1,
+  "stone": 1,
+  "shelter": 2
+ },
+ "capacitySouls": 96000,
+ "summary": "The great gorge that was the border of Moab — the threshold of the conquest.",
+ "history": "'The border of the Amorites, from Heshbon to the valley of Arnon' — a rift four hundred metres deep cut the plateau in two. When the men of war were consumed from the people, the Lord told Israel to rise and cross Arnon. The well-song of Numbers 21 rang at its headlands. Past Arnon, Sihon's country lay open, and the forty years of circling were over."
+}

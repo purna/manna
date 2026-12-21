@@ -1,0 +1,37 @@
+{
+ "schema": "manna-location/1",
+ "kind": "camp",
+ "id": "kadesh",
+ "name": "Kadesh-barnea",
+ "also": "The wilderness of Zin, the well of Miriam",
+ "marchOrder": 34,
+ "isStation": true,
+ "stationId": "kadesh",
+ "scripture": "Numbers 13-14; 20:1-13; 33:36-37",
+ "region": "The Wilderness of Zin",
+ "anchor": "kadesh",
+ "coordinates": {
+  "ax": 199,
+  "ay": 190,
+  "windowX": 66,
+  "windowY": 63,
+  "note": "ax/ay absolute world tiles (0-431); windowX/Y approximate in-camp tiles"
+ },
+ "terrain": {
+  "biome": "C",
+  "biomeName": "Scrubland",
+  "hazards": [
+   "scrub snakes"
+  ]
+ },
+ "campQualities": {
+  "water": 2,
+  "pasture": 3,
+  "wood": 3,
+  "stone": 2,
+  "shelter": 2
+ },
+ "capacitySouls": 79500,
+ "summary": "The pivot of the journey — the place of the spies, the refusal, and the second Meribah.",
+ "history": "Kadesh was the jumping-off place into Canaan and the camp of the long return. Here the evil report of the spies broke the people's nerve: 'the Lord is against us'. Here, thirty-eight years later, Miriam died, there was no water again, and Moses struck the rock in anger instead of speaking to it — and was told he would not lead the people in. The roll gives Kadesh a double mention, in and out; the heart of the wandering."
+}

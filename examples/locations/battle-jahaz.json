@@ -1,0 +1,26 @@
+{
+ "schema": "manna-location/1",
+ "kind": "battle",
+ "mode": "set",
+ "id": "jahaz",
+ "name": "Jahaz — Sihon comes out",
+ "foe": "sihon",
+ "scripture": "Numbers 21:21-31",
+ "anchor": "moab",
+ "coordinates": {
+  "ax": 238,
+  "ay": 178,
+  "windowX": 79,
+  "windowY": 59,
+  "note": "ax/ay absolute world tiles (0-431)"
+ },
+ "terrain": {
+  "biome": "G",
+  "biomeName": "Grassy plain",
+  "terrainNote": "Grassy plain north of the Arnon gorge."
+ },
+ "approach": "Sihon refuses passage and marches his whole people out to Jahaz for battle.",
+ "cover": "Open plain suits Israel’s numbers; the Arnon gorge guards the rear.",
+ "foeProfile": "The refusal at the Arnon — the first kingdom taken east of the Jordan.",
+ "foeHistory": "Israel asked to pass through Sihon's land peaceably, buying water and food, keeping the king's highway. Sihon gathered his people at Jahaz, hardening his heart like Pharaoh, and came out against Israel with all his host — from Arnon to Jabbok. Israel struck him with the edge of the sword, took Heshbon and all her towns, and dwelt therein. The poets of Israel sang it: 'Fire went out of Heshbon, a flame from the city of Sihon; it consumed Ar of Moab.' In the game his cities are fortified — rams and ladders for the walls."
+}

@@ -1,0 +1,37 @@
+{
+ "schema": "manna-location/1",
+ "kind": "camp",
+ "id": "mithcah",
+ "name": "Mithcah",
+ "also": null,
+ "marchOrder": 20,
+ "isStation": false,
+ "stationId": null,
+ "scripture": "Numbers 33:25-26",
+ "region": "The Wilderness",
+ "anchor": "kadesh",
+ "coordinates": {
+  "ax": 217,
+  "ay": 167,
+  "windowX": 72,
+  "windowY": 56,
+  "note": "ax/ay absolute world tiles (0-431); windowX/Y approximate in-camp tiles"
+ },
+ "terrain": {
+  "biome": "C",
+  "biomeName": "Scrubland",
+  "hazards": [
+   "scrub snakes"
+  ]
+ },
+ "campQualities": {
+  "water": 2,
+  "pasture": 3,
+  "wood": 3,
+  "stone": 2,
+  "shelter": 2
+ },
+ "capacitySouls": 79500,
+ "summary": "The drawing-place — perhaps of water, perhaps of the census.",
+ "history": "Mithcah may mean 'the lot' or 'the drawing'. Nothing certain is known; the station belongs to the chain of the middle years. The roll's plainness is its power: a nation's memory kept as a list of stops, the way a traveller's log is kept, when the traveller is a whole people and the journey is forty years."
+}

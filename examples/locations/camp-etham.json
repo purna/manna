@@ -1,0 +1,38 @@
+{
+ "schema": "manna-location/1",
+ "kind": "camp",
+ "id": "etham",
+ "name": "Etham",
+ "also": "The edge of the wilderness",
+ "marchOrder": 3,
+ "isStation": false,
+ "stationId": null,
+ "scripture": "Exodus 13:20-22; Numbers 33:6-8",
+ "region": "Egypt",
+ "anchor": null,
+ "coordinates": {
+  "ax": 222,
+  "ay": 215,
+  "windowX": 74,
+  "windowY": 72,
+  "note": "ax/ay absolute world tiles (0-431); windowX/Y approximate in-camp tiles"
+ },
+ "terrain": {
+  "biome": "D",
+  "biomeName": "Open desert",
+  "hazards": [
+   "no shade",
+   "scarce water"
+  ]
+ },
+ "campQualities": {
+  "water": 1,
+  "pasture": 1,
+  "wood": 0,
+  "stone": 1,
+  "shelter": 1
+ },
+ "capacitySouls": 60000,
+ "summary": "The last pillar before the sea — where the camp turned away from the Philistine road.",
+ "history": "God did not lead them by the way of the land of the Philistines, 'because it was near', lest war turn their hearts back to Egypt. Instead the column of cloud led them south-east into the wilderness of Etham, on the skirt of the cultivated strip, with the sea and the marsh lakes ahead and Egypt at their backs."
+}

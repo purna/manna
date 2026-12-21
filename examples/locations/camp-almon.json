@@ -1,0 +1,38 @@
+{
+ "schema": "manna-location/1",
+ "kind": "camp",
+ "id": "almon",
+ "name": "Almon-diblathaim",
+ "also": null,
+ "marchOrder": 30,
+ "isStation": false,
+ "stationId": null,
+ "scripture": "Numbers 33:37-38",
+ "region": "The Wilderness of Moab",
+ "anchor": "moab",
+ "coordinates": {
+  "ax": 254,
+  "ay": 151,
+  "windowX": 85,
+  "windowY": 50,
+  "note": "ax/ay absolute world tiles (0-431); windowX/Y approximate in-camp tiles"
+ },
+ "terrain": {
+  "biome": "M",
+  "biomeName": "Mountains",
+  "hazards": [
+   "cold nights",
+   "narrow approaches"
+  ]
+ },
+ "campQualities": {
+  "water": 2,
+  "pasture": 1,
+  "wood": 1,
+  "stone": 5,
+  "shelter": 5
+ },
+ "capacitySouls": 79500,
+ "summary": "The twin-cake loaves — the last named station before the mountains of Abarim.",
+ "history": "Diblathaim, 'two cakes' or 'twofold fig-cake', was a Moabite town cursed in Jeremiah 48. As a station it marks the last camp in the open wilderness; the next move was up into the Abarim heights, to Nebo and Pisgah, where Moses was shown the land and died."
+}

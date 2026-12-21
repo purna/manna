@@ -1,0 +1,38 @@
+{
+ "schema": "manna-location/1",
+ "kind": "camp",
+ "id": "zionwild",
+ "name": "The wilderness of Paran",
+ "also": "The great southern desert",
+ "marchOrder": 32,
+ "isStation": false,
+ "stationId": null,
+ "scripture": "Genesis 21:21; Numbers 10:12; 12:16; 13:3",
+ "region": "The Wilderness",
+ "anchor": "kadesh",
+ "coordinates": {
+  "ax": 185,
+  "ay": 176,
+  "windowX": 62,
+  "windowY": 59,
+  "note": "ax/ay absolute world tiles (0-431); windowX/Y approximate in-camp tiles"
+ },
+ "terrain": {
+  "biome": "D",
+  "biomeName": "Open desert",
+  "hazards": [
+   "no shade",
+   "scarce water"
+  ]
+ },
+ "campQualities": {
+  "water": 1,
+  "pasture": 1,
+  "wood": 0,
+  "stone": 1,
+  "shelter": 1
+ },
+ "capacitySouls": 60000,
+ "summary": "The vast stony tract south of Canaan where the camp spent the wandering years.",
+ "history": "The second year out of Sinai 'the children of Israel removed by their bands from the wilderness of Paran' — the number of the tribes marching, the cloud over the tabernacle. Hagar's son Ishmael grew up in its wastes; the scouts of the spies came back from it. Paran is the frame of the middle years: not a place so much as a duration, forty years measured in its dust."
+}

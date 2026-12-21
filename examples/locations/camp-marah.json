@@ -1,0 +1,38 @@
+{
+ "schema": "manna-location/1",
+ "kind": "camp",
+ "id": "marah",
+ "name": "Marah",
+ "also": "Bitterness",
+ "marchOrder": 5,
+ "isStation": true,
+ "stationId": "marah",
+ "scripture": "Exodus 15:22-27; Numbers 33:8-9",
+ "region": "The Wilderness of Shur",
+ "anchor": "marah",
+ "coordinates": {
+  "ax": 145,
+  "ay": 228,
+  "windowX": 48,
+  "windowY": 76,
+  "note": "ax/ay absolute world tiles (0-431); windowX/Y approximate in-camp tiles"
+ },
+ "terrain": {
+  "biome": "D",
+  "biomeName": "Open desert",
+  "hazards": [
+   "no shade",
+   "scarce water"
+  ]
+ },
+ "campQualities": {
+  "water": 3,
+  "pasture": 1,
+  "wood": 0,
+  "stone": 1,
+  "shelter": 1
+ },
+ "capacitySouls": 75000,
+ "summary": "Three days without water, then water too bitter to drink — and the tree that made it sweet.",
+ "history": "After the crossing the camp walked three days into the Shur wilderness and found only bitter brackish water at Marah. The people murmured; Moses cried to the Lord, and He showed him a tree which, cast into the water, made it sweet. There the Lord made 'a statute and an ordinance', and proved the people. A little later came Elim, with its twelve springs and seventy palms — a green rest after the testing."
+}

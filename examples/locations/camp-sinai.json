@@ -1,0 +1,38 @@
+{
+ "schema": "manna-location/1",
+ "kind": "camp",
+ "id": "sinai",
+ "name": "Mount Sinai / Horeb",
+ "also": "The mountain of the covenant",
+ "marchOrder": 11,
+ "isStation": true,
+ "stationId": "sinai",
+ "scripture": "Exodus 19-24; Numbers 33:15-16",
+ "region": "The Wilderness",
+ "anchor": "sinai",
+ "coordinates": {
+  "ax": 211,
+  "ay": 248,
+  "windowX": 70,
+  "windowY": 83,
+  "note": "ax/ay absolute world tiles (0-431); windowX/Y approximate in-camp tiles"
+ },
+ "terrain": {
+  "biome": "M",
+  "biomeName": "Mountains",
+  "hazards": [
+   "cold nights",
+   "narrow approaches"
+  ]
+ },
+ "campQualities": {
+  "water": 2,
+  "pasture": 1,
+  "wood": 1,
+  "stone": 5,
+  "shelter": 5
+ },
+ "capacitySouls": 79500,
+ "summary": "The mountain that smoked with fire — where the Law was given and the covenant cut.",
+ "history": "Three months out of Egypt the camp arrived at the wilderness of Sinai and 'pitched there... a great and terrible mountain'. For three days the people washed and stood at the foot; then thunder, the shofar blast, and the summit in fire. Moses went up forty days and forty nights; below, the camp made the calf. The tablets were broken, the covenant renewed, and the pattern of the tabernacle shown — the plan of the portable sanctuary that led the camp from then on."
+}

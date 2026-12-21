@@ -22,6 +22,11 @@ for name in ('locations','cities'):
         src=change(src,'function resetView(){yaw=yawT=PI/4;zoom=.85;tgt.x=0;tgt.z=.5;proj()}',
           'function resetView(){yaw=yawT=PI/4;zoom=CURSITE.wfc?.28:.85;tgt.x=0;tgt.z=.5;proj()}')
     else:
+        # A viewer opens a selected site directly, so don't allocate and discard
+        # an unrelated default camp before the first open.
+        src=change(src,'useTerrain("camp");\n// ======================= adapter:', '// Terrain is allocated lazily when a location is opened.\n// ======================= adapter:')
+        src=change(src,'const sd=1+hashStr(CURSITE.id||"city")%99989;',
+          'const sd=CURSITE.wfc?CURSITE.wfc.seed:1+hashStr(CURSITE.id||"city")%99989;')
         # The original siege outskirts were always generic sand regardless of
         # the edited biome. Sample the same WFC map across the whole mesh.
         src=change(src,'function H(x,z){if(!HG)return 0;','''const outerCode=(x,z)=>LGRID(CURSITE.gx+Math.floor(x/4),CURSITE.gy+Math.floor(z/4));

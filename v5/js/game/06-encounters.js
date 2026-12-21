@@ -11,26 +11,26 @@ function foeReady(foe){
   return armySize() >= foe.required;
 }
 
-/* Spawn a hostile encampment near a station — the foe Israel must face as
-   the journey brings them together. */
+/* Spawn a hostile encampment only after its own narrative opportunity unlocks. */
 function spawnFoeCamp(id, near){
   const foe = FOES[id];
-  if (!foe || (state.foesDefeated||[]).includes(id) || foeCamps.some(c => c.id === id)) return;
+  if (!foe || !namedFoeAvailable(id) || foeCamps.some(c => c.id === id) || !near || !Number.isFinite(near.x) || !Number.isFinite(near.y)) return false;
   for (let a=0;a<40;a++){
     const ang = Math.random()*Math.PI*2;
     const r = 7 + Math.random()*4;
     const x = near.x + Math.cos(ang)*r, y = near.y + Math.sin(ang)*r;
-    if (!blocked(x,y) && Math.hypot(x-CAMP.x,y-CAMP.y) > 5){
+    if (!blocked(x,y) && Math.hypot(x-CAMP.x,y-CAMP.y) > 5 && !foeCamps.some(c=>Math.hypot(c.x-x,c.y-y)<6)){
       foeCamps = foeCamps.filter(c => c.id !== id);
       const camp = { id, x, y, phase:Math.random()*6.28 };
       foeCamps.push(camp);
       state.foeCamp = camp;
-      say(t('{name} have pitched their camp nearby. Open the map (M) and select their position to seek counsel — {n} fighting men are needed ({a} mustered).', { name: foe.name.charAt(0).toUpperCase()+foe.name.slice(1), n: foe.required.toLocaleString(), a: armySize().toLocaleString() }));
+      say(t('{name} have pitched their camp nearby. Open the map (M) and select their position to seek counsel — {n} fighting men are needed ({a} mustered).', { name: foeTargetName(foe), n: foe.required.toLocaleString(), a: armySize().toLocaleString() }));
       updateStageMenu();
       playSfx('hurt', 0.3);
-      return;
+      return true;
     }
   }
+  return false;
 }
 
 function preparePracticeRaiderCamps(){
@@ -74,7 +74,7 @@ function battleChance(foe, withStaff, men){
 let battleInquiryComplete = false;
 
 function openBattle(camp = state.foeCamp, inquired = false){
-  if (state.mode !== 'playing' || !camp || !FOES[camp.id]) return;
+  if (state.mode !== 'playing' || !camp || !namedFoeAvailable(camp.id)) return;
   state.foeCamp = camp;
   battleInquiryComplete = inquired;
   state.mode = 'battle';
@@ -94,7 +94,7 @@ function renderBattle(){
   const camp = state.foeCamp;
   if (!camp) return;
   const foe = FOES[camp.id];
-  if (!foe) return;
+  if (!foe || !namedFoeAvailable(camp.id)) return;
   const army = armySize();
   const ready = foeReady(foe);
   const chanceA = Math.round(battleChance(foe, false)*100);
@@ -125,7 +125,7 @@ function resolveBattle(action){
   const camp = state.foeCamp;
   if (!camp) return;
   const foe = FOES[camp.id];
-  if (!foe) return;
+  if (!foe || !namedFoeAvailable(camp.id)) return;
   if (action === 'withdraw'){ closeBattle(); say(t('The army withdraws. The foe waits in their camp.')); return; }
   if (action === 'inquire'){
     battleInquiryComplete = true;
@@ -150,6 +150,7 @@ function resolveBattle(action){
 /** Victory spoils for a defeated named foe (shared by all battle paths). */
 function applyBattleVictory(foe, fallen){
   const camp = state.foeCamp;
+  if (!namedFoeAvailable(foe.id)) return;
   applyCasualties(fallen);
   // Spoils: flocks and half the silver spread across the tribes by
   // population share; the other half goes to the camp treasury.
@@ -174,11 +175,9 @@ function applyBattleVictory(foe, fallen){
   state.foeCamp = null;
   updateStageMenu();
   if (camp) burst(camp.x, camp.y, '#e8b84a', 14);
-  say(t('Victory! {name} are defeated: {f} flocks and {s} silver are taken as spoil. {n} men of Israel fell.', { name: foe.name.charAt(0).toUpperCase()+foe.name.slice(1), f: foe.spoils.livestock, s: foe.spoils.silver, n: fallen.toLocaleString() }));
+  say(t('Victory! {name} are defeated: {f} flocks and {s} silver are taken as spoil. {n} men of Israel fell.', { name: foeTargetName(foe), f: foe.spoils.livestock, s: foe.spoils.silver, n: fallen.toLocaleString() }));
   playSfx('coins', 0.35);
   haptic(25);
-  // Og of Bashan marches out immediately after Sihon falls (Numbers 21:33).
-  if (foe.id === 'sihon') spawnFoeCamp('og', { x:camp.x, y:camp.y });
   saveGame();
 }
 
@@ -199,37 +198,64 @@ function applyBattleFailure(foe, withStaff, fallen){
    The siege battle system (js/siege.js) fights every raid and war. Each
    month the camp is raided for grain and flocks (a defend battle); the
    camp a can strike back at the raider camp to recover what was carried
-   off (an attack battle); and the six wilderness battles arrive on their
-   appointed month of the forty-year journey. */
+   off (an attack battle); and the six wilderness battles unlock on their canonical narrative days. */
 
-/* The wilderness battles by journey year and month (map dossier's six
-   battles: Rephidim, Hormah I & II, Jahaz, Edrei, War with Midian). */
+/* The six wilderness encounters link directly to the canonical narrative.
+   No duplicated month/year constants: the event registry owns the date.
+   Hormah I has its own foe ID, so defeating Amalek at Rephidim never skips it. */
 const SIEGE_BATTLES = {
-  '1-5':  { code:'B1', name:'Battle of Rephidim', scripture:'Exodus 17:8-16', mode:'defend', level:0,
+  'amalek':  { code:'B1', name:'Battle of Rephidim', scripture:'Exodus 17:8-16', mode:'defend', level:0,
     body:'The Amalekites attacked Israel\'s exhausted rear at Rephidim while Moses held the staff of God on the hill. Deploy the watch toward the approach the sentries mark, hold the grain and the flocks, and Joshua leads your squads against them.',
     foe:'amalek', menScale:0.9 },
-  '2-5':  { code:'B2', name:'First Battle of Hormah', scripture:'Numbers 14:39-45', mode:'attack', level:2,
+  'failed-invasion':  { code:'B2', name:'First Battle of Hormah', scripture:'Numbers 14:39-45', mode:'attack', level:2,
     body:'Without Moses and without the ark, some of the people press up into the Canaanite hill country to undo the sentence of Kadesh. The Amalekites and Canaanites sweep down like bees — this assault is presumptuous and very hard; wisdom would wait.',
-    foe:'amalek', menScale:1.15 },
-  '40-2': { code:'B3', name:'Second Battle of Hormah', scripture:'Numbers 21:1-3', mode:'attack', level:1,
+    foe:'hormah-first', menScale:1.15 },
+  'arad': { code:'B3', name:'Second Battle of Hormah', scripture:'Numbers 21:1-3', mode:'attack', level:1,
     body:'As Israel comes by the road to Atharim in the fortieth year, the Canaanite king of Arad attacks and takes captives. Israel vows: the cities shall be devoted to destruction.',
     foe:'arad' },
-  '40-4': { code:'B4', name:'Battle of Jahaz', scripture:'Numbers 21:21-24', mode:'defend', level:1,
+  'sihon': { code:'B4', name:'Battle of Jahaz', scripture:'Numbers 21:21-24', mode:'defend', level:1,
     body:'Israel asked passage along the King\'s Highway and promised not to touch field or well. Sihon refused, mustered his whole army, and marched out to Jahaz to fall on the camp. Hold the field.',
     foe:'sihon', menScale:1.05 },
-  '40-6': { code:'B5', name:'Battle of Edrei', scripture:'Numbers 21:33-35', mode:'defend', level:2,
+  'og': { code:'B5', name:'Battle of Edrei', scripture:'Numbers 21:33-35', mode:'defend', level:2,
     body:'Og, giant king of Bashan, last of the Rephaim, marches out with all his people to war at Edrei. The Lord said: do not fear him, I have given him into your hand.',
     foe:'og', menScale:1.25 },
-  '40-9': { code:'B6', name:'War with Midian', scripture:'Numbers 31:1-18', mode:'attack', level:2,
+  'midian': { code:'B6', name:'War with Midian', scripture:'Numbers 31:1-18', mode:'attack', level:2,
     body:'Avenging the conspiracy at Peor: a thousand of every tribe, Phinehas with the holy vessels and the trumpets, goes against the encampments of Midian and her five kings.',
     foe:'midian' }
 };
 
+function namedEncounterDay(storyId){ return MannaStory.byId.get(storyId)?.day ?? Infinity; }
+
+function namedFoeAvailable(id, snapshot = state){
+  const foe = FOES[id];
+  if (!foe || (snapshot.foesDefeated||[]).includes(id)) return false;
+  if (foe.practice) return true;
+  if (snapshot.trial) return false;
+  const storyId = Object.keys(SIEGE_BATTLES).find(key=>SIEGE_BATTLES[key].foe===id);
+  return !!storyId && snapshot.day>=namedEncounterDay(storyId) && !!snapshot.story?.completed?.[storyId]?.acknowledged;
+}
+
+/* Sync unlocked named foes at story release, reload, dawn and station/report
+   transitions. They are optional camps on the map, not another modal.
+   Legacy unresolved opportunities are recovered and every due foe is tried;
+   two foes in one month cannot overwrite one another. */
+function syncNamedEncounterCamps(near = state.player){
+  if (state.mode !== 'playing' || state.trial) return [];
+  const added = [];
+  for (const sched of Object.values(SIEGE_BATTLES)){
+    if (!namedFoeAvailable(sched.foe) || foeCamps.some(c=>c.id===sched.foe)) continue;
+    if (spawnFoeCamp(sched.foe,near) || spawnFoeCamp(sched.foe,CAMP)) added.push(sched.foe);
+  }
+  if (added.length) saveGame();
+  return added;
+}
+
 // The siege levels are shared by camp engagements and fortified encounters.
-const FOE_CITY_LEVEL = { amalek:0, arad:1, sihon:2, og:2, midian:3 };
+const FOE_CITY_LEVEL = { amalek:0, 'hormah-first':2, arad:1, sihon:2, og:2, midian:3 };
 const FOE_CITY_NAME = { arad:'Arad', sihon:'Heshbon', og:'Edrei' };
 const ATTACK_COUNSEL = {
   amalek:'You may send Joshua against the Amalekite camp. Amalek attacked Israel at Rephidim.',
+  'hormah-first':'The first assault at Hormah was presumptuous and ended in defeat. This optional tactical challenge cannot change the recorded story.',
   arad:'You may march against Arad. Its king attacked Israel and took captives.',
   sihon:'Israel asked for peaceful passage. Sihon refused and marched against the people. You may face his host.',
   og:'Og has marched out against Israel at Edrei. Do not fear his host. You may send the army.',
@@ -237,7 +263,8 @@ const ATTACK_COUNSEL = {
 };
 
 function foeTargetName(foe){
-  return FOE_CITY_NAME[foe.id] || foe.name.replace(/^the /, 'The ');
+  const name = FOE_CITY_NAME[foe.id] || t(foe.name);
+  return name.charAt(0).toUpperCase()+name.slice(1);
 }
 
 /* Campaign-scale battle maths: the field is squad-grids; the journey army
@@ -563,7 +590,7 @@ function openRaiderCampRaid(){
    muster carries the per-tribe troops the player chose in the muster modal. */
 function deployRecommendedHost(camp){
   const foe = FOES[camp?.id];
-  if (!foe || state.mode !== 'playing' || armySize() <= 0) return;
+  if (!foe || !namedFoeAvailable(camp.id) || state.mode !== 'playing' || armySize() <= 0) return;
   const byTribe = musterDraftFor('attack', foe);
   const total = musterDraftTotal(byTribe);
   if (total > 0){
@@ -573,13 +600,14 @@ function deployRecommendedHost(camp){
 }
 
 function startSiegeAssault(foe, withStaff, muster){
+  if (!namedFoeAvailable(foe.id)) return;
   const level = foe.practice ? 0 : FOE_CITY_LEVEL[foe.id] ?? 1;
   const cityName = FOE_CITY_NAME[foe.id];
   const campRaid = !cityName;
   const menPerSquad = siegeMenPerSquad(1);
   const men = Math.max(0, Math.round(muster?.total || armySize()));
   beginSiege({
-    mode:'attack', title: cityName ? 'Assault on ' + cityName : 'Battle against ' + foe.name, subtitle: foe.name + ' · ' + foe.scripture,
+    mode:'attack', title: cityName ? 'Assault on ' + cityName : 'Battle against ' + t(foe.name), subtitle: t(foe.name) + ' · ' + foe.scripture,
     level, outpost:campRaid, practice:!!foe.practice, reserve: Math.max(80, Math.round(siegeReserveForMen(men, 1) * (withStaff ? 1.35 : 1))), menPerSquad,
     site: state.foeCamp || CAMP, cityZone: !campRaid,
     seed: state.raidSeed * 3 + 101, bless: withStaff, muster
@@ -594,22 +622,12 @@ function startSiegeAssault(foe, withStaff, muster){
   });
 }
 
-/* To be run after the monthly report closes: the scheduled battle of this
-   month first (it takes the field itself), otherwise the monthly raid. */
+/* Monthly wild-card raid follows the court as usual. Named encounters
+   unlock independently, immediately after each story outcome is acknowledged. */
 function maybeSiegeMonth(){
   if (state.mode !== 'playing') return;
   if (state.tutorialStep >= 0 && !state.tutorialDone){ state.pendingSiegeRaid = true; return; }
-  const sched = SIEGE_BATTLES[yearOfMonth() + '-' + monthOfYear()];
-  const already = sched && (state.foesDefeated||[]).includes(sched.foe);
-  if (sched && !already){
-    // The foe of the appointed month pitches their camp; the army can
-    // strike at once or come later through the red-tents war counsel.
-    // This month's raid is deferred to the next reckoning.
-    spawnFoeCamp(sched.foe, { x:state.player.x, y:state.player.y });
-    say(t('story.raiders'));
-    state.pendingSiegeRaid = true;
-    return;
-  }
+  syncNamedEncounterCamps();
   if (state.pendingSiegeRaid) launchSiegeRaid();
 }
 

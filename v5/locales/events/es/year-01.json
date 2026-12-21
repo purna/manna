@@ -158,5 +158,10 @@
   "story.ark.reveal": "Los artesanos construyen el arca y los demás objetos según las instrucciones.",
   "story.ark.support": "Enseñar el significado del mobiliario sagrado",
   "story.ark.neglect": "Descuidar la enseñanza sobre su propósito",
-  "story.ark.reference": "Éx 37–39"
+  "story.ark.reference": "Éx 37–39",
+  "story.year.01.title": "Liberación y pacto",
+  "story.year.01.summary": "La campaña comienza con la Pascua y el cruce del mar. El agua en Mara y Elim, el maná, Refidim, los ancianos y el Sinaí dan paso a los mandamientos, el becerro de oro, las nuevas tablas y los preparativos del Tabernáculo.",
+  "story.year.01.focus": "Establece una rutina diaria fiable de agua, alimento, cuadrillas tribales y descanso.",
+  "story.year.01.locations": "Egipto en retrospectiva; mar Rojo; Mara; Elim; desierto de Sin; Refidim; monte Sinaí. Son lugares del relato, no llegadas al mapa fechadas automáticamente.",
+  "story.year.01.timetable": "Tribunal: Principiante · sesiones mensuales; pueden ocurrir incursiones habituales. Oportunidades de encuentro programadas: Mes 2 · Día 5 · Batalla de Refidim. Las oportunidades tácticas concretas se desbloquean el día del episodio correspondiente o después, una vez reconocido su desenlace. Los encuentros son opcionales y pueden aplazarse; estas entradas no son victorias registradas."
 }

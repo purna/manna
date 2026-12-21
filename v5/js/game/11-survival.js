@@ -145,20 +145,11 @@ function closeStation(){
   advanceStation();
 }
 
-/* As the camp moves through the wilderness it meets the named foes of the
-   Exodus story. Each encounter is tied to the station it belongs to. */
+/* Map travel may offer a nearby placement for encounters already unlocked;
+   arrival alone cannot reveal a foe before the canonical story day. */
 function onStationLeft(s){
   if (!s) return;
-  if (s.id === 'rephidim'){
-    spawnFoeCamp('amalek', s);
-    say(t('story.raiders'));
-  } else if (s.id === 'kadesh'){
-    spawnFoeCamp('sihon', s);
-    say(t('story.raiders'));
-  } else if (s.id === 'moab'){
-    spawnFoeCamp('midian', s);
-    say(t('story.raiders'));
-  }
+  syncNamedEncounterCamps(s);
   updateHud(true);
 }
 

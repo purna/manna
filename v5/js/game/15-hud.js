@@ -1,5 +1,25 @@
 /* ------------------------------- HUD --------------------------------- */
 
+/* A pie wedge from the dial's top, clockwise — the wipe fill of the mini clock. */
+function clockWipe(r, frac){
+  if (frac <= .002) return '';
+  if (frac >= .998) return `M12 12 m-${r},0 a${r},${r} 0 1,1 ${2*r},0 a${r},${r} 0 1,1 ${-2*r},0Z`;
+  const a = frac*Math.PI*2, x = 12+r*Math.sin(a), y = 12-r*Math.cos(a);
+  return `M12 12 L12 ${(12-r).toFixed(2)} A${r},${r} 0 ${frac>.5?1:0},1 ${x.toFixed(2)},${y.toFixed(2)}Z`;
+}
+/* The camp's current place: the halt of the Numbers 33 route nearest the
+   camp's tents, else the nearest playable station. */
+function campPlaceName(){
+  const h = haltNearCamp(10);
+  if (h) return h.name;
+  const ax = CAMP.x + windowGX*GSIZE, ay = CAMP.y + windowGZ*GSIZE;
+  let best = null, bd = 1e9;
+  for (const st of STATIONS){
+    const d = Math.hypot(st.ax-ax, st.ay-ay) - .5;   // stations win ties
+    if (d < bd){ bd = d; best = st.name; }
+  }
+  return bd <= 10 ? best : '';
+}
 function updateHud(force){
   const now = performance.now();
   if (!force && now - state.lastHud < 110) return;
@@ -12,11 +32,21 @@ function updateHud(force){
   $('hudYear').textContent = yearOfMonth();
   $('hudMonth').textContent = monthOfYear();
   $('hudDay').textContent = dayOfMonth();
-  $('hudClock').textContent = remaining + 's';
-  // The day-clock answers "how long to gather?" — on the sixth day double
-  // manna falls, so the clock matters twice as much; it flares when dusk
-  // is close. A mini clock face sweeps one full turn per day: the hand
-  // starts at noon-top (midnight) and returns there at dusk.
+  $('hudClock').textContent = remaining + 's ' + t('to dusk');   // screen-reader only
+  // Two half-day wipes on the dial: through the daylight hours a dark fill
+  // grows toward nightfall; through the night a light fill grows toward dawn.
+  // Each fill empties at the turn and completes twelve hours later.
+  const fill = $('hudClockFill');
+  if (fill){
+    const toNight = state.hour >= 6 && state.hour < 18;
+    const frac = ((toNight ? state.hour - 6 : state.hour < 6 ? state.hour + 6 : state.hour - 18) % 12) / 12;
+    fill.setAttribute('fill', toNight ? '#6e5641' : '#e8c76a');
+    fill.setAttribute('fill-opacity', toNight ? '.5' : '.7');
+    fill.setAttribute('d', clockWipe(9.4, frac));
+  }
+  const placeEl = $('hudPlace');
+  if (placeEl){ const place = campPlaceName(); placeEl.textContent = place ? '· ' + t(place) : ''; }
+  // The hand keeps sweeping one full turn per day.
   const hand = $('hudClockHand');
   if (hand) hand.setAttribute('transform', `rotate(${(state.hour / 24 * 360).toFixed(1)} 12 12)`);
   const clockWrap = $('hudClockWrap');
@@ -795,24 +825,56 @@ function drawMap(){
     }
   }
 
-  // Journey line: dotted legs through every visited halt, then the open leg
-  // toward where the pillar now stands, hugging the relief.
-  const routeStations = (state.routeLog||[]).map(id => STATIONS.findIndex(st => st.id === id)).filter(i => i >= 0);
-  mg.strokeStyle = 'rgba(46,28,14,.55)';
-  mg.lineWidth = 1.7; mg.setLineDash([4,3.5]);
-  mg.beginPath();
-  routeStations.forEach((i,k) => {
-    const st = STATIONS[i], q = pt(st.ax, st.ay, isoCellElev(st.ax, st.ay));
-    k ? mg.lineTo(q.x,q.y) : mg.moveTo(q.x,q.y);
-  });
-  const dest = currentStation();
-  if (dest){
-    const fromSt = routeStations.length ? STATIONS[routeStations[routeStations.length-1]] : null;
-    const fx = fromSt ? fromSt.ax : campAX, fy = fromSt ? fromSt.ay : campAY;
-    const qs = pt(fx, fy, isoCellElev(fx, fy)), qd = pt(dest.ax, dest.ay, isoCellElev(dest.ax, dest.ay));
-    mg.moveTo(qs.x,qs.y); mg.lineTo(qd.x,qd.y);
+  // The route of Israel (Numbers 33): every halt of the march in order,
+  // numbered after the atlas example. Legs already walked are inked solid;
+  // the road ahead stays a dashed promise. The open leg to the pillar glows.
+  const halts = (window.MANNA_ROUTE && MANNA_ROUTE.halts) || [];
+  const haltStationIdx = h => h.station ? STATIONS.findIndex(s => s.id === h.station) : -1;
+  const haltReached = h => {
+    const si = haltStationIdx(h);
+    if (si >= 0 && (state.visited.has(si) || state.stationIndex === si)) return true;
+    if (Math.hypot(h.ax-campAX, h.ay-campAY) < 12) return true;
+    return (state.campSites||[]).some(cs => Math.hypot(h.ax-absOf(cs.x,windowGX), h.ay-absOf(cs.y,windowGZ)) < 12);
+  };
+  const reachedOrder = halts.reduce((max, h) => Math.max(max, haltReached(h) ? h.order : 0), 0);
+  if (halts.length && mapPurpose !== 'attack'){
+    const pts = halts.map(h => ({ h, q: pt(h.ax, h.ay) }));
+    mg.lineCap = 'round';
+    for (let i=0;i<pts.length-1;i++){
+      const ahead = pts[i].h.order >= reachedOrder;   // the frontier leg and beyond
+      mg.strokeStyle = ahead ? 'rgba(176,139,99,.8)' : 'rgba(140,93,50,.85)';
+      mg.lineWidth = ahead ? 1.7 : 2.3;
+      mg.setLineDash(ahead ? [5,4] : []);
+      mg.beginPath(); mg.moveTo(pts[i].q.x, pts[i].q.y); mg.lineTo(pts[i+1].q.x, pts[i+1].q.y); mg.stroke();
+    }
+    mg.setLineDash([]);
+    for (const { h, q } of pts){
+      // The numbered badge: gold where Israel has encamped, parchment ahead.
+      const reached = h.order <= reachedOrder;
+      mg.beginPath(); mg.arc(q.x, q.y, 6.4, 0, 6.28);
+      mg.fillStyle = reached ? '#c9a45e' : '#efe3cf'; mg.fill();
+      mg.strokeStyle = 'rgba(42,26,16,.9)'; mg.lineWidth = 1.4; mg.stroke();
+      mg.fillStyle = '#2a1a10'; mg.font = '700 8px Cinzel, Georgia, serif';
+      mg.textAlign = 'center';
+      mg.fillText(String(h.order), q.x, q.y+2.8);
+      labelNb.block(q.x-7, q.y-7, 14, 14);
+      mapHotspots.push({ x:q.x, y:q.y, r:10, kind:'halt', i:halts.indexOf(h) });
+    }
+    for (const { h, q } of pts){
+      if (h.order > reachedOrder) continue;
+      mg.fillStyle = '#332112';
+      labelNb.place(q.x, q.y-9, h.name, false);
+    }
+    const dest = currentStation();
+    if (dest){
+      const fromHalt = pts.filter(p2 => p2.h.order <= reachedOrder).pop();
+      const from = fromHalt ? fromHalt.q : pt(campAX, campAY);
+      const qd = pt(dest.ax, dest.ay);
+      mg.save(); mg.strokeStyle = 'rgba(232,184,74,.6)'; mg.lineWidth = 2;
+      mg.shadowColor = 'rgba(232,184,74,.8)'; mg.shadowBlur = 8;
+      mg.beginPath(); mg.moveTo(from.x,from.y); mg.lineTo(qd.x,qd.y); mg.stroke(); mg.restore();
+    }
   }
-  mg.stroke(); mg.setLineDash([]);
 
   // Camps pitched along the journey: a tent on every site; the live camp carries its name.
   const tentAt = (axq, ayq) => {
@@ -1033,22 +1095,34 @@ function renderMapInfo(){
     const c = foeCamps[mapSelection.i];
     if (!c){ mapSelection = null; return renderMapInfo(); }
     const foe = FOES[c.id];
-    if (!foe){ mapSelection = null; return renderMapInfo(); }
+    if (!foe || !namedFoeAvailable(c.id)){ mapSelection = null; return renderMapInfo(); }
     const army = armySize();
     const ready = army >= foe.required;
     box.innerHTML =
       `<div class="mi-kicker">${t('War counsel · {ref}', { ref: foe.scripture })}</div>` +
       `<h4>${foeTargetName(foe)}</h4>` +
-      `<p>${foe.text}</p>` +
+      `<p>${t(foe.text)}</p>` +
       `<div class="mi-chips"><span class="mi-chip"><b>${t('Needed')}</b> ${t('{n} men', { n: foe.required.toLocaleString() })}</span>` +
       `<span class="mi-chip"><b>${t('Army of Israel')}</b> ${army.toLocaleString()}</span>` +
       `<span class="mi-chip"><b>${t('If won')}</b> ${t('{f} flocks · {s} silver', { f: foe.spoils.livestock, s: foe.spoils.silver })}</span></div>` +
       (mapFoeInquiry === c.id
-        ? `<p id="mapFoeCounsel" tabindex="-1"><b>${t('Moses’ counsel')}</b> · ${foe.practice ? t('This is a hostile raider outpost. You may send a small host.') : ATTACK_COUNSEL[foe.id]}</p>` +
+        ? `<p id="mapFoeCounsel" tabindex="-1"><b>${t('Moses’ counsel')}</b> · ${foe.practice ? t('This is a hostile raider outpost. You may send a small host.') : t(ATTACK_COUNSEL[foe.id])}</p>` +
           `<button class="mi-action" id="mapDeploy" ${army > 0 ? '' : 'disabled'}>${t('Deploy recommended host')}</button> <button class="mi-more" id="mapWarCounsel">${t('Custom muster')}</button>`
         : `<button class="mi-action" id="mapInquireFoe">${t('Ask Moses to inquire')}</button>`) +
       (loreKeyFor(mapSelection) ? `<button class="mi-more" data-lore="${loreKeyFor(mapSelection)}">${t('Read more')}</button>` : '') +
       `<div class="mi-visit">${ready ? (mapFoeInquiry === c.id ? t('The host is ready to deploy.') : t('Seek counsel before mustering.')) : t('{n} fighting men short of the need.', { n: (foe.required-army).toLocaleString() })}</div>`;
+    return;
+  }
+  if (mapSelection.kind === 'halt'){
+    const h = ((window.MANNA_ROUTE && MANNA_ROUTE.halts) || [])[mapSelection.i];
+    if (!h){ mapSelection = null; return renderMapInfo(); }
+    const reached = h.order <= (function(){ let max = 0; for (const x of ((window.MANNA_ROUTE && MANNA_ROUTE.halts) || [])) if (haltReached(x)) max = Math.max(max, x.order); return max; })();
+    box.innerHTML =
+      `<div class="mi-kicker">${t('Halt {n} of the march', { n: h.order })}${h.region ? ' · '+t(h.region) : ''}</div>` +
+      `<h4>${t(h.name)}</h4>` +
+      (h.summary ? `<p>${t(h.summary)}</p>` : '') +
+      `<div class="mi-visit">${reached ? t('Reached · Israel has encamped here') : t('Still ahead on the march')}</div>` +
+      (LORE.byId['loc:'+h.id] ? `<button class="mi-more" data-lore="loc:${h.id}">${t('Read more')}</button>` : '');
     return;
   }
   if (mapSelection.kind === 'station'){

@@ -33,9 +33,11 @@
   <div class="places" id="places"></div>
 </main>
 <script src="./js/location-map.js"></script>
+<script src="./js/terrain-scene.js"></script>
+<script src="./js/location-terrain-scenes.js"></script>
 <script>
 (function(){
-  const G = window.MANNA_LOCATION_MAP;
+  const G = window.MannaTerrainScene.resolveMap(window.MANNA_LOCATION_MAP,window.MANNA_TERRAIN_SCENES);
   const sub = document.getElementById('sub');
   if (!G){ sub.textContent = 'js/location-map.js not found — run: node scripts/make-location-map.mjs'; return; }
   const W = G.world;

@@ -9,7 +9,10 @@
     "preview": "vite preview",
     "test": "node --test v5/tests/*.test.mjs",
     "build:pages": "node scripts/build-pages.mjs",
-    "test:campaign": "node v5/tests/campaign-fast-forward.cjs"
+    "test:campaign": "node v5/tests/campaign-fast-forward.cjs",
+    "terrain:import": "node scripts/import-terrain-scene.mjs import",
+    "terrain:list": "node scripts/import-terrain-scene.mjs list",
+    "terrain:remove": "node scripts/import-terrain-scene.mjs remove"
   },
   "dependencies": {
     "react": "^18.2.0",

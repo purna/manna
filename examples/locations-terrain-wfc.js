@@ -5,6 +5,9 @@ window.MannaLocationWFC=(()=>{
 const SIZE=28, HALF=SIZE/2, TYPES=['S','s','B','D','K','C','G','O','H','M'];
 const ADJ=['Ss','SsB','sBDKC','BDKCGH','BDKCH','BDKCGOH','DCGOH','CGO','DKCGHM','HM'];
 const HEIGHT={S:.18,s:.42,B:.75,D:1,K:1.25,C:1.25,G:1.35,O:1.15,H:2.45,M:3.8};
+const LEVEL={S:0,s:0,B:0,D:0,K:0,C:0,G:0,O:0,H:2,M:3};
+const EMPTY_HEIGHTS=()=>Array(SIZE*SIZE).fill(null);
+const protectedCell=(x,z)=>x>=HALF-2&&x<=HALF+1&&z>=HALF-2&&z<=HALF+1;
 const COLOR={S:'#246782',s:'#429fba',B:'#e6d3a1',D:'#ddb982',K:'#e9cb91',C:'#b3ad63',G:'#87b85d',O:'#699b53',H:'#b69965',M:'#96836c'};
 const D4=[[1,0],[-1,0],[0,1],[0,-1]], mask=(n,f)=>Array.from({length:n},(_,a)=>Array.from({length:n},(_,b)=>f(a,b)?1<<b:0).reduce((s,k)=>s|k,0));
 const terrainOK=mask(TYPES.length,(a,b)=>ADJ[a].includes(TYPES[b])&&ADJ[b].includes(TYPES[a]));
@@ -35,17 +38,47 @@ function solve(n,ok,weights,init,seed,regional=false){
  }
  throw Error('Unable to resolve terrain constraints. Try another seed.');
 }
-function generate(weights,seed){
+const wet=k=>k==='S'||k==='s';
+function seaInfo(grid,cx=HALF,cz=HALF){
+ let nearest=null,nearestAway=null,wx=0,wz=0,n=0;
+ for(let z=0;z<grid.length;z++)for(let x=0;x<grid[z].length;x++){
+  if(!wet(grid[z][x]))continue;
+  const dx=x-cx,dz=z-cz,d=Math.hypot(dx,dz);
+  if(!nearest||d<nearest.distance)nearest={x,z,dx,dz,distance:d};
+  if(d>0&&(!nearestAway||d<nearestAway.distance))nearestAway={x,z,dx,dz,distance:d};
+  if(d<=HALF){wx+=dx;wz+=dz;n++}
+ }
+ if(!nearest)return null;
+ let dx=nearest.dx,dz=nearest.dz;
+ if(nearest.distance===0){dx=n?wx/n:0;dz=n?wz/n:0;if(Math.hypot(dx,dz)<.01&&nearestAway){dx=nearestAway.dx;dz=nearestAway.dz}}
+ const direction=Math.hypot(dx,dz)<.01?'here':['N','NE','E','SE','S','SW','W','NW'][(Math.round(Math.atan2(dx,-dz)*4/Math.PI)+8)%8];
+ return {...nearest,direction};
+}
+function generate(weights,seed,options={}){
  seed=Number(seed)>>>0;
+ const co=options.coast;
+ const locked=Array.isArray(co)&&co.length===SIZE&&co.every(r=>r.length===SIZE);
+ const waterMask=locked?Array.from({length:SIZE*SIZE},(_,i)=>wet(co[i/SIZE|0][i%SIZE])):null;
+ const hasWater=locked&&waterMask.some(Boolean);
  const w=TYPES.map(t=>Math.max(0,Number(weights[t])||0));
- // Transition materials are included only where needed. Sand is the safe
- // neutral bridge and reserved site foundation, never an untouched outside.
- w[1]=w[0]>0?Math.max(.25,w[0]*.55):0;w[2]=w[0]>0?Math.max(.2,w[0]*.35):0;
+ // Sea geography is immutable when locked; shallows and shore sand bridge
+ // any authored abrupt water-to-land edge without inventing new water.
+ if(locked){w[0]=hasWater?1:0;w[1]=hasWater?1:0;w[2]=hasWater?.35:0;}
+ else {w[1]=w[0]>0?Math.max(.25,w[0]*.55):0;w[2]=w[0]>0?Math.max(.2,w[0]*.35):0;}
  if(w[9]>0)w[8]=Math.max(w[8],.4);
  if(w[7]>0){w[6]=Math.max(w[6],.3);w[5]=Math.max(w[5],.3)}
- w[3]=Math.max(.12,w[3]);const active=w.reduce((m,k,i)=>k>0?m|1<<i:m,0);
- const dry=(1<<3); // central 4x4 foundation keeps the site out of deep water.
- const tiles=solve(SIZE,terrainOK,w,i=>{const x=i%SIZE-HALF,y=(i/SIZE|0)-HALF;return x>=-2&&x<=1&&y>=-2&&y<=1?dry:active},seed,true);
+ w[3]=Math.max(.12,w[3]);const active=w.reduce((m,k,i)=>k>0?m|1<<i:m,0),land=active&~3;
+ const dry=(1<<3);
+ const tiles=solve(SIZE,terrainOK,w,i=>{
+  const x=i%SIZE-HALF,y=(i/SIZE|0)-HALF,pad=x>=-2&&x<=1&&y>=-2&&y<=1;
+  if(locked){
+   let edge=false;near(i,SIZE,j=>{if(waterMask[j]!==waterMask[i])edge=true});
+   if(waterMask[i])return edge||co[i/SIZE|0][i%SIZE]==='s'?1<<1:1<<0;
+   if(edge)return 1<<2;
+   return pad?dry:land;
+  }
+  return pad?dry:active;
+ },seed,true);
  // The dual grid supplies blended soil, green cover or scrub at tile corners.
  const coverAllowed={S:1,s:1,B:3,D:3,K:3,C:15,G:15,O:13,H:11,M:3};
  const covers=solve(SIZE+1,mask(4,(a,b)=>a===b||!a||!b||a===1||b===1),[3,1.2,1.4,1],i=>{
@@ -59,9 +92,47 @@ function generate(weights,seed){
   return decoAllowed[TYPES[tiles[i]]];
  },seed+209759);
  const grid=Array.from({length:SIZE},(_,y)=>tiles.slice(y*SIZE,(y+1)*SIZE).map(t=>TYPES[t]));
- return {seed,size:SIZE,grid,covers,decorations};
+ return {seed,size:SIZE,grid,covers,decorations,seaLocked:locked,heightLevels:EMPTY_HEIGHTS()};
+}
+/* Authored terrain as a full overview, without re-randomising its biomes.
+   The ground-decoration preview is stable and inexpensive for the catalog. */
+function fromGeography(rows,seed=1234){
+ const grid=rows.map(row=>Array.from(row)),covers=[],decorations=[];
+ const ca={S:1,s:1,B:3,D:3,K:3,C:15,G:15,O:13,H:11,M:3},da={S:1,s:1,B:17,D:25,K:17,C:29,G:27,O:31,H:25,M:9};
+ const pick=(m,i)=>{const a=[];for(let t=0;t<5;t++)if(m>>t&1)a.push(t);return a[Math.floor(hash(seed,i)*a.length)]||0};
+ for(let z=0;z<=SIZE;z++)for(let x=0;x<=SIZE;x++){
+  let allowed=15;for(const dz of [-1,0])for(const dx of [-1,0])if(x+dx>=0&&x+dx<SIZE&&z+dz>=0&&z+dz<SIZE)allowed&=ca[grid[z+dz][x+dx]];
+  covers.push(hash(seed,z*(SIZE+1)+x)<.45?0:pick(allowed,z*(SIZE+1)+x+1700));
+ }
+ for(let z=0;z<SIZE;z++)for(let x=0;x<SIZE;x++)decorations.push(protectedCell(x,z)||hash(seed,z*SIZE+x+3000)<.55?0:pick(da[grid[z][x]],z*SIZE+x+4000));
+ return {grid,seed:Number(seed)>>>0,size:SIZE,covers,decorations,seaLocked:true,heightLevels:EMPTY_HEIGHTS()};
 }
 function codeAt(data,x,z){return data.grid[Math.max(0,Math.min(SIZE-1,z+HALF))][Math.max(0,Math.min(SIZE-1,x+HALF))]}
+function levelAt(data,x,z){
+ if(x< -HALF||z< -HALF||x>=HALF||z>=HALF)return null;
+ const level=data.heightLevels?.[(z+HALF)*SIZE+x+HALF];
+ return Number.isInteger(level)&&level>=0&&level<=4?level:null;
+}
+function heightAt(data,x,z){
+ const type=data.grid[z][x],manual=levelAt(data,x-HALF,z-HALF);
+ return manual===null||wet(type)?HEIGHT[type]:.75+manual*.8;
+}
+function sculpt(data,x,z,delta,radius=0,visited=new Set()){
+ let changed=0;
+ for(let dy=-radius;dy<=radius;dy++)for(let dx=-radius;dx<=radius;dx++){
+  const a=x+dx,b=z+dy;if(a<0||b<0||a>=SIZE||b>=SIZE||protectedCell(a,b)||wet(data.grid[b][a]))continue;
+  const i=b*SIZE+a;if(visited.has(i))continue;visited.add(i);
+  const prior=data.heightLevels[i],level=prior??LEVEL[data.grid[b][a]],next=Math.max(0,Math.min(4,level+delta));
+  if(next!==level||(prior===null&&delta<0&&next===0)){data.heightLevels[i]=next;changed++;}
+ }
+ return changed;
+}
+function pickTile(cv,clientX,clientY){
+ const r=cv.getBoundingClientRect(),x=(clientX-r.left)*cv.width/r.width,y=(clientY-r.top)*cv.height/r.height;
+ const hits=cv.__wfcHits||[];
+ for(let i=hits.length-1;i>=0;i--){const h=hits[i];if(Math.abs(x-h.px)/h.hw+Math.abs(y-h.py)/h.hh<=1)return h;}
+ return null;
+}
 function color(hex,f){const c=parseInt(hex.slice(1),16);return 'rgb('+[c>>16&255,c>>8&255,c&255].map(n=>Math.max(0,Math.min(255,Math.round(n*f)))).join(',')+')'}
 function draw(cv,data,cam={},layers=true){
  const g=cv.getContext('2d'),W=cv.width,H=cv.height,n=SIZE,zoom=cam.z||1,rot=((cam.rot||0)%4+4)%4;
@@ -70,7 +141,8 @@ function draw(cv,data,cam={},layers=true){
  const coords=(x,y,s=n-1)=>rot===0?[x,y]:rot===1?[y,s-x]:rot===2?[s-x,s-y]:[s-y,x];
  const poly=(pts,fill)=>{g.beginPath();pts.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.fillStyle=fill;g.fill();g.strokeStyle='rgba(40,28,16,.14)';g.lineWidth=.6;g.stroke()};
  const ellipse=(x,y,rx,ry,fill)=>{g.beginPath();g.ellipse(x,y,rx,ry,0,0,6.283);g.fillStyle=fill;g.fill()};
- const h=(x,y)=>{if(x>=n||y>=n)return 0;const [a,b]=coords(x,y);return HEIGHT[data.grid[b][a]]*unit};
+ const h=(x,y)=>{if(x>=n||y>=n)return 0;const [a,b]=coords(x,y);return heightAt(data,a,b)*unit};
+ cv.__wfcHits=[];
  g.fillStyle='#160f09';g.fillRect(0,0,W,H);
  for(let sum=0;sum<2*n-1;sum++)for(let rx=Math.max(0,sum-n+1);rx<=Math.min(n-1,sum);rx++){
   const ry=sum-rx,[x,y]=coords(rx,ry),i=y*n+x,k=data.grid[y][x],px=ox+(rx-ry)*hw,base=oy+(rx+ry)*hh,top=base-h(rx,ry),c=COLOR[k],v=.93+.14*hash(data.seed,i);
@@ -78,6 +150,7 @@ function draw(cv,data,cam={},layers=true){
   const left=[[px-hw,top],[px,top+hh],[px,west],[px-hw,west-hh]],right=[[px,top+hh],[px+hw,top],[px+hw,east-hh],[px,east]];
   if(h(rx,ry)>h(rx,ry+1))poly(left,color(c,.64*v));if(h(rx,ry)>h(rx+1,ry))poly(right,color(c,.48*v));
   poly([[px,top-hh],[px+hw,top],[px,top+hh],[px-hw,top]],color(c,v));
+  cv.__wfcHits.push({x,z:y,px,py:top,hw,hh});
   g.save();g.translate(px,top-hh);g.transform(hw,hh,-hw,hh,0,0);g.beginPath();g.rect(0,0,1,1);g.clip();
   // tiny local texture and dual-grid corner cover, consistently seeded
   const rr=rng(data.seed^Math.imul(i+17,15731));
@@ -92,9 +165,32 @@ function draw(cv,data,cam={},layers=true){
    else if(d===4){g.strokeStyle='#877a40';for(let j=-1;j<=1;j++){g.beginPath();g.moveTo(px,top);g.lineTo(px+j*s*.4,top-s*.52);g.stroke()}}
   }
  }
- // Mark the reserved site plot, not a fictional historical landmark.
- const [cx,cy]=coords(HALF-1,HALF-1),pX=ox+(cx-cy)*hw,pY=oy+(cx+cy)*hh-HEIGHT.D*unit;
- g.strokeStyle='#f9dfa2';g.lineWidth=Math.max(1.4,zoom);g.beginPath();g.arc(pX,pY,Math.max(3,tw*.23),0,6.283);g.stroke();
+ const toScreen=(x,y)=>{const [rx,ry]=rot===0?[x,y]:rot===1?[n-1-y,x]:rot===2?[n-1-x,n-1-y]:[y,n-1-x];return {x:ox+(rx-ry)*hw,y:oy+(rx+ry)*hh-heightAt(data,x,y)*unit};};
+ const centre=toScreen(HALF,HALF);
+ g.strokeStyle='#f9dfa2';g.lineWidth=Math.max(1.4,zoom);g.beginPath();g.arc(centre.x,centre.y,Math.max(3,tw*.23),0,6.283);g.stroke();
+ const sea=seaInfo(data.grid);
+ if(sea){
+  const p=toScreen(sea.x,sea.z),r=Math.max(3,Math.min(10,tw*.24));
+  ellipse(p.x,p.y,r,r*.64,'#d9f6ff');ellipse(p.x,p.y,r*.66,r*.42,'#287a9c');
+  if(W>=500){
+   const font=Math.max(11,Math.min(16,tw*.4));g.font='600 '+font+'px system-ui';g.textAlign='center';
+   const label='SEA';g.fillStyle='rgba(12,36,46,.88)';g.fillRect(p.x-24,p.y-r-23,48,20);
+   g.fillStyle='#e0f7ff';g.fillText(label,p.x,p.y-r-8);
+  }
+ }
+ if(cv.__wfcHover){
+  const hit=cv.__wfcHits.find(q=>q.x===cv.__wfcHover.x&&q.z===cv.__wfcHover.z);
+  if(hit){g.strokeStyle=wet(data.grid[hit.z][hit.x])||protectedCell(hit.x,hit.z)?'#f99d85':'#ffe49e';g.lineWidth=2;g.beginPath();g.moveTo(hit.px,hit.py-hit.hh);g.lineTo(hit.px+hit.hw,hit.py);g.lineTo(hit.px,hit.py+hit.hh);g.lineTo(hit.px-hit.hw,hit.py);g.closePath();g.stroke()}
+ }
+ // Compass follows the actual rotation, so north stays a world direction.
+ if(W>=400){
+  const nx=W-100,ny=74,vec=rot===0?[1,-.5]:rot===1?[1,.5]:rot===2?[-1,.5]:[-1,-.5];
+  const len=Math.hypot(...vec),dx=vec[0]/len*15,dy=vec[1]/len*15;
+  ellipse(nx,ny,22,22,'rgba(20,14,8,.78)');g.strokeStyle='#f5daa0';g.lineWidth=2;
+  g.beginPath();g.moveTo(nx-dx*.4,ny-dy*.4);g.lineTo(nx+dx,ny+dy);g.stroke();
+  g.fillStyle='#f5daa0';g.font='bold 11px system-ui';g.textAlign='center';g.fillText('N',nx+dx,ny+dy-5);
+ }
+
 }
-return {SIZE,HALF,TYPES,terrainOK,generate,codeAt,draw};
+return {SIZE,HALF,TYPES,terrainOK,generate,codeAt,draw,seaInfo,fromGeography,levelAt,heightAt,sculpt,pickTile,EMPTY_HEIGHTS,protectedCell};
 })();

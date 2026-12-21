@@ -154,6 +154,7 @@ function storyRelease(){
   if (state.day === TOTAL_DAYS && MannaStory.finished(state.story)){
     endGame(true,t('story.won')); return;
   }
+  syncNamedEncounterCamps();
   if (state.hour >= 6 && state.roleDay !== state.day) openDailyRoles();
   updateHud(true);
 }
@@ -252,65 +253,148 @@ function openStoryChronicle(){
   state.mode = 'story-chronicle';
   renderStoryChronicle();
 }
-async function renderStoryChronicle(){
-  storyPanel(t('story.chronicle'), '', t('story.loading'));
-  const body = $('eventList');
-  /* Group the completed events Year → Month: forty years add up to 3,360
-     game days, so the chronicle is read one period at a time. Each year's texts
-     load from locales/<lang>/year-NN.json only when that year has entries. */
-  const years = new Map();                              // year -> (month -> [ev, record])
-  for (const ev of MannaStory.events){
-    const record = state.story?.completed[ev.id];
-    if (!record) continue;
-    const y = storyYearOf(ev.day), m = monthOfYear(ev.day);
-    if (!years.has(y)) years.set(y, new Map());
-    const months = years.get(y);
-    if (!months.has(m)) months.set(m, []);
-    months.get(m).push([ev, record]);
+/* The narrative calendar is fixed, but the eight mapped stations are not
+   assigned dated years: pickNextStation() selects the route as play unfolds.
+   Keep the scheduled story and tactical timetable separate from actual visits.
+   Older saves have undated station IDs; do not infer years from their order. */
+function storyChronicleData(snapshot, stations = STATIONS, events = MannaStory.events, encounters = SIEGE_BATTLES){
+  const day = Math.max(1, Math.min(TOTAL_DAYS, Math.floor(snapshot.day || 1)));
+  const current = storyYearOf(day);
+  const years = Array.from({length:current}, (_,i)=>({year:i+1, months:new Map(), visits:[], diary:[], encounters:[]}));
+  const byId = new Map(stations.map(s=>[s.id,s]));
+  const dated = new Set();
+  for (const [id, visit] of Object.entries(snapshot.stationVisits || {})){
+    if (!byId.has(id) || !Number.isInteger(visit?.d) || visit.d < 1 || visit.d > day) continue;
+    years[storyYearOf(visit.d)-1].visits.push({station:byId.get(id), day:visit.d});
+    dated.add(id);
   }
-  if (!years.size){ body.replaceChildren(); storyNode('li', t('story.empty'), body); storyButton('story.close','story:close-chronicle',$('eventChoices'),'primary'); return; }
-  const loaded = await Promise.all([...years.keys()].map(y => I18N.ensureEventsYear(y)));
-  if (loaded.some(ok => !ok)){ body.replaceChildren(); storyNode('li', t('story.loadError'), body); storyButton('story.close','story:close-chronicle',$('eventChoices'),'primary'); return; }
-  $('eventText').textContent = ''; $('eventText').hidden = true;   // the loading note has done its work
-  body.replaceChildren();
-  const latest = Math.max(...years.keys());
-  for (const y of [...years.keys()].sort((a,b) => a-b)){
-    const yd = storyNode('details', null, body, 'chron-year');
-    yd.open = y === latest;
-    storyNode('summary', t('Year {n}', { n: y }), yd);
-    for (const m of [...years.get(y).keys()].sort((a,b) => a-b)){
-      const md = storyNode('div', null, yd, 'chron-month');
-      storyNode('h4', t('{month} · Year {n}', { month: monthName((m-1)*DAYS_PER_MONTH+1), n: y }), md, 'chron-month-head');
-      for (const [ev, record] of years.get(y).get(m)){
-        const item = storyNode('li', null, md, 'story-chronicle-item');
-        const details = storyNode('details', null, item);
-        const summary = storyNode('summary', storyDate(ev.day)+' · '+storyText(ev.id,'title'), details);
-        storyIcon(ev.icon,summary);
-        storyNode('p',t('story.chapter.'+ev.chapter)+' · '+storyText(ev.id,'reference'),details,'story-muted');
-        storyNode('p',storyText(ev.id,'intro'),details);
-        storyNode('p',storyText(ev.id,'reveal'),details);
-        if (record.choiceId) storyNode('p',t('story.decision')+': '+storyText(ev.id,record.choiceId),details);
-        storyEffects(details,record);
+  const visitedIds = new Set((snapshot.routeLog || []).filter(id=>byId.has(id)));
+  for (const i of snapshot.visited || []){
+    if (Number.isInteger(i) && stations[i]) visitedIds.add(stations[i].id);
+  }
+  const undated = [...visitedIds].filter(id=>!dated.has(id)).map(id=>byId.get(id));
+  for (const ev of events){
+    const record = snapshot.story?.completed?.[ev.id];
+    if (!record?.acknowledged || ev.day > day) continue;
+    const year = years[storyYearOf(ev.day)-1], m = monthOfYear(ev.day);
+    if (!year.months.has(m)) year.months.set(m, []);
+    year.months.get(m).push([ev,record]);
+  }
+  for (const rec of snapshot.dayLog || []){
+    if (!Number.isInteger(rec?.day) || rec.day < 1 || rec.day > day) continue;
+    years[storyYearOf(rec.day)-1].diary.push(rec);
+  }
+  for (const [storyId, encounter] of Object.entries(encounters)){
+    const scheduledDay = events.find(ev=>ev.id===storyId)?.day;
+    if (!scheduledDay || scheduledDay>day || !snapshot.story?.completed?.[storyId]?.acknowledged) continue;
+    const year = storyYearOf(scheduledDay);
+    years[year-1].encounters.push({day:scheduledDay, month:monthOfYear(scheduledDay), ...encounter});
+  }
+  for (const year of years){
+    year.visits.sort((a,b)=>a.day-b.day);
+    year.diary.sort((a,b)=>a.day-b.day);
+    year.encounters.sort((a,b)=>a.day-b.day);
+    const scheduled = events.filter(ev=>storyYearOf(ev.day)===year.year);
+    // Prevent spoilers after a time jump or in an old malformed save.
+    year.showSummary = year.year < current && scheduled.every(ev=>snapshot.story?.completed?.[ev.id]?.acknowledged);
+  }
+  return {years, undated, current};
+}
+
+function storyYearSection(parent, year){
+  const prefix = 'story.year.' + String(year.year).padStart(2,'0') + '.';
+  const section = storyNode('div',null,parent,'chron-annual');
+  if (year.showSummary){
+    storyNode('h3',t(prefix+'title'),section);
+    storyNode('p',t(prefix+'summary'),section);
+    storyNode('h4',t('story.annualGeography'),section,'chron-month-head');
+    storyNode('p',t(prefix+'locations'),section);
+  } else {
+    storyNode('p',t('story.annualCurrent'),section,'story-muted');
+  }
+  storyNode('h4',t('story.annualFocus'),section,'chron-month-head');
+  storyNode('p',t(prefix+'focus'),section);
+  const difficulty = courtDifficulty((year.year-1)*MONTHS_PER_YEAR+1);
+  storyNode('p',t('story.annualCourt',{level:t('story.court.'+difficulty)}),section,'story-muted');
+  storyNode('h4',t('story.annualVisited'),section,'chron-month-head');
+  if (!year.visits.length) storyNode('p',t('story.annualNoVisits'),section,'story-muted');
+  for (const visit of year.visits) storyNode('p',t('story.annualVisitLine',{
+    date:storyDate(visit.day), place:t(visit.station.name)
+  }),section);
+  storyNode('h4',t('story.annualEncounters'),section,'chron-month-head');
+  if (!year.encounters.length) storyNode('p',t('story.annualNoEncounters'),section,'story-muted');
+  else {
+    storyNode('p',t('story.annualEncounterNote'),section,'story-muted');
+    for (const encounter of year.encounters) storyNode('p',t('story.annualEncounterLine',{
+      m:encounter.month,d:(encounter.day-1)%DAYS_PER_MONTH+1,name:t(encounter.name)
+    }),section);
+  }
+  storyNode('h4',t('story.annualCompleted'),section,'chron-month-head');
+  if (!year.months.size) storyNode('p',t('story.annualNoEvents'),section,'story-muted');
+  for (const m of [...year.months.keys()].sort((a,b)=>a-b)){
+    const md = storyNode('div',null,section,'chron-month');
+    storyNode('h4', t('{month} · Year {n}', {month:monthName((m-1)*DAYS_PER_MONTH+1),n:year.year}), md, 'chron-month-head');
+    for (const [ev, record] of year.months.get(m)){
+      const item = storyNode('div',null,md,'story-chronicle-item');
+      const details = storyNode('details',null,item);
+      const summary = storyNode('summary',storyDate(ev.day)+' · '+storyText(ev.id,'title'),details);
+      storyIcon(ev.icon,summary);
+      storyNode('p',t('story.chapter.'+ev.chapter)+' · '+storyText(ev.id,'reference'),details,'story-muted');
+      storyNode('p',storyText(ev.id,'intro'),details);
+      storyNode('p',storyText(ev.id,'reveal'),details);
+      if (record.choiceId) storyNode('p',t('story.decision')+': '+storyText(ev.id,record.choiceId),details);
+      storyEffects(details,record);
+    }
+  }
+  storyNode('h4',t('story.annualDailyLog'),section,'chron-month-head');
+  storyNode('p',t('story.annualDailyNote'),section,'story-muted');
+  if (!year.diary.length) storyNode('p',t('story.annualNoDailyLog'),section,'story-muted');
+  else {
+    let lastMonth;
+    for (const rec of year.diary){
+      const month = monthOfYear(rec.day);
+      if (month !== lastMonth){
+        lastMonth = month;
+        storyNode('h4',t('{month} · Year {n}',{month:monthName((month-1)*DAYS_PER_MONTH+1),n:year.year}),section,'chron-month-head');
       }
+      for (const line of daySummaryLines(rec)) storyNode('p',line,section,'story-muted chron-day-line');
     }
   }
-  /* The record of the days: the last months of daily summaries — whether
-     any attack occurred and how it ended — straight from the local save. */
-  const log = state.dayLog || [];
-  if (log.length){
-    const logMonths = new Map();                 // 'y:m' -> records
-    for (const rec of log){
-      const key = storyYearOf(rec.day)+':'+monthOfYear(rec.day);
-      if (!logMonths.has(key)) logMonths.set(key, []);
-      logMonths.get(key).push(rec);
-    }
-    storyNode('h3', t('The record of the days'), body, 'chron-month-head chron-log-head');
-    for (const [key, recs] of logMonths){
-      const [y,m] = key.split(':').map(Number);
-      const md = storyNode('div', null, body, 'chron-month');
-      storyNode('h4', t('{month} · Year {n}', { month: monthName((m-1)*DAYS_PER_MONTH+1), n: y }), md, 'chron-month-head');
-      for (const rec of recs) for (const line of daySummaryLines(rec)) storyNode('p', line, md, 'story-muted chron-day-line');
-    }
+}
+
+async function renderStoryChronicle(){
+  storyPanel(t('story.chronicle'), '', '');
+  const body = $('eventList');
+  const {years,undated,current} = storyChronicleData(state);
+  const lang = I18N.locale;
+  for (const year of years){
+    const holder = storyNode('li',null,body);
+    const details = storyNode('details',null,holder,'chron-year');
+    storyNode('summary',t('story.annualYear',{n:year.year}),details);
+    const content = storyNode('div',null,details);
+    let loaded = false, loading = false;
+    const load = async ()=>{
+      if (!details.open || loaded || loading) return;
+      loading = true;
+      content.replaceChildren();
+      storyNode('p',t('story.loading'),content,'story-muted chron-annual');
+      const ok = await I18N.ensureEventsYear(year.year,lang);
+      loading = false;
+      if (state.mode !== 'story-chronicle' || !content.isConnected || I18N.locale !== lang) return;
+      content.replaceChildren();
+      if (!ok){ storyNode('p',t('story.annualLoadError'),content,'story-muted chron-annual'); return; }
+      storyYearSection(content,year);
+      loaded = true;
+    };
+    details.addEventListener('toggle',load);
+    details.open = year.year === current;
+    if (details.open) void load();
+  }
+  if (undated.length){
+    const item = storyNode('li',null,body,'chron-annual');
+    storyNode('h4',t('story.annualUndated'),item,'chron-month-head');
+    storyNode('p',t('story.annualUndatedNote'),item,'story-muted');
+    storyNode('p',undated.map(st=>t(st.name)).join(' · '),item);
   }
   storyButton('story.close','story:close-chronicle',$('eventChoices'),'primary');
 }

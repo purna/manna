@@ -633,5 +633,6 @@
   "raid": "raid",
   "raider camp crushed": "raider camp crushed",
   "raider camp raid": "raider camp raid",
-  "Defense": "Defense"
+  "Defense": "Defense",
+  "The camp rests at {name}.": "The camp rests at {name}."
 }

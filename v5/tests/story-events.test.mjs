@@ -38,17 +38,72 @@ test('all 40 annual catalogues match the precise game calendar and preserve sour
     const names=fs.readdirSync(new URL('../'+dir,import.meta.url)).filter(f=>/^year-\d{2}\.json$/.test(f)).sort();
     assert.deepEqual(names,Array.from({length:40},(_,i)=>'year-'+String(i+1).padStart(2,'0')+'.json'));
     const merged=json(dir+'/common.json');
-    for (const key of Object.keys(merged)) assert.ok(!expected.has(key.split('.')[1]),key+' must belong to its year');
+    for (const key of Object.keys(merged)) assert.ok(!expected.has(key.split('.')[1]) && !/^story\.year\.\d{2}\./.test(key),key+' must belong to its year');
+    const summaries=new Set(), focus=new Set();
     for (const y of Array.from({length:40},(_,i)=>i+1)){
       const file=json(dir+'/'+names[y-1]);
+      const prefix='story.year.'+String(y).padStart(2,'0')+'.';
+      for (const field of ['title','summary','locations','focus','timetable']) assert.ok(file[prefix+field]?.trim(),prefix+field);
+      summaries.add(file[prefix+'summary']); focus.add(file[prefix+'focus']);
       for (const key of Object.keys(file)){
-        assert.equal(expected.get(key.split('.')[1]),y,key+' belongs to the wrong year');
+        const annual=key.match(/^story\.year\.(\d{2})\./);
+        assert.equal(annual ? Number(annual[1]) : expected.get(key.split('.')[1]),y,key+' belongs to the wrong year');
         assert.ok(!Object.hasOwn(merged,key),key+' duplicated');
       }
       Object.assign(merged,file);
     }
+    assert.equal(summaries.size,40,'every year should have an individual summary');
+    assert.equal(focus.size,40,'every year should have an individual gameplay focus');
+    const encounterNames=json('locales/'+lang+'/encounters.json');
+    const code=src('js/game/06-encounters.js');
+    const scheduled=[...code.slice(code.indexOf('const SIEGE_BATTLES = {'),code.indexOf('// The siege levels')).matchAll(/'(\d+)-(\d+)':\s*\{[^}]*?name:'([^']+)'/g)];
+    assert.equal(scheduled.length,6);
+    for (const [,year,month,name] of scheduled){
+      const key='story.year.'+String(year).padStart(2,'0')+'.timetable';
+      const line=source['story.annualEncounterLine'].replace('{m}',month).replace('{name}',encounterNames[name]);
+      assert.ok(source[key].includes(line),key+' missing scheduled encounter '+name);
+    }
     assert.deepEqual(merged,source,'the yearly split must reproduce the complete '+lang+' source');
   }
+});
+test('Chronicle groups elapsed years, dated and undated visits, current schedule and actual daily records separately',()=>{
+  const ui=src('js/game/20-story-events.js');
+  const fn=ui.slice(ui.indexOf('function storyChronicleData('),ui.indexOf('function storyYearSection('));
+  const boot=src('js/game/01-boot-core.js');
+  const stations=boot.slice(boot.indexOf('const STATIONS = ['),boot.indexOf('const TRIBES = ['));
+  const encCode=src('js/game/06-encounters.js');
+  const schedule=encCode.slice(encCode.indexOf('const SIEGE_BATTLES = {'),encCode.indexOf('// The siege levels'));
+  const currentDay=3;
+  const input={
+    day:84*39+12, // Year 40, month 2
+    story:story.hydrate(null,84*39+12,{}),
+    stationVisits:{sinai:{d:2},kadesh:{d:84*8+3},moab:{d:3360},elim:{d:0}},
+    routeLog:['sinai','kadesh','marah','elim'],
+    visited:[0,6,2,3],
+    dayLog:[{day:84*39+11,attacks:[]},{day:84*4+1,attacks:[{label:'raid',success:true}]},{day:0}]
+  };
+  const ctx=vm.createContext({TOTAL_YEARS:40,TOTAL_DAYS:3360,DAYS_PER_MONTH:7,MONTHS_PER_YEAR:12,
+    storyYearOf:d=>Math.floor((d-1)/84)+1, monthOfYear:d=>Math.floor((d-1)/7)%12+1,MannaStory:story,input});
+  vm.runInContext(stations+'\n'+schedule+'\n'+fn,ctx);
+  const result=vm.runInContext('storyChronicleData(input)',ctx);
+  assert.equal(result.years.length,40);
+  assert.equal(result.current,40);
+  assert.equal(result.years[0].visits[0].station.id,'sinai');
+  assert.equal(result.years[8].visits[0].station.id,'kadesh');
+  assert.equal(result.years[39].visits.length,0,'future visit is not shown');
+  assert.deepEqual(clone(result.undated.map(s=>s.id)),['marah','elim']);
+  assert.equal(result.years[4].diary.length,1);
+  assert.equal(result.years[39].diary.length,1);
+  assert.equal(result.years[0].encounters[0].month,5);
+  assert.deepEqual(clone(result.years[39].encounters.map(e=>e.month)),[2],'future encounter months are hidden');
+  assert.equal(result.years[39].showSummary,false,'current year full story summary must not reveal later events');
+  assert.equal(result.years[9].showSummary,true);
+  input.day=currentDay;
+  const early=vm.runInContext('storyChronicleData(input)',ctx);
+  assert.equal(early.years.length,1,'future annual sections are hidden');
+  assert.equal(early.years[0].encounters.length,0);
+  assert.equal(early.years[0].showSummary,false);
+  assert.match(ui,/details.addEventListener\('toggle',load\)/,'past years load only when expanded');
 });
 test('entire 3360-day campaign resolves each milestone in strict order once',()=>{
   const s=campaign(), seen=[];
@@ -170,7 +225,8 @@ test('real locale loader lazily selects Spanish event text, supports switching, 
   assert.equal(await vm.runInContext('I18N.ensureEventsYear(2)',ctx),true);
   const y2=story.events.find(e=>Math.floor((e.day-1)/84)+1===2);
   assert.equal(vm.runInContext("t('story."+y2.id+".title')",ctx),json('locales/events/en.json')['story.'+y2.id+'.title']);
-  assert.equal(await vm.runInContext('I18N.ensureEventsYear(3)',ctx),true,'a quiet year is a valid empty catalogue');
+  assert.equal(await vm.runInContext('I18N.ensureEventsYear(3)',ctx),true,'a quiet year has an annual summary');
+  assert.equal(vm.runInContext("t('story.year.03.title')",ctx),'Aprender a perseverar');
   assert.equal(await vm.runInContext('I18N.ensureEventsYear(41)',ctx),false);
 });
 test('all changed classic runtime scripts parse without Vite transformation',()=>{

@@ -158,5 +158,10 @@
   "story.ark.reveal": "The craftsmen make the Ark and other furnishings according to the instructions.",
   "story.ark.support": "Teach the significance of the sacred furnishings",
   "story.ark.neglect": "Neglect instruction about their purpose",
-  "story.ark.reference": "Ex 37–39"
+  "story.ark.reference": "Ex 37–39",
+  "story.year.01.title": "Deliverance and covenant",
+  "story.year.01.summary": "The campaign opens with Passover and the crossing of the sea. Water at Marah and Elim, manna, Rephidim, the elders and Sinai lead into the commandments, the golden calf, renewed tablets and preparations for the Tabernacle.",
+  "story.year.01.focus": "Build a reliable daily routine for water, food, tribal crews and rest.",
+  "story.year.01.locations": "Egypt in recollection; Red Sea; Marah; Elim; Wilderness of Sin; Rephidim; Mount Sinai. These are story settings, not automatically dated map arrivals.",
+  "story.year.01.timetable": "Court: Beginner · monthly sittings; ordinary raids may occur. Scheduled encounter opportunities: Month 2 · Day 5 · Battle of Rephidim. Named tactical opportunities unlock on or after the corresponding story day once its outcome is acknowledged. Engagements are optional and may be deferred; these entries are not recorded victories."
 }

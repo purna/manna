@@ -58,7 +58,10 @@ const K = (x,z) => inMap(x,z) ? kind[x][z] : 0;
    cell is sea, shallows, shore, desert, dunes, scrub, hills, mountains,
    oasis or plain; the scene generates its water, cliffs and greenery from
    it, and the wilderness map paints the same cells. One tile is 25 m. */
-const GEO = window.MANNA_LOCATION_MAP || null;
+// Imported viewer scenes are merged before any map lookup or terrain build.
+const GEO = window.MannaTerrainScene
+  ? window.MannaTerrainScene.resolveMap(window.MANNA_LOCATION_MAP,window.MANNA_TERRAIN_SCENES)
+  : (window.MANNA_LOCATION_MAP || null);
 const GEO_CELLS = GEO?.world?.cells || 0;
 const GEO_CELL = GEO?.world?.cellTiles || 4;
 const GEO_TILES = GEO?.world?.tiles || 0;
@@ -71,6 +74,12 @@ function geoCharAt(ax, az){
   return GEO_GRID[cz]?.[cx] || 'D';
 }
 const geoIsWater = ch => ch === 'S' || ch === 's';
+// Explicit authored elevation is absolute, independent of the streamed window.
+function geoHeightAt(ax, az){
+  if (!GEO?.heightLevels || ax < 0 || az < 0 || ax >= GEO_TILES || az >= GEO_TILES) return null;
+  const cx=Math.floor(ax/GEO_CELL), cz=Math.floor(az/GEO_CELL);
+  return GEO.heightLevels[cz*GEO_CELLS+cx] ?? null;
+}
 function fmtDist(tiles){
   const m = tiles * GEO_M_PER_TILE;
   return m >= 1000 ? (m/1000).toFixed(1) + ' km' : Math.round(m/5)*5 + ' m';
@@ -182,7 +191,11 @@ function stampPond(cx, cy, r, ring = 1.8){
   const y0 = Math.max(0, Math.floor(cy-r-ring)), y1 = Math.min(N-1, Math.ceil(cy+r+ring));
   for (let x=x0;x<=x1;x++) for (let y=y0;y<=y1;y++){
     const d = Math.hypot(x+.5-cx, y+.5-cy) + (hash(x,y)-.5)*.5;
-    if (d < r) gtype[x][y] = 2;
+    if (d < r){
+      gtype[x][y] = 2;
+      // A procedural spring over a height-edited cell must stay at water level.
+      if (geoHeightAt(absTileX(x),absTileY(y)) !== null && sinaiLevel(x,y) === 0) ter[x][y] = 0;
+    }
     else if (d < r + ring && gtype[x][y] === 0) gtype[x][y] = 1;
   }
 }
@@ -276,6 +289,20 @@ function hillsForGrid(gx, gz){
   gridHillsCache.set(key, h);
   return h;
 }
+// null = normal procedural relief, 0–4 = explicit edit or protected flat
+// ground. Protection is evaluated only for edited cells, leaving all old
+// maps (including their procedural relief) unchanged.
+function authoredTerrainLevel(x,y,ch=geoCharAt(absTileX(x),absTileY(y))){
+  const ax=absTileX(x), az=absTileY(y), edit=geoHeightAt(ax,az);
+  if (edit === null) return null;
+  if (geoIsWater(ch) || gtype[x]?.[y] === 2) return 0;
+  const sinai=sinaiGeomLocal(x,y);
+  if (sinai.t > 0) return sinaiLevel(x,y);
+  if (Math.hypot(x+.5-CAMP.x,y+.5-CAMP.y)<9 ||
+      STATIONS.some(st => Math.hypot(x+.5-st.x,y+.5-st.y)<4.5) ||
+      POOL_SITES.some(p=>Math.hypot(ax+.5-p.x,az+.5-p.y)<p.r+2.5)) return 0;
+  return edit;
+}
 function tileTerrainLevel(x, y){
   const sl = sinaiLevel(x, y);
   if (sl > 0) return sl;
@@ -287,6 +314,8 @@ function tileTerrainLevel(x, y){
   // The location map shapes the land: water flats, green plains, dunes,
   // rolling hills and sheer mountain country.
   const ch = geoCharAt(absTileX(x), absTileY(y));
+  const authored = authoredTerrainLevel(x,y,ch);
+  if (authored !== null) return authored;
   if (geoIsWater(ch) || ch === 'B' || ch === 'G' || ch === 'O' || ch === 'K') return 0;
   if (ch === 'M') return 2 + (whash(absTileX(x)+13, absTileY(y)+7) < .45 ? 0 : 1);
   if (ch === 'H') return whash(absTileX(x)+7, absTileY(y)+3) < .22 ? 2 : 1;
@@ -645,7 +674,8 @@ function extendWorld(newN){
         if (d < m.mr*(.85 + .2*Math.sin(an*3 + m.ph))) L = Math.min(3, L+2);
       }
     }
-    ter[x][y] = L;
+    const authored=authoredTerrainLevel(x,y);
+    ter[x][y] = authored===null?L:authored;
   }
   // Water sources in the new land, so fresh ground can be lived on.
   for (let k=oldN;k<newN;k+=EXT_STEP){

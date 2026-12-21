@@ -107,5 +107,10 @@
   "story.failed-invasion.reveal": "El intento fracasa y el pueblo es rechazado.",
   "story.failed-invasion.support": "Instar a la prudencia y cuidar de quienes regresan",
   "story.failed-invasion.neglect": "Fomentar más acciones impulsivas",
-  "story.failed-invasion.reference": "Núm 14:39–45"
+  "story.failed-invasion.reference": "Núm 14:39–45",
+  "story.year.02.title": "Del Sinaí a Cades",
+  "story.year.02.summary": "Se levanta el Tabernáculo y se registran el sacerdocio, la segunda Pascua y el censo. Parte la nube; las disputas por la comida, los ancianos, María y los espías conducen a la sentencia de cuarenta años y la invasión fallida.",
+  "story.year.02.focus": "Equilibra las necesidades de las tribus con la fidelidad y la labor del tribunal.",
+  "story.year.02.locations": "Sinaí; Taberá y el desierto; la exploración de Canaán; Cades-Barnea y Horma en el relato. Las visitas del mapa dependen del jugador.",
+  "story.year.02.timetable": "Tribunal: Principiante · sesiones mensuales; pueden ocurrir incursiones habituales. Oportunidades de encuentro programadas: Mes 5 · Día 4 · Primera Batalla de Horma. Las oportunidades tácticas concretas se desbloquean el día del episodio correspondiente o después, una vez reconocido su desenlace. Los encuentros son opcionales y pueden aplazarse; estas entradas no son victorias registradas."
 }

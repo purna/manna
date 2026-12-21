@@ -176,5 +176,10 @@
   "story.jordan-epilogue.reveal": "Under Joshua's leadership, Israel crosses the Jordan and sets up memorial stones. This epilogue follows the forty-year journey.",
   "story.jordan-epilogue.support": "Support the new leadership and shared responsibility",
   "story.jordan-epilogue.neglect": "Allow disputes to weaken the community",
-  "story.jordan-epilogue.reference": "Josh 1–4"
+  "story.jordan-epilogue.reference": "Josh 1–4",
+  "story.year.40.title": "The final journey and handover",
+  "story.year.40.summary": "The final campaign year returns to Kadesh and Meribah, then recounts Edom's refusal, Aaron's death, Arad, the bronze serpent, Beer, Sihon and Og, Balaam, Peor and Midian. The second census, inheritance, Joshua's appointment and Moses' final teaching, blessings and death culminate in the Jordan epilogue.",
+  "story.year.40.focus": "Keep the camp healthy, unified and ready to complete the journey.",
+  "story.year.40.locations": "Kadesh/Meribah; Edom's border; Mount Hor; Arad/Hormah; Beer; Jahaz and Edrei; Shittim and Peor; Plains of Moab, Mount Nebo and the Jordan. Narrative locations are not all separate map destinations.",
+  "story.year.40.timetable": "Court: Shofet (judge) · monthly sittings; ordinary raids may occur. Scheduled encounter opportunities: Month 6 · Day 1 · Second Battle of Hormah; Month 7 · Day 1 · Battle of Jahaz; Month 7 · Day 3 · Battle of Edrei; Month 10 · Day 1 · War with Midian. Named tactical opportunities unlock on or after the corresponding story day once its outcome is acknowledged. Engagements are optional and may be deferred; these entries are not recorded victories."
 }

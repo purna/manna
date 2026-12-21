@@ -37,6 +37,7 @@ function crossPhases(a,b){
 }
 
 function dawn(){
+  syncNamedEncounterCamps();
   state.mannaSpawned = false;
   clearRaiders('The raiders withdraw at dawn.');
   // Wood regrows slowly; stone does not regrow at all. When the area is

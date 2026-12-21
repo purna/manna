@@ -610,11 +610,11 @@ function genTerrain(seed,key){
  const reach=new Uint8Array(N*N),rq=[C+C*N];reach[C+C*N]=1;
  while(rq.length){const i=rq.pop(),x=i%N,y=i/N|0;for(let dx=-1;dx<2;dx++)for(let dy=-1;dy<2;dy++){const a=x+dx,b=y+dy;if(a<0||b<0||a>=N||b>=N||reach[a+b*N]||gtype[a][b]===2||Math.abs(ter[x][y]-ter[a][b])>=2)continue;reach[a+b*N]=1;rq.push(a+b*N)}}
  return{key,seed,ter,gtype,dune,occ,TH,FD,HG:HGn,SOFT:SOFTa,reach,group:grp,ox,oz,pr}}
-function useTerrain(key){let t=TERRS[key];if(!t){const sd=1+hashStr(CURSITE.id||"city")%99989;t=TERRS[key]=genTerrain(sd,key);SC.add(t.group)}
+function useTerrain(key){let t=TERRS[key];if(!t){const sd=CURSITE.wfc?CURSITE.wfc.seed:1+hashStr(CURSITE.id||"city")%99989;t=TERRS[key]=genTerrain(sd,key);SC.add(t.group)}
  Object.values(TERRS).forEach(o=>o.group.visible=o===t);CUR=t;HG=t.HG;SOFT=t.SOFT;
  zone.children.forEach(q=>{const x=Math.round(q.position.x+N/2-.5),z=Math.round(q.position.z+N/2-.5);q.position.y=THc(x,z)+.07;q.visible=reachOK(x,z)})}
 
-useTerrain("camp");
+// Terrain is allocated lazily when a location is opened.
 // ======================= adapter: modal mounting + API =======================
 // foe -> city plan: terrain key, layout and defender garrison
 const PLANS={

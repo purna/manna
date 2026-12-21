@@ -86,5 +86,8 @@
   "{name} have pitched their camp nearby. Open the map (M) and select their position to seek counsel — {n} fighting men are needed ({a} mustered).": "{name} have pitched their camp nearby. Open the map (M) and select their position to seek counsel — {n} fighting men are needed ({a} mustered).",
   "{name} joins the column, sent by {tribe} to stand before Moses.": "{name} joins the column, sent by {tribe} to stand before Moses.",
   "{name} leaves the column and returns to the tents of {tribe}.": "{name} leaves the column and returns to the tents of {tribe}.",
-  "{name} pays 12 silver from its own treasury. Two flocks join their herds.": "{name} pays 12 silver from its own treasury. Two flocks join their herds."
+  "{name} pays 12 silver from its own treasury. Two flocks join their herds.": "{name} pays 12 silver from its own treasury. Two flocks join their herds.",
+  "the Amalekites and Canaanites at Hormah": "the Amalekites and Canaanites at Hormah",
+  "The first assault at Hormah was an unauthorized attempt to undo the consequences at Kadesh. The Israelites were turned back. The optional tactical encounter does not rewrite this recorded outcome.": "The first assault at Hormah was an unauthorized attempt to undo the consequences at Kadesh. The Israelites were turned back. The optional tactical encounter does not rewrite this recorded outcome.",
+  "The first assault at Hormah was presumptuous and ended in defeat. This optional tactical challenge cannot change the recorded story.": "The first assault at Hormah was presumptuous and ended in defeat. This optional tactical challenge cannot change the recorded story."
 }

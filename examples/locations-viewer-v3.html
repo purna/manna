@@ -107,10 +107,18 @@
   .card.open .story.more{display:block}
   .foot{text-align:center;color:rgba(203,184,148,.5);font-size:11px;margin:26px 0 6px}
   @media (max-width:900px){ .layout{flex-direction:column} .mapwrap{position:static;align-self:center} }
-#sm-edit{max-height:calc(100vh - 210px);overflow:auto;width:290px}
+#sm-edit{max-height:calc(100vh - 268px);overflow:auto;width:290px}
 #sm-edit .ed-sl output{width:30px;text-align:right;font-variant-numeric:tabular-nums}
 #sm-edit input[type=number]{min-width:0;width:140px;padding:4px;background:#261a0d;color:var(--ink);border:1px solid var(--line);border-radius:5px}
 #ed-status{color:var(--gold);font-size:11px;margin:5px 0}
+#sm-sea{display:flex;align-items:center;gap:6px;margin-top:6px;color:#b6e7fa;font:12px system-ui,sans-serif}
+#sm-sea span{font:inherit;color:inherit;letter-spacing:0}
+#sm-sea svg,.sea-badge svg{width:17px;height:17px;flex:none;color:#7dc9e7}
+.sea-badge{color:#b6e7fa;border-color:#78c6e34d}
+#ed-sliders input:disabled{opacity:.45;cursor:not-allowed}
+#sm-edit button:disabled{opacity:.4;cursor:not-allowed}
+#ed-export{display:block;width:100%;margin:8px 0 0;color:#f7e4bb;border-color:#d1a447}
+#sm-edit .ed-help{font-size:10px;color:#a8916a;margin:4px 0}
 #sceneModal #sceneHost canvas#sceneBig{inset:0;border:0;width:100%!important;height:100%!important}
 @media(max-width:600px){#sm-edit{left:12px;width:min(280px,calc(100vw - 82px));bottom:64px;max-height:calc(100vh - 180px)}.sm-controls{right:12px;bottom:35px;gap:4px}.sm-controls button{width:34px;height:34px}.sm-plate{top:26px;left:28px}.sm-hint{display:none}}
 </style>
@@ -875,7 +883,7 @@ function ensureSceneModal(){
   m.id = 'sceneModal';
   m.hidden = true;
   m.innerHTML =
-    '<div class="sm-plate"><b id="sm-kind"></b><span id="sm-name"></span><i id="sm-scr"></i></div>' +
+    '<div class="sm-plate"><b id="sm-kind"></b><span id="sm-name"></span><i id="sm-scr"></i><div id="sm-sea"></div></div>' +
     '<div id="sceneHost"><canvas id="sceneBig"></canvas></div>' +
     '<div class="sm-chips" id="sm-chips"></div>' +
     '<div class="sm-controls">' +
@@ -898,6 +906,7 @@ function ensureSceneModal(){
         '<b id="ed-tents">16</b>' +
         '<button data-ed="tentplus" aria-label="More tents">+</button></div>' +
       '<label class="ed-chk"><input type="checkbox" id="ed-custom"> Regenerate the whole terrain (WFC)</label>' +
+      '<label class="ed-chk"><input type="checkbox" id="ed-sealock" checked> Keep the real coastline / sea side</label>' +
        '<div id="ed-sliders"></div>' +
       '<label class="ed-chk"><span>Seed</span><input id="ed-seed" type="number" min="0" max="4294967295" step="1"></label>' +
       '<label class="ed-chk"><input id="ed-layers" type="checkbox" checked> Layered ground &amp; vegetation</label>' +
@@ -907,7 +916,9 @@ function ensureSceneModal(){
         '<button data-ed="newseed">New seed</button>' +
         '<button data-ed="apply" class="ed-apply">Apply</button>' +
         '<button data-ed="resetreal">Reset to real</button></div>' +
-      '<div class="ed-hint">28 × 28 cells, regenerated across the entire site and surrounding terrain. Weights guide WFC; coasts and hills transition naturally. The centre remains safe for the camp or city. Apply or New seed rebuilds both views.</div>' +
+      '<button type="button" id="ed-export" data-ed="export" disabled>Export terrain to Manna (JSON)</button>' +
+      '<div class="ed-help">Import the downloaded scene from the repository using npm run terrain:import -- &lt;file&gt;.</div>' +
+      '<div class="ed-hint">28 × 28 cells, regenerated across the entire site and surrounding terrain. Weights guide WFC; coasts and hills transition naturally. The sea stays where the real map places it by default. Apply or New seed rebuilds both views.</div>' +
     '</div>' +
     '<div class="sm-hint" id="sm-hint">drag to explore &middot; wheel to zoom</div>';
   document.body.appendChild(m);
@@ -957,8 +968,13 @@ function ensureSceneModal(){
         ed.custom = db==='newseed' || document.getElementById('ed-custom').checked;
         ed.weights=readSliders();
         ed.layers=document.getElementById('ed-layers').checked;
+        ed.seaLocked=document.getElementById('ed-sealock').checked;
         ed.seed=db==='newseed'?(Math.random()*4294967296)>>>0:Number(document.getElementById('ed-seed').value)>>>0;
         try{applyEdits(site);m.__terrainOnly=ed.custom;reopenScene(site);refreshCard(site);fillEditPanel(site);}
+        catch(err){document.getElementById('ed-status').textContent=err.message;}
+      }
+      else if(db==='export'){
+        try{downloadTerrain(site);document.getElementById('ed-status').textContent='Terrain JSON exported for '+site.name+'.';}
         catch(err){document.getElementById('ed-status').textContent=err.message;}
       }
       else if(db==='terrain'||db==='3d'){
@@ -992,6 +1008,7 @@ function reopenScene(site){
   cv.__engine=null;m.__engine3d=null;
   cv.style.display='block';
   const data=terrainFor(site);
+  document.getElementById('sm-sea').innerHTML=seaBadge(site);
   const token=m.__sceneToken=(m.__sceneToken||0)+1;
   const wants3D=!(m.__terrainOnly&&data);
   let eng=wants3D?engineFor(site):null;
@@ -1022,6 +1039,7 @@ function refreshCard(site){
     card.__cv.__cam={z:1,px:0,py:0,rot:0};
     renderScene(card.__cv,site,card.__cv.__cam,card.__cv.__geo);
     card.querySelector('.scene-hint').textContent=terrainFor(site)?'28 × 28 WFC terrain · click to explore':'600 m × 600 m · drag to explore';
+    const badge=card.querySelector('.sea-badge');if(badge)badge.innerHTML=seaBadge(site);
   }
 }
 function readSliders(){
@@ -1045,6 +1063,11 @@ function fillEditPanel(site){
   const seedEl = document.getElementById('ed-seed');
   if(seedEl)seedEl.value=ed.seed??1234;
   document.getElementById('ed-layers').checked=ed.layers!==false;
+  const lock=document.getElementById('ed-sealock');lock.checked=ed.seaLocked!==false;
+  const seaSlider=host.querySelector('[data-k="S"]');
+  const syncSea=()=>{seaSlider.disabled=lock.checked;seaSlider.title=lock.checked?'Sea footprint is fixed by real geography':'Sea weight for free generation';};
+  lock.onchange=syncSea;syncSea();
+  document.getElementById('ed-export').disabled=!ed.custom;
   host.querySelectorAll('input').forEach(sl=>sl.addEventListener('input',()=>sl.nextElementSibling.value=sl.value));
   document.getElementById('ed-status').textContent=ed.custom?'784 cells · seed '+(ed.seed??1234):'Real geography';
 }
@@ -1164,14 +1187,60 @@ function defaultWeights(site){
   else if(w[site.biome]!=null)w[site.biome]=3;
   return w;
 }
+const REAL_COAST=new Map();
+function realCoast(site){
+  if(REAL_COAST.has(site.id))return REAL_COAST.get(site.id);
+  const [x,z]=snapCell(site),half=MannaLocationWFC.HALF,n=MannaLocationWFC.SIZE;
+  const sample=Array.from({length:n},(_,r)=>Array.from({length:n},(_,c)=>{
+    const a=Math.max(0,Math.min(107,x+c-half)),b=Math.max(0,Math.min(107,z+r-half));
+    return GRID[b]?.[a]||'D';
+  }));
+  const nearby=MannaLocationWFC.seaInfo(sample);
+  const info=MannaLocationWFC.seaInfo(GRID,x,z);
+  const coast={x,z,sample,nearby,info};REAL_COAST.set(site.id,coast);return coast;
+}
+function seaBadge(site){
+  const coast=realCoast(site),data=terrainFor(site);
+  const changed=!!data&&editOf(site)?.seaLocked===false;
+  const info=changed?MannaLocationWFC.seaInfo(data.grid):coast.info;
+  let label,angle=0;
+  if(!info)label=changed?'No generated sea':'No sea in mapped region';
+  else{
+    angle=['N','NE','E','SE','S','SW','W','NW'].indexOf(info.direction)*45;
+    if(angle<0)angle=0;
+    const km=(info.distance*0.1).toFixed(1);
+    const inScene=changed||!!coast.nearby;
+    label=(changed?'Generated sea: ':'Sea: ')+(info.distance===0?'at site · '+info.direction:info.direction+' · '+km+' km')+(inScene?'':' (outside scene)');
+  }
+  const icon='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor"/><path d="M12 3l4 12-4-3-4 3z" fill="currentColor" transform="rotate('+angle+' 12 12)"/></svg>';
+  return icon+'<span>'+label+'</span>';
+}
 function terrainFor(site){
   const e=editOf(site);if(!e?.custom)return null;
-  const key=JSON.stringify([e.seed,e.weights]);
+  const locked=e.seaLocked!==false;
+  const key=JSON.stringify([e.seed,e.weights,locked]);
   const cached=WFC_CACHE.get(site.id);
   if(cached?.key===key)return cached.data;
-  const data=MannaLocationWFC.generate(e.weights||defaultWeights(site),e.seed??1234);
+  const data=MannaLocationWFC.generate(e.weights||defaultWeights(site),e.seed??1234,locked?{coast:realCoast(site).sample}:{});
   WFC_CACHE.set(site.id,{key,data});
   return data;
+}
+function exportTerrain(site){
+  const data=terrainFor(site),e=editOf(site);
+  if(!data||!e?.custom)throw Error('Regenerate this location before exporting its terrain.');
+  const centre=realCoast(site),half=MannaLocationWFC.HALF;
+  return {schema:'manna-terrain-scene/1',siteId:site.id,siteKind:KIND(site),name:site.name,
+    coordinateFrame:'manna-location-map/absolute-cells',
+    origin:{x:centre.x-half,z:centre.z-half},center:{x:centre.x,z:centre.z},
+    cellTiles:4,metersPerTile:25,size:data.size,seed:data.seed,weights:{...(e.weights||defaultWeights(site))},
+    seaLocked:e.seaLocked!==false,grid:data.grid.map(row=>row.join('')),
+    covers:[...data.covers],decorations:[...data.decorations]};
+}
+function downloadTerrain(site){
+  const payload=exportTerrain(site);
+  const url=URL.createObjectURL(new Blob([JSON.stringify(payload,null,2)+'\n'],{type:'application/json'}));
+  const a=document.createElement('a');a.href=url;a.download='manna-terrain-'+site.id+'.json';
+  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 function applyEdits(site){
   WFC_CACHE.delete(site.id);
@@ -1200,6 +1269,7 @@ function render(){
         '<div class="meta">' +
           '<span class="badge"><i style="background:' + LEGEND[s.biome].color + '"></i>' + s.biomeName + '</span>' +
           '<span class="badge">ax ' + s.ax + '</span><span class="badge">ay ' + s.ay + '</span>' +
+          '<span class="badge sea-badge">'+seaBadge(s)+'</span>' +
           (s.region ? '<span class="badge">' + s.region + '</span>' : '') +
           (isCamp ? '<span class="badge">capacity ~' + s.capacity.toLocaleString() + '</span>' : '') +
         '</div>' +

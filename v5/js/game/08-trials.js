@@ -761,6 +761,15 @@ function resolveTribeDay(){
 
 function endDay(){
   const monthEnd = state.day % DAYS_PER_MONTH === 0;
+  // Arriving at a halt of the march: adopt its scene — the location JSON
+  // (name, biome, camp qualities) is the source of truth for this ground.
+  const halt = haltNearCamp();
+  if (halt && halt.order > (state.lastHaltOrder || 0)){
+    state.lastHaltOrder = halt.order;
+    state.haltScene = halt;
+    state.campSupply = null;   // resupply from the new ground
+    say(t('The camp rests at {name}.', { name: t(halt.name) }));
+  }
   // The day's summary: every attack fought today and its outcome, kept for
   // the chronicle's record of the days (structured, rendered via t()).
   state.dayLog = state.dayLog || [];

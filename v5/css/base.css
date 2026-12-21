@@ -331,3 +331,7 @@ button.jm-row:hover{border-color:rgba(232,184,74,.45)}
   .tribe-report-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 
+/* Visually hidden, kept for screen readers (the mini clock's countdown). */
+.sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;clip:rect(0 0 0 0);clip-path:inset(50%);overflow:hidden;white-space:nowrap}
+/* The camp's current place, named under the year line. */
+.hud-place{font-family:Cinzel,Georgia,serif;font-size:11px;font-weight:700;letter-spacing:.05em;color:#7a4a12;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

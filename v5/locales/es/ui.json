@@ -633,5 +633,6 @@
   "raid": "incursión",
   "raider camp crushed": "campamento de asaltantes aplastado",
   "raider camp raid": "asalto al campamento de asaltantes",
-  "Defense": "Defensa"
+  "Defense": "Defensa",
+  "The camp rests at {name}.": "El campamento descansa en {name}."
 }

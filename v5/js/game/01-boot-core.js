@@ -541,8 +541,28 @@ function localCampSupply(){
       stone:rockNodes.filter(near).reduce((sum,n)=>sum+Math.max(0,n.stone),0),
       prayed:false
     };
+    // The halt's own scene (examples/locations/<id>.json) tops the ground up:
+    // a rated oasis adds water, wooded ground wood, rocky ground stone.
+    const q = state.haltScene?.qualities;
+    if (q){
+      if (q.water) state.campSupply.water += q.water*8;
+      if (q.wood) state.campSupply.wood += q.wood*10;
+      if (q.stone) state.campSupply.stone += q.stone*6;
+    }
   }
   return state.campSupply;
+}
+/* The halt of the Numbers 33 march nearest the camp's tents, within r cells. */
+function haltNearCamp(r = 12){
+  const halts = (window.MANNA_ROUTE && MANNA_ROUTE.halts) || [];
+  if (!halts.length) return null;
+  const ax = CAMP.x + windowGX*GSIZE, ay = CAMP.y + windowGZ*GSIZE;
+  let best = null, bd = 1e9;
+  for (const h of halts){
+    const d = Math.hypot(h.ax-ax, h.ay-ay);
+    if (d < bd){ bd = d; best = h; }
+  }
+  return bd <= r ? best : null;
 }
 function availableCampResource(kind){
   const supply = localCampSupply();
@@ -650,6 +670,9 @@ const TABERNACLE_RADIUS = 3.0;   // the sanctuary court is sacred ground — no 
 const FOES = {
   amalek: { id:'amalek', name:'the Amalekites', scripture:'Exodus 17:8-13', strength:0.9, required:5000,
     text:'Amalek came and fought with Israel at Rephidim. Moses said to Joshua, “Choose men for us, and go out to fight.” Moses stood on the hill with the staff of God; while his hands were held up, Israel prevailed.',
+    spoils:{ faith:6, score:220, livestock:6, silver:10 }, raiders:{ count:3, hp:130 } },
+  'hormah-first': { id:'hormah-first', name:'the Amalekites and Canaanites at Hormah', scripture:'Numbers 14:39-45', strength:0.9, required:5000,
+    text:'The first assault at Hormah was an unauthorized attempt to undo the consequences at Kadesh. The Israelites were turned back. The optional tactical encounter does not rewrite this recorded outcome.',
     spoils:{ faith:6, score:220, livestock:6, silver:10 }, raiders:{ count:3, hp:130 } },
   sihon: { id:'sihon', name:'Sihon king of the Amorites', scripture:'Numbers 21:21-31', strength:1.25, required:9000,
     text:'Israel sent messengers: “Let us pass through your land.” Sihon refused, gathered all his people, and marched out to Jahaz for battle — and Israel defeated him and took his land.',

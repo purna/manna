@@ -420,3 +420,38 @@ Limits: These are targeted accelerated browser checks, not an uninterrupted 40-y
 The final Jordan decision finishes before day 3,360's regular muster and final monthly close, so 3,359 daily meals and 479 monthly court sittings were processed. This matches the current terminal transition, not a missing story event.
 
 **Balance issue reproduced:** In the mixed test's fatal week, the camp had been fully fed and had no sickness or rebellions. The fixture represented a minor raid with 99% of stores saved; 47 flocks were lost. Weekly order started at 100 and fell to zero, while population-weighted tribal morale was still 99.5%. The weekly resolver subtracts two order points for every absolute stolen unit plus eight for the lost battle. As the flock grows, a small proportional loss eventually causes abrupt defeat. The favourable test also reached 9.1 million livestock; strong monthly growth amplifies the raw-loss scaling. Recommend using proportional, bounded loss severity and reviewing flock growth and the relationship between weekly order and tribal morale before treating long-term balance as signed off. No game balance values were changed in this test.
+
+### Annual Chronicle and planning catalogues
+
+The event locale files now include all 40 game years in English and Spanish.
+Each annual file has an authored title, annual summary, narrative geography and
+distinct gameplay focus, plus a generated timetable of the real court
+difficulty and tactical encounter opportunities for that year. Regenerate with
+`python3 scripts/split-events-chronicle.py`; the script reads the game's
+7-day months and 12-month years (84 days/year, 3,360 total), the story registry,
+the tactical schedule and the court difficulty thresholds. The narrative
+registry and the 66 event dates/IDs remain unchanged.
+
+Scheduled narrative milestone counts are 22 (year 1), 15 (year 2), 4 (year 10;
+the game's provisional placement of the undated Korah episode), and 25 (year
+40). The other 36 summaries present design/management themes rather than
+inventing a precisely dated biblical incident or stop. The actual map has
+eight stations and a flexible itinerary; the pillar chooses among unvisited
+nearby destinations, ending with Kadesh-Barnea and the Plains of Moab.
+The narrative names of other places do not imply individual playable stations.
+The Chronicle lists dated visits from `stationVisits` separately and retains
+legacy undated visits as undated. No route rules or station dates were changed.
+
+The tactical timetable is distinct from the story: for example Rephidim's
+story decision is year 1, month 2, but the tactical encounter is offered in
+month 5; Arad's story event is year 40, month 6, but the encounter is offered
+in month 2. Such opportunities may be skipped if the foe was defeated earlier
+or deferred. The yearly overview labels them as opportunities, never as
+actual wins. The diary shows only its retained records; the absence of an
+entry is not evidence of a quiet day.
+
+The Story Chronicle presents elapsed years as expandable panels and fetches
+the appropriate yearly locale only when opened. Current-year summaries are
+withheld until the year and its story milestones are complete; focus,
+completed story, actual station visits and tactical opportunities already due
+are visible without revealing later story outcomes.

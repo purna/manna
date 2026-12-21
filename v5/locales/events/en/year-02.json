@@ -107,5 +107,10 @@
   "story.failed-invasion.reveal": "The attempt fails; the people are driven back.",
   "story.failed-invasion.support": "Urge restraint and care for the returning people",
   "story.failed-invasion.neglect": "Encourage further impulsive action",
-  "story.failed-invasion.reference": "Num 14:39–45"
+  "story.failed-invasion.reference": "Num 14:39–45",
+  "story.year.02.title": "From Sinai to Kadesh",
+  "story.year.02.summary": "The Tabernacle is raised and the priesthood, second Passover and census are recorded. The cloud departs; disputes over food, the elders, Miriam and the spies lead to the forty-year sentence and the failed invasion.",
+  "story.year.02.focus": "Balance the needs of the tribes with faithfulness and the work of the court.",
+  "story.year.02.locations": "Sinai; Taberah and the wilderness; the scouting of Canaan; Kadesh-Barnea and Hormah in the narrative. Map visits remain player-dependent.",
+  "story.year.02.timetable": "Court: Beginner · monthly sittings; ordinary raids may occur. Scheduled encounter opportunities: Month 5 · Day 4 · First Battle of Hormah. Named tactical opportunities unlock on or after the corresponding story day once its outcome is acknowledged. Engagements are optional and may be deferred; these entries are not recorded victories."
 }

@@ -33,6 +33,7 @@ function savePayload(){
     monthTracking:state.monthTracking, yearTracking:state.yearTracking, dayTracking:state.dayTracking,
     monthOffenders:state.monthOffenders,
     blueprints:state.blueprints, raidLog:state.raidLog, raidSeed:state.raidSeed,
+    lastHaltOrder:state.lastHaltOrder || 0, haltSceneId:state.haltScene?.id || null,
     dayLog:state.dayLog,   // daily summaries with attack outcomes — localStorage save
     tribeRoles:state.tribeRoles, roleDay:state.roleDay, leviBlessDay:state.leviBlessDay,
     judgesYear:state.judgesYear,
@@ -275,7 +276,7 @@ function applySaveData(data){
   const savedFoes = Array.isArray(data.foeCamps) ? data.foeCamps : [data.foeCamp];
   const restoredFoes = new Map();
   for (const camp of savedFoes){
-    if (!camp || !Object.hasOwn(FOES, camp.id) || state.foesDefeated.includes(camp.id)) continue;
+    if (!camp || !Object.hasOwn(FOES, camp.id) || !namedFoeAvailable(camp.id)) continue;
     const x = Number(camp.x), y = Number(camp.y);
     if (Number.isFinite(x) && Number.isFinite(y)){
       restoredFoes.set(camp.id, { id:camp.id, x, y, phase:Math.random()*6.28 });
@@ -295,6 +296,8 @@ function applySaveData(data){
   state.blueprints = Array.isArray(data.blueprints) ? data.blueprints.slice(0,3) : [null,null,null];
   while (state.blueprints.length < 3) state.blueprints.push(null);
   state.raidLog = Array.isArray(data.raidLog) ? data.raidLog.slice(0,20) : [];
+  state.lastHaltOrder = Number(data.lastHaltOrder) || 0;
+  state.haltScene = (window.MANNA_ROUTE && MANNA_ROUTE.halts.find(h => h.id === data.haltSceneId)) || null;
   state.dayLog = Array.isArray(data.dayLog)
     ? data.dayLog.filter(r => r && typeof r.day === 'number').slice(0,240)
     : [];
@@ -351,7 +354,10 @@ function applySaveData(data){
   $('menuOverlay').classList.remove('open');
   document.body.classList.remove('menu-open');
   updateHud(true);
-  if (!maybeOpenStory() && state.hour >= 6 && state.roleDay !== state.day) openDailyRoles(true);
+  if (!maybeOpenStory()){
+    syncNamedEncounterCamps();
+    if (state.hour >= 6 && state.roleDay !== state.day) openDailyRoles(true);
+  }
 }
 
 function loadGame(){

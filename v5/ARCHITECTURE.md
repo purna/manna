@@ -102,7 +102,7 @@ The playable Exodus map in `js/game/15-hud.js` uses one canvas for the schematic
 
 ## V5.2.5 — Story Chronicle
 
-`js/game/00-story-data.js` defines the 66 authored dates and numeric decisions;
+`js/game/00-story-data.js` defines the 66 authored dates, chapter/icon identifiers and numeric decisions;
 `00-story-core.js` is the pure chronological scheduler, save migration and
 bounded effects model. `20-story-events.js` renders the shared event overlay,
 persists pending/confirmed/acknowledged phases under the existing save lock,

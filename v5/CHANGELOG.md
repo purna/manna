@@ -2,6 +2,9 @@
 
 ## v2.5.0 — Story Chronicle (development)
 
+- Expanded all 66 English and Spanish introductions to 70–130 words, with a distinct leadership question for each milestone, chapter headings and themed duotone artwork. Added 14 alternative leadership responses (147 choices total) without altering existing IDs, dates or effects.
+- Fixed keyboard navigation in story decisions and a missing monthly tracking variable in weekly campaign resolution. Added checks for plan alignment, every choice, migration and weekly transition.
+
 - Added 66 ordered narrative decisions over the 40-year calendar, separated gameplay data from English/Spanish text in `locales/events`, and added a Camp Chronicle.
 - Story decisions affect existing unrest, tribal health and faith, with save migration, outcome persistence and one-time relief; final victory is no longer bound to arriving at a station.
 - Kept fragments as a locale-independent extraction worksheet. Browser and balance verification remain outstanding.

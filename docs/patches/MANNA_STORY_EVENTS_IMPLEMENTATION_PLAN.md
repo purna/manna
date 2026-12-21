@@ -1,7 +1,7 @@
 # MANNA — Wilderness Story Events
 ## Implementation plan for the 40-year campaign
 
-**Status:** Proposed design and engineering plan, 21 December 2026  
+**Status:** Core implemented; narrative polish and QA in progress, 21 December 2026  
 **Target:** MANNA V5, English and Spanish  
 **Source:** `/Users/nigelmorris/Projects/__Mana/v5`  
 **Scope:** Extend the existing game, not a separate game mode or a redesign of the map.
@@ -375,4 +375,10 @@ Indicative total: **17–28 working days** for implementation, content writing, 
 
 Following approval, implement on a dedicated branch, update the game's feature/architecture documentation and English/Spanish content, run the existing and new tests, and build the normal GitHub Pages distribution. Keep the current version playable until the complete story sequence is ready.
 
-**This document is a plan, not a completed code modification.** The reference dates and example effect magnitudes are proposed design decisions; the current code and exact integration hooks require verification during Stage 1.
+## 10. Implementation progress — 21 December 2026
+
+- **Implemented:** all 66 planned IDs and exact game dates; fixed outcomes; 147 choices, including 14 new alternatives; 70–130-word introductions and event-specific dilemmas in both locales; chapter headings and themed duotone icons; actual effects, read-only Chronicle and existing-save recap.
+- **Automated QA:** the narrative scheduler traverses 3,360 days; tests cover locale completeness, every choice including persistence and one-time effects, exact plan alignment, legacy recap, and the weekly tracking transition. The game retains the existing player survival score separately from tribal health.
+- **Still to sign off:** sustained full-game campaign balance (not just the scheduler), detailed scripture/editorial review, mobile and desktop regression scenarios, legacy backup recovery, and publishing the final polished build. Production tests must use the actual game entry point, not only source inspection.
+- Keep the proposed game dates distinguished from historical dates. Existing player saves retain stable event and choice IDs; new text and choices affect only future decisions.
+

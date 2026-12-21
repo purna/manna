@@ -142,7 +142,7 @@ function buildMapLegend(){
   const key = geography ? `${mapRegion}:${!!GEO}` : mapRegion;
   if (key === mapLegendKey) return;
   const entries = geography
-    ? Object.values(GEO?.legend || {})
+    ? Object.entries(GEO?.legend || {}).map(([code,e]) => ({ ...e, color: CARTO_WASH[code] || e.color }))
     : ATLAS_LEGENDS[mapRegion].map(([kind,name]) => ({name,color:ATLAS_COLORS[kind]}));
   terrain.innerHTML = entries.map(entry =>
     `<li title="${entry.note || ''}"><i style="background:${entry.color}"></i>${entry.name}</li>`).join('');

@@ -19,7 +19,7 @@ test('all 66 story dates, IDs, choices and translations are valid', () => {
     assert.ok(Number.isInteger(e.day) && e.day>prior && e.day<=3360); prior=e.day;
     assert.ok(e.choices.length>=2);
     assert.equal(new Set(e.choices.map(c=>c.id)).size,e.choices.length);
-    for(const suffix of ['title','intro','reveal','reference',...e.choices.map(c=>c.id)]){
+    for(const suffix of ['title','intro','prompt','reveal','reference',...e.choices.map(c=>c.id)]){
       const key='story.'+e.id+'.'+suffix;
       assert.ok(en[key]?.trim() && es[key]?.trim(),key);
       if (suffix!=='reference') assert.notEqual(en[key],es[key],key);
@@ -140,4 +140,78 @@ test('all changed classic runtime scripts parse without Vite transformation',()=
     'js/game/16-input.js','js/game/17-overlays.js','js/game/20-story-events.js']) {
     assert.doesNotThrow(()=>new vm.Script(src(file),{filename:file}));
   }
+});
+
+test('all narratives meet the planned length and use individual prompts, chapters and artwork',()=>{
+  const en=json('locales/events/en.json'), es=json('locales/events/es.json');
+  const ui=src('js/game/20-story-events.js');
+  const ids=new Set();
+  for(const event of story.events){
+    const key='story.'+event.id+'.';
+    assert.ok(Number.isInteger(event.chapter) && event.chapter>=1 && event.chapter<=6);
+    assert.ok(en['story.chapter.'+event.chapter] && es['story.chapter.'+event.chapter]);
+    assert.match(ui,new RegExp('\\b'+event.icon+':'),event.id+' artwork');
+    for(const lang of [en,es]){
+      const words=lang[key+'intro'].trim().split(/\s+/).length;
+      assert.ok(words>=70 && words<=130,event.id+' '+words+' words');
+      assert.ok(lang[key+'prompt'].endsWith('?'),event.id+' prompt');
+    }
+    assert.ok(!ids.has(en[key+'prompt']),event.id); ids.add(en[key+'prompt']);
+    assert.ok(event.choices.length>=2 && event.choices.length<=3);
+  }
+  assert.ok(new Set(story.events.map(e=>e.icon)).size>=15);
+  assert.equal(story.events.filter(e=>e.choices.length===3).length,15);
+});
+test('every decision can be saved, restored and acknowledged without a second reward',()=>{
+  let checked=0;
+  for(const event of story.events){
+    for(const choice of event.choices){
+      const s=campaign(event.day); s.story=story.hydrate(null,s.day,{});
+      assert.equal(story.begin(s.story,s.day).id,event.id);
+      const before=Object.values(s.tribeStats).map(row=>row.population);
+      const result=story.choose(s,event.id,choice.id);
+      assert.ok(result,event.id+'/'+choice.id);
+      assert.ok(Object.values(result.effects).every(Number.isFinite));
+      assert.deepEqual(Object.values(s.tribeStats).map(row=>row.population),before);
+      s.story=story.hydrate(clone(s.story),s.day,s.events);
+      assert.equal(s.story.phase,'outcome');
+      assert.equal(s.story.completed[event.id].choiceId,choice.id);
+      assert.equal(story.choose(s,event.id,choice.id),null);
+      assert.equal(story.acknowledge(s.story,event.id),true);
+      assert.equal(story.acknowledge(s.story,event.id),false);
+      checked++;
+    }
+  }
+  assert.equal(checked,147);
+});
+test('all story IDs and dates match the original implementation plan',()=>{
+  const plan=fs.readFileSync(new URL('../../docs/patches/MANNA_STORY_EVENTS_IMPLEMENTATION_PLAN.md',import.meta.url),'utf8');
+  const rows=[...plan.matchAll(/^\| (\d+)\.(\d+)\.(\d+) \| ([\w-]+) \|/gm)];
+  assert.equal(rows.length,66);
+  assert.deepEqual(clone(story.events.map(e=>[e.id,e.day])),rows.map(([,y,m,d,id])=>[id,(Number(y)-1)*84+(Number(m)-1)*7+Number(d)]));
+});
+test('legacy recaps preserve early, late and final completed progress',()=>{
+  for(const day of [1,85,792,3314,3360]){
+    const s=campaign(day); s.story=story.hydrate(null,day,{});
+    assert.equal(Object.keys(s.story.completed).length,story.events.filter(e=>e.day<day).length);
+    assert.equal(story.begin(s.story,day)?.day,story.events.find(e=>e.day===day)?.day);
+    const finished=story.hydrate(null,day,{jordan:true});
+    assert.equal(finished.completed['jordan-epilogue'].source,'legacy');
+  }
+  const complete=story.hydrate(null,3360,{rock:true,law:true,calf:true,jordan:true});
+  assert.equal(story.finished(complete),true);
+});
+test('week transition receives the real tracking record before clearing it',()=>{
+  const code=src('js/game/08-trials.js');
+  const segment=code.slice(code.indexOf('    if (window.MannaWeekly && state.weekly)'),code.indexOf('    // The camp is raided each month'));
+  assert.ok(segment.length>0);
+  let received;
+  const ctx=vm.createContext({
+    window:{MannaWeekly:true}, state:{weekly:{},campWater:90,sick:1,monthTracking:{raids:2,gateGood:3,gatePoor:1,tribeRebellions:1,stolen:4,flocksLost:2}},
+    daysShort:1, say(){}, MannaWeekly:{normalizeWeekEvents:e=>e,resolveWeek:(state,e)=>{received=e; return {state,report:{notes:[]}}}}
+  });
+  vm.runInContext('(function(){'+segment+'})()',ctx);
+  assert.equal(received.raids,2);
+  assert.equal(received.judgementsGood,3);
+  assert.equal(received.stolen,6);
 });

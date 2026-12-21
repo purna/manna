@@ -937,6 +937,12 @@ function coverageStatus(){
 function recordRaid(entry){
   state.raidLog.unshift({ day:state.day, at:Date.now(), ...entry });
   state.raidLog = state.raidLog.slice(0, 12);
+  // Fold the attack into today's summary (see endDay) — the chronicle's
+  // record of the days notes every attack and its outcome.
+  (state.dayAttacks = state.dayAttacks || []).push({
+    label: entry.label || 'Defense', success: !!entry.success,
+    stolen: entry.stolen || 0, silver: entry.silver || 0, flocks: entry.flocks || 0
+  });
 }
 
 function renderRaidLog(){

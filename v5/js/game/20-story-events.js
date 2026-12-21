@@ -4,20 +4,23 @@ let storyChoice = null;
 let storyChronicleReturn = null;
 function storyText(id, key){ return t('story.' + id + '.' + key); }
 const storyYearOf = day => Math.min(TOTAL_YEARS, Math.floor((day-1)/(MONTHS_PER_YEAR*DAYS_PER_MONTH))+1);
-/* One localised line per recorded day: quiet days say so; attack days name
+/* One localised entry per recorded day: quiet days say so; attack days name
    each attack and its outcome (and what was lost). Structured data only —
-   the text is built here in the reader's language. */
-function daySummaryLine(rec){
+   the text is built here in the reader's language. Returns the day's lines:
+   the first carries the date, any further attacks are continuations. */
+function daySummaryLines(rec){
   const atk = rec.attacks || [];
-  if (!atk.length) return storyDate(rec.day) + ' · ' + t('No attacks — the camp held fast.');
-  return atk.map(a => storyDate(rec.day) + ' · ' +
+  const date = storyDate(rec.day);
+  const attackLine = a =>
     t('{label} — {fate}', { label: t(a.label), fate: a.success ? t('the defense held') : t('the defense was overwhelmed') }) +
     ((a.stolen || a.silver || a.flocks)
       ? ' · ' + t('{m} manna · {s} silver stolen · {f} flocks lost', { m: a.stolen, s: a.silver, f: a.flocks })
-      : '')).join(' ');
+      : '');
+  if (!atk.length) return [date + ' · ' + t('No attacks — the camp held fast.')];
+  return atk.map((a,i) => (i ? '' : date + ' · ') + attackLine(a));
 }
 function storyDate(day){
-  return t('story.date', {y:Math.floor((day-1)/84)+1, m:Math.floor((day-1)/7)%12+1, d:(day-1)%7+1});
+  return t('story.date', {y:storyYearOf(day), m:monthOfYear(day), d:(day-1)%DAYS_PER_MONTH+1});
 }
 function storyNode(tag, text, parent, cls){
   const el = document.createElement(tag);
@@ -252,8 +255,8 @@ function openStoryChronicle(){
 async function renderStoryChronicle(){
   storyPanel(t('story.chronicle'), '', t('story.loading'));
   const body = $('eventList');
-  /* Group the completed events Year → Month: forty years add up to 14,400
-     days, so the chronicle is read one period at a time. Each year's texts
+  /* Group the completed events Year → Month: forty years add up to 3,360
+     game days, so the chronicle is read one period at a time. Each year's texts
      load from locales/<lang>/year-NN.json only when that year has entries. */
   const years = new Map();                              // year -> (month -> [ev, record])
   for (const ev of MannaStory.events){
@@ -306,7 +309,7 @@ async function renderStoryChronicle(){
       const [y,m] = key.split(':').map(Number);
       const md = storyNode('div', null, body, 'chron-month');
       storyNode('h4', t('{month} · Year {n}', { month: monthName((m-1)*DAYS_PER_MONTH+1), n: y }), md, 'chron-month-head');
-      for (const rec of recs) storyNode('p', daySummaryLine(rec), md, 'story-muted chron-day-line');
+      for (const rec of recs) for (const line of daySummaryLines(rec)) storyNode('p', line, md, 'story-muted chron-day-line');
     }
   }
   storyButton('story.close','story:close-chronicle',$('eventChoices'),'primary');

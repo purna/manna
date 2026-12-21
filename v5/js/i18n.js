@@ -17,7 +17,7 @@ const I18N = {
   catalogs: { en: {} },   // lang -> merged domain map
   available: {},          // lang -> { name, files }
   ready: null,            // promise resolved once the startup locale loads
-  eventsReady: false, events: {}, loadedYears: {}
+  eventsReady: false, events: {}, loadedYears: {}, requestedYears: new Set()
 };
 
 const I18N_LANG_KEY = 'manna-locale';
@@ -84,10 +84,10 @@ async function i18nLoadEvents(lang){
   } catch { return false; }
 }
 /* Event texts live one file per in-game year (locales/<eventsDir>/year-NN.json),
-   so a 14,400-day chronicle never loads its whole catalogue at once. Only the
+   so the 3,360-day chronicle never loads its whole catalogue at once. Only the
    years whose entries are actually shown are fetched; each fetch merges into
    the catalogue t() reads. */
-I18N.ensureEventsYear = async (year, lang = I18N.locale) => {
+async function i18nLoadEventsYear(year, lang){
   const meta = I18N.available[lang];
   if (!lang || !meta?.eventsDir) return false;
   const nn = String(Math.max(1, Math.min(40, year))).padStart(2, '0');
@@ -97,11 +97,22 @@ I18N.ensureEventsYear = async (year, lang = I18N.locale) => {
     const res = await fetch(`locales/${meta.eventsDir}/year-${nn}.json`);
     if (!res.ok) return false;
     const data = await res.json();
-    if (!data || typeof data !== 'object') return false;
+    if (!data || typeof data !== 'object' || Array.isArray(data)) return false;
     I18N.events[lang] = Object.assign(I18N.events[lang] || {}, data);
     loaded.add(nn);
     return true;
   } catch { return false; }
+}
+// English is always loaded as a per-key fallback, even for Spanish. Track
+// requested years so a language switch cannot show untranslated key names
+// for a pending event while the new language is still loading.
+I18N.ensureEventsYear = async (year, lang = I18N.locale) => {
+  if (!Number.isInteger(year) || year < 1 || year > 40) return false;
+  I18N.requestedYears.add(year);
+  const enReady = await i18nLoadEventsYear(year, 'en');
+  if (lang === 'en') return enReady;
+  const localReady = await i18nLoadEventsYear(year, lang);
+  return localReady || enReady;
 };
 I18N.reloadEvents = async () => {
   if (!I18N.available.en){
@@ -118,8 +129,16 @@ I18N.reloadEvents = async () => {
 async function i18nSetLocale(lang){
   if (!I18N.available[lang]) return;
   if (!I18N.catalogs[lang]) await i18nLoad(lang);
-  I18N.locale = lang;
   if (!I18N.events[lang]) await i18nLoadEvents(lang);
+  // Only hydrate years the player has already requested, including a year
+  // whose first event is currently loading. Other years remain lazy.
+  // Repeat if a story opened during the asynchronous fetch.
+  let count;
+  do {
+    count = I18N.requestedYears.size;
+    await Promise.all([...I18N.requestedYears].map(y => I18N.ensureEventsYear(y, lang)));
+  } while (count !== I18N.requestedYears.size);
+  I18N.locale = lang;
   document.documentElement.lang = lang;
   try { localStorage.setItem(I18N_LANG_KEY, lang); } catch {}
   i18nApplyDOM();

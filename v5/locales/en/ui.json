@@ -622,5 +622,16 @@
   "W": "W",
   "SW": "SW",
   "NW": "NW",
-  "the compass follows the pillar": "the compass follows the pillar"
+  "the compass follows the pillar": "the compass follows the pillar",
+  "The record of the days": "The record of the days",
+  "No attacks — the camp held fast.": "No attacks — the camp held fast.",
+  "{label} — {fate}": "{label} — {fate}",
+  "the defense held": "the defense held",
+  "the defense was overwhelmed": "the defense was overwhelmed",
+  "night raid": "night raid",
+  "monthly raid": "monthly raid",
+  "raid": "raid",
+  "raider camp crushed": "raider camp crushed",
+  "raider camp raid": "raider camp raid",
+  "Defense": "Defense"
 }

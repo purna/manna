@@ -12,7 +12,10 @@ function campaign(day=1){
 test('all 66 story dates, IDs, choices and translations are valid', () => {
   const en=json('locales/events/en.json'),es=json('locales/events/es.json'), manifest=json('locales/locales.json');
   assert.deepEqual(Object.keys(en).sort(),Object.keys(es).sort());
-  assert.equal(manifest.en.events,'events/en.json'); assert.equal(manifest.es.events,'events/es.json');
+  for (const lang of ['en','es']){
+    assert.equal(manifest[lang].events,'events/'+lang+'/common.json');
+    assert.equal(manifest[lang].eventsDir,'events/'+lang);
+  }
   assert.equal(story.events.length,66); assert.equal(new Set(story.events.map(e=>e.id)).size,66);
   let prior=0;
   for(const e of story.events){
@@ -27,6 +30,25 @@ test('all 66 story dates, IDs, choices and translations are valid', () => {
     for(const c of e.choices) for(const k of ['morale','health','faith']) assert.ok(Number.isInteger(c[k]) && Math.abs(c[k])<=10);
   }
   assert.equal(prior,3360);
+});
+test('all 40 annual catalogues match the precise game calendar and preserve source strings',()=>{
+  const expected = new Map(story.events.map(e=>[e.id,Math.floor((e.day-1)/84)+1]));
+  for (const lang of ['en','es']){
+    const source=json('locales/events/'+lang+'.json'), dir='locales/events/'+lang;
+    const names=fs.readdirSync(new URL('../'+dir,import.meta.url)).filter(f=>/^year-\d{2}\.json$/.test(f)).sort();
+    assert.deepEqual(names,Array.from({length:40},(_,i)=>'year-'+String(i+1).padStart(2,'0')+'.json'));
+    const merged=json(dir+'/common.json');
+    for (const key of Object.keys(merged)) assert.ok(!expected.has(key.split('.')[1]),key+' must belong to its year');
+    for (const y of Array.from({length:40},(_,i)=>i+1)){
+      const file=json(dir+'/'+names[y-1]);
+      for (const key of Object.keys(file)){
+        assert.equal(expected.get(key.split('.')[1]),y,key+' belongs to the wrong year');
+        assert.ok(!Object.hasOwn(merged,key),key+' duplicated');
+      }
+      Object.assign(merged,file);
+    }
+    assert.deepEqual(merged,source,'the yearly split must reproduce the complete '+lang+' source');
+  }
 });
 test('entire 3360-day campaign resolves each milestone in strict order once',()=>{
   const s=campaign(), seen=[];
@@ -116,12 +138,15 @@ test('classic script order and production integration are present',()=>{
   assert.doesNotMatch(src('js/game/11-survival.js'),/endGame\(true|const STORY_EVENTS|function handleEventAction/);
   assert.match(src('js/game/20-story-events.js'),/await storySaveNow\(\)/);
 });
-test('real locale loader selects Spanish event text and English fallback',async()=>{
+test('real locale loader lazily selects Spanish event text, supports switching, and falls back to English',async()=>{
+  const requests=[]; let omitSpanish=false;
   const ctx=vm.createContext({
     URLSearchParams, location:{search:'?lang=es'},
     localStorage:{getItem:()=>null,setItem:()=>{}},
     document:{documentElement:{lang:'en'},querySelectorAll:()=>[]},
     fetch:async path=>{
+      requests.push(path);
+      if (omitSpanish && path==='locales/events/es/year-02.json') return {ok:false};
       try { const data=json(path); return {ok:true,json:async()=>data}; }
       catch {return {ok:false};}
     }
@@ -129,9 +154,24 @@ test('real locale loader selects Spanish event text and English fallback',async(
   vm.runInContext(src('js/game/00-story-data.js')+'\n'+src('js/i18n.js'),ctx);
   await vm.runInContext('I18N.ready',ctx);
   assert.equal(vm.runInContext('I18N.eventsReady',ctx),true);
+  assert.equal(requests.filter(p=>p.includes('/year-')).length,0);
+  assert.equal(await vm.runInContext('I18N.ensureEventsYear(40)',ctx),true);
   assert.equal(vm.runInContext("t('story.bronze-serpent.title')",ctx),'La serpiente de bronce');
+  assert.deepEqual(requests.filter(p=>p.includes('/year-')),['locales/events/en/year-40.json','locales/events/es/year-40.json']);
   await vm.runInContext("I18N.setLocale('en')",ctx);
   assert.equal(vm.runInContext("t('story.bronze-serpent.title')",ctx),'The bronze serpent');
+  assert.equal(requests.filter(p=>p.includes('/year-')).length,2,'already loaded years must not refetch');
+  // Loading a new year in English must also hydrate Spanish on language change.
+  assert.equal(await vm.runInContext('I18N.ensureEventsYear(10)',ctx),true);
+  await vm.runInContext("I18N.setLocale('es')",ctx);
+  const y10=story.events.find(e=>Math.floor((e.day-1)/84)+1===10);
+  assert.equal(vm.runInContext("t('story."+y10.id+".title')",ctx),json('locales/events/es.json')['story.'+y10.id+'.title']);
+  omitSpanish=true;
+  assert.equal(await vm.runInContext('I18N.ensureEventsYear(2)',ctx),true);
+  const y2=story.events.find(e=>Math.floor((e.day-1)/84)+1===2);
+  assert.equal(vm.runInContext("t('story."+y2.id+".title')",ctx),json('locales/events/en.json')['story.'+y2.id+'.title']);
+  assert.equal(await vm.runInContext('I18N.ensureEventsYear(3)',ctx),true,'a quiet year is a valid empty catalogue');
+  assert.equal(await vm.runInContext('I18N.ensureEventsYear(41)',ctx),false);
 });
 test('all changed classic runtime scripts parse without Vite transformation',()=>{
   for(const file of ['js/i18n.js','js/game/00-story-data.js','js/game/00-story-core.js',

@@ -1,0 +1,1260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MANNA — Locations of the Journey — Full Terrain WFC Editor (v3)</title>
+<style>
+  :root{ --gold:#e8b84a; --ink:#f6e9d0; --dim:#cbb894; --line:rgba(232,184,74,.3); --bg:#160f08; --card:#211609; }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 Georgia,serif;padding:24px}
+  h1{font-family:Cinzel,Georgia,serif;color:var(--gold);letter-spacing:.06em;margin:0 0 4px;font-size:30px;text-align:center}
+  .kicker{text-align:center;color:var(--dim);letter-spacing:.2em;text-transform:uppercase;font-size:11px;margin-bottom:8px}
+  .rule{display:flex;align-items:center;gap:12px;max-width:560px;margin:14px auto 20px}
+  .rule::before,.rule::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--line))}
+  .rule i{width:9px;height:9px;border:1px solid var(--gold);transform:rotate(45deg);display:block}
+  .layout{display:flex;gap:22px;align-items:flex-start;max-width:1200px;margin:0 auto}
+  .mapwrap{flex:none;position:sticky;top:20px;width:472px}
+  #jmap{width:472px;height:472px;border:1px solid var(--gold);border-radius:10px;overflow:hidden;background:#f0d7a4;position:relative}
+  #jmap svg{display:block}
+  .jmap-load{position:absolute;inset:auto 0 0 0;padding:6px 10px;font:12px 'EB Garamond',Georgia,serif;color:#5a4326;background:#f0d7a4e6}
+  .jmap-bar{display:flex;gap:6px;margin-top:8px}
+  .jmap-btn{flex:1;padding:7px 8px;border:1px solid var(--gold);border-radius:8px;background:#2a1b11;color:#e8d5a8;font:600 12.5px 'EB Garamond',Georgia,serif;cursor:pointer}
+  .jmap-btn.on{background:linear-gradient(#f2cc6b,#ca963a);color:#241709;border-color:#e8b84a}
+  .jmap-legend{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px;font:12px 'EB Garamond',Georgia,serif;color:#cbb587}
+  .jmap-legend span{display:flex;align-items:center;gap:5px}
+  .jmap-legend i{width:12px;height:12px;display:inline-block}
+  .jm-pin{cursor:pointer}
+  .jm-pin:hover circle,.jm-pin:hover path{filter:brightness(1.25)}
+  .jm-pin.sel circle,.jm-pin.sel path{stroke:#fff1bf;stroke-width:2.5}
+  canvas{border:1px solid var(--line);border-radius:10px;display:block;box-shadow:0 12px 30px rgba(0,0,0,.5)}
+  .key{display:flex;flex-wrap:wrap;gap:4px 10px;max-width:434px;margin-top:8px;font-size:10px;color:var(--dim)}
+  .key span{display:inline-flex;align-items:center;gap:5px}
+  .key i{width:10px;height:10px;border-radius:2px;display:inline-block;border:1px solid rgba(0,0,0,.4)}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+  .chip{font-family:Cinzel,Georgia,serif;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);
+    background:rgba(232,184,74,.06);border:1px solid var(--line);border-radius:999px;padding:6px 16px;cursor:pointer}
+  .chip:hover{color:var(--ink)}
+  .chip.on{color:var(--bg);background:var(--gold);border-color:var(--gold);font-weight:700}
+  .cards{flex:1;display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:12px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:13px 15px;cursor:pointer;transition:border-color .15s}
+  .card:hover,.card.sel{border-color:var(--gold)}
+.card canvas{width:100%;height:auto;border-radius:7px;margin:9px 0 2px;display:block;border:1px solid rgba(232,184,74,.16);box-shadow:0 6px 16px rgba(0,0,0,.35);cursor:grab}
+.card canvas:active{cursor:grabbing}
+.scene-ui{display:flex;align-items:center;gap:6px;margin:2px 0 7px}
+.scene-hint{font-size:9.5px;color:#a8916a;letter-spacing:.06em}
+.scene-ui button{margin-left:auto;font-family:Cinzel,serif;font-size:11px;line-height:1;color:#cbb894;
+  background:rgba(232,184,74,.07);border:1px solid rgba(232,184,74,.35);border-radius:6px;padding:3px 9px;cursor:pointer}
+.scene-ui button:hover{color:var(--gold);border-color:var(--gold)}
+.scene-ui button + button{margin-left:0}
+  .card h3{margin:0;font-family:Cinzel,Georgia,serif;font-size:15px;color:var(--ink);display:flex;align-items:baseline;gap:8px}
+  .card h3 em{font-style:normal;font-size:10px;color:var(--dim);letter-spacing:.12em}
+  .kind{font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;border-radius:999px;padding:2px 9px;border:1px solid;font-family:Cinzel,serif}
+  .kind.camp{color:#e8c87a;border-color:rgba(232,184,74,.55);background:rgba(232,184,74,.08)}
+  .kind.battle{color:#e0685a;border-color:rgba(224,90,74,.55);background:rgba(224,90,74,.08)}
+  .kind.practice{color:#cbb894;border-color:rgba(203,184,148,.4);background:rgba(203,184,148,.06)}
+  .kind.game{color:#9dbb74;border-color:rgba(157,187,116,.5);background:rgba(157,187,116,.08)}
+  .scr{font-size:11px;color:var(--dim);font-style:italic;margin:3px 0 7px}
+  .meta{display:flex;flex-wrap:wrap;gap:5px 8px;font-size:10.5px;color:var(--dim);margin-bottom:7px}
+  .meta b{color:var(--ink);font-weight:400}
+  .badge{display:inline-flex;align-items:center;gap:5px;border:1px solid rgba(255,255,255,.1);border-radius:999px;padding:1px 9px;background:rgba(0,0,0,.25)}
+  .badge i{width:8px;height:8px;border-radius:50%;display:inline-block}
+  .q{display:grid;grid-template-columns:repeat(5,auto);gap:3px 12px;font-size:10px;color:var(--dim);margin:8px 0 6px;width:max-content}
+  .q b{display:block;letter-spacing:.02em}
+  .dots{letter-spacing:2px;font-size:11px}
+  .dots .f{color:rgba(255,255,255,.12)} .dots .v{color:var(--gold)}
+  .story{font-size:11.5px;color:#d8c9a8;line-height:1.45;margin-top:6px}
+  .haz{font-size:10.5px;color:#c98a4a;margin-top:5px}
+  .story.more{display:none}
+.json-link{display:inline-block;margin-top:8px;font-family:Cinzel,serif;font-size:9px;letter-spacing:.14em;text-transform:uppercase;
+  color:#cbb894;border:1px solid rgba(203,184,148,.35);border-radius:999px;padding:2px 11px;text-decoration:none}
+.json-link:hover{color:var(--gold);border-color:var(--gold)}
+/* fullscreen scene view */
+#sceneModal{position:fixed;inset:0;z-index:60;background:rgba(12,8,4,.92);padding:24px}
+#sceneModal #sceneHost{position:absolute;inset:24px;border-radius:12px;border:1px solid var(--line);
+  box-shadow:0 24px 70px rgba(0,0,0,.7);overflow:hidden}
+#sceneModal #sceneHost canvas{width:100%!important;height:100%!important;display:block}
+#sceneModal canvas{position:absolute;inset:24px;width:calc(100% - 48px);height:calc(100% - 48px);border-radius:12px;
+  border:1px solid var(--line);box-shadow:0 24px 70px rgba(0,0,0,.7);cursor:grab}
+#sm-edit{position:absolute;left:44px;bottom:92px;z-index:3;width:250px;background:rgba(24,16,8,.94);
+  border:1px solid var(--line);border-radius:12px;padding:12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.5);font-size:12px}
+#sm-edit h4{margin:0 0 8px;font-size:13px;color:var(--gold);letter-spacing:.05em}
+#sm-edit .ed-row{display:flex;align-items:center;gap:8px;margin:6px 0}
+#sm-edit .ed-row label{flex:1;color:var(--dim)}
+#sm-edit .ed-row b{min-width:26px;text-align:center;font-size:14px}
+#sm-edit .ed-chk{display:flex;gap:6px;align-items:center;color:var(--dim);margin:8px 0}
+#sm-edit .ed-sl{display:flex;align-items:center;gap:8px;margin:3px 0;color:var(--dim)}
+#sm-edit .ed-sl span{width:78px}
+#sm-edit .ed-sl input[type=range]{flex:1;accent-color:#e8b84a}
+#sm-edit button{font:inherit;font-size:12px;color:var(--ink);background:rgba(60,42,22,.9);border:1px solid var(--line);
+  border-radius:8px;padding:4px 10px;cursor:pointer}
+#sm-edit button:hover{border-color:var(--gold)}
+#sm-edit button.ed-apply{background:var(--gold);color:#241708;font-weight:700}
+#sm-edit .ed-hint{margin-top:8px;color:var(--dim);font-size:11px;line-height:1.4}
+#sceneModal canvas:active{cursor:grabbing}
+.sm-plate{position:absolute;top:34px;left:44px;z-index:2;background:rgba(24,16,8,.88);border:1px solid var(--line);
+  border-radius:12px;padding:10px 18px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.sm-plate b{display:block;font-family:Cinzel,serif;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--gold)}
+.sm-plate span{font-family:Cinzel,serif;font-size:22px;color:var(--ink);letter-spacing:.04em}
+.sm-plate i{display:block;font-style:italic;font-size:11px;color:var(--dim);margin-top:2px}
+.sm-chips{position:absolute;left:44px;bottom:40px;z-index:2;display:flex;flex-wrap:wrap;gap:6px;max-width:60%}
+.sm-chips .badge{font-size:11px;padding:4px 12px}
+.sm-controls{position:absolute;right:36px;bottom:56px;z-index:2;display:flex;flex-direction:column;gap:8px}
+.sm-controls button{width:44px;height:44px;border-radius:50%;font-size:19px;line-height:1;color:var(--ink);cursor:pointer;
+  background:rgba(24,16,8,.9);border:1px solid var(--line);box-shadow:0 6px 18px rgba(0,0,0,.5)}
+.sm-controls button:hover{border-color:var(--gold);color:var(--gold)}
+.sm-hint{position:absolute;top:38px;right:44px;z-index:2;font-size:10.5px;color:rgba(203,184,148,.75);letter-spacing:.08em}
+  .card.open .story.more{display:block}
+  .foot{text-align:center;color:rgba(203,184,148,.5);font-size:11px;margin:26px 0 6px}
+  @media (max-width:900px){ .layout{flex-direction:column} .mapwrap{position:static;align-self:center} }
+#sm-edit{max-height:calc(100vh - 210px);overflow:auto;width:290px}
+#sm-edit .ed-sl output{width:30px;text-align:right;font-variant-numeric:tabular-nums}
+#sm-edit input[type=number]{min-width:0;width:140px;padding:4px;background:#261a0d;color:var(--ink);border:1px solid var(--line);border-radius:5px}
+#ed-status{color:var(--gold);font-size:11px;margin:5px 0}
+#sceneModal #sceneHost canvas#sceneBig{inset:0;border:0;width:100%!important;height:100%!important}
+@media(max-width:600px){#sm-edit{left:12px;width:min(280px,calc(100vw - 82px));bottom:64px;max-height:calc(100vh - 180px)}.sm-controls{right:12px;bottom:35px;gap:4px}.sm-controls button{width:34px;height:34px}.sm-plate{top:26px;left:28px}.sm-hint{display:none}}
+</style>
+</head>
+<body>
+<div class="kicker">Forty Years in the Wilderness</div>
+<h1>Locations of the Journey · v3</h1>
+<div class="rule"><i></i></div>
+<div class="layout">
+  <div class="mapwrap">
+    <div id="jmap"></div>
+    <div class="jmap-bar">
+      <button type="button" class="jmap-btn on" data-route="both">Both routes</button>
+      <button type="button" class="jmap-btn" data-route="trad">Traditional Sinai</button>
+      <button type="button" class="jmap-btn" data-route="midian">Saudi / Midian</button>
+    </div>
+    <div class="jmap-legend">
+      <span><i style="background:#d7a84b;border:1.5px solid #241709;border-radius:50%"></i> camp</span>
+      <span><i style="background:#8a2a22;border:1.5px solid #f2e2c6;transform:rotate(45deg) scale(.85)"></i> battle</span>
+      <span><i style="border-top:3px solid #9e783d;width:16px;height:0"></i> traditional route</span>
+      <span><i style="border-top:3px dashed #c9a24a;width:16px;height:0"></i> Midian route</span>
+    </div>
+  </div>
+  <div>
+    <div class="chips" id="chips"></div>
+    <div class="cards" id="cards"></div>
+  </div>
+</div>
+<div class="foot">MANNA · camping and battle locations · both routes of the Exodus, after the dossier map</div>
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
+<script src="../v4/plugins/three.min.js"></script>
+<script src="locations-terrain-wfc.js"></script>
+<script>
+const LEGEND = {"S":{"name":"Sea","color":"#2e7d96","water":true,"walkable":false,"note":"Deep water — the Great Sea the camp crossed. Impassable in play."},"s":{"name":"Shallows","color":"#5fb0c4","water":true,"walkable":false,"note":"Reed flats and shallows along coasts and rivers."},"B":{"name":"Shore sand","color":"#e8d8a8","water":false,"walkable":true,"note":"The beach where the chariots sank."},"D":{"name":"Open desert","color":"#d9c08a","water":false,"walkable":true,"note":"Gravel plain and hammada — most of the journey."},"K":{"name":"Dune field","color":"#eed6a0","water":false,"walkable":true,"note":"Rolling sand hills; slow, heavy walking."},"C":{"name":"Scrubland","color":"#b5a26a","water":false,"walkable":true,"note":"Dry acacia scrub; wood for the camp fires."},"H":{"name":"Hills","color":"#b08a5e","water":false,"walkable":true,"note":"Low rocky hills with stone for building."},"M":{"name":"Mountains","color":"#8a6f85","water":false,"walkable":false,"note":"Sheer massifs — impassable except where a ramp is carved (Sinai)."},"O":{"name":"Oasis","color":"#7fae62","water":false,"walkable":true,"note":"Palms and a spring; water and rest."},"G":{"name":"Grassy plain","color":"#93b462","water":false,"walkable":true,"note":"The green plains of Moab, beside the Jordan."}};
+const GRID = ["DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDssSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDssSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDssSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDssSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDCCCDDDDDDDDDDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDCDCCCCCCDDDDDDDDDDDDssSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDCCCCCCCCCDDDDDDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDCCCCCCCCCCCDDDDDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDCCCCCCCCCCCCDDDDDsDDDssSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDCCCCCCCCCCDDDDDDsDDDDSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDHDHHDDDDDDDDDDDDDDDCCCCCCHCHHHDDDDsDDDssSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDHHHHHHHHDDDDDDDDDDDDCCCCCCHHHHHHHDDssDDssSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDHHHHHHHHDDDDDDDDDDDDDCCDDHHHHHHHHHDDsDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDHHHHHHHHHHDDDDDDDDDDDDDDDDHHHHHHHMMMMsDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDHHHHHHHHHHDDDDDDDDDDDDDDDDHHHHHMMMMMMsDGsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDHHHHHHHHHDDDDDDDDDDDDDDDDDHHHHMMMMMMMGssSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDHHHHHHHHHDDDDDDDDDDDDDDDDDDDDDMMMMMMssGSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDHHHHHHDDDDDDDDDDCCCCCCDDDDDDDMMMMDDssSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDCCCCCCCCCDDDDDDDDDDDDsssSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDCCCCCCCCCCDDDDDDDGDDDssSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDCCCCCCCCCCCDDDDDDGGGDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDCCCCCCCCCCCDDGGGGGGGGssSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDCCCCCCCCCDDGGGGGGGGGGsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDCCCCCCCCCCCGGGGGGGGGssSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDCCCCCCDDGGGGGGGGGGsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDCDCCCDCDDGGGGGGGGGsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDGGGGGGGGGGSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDGGGGGGGDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDODDDDDDDDDDDDDDGDDGDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDOOODDDDDDDDDDDDDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDCDCCCDDOOOODDDDDDDDDDDDDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDCCCCCCDDDOODDDDDDDDDDDDDDDDDDSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDCCCCCCCDDDDDDDMMMMHDDDDDDODDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDCCCCCCDDDDDDDDMMMMHDDDDDDDDDssSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDCCCCDDDDDDDMMMMMHHDDDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDMMMMMHHHDDDDDDDSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDMDMHHHDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDHDDDHHHDDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDHHHHHHDDDDDDDBDSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDHHHHHHDDDDDDDDDSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDHHHHHHDDDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDHHHHHDDDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDHDDDDDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDOOODDDDDDDDDDDDSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDOOODDDDDDDDDDDDSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDKDKKKMKKDDDDDDDDDDDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDKKKMMMMMMDDDDDDDDDDDDDDDDSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDKDKKMMMMMMMMDDDDDDDDDDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDKDKKKMMMMMMMMDDDDDDDDDDDDDDDSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDKKKKKMMMMMDDDDDDDDDDDDDDDDssSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDKKKKKKKDDKMDMDDDKKKKKDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDKDKDKKDMMMMMDKDKKKKKDKDDDssSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDMMMMMMKKKKKKKKDKDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDMMMMMMKKKKKKKKKDDDDDSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDMMMMMKKKKKKKKKKDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDKKKKKKKKKKKDDDDssSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDKKKKKKKKKKKDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDKKKKKKKKKDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDKKKKKKKKKDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDKKDKKKDDDDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDssSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDssSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDssSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSS"];
+window.GRID = GRID; // expose the real 108x108 biome grid to the 3D scene engines (Manna3D/MannaSiege)
+const SITES = [{"id":"rameses","name":"Rameses","also":"The store-city of Ramesses II","scripture":"Exodus 12:37; Numbers 33:3-5","region":"Egypt","order":1,"anchor":null,"game":null,"ax":227,"ay":211,"x":76,"y":70,"biome":"D","biomeName":"Open desert","qualities":{"water":1,"pasture":1,"wood":0,"stone":1,"shelter":1},"hazards":["no shade","scarce water"],"capacity":60000,"summary":"The delta city Israel left in haste, the day after the Passover night.","history":"Rameses was one of the store-cities built by Hebrew labour for Pharaoh (Exodus 1:11). From it the people went out 'by an high hand' in the morning after the angel passed over. Six hundred thousand on foot, beside children, a mixed multitude, and flocks and herds without number, moved out of the shadow of the brick kilns into the open country of Succoth."},{"id":"succoth","name":"Succoth","also":"Booths, tents","scripture":"Exodus 12:37; 13:20","region":"Egypt","order":2,"anchor":null,"game":null,"ax":216,"ay":249,"x":72,"y":83,"biome":"D","biomeName":"Open desert","qualities":{"water":1,"pasture":1,"wood":0,"stone":1,"shelter":1},"hazards":["no shade","scarce water"],"capacity":60000,"summary":"The first encampment out of Egypt — named for the booths the people slept in that first night free.","history":"Only a day's march from Rameses, Succoth was the edge of the cultivated land. Here Israel pitched for the first time under the open sky, in shelters of brush and hide. The name stuck: the festival of Booths (Sukkot) still remembers the dwellings of the wilderness, and the pillar of cloud that led the camp out of Egypt."},{"id":"etham","name":"Etham","also":"The edge of the wilderness","scripture":"Exodus 13:20-22; Numbers 33:6-8","region":"Egypt","order":3,"anchor":null,"game":null,"ax":222,"ay":215,"x":74,"y":72,"biome":"D","biomeName":"Open desert","qualities":{"water":1,"pasture":1,"wood":0,"stone":1,"shelter":1},"hazards":["no shade","scarce water"],"capacity":60000,"summary":"The last pillar before the sea — where the camp turned away from the Philistine road.","history":"God did not lead them by the way of the land of the Philistines, 'because it was near', lest war turn their hearts back to Egypt. Instead the column of cloud led them south-east into the wilderness of Etham, on the skirt of the cultivated strip, with the sea and the marsh lakes ahead and Egypt at their backs."},{"id":"pihahirot","name":"Pi-hahirot","also":"The crossing of the sea","scripture":"Exodus 14; Numbers 33:8-10","region":"The Red Sea","order":4,"anchor":"shore","game":"shore","ax":267,"ay":224,"x":89,"y":75,"biome":"B","biomeName":"Shore sand","qualities":{"water":3,"pasture":1,"wood":0,"stone":2,"shelter":1},"hazards":["exposed to wind off the sea"],"capacity":75000,"summary":"The camp trapped between the water and Pharaoh's chariots — and the night the sea became dry land.","history":"Encamped between Migdol and the sea, Israel saw the dust of the Egyptian host on the horizon and cried out in terror. Moses answered, 'Stand still, and see the salvation of the Lord.' That night the pillar moved behind the camp, the wind drove the water back, and the people went over on dry ground with walls of sea on either hand. The chariots that followed did not come out."},{"id":"marah","name":"Marah","also":"Bitterness","scripture":"Exodus 15:22-27; Numbers 33:8-9","region":"The Wilderness of Shur","order":5,"anchor":"marah","game":"marah","ax":145,"ay":228,"x":48,"y":76,"biome":"D","biomeName":"Open desert","qualities":{"water":3,"pasture":1,"wood":0,"stone":1,"shelter":1},"hazards":["no shade","scarce water"],"capacity":75000,"summary":"Three days without water, then water too bitter to drink — and the tree that made it sweet.","history":"After the crossing the camp walked three days into the Shur wilderness and found only bitter brackish water at Marah. The people murmured; Moses cried to the Lord, and He showed him a tree which, cast into the water, made it sweet. There the Lord made 'a statute and an ordinance', and proved the people. A little later came Elim, with its twelve springs and seventy palms — a green rest after the testing."},{"id":"elim","name":"Elim","also":"The seventy palms","scripture":"Exodus 15:27; Numbers 33:9","region":"The Wilderness of Sin","order":6,"anchor":"elim","game":"elim","ax":187,"ay":188,"x":62,"y":63,"biome":"O","biomeName":"Oasis","qualities":{"water":5,"pasture":5,"wood":2,"stone":1,"shelter":3},"hazards":[],"capacity":114000,"summary":"An oasis of twelve wells and seventy date-palms — the camp's place of rest.","history":"Elim was the opposite of Marah: water enough, shade, and dates. The encyclopedist tradition counted its wells by the twelve tribes. It was the last comfortable place before the wilderness of Sin, where in the fifteenth day of the second month the store of Egyptian grain gave out — and manna began to fall each dawn with the dew."},{"id":"sin","name":"The Wilderness of Sin","also":"Not the sin of Adam — the moon-god's desert","scripture":"Exodus 16; Numbers 33:10-11","region":"The Wilderness of Sin","order":7,"anchor":"sin","game":"sin","ax":185,"ay":262,"x":62,"y":87,"biome":"D","biomeName":"Open desert","qualities":{"water":1,"pasture":1,"wood":0,"stone":1,"shelter":1},"hazards":["no shade","scarce water"],"capacity":60000,"summary":"Where manna first fell, the Sabbath was taught, and the rock at Rephidim was yet to be struck.","history":"The name means 'the desert of the moon' — the great sandy tract south of Canaan between Elim and Sinai. Here the murmuring for bread ended in the gift of manna, 'bread which the Lord had given you to eat', gathered each morning with an omer per head, and on the sixth day a double portion — the first school of the Sabbath."},{"id":"dophkah","name":"Dophkah","also":null,"scripture":"Numbers 33:12","region":"The Wilderness","order":8,"anchor":"sin","game":null,"ax":174,"ay":246,"x":58,"y":82,"biome":"D","biomeName":"Open desert","qualities":{"water":1,"pasture":1,"wood":0,"stone":1,"shelter":1},"hazards":["no shade","scarce water"],"capacity":60000,"summary":"A halt known only from the roll of Numbers — perhaps the turquoise mines of Wadi Mukitt.","history":"The middle stations of the journey are named but once, and no story hangs on them. Dophkah is usually placed near the Egyptian turquoise workings of the south Sinai, where the Egyptians kept garrisons and miners. Its mention in the roll is enough: the whole four years of the going up were a day-by-day record, not a legend."},{"id":"alush","name":"Alush","also":null,"scripture":"Numbers 33:13","region":"The Wilderness","order":9,"anchor":"sin","game":null,"ax":178,"ay":249,"x":59,"y":83,"biome":"D","biomeName":"Open desert","qualities":{"water":1,"pasture":1,"wood":0,"stone":1,"shelter":1},"hazards":["no shade","scarce water"],"capacity":60000,"summary":"The last halt before Rephidim — a name with no story, and a story in every name.","history":"Alush appears nowhere else in scripture. The Rabbis counted it among the stations whose waters and manna were renewed daily with the moving camp. Wherever it lay on the road to the mountain, it marks the patience of the itinerary: forty years written as a travel list, each place a day the pillar stopped."},{"id":"rephidim","name":"Rephidim","also":"The rock at Horeb; the first battle","scripture":"Exodus 17:1-16; Numbers 33:14-15","region":"The Wilderness","order":10,"anchor":"rephidim","game":"rephidim","ax":180,"ay":243,"x":60,"y":81,"biome":"D","biomeName":"Open desert","qualities":{"water":3,"pasture":1,"wood":0,"stone":1,"shelter":1},"hazards":["no shade","scarce water"],"capacity":75000,"summary":"No water again — the rock struck, Amalek defeated, and the altar named 'The Lord is my Banner'.","history":"At Rephidim the people thirsted and quarrelled with Moses — Massah and Meribah, testing and strife. The Lord stood on the rock of Horeb; Moses struck, and water came out for the congregation and their beasts. That same day Amalek attacked the stragglers at the rear. Joshua fought below while Moses held the staff on the hill; when his arms fell, Aaron and Hur held them up. 'The Lord will have war with Amalek from generation to generation.'"},{"id":"sinai","name":"Mount Sinai / Horeb","also":"The mountain of the covenant","scripture":"Exodus 19-24; Numbers 33:15-16","region":"The Wilderness","order":11,"anchor":"sinai","game":"sinai","ax":211,"ay":248,"x":70,"y":83,"biome":"M","biomeName":"Mountains","qualities":{"water":2,"pasture":1,"wood":1,"stone":5,"shelter":5},"hazards":["cold nights","narrow approaches"],"capacity":79500,"summary":"The mountain that smoked with fire — where the Law was given and the covenant cut.","history":"Three months out of Egypt the camp arrived at the wilderness of Sinai and 'pitched there... a great and terrible mountain'. For three days the people washed and stood at the foot; then thunder, the shofar blast, and the summit in fire. Moses went up forty days and forty nights; below, the camp made the calf. The tablets were broken, the covenant renewed, and the pattern of the tabernacle shown — the plan of the portable sanctuary that led the camp from then on."},{"id":"kibroth","name":"Kibroth-hattaavah","also":"The graves of lust","scripture":"Numbers 11; Numbers 33:16-17","region":"The Wilderness","order":12,"anchor":"sinai","game":null,"ax":207,"ay":238,"x":69,"y":79,"biome":"H","biomeName":"Hills","qualities":{"water":2,"pasture":2,"wood":2,"stone":5,"shelter":4},"hazards":["narrow approaches"],"capacity":81000,"summary":"Where the craving for meat brought quail — and the plague that named the place.","history":"The mixed multitude lusted after the fleshpots of Egypt. Quail rose with the wind in clouds a day's journey on every side, and the people gathered it for three days and ate until they loathed it — then the smiting fell. 'The people were buried in the same place, and the name of it was called Kibroth-hattaavah, the graves of lust.' From there the camp went on to Hazeroth."},{"id":"hazeroth","name":"Hazeroth","also":"The enclosure","scripture":"Numbers 12; Numbers 33:17-18","region":"The Wilderness","order":13,"anchor":"sinai","game":null,"ax":219,"ay":222,"x":73,"y":74,"biome":"H","biomeName":"Hills","qualities":{"water":2,"pasture":2,"wood":2,"stone":5,"shelter":4},"hazards":["narrow approaches"],"capacity":81000,"summary":"Where Miriam and Aaron spoke against Moses, and the leprosy and the seven-day shut-out happened.","history":"At Hazeroth the leadership quarrelled: Miriam and Aaron questioned Moses' Cushite wife and his unique authority. The pillar came down, the leprosy came upon Miriam, and Aaron begged for his sister. Moses prayed, 'Heal her now, O God'; she was shut outside the camp seven days, and the people did not journey until she was brought in again."},{"id":"rithmah","name":"Rithmah","also":"The place of the sending out","scripture":"Numbers 13; Numbers 33:18-19","region":"The Wilderness of Paran","order":14,"anchor":"kadesh","game":null,"ax":210,"ay":167,"x":70,"y":56,"biome":"C","biomeName":"Scrubland","qualities":{"water":2,"pasture":3,"wood":3,"stone":2,"shelter":2},"hazards":["scrub snakes"],"capacity":79500,"summary":"Tradition places the sending of the twelve spies here — a name meaning 'the broom-tree'.","history":"Rithmah is named only in the roll, but the rabbis fixed the spying at its broom-shrubs, since Numbers 13:3 says 'from the wilderness of Paran', and Rithmah lay within it. Six of the twelve brought back the evil report; Joshua and Caleb alone said, 'Let us go up at once and possess it.' The whole generation turned back from that road."},{"id":"rimmon","name":"Rimmon-parek","also":null,"scripture":"Numbers 33:19-20","region":"The Wilderness","order":15,"anchor":"kadesh","game":null,"ax":204,"ay":183,"x":68,"y":61,"biome":"C","biomeName":"Scrubland","qualities":{"water":2,"pasture":3,"wood":3,"stone":2,"shelter":2},"hazards":["scrub snakes"],"capacity":79500,"summary":"The pomegranate of the valley of Parek — a halt of the long circling years.","history":"After Kadesh the road ran south and east again, and the roll names a chain of stations that belong to the thirty-seven years of wandering: Rimmon, Libnah, Rissah, Makheloth, Tahath, Terah, Mithcah, Hoshel. No battle, no miracle is recorded at any of them. Their bare names are the monument of the sentence 'after this' — a generation out and home again, kept alive by daily manna."},{"id":"libnah","name":"Libnah","also":"Whiteness","scripture":"Numbers 33:20-21; Joshua 10:29-31","region":"The Wilderness","order":16,"anchor":"kadesh","game":null,"ax":215,"ay":166,"x":72,"y":55,"biome":"C","biomeName":"Scrubland","qualities":{"water":2,"pasture":3,"wood":3,"stone":2,"shelter":2},"hazards":["scrub snakes"],"capacity":79500,"summary":"A white-walled city of Canaan that fell to Joshua a generation later.","history":"The wilderness Libnah is not necessarily the royal city Joshua burned — but the name lived on both in the roll and in the conquest. As a station it belongs to the anonymous middle years, when the camp moved at the word of the pillar and no one counted the days except God."},{"id":"makheloth","name":"Makheloth","also":null,"scripture":"Numbers 33:22-23","region":"The Wilderness","order":17,"anchor":"kadesh","game":null,"ax":212,"ay":169,"x":71,"y":56,"biome":"C","biomeName":"Scrubland","qualities":{"water":2,"pasture":3,"wood":3,"stone":2,"shelter":2},"hazards":["scrub snakes"],"capacity":79500,"summary":"The assembly — one of the middle stations of the wandering roll.","history":"'Makheloth' is the plural of 'assembly' or 'company' — the same root as the synagogue. The station may have been a meeting-place of the tribes on the march. The roll keeps its name for a single verse and moves on; the wilderness years were mostly such movements, dawn to dawn, under the cloud."},{"id":"tahath","name":"Tahath","also":null,"scripture":"Numbers 33:23-24","region":"The Wilderness","order":18,"anchor":"kadesh","game":null,"ax":222,"ay":172,"x":74,"y":57,"biome":"C","biomeName":"Scrubland","qualities":{"water":2,"pasture":3,"wood":3,"stone":2,"shelter":2},"hazards":["scrub snakes"],"capacity":79500,"summary":"A halt in the middle of the circuit of Kadesh.","history":"Tahath appears in the itinerary between Makheloth and Terah, and again as a landmark near Ephraim in Joshua's borders. In the wilderness list it is one of the 'silent stations' — proof that the forty years were real geography, walked by real feet, not a story stretched over empty time."},{"id":"terah","name":"Terah","also":null,"scripture":"Numbers 33:24-25","region":"The Wilderness","order":19,"anchor":"kadesh","game":null,"ax":215,"ay":166,"x":72,"y":55,"biome":"C","biomeName":"Scrubland","qualities":{"water":2,"pasture":3,"wood":3,"stone":2,"shelter":2},"hazards":["scrub snakes"],"capacity":79500,"summary":"The wandering station whose name is also a father's — Abraham's father Terah.","history":"The roll lists the stations with no comment, and Terah is one of them. The midrash turned the name into a sermon — 'the place that makes men heirs (yerashin) of the world to come' — but the plain reading is a halt on the road, one day of the long circling south of Canaan."},{"id":"mithcah","name":"Mithcah","also":null,"scripture":"Numbers 33:25-26","region":"The Wilderness","order":20,"anchor":"kadesh","game":null,"ax":217,"ay":167,"x":72,"y":56,"biome":"C","biomeName":"Scrubland","qualities":{"water":2,"pasture":3,"wood":3,"stone":2,"shelter":2},"hazards":["scrub snakes"],"capacity":79500,"summary":"The drawing-place — perhaps of water, perhaps of the census.","history":"Mithcah may mean 'the lot' or 'the drawing'. Nothing certain is known; the station belongs to the chain of the middle years. The roll's plainness is its power: a nation's memory kept as a list of stops, the way a traveller's log is kept, when the traveller is a whole people and the journey is forty years."},{"id":"hoshel","name":"Hashmonah / Hoshel","also":null,"scripture":"Numbers 33:26-27","region":"The Wilderness","order":21,"anchor":"kadesh","game":null,"ax":202,"ay":207,"x":67,"y":69,"biome":"D","biomeName":"Open desert","qualities":{"water":1,"pasture":1,"wood":0,"stone":1,"shelter":1},"hazards":["no shade","scarce water"],"capacity":60000,"summary":"The rich soil — one of the last stations named before the edge of Edom.","history":"From Mithcah to Hashmonah, Moseroth, Bene-jaakan, the road swings back toward the Red Sea and Ezion-geber. These are the stations of the return, taken when the wandering drew to its close. The places are small; the list is long; the faithfulness of the pillar is the point."},{"id":"moseroth","name":"Moseroth","also":"The deaths of Moses","scripture":"Deuteronomy 10:6; Numbers 33:27-28","region":"The Wilderness","order":22,"anchor":"kadesh","game":null,"ax":231,"ay":176,"x":77,"y":59,"biome":"C","biomeName":"Scrubland","qualities":{"water":2,"pasture":3,"wood":3,"stone":2,"shelter":2},"hazards":["scrub snakes"],"capacity":79500,"summary":"Where Aaron died, in the telling of Deuteronomy — 'at Moseroth' — and was buried.","history":"Deuteronomy 10:6 says the Israelites journeyed from the wells of the Jaakanites to Moseroth, where Aaron died and Eleazar his son ministered instead. Numbers says the death was on Mount Hor. The tradition read Moseroth as the mourning-place — the 'deaths of Moses' — the generation's grief at losing the first priests."},{"id":"benejaakan","name":"Bene-jaakan","also":"Jekabzeel, the wells of the sons of Jaakan","scripture":"Numbers 33:27-30; Deuteronomy 10:6","region":"The Wilderness","order":23,"anchor":"kadesh","game":null,"ax":231,"ay":162,"x":77,"y":54,"biome":"C","biomeName":"Scrubland","qualities":{"water":2,"pasture":3,"wood":3,"stone":2,"shelter":2},"hazards":["scrub snakes"],"capacity":79500,"summary":"The water-halt of the caravan road between Ezion-geber and Kadesh.","history":"The Jaakanites were a Horite clan of the Seir highlands. Their wells at Bene-jaakan were a known stop on the copper-caravan route that ran down to the Red Sea port of Ezion-geber. The camp, which had touched these wells decades before, came back to them at the end of the wandering — the same water, a new generation."},{"id":"hor","name":"Mount Hor","also":null,"scripture":"Numbers 20:22-29; 33:31-32","region":"The Wilderness of Zin","order":24,"anchor":"kadesh","game":null,"ax":232,"ay":177,"x":77,"y":59,"biome":"M","biomeName":"Mountains","qualities":{"water":2,"pasture":1,"wood":1,"stone":5,"shelter":5},"hazards":["cold nights","narrow approaches"],"capacity":79500,"summary":"The mountain on the Edom border where Aaron stripped off the priesthood and died.","history":"At Kadesh the camp was judged for the water-strife of Meribah, and the command came to go up Mount Hor. There Moses stripped Aaron, dressed Eleazar in the holy garments, and Aaron died on the top of the mount. Thirty days the house of Israel mourned him, and the pillar moved on."},{"id":"zalmona","name":"Zalmona","also":null,"scripture":"Numbers 33:32-33","region":"The Wilderness","order":25,"anchor":"moab","game":null,"ax":236,"ay":179,"x":79,"y":60,"biome":"G","biomeName":"Grassy plain","qualities":{"water":3,"pasture":5,"wood":1,"stone":1,"shelter":2},"hazards":[],"capacity":96000,"summary":"The dark-mountain station between Hor and Punon.","history":"One of the shadow stations of the roll, Zalmona may take its name from a black, wooded height on the Edom road. Coming out of the mourning for Aaron, the camp passed Zalmona and Punon, where the copper mines of the Arabah glinted in the sun, and drew toward the Brook of Zered."},{"id":"punon","name":"Punon","also":null,"scripture":"Numbers 33:33-34; Genesis 36:37","region":"The Wilderness","order":26,"anchor":"moab","game":null,"ax":256,"ay":199,"x":85,"y":66,"biome":"G","biomeName":"Grassy plain","qualities":{"water":3,"pasture":5,"wood":1,"stone":1,"shelter":2},"hazards":[],"capacity":96000,"summary":"A royal Edomite town and mining place on the caravan road.","history":"Punon (Phauno) was famous for its copper and its hot springs; it was the seat of one of the kings of Edom. When Israel came to it at the end of the wandering, the request to pass through Edom was refused again, and the camp turned south to avoid the border — 'lest I forget thee, O Jerusalem' would one day remember these roads."},{"id":"oboth","name":"Oboth","also":null,"scripture":"Numbers 21:19-20; 33:34-35","region":"The Wilderness of Moab","order":27,"anchor":"moab","game":null,"ax":272,"ay":155,"x":91,"y":52,"biome":"s","biomeName":"Shallows","qualities":{"water":4,"pasture":2,"wood":0,"stone":1,"shelter":1},"hazards":[],"capacity":87000,"summary":"The pits or skins — the camp's first place on the high road east of the Arabah.","history":"From Punon the route climbed the ascent of the Akrabbim scorpion-passes into the wilderness of Zin and Moab. At Oboth the well-song of Numbers 21 was sung: 'The well, the princes digged it'. Israel now skirted Moab's settled country, and Arnon, the great gorge, lay ahead."},{"id":"ieabarim","name":"Iye-abarim","also":"Ai of the Abarim, the crossing","scripture":"Numbers 21:23; 33:35-36","region":"The Wilderness of Moab","order":28,"anchor":"moab","game":null,"ax":249,"ay":192,"x":83,"y":64,"biome":"G","biomeName":"Grassy plain","qualities":{"water":3,"pasture":5,"wood":1,"stone":1,"shelter":2},"hazards":[],"capacity":96000,"summary":"The frontier camp facing Sihon — where the messengers were sent and the war began.","history":"At Iye-abarim, on the edge of the Abarim range looking down into the Arnon gorge, Israel sent word to Sihon: 'Let me pass through thy land... give me water to drink'. Sihon gathered his people at Jahaz, refused, and fought — and Israel struck him and his sons and took Heshbon and its towns. The roll names the station of the first victory of the end of the wanderings."},{"id":"dibongad","name":"Dibon-gad","also":null,"scripture":"Numbers 33:36-37; Joshua 13:9","region":"The Wilderness of Moab","order":29,"anchor":"moab","game":null,"ax":239,"ay":182,"x":80,"y":61,"biome":"G","biomeName":"Grassy plain","qualities":{"water":3,"pasture":5,"wood":1,"stone":1,"shelter":2},"hazards":[],"capacity":96000,"summary":"The city of the waters given afterward to the tribe of Gad.","history":"Dibon, capital of Sihon and later of Moab, fell to the tribes of Reuben and Gad, and the roll calls its station Dibon-gad after the tribe that held it. Here the two-and-a-half tribes asked Moses for the good pasture-land on the east of the Jordan, and swore to pass over armed before the rest."},{"id":"almon","name":"Almon-diblathaim","also":null,"scripture":"Numbers 33:37-38","region":"The Wilderness of Moab","order":30,"anchor":"moab","game":null,"ax":254,"ay":151,"x":85,"y":50,"biome":"M","biomeName":"Mountains","qualities":{"water":2,"pasture":1,"wood":1,"stone":5,"shelter":5},"hazards":["cold nights","narrow approaches"],"capacity":79500,"summary":"The twin-cake loaves — the last named station before the mountains of Abarim.","history":"Diblathaim, 'two cakes' or 'twofold fig-cake', was a Moabite town cursed in Jeremiah 48. As a station it marks the last camp in the open wilderness; the next move was up into the Abarim heights, to Nebo and Pisgah, where Moses was shown the land and died."},{"id":"arnon","name":"The Brook of Arnon","also":null,"scripture":"Numbers 21:12-20; Deuteronomy 2:13-16","region":"The Wilderness of Moab","order":31,"anchor":"moab","game":null,"ax":248,"ay":178,"x":83,"y":59,"biome":"G","biomeName":"Grassy plain","qualities":{"water":3,"pasture":5,"wood":1,"stone":1,"shelter":2},"hazards":[],"capacity":96000,"summary":"The great gorge that was the border of Moab — the threshold of the conquest.","history":"'The border of the Amorites, from Heshbon to the valley of Arnon' — a rift four hundred metres deep cut the plateau in two. When the men of war were consumed from the people, the Lord told Israel to rise and cross Arnon. The well-song of Numbers 21 rang at its headlands. Past Arnon, Sihon's country lay open, and the forty years of circling were over."},{"id":"zionwild","name":"The wilderness of Paran","also":"The great southern desert","scripture":"Genesis 21:21; Numbers 10:12; 12:16; 13:3","region":"The Wilderness","order":32,"anchor":"kadesh","game":null,"ax":185,"ay":176,"x":62,"y":59,"biome":"D","biomeName":"Open desert","qualities":{"water":1,"pasture":1,"wood":0,"stone":1,"shelter":1},"hazards":["no shade","scarce water"],"capacity":60000,"summary":"The vast stony tract south of Canaan where the camp spent the wandering years.","history":"The second year out of Sinai 'the children of Israel removed by their bands from the wilderness of Paran' — the number of the tribes marching, the cloud over the tabernacle. Hagar's son Ishmael grew up in its wastes; the scouts of the spies came back from it. Paran is the frame of the middle years: not a place so much as a duration, forty years measured in its dust."},{"id":"moab","name":"The Plains of Moab","also":"Shittim, the acacia woods","scripture":"Numbers 22:1; 25:1; 33:48-50; Joshua 2:1","region":"The Plains of Moab","order":33,"anchor":"moab","game":"moab","ax":231,"ay":189,"x":77,"y":63,"biome":"G","biomeName":"Grassy plain","qualities":{"water":3,"pasture":5,"wood":1,"stone":1,"shelter":2},"hazards":[],"capacity":96000,"summary":"The final camp — across the Jordan from Jericho, where Balaam came and Israel fell to Baal-peor.","history":"Israel pitched in the plains of Moab from Beth-jeshimoth to Abel-shittim, a full month's camp opposite Jericho. There Balak hired Balaam to curse, and the donkey spoke instead; there Israel yoked itself to Baal-peor and the plague came; there Joshua sent the spies to Jericho from Shittim. From here the people went up, and the forty years ended at the water of Shiloh."},{"id":"kadesh","name":"Kadesh-barnea","also":"The wilderness of Zin, the well of Miriam","scripture":"Numbers 13-14; 20:1-13; 33:36-37","region":"The Wilderness of Zin","order":34,"anchor":"kadesh","game":"kadesh","ax":199,"ay":190,"x":66,"y":63,"biome":"C","biomeName":"Scrubland","qualities":{"water":2,"pasture":3,"wood":3,"stone":2,"shelter":2},"hazards":["scrub snakes"],"capacity":79500,"summary":"The pivot of the journey — the place of the spies, the refusal, and the second Meribah.","history":"Kadesh was the jumping-off place into Canaan and the camp of the long return. Here the evil report of the spies broke the people's nerve: 'the Lord is against us'. Here, thirty-eight years later, Miriam died, there was no water again, and Moses struck the rock in anger instead of speaking to it — and was told he would not lead the people in. The roll gives Kadesh a double mention, in and out; the heart of the wandering."},{"id":"nebo","name":"The mountains of Abarim / Nebo / Pisgah","also":"Mount Nebo, over against Jericho","scripture":"Numbers 27:12-14; 33:38-41; Deuteronomy 32:48-34:12","region":"The Plains of Moab","order":35,"anchor":"moab","game":null,"ax":247,"ay":178,"x":82,"y":59,"biome":"G","biomeName":"Grassy plain","qualities":{"water":3,"pasture":5,"wood":1,"stone":1,"shelter":2},"hazards":[],"capacity":96000,"summary":"The ridge from which Moses saw the Promised Land — and did not enter it.","history":"'Get thee into this mountain... and die in the mount'. On Nebo, facing Jericho, the Lord showed Moses the whole land — Gilead to Dan, all Naphtali, the land of Ephraim and Judah to the great sea. Moses the servant of the Lord died there by the mouth of the Lord, and Israel buried him in the valley in the land of Moab, and no man knoweth of his sepulchre unto this day."},{"id":"yam-suf","foe":"egypt","name":"The Sea Crossing — Yam Suf","scripture":"Exodus 14:1-31","anchor":"shore","ax":248,"ay":233,"x":83,"y":78,"biome":"S","biomeName":"Sea","kind":"battle","approach":"The host marches through the sea at night; Egypt follows and founders in the mud.","cover":"The walls of water flank the causeway; chariots cannot deploy.","terrainNote":"Shore sand and shallows; the chariot wheels come off in the wet bed.","foeProfile":"The pursuers drowned in the sea they followed Israel through.","foeHistory":"Six hundred chariots and the horsemen of the delta turned back on the camp at Pi-hahirot, and the people saw Egypt marching to bring them under the whip again. The pillar of cloud and fire stood between the hosts all night: darkness to Egypt, light to Israel. Before morning the chariots were stuck in the mud of the sea bed, the horsemen were in the water, and Israel sang Miriam's song on the far shore. Egypt is the only foe the journey begins by drowning.","mode":"escape"},{"id":"amalek-rephidim","foe":"amalek","name":"Battle of Rephidim","scripture":"Exodus 17:8-13","anchor":"rephidim","ax":193,"ay":248,"x":64,"y":83,"biome":"H","biomeName":"Hills","kind":"battle","approach":"Amalek strikes the rear of the column where the faint and weary fall out.","cover":"Joshua holds the valley; the hill above commands the field — Moses’ raised hands turn the tide.","terrainNote":"Hill country at the desert edge; open valley floor between two rises.","foeProfile":"The first battle — fought at Rephidim while Moses' hands were held up on the hill.","foeHistory":"Amalek, the first nation to attack Israel by force, came at the rear of the column where the faint and weary fell out. Joshua chose the men and fought in the valley; Moses, Aaron and Hur went to the hill with the staff of God, and the battle swayed with the raising and falling of those hands. 'Because the Lord took an oath, He will have war with Amalek from generation to generation.' Balaam later called Amalek 'the first of the nations', whose end is destruction. In the game they raid the camps nearest the trail — watch for their red tents.","mode":"set"},{"id":"hormah","foe":"arad","name":"Hormah — the Arad Road","scripture":"Numbers 21:1-3","anchor":"kadesh","ax":224,"ay":194,"x":75,"y":65,"biome":"D","biomeName":"Open desert","kind":"battle","approach":"The Canaanite king comes down the Atharim road and takes captives; Israel vows their cities to destruction.","cover":"Open approach with Canaanite watchtowers; the second march comes from the south with the vow behind it.","terrainNote":"Scrubland track toward the Canaanite hill towns.","foeProfile":"The south-country king who took captives at Hormah — and whose cities Israel devoted.","foeHistory":"Arad sits on the road from Kadesh up into the Negev. When the spies' report broke the people's nerve, the Amalekites and Canaanites came down from the hill and beat the presuming Israelites at Hormah — 'destruction'. A generation later, hearing Israel come by the way of Atharim, the king of Arad fought again and took some prisoners; Israel vowed the ban upon his cities, the Lord delivered them up, and the place was called Hormah a second time. In the game his strength guards the southern approaches.","mode":"set"},{"id":"jahaz","foe":"sihon","name":"Jahaz — Sihon comes out","scripture":"Numbers 21:21-31","anchor":"moab","ax":238,"ay":178,"x":79,"y":59,"biome":"G","biomeName":"Grassy plain","kind":"battle","approach":"Sihon refuses passage and marches his whole people out to Jahaz for battle.","cover":"Open plain suits Israel’s numbers; the Arnon gorge guards the rear.","terrainNote":"Grassy plain north of the Arnon gorge.","foeProfile":"The refusal at the Arnon — the first kingdom taken east of the Jordan.","foeHistory":"Israel asked to pass through Sihon's land peaceably, buying water and food, keeping the king's highway. Sihon gathered his people at Jahaz, hardening his heart like Pharaoh, and came out against Israel with all his host — from Arnon to Jabbok. Israel struck him with the edge of the sword, took Heshbon and all her towns, and dwelt therein. The poets of Israel sang it: 'Fire went out of Heshbon, a flame from the city of Sihon; it consumed Ar of Moab.' In the game his cities are fortified — rams and ladders for the walls.","mode":"set"},{"id":"edrei","foe":"og","name":"Edrei — Og of Bashan","scripture":"Numbers 21:33-35","anchor":"moab","ax":240,"ay":158,"x":80,"y":53,"biome":"D","biomeName":"Open desert","kind":"battle","approach":"Og marches out with all his people to Edrei; his bed of iron is a proverb of giants.","cover":"Bashan’s fattened plains and walled towns; the Lord gives the giant into Israel’s hand.","terrainNote":"Rich pasture plain at the approach to Bashan.","foeProfile":"The last of the giants — defeated at Edrei in a single day, with sixty walled cities.","foeHistory":"Og came out against Israel at Edrei, he and all his people, the remnant of the Rephaim, whose bedstead of iron nine cubits long was still shown in Rabbath of the Ammonites. The Lord said, 'Fear him not: for I have delivered him into thine hand, and all his people'. Israel smote them until none remained, and took the whole region of Bashan — sixty cities, all the country of Argob, the kingdom of Og — and the two-and-a-half tribes got their inheritance there. In the game his host is the strongest field army of the journey.","mode":"set"},{"id":"midian-vengeance","foe":"midian","name":"The Plains of Moab — vengeance on Midian","scripture":"Numbers 31:1-12","anchor":"moab","ax":268,"ay":182,"x":89,"y":61,"biome":"G","biomeName":"Grassy plain","kind":"battle","approach":"A thousand of every tribe march out with Phinehas and the holy vessels; the five kings of Midian fall.","cover":"Open pasture south of the camp; the Midianite towns burn behind the field.","terrainNote":"Open grassland with scattered Midianite encampments.","foeProfile":"The war of vengeance at Baal-peor — five kings fallen and the camp purified.","foeHistory":"Midian did not fight Israel at first: it seduced them. At Shittim the daughters of Moab and Midian drew the people to Baal-peor, and the plague killed twenty-four thousand. The Lord then commanded, 'Vengeance for the children of Israel on the Midianites'. A thousand from every tribe went out, Phinehas with the holy vessels and the alarm trumpets; they killed the five kings of Midian — Evi, Rekem, Zur, Hur and Reba — and Balaam the son of Beor with the sword, and burned all the cities of the nomads. In the game Midian is the hardest host mustered: the largest army need and the richest spoils.","mode":"set"},{"id":"practice-shore-1","foe":"practice","name":"undefined · Raider Outpost","scripture":"Practice encounter","anchor":"shore","ax":235,"ay":232,"x":78,"y":77,"biome":"D","biomeName":"Open desert","kind":"practice","approach":"A small hostile camp off the trail — muster practice.","cover":"Light tents and a watchfire; no fortification.","terrainNote":"Typical ground near the station.","foeProfile":"Strength 0.35 · about 1,200-1,600 men · light spoils (1 flock, 2 silver)."},{"id":"practice-shore-2","foe":"practice","name":"undefined · Raider Outpost","scripture":"Practice encounter","anchor":"shore","ax":258,"ay":245,"x":86,"y":82,"biome":"S","biomeName":"Sea","kind":"practice","approach":"A small hostile camp off the trail — muster practice.","cover":"Light tents and a watchfire; no fortification.","terrainNote":"Typical ground near the station.","foeProfile":"Strength 0.35 · about 1,200-1,600 men · light spoils (1 flock, 2 silver)."},{"id":"practice-marah-1","foe":"practice","name":"undefined · Raider Outpost","scripture":"Practice encounter","anchor":"marah","ax":161,"ay":218,"x":54,"y":73,"biome":"C","biomeName":"Scrubland","kind":"practice","approach":"A small hostile camp off the trail — muster practice.","cover":"Light tents and a watchfire; no fortification.","terrainNote":"Typical ground near the station.","foeProfile":"Strength 0.35 · about 1,200-1,600 men · light spoils (1 flock, 2 silver)."},{"id":"practice-marah-2","foe":"practice","name":"undefined · Raider Outpost","scripture":"Practice encounter","anchor":"marah","ax":192,"ay":231,"x":64,"y":77,"biome":"D","biomeName":"Open desert","kind":"practice","approach":"A small hostile camp off the trail — muster practice.","cover":"Light tents and a watchfire; no fortification.","terrainNote":"Typical ground near the station.","foeProfile":"Strength 0.35 · about 1,200-1,600 men · light spoils (1 flock, 2 silver)."},{"id":"practice-elim-1","foe":"practice","name":"undefined · Raider Outpost","scripture":"Practice encounter","anchor":"elim","ax":170,"ay":197,"x":57,"y":66,"biome":"D","biomeName":"Open desert","kind":"practice","approach":"A small hostile camp off the trail — muster practice.","cover":"Light tents and a watchfire; no fortification.","terrainNote":"Typical ground near the station.","foeProfile":"Strength 0.35 · about 1,200-1,600 men · light spoils (1 flock, 2 silver)."},{"id":"practice-elim-2","foe":"practice","name":"undefined · Raider Outpost","scripture":"Practice encounter","anchor":"elim","ax":194,"ay":219,"x":65,"y":73,"biome":"D","biomeName":"Open desert","kind":"practice","approach":"A small hostile camp off the trail — muster practice.","cover":"Light tents and a watchfire; no fortification.","terrainNote":"Typical ground near the station.","foeProfile":"Strength 0.35 · about 1,200-1,600 men · light spoils (1 flock, 2 silver)."},{"id":"practice-sin-1","foe":"practice","name":"undefined · Raider Outpost","scripture":"Practice encounter","anchor":"sin","ax":171,"ay":234,"x":57,"y":78,"biome":"D","biomeName":"Open desert","kind":"practice","approach":"A small hostile camp off the trail — muster practice.","cover":"Light tents and a watchfire; no fortification.","terrainNote":"Typical ground near the station.","foeProfile":"Strength 0.35 · about 1,200-1,600 men · light spoils (1 flock, 2 silver)."},{"id":"practice-sin-2","foe":"practice","name":"undefined · Raider Outpost","scripture":"Practice encounter","anchor":"sin","ax":197,"ay":254,"x":66,"y":85,"biome":"H","biomeName":"Hills","kind":"practice","approach":"A small hostile camp off the trail — muster practice.","cover":"Light tents and a watchfire; no fortification.","terrainNote":"Typical ground near the station.","foeProfile":"Strength 0.35 · about 1,200-1,600 men · light spoils (1 flock, 2 silver)."},{"id":"practice-rephidim-1","foe":"practice","name":"undefined · Raider Outpost","scripture":"Practice encounter","anchor":"rephidim","ax":190,"ay":239,"x":63,"y":80,"biome":"D","biomeName":"Open desert","kind":"practice","approach":"A small hostile camp off the trail — muster practice.","cover":"Light tents and a watchfire; no fortification.","terrainNote":"Typical ground near the station.","foeProfile":"Strength 0.35 · about 1,200-1,600 men · light spoils (1 flock, 2 silver)."},{"id":"practice-rephidim-2","foe":"practice","name":"undefined · Raider Outpost","scripture":"Practice encounter","anchor":"rephidim","ax":215,"ay":258,"x":72,"y":86,"biome":"D","biomeName":"Open desert","kind":"practice","approach":"A small hostile camp off the trail — muster practice.","cover":"Light tents and a watchfire; no fortification.","terrainNote":"Typical ground near the station.","foeProfile":"Strength 0.35 · about 1,200-1,600 men · light spoils (1 flock, 2 silver)."},{"id":"practice-sinai-1","foe":"practice","name":"undefined · Raider Outpost","scripture":"Practice encounter","anchor":"sinai","ax":203,"ay":226,"x":68,"y":75,"biome":"M","biomeName":"Mountains","kind":"practice","approach":"A small hostile camp off the trail — muster practice.","cover":"Light tents and a watchfire; no fortification.","terrainNote":"Typical ground near the station.","foeProfile":"Strength 0.35 · about 1,200-1,600 men · light spoils (1 flock, 2 silver)."},{"id":"practice-sinai-2","foe":"practice","name":"undefined · Raider Outpost","scripture":"Practice encounter","anchor":"sinai","ax":228,"ay":245,"x":76,"y":82,"biome":"D","biomeName":"Open desert","kind":"practice","approach":"A small hostile camp off the trail — muster practice.","cover":"Light tents and a watchfire; no fortification.","terrainNote":"Typical ground near the station.","foeProfile":"Strength 0.35 · about 1,200-1,600 men · light spoils (1 flock, 2 silver)."},{"id":"practice-kadesh-1","foe":"practice","name":"undefined · Raider Outpost","scripture":"Practice encounter","anchor":"kadesh","ax":197,"ay":174,"x":66,"y":58,"biome":"C","biomeName":"Scrubland","kind":"practice","approach":"A small hostile camp off the trail — muster practice.","cover":"Light tents and a watchfire; no fortification.","terrainNote":"Typical ground near the station.","foeProfile":"Strength 0.35 · about 1,200-1,600 men · light spoils (1 flock, 2 silver)."},{"id":"practice-kadesh-2","foe":"practice","name":"undefined · Raider Outpost","scripture":"Practice encounter","anchor":"kadesh","ax":221,"ay":192,"x":74,"y":64,"biome":"D","biomeName":"Open desert","kind":"practice","approach":"A small hostile camp off the trail — muster practice.","cover":"Light tents and a watchfire; no fortification.","terrainNote":"Typical ground near the station.","foeProfile":"Strength 0.35 · about 1,200-1,600 men · light spoils (1 flock, 2 silver)."},{"id":"practice-moab-1","foe":"practice","name":"undefined · Raider Outpost","scripture":"Practice encounter","anchor":"moab","ax":239,"ay":170,"x":80,"y":57,"biome":"D","biomeName":"Open desert","kind":"practice","approach":"A small hostile camp off the trail — muster practice.","cover":"Light tents and a watchfire; no fortification.","terrainNote":"Typical ground near the station.","foeProfile":"Strength 0.35 · about 1,200-1,600 men · light spoils (1 flock, 2 silver)."},{"id":"practice-moab-2","foe":"practice","name":"undefined · Raider Outpost","scripture":"Practice encounter","anchor":"moab","ax":264,"ay":185,"x":88,"y":62,"biome":"G","biomeName":"Grassy plain","kind":"practice","approach":"A small hostile camp off the trail — muster practice.","cover":"Light tents and a watchfire; no fortification.","terrainNote":"Typical ground near the station.","foeProfile":"Strength 0.35 · about 1,200-1,600 men · light spoils (1 flock, 2 silver)."}];
+
+/* ---------- journey map: both route hypotheses, locations plotted ---------- */
+const kindOf = s => s.kind === undefined ? 'camp' : s.kind;
+const GEO = {
+  rameses:[30.79,31.83], succoth:[30.55,32.10], etham:[30.58,32.33], pihahirot:[30.33,32.38],
+  marah:[29.52,32.78], elim:[29.31,32.97], sin:[28.95,33.24], dophkah:[28.88,33.48],
+  alush:[28.72,33.60], rephidim:[28.70,33.80], sinai:[28.52,33.98], kibroth:[28.72,34.18],
+  hazeroth:[28.90,34.39], rithmah:[29.22,34.50], rimmon:[29.48,34.34], libnah:[29.74,34.18],
+  makheloth:[30.05,34.22], tahath:[30.28,34.15], terah:[30.48,34.34], mithcah:[30.49,34.62],
+  hoshel:[30.65,34.20], moseroth:[30.82,34.58], benejaakan:[30.88,34.32], hor:[30.32,35.41],
+  zalmona:[30.48,35.22], punon:[30.63,35.49], oboth:[30.84,35.29], ieabarim:[30.98,35.72],
+  dibongad:[31.50,35.78], almon:[31.66,35.84], arnon:[31.42,35.78], zionwild:[29.80,34.30],
+  moab:[31.87,35.58], kadesh:[30.68,34.44], nebo:[31.73,35.74]
+};
+const MIDIAN_PATH = [[30.79,31.83],[30.55,32.10],[30.58,32.33],[30.15,33.20],[29.50,33.90],
+  [29.10,34.50],[29.03,34.66],[28.97,34.83],[28.24,34.79],[28.47,35.01],[28.68,35.15],[28.58,35.35],[29.26,35.08],[29.52,34.96]];
+const MIDIAN_NAMES = ['Wadi Watir','Nuweiba (Pi-HaHiroth)','Saraf al-Bal (Baal-Zephon)','Al-Bad (Marah)','Maqna (Elim)','Split Rock (Rephidim)','Jabal al-Lawz (Sinai)','Hisma (Ezion-Geber)'];
+const BATTLE_GEO = {
+  'amalek-rephidim':{trad:[28.78,33.92], midian:[28.68,35.15]},
+  hormah:{trad:[30.97,34.77], midian:[30.97,34.77]},
+  jahaz:{trad:[31.54,36.02], midian:[31.54,36.02]},
+  edrei:{trad:[32.62,36.10], midian:[32.62,36.10]},
+  'midian-vengeance':{trad:[31.95,35.78], midian:[31.95,35.78]},
+  'yam-suf':{trad:[30.33,32.38], midian:[29.03,34.66]}
+};
+let jmode = 'both', jsel = null;
+function siteGeo(s){
+  if (s.kind === 'practice' || (s.foe && s.foe !== 'practice' && !GEO[s.id] && !BATTLE_GEO[s.id])){
+    const base = GEO[s.anchor] || [29.5,34.2];
+    return {trad:[base[0]+0.06*((s.x%5)-2), base[1]+0.06*((s.y%5)-2)], midian:[base[0]+0.06*((s.x%5)-2), base[1]+0.06*((s.y%5)-2)]};
+  }
+  if (BATTLE_GEO[s.id]) return BATTLE_GEO[s.id];
+  return {trad:GEO[s.id]||[29.5,34.2], midian:GEO[s.id]||[29.5,34.2]};
+}
+function jmapInit(){
+  const W2 = 470, H2 = 470;
+  const proj = d3.geoMercator().fitExtent([[26,22],[W2-26,H2-22]],
+    {type:'MultiPoint', coordinates:[[31.25,27.60],[36.45,32.85]]});
+  const path = d3.geoPath(proj);
+  const root = d3.select('#jmap');
+  root.selectAll('*').remove();
+  const svg = root.append('svg').attr('viewBox','0 0 '+W2+' '+H2).attr('preserveAspectRatio','xMidYMid meet');
+  root.append('div').attr('class','jmap-load').text('Loading Natural Earth coastlines …');
+  const zoomG = svg.append('g');
+  const gBase = zoomG.append('g'), gWat = zoomG.append('g'), gTrad = zoomG.append('g'),
+        gMid = zoomG.append('g'), gPins = zoomG.append('g');
+  const line = d3.line();
+  const LL = (lat,lng)=>proj([lng,lat]);
+  svg.call(d3.zoom().scaleExtent([0.9,6.5]).translateExtent([[-100,-100],[W2+100,H2+100]])
+    .on('zoom', e=>zoomG.attr('transform', e.transform)));
+  // graticule + water features
+  zoomG.append('path').datum(d3.geoGraticule().step([1,1])()).attr('d', path)
+    .attr('fill','none').attr('stroke','#b5ae9c').attr('stroke-opacity',.3).attr('stroke-width',.6);
+  const water = [
+    {n:'Dead Sea', c:[[31.77,35.46],[31.76,35.57],[31.55,35.56],[31.34,35.54],[31.24,35.47],[31.14,35.52],[31.03,35.45],[31.05,35.36],[31.26,35.37],[31.48,35.41],[31.66,35.44]]},
+    {n:'Sea of Galilee', c:[[32.89,35.56],[32.88,35.65],[32.77,35.64],[32.71,35.57],[32.78,35.52]]},
+    {n:'Bitter Lakes', c:[[30.40,32.33],[30.39,32.42],[30.26,32.46],[30.22,32.38],[30.30,32.31]]},
+    {n:'Lake Timsah', c:[[30.60,32.27],[30.60,32.32],[30.54,32.33],[30.55,32.26]]}
+  ];
+  water.forEach(w=>gWat.append('polygon').attr('points', w.c.map(c=>LL(c[0],c[1])).join(' '))
+    .attr('fill','#a8c8d8').attr('fill-opacity',.9).attr('stroke','#7fa8bc').append('title').text(w.n));
+  [['Jordan River',[[32.71,35.57],[32.46,35.56],[32.15,35.54],[31.88,35.54],[31.77,35.52]]],
+   ['Jabbok',[[32.15,35.54],[32.20,35.75],[32.18,36.02]]],
+   ['Arnon',[[31.46,35.56],[31.45,35.80],[31.38,36.05]]],
+   ['Zered',[[31.03,35.48],[30.97,35.72],[30.88,35.95]]],
+   ['Nile (Pelusiac)',[[30.15,31.25],[30.52,31.52],[30.82,31.86],[31.02,32.15]]]]
+   .forEach(rv=>gWat.append('path').attr('d', line(rv[1].map(c=>LL(c[0],c[1]))))
+     .attr('fill','none').attr('stroke','#7fa8bc').attr('stroke-width',1.6).attr('stroke-linecap','round').append('title').text(rv[0]));
+  // land
+  fetch('https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-50m.json')
+    .then(r=>r.json()).then(topo=>{
+      const geo = topojson.feature(topo, topo.objects.countries);
+      gBase.selectAll('path').data(geo.features).join('path')
+        .attr('d', path).attr('fill','#efeadd').attr('stroke','#b5ae9c').attr('stroke-width',.9);
+      root.select('.jmap-load').remove();
+    }).catch(()=>{
+      const fb = {type:'Feature', geometry:{type:'Polygon', coordinates:[[[30.0,31.5],[32.3,31.2],[33.8,31.1],[34.5,31.6],[35.1,33.1],[37.5,33.2],[37.5,27.5],[35.2,27.5],[34.5,28.0],[34.9,29.5],[34.2,27.8],[33.7,27.9],[32.5,29.9],[33.4,27.5],[30.0,27.5],[30.0,31.5]]]}};
+      gBase.append('path').datum(fb).attr('d', path).attr('fill','#efeadd').attr('stroke','#b5ae9c');
+      root.select('.jmap-load').remove();
+    });
+  // routes
+  const camps = SITES.filter(s=>kindOf(s)==='camp' && GEO[s.id]).sort((a,b)=>a.order-b.order);
+  const tradD = line(camps.map(s=>LL(...GEO[s.id])));
+  gTrad.append('path').attr('d', tradD).attr('fill','none').attr('stroke','#9e783d')
+    .attr('stroke-width',2.6).attr('stroke-linecap','round').attr('stroke-linejoin','round').attr('stroke-opacity',.9);
+  gTradAll = gTrad; gMidAll = gMid;
+  jmapMode(jmode);
+  gMid.append('path').attr('d', line(MIDIAN_PATH.map(c=>LL(c[0],c[1])))).attr('fill','none')
+    .attr('stroke','#c9a24a').attr('stroke-width',2.6).attr('stroke-dasharray','7 5')
+    .attr('stroke-linecap','round').attr('stroke-opacity',.95);
+  MIDIAN_PATH.slice(5,13).forEach((c,i)=>{
+    const p = LL(c[0],c[1]);
+    gMid.append('rect').attr('x',p[0]-5).attr('y',p[1]-5).attr('width',10).attr('height',10)
+      .attr('transform','rotate(45 '+p[0]+' '+p[1]+')').attr('fill','#c9a24a').attr('stroke','#241709')
+      .attr('stroke-width',1).append('title').text(MIDIAN_NAMES[i]);
+  });
+  // pins
+  // camps the Midian hypothesis replaces with its own waypoints (Marah…Sinai west of the Gulf)
+  const TRAD_ONLY = new Set(['marah','elim','sin','dophkah','alush','rephidim','sinai']);
+  function pin(g, s, co, shape, routes){
+    const p = LL(co[0], co[1]);
+    const el = g.append('g').attr('class','jm-pin').attr('data-id', s.id)
+      .attr('data-routes', routes || 'both').attr('transform','translate('+p[0]+','+p[1]+')')
+      .on('click', e=>{e.stopPropagation(); jsel = s.id; jmapSelect(); openScene(s);})
+      .on('mouseenter', ()=>{jsel = s.id; jmapSelect();})
+      .on('mouseleave', ()=>{jsel = null; jmapSelect();});
+    if (shape === 'battle')
+      el.append('path').attr('d','M0,-8 L7,0 L0,8 L-7,0 Z').attr('fill','#8a2a22').attr('stroke','#f2e2c6').attr('stroke-width',1.4);
+    else if (shape === 'practice')
+      el.append('circle').attr('r',4).attr('fill','#f0d7a4').attr('stroke','#8a6a2a').attr('stroke-width',1.4);
+    else {
+      el.append('circle').attr('r',7).attr('fill','#d7a84b').attr('stroke','#241709').attr('stroke-width',1.4);
+      el.append('text').attr('y',3).attr('text-anchor','middle').attr('font-size',8)
+        .attr('font-weight',700).attr('fill','#241709').text(s.order||'');
+    }
+    el.append('title').text((kindOf(s)==='camp'? s.name : s.name+' — '+s.foe));
+  }
+  camps.forEach(s=>{ pin(gPins, s, GEO[s.id], 'camp', TRAD_ONLY.has(s.id) ? 'trad' : 'both'); });
+  SITES.filter(s=>kindOf(s)==='battle').forEach(s=>{
+    const g2 = siteGeo(s);
+    pin(gTrad, s, g2.trad, 'battle'); pin(gMid, s, g2.midian, 'battle');
+  });
+  SITES.filter(s=>kindOf(s)==='practice').forEach(s=>{ const g2 = siteGeo(s); pin(gPins, s, g2.trad, 'practice'); });
+}
+function jmapSelect(){
+  if(!window.d3)return;
+  d3.selectAll('#jmap .jm-pin').classed('sel', function(){ return this.getAttribute('data-id') === jsel; });
+}
+function jmapMode(m){
+  jmode = m;
+  if(!window.d3)return;
+  if (gTradAll){ gTradAll.style('display', m==='midian'?'none':null); }
+  if (gMidAll){ gMidAll.style('display', m==='trad'?'none':null); }
+  d3.selectAll('#jmap .jm-pin').style('display', function(){
+    const r = this.getAttribute('data-routes') || 'both';
+    return (r === 'both' || r === m || m === 'both') ? null : 'none';
+  });
+}
+let gTradAll = null, gMidAll = null;
+
+/* legend key (route legend rendered in markup) */
+document.querySelectorAll('.jmap-btn').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('.jmap-btn').forEach(x=>x.classList.toggle('on', x===b));
+  jmapMode(b.dataset.route);
+}));
+if(window.d3) jmapInit(); else document.getElementById("jmap").textContent="Journey map requires an internet connection; all location scenes remain available offline.";
+
+/* cards */
+const KIND = s => s.kind === undefined ? 'camp' : s.kind;
+
+/* ---------- isometric scene: 600 m x 600 m of the site's real terrain ----------
+   Six by six world cells (each 100 m) centred on the site, raised into 2.5D
+   from the actual world grid, with drag-to-pan and zoom-to-explore. */
+const ISO_PAL = {
+  D:['#dfbb84','#e6c590','#e9ca98'], K:['#e7cf98','#eed6a0','#e0c68c'],
+  C:['#c9b46c','#d2c078','#c0aa60'], G:['#8fbf5f','#84b455','#97c66b'],
+  O:['#8fbf5f','#84b455','#97c66b'], H:['#cfab72','#c4a06a','#d8b57c'],
+  M:['#b3925e','#a58a60','#c4a470'], B:['#e8d8a8','#efe2b8','#e0cea0'],
+  S:['#2e7d96','#3790ab','#2a7189'], s:['#5fb0c4','#54a4ba','#6fbccc'],
+};
+function hash32(str){ let h = 2166136261; for (const c of str){ h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
+function mulberry32(a){ return function(){ a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function shade(hex, amt){
+  const n = parseInt(hex.slice(1), 16);
+  let r = (n >> 16) & 255, g2 = (n >> 8) & 255, b = n & 255;
+  if (amt >= 0){ r += (255-r)*amt; g2 += (255-g2)*amt; b += (255-b)*amt; }
+  else { r *= 1+amt; g2 *= 1+amt; b *= 1+amt; }
+  return 'rgb(' + (r|0) + ',' + (g2|0) + ',' + (b|0) + ')';
+}
+function tileNoise(seedStr){
+  const rng = mulberry32(hash32(seedStr));
+  const gs = 4, g = [];
+  for (let i = 0; i <= gs; i++){ g[i] = []; for (let j = 0; j <= gs; j++) g[i][j] = rng(); }
+  return (u, v) => {
+    const x = Math.min(gs-0.001, Math.max(0, u*gs)), y = Math.min(gs-0.001, Math.max(0, v*gs));
+    const i = Math.floor(x), j = Math.floor(y), fx = x-i, fy = y-j;
+    const sx = fx*fx*(3-2*fx), sy = fy*fy*(3-2*fy);
+    const a = g[i][j]*(1-sx) + g[i+1][j]*sx, b = g[i][j+1]*(1-sx) + g[i+1][j+1]*sx;
+    return a*(1-sy) + b*sy;
+  };
+}
+/* one scene per card; the camera (pan + zoom) survives re-renders */
+function drawScene(cv, site){
+  if (!cv.__cam) cv.__cam = { z:1, px:0, py:0 };
+  if (!cv.__geo) cv.__geo = { COLS:6, ROWS:6, TW:92, TH:46, STEP:13 };
+  renderScene(cv, site, cv.__cam, cv.__geo);
+}
+/* snap a site to the nearest grid cell matching its authored biome - mirrors locate() in locations-3d.js */
+function snapCell(site){
+  const want = site.biome || 'D';
+  const alts = (want === 'S' && site.kind !== undefined && site.kind !== 'camp') ? ['B','s','S'] : [want];
+  const at = (x,z) => { const r = GRID[Math.max(0, Math.min(107, z))]; return r ? (r[Math.max(0, Math.min(107, x))] || 'D') : 'D'; };
+  const cx0 = Math.floor(site.ax/4), cy0 = Math.floor(site.ay/4);
+  if (alts.includes(at(cx0, cy0))) return [cx0, cy0];
+  for (let r2 = 1; r2 <= 14; r2++){
+    for (let dz = -r2; dz <= r2; dz++) for (let dx = -r2; dx <= r2; dx++){
+      if (Math.max(Math.abs(dx), Math.abs(dz)) !== r2) continue;
+      const x = cx0 + dx, z = cy0 + dz;
+      if (x < 5 || x > 102 || z < 5 || z > 102) continue;
+      if (alts.includes(at(x, z))) return [x, z];
+    }
+  }
+  return [cx0, cy0];
+}
+function renderScene(cv, site, cam, geo){
+  cam=cam||cv.__cam||{z:1,px:0,py:0};
+  const generated=terrainFor(site);
+  if(generated){MannaLocationWFC.draw(cv,generated,cam,editOf(site).layers!==false);return;}
+  geo = geo || cv.__geo || { COLS:6, ROWS:6, TW:92, TH:46, STEP:13 };
+  const g = cv.getContext('2d');
+  const W = cv.width, H = cv.height;
+  const rng = mulberry32(hash32(site.id + 'v'));
+  const kind = KIND(site);
+  const COLS = geo.COLS, ROWS = geo.ROWS;
+  const z = cam.z, TW = geo.TW*z, TH = geo.TH*z, STEP = geo.STEP*z;
+  const spanY = (ROWS + COLS - 2) * TH/2 + TH + 4*STEP;
+  const ox = W/2 + cam.px, oy = Math.max(TH, (H - spanY)/2 + TH/2 + 14) + cam.py;
+
+  // centre the mini on the same snapped cell the 3D engine uses, so the card shows the site's real biome (sea, grass, hills...)
+  const [scx, scy] = snapCell(site);
+  const ccx = Math.max(0, Math.min(107, scx));
+  const ccy = Math.max(0, Math.min(107, scy));
+  const codes = [];
+  for (let r = 0; r < ROWS; r++){
+    codes[r] = [];
+    for (let c = 0; c < COLS; c++){
+      const gy = Math.max(0, Math.min(107, ccy + r - (ROWS>>1)));
+      const gx = Math.max(0, Math.min(107, ccx + c - (COLS>>1)));
+      codes[r][c] = GRID[gy][gx];
+    }
+  }
+  const nz = tileNoise(site.id + 'h');
+  const elev = (r, c) => {
+    if (r < 0 || c < 0 || r >= ROWS || c >= COLS) return 0;
+    const k = codes[r][c], n = nz((ccx+c-3)/108, (ccy+r-3)/108);
+    if (k === 'M') return 2 + Math.round(n*2);
+    if (k === 'H') return 1 + (n > 0.6 ? 1 : 0);
+    if ((k === 'D' || k === 'K') && n > 0.84) return 1;
+    return 0;
+  };
+  const water = (r, c) => (r < 0 || c < 0 || r >= ROWS || c >= COLS) ? false : codes[r][c] === 'S' || codes[r][c] === 's';
+  const tileXY = (r, c) => ({ x: ox + (c - r) * TW/2, y: oy + (r + c) * TH/2 - elev(r,c)*STEP });
+
+  g.clearRect(0,0,W,H);
+  const bg = g.createLinearGradient(0,0,0,H);
+  bg.addColorStop(0,'#1a1208'); bg.addColorStop(.45,'#160f07'); bg.addColorStop(1,'#0f0a04');
+  g.fillStyle = bg; g.fillRect(0,0,W,H);
+  g.save();
+  g.beginPath(); g.rect(0,0,W,H); g.clip();
+
+  /* ground: the real cells */
+  for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++){
+    const e = elev(r,c), k = codes[r][c];
+    const { x, y } = tileXY(r,c);
+    const wat = water(r,c);
+    const pal = ISO_PAL[k] || ISO_PAL.D;
+    const col = shade(pal[(r*7+c*13)%pal.length], nz((ccx+c)/31, (ccy+r)/31)*0.16 - 0.08);
+    const dn = (rr,cc) => (rr<0||cc<0||rr>=ROWS||cc>=COLS) ? e : elev(rr,cc);
+    const dS = e - dn(r+1,c), dE = e - dn(r,c+1);
+    if (dS > 0){
+      g.fillStyle = shade(pal[1], -0.36);
+      g.beginPath(); g.moveTo(x-TW/2, y); g.lineTo(x, y+TH/2); g.lineTo(x, y+TH/2+dS*STEP); g.lineTo(x-TW/2, y+dS*STEP); g.closePath(); g.fill();
+      g.strokeStyle = 'rgba(60,40,20,.28)'; g.lineWidth = 1;
+      for (let st = 1; st <= dS; st++){ g.beginPath(); g.moveTo(x-TW/2+2, y+st*STEP); g.lineTo(x-2, y+TH/4+st*STEP); g.stroke(); }
+    }
+    if (dE > 0){
+      g.fillStyle = shade(pal[1], -0.5);
+      g.beginPath(); g.moveTo(x+TW/2, y); g.lineTo(x, y+TH/2); g.lineTo(x, y+TH/2+dE*STEP); g.lineTo(x+TW/2, y+dE*STEP); g.closePath(); g.fill();
+    }
+    g.fillStyle = col;
+    g.beginPath(); g.moveTo(x, y-TH/2); g.lineTo(x+TW/2, y); g.lineTo(x, y+TH/2); g.lineTo(x-TW/2, y); g.closePath(); g.fill();
+    g.strokeStyle = 'rgba(70,44,20,.09)'; g.lineWidth = 1; g.stroke();
+    if (wat){
+      g.fillStyle = 'rgba(150,230,245,.16)'; g.fill();
+      g.fillStyle = 'rgba(255,255,255,.13)';
+      g.beginPath(); g.ellipse(x + (rng()-0.5)*16, y + (rng()-0.5)*5, 12, 3, 0, 0, 7); g.fill();
+      if (!water(r+1,c) || !water(r,c+1)){
+        g.strokeStyle = 'rgba(240,248,250,.4)'; g.lineWidth = 1.4;
+        g.beginPath(); g.moveTo(x-TW/2+4, y+TH/4); g.quadraticCurveTo(x, y+TH/2+3, x+TW/2-4, y+TH/4); g.stroke();
+      }
+    } else if (k === 'K' || k === 'D'){
+      g.strokeStyle = 'rgba(120,80,40,.14)'; g.lineWidth = 1;
+      for (let rp = 0; rp < 2; rp++){
+        const yy = y - 5 + rp*9;
+        g.beginPath(); g.moveTo(x-16, yy); g.quadraticCurveTo(x, yy-3.5, x+16, yy); g.stroke();
+      }
+      if (k === 'D' && rng() < 0.3){ g.fillStyle = 'rgba(120,90,50,.4)'; g.fillRect(x+(rng()-0.5)*20, y+(rng()-0.5)*9, 1.8, 1.8); }
+    } else if (k === 'C' && rng() < 0.3){
+      g.strokeStyle = 'rgba(124,143,78,.5)'; g.lineWidth = 1.2;
+      g.beginPath(); g.moveTo(x-5, y+2); g.lineTo(x-2.5, y-1.5); g.moveTo(x+2.5, y+2); g.lineTo(x+5, y-1.5); g.stroke();
+    } else if (k === 'G' && rng() < 0.4){
+      g.fillStyle = 'rgba(90,130,60,.3)';
+      g.beginPath(); g.ellipse(x, y, 10, 3.6, 0, 0, 7); g.fill();
+    } else if ((k === 'M' || k === 'H') && rng() < 0.3){
+      g.fillStyle = 'rgba(60,44,30,.35)'; g.fillRect(x+(rng()-0.5)*24, y+(rng()-0.5)*9, 2.2, 1.8);
+    }
+  }
+
+  /* props: [r, c, draw-at-origin] painted in order, scaled with the camera */
+  const props = [];
+  const flat = [];
+  for (let r = 1; r < ROWS-1; r++) for (let c = 1; c < COLS-1; c++){
+    if (!water(r,c) && elev(r,c) === 0 && codes[r][c] !== 'K') flat.push([r,c]);
+  }
+  flat.sort((a,b) => (Math.abs(a[0]-ROWS/2)+Math.abs(a[1]-COLS/2)) - (Math.abs(b[0]-ROWS/2)+Math.abs(b[1]-COLS/2)));
+  const near = flat.slice();
+  const pick = () => near.length ? near.splice(Math.floor(rng()*Math.min(6,near.length)),1)[0] || near.pop() : null;
+  const take = (fn) => { const rc = pick(); if (rc) props.push([rc[0], rc[1], fn]); };
+
+  if (kind === 'camp'){
+    const big = COLS >= 8;
+    /* the camp centres on the most central dry cell — dunes and low rises are fine */
+    const dry = [];
+    for (let r = 1; r < ROWS-1; r++) for (let c = 1; c < COLS-1; c++) if (!water(r,c)) dry.push([r,c]);
+    dry.sort((a,b) => (Math.abs(a[0]-ROWS/2)+Math.abs(a[1]-COLS/2)) - (Math.abs(b[0]-ROWS/2)+Math.abs(b[1]-COLS/2)));
+    const mid = dry[0] || [ROWS>>1, COLS>>1];
+    props.push([mid[0], mid[1], (g2) => drawTabernacle(g2, big ? 1 : .55, rng)]);
+    /* the pillar of cloud and fire stands over the court in every camping scene */
+    props.push([mid[0], mid[1], (g2) => drawPillar(g2, rng)]);
+    /* tribal quarters: rings of tents sized to the population, fires between them, banners on the outer ring */
+    const nTents = Math.min(tentsFor(site), big ? 30 : 12);
+    const spots = [];
+    for (let ring = 2; ring <= (big ? 4 : 2) && spots.length < nTents; ring++){
+      for (let dr = -ring; dr <= ring && spots.length < nTents; dr++)
+        for (let dc = -ring; dc <= ring && spots.length < nTents; dc++){
+          if (Math.max(Math.abs(dr), Math.abs(dc)) !== ring) continue;
+          const r = mid[0]+dr, c = mid[1]+dc;
+          if (r < 1 || c < 1 || r > ROWS-2 || c > COLS-2) continue;
+          if (!water(r,c)) spots.push([r,c]);
+        }
+    }
+    const trims = ['#7a2320','#2e4a6b','#3d5a35','#8a6a2a'];
+    spots.forEach(([r,c], i) => {
+      const ring = Math.max(Math.abs(r-mid[0]), Math.abs(c-mid[1]));
+      if (ring === 2 && i % 2 === 0) props.push([r, c, (g2) => drawMarquee(g2, rng, trims[i%4])]);
+      else if (i % 6 === 5) props.push([r, c, (g2) => drawDome(g2, rng)]);
+      else props.push([r, c, (g2) => drawTent(g2, rng, rng() < 0.5 ? '#b89b6a' : '#4a3a26')]);
+      if (i % 2 === 1){
+        const fr = r + (c > mid[1] ? 1 : -1);
+        if (fr >= 0 && fr < ROWS && !water(fr, c)) props.push([fr, c, (g2) => drawFire(g2, big ? 1 : 0.8)]);
+      }
+      if (i % 5 === 4){
+        const br = r + (r < mid[0] ? -1 : 1);
+        if (br >= 0 && br < ROWS && !water(br, c)) props.push([br, c, (g2) => drawBanner(g2, trims[i%4])]);
+      }
+    });
+    if (site.qualities.water >= 3) take((g2) => drawWell(g2));
+    else if (site.qualities.water >= 2) take((g2) => drawWell(g2));
+    take((g2) => drawPen(g2, rng));
+    if (big) take((g2) => drawPen(g2, rng));
+    for (let i = 0; i < (big ? 14 : 8); i++) take((g2) => drawPerson(g2, rng));
+    for (let i = 0; i < (big ? 10 : 5); i++) take((g2) => drawSheep(g2, rng));
+    for (let i = 0; i < (big ? 16 : 8); i++) take((g2) => {
+      g2.fillStyle = 'rgba(255,224,130,.95)';
+      const sx = (rng()-0.5)*14, sy = -4 + (rng()-0.5)*10;
+      g2.fillRect(sx-0.7, sy-2.6, 1.4, 5.2); g2.fillRect(sx-2.6, sy-0.7, 5.2, 1.4);
+    });
+  } else if (kind === 'battle'){
+    const btrims = ['#7a2320','#8a6a2a','#5a2320'];
+    for (let i = 0; i < 6; i++) take((g2) => drawMarquee(g2, rng, btrims[i%3]));
+    for (let i = 0; i < 4; i++) take((g2) => drawTent(g2, rng, '#7a3b30'));
+    for (let i = 0; i < 9; i++) take((g2) => drawSpear(g2, rng));
+    for (let i = 0; i < 3; i++) take((g2) => drawFire(g2, 0.95));
+    for (let i = 0; i < 3; i++) take((g2) => drawPerson(g2, rng));
+    const bc = flat[Math.floor(flat.length/2)] || [3,3];
+    props.push([bc[0], bc[1], (g2) => drawBanner(g2, '#5a2320')]);
+    const tr2 = flat[flat.length-1] || [4,4];
+    props.push([tr2[0], tr2[1], (g2) => drawTower(g2)]);
+    for (let i = 0; i < 4; i++) take((g2) => drawPerson(g2, rng));
+  } else {
+    for (let i = 0; i < 2; i++) take((g2) => drawTent(g2, rng, '#a8916a'));
+    props.push([(flat[0]||[3,3])[0], (flat[0]||[3,3])[1], (g2) => drawFire(g2, 0.8)]);
+    const rc = flat[flat.length-1] || [4,4];
+    props.push([rc[0], rc[1], (g2) => drawTower(g2)]);
+  }
+
+  /* vegetation and rocks, straight from the terrain codes */
+  for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++){
+    const k = codes[r][c];
+    if (water(r,c)) continue;
+    if (elev(r,c) > 0){
+      if (k === 'H' && rng() < 0.25) props.push([r, c, (g2) => drawConifer(g2, rng)]);
+      continue;
+    }
+    if (k === 'O' && rng() < 0.7) props.push([r, c, (g2) => drawPalm(g2, rng)]);
+    else if ((k === 'C' || k === 'G') && rng() < 0.2) props.push([r, c, (g2) => drawAcacia(g2, rng)]);
+    else if ((k === 'H' || k === 'M' || k === 'D') && rng() < 0.16) props.push([r, c, (g2) => drawRock(g2, rng)]);
+    else if (k === 'B'){
+      if (rng() < 0.18) props.push([r, c, (g2) => drawPalm(g2, rng)]);
+      else if (rng() < 0.4) props.push([r, c, (g2) => drawReeds(g2, rng)]);
+    }
+  }
+  const pf = geo.TW / 92;   /* props scale with the tile size */
+  props.sort((a,b) => (a[0]+a[1]) - (b[0]+b[1]));
+  for (const [r, c, fn] of props){
+    const { x, y } = tileXY(r, c);
+    g.save(); g.translate(x, y - 2*z); g.scale(z*pf, z*pf);
+    fn(g);
+    g.restore();
+  }
+  const amb = g.createRadialGradient(W/2, H*0.45, 40, W/2, H*0.5, Math.max(W, H)*0.72);
+  amb.addColorStop(0, 'rgba(255,196,120,.10)');
+  amb.addColorStop(0.6, 'rgba(255,180,100,.03)');
+  amb.addColorStop(1, 'rgba(15,8,0,.30)');
+  g.fillStyle = amb; g.fillRect(0, 0, W, H);
+  g.restore();
+}
+
+function drawTent(g, rng, cloth){
+  const w = 30 + rng()*8, h = 23 + rng()*6;
+  g.fillStyle = 'rgba(0,0,0,.4)';
+  g.beginPath(); g.ellipse(0, 3, w*0.66, 6, 0, 0, 7); g.fill();
+  g.fillStyle = cloth;
+  g.strokeStyle = 'rgba(24,14,8,.95)'; g.lineWidth = 1.4;
+  g.beginPath(); g.moveTo(-w/2, 0); g.quadraticCurveTo(-w*0.3, -h*0.75, 0, -h); g.quadraticCurveTo(w*0.3, -h*0.75, w/2, 0); g.closePath(); g.fill(); g.stroke();
+  g.strokeStyle = 'rgba(0,0,0,.28)'; g.lineWidth = 1;
+  [-0.34, 0, 0.34].forEach(t => { g.beginPath(); g.moveTo(0, -h); g.quadraticCurveTo(w*t, -h*0.55, w*t, 0); g.stroke(); });
+  g.fillStyle = 'rgba(255,228,168,.15)';
+  g.beginPath(); g.moveTo(0, -h); g.quadraticCurveTo(-w*0.32, -h*0.7, -w/2, 0); g.lineTo(-w*0.14, 0); g.quadraticCurveTo(-w*0.2, -h*0.6, 0, -h); g.closePath(); g.fill();
+  g.fillStyle = '#1d1209';
+  g.beginPath(); g.moveTo(-3.6, 0); g.lineTo(0, -h*0.52); g.lineTo(3.6, 0); g.closePath(); g.fill();
+  g.fillStyle = 'rgba(255,192,92,.55)';
+  g.beginPath(); g.moveTo(-2, -1); g.lineTo(0, -h*0.42); g.lineTo(2, -1); g.closePath(); g.fill();
+  if (rng() < 0.45){
+    g.strokeStyle = '#3a2a18'; g.lineWidth = 1.2;
+    g.beginPath(); g.moveTo(0, -h); g.lineTo(0, -h-9); g.stroke();
+    g.fillStyle = ['#c98a3a','#9a3a2a','#3d5a35'][Math.floor(rng()*3)];
+    g.beginPath(); g.moveTo(0, -h-9); g.lineTo(7.5, -h-7); g.lineTo(0, -h-5); g.closePath(); g.fill();
+  }
+}
+/* long tribal marquee — the dark quarter tents with coloured trim, like the game */
+function drawMarquee(g, rng, trim){
+  const L = 30 + rng()*9, H = 14 + rng()*4;
+  g.fillStyle = 'rgba(0,0,0,.42)';
+  g.beginPath(); g.ellipse(0, 3, L*0.8, 6, 0, 0, 7); g.fill();
+  g.save(); g.rotate(-0.415);
+  g.fillStyle = '#33281b';
+  g.strokeStyle = 'rgba(20,12,6,.95)'; g.lineWidth = 1.3;
+  g.beginPath();
+  g.moveTo(-L, 1.5);
+  g.quadraticCurveTo(-L*0.85, -H, 0, -H-3.5);
+  g.quadraticCurveTo(L*0.85, -H, L, 1.5);
+  g.quadraticCurveTo(0, 6, -L, 1.5);
+  g.closePath(); g.fill(); g.stroke();
+  g.strokeStyle = 'rgba(0,0,0,.32)'; g.lineWidth = 1;
+  for (let k = -2; k <= 2; k++){
+    g.beginPath(); g.moveTo(k*L/2.6, -H*0.7); g.quadraticCurveTo(k*L/2.6, -H*0.3, k*L/2.85, 1.5); g.stroke();
+  }
+  g.strokeStyle = 'rgba(255,228,168,.13)'; g.lineWidth = 2;
+  g.beginPath(); g.moveTo(-L*0.8, -H*0.55); g.quadraticCurveTo(0, -H-3, L*0.8, -H*0.55); g.stroke();
+  g.strokeStyle = trim; g.lineWidth = 2.2;
+  g.beginPath(); g.moveTo(-L, 1.5); g.quadraticCurveTo(0, 6, L, 1.5); g.stroke();
+  g.restore();
+  g.strokeStyle = '#2a1c10'; g.lineWidth = 1.3;
+  g.beginPath(); g.moveTo(-L*0.94, 0); g.lineTo(-L*0.94, -16); g.moveTo(L*0.94, 0); g.lineTo(L*0.94, -16); g.stroke();
+  g.fillStyle = trim;
+  g.beginPath(); g.moveTo(-L*0.94, -16); g.lineTo(-L*0.94+7, -13.5); g.lineTo(-L*0.94, -11.5); g.closePath(); g.fill();
+  g.beginPath(); g.moveTo(L*0.94, -16); g.lineTo(L*0.94+7, -13.5); g.lineTo(L*0.94, -11.5); g.closePath(); g.fill();
+}
+function drawDome(g, rng){
+  const w = 26 + rng()*6, h = 15 + rng()*4;
+  g.fillStyle = 'rgba(0,0,0,.4)';
+  g.beginPath(); g.ellipse(0, 2.5, w*0.6, 5, 0, 0, 7); g.fill();
+  g.fillStyle = '#bfa87c';
+  g.strokeStyle = 'rgba(42,26,16,.9)'; g.lineWidth = 1.3;
+  g.beginPath(); g.ellipse(0, 0, w/2, h, 0, Math.PI, Math.PI*2); g.closePath(); g.fill(); g.stroke();
+  g.strokeStyle = 'rgba(0,0,0,.22)'; g.lineWidth = 1;
+  [-0.45, 0, 0.45].forEach(t => {
+    g.beginPath(); g.moveTo(w/2*t, -0.5); g.quadraticCurveTo(w/2*t*0.5, -h*0.85, 0, -h); g.stroke();
+  });
+  g.fillStyle = '#241708';
+  g.beginPath(); g.ellipse(0, 0, w*0.15, h*0.42, 0, 0, Math.PI); g.closePath(); g.fill();
+  g.strokeStyle = '#3a2a18'; g.lineWidth = 1.2;
+  g.beginPath(); g.moveTo(0, -h); g.lineTo(0, -h-5); g.stroke();
+  g.fillStyle = '#d9a83e';
+  g.beginPath(); g.arc(0, -h-6, 1.6, 0, 7); g.fill();
+}
+function drawPalm(g, rng){
+  const h = 22 + rng()*10, lean = (rng()-0.5)*12;
+  g.fillStyle = 'rgba(0,0,0,.32)';
+  g.beginPath(); g.ellipse(0, 2, 8, 3, 0, 0, 7); g.fill();
+  g.strokeStyle = '#7a5a34'; g.lineWidth = 3;
+  g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(lean*0.35, -h*0.6, lean, -h); g.stroke();
+  g.strokeStyle = 'rgba(50,32,16,.4)'; g.lineWidth = 1;
+  for (let k = 1; k < 5; k++){
+    g.beginPath(); g.moveTo(lean*(k/5)*0.35 - 1.5, -h*k/5); g.lineTo(lean*(k/5) + 1.5, -h*k/5); g.stroke();
+  }
+  const tx = lean, ty = -h;
+  for (let k = 0; k < 7; k++){
+    const a = Math.PI + (k/6)*Math.PI + (rng()-0.5)*0.14;
+    const fl = 11 + rng()*6;
+    g.strokeStyle = k%2 ? '#4e7a3a' : '#5c8a44'; g.lineWidth = 2.4;
+    g.beginPath(); g.moveTo(tx, ty);
+    g.quadraticCurveTo(tx + Math.cos(a)*fl*0.55, ty + Math.sin(a)*fl*0.55 - 2.5, tx + Math.cos(a)*fl, ty + Math.sin(a)*fl + 4);
+    g.stroke();
+  }
+  g.fillStyle = '#8a6a34';
+  g.beginPath(); g.arc(tx, ty+2, 2.2, 0, 7); g.fill();
+}
+function drawSheep(g, rng){
+  g.fillStyle = 'rgba(0,0,0,.3)';
+  g.beginPath(); g.ellipse(0, 1.6, 5, 2, 0, 0, 7); g.fill();
+  g.strokeStyle = '#2a1c10'; g.lineWidth = 1;
+  g.beginPath(); g.moveTo(-2.4, 1); g.lineTo(-2.4, -1.6); g.moveTo(2.4, 1); g.lineTo(2.4, -1.6); g.stroke();
+  g.fillStyle = '#e6ddc8';
+  g.beginPath(); g.ellipse(0, -2.6, 4.4, 3, 0, 0, 7); g.fill();
+  g.fillStyle = '#3a2a1a';
+  g.beginPath(); g.ellipse(-4.2, -3.4, 1.7, 1.4, 0, 0, 7); g.fill();
+}
+function drawWell(g){
+  g.fillStyle = 'rgba(0,0,0,.3)'; g.beginPath(); g.ellipse(0, 2, 8, 3, 0, 0, 7); g.fill();
+  g.strokeStyle = '#8a7146'; g.lineWidth = 2.4;
+  g.beginPath(); g.ellipse(0, 0, 6.4, 3, 0, 0, 7); g.stroke();
+  g.fillStyle = '#4a86a8'; g.beginPath(); g.ellipse(0, 0, 4.8, 2.1, 0, 0, 7); g.fill();
+  g.strokeStyle = '#6d5330'; g.lineWidth = 1.6;
+  g.beginPath(); g.moveTo(-5, 0); g.lineTo(-5, -12); g.moveTo(5, 0); g.lineTo(5, -12); g.stroke();
+  g.fillStyle = '#7a5a34'; g.fillRect(-7, -14, 14, 3);
+}
+function drawPen(g, rng){
+  /* fenced flock pen with sheep inside */
+  g.save(); g.rotate(-0.415);
+  g.strokeStyle = 'rgba(109,83,48,.95)'; g.lineWidth = 1.8;
+  const w = 30, h = 20;
+  g.strokeRect(-w/2, -h/2, w, h);
+  g.lineWidth = 1.1;
+  for (let x = -w/2+5; x < w/2; x += 5){ g.beginPath(); g.moveTo(x, -h/2); g.lineTo(x, h/2); g.stroke(); }
+  g.restore();
+  for (let i = 0; i < 4; i++){
+    g.save(); g.translate((rng()-0.5)*22, (rng()-0.5)*12 - 4); drawSheep(g, rng); g.restore();
+  }
+}
+function drawWell(g){
+  g.fillStyle = 'rgba(0,0,0,.35)';
+  g.beginPath(); g.ellipse(0, 2, 10, 4, 0, 0, 7); g.fill();
+  g.fillStyle = '#9a8b74';
+  g.beginPath(); g.ellipse(0, 0, 9, 4.4, 0, 0, 7); g.fill();
+  g.fillStyle = '#22323a';
+  g.beginPath(); g.ellipse(0, -0.6, 6, 2.6, 0, 0, 7); g.fill();
+  g.fillStyle = 'rgba(110,200,220,.7)';
+  g.beginPath(); g.ellipse(0, -0.8, 4.4, 1.7, 0, 0, 7); g.fill();
+  g.strokeStyle = '#5a4326'; g.lineWidth = 1.6;
+  g.beginPath(); g.moveTo(-5, -1); g.lineTo(-5, -12); g.moveTo(5, -1); g.lineTo(5, -12); g.stroke();
+  g.fillStyle = '#7a5a34'; g.fillRect(-7, -14, 14, 2.4);
+}
+function drawTabernacle(g, court, rng){
+  if (court){
+    const cs = court === true ? 1 : court;
+    g.save(); g.scale(cs, cs);
+    const A = 72, B = 42;
+    const corners = [[-A, 2], [0, -B], [A, 2], [0, B+4]];
+    g.fillStyle = 'rgba(255,240,210,.12)';
+    g.beginPath(); g.moveTo(-A, 2); g.lineTo(0, -B); g.lineTo(A, 2); g.lineTo(0, B+4); g.closePath(); g.fill();
+    g.strokeStyle = 'rgba(238,234,222,.85)'; g.lineWidth = 1.5;
+    for (let e = 0; e < 4; e++){
+      const [x1, y1] = corners[e], [x2, y2] = corners[(e+1)%4];
+      g.beginPath(); g.moveTo(x1, y1-6); g.lineTo(x2, y2-6); g.stroke();
+      g.beginPath(); g.moveTo(x1, y1-10); g.lineTo(x2, y2-10); g.stroke();
+      for (let k = 0; k < 5; k++){
+        const t = k/5, px2 = x1 + (x2-x1)*t, py2 = y1 + (y2-y1)*t;
+        g.strokeStyle = 'rgba(242,239,228,.95)'; g.lineWidth = 1.6;
+        g.beginPath(); g.moveTo(px2, py2); g.lineTo(px2, py2-11); g.stroke();
+        g.fillStyle = '#f2efe4';
+        g.beginPath(); g.arc(px2, py2-11.5, 1.2, 0, 7); g.fill();
+      }
+    }
+    g.restore();
+  }
+  /* the sanctuary tent: dark marquee, gold crown rail, red entry curtain */
+  const L = 30, H = 17;
+  g.fillStyle = 'rgba(0,0,0,.45)';
+  g.beginPath(); g.ellipse(0, 5, L*0.9, 8, 0, 0, 7); g.fill();
+  g.save(); g.rotate(-0.415);
+  g.fillStyle = '#3a2c1c';
+  g.strokeStyle = 'rgba(20,12,6,.95)'; g.lineWidth = 1.4;
+  g.beginPath();
+  g.moveTo(-L, 1.5); g.quadraticCurveTo(-L*0.85, -H, 0, -H-5); g.quadraticCurveTo(L*0.85, -H, L, 1.5); g.quadraticCurveTo(0, 7, -L, 1.5);
+  g.closePath(); g.fill(); g.stroke();
+  g.strokeStyle = 'rgba(0,0,0,.3)'; g.lineWidth = 1;
+  for (let k = -3; k <= 3; k++){ g.beginPath(); g.moveTo(k*L/3.6, -H*0.72); g.quadraticCurveTo(k*L/3.6, -H*0.3, k*L/3.9, 1.5); g.stroke(); }
+  g.strokeStyle = '#d9a83e'; g.lineWidth = 2;
+  g.beginPath(); g.moveTo(-L*0.85, -H*0.42); g.quadraticCurveTo(0, -H-4.5, L*0.85, -H*0.42); g.stroke();
+  g.restore();
+  g.fillStyle = '#8a2320';
+  g.beginPath(); g.moveTo(-9, 2); g.lineTo(-4.5, -8); g.lineTo(4.5, -8); g.lineTo(9, 2); g.closePath(); g.fill();
+  g.fillStyle = 'rgba(232,184,74,.85)';
+  g.fillRect(-1.1, -7, 2.2, 9);
+  /* altar of burnt offering and the bronze laver, in the court */
+  g.fillStyle = 'rgba(0,0,0,.35)'; g.beginPath(); g.ellipse(27, 11, 8, 3, 0, 0, 7); g.fill();
+  g.fillStyle = '#8a6425'; g.fillRect(21, 1, 12, 8);
+  g.fillStyle = '#c29a45'; g.fillRect(21, 1, 12, 3.4);
+  g.fillStyle = '#e8c87a'; g.fillRect(22.5, 2.2, 9, 1.6);
+  g.fillStyle = 'rgba(0,0,0,.3)'; g.beginPath(); g.ellipse(-24, 8, 7, 2.6, 0, 0, 7); g.fill();
+  g.fillStyle = '#7e6a3e'; g.beginPath(); g.ellipse(-24, 5, 6.4, 3, 0, 0, 7); g.fill();
+  g.fillStyle = '#5f92a8'; g.beginPath(); g.ellipse(-24, 4.4, 4.6, 2, 0, 0, 7); g.fill();
+}
+function drawPillar(g, rng){
+  /* the pillar over the court: cloud by day with the fire glowing at its heart */
+  const H = 66;
+  g.fillStyle = 'rgba(255,240,200,.14)';
+  g.beginPath(); g.ellipse(0, 0, 27, 9, 0, 0, 7); g.fill();
+  const glow = g.createLinearGradient(0, 0, 0, -H);
+  glow.addColorStop(0, 'rgba(255,246,220,.8)');
+  glow.addColorStop(.55, 'rgba(255,238,196,.44)');
+  glow.addColorStop(1, 'rgba(255,224,160,0)');
+  g.fillStyle = glow;
+  g.beginPath();
+  g.moveTo(-9, 0);
+  g.quadraticCurveTo(-13.5, -H*.35, -8, -H*.62);
+  g.quadraticCurveTo(-6, -H*.85, 0, -H);
+  g.quadraticCurveTo(6, -H*.85, 8, -H*.62);
+  g.quadraticCurveTo(13.5, -H*.35, 9, 0);
+  g.closePath(); g.fill();
+  g.fillStyle = 'rgba(250,242,224,.5)';
+  [[0,-H*.16,10],[0,-H*.34,8.6],[0,-H*.52,7.2],[0,-H*.7,5.4],[0,-H*.85,3.8]].forEach(p => {
+    g.beginPath(); g.ellipse(p[0] + (rng()-0.5)*3.4, p[1], p[2], p[2]*.62, 0, 0, 7); g.fill();
+  });
+  const fg = g.createRadialGradient(0, -H*.88, 1, 0, -H*.88, 17);
+  fg.addColorStop(0, 'rgba(255,196,96,.95)');
+  fg.addColorStop(.45, 'rgba(255,152,62,.42)');
+  fg.addColorStop(1, 'rgba(255,120,40,0)');
+  g.fillStyle = fg;
+  g.beginPath(); g.arc(0, -H*.88, 17, 0, 7); g.fill();
+  g.fillStyle = 'rgba(255,232,170,.95)';
+  g.beginPath(); g.moveTo(-2.6, -H*.8); g.quadraticCurveTo(0, -H*1.02, 2.6, -H*.8); g.quadraticCurveTo(0, -H*.72, -2.6, -H*.8); g.closePath(); g.fill();
+}
+function drawPerson(g, rng){
+  const robe = ['#d8c9a8','#b9805a','#a9a07a','#c7b08a'][Math.floor(rng()*4)];
+  g.fillStyle = 'rgba(0,0,0,.3)';
+  g.beginPath(); g.ellipse(0, 1.4, 3, 1.2, 0, 0, 7); g.fill();
+  g.fillStyle = robe;
+  g.beginPath(); g.moveTo(-2.2, 1); g.lineTo(0, -6); g.lineTo(2.2, 1); g.closePath(); g.fill();
+  g.fillStyle = '#e8c9a0';
+  g.beginPath(); g.arc(0, -7, 1.8, 0, 7); g.fill();
+}
+function drawTower(g){
+  g.fillStyle = 'rgba(0,0,0,.35)';
+  g.beginPath(); g.ellipse(0, 2, 9, 3.6, 0, 0, 7); g.fill();
+  g.strokeStyle = '#6d5330'; g.lineWidth = 2;
+  g.beginPath(); g.moveTo(-4, 0); g.lineTo(-3, -16); g.moveTo(4, 0); g.lineTo(3, -16); g.stroke();
+  g.fillStyle = '#8a6f48';
+  g.fillRect(-7, -20, 14, 4);
+  g.fillStyle = '#2a1a10';
+  g.fillRect(-1.2, -13, 2.4, 5);
+}
+function drawConifer(g, rng){
+  const h = 13 + rng()*8;
+  g.fillStyle = 'rgba(0,0,0,.3)';
+  g.beginPath(); g.ellipse(0, 1.5, 5.5, 2.2, 0, 0, 7); g.fill();
+  g.strokeStyle = '#6d5330'; g.lineWidth = 2;
+  g.beginPath(); g.moveTo(0, 0); g.lineTo(0, -h*0.5); g.stroke();
+  g.fillStyle = '#4e6b4a';
+  for (let k = 0; k < 3; k++){
+    g.beginPath(); g.moveTo(0, -h-6+k*5); g.lineTo(-6+k, -h*0.5+3+k*4); g.lineTo(6-k, -h*0.5+3+k*4); g.closePath(); g.fill();
+  }
+}
+function drawAcacia(g, rng){
+  const h = 12 + rng()*9;
+  g.fillStyle = 'rgba(0,0,0,.32)';
+  g.beginPath(); g.ellipse(0, 1.5, 6, 2.4, 0, 0, 7); g.fill();
+  g.strokeStyle = '#6d5330'; g.lineWidth = 2;
+  g.beginPath(); g.moveTo(0, 0); g.lineTo(0, -h); g.stroke();
+  g.fillStyle = '#7c8f4e';
+  g.beginPath(); g.ellipse(0, -h-2, 9, 3.6, 0, 0, 7); g.fill();
+  g.fillStyle = 'rgba(140,160,90,.7)';
+  g.beginPath(); g.ellipse(-3, -h-4, 4.5, 2, 0, 0, 7); g.fill();
+}
+function drawRock(g, rng){
+  const w = 6 + rng()*7;
+  g.fillStyle = 'rgba(0,0,0,.3)';
+  g.beginPath(); g.ellipse(0, 1.5, w*0.8, 2.6, 0, 0, 7); g.fill();
+  g.fillStyle = '#9a8b74';
+  g.strokeStyle = 'rgba(60,44,30,.8)'; g.lineWidth = 1;
+  g.beginPath(); g.moveTo(-w, 0); g.lineTo(-w*0.5, -w*0.7); g.lineTo(w*0.3, -w*0.55); g.lineTo(w, 0); g.closePath(); g.fill(); g.stroke();
+  g.fillStyle = 'rgba(255,255,255,.12)';
+  g.beginPath(); g.moveTo(-w*0.5, -w*0.7); g.lineTo(w*0.3, -w*0.55); g.lineTo(0, -w*0.1); g.closePath(); g.fill();
+}
+function drawReeds(g, rng){
+  g.strokeStyle = 'rgba(110,130,80,.75)'; g.lineWidth = 1.2;
+  for (let k = -2; k <= 2; k++){
+    g.beginPath(); g.moveTo(k*2.2, 2);
+    g.quadraticCurveTo(k*2.6, -3, k*3.4, -6-Math.abs(k)*1.4);
+    g.stroke();
+  }
+}
+function drawSpear(g, rng){
+  g.strokeStyle = '#6d5330'; g.lineWidth = 1.6;
+  g.beginPath(); g.moveTo(-6, 3); g.lineTo(6, -11); g.stroke();
+  g.fillStyle = '#b9b2a4';
+  g.beginPath(); g.moveTo(6, -11); g.lineTo(8.6, -13.4); g.lineTo(7.2, -9.2); g.closePath(); g.fill();
+}
+function drawBanner(g, col){
+  g.strokeStyle = '#3a2a18'; g.lineWidth = 2;
+  g.beginPath(); g.moveTo(0, 2); g.lineTo(0, -24); g.stroke();
+  g.fillStyle = col;
+  g.beginPath(); g.moveTo(0, -24); g.lineTo(15, -20); g.lineTo(0, -16); g.closePath(); g.fill();
+  g.strokeStyle = 'rgba(232,184,74,.8)'; g.lineWidth = 1;
+  g.beginPath(); g.moveTo(0, -24); g.lineTo(15, -20); g.stroke();
+  g.fillStyle = 'rgba(232,184,74,.9)';
+  g.beginPath(); g.arc(0, -25, 1.6, 0, 7); g.fill();
+}
+function drawFire(g, scale){
+  scale = scale || 1;
+  const glow = g.createRadialGradient(0, -6, 1, 0, -6, 24*scale);
+  glow.addColorStop(0, 'rgba(255,176,64,.55)'); glow.addColorStop(0.5, 'rgba(255,150,50,.22)'); glow.addColorStop(1, 'rgba(255,150,50,0)');
+  g.fillStyle = glow;
+  g.beginPath(); g.arc(0, -6, 24*scale, 0, 7); g.fill();
+  g.strokeStyle = '#4a3418'; g.lineWidth = 2.6; g.lineCap = 'round';
+  g.beginPath(); g.moveTo(-7*scale, 1); g.lineTo(7*scale, -4); g.moveTo(7*scale, 1); g.lineTo(-7*scale, -4); g.stroke();
+  g.lineCap = 'butt';
+  g.fillStyle = '#e2543a';
+  g.beginPath(); g.moveTo(-6*scale, 0); g.quadraticCurveTo(-8*scale, -10*scale, -1.5*scale, -15*scale); g.quadraticCurveTo(0, -17*scale, 1.5*scale, -14*scale); g.quadraticCurveTo(8*scale, -9*scale, 6*scale, 0); g.closePath(); g.fill();
+  g.fillStyle = '#f4a950';
+  g.beginPath(); g.moveTo(-4*scale, 0); g.quadraticCurveTo(-5.5*scale, -8*scale, 0, -13*scale); g.quadraticCurveTo(5.5*scale, -8*scale, 4*scale, 0); g.closePath(); g.fill();
+  g.fillStyle = '#ffd989';
+  g.beginPath(); g.moveTo(-2*scale, 0); g.quadraticCurveTo(-2.6*scale, -5*scale, 0, -8*scale); g.quadraticCurveTo(2.6*scale, -5*scale, 2*scale, 0); g.closePath(); g.fill();
+  g.fillStyle = 'rgba(255,220,140,.9)';
+  g.fillRect(-0.8*scale, -18*scale, 1.6, 2); g.fillRect(4*scale, -14*scale, 1.4, 1.6); g.fillRect(-5*scale, -12*scale, 1.4, 1.6);
+}
+/* ---------- fullscreen scene view ---------- */
+function ensureSceneModal(){
+  let m = document.getElementById('sceneModal');
+  if (m) return m;
+  m = document.createElement('div');
+  m.id = 'sceneModal';
+  m.hidden = true;
+  m.innerHTML =
+    '<div class="sm-plate"><b id="sm-kind"></b><span id="sm-name"></span><i id="sm-scr"></i></div>' +
+    '<div id="sceneHost"><canvas id="sceneBig"></canvas></div>' +
+    '<div class="sm-chips" id="sm-chips"></div>' +
+    '<div class="sm-controls">' +
+      '<button data-sm="in" aria-label="Zoom in">+</button>' +
+      '<button data-sm="out" aria-label="Zoom out">&minus;</button>' +
+      '<button data-sm="left" aria-label="Orbit left">&#8634;&#8592;</button>' +
+      '<button data-sm="right" aria-label="Orbit right">&#8594;&#8634;</button>' +
+      '<button data-sm="panup" aria-label="Pan up">&uarr;</button>' +
+      '<button data-sm="pandown" aria-label="Pan down">&darr;</button>' +
+      '<button data-sm="panleft" aria-label="Pan left">&larr;</button>' +
+      '<button data-sm="panright" aria-label="Pan right">&rarr;</button>' +
+      '<button data-sm="reset" aria-label="Reset view">&#8634;</button>' +
+      '<button data-sm="edit" aria-label="Edit scene">&#9998;</button>' +
+      '<button data-sm="close" aria-label="Close">&times;</button>' +
+    '</div>' +
+    '<div id="sm-edit" hidden>' +
+      '<h4>Edit scene</h4>' +
+      '<div class="ed-row" id="ed-tents-row"><label>Tents</label>' +
+        '<button data-ed="tentminus" aria-label="Fewer tents">&minus;</button>' +
+        '<b id="ed-tents">16</b>' +
+        '<button data-ed="tentplus" aria-label="More tents">+</button></div>' +
+      '<label class="ed-chk"><input type="checkbox" id="ed-custom"> Regenerate the whole terrain (WFC)</label>' +
+       '<div id="ed-sliders"></div>' +
+      '<label class="ed-chk"><span>Seed</span><input id="ed-seed" type="number" min="0" max="4294967295" step="1"></label>' +
+      '<label class="ed-chk"><input id="ed-layers" type="checkbox" checked> Layered ground &amp; vegetation</label>' +
+      '<div class="ed-row"><button data-ed="terrain">Terrain overview</button><button data-ed="3d">3D scene</button></div>' +
+      '<p id="ed-status" role="status"></p>' +
+      '<div class="ed-row">' +
+        '<button data-ed="newseed">New seed</button>' +
+        '<button data-ed="apply" class="ed-apply">Apply</button>' +
+        '<button data-ed="resetreal">Reset to real</button></div>' +
+      '<div class="ed-hint">28 × 28 cells, regenerated across the entire site and surrounding terrain. Weights guide WFC; coasts and hills transition naturally. The centre remains safe for the camp or city. Apply or New seed rebuilds both views.</div>' +
+    '</div>' +
+    '<div class="sm-hint" id="sm-hint">drag to explore &middot; wheel to zoom</div>';
+  document.body.appendChild(m);
+  wireScene(document.getElementById('sceneBig'),null);
+  m.addEventListener('click', e => {
+    const cv = document.getElementById('sceneBig');
+    const b = e.target.closest('[data-sm]');
+    if (b){
+      const eng = m.__engine3d;
+      const db = b.dataset.sm;
+      if (db === 'edit'){
+        const p = document.getElementById('sm-edit');
+        p.hidden = !p.hidden;
+        if (!p.hidden) fillEditPanel(cv.__site);
+        return;
+      }
+      if (db === 'panup'){ eng ? eng.pan(0, -4) : pan2d(cv, 0, -46); return; }
+      if (db === 'pandown'){ eng ? eng.pan(0, 4) : pan2d(cv, 0, 46); return; }
+      if (db === 'panleft'){ eng ? eng.pan(-4, 0) : pan2d(cv, -46, 0); return; }
+      if (db === 'panright'){ eng ? eng.pan(4, 0) : pan2d(cv, 46, 0); return; }
+      if (db === 'in'){ eng ? eng.zoom(1.3) : zoomScene(cv, cv.__site, 1.3); }
+      else if (db === 'out'){ eng ? eng.zoom(1/1.3) : zoomScene(cv, cv.__site, 1/1.3); }
+      else if (db === 'left' || db === 'right'){
+        if(eng)eng.orbit(db==='left'?-1:1);
+        else {cv.__cam.rot=(cv.__cam.rot||0)+(db==='left'?-1:1);renderScene(cv,cv.__site,cv.__cam);}
+      }
+      else if (db === 'reset'){
+        if (eng) eng.reset();
+        else { cv.__cam = { z:1, px:0, py:0 }; renderScene(cv, cv.__site, cv.__cam, cv.__geo); }
+      }
+      else closeScene();
+      return;
+    }
+    const eb = e.target.closest('[data-ed]');
+    if (eb){
+      const site = cv.__site;
+      const db = eb.dataset.ed;
+      if (db === 'tentplus' || db === 'tentminus'){
+        const ed = EDITS[site.id] || (EDITS[site.id] = {});
+        const cur = ed.tents || tentsFor(site);
+        const step = cur > 200 ? 25 : cur > 60 ? 10 : 2;
+        ed.tents = Math.max(4, Math.min(1000, cur + (db === 'tentplus' ? step : -step)));
+        fillEditPanel(site); applyEdits(site); reopenScene(site); refreshCard(site);
+      }
+      else if (db === 'newseed' || db === 'apply'){
+        const ed = EDITS[site.id] || (EDITS[site.id] = {});
+        ed.custom = db==='newseed' || document.getElementById('ed-custom').checked;
+        ed.weights=readSliders();
+        ed.layers=document.getElementById('ed-layers').checked;
+        ed.seed=db==='newseed'?(Math.random()*4294967296)>>>0:Number(document.getElementById('ed-seed').value)>>>0;
+        try{applyEdits(site);m.__terrainOnly=ed.custom;reopenScene(site);refreshCard(site);fillEditPanel(site);}
+        catch(err){document.getElementById('ed-status').textContent=err.message;}
+      }
+      else if(db==='terrain'||db==='3d'){
+        m.__terrainOnly=db==='terrain';
+        reopenScene(site);
+        fillEditPanel(site);
+      }
+      else if (db === 'resetreal'){
+        delete EDITS[site.id];
+        m.__terrainOnly=false;
+        applyEdits(site); reopenScene(site); refreshCard(site); fillEditPanel(site);
+      }
+      return;
+    }
+    if (e.target === m) closeScene();
+  });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !m.hidden) closeScene(); });
+  window.addEventListener('resize', () => { if (!m.hidden) sizeSceneModal(); });
+  return m;
+}
+function card2cv(el, cv){ el.__cv = cv; }
+function pan2d(cv, dx, dy){
+  const cam = cv.__cam || (cv.__cam = { z:1, px:0, py:0 });
+  cam.px -= dx; cam.py -= dy;
+  renderScene(cv, cv.__site, cam, cv.__geo);
+}
+function reopenScene(site){
+  const m=document.getElementById('sceneModal');if(!m)return;
+  const cv=document.getElementById('sceneBig'),host=document.getElementById('sceneHost');
+  if(m.__engine3d)m.__engine3d.close();
+  cv.__engine=null;m.__engine3d=null;
+  cv.style.display='block';
+  const data=terrainFor(site);
+  const token=m.__sceneToken=(m.__sceneToken||0)+1;
+  const wants3D=!(m.__terrainOnly&&data);
+  let eng=wants3D?engineFor(site):null;
+  const input={...site,capacity:EDITS[site.id]?.tents?EDITS[site.id].tents*2600:site.capacity,
+    wfcTerrain:data,wfcOrigin:data?snapCell(site):null};
+  if(eng){
+    try{if(eng.open(host,input)){cv.__engine=eng;m.__engine3d=eng;cv.style.display='none';}else eng.close();}
+    catch(err){console.warn('3D scene unavailable; using isometric preview',err);eng.close();}
+  }
+  cv.__cam={z:1,px:0,py:0,rot:0};
+  sizeSceneModal();
+  if(!cv.__engine)renderScene(cv,site,cv.__cam,cv.__geo);
+  document.getElementById('sm-hint').textContent=cv.__engine?'drag to orbit · shift-drag to pan · wheel to zoom':'drag to pan · wheel to zoom · rotate with the arrow controls';
+  const status=document.getElementById('ed-status');if(status)status.textContent=data?'784 cells · seed '+data.seed+(m.__terrainOnly?' · layered overview':' · 3D terrain'):'Real geography';
+  if(wants3D&&!eng){
+    // Only create the requested WebGL renderer, not both engines on page load.
+    // The isometric canvas stays usable while loading or on low-end devices.
+    loadEngine(site).then(loaded=>{
+      if(m.hidden||m.__sceneToken!==token)return;
+      if(loaded)reopenScene(site);
+      else document.getElementById('sm-hint').textContent='3D unavailable · drag and zoom the isometric preview';
+    });
+  }
+}
+function refreshCard(site){
+  const card = [...document.querySelectorAll('#cards .card')].find(c => c.dataset.id === site.id);
+  if(card&&card.__cv){
+    card.__cv.__cam={z:1,px:0,py:0,rot:0};
+    renderScene(card.__cv,site,card.__cv.__cam,card.__cv.__geo);
+    card.querySelector('.scene-hint').textContent=terrainFor(site)?'28 × 28 WFC terrain · click to explore':'600 m × 600 m · drag to explore';
+  }
+}
+function readSliders(){
+  const w = {};
+  document.querySelectorAll('#ed-sliders input[type=range]').forEach(sl => { w[sl.dataset.k] = +sl.value; });
+  return w;
+}
+function fillEditPanel(site){
+  const ed = editOf(site) || {};
+  const kind = KIND(site);
+  const tentsRow = document.getElementById('ed-tents-row');
+  tentsRow.style.display = kind === 'camp' ? '' : 'none';
+  document.getElementById('ed-tents').textContent = tentsFor(site);
+  document.getElementById('ed-custom').checked = !!ed.custom;
+  const w = ed.weights || defaultWeights(site);
+  const host = document.getElementById('ed-sliders');
+  host.innerHTML = BIOME_KEYS.map(([k, name]) =>
+    '<label class="ed-sl"><span>' + name + '</span>' +
+    '<input type="range" min="0" max="3" step="0.25" value="' + (w[k] != null ? w[k] : 0) + '" data-k="' + k + '"><output>'+(w[k]||0)+'</output></label>'
+  ).join('');
+  const seedEl = document.getElementById('ed-seed');
+  if(seedEl)seedEl.value=ed.seed??1234;
+  document.getElementById('ed-layers').checked=ed.layers!==false;
+  host.querySelectorAll('input').forEach(sl=>sl.addEventListener('input',()=>sl.nextElementSibling.value=sl.value));
+  document.getElementById('ed-status').textContent=ed.custom?'784 cells · seed '+(ed.seed??1234):'Real geography';
+}
+const ENGINE_LOADS=new Map();
+function engineName(site){
+  const k=KIND(site);return (k==='battle'||k==='practice')&&site.id!=='yam-suf'?'MannaSiege':'Manna3D';
+}
+function engineFor(site){return window[engineName(site)]||null;}
+function loadEngine(site){
+  const name=engineName(site);
+  if(window[name])return Promise.resolve(window[name]);
+  if(!ENGINE_LOADS.has(name))ENGINE_LOADS.set(name,new Promise(resolve=>{
+    const js=document.createElement('script');
+    js.src=name==='MannaSiege'?'cities-3d-v3.js':'locations-3d-v3.js';
+    js.onload=()=>resolve(window[name]||null);
+    js.onerror=()=>resolve(null);
+    document.head.appendChild(js);
+  }));
+  return ENGINE_LOADS.get(name);
+}
+function sizeSceneModal(){
+  const cv = document.getElementById('sceneBig');
+  cv.width = Math.max(640, window.innerWidth - 90);
+  cv.height = Math.max(420, window.innerHeight - 120);
+  if (cv.__site && !cv.__engine) renderScene(cv, cv.__site, cv.__cam, cv.__geo);
+  if (cv.__engine) cv.__engine.resize();
+}
+function openScene(site){
+  const m = ensureSceneModal();
+  const cv = document.getElementById('sceneBig');
+  document.getElementById('sm-edit').hidden=true;
+  cv.__site=site;cv.__geo={COLS:8,ROWS:8,TW:120,TH:60,STEP:17};
+  m.__terrainOnly=!!terrainFor(site);
+  m.hidden=false;document.body.style.overflow='hidden';
+  reopenScene(site);
+  const kind = KIND(site);
+  document.getElementById('sm-kind').textContent = kind === 'camp' ? 'Camp ' + site.order : kind;
+  document.getElementById('sm-name').textContent = site.name;
+  document.getElementById('sm-scr').textContent = site.scripture || '';
+  const isCamp = kind === 'camp';
+  const chips = isCamp
+    ? Object.entries(site.qualities).map(([k,v]) =>
+        '<span class="badge"><b>' + k + '</b>&nbsp;<span class="dots">' +
+        Array.from({length:5}, (_,i) => '<span class="' + (i < v ? 'v' : 'f') + '">&#9679;</span>').join('') + '</span></span>').join('') +
+      '<span class="badge">capacity ~' + site.capacity.toLocaleString() + '</span>' +
+      (site.hazards && site.hazards.length ? '<span class="badge">' + site.hazards.join(' · ') + '</span>' : '')
+    : [site.approach, site.cover, site.foeProfile].filter(Boolean)
+        .map(t => '<span class="badge">' + t + '</span>').join('');
+  document.getElementById('sm-chips').innerHTML =
+    '<span class="badge"><i style="background:' + LEGEND[site.biome].color + '"></i>' + site.biomeName + '</span>' +
+    (cv.__engine ? '' : '<span class="badge">ax ' + site.ax + '</span><span class="badge">ay ' + site.ay + '</span>') + chips;
+  renderScene(cv, site, cv.__cam, cv.__geo);
+}
+function closeScene(){
+  const m = document.getElementById('sceneModal');
+  if (!m) return;
+  const cv = document.getElementById('sceneBig');
+  if (cv && cv.__engine){ cv.__engine.close(); cv.__engine = null; m.__engine3d = null; }
+  m.__sceneToken=(m.__sceneToken||0)+1;
+  m.hidden = true;
+  document.body.style.overflow = '';
+}
+
+/* interaction: drag to pan, wheel or buttons to zoom, double-click to reset */
+function zoomScene(cv, site, factor){
+  const cam = cv.__cam; if (!cam) return;
+  cam.z = Math.max(.5, Math.min(5, cam.z * factor));
+  renderScene(cv, site, cam);
+}
+function wireScene(cv, site){
+  const current=()=>site||cv.__site;
+  let drag = null;
+  cv.style.touchAction = 'none';
+  cv.addEventListener('pointerdown', e => {
+    drag = { x: e.clientX, y: e.clientY }; cv.__moved=false;
+    cv.setPointerCapture(e.pointerId);
+  });
+  cv.addEventListener('pointermove', e => {
+    if (!drag) return;
+    const cam = cv.__cam;if(!cam)return;
+    if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>2)cv.__moved=true;
+    const scaleX=cv.width/Math.max(1,cv.clientWidth),scaleY=cv.height/Math.max(1,cv.clientHeight);
+    cam.px += (e.clientX - drag.x)*scaleX;
+    cam.py += (e.clientY - drag.y)*scaleY;
+    cam.px = Math.max(-cv.width*0.75, Math.min(cv.width*0.75, cam.px));
+    cam.py = Math.max(-cv.height*0.75, Math.min(cv.height*0.75, cam.py));
+    drag = { x: e.clientX, y: e.clientY };
+    renderScene(cv, current(), cam);
+  });
+  cv.addEventListener('pointerup', () => { drag = null; });
+  cv.addEventListener('pointercancel', () => { drag = null; });
+  cv.addEventListener('wheel', e => {
+    e.preventDefault();
+    zoomScene(cv, current(), e.deltaY < 0 ? 1.2 : 1/1.2);
+  }, { passive:false });
+  cv.addEventListener('dblclick', () => {
+    cv.__cam = { z:1, px:0, py:0 };
+    renderScene(cv, current(), cv.__cam);
+  });
+}
+let filter = 'all';
+/* ---------- v2 scene editor: per-site biome + tent overrides ---------- */
+const EDITS = {};   /* siteId -> {tents, weights:{S,M,H,G,O,C,K,D}, seed, custom:true} */
+const BIOME_KEYS = [['S','Sea'],['M','Mountains'],['H','Hills'],['G','Grass'],['O','Oasis'],['C','Scrub'],['K','Dunes'],['D','Sand']];
+function editOf(site){ return EDITS[site.id] || null; }
+function tentsFor(site){
+  const e = EDITS[site.id];
+  if (e && e.tents) return e.tents;
+  return Math.max(8, Math.min(1000, Math.round((site.capacity || 60000) / 2600)));
+}
+/* The same full data set drives the card, layered overview and 3D adapter.
+   Canonical geography remains untouched and is restored by Reset to real. */
+const WFC_CACHE=new Map();
+function defaultWeights(site){
+  const w={S:0,M:1,H:2,G:1,O:.5,C:1,K:1,D:2};
+  if(site.biome==='S'||site.biome==='s'||site.biome==='B')w.S=3;
+  else if(w[site.biome]!=null)w[site.biome]=3;
+  return w;
+}
+function terrainFor(site){
+  const e=editOf(site);if(!e?.custom)return null;
+  const key=JSON.stringify([e.seed,e.weights]);
+  const cached=WFC_CACHE.get(site.id);
+  if(cached?.key===key)return cached.data;
+  const data=MannaLocationWFC.generate(e.weights||defaultWeights(site),e.seed??1234);
+  WFC_CACHE.set(site.id,{key,data});
+  return data;
+}
+function applyEdits(site){
+  WFC_CACHE.delete(site.id);
+  if(editOf(site)?.custom)terrainFor(site);
+  try{localStorage.setItem('manna-locations-v3-edits',JSON.stringify(EDITS));}catch(_){}
+}
+try{Object.assign(EDITS,JSON.parse(localStorage.getItem('manna-locations-v3-edits')||'{}'));}catch(_){}
+const cards = document.getElementById('cards');
+function render(){
+  cards.innerHTML = '';
+  SITES.filter(s => filter === 'all' || (filter === 'camp' ? s.kind === undefined : filter === 'battle' ? s.kind === 'battle' : s.kind === 'practice'))
+    .forEach(s => {
+      const kind = KIND(s);
+      const el = document.createElement('div');
+      el.className = 'card'; el.dataset.id = s.id; el.__site = s;
+      const isCamp = kind === 'camp';
+      const badges = isCamp
+        ? Object.entries(s.qualities).map(([k,v]) =>
+            '<div><b>' + k + '</b><span class="dots">' +
+            Array.from({length:5}, (_,i) => '<span class="' + (i < v ? 'v' : 'f') + '">&#9679;</span>').join('') +
+            '</span></div>').join('')
+        : '';
+      el.innerHTML =
+        '<h3>' + s.name + (s.game ? ' <em>station</em>' : '') + '<span class="kind ' + (isCamp ? 'camp' : kind) + '">' + (isCamp ? 'camp ' + s.order : kind === 'battle' ? (s.mode === 'escape' ? 'escape' : 'battle') : kind) + '</span></h3>' +
+        '<div class="scr">' + s.scripture + '</div>' +
+        '<div class="meta">' +
+          '<span class="badge"><i style="background:' + LEGEND[s.biome].color + '"></i>' + s.biomeName + '</span>' +
+          '<span class="badge">ax ' + s.ax + '</span><span class="badge">ay ' + s.ay + '</span>' +
+          (s.region ? '<span class="badge">' + s.region + '</span>' : '') +
+          (isCamp ? '<span class="badge">capacity ~' + s.capacity.toLocaleString() + '</span>' : '') +
+        '</div>' +
+        (isCamp ? '<div class="q">' + badges + '</div>' +
+          (s.hazards && s.hazards.length ? '<div class="haz">Hazards: ' + s.hazards.join(' · ') + '</div>' : '') :
+          '<div class="story">' + s.approach + '</div>' +
+          '<div class="story more">' + (s.cover || '') + (s.foeProfile ? ' <br>' + s.foeProfile : '') + '</div>') +
+        (s.summary ? '<div class="story">' + s.summary + '</div>' : '') +
+        (s.foeHistory ? '<div class="story more">' + s.foeHistory + '</div>' : '') +
+        '<a class="json-link" href="locations/' + (isCamp ? 'camp-' : kind === 'battle' ? 'battle-' : 'practice-') + s.id + '.json" target="_blank" rel="noopener">JSON</a>';
+      const scene = document.createElement('canvas');
+      card2cv(el, scene);
+      scene.width = 680; scene.height = 300;
+      scene.dataset.biome = s.biome;
+      el.insertBefore(scene, el.querySelector('.scr'));
+      const ui = document.createElement('div');
+      ui.className = 'scene-ui';
+      ui.innerHTML = '<span class="scene-hint">'+(terrainFor(s)?'28 × 28 WFC terrain · click to explore':'600 m × 600 m · drag to explore')+'</span>' +
+        '<button data-sz="-" aria-label="Zoom out">&minus;</button>' +
+        '<button data-sz="+" aria-label="Zoom in">+</button>' +
+        '<button data-sz="r" aria-label="Reset view">&#8962;</button>';
+      el.insertBefore(ui, el.querySelector('.scr'));
+      drawScene(scene, s);
+      wireScene(scene, s);
+      scene.addEventListener('click', () => {
+        if (scene.__moved){ scene.__moved = false; return; }
+        openScene(s);
+      });
+      ui.addEventListener('click', e => {
+        const b = e.target.closest('[data-sz]'); if (!b) return;
+        if (b.dataset.sz === '+') zoomScene(scene, s, 1.3);
+        else if (b.dataset.sz === '-') zoomScene(scene, s, 1/1.3);
+        else { scene.__cam = { z:1, px:0, py:0 }; renderScene(scene, s, scene.__cam); }
+      });
+      el.onclick = () => {
+        document.querySelectorAll('.card').forEach(c => c.classList.remove('sel','open'));
+        el.classList.add('sel','open');
+        jsel = s.id; jmapSelect();
+        el.scrollIntoView({ block:'nearest', behavior:'smooth' });
+      };
+      cards.appendChild(el);
+    });
+}
+
+/* chips */
+const chipDefs = [['all','All ' + SITES.length],['camp','Camping ' + SITES.filter(s=>s.kind===undefined).length],
+  ['battle','Battles ' + SITES.filter(s=>s.kind==='battle').length],['practice','Practice ' + SITES.filter(s=>s.kind==='practice').length]];
+const chips = document.getElementById('chips');
+chipDefs.forEach(([id,label]) => {
+  const b = document.createElement('button');
+  b.className = 'chip' + (id === 'all' ? ' on' : ''); b.textContent = label;
+  b.onclick = () => { filter = id; [...chips.children].forEach(c => c.classList.remove('on')); b.classList.add('on'); render(); };
+  chips.appendChild(b);
+});
+render();
+</script>
+</body>
+</html>

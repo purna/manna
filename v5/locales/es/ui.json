@@ -622,5 +622,16 @@
   "W": "O",
   "SW": "SO",
   "NW": "NO",
-  "the compass follows the pillar": "la brújula sigue la columna"
+  "the compass follows the pillar": "la brújula sigue la columna",
+  "The record of the days": "El registro de los días",
+  "No attacks — the camp held fast.": "Sin ataques — el campamento se mantuvo firme.",
+  "{label} — {fate}": "{label} — {destino}",
+  "the defense held": "la defensa resistió",
+  "the defense was overwhelmed": "la defensa fue superada",
+  "night raid": "incursión nocturna",
+  "monthly raid": "incursión mensual",
+  "raid": "incursión",
+  "raider camp crushed": "campamento de asaltantes aplastado",
+  "raider camp raid": "asalto al campamento de asaltantes",
+  "Defense": "Defensa"
 }

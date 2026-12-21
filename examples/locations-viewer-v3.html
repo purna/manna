@@ -140,8 +140,22 @@
 @media(max-width:600px){.sm-plate{max-width:calc(100% - 76px);max-height:none}#sm-description{max-height:108px;overflow:auto}.sm-plate span{font-size:17px}.sm-plate .place-description{font-size:11px}.sm-plate .place-description .place-note{font-size:9px}.place-links a{font-size:10px}.sm-view-tabs button{font-size:11px;padding:4px 6px}}
 
 #sm-edit .ed-help{font-size:10px;color:#a8916a;margin:4px 0}
+.sm-title-row,.ed-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.sm-title-row>div{min-width:0}
+.sm-minimise-button,.sm-ui-toggle{font:12px system-ui,sans-serif;color:#f7e4bb;background:rgba(24,16,8,.94);border:1px solid #97723e;border-radius:8px;padding:7px 10px;cursor:pointer}
+.sm-minimise-button:hover,.sm-ui-toggle:hover{border-color:#f6d27b;color:#fff2c5}
+.sm-minimise-button{flex:none;white-space:nowrap;font-size:11px;padding:5px 7px}
+.ed-head h4{margin:0 0 8px}
+.sm-ui-toggle{position:absolute;right:44px;top:34px;z-index:5;display:flex;align-items:center;gap:6px;box-shadow:0 6px 18px #0005}
+.sm-ui-toggle svg{width:16px;height:16px}
+.sm-hint{right:165px;top:42px}
+#sceneModal.clean-view .sm-plate,#sceneModal.clean-view .sm-chips,#sceneModal.clean-view #sm-edit,#sceneModal.clean-view .sm-hint,#sceneModal.clean-view .sm-controls{display:none!important}
+#sceneModal.clean-view .sm-ui-toggle{background:rgba(24,16,8,.75)}
+#sm-details[hidden],#sm-edit[hidden]{display:none!important}
+@media(max-width:600px){.sm-ui-toggle{right:12px;top:26px;font-size:11px;padding:6px 8px}.sm-minimise-button{font-size:10px}.sm-plate{max-width:calc(100% - 118px)}}
 #sceneModal #sceneHost canvas#sceneBig{inset:0;border:0;width:100%!important;height:100%!important}
 @media(max-width:600px){#sm-edit{left:12px;width:min(280px,calc(100vw - 82px));bottom:64px;max-height:calc(100vh - 180px)}.sm-controls{right:12px;bottom:35px;gap:4px}.sm-controls button{width:34px;height:34px}.sm-plate{top:26px;left:28px}.sm-hint{display:none}}
+@media(max-width:600px){.sm-plate{top:68px;left:28px;max-width:calc(100% - 76px)}}
 </style>
 </head>
 <body>
@@ -706,8 +720,9 @@ function ensureSceneModal(){
   m.id = 'sceneModal';
   m.hidden = true;
   m.innerHTML =
-    '<div class="sm-plate"><b id="sm-kind"></b><span id="sm-name"></span><i id="sm-scr"></i><div id="sm-sea"></div><div id="sm-description"></div><div class="sm-view-tabs"><button data-sm="terrain" aria-pressed="true">Terrain overview</button><button data-sm="3d" aria-pressed="false">3D scene</button></div></div>' +
+    '<div class="sm-plate"><div class="sm-title-row"><div><b id="sm-kind"></b><span id="sm-name"></span></div><button class="sm-minimise-button" id="sm-details-toggle" data-sm="toggle-details" aria-expanded="true" aria-controls="sm-details">Minimise</button></div><div id="sm-details"><i id="sm-scr"></i><div id="sm-sea"></div><div id="sm-description"></div><div class="sm-view-tabs"><button data-sm="terrain" aria-pressed="true">Terrain overview</button><button data-sm="3d" aria-pressed="false">3D scene</button></div></div></div>' +
     '<div id="sceneHost"><canvas id="sceneBig"></canvas></div>' +
+    '<button type="button" class="sm-ui-toggle" id="sm-ui-toggle" data-sm="toggle-ui" aria-pressed="false" title="Hide or show all overlay panels (H)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4H4v4m12-4h4v4M4 16v4h4m12-4v4h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Hide panels</span></button>' +
     '<div class="sm-chips" id="sm-chips"></div>' +
     '<div class="sm-controls">' +
       '<button data-sm="in" aria-label="Zoom in">+</button>' +
@@ -720,11 +735,11 @@ function ensureSceneModal(){
       '<button data-sm="panleft" aria-label="Pan left">&larr;</button>' +
       '<button data-sm="panright" aria-label="Pan right">&rarr;</button>' +
       '<button data-sm="reset" aria-label="Reset view">&#8634;</button>' +
-      '<button data-sm="edit" aria-label="Edit scene">&#9998;</button>' +
+      '<button data-sm="edit" aria-label="Edit scene" aria-controls="sm-edit" aria-expanded="false">&#9998;</button>' +
       '<button data-sm="close" aria-label="Close">&times;</button>' +
     '</div>' +
     '<div id="sm-edit" hidden>' +
-      '<h4>Edit scene</h4>' +
+      '<div class="ed-head"><h4>Edit scene</h4><button type="button" class="sm-minimise-button" data-sm="edit-hide" aria-label="Minimise edit panel">Minimise</button></div>' +
       '<div class="ed-row" id="ed-tents-row"><label>Tents</label>' +
         '<button data-ed="tentminus" aria-label="Fewer tents">&minus;</button>' +
         '<b id="ed-tents">16</b>' +
@@ -759,10 +774,10 @@ function ensureSceneModal(){
     if (b){
       const eng = m.__engine3d;
       const db = b.dataset.sm;
-      if (db === 'edit'){
-        const p = document.getElementById('sm-edit');
-        p.hidden = !p.hidden;
-        if (!p.hidden){fillEditPanel(cv.__site);fitEditor();}
+      if(db==='toggle-ui'){setCleanView(!m.classList.contains('clean-view'));return;}
+      if(db==='toggle-details'){setDetailsCollapsed(!document.getElementById('sm-details').hidden);return;}
+      if(db==='edit'||db==='edit-hide'){
+        setEditorVisible(db==='edit'&&document.getElementById('sm-edit').hidden);
         return;
       }
       if(db==='terrain'||db==='3d'){m.__terrainOnly=db==='terrain';m.__pan3d=false;reopenScene(cv.__site);setTool('pan');return;}
@@ -825,7 +840,13 @@ function ensureSceneModal(){
     }
     if (e.target === m) closeScene();
   });
-  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !m.hidden) closeScene(); });
+  document.addEventListener('keydown', e => {
+    if(m.hidden)return;
+    if(e.key==='Escape')closeScene();
+    else if(e.key.toLowerCase()==='h'&&!e.repeat&&!e.target.matches?.('input,select,textarea,[contenteditable]')){
+      e.preventDefault();setCleanView(!m.classList.contains('clean-view'));
+    }
+  });
   window.addEventListener('resize', () => { if (!m.hidden) sizeSceneModal(); });
   return m;
 }
@@ -924,9 +945,32 @@ function loadEngine(site){
   }));
   return ENGINE_LOADS.get(name);
 }
+function setCleanView(hidden){
+  const m=document.getElementById('sceneModal');if(!m)return;
+  m.classList.toggle('clean-view',hidden);
+  const button=document.getElementById('sm-ui-toggle');button.setAttribute('aria-pressed',String(hidden));
+  button.querySelector('span').textContent=hidden?'Show panels':'Hide panels';
+  if(!hidden)fitEditor();
+}
+function setDetailsCollapsed(collapsed){
+  document.getElementById('sm-details').hidden=collapsed;
+  const button=document.getElementById('sm-details-toggle');
+  button.setAttribute('aria-expanded',String(!collapsed));
+  button.textContent=collapsed?'Expand':'Minimise';
+  fitEditor();
+}
+function setEditorVisible(visible){
+  const panel=document.getElementById('sm-edit'),cv=document.getElementById('sceneBig');
+  panel.hidden=!visible;
+  document.querySelector('[data-sm="edit"]').setAttribute('aria-expanded',String(visible));
+  if(visible){
+    if(panel.dataset.site!==cv.__site.id){fillEditPanel(cv.__site);panel.dataset.site=cv.__site.id;}
+    fitEditor();
+  }
+}
 function fitEditor(){
   const panel=document.getElementById('sm-edit'),plate=document.querySelector('#sceneModal .sm-plate');
-  if(panel&&!panel.hidden&&plate){panel.style.top=Math.min(innerHeight-210,plate.getBoundingClientRect().bottom+10)+'px';}
+  if(panel&&!panel.hidden&&plate&&!document.getElementById('sceneModal').classList.contains('clean-view')){panel.style.top=Math.min(innerHeight-210,plate.getBoundingClientRect().bottom+10)+'px';}
 }
 function sizeSceneModal(){
   const cv = document.getElementById('sceneBig');
@@ -939,7 +983,9 @@ function sizeSceneModal(){
 function openScene(site){
   const m = ensureSceneModal();
   const cv = document.getElementById('sceneBig');
-  document.getElementById('sm-edit').hidden=true;
+  setCleanView(false);setDetailsCollapsed(false);
+  document.getElementById('sm-edit').hidden=true;delete document.getElementById('sm-edit').dataset.site;
+  document.querySelector('[data-sm="edit"]').setAttribute('aria-expanded','false');
   cv.__site=site;cv.__geo={COLS:8,ROWS:8,TW:120,TH:60,STEP:17};
   m.__terrainOnly=true;m.__pan3d=false;setTool('pan');
   m.hidden=false;document.body.style.overflow='hidden';

@@ -135,3 +135,47 @@ test('offline archive stores unique UTF-8 scene filenames and correct CRCs',asyn
  assert.equal(view.getUint16(bytes.length-12,true),2);
  assert.throws(()=>api.zip([entries[0],entries[0]]),/duplicate/);
 });
+
+test('regional chooser partitions all 66 site IDs and links existing coast scenes',()=>{
+ const html=read('index.html'),sites=JSON.parse(html.match(/^const SITES = (.*);$/m)[1]);
+ const ctx=vm.createContext({window:{}});
+ vm.runInContext(read('locations-regions.js'),ctx);
+ const regions=ctx.window.MannaLocationRegions;
+ const groups=['egypt','crossing','wilderness'].map(key=>regions.list(sites,key));
+ assert.equal(sites.length,66);
+ assert.deepEqual(JSON.parse(JSON.stringify(groups[0].map(s=>s.id))),['rameses','succoth','etham']);
+ assert.deepEqual(JSON.parse(JSON.stringify(groups[1].filter(s=>s.kind!=='practice').map(s=>s.id))),['pihahirot','yam-suf']);
+ assert.equal(new Set(groups.flat().map(s=>s.id)).size,66);
+ assert.equal(groups.flat().length,66);
+ assert.equal(regions.find(sites,'shore').id,'pihahirot');
+ assert.match(regions.label(regions.find(sites,'shore')),/Red Sea Shore/);
+ assert.match(regions.label(regions.find(sites,'yam-suf')),/far shore/);
+ assert.equal(regions.list(sites,'crossing','battle').length,1);
+ assert.match(html,/locations-regions\.js/);
+ assert.match(html,/locations-terrain-export\.js/);
+ assert.match(html,/data-sz="export"/);
+ assert.match(html,/for\(let i=0;i<SITES.length;i\+\+\)/);
+});
+
+test('the editor includes the complete 42-site Numbers 33 atlas while the game halt order remains independent',()=>{
+ const html=read('index.html'),sites=JSON.parse(html.match(/^const SITES = (.*);$/m)[1]);
+ const camps=sites.filter(s=>!s.kind);
+ assert.equal(camps.length,44);
+ assert.equal(sites.filter(s=>s.kind==='battle').length,6);
+ assert.equal(sites.filter(s=>s.kind==='practice').length,16);
+ assert.deepEqual(camps.filter(s=>s.atlasOrder).map(s=>s.atlasOrder).sort((a,b)=>a-b),Array.from({length:42},(_,i)=>i+1));
+ const added=camps.filter(s=>s.editorOnly);
+ assert.deepEqual(added.map(s=>s.atlasOrder),[7,18,19,20,21,29,30,31,32]);
+ assert.ok(added.every(s=>s.order===null&&s.game===null));
+ const ctx=vm.createContext({window:{}});
+ vm.runInContext(read('../../v6/js/journey-geography.js'),ctx);
+ vm.runInContext(read('locations-viewer-sources.js'),ctx);
+ const geo=ctx.window.MannaJourneyGeography;
+ for(const site of camps.filter(s=>s.atlasOrder)){
+  assert.ok(geo.coordinate('st-'+site.atlasOrder,'traditional'));
+  assert.ok(geo.coordinate('st-'+site.atlasOrder,'midian'));
+ }
+ assert.ok(sites.every(s=>ctx.window.MannaLocationSources[s.id]?.sources?.length));
+ assert.match(html,/journey-geography\.js/);
+ assert.match(html,/itinerary\.map\(s=>LL\(\.\.\.siteGeo\(s\)\.midian\)\)/);
+});

@@ -73,10 +73,10 @@ test('conflicting overlaps, duplicate site IDs, coast-lock violations and floode
   changeCell(flood,14,14,'S');
   assert.throws(()=>api.merge(base,registry([flood])),/flood fixed game anchor/);
 });
-test('all 57 authored viewer sites accept exact snapped centers but reject altered coordinates or kinds',()=>{
+test('all 66 authored viewer sites accept exact snapped centers but reject altered coordinates or kinds',()=>{
   const index=JSON.parse(read('examples/locations/index.json'));
   const sites=JSON.parse(read('examples/location/index.html').match(/const SITES = (\[.*?\]);/s)[1]);
-  assert.equal(index.locations.length,57);
+  assert.equal(index.locations.length,66);
   for(const entry of index.locations){
     const dossier=JSON.parse(read('examples/locations/'+entry.file)),viewer=sites.find(s=>s.id===entry.id);
     assert.ok(viewer);

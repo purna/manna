@@ -11,20 +11,20 @@ MANNA is a single-player, Exodus-inspired wilderness survival, settlement-manage
 
 [![MANNA promotional video poster](promo/manna-promo-poster.jpg)](promo/manna-promo.mp4)
 
-**Current development build: v6 (game version 2.6.0).** The default Pages build exports it to `dist/v6/` alongside the landing page and trailer. The public site will update only after a successful GitHub Pages deployment. The v5 source remains available for reference; older published v5 game bookmarks redirect to v6 with their language selection preserved.
+**Current development build: v6 (game version 0.6.0).** The default Pages build exports the game directly to `dist/`, with no version subdirectory. The promotional landing page (`landing.html`), English and Spanish information pages, and trailer remain available separately. The public site will update only after a successful GitHub Pages deployment. The v5 source remains available for reference.
 
 ## Current game status
 
 | System | Current state |
 | --- | --- |
-| Wilderness campaign | A 40-year game calendar (3,360 game days), streamed 3D isometric terrain, changing camp sites, route map, Pillar of Cloud and Fire, and wilderness stations. |
+| Wilderness campaign | A 40-year game calendar (3,360 game days), streamed 3D isometric terrain, changing camp sites, high-resolution illustrated route map, Pillar of Cloud and Fire, and wilderness stations. The journey map reveals recorded camps and stations rather than future stops; choose the Saudi / Midian (default) or Traditional Sinai geographic interpretation in Settings. |
 | Tribal and camp management | Daily crew assignments, finite local resources, manna/water requirements, household contributions, fatigue, morale, health and weekly camp conditions. |
 | Stores and construction | Projected Stores forecasts the next delivery and construction capacity. Five collection-history charts record actual manna, water, wood, stone and wool over the journey. Tents, pens, stores, sentry posts and towers support the camp. |
 | Judgement and Mosaic law | City Gate hearings with randomised questions/answers, distinct correct/incorrect feedback, source references and increasing difficulty. The linked Mosaic Law study includes a 613-commandment catalogue; the procedural exercises cover those law IDs rather than claiming 613 bespoke court scenarios. |
 | Story Chronicle | 66 scheduled narrative decisions across the campaign, with translated English and Spanish introductions, choices and outcomes. All 40 years have bilingual summaries, geography, gameplay focus and timetable; actual recorded station visits appear separately from narrative settings. |
 | Named tactical encounters | Six encounters follow their story milestones: Rephidim, First Hormah, Arad, Jahaz, Edrei and Midian. First Hormah has its own foe ID; Jahaz and Edrei can both occur in the same month. Ordinary raids remain separate. |
 | Localisation and saves | English/Spanish launch options, local browser saves, JSON import/export, rolling backups, retained pre-Chronicle save and compatibility with earlier saves. |
-| Terrain authoring | The [Locations Viewer v3](examples/location/) provides 57 sourced location/encounter cards, full terrain thumbnails, sea-locked 28×28 WFC generation, pan/rotate/zoom, voxel raise/lower brushes, undo and JSON export. Imported biome and elevation edits feed the game’s procedural terrain; water and fixed gameplay landmarks are protected. See [Examples and studies](#examples-and-studies) for the other working demos. |
+| Terrain authoring | The [Locations Viewer v3](examples/location/) provides 66 sourced location/encounter cards, full terrain thumbnails, sea-locked 28×28 WFC generation, pan/rotate/zoom, voxel raise/lower brushes, undo, individual JSON and all-scene ZIP export, with Egypt / Red Sea Crossing / Wilderness filters. Imported biome and elevation edits feed the game’s procedural terrain; water and fixed gameplay landmarks are protected. See [Examples and studies](#examples-and-studies) for the other working demos. |
 
 ## Development and verification
 
@@ -40,11 +40,13 @@ npm run build:pages  # v6 production build → dist/
 python3 -m http.server 5500 --directory dist
 ```
 
-Open [http://localhost:5500/](http://localhost:5500/) for the language landing page. You can also open `/v6/index.html?lang=en` or `/v6/index.html?lang=es`. The game needs HTTP to load its translation and other game data reliably.
+Open [http://localhost:5500/](http://localhost:5500/) to play the game directly. Use `/index.html?lang=en` or `/index.html?lang=es` to choose the language, or visit `/landing.html` for the promotional page. The game needs HTTP to load its translation and other game data reliably.
+
+The geographical atlas contains both 42-station Numbers 33 route hypotheses. The terrain editor now includes all 42 Numbers 33 camps in canonical order plus Arnon and Paran, six battle scenes and 16 practice scenes. Nine of the Numbers 33 sites are new exportable editor terrain scenes; the simulation still uses the previous 35 authored halts (including eight interactive story stations) until those additional halts are integrated into the campaign. The route preference changes the illustrated geography, not the stable synthetic terrain coordinates or existing campaign saves.
 
 The latest local regression pass and controlled accelerated campaign are described below. These checks do not represent a complete real-device graphical playthrough.
 
-- 123 game regression tests and six terrain-viewer tests passed in the v6 development baseline.
+- The latest integrated local regression pass covers the game and all 66 exportable terrain scenes. The 40-year accelerated campaign checks below describe the earlier v6 baseline.
 - The controlled accelerated campaign reached Year 40, day 3,360, resolved all 66 story events, verified the six named encounter unlock days and exercised 479 regular raid/court transitions. Tactical outcomes and rendering were fixtures, not AI combat victories.
 - Isolated browser tests checked the story/Chronicle, Spanish mobile layouts, collection history, terrain sculpting and export. Actual physical-phone performance and full graphical combat still need a dedicated playtest.
 
@@ -76,7 +78,7 @@ Working studies and authoring tools live in [`examples/`](examples/), each folde
 
 | Folder | What's inside |
 | --- | --- |
-| [Locations of the Journey · v3](examples/location/) | The terrain-authoring viewer: 57 sourced location/encounter cards, WFC terrain generation, voxel raise/lower brushes, pan/rotate/zoom, undo and JSON export for `npm run terrain:import`. Opens directly. |
+| [Locations of the Journey · v3](examples/location/) | The terrain-authoring viewer: 66 sourced location/encounter cards, WFC terrain generation, voxel raise/lower brushes, pan/rotate/zoom, undo and JSON export for `npm run terrain:import`. Opens directly. |
 | [The Judgements](examples/judgements/) | The City Gate hearing engine and the [Mosaic Law study](examples/judgements/mosaic-law/) (613-commandment catalogue). |
 | [Judges at the City Gate — demo](examples/judgement/) | A standalone courtroom bench: sixteen petitions judged under Mosaic law, with covenant standing and judicial record. Opens directly. |
 | [Pillar of Cloud & Fire](examples/pillar/index.html) | The Exodus 13:21–22 pillar studies — [v3](examples/pillar/pillar_of_cloud_fire_exodus_13_21_22_v3.html) (current), plus v1/v2 and the original [Pillar of Fire](examples/pillar/Pillar%20of%20Fire.html) sketch. |

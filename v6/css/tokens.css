@@ -157,8 +157,8 @@ button kbd{font-family:inherit;font-size:10px;color:var(--gold);border:1px solid
 .map-sheet .map-body{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#e8b84a55 transparent;padding-right:2px}
 .map-body{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(280px,1fr);gap:14px;align-items:start;margin-top:10px;flex:1 1 auto;min-height:0}
 .map-chart{min-width:0}
-#mapWrap{position:relative;margin:0 auto;width:100%;max-width:calc((100dvh - 250px) * 720 / 520)}
-#mapCanvas{width:100%;height:auto;display:block;border-radius:10px;border:1px solid #e8b84a44;background:#cdb07a;cursor:pointer}
+#mapWrap{position:relative;margin:0;width:100%;max-width:none}
+#mapCanvas{width:100%;height:clamp(320px,calc(100dvh - 235px),720px);display:block;border-radius:10px;border:1px solid #e8b84a44;background:#cdb07a;cursor:pointer}
 /* The story card beside the relief chart: whatever pin the reader taps. */
 .map-info{width:100%;min-height:58px;text-align:left;border:1px solid rgba(232,184,74,.4);border-radius:10px;background:rgba(0,0,0,.26);padding:10px 14px;box-sizing:border-box}
 .map-body .map-info{margin:0;max-height:min(40dvh,340px);overflow:auto;overscroll-behavior:contain}
@@ -182,6 +182,7 @@ button kbd{font-family:inherit;font-size:10px;color:var(--gold);border:1px solid
 #mapLegend:focus-visible{outline:2px solid #f2cc6b;outline-offset:2px}
 #mapLegend ul{margin:0;padding:0;list-style:none}
 #mapLegend li{display:flex;align-items:baseline;gap:5px}
+#mapLegend li[hidden]{display:none}
 #mapLegend li + li{margin-top:3px}
 #mapLegend ul:not([hidden]) + ul:not([hidden]){margin-top:5px;padding-top:5px;border-top:1px solid #e8b84a44}
 #mapRegions{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px}
@@ -207,6 +208,14 @@ button kbd{font-family:inherit;font-size:10px;color:var(--gold);border:1px solid
   .map-body .map-info{max-height:none}
   .map-sidebar{max-height:none;overflow:visible}
   #mapWrap{margin-bottom:6px}
+  #mapCanvas{height:auto;aspect-ratio:720/520}
+}
+@media (max-width:520px){
+  #mapLegend{position:relative;top:auto;left:auto;width:100%;max-height:none;margin-top:6px;display:flex;flex-wrap:wrap;gap:4px 10px}
+  #mapLegend ul{display:flex;flex-wrap:wrap;gap:4px 8px}
+  #mapLegend ul:not([hidden]) + ul:not([hidden]){border-top:none;padding-top:0;margin-top:0}
+  #mapLegend ul[hidden]{display:none}
+  #mapLegend li + li{margin-top:0}
 }
 #mapLegend[hidden]{display:none}
 #mapLegend i{flex:0 0 7px;height:7px;border-radius:50%}

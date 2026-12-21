@@ -7,6 +7,9 @@
 .settings-row span{font-size:13px;color:#e8dcc4}
 .settings-row small{display:block;font-size:10px;color:#a8916a;line-height:1.35;margin-top:2px}
 .settings-row button{min-width:84px;padding:7px 10px;font-size:11px}
+.settings-row .settings-select{color:var(--ink,#e8dcc4);background:#382719;border:1px solid rgba(232,184,74,.42);border-radius:6px;min-width:84px;max-width:53%;padding:7px 8px;font:inherit;font-size:12px}
+.settings-row .settings-select:focus-visible{outline:2px solid #e8b84a;outline-offset:2px}
+.settings-row label{color:inherit}
 .perf-fps{font-size:12px;font-weight:700;color:#f6e9d0;font-variant-numeric:tabular-nums}
 .settings-note{font-size:11px;color:#a8916a;line-height:1.4;text-align:left;margin:8px 0 0}
 /* Remappable controls in Settings. */

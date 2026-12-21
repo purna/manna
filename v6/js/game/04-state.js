@@ -1,7 +1,7 @@
 /* ------------------------------ state -------------------------------- */
 
 /* Bump APP_VERSION every time a new build ships; it shows bottom-left. */
-const APP_VERSION = '2.6.0';
+const APP_VERSION = '0.6.0';
 
 const state = {
   mode:'menu', day:1, hour:5.25, stationIndex:0, visited:new Set(), routeLog:[],
@@ -102,7 +102,7 @@ function marchCampDaily(){
   if (!site) return { ok: false };
   const day = state.day;
   if (migrateCamp(site)){
-    say(t('There is no water here for the flocks. Israel decamps and marches a day toward {name}.', { name: st.name }));
+    say(t('There is no water here for the flocks. Israel decamps and marches a day toward {name}.', { name: t(st.name) }));
     return { ok: true, day };
   }
   return { ok: false, day };

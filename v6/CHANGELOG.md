@@ -1,10 +1,13 @@
 # MANNA — Changelog
 
-## v2.6.0 — v6 development build
+## v0.6.0 — v6 development build
 
-- Promoted the v6 source to the default project and Pages build, preserving v5 source and save compatibility.
+- Promoted v6 to the default project and exported the game directly to `dist/`, preserving v5 source and save compatibility.
+- Localized mission banners, station panels, trials, tribal controls, monthly reports and the map’s historical articles in Spanish.
 - Added persistent collection history, 40 bilingual yearly Chronicle summaries and story-aligned tactical unlocks.
 - Added the Locations Viewer v3 authoring workflow for geography-locked terrain, voxel elevation edits and validated scene imports.
+- Added full-panel illustrated, high-DPI maps with circular region navigation and revealed camp history, plus persistent Traditional Sinai / Saudi–Midian cartographic settings (Saudi–Midian default).
+- Organised the terrain scenes by region and restored single-scene and all-scene exports. Added the nine previously missing Numbers 33 waypoints to the editor (66 total scenes, including the full 42-station itinerary); existing simulation halt order and saves remain unchanged.
 
 ## v2.5.0 — Story Chronicle (development)
 

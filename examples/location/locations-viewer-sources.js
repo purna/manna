@@ -7,7 +7,7 @@ window.MannaLocationSources = (() => {
   "use strict";
   const verse = (book, ref) => ({
     label: book + " " + ref + " · biblical text",
-    url: "https://www.sefaria.org/" + book + "." + ref.replace(/:/g, ".") + "?lang=en"
+    url: "https://www.sefaria.org/" + book.replace(/ /g, "_") + "." + ref.replace(/:/g, ".") + "?lang=en"
   });
   const link = (label, url) => ({ label, url });
   const uncertain = "The exact ancient location is uncertain; the terrain pin is a proposed or illustrative location.";
@@ -42,6 +42,7 @@ window.MannaLocationSources = (() => {
       "Elim is described as a resting place with twelve springs and seventy palms, reached after Marah. The oasis landscape provides a distinctive contrast to the arid journey.",
       [verse("Exodus","15:27"),n33("9-10")]
     ),
+    "by-red-sea": record("After Elim, Numbers records an additional camp by the Red Sea before the Wilderness of Sin. This is a later coastal encampment, not a duplicate of the earlier sea crossing.",[n33("10-11")],"The traditional Gulf of Suez and alternative Gulf of Aqaba pins are proposed route candidates; no precise campsite is established."),
     sin: record(
       "Between Elim and Sinai, the Wilderness of Sin is the setting for the Israelites' food complaints and the account of manna and quail. Exodus connects manna gathering with the observance of a weekly rest day.",
       [verse("Exodus","16"),n33("10-12")],
@@ -73,6 +74,10 @@ window.MannaLocationSources = (() => {
     ),
     rimmon: record("Rimmon-parek or Rimmon-perez follows Rithmah and precedes Libnah in the wilderness list. The text does not record an event occurring at this camp.",[n33("19-20")],itinerary),
     libnah: record("Libnah is named between Rimmon-perez and Rissah in the wilderness itinerary. The later Canaanite town called Libnah is mentioned in Joshua, but the shared name does not establish that these are the same place.",[n33("20-21"),verse("Joshua","10:29-31")],itinerary),
+    rissah: record("Rissah is the named encampment between Libnah and Kehelathah. Numbers does not describe an episode occurring at this stop.",[n33("21-22")],itinerary),
+    kehelathah: record("Kehelathah is listed after Rissah and before Mount Shapher. Its suggested position at a desert crossroads is not an established identification.",[n33("22-23")],itinerary),
+    "mount-shapher": record("Mount Shapher is the encampment between Kehelathah and Haradah. The name records a mountain waypoint, but the text does not specify the modern peak.",[n33("23-24")],itinerary),
+    haradah: record("Haradah follows Mount Shapher and precedes Makheloth in the itinerary. The game uses a rugged desert hill landscape as an illustrative terrain setting.",[n33("24-25")],itinerary),
     makheloth: record("Makheloth is named between Haradah and Tahath in the wilderness itinerary. No camp activity or topographic details are given.",[n33("25-26")],itinerary),
     tahath: record("Tahath is listed following Makheloth and before Terah among the wilderness encampments.",[n33("26-27")],itinerary),
     terah: record("Terah is a wilderness camp recorded between Tahath and Mithcah. The itinerary gives no link between this location and the personal name Terah elsewhere in the Bible.",[n33("27-28")],itinerary),
@@ -84,6 +89,10 @@ window.MannaLocationSources = (() => {
       "The names and accounts are not identical; the precise relation between Moserah, Moseroth and Mount Hor is debated."
     ),
     benejaakan: record("Bene-jaakan is named after Moseroth in Numbers. Deuteronomy also mentions the wells of Bene-jaakan in a differently ordered itinerary passage.",[n33("31-32"),verse("Deuteronomy","10:6")],itinerary),
+    "hor-haggidgad": record("Hor-Haggidgad follows Bene-jaakan in the Numbers itinerary. Deuteronomy relates a journey from Gudgodah to Jotbathah in a separate passage.",[n33("32-33"),verse("Deuteronomy","10:7")],"The proposed ravine and relation between the ancient names are uncertain; this is a distinct site from Mount Hor."),
+    jotbathah: record("Jotbathah is the next named camp before Abronah. Deuteronomy describes a land with brooks of water; that description inspires the game oasis.",[n33("33-34"),verse("Deuteronomy","10:7")],"The Taba/Arabah oasis candidate is illustrative, not a confirmed ancient campsite."),
+    abronah: record("Abronah is the named waypoint after Jotbathah and before Ezion-Geber; the itinerary gives no separate event or specific description of the camp.",[n33("34-35")],itinerary),
+    "ezion-geber": record("The itinerary leads from Abronah to Ezion-Geber and then to the Wilderness of Zin at Kadesh. Other biblical passages associate Ezion-Geber with Elath and the southern Red Sea/Arabah setting.",[n33("35-36"),verse("Deuteronomy","2:8"),verse("1 Kings","9:26")],"The Tell el-Kheleifeh candidate and exact ancient campsite remain debated. The game uses an illustrative coastal landscape."),
     hor: record(
       "Mount Hor lies on the border of Edom in the Numbers narrative and is associated with Aaron's death and the succession of Eleazar. Jabal Harun near Petra is revered in later Jewish, Christian and Islamic traditions.",
       [verse("Numbers","20:22-29"),n33("37-39"),link("Mount Aaron archaeological research · University of Helsinki","https://375humanistia.helsinki.fi/en/jaakko-frosen/archaeological-digs-at-mount-aaron-in-petra")],

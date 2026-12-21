@@ -5,7 +5,7 @@
    nearly invisible against the dark sheet); a fresh cache name forces every
    returning player's browser past the stale cached city-gate scripts. */
 const CACHE = 'manna-iso-location-terrain-v1';
-const SHELL = ['./', './index.html', './manifest.webmanifest', './favicon.ico', './js/iso-core.js', './js/location-map.js', './js/terrain-scene.js', './js/location-terrain-scenes.js', './plugins/three.min.js'];
+const SHELL = ['./', './index.html', './manifest.webmanifest', './favicon.ico', './js/iso-core.js', './js/location-map.js', './js/journey-geography.js', './js/terrain-scene.js', './js/location-terrain-scenes.js', './plugins/three.min.js'];
 
 self.addEventListener('install', (event) => {
   // Deliberately no skipWaiting here: the new worker must stay in the

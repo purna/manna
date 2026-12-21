@@ -1,0 +1,57 @@
+{
+ "schema": "manna-location/1",
+ "kind": "camp",
+ "id": "abronah",
+ "name": "Abronah",
+ "also": null,
+ "marchOrder": null,
+ "atlasOrder": 31,
+ "isStation": false,
+ "stationId": null,
+ "editorOnly": true,
+ "scripture": "Numbers 33:34-35",
+ "region": "The Arabah valley",
+ "anchor": "moab",
+ "coordinates": {
+  "ax": 258,
+  "ay": 194,
+  "windowX": 86,
+  "windowY": 65,
+  "note": "Illustrative synthetic game tiles (0–431), not latitude or longitude; 4×4 tiles per biome cell."
+ },
+ "atlasGeography": {
+  "traditional": {
+   "coordinates": [
+    29.66,
+    35.04
+   ],
+   "site": "'Ain ed-Defiyeh"
+  },
+  "midian": {
+   "coordinates": [
+    29.66,
+    35.04
+   ],
+   "site": "'Ain ed-Defiyeh"
+  },
+  "note": "Approximate candidates from examples/map/map_04.html, not confirmed ancient campsite identifications."
+ },
+ "terrain": {
+  "biome": "G",
+  "biomeName": "Grassy plain",
+  "hazards": [
+   "exposed plains"
+  ]
+ },
+ "campQualities": {
+  "water": 2,
+  "pasture": 3,
+  "wood": 2,
+  "stone": 2,
+  "shelter": 2
+ },
+ "capacitySouls": 75000,
+ "summary": "The waypoint after Jotbathah and before Ezion-Geber.",
+ "history": "The text simply lists the camp. The southern Arabah landscape and the proposed location are illustrative; neither establishes a precise ancient campsite.",
+ "note": "Editor-only Numbers 33 camp; terrain quantities and absolute game-map tiles are illustrative and do not add a scheduled campaign halt."
+}

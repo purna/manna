@@ -85,18 +85,18 @@ function openStation(){
   // Remember when each halt was reached, so the journey chart can retell it.
   state.stationVisits = state.stationVisits || {};
   if (!state.stationVisits[s.id]) state.stationVisits[s.id] = { d: state.day };
-  $('stationKicker').textContent = s.scripture;
-  $('stationTitle').textContent = s.title;
-  $('stationText').textContent = s.text;
-  $('stationTrial').textContent = s.trial;
+  $('stationKicker').textContent = t(s.scripture);
+  $('stationTitle').textContent = t(s.title);
+  $('stationText').textContent = t(s.text);
+  $('stationTrial').textContent = t(s.trial);
   const bits = [];
   const b = s.blessing || {};
-  if (b.health){ state.health = clamp(state.health + b.health, 0, 100); bits.push(`Wellbeing +${b.health}`); }
-  if (b.hydration){ state.hydration = 100; bits.push('Water restored'); }
-  if (b.campWater){ state.campWater = clamp(state.campWater + b.campWater, 0, 100); bits.push(`Camp water +${b.campWater}`); }
-  if (b.warmth){ state.warmth = clamp(state.warmth + b.warmth, 0, 100); bits.push(`Warmth +${b.warmth}`); }
-  if (b.faith){ state.faith = clamp(state.faith + b.faith, 0, 100); bits.push(`Faith +${b.faith}`); }
-  if (b.manna){ state.manna += b.manna; bits.push(`Manna +${b.manna}`); }
+  if (b.health){ state.health = clamp(state.health + b.health, 0, 100); bits.push(t('Wellbeing +') + b.health); }
+  if (b.hydration){ state.hydration = 100; bits.push(t('Water restored')); }
+  if (b.campWater){ state.campWater = clamp(state.campWater + b.campWater, 0, 100); bits.push(t('Camp water +') + b.campWater); }
+  if (b.warmth){ state.warmth = clamp(state.warmth + b.warmth, 0, 100); bits.push(t('Warmth +') + b.warmth); }
+  if (b.faith){ state.faith = clamp(state.faith + b.faith, 0, 100); bits.push(t('Faith +') + b.faith); }
+  if (b.manna){ state.manna += b.manna; bits.push(t('Manna +') + b.manna); }
   state.score += 100;
   $('stationBlessing').textContent = bits.length ? t('Blessing: {list}', { list: bits.join(' · ') }) : '';
   $('stationOverlay').classList.add('open');
@@ -214,7 +214,10 @@ function renderJourneyMap(c = $('aboutMapCanvas'), inset = 0, selected = null){
   const px = absOf(state.player.x, windowGX), py = absOf(state.player.y, windowGZ);
   let minX = Math.min(campX, px), maxX = Math.max(campX, px);
   let minY = Math.min(campY, py), maxY = Math.max(campY, py);
-  STATIONS.forEach(st => { minX = Math.min(minX, st.ax); maxX = Math.max(maxX, st.ax); minY = Math.min(minY, st.ay); maxY = Math.max(maxY, st.ay); });
+  const include = st => { minX = Math.min(minX, st.ax); maxX = Math.max(maxX, st.ax); minY = Math.min(minY, st.ay); maxY = Math.max(maxY, st.ay); };
+  STATIONS.forEach((st,i)=>{ if(mapStationReached(i)) include(st); });
+  mapRecordedPoints().forEach(include);
+  minX-=18;maxX+=18;minY-=18;maxY+=18;
   const padX = 78*u, padY = 46*u;
   const scale = Math.min((mw - inset - padX*2) / Math.max(1, maxX - minX), (mh - padY*2) / Math.max(1, maxY - minY));
   const startX = inset + (mw-inset-(maxX-minX)*scale)/2;
@@ -293,27 +296,16 @@ function renderJourneyMap(c = $('aboutMapCanvas'), inset = 0, selected = null){
   [Math.PI*.25, Math.PI*.75, -Math.PI*.25, -Math.PI*.75].forEach(a => petal(a,'rgba(93,65,40,.4)',.55));
   petal(0,'#8a2f22',.95);
   mg.fillStyle = '#332112'; mg.font = `700 ${10*u}px Cinzel, Georgia, serif`; mg.textAlign = 'center';
-  mg.fillText('N', crx, cry-crr-4*u);
+  mg.fillText(t('N'), crx, cry-crr-4*u);
 
-  // Journey line: a worn trail through every halt, then the open leg toward the pillar.
-  const route = (state.routeLog||[]).map(id => STATIONS.findIndex(st => st.id === id)).filter(i => i >= 0);
-  const dest = currentStation();
-  const pts = route.map(i => [mx(STATIONS[i].ax), my(STATIONS[i].ay)]);
-  const from = pts.length ? pts[pts.length-1] : [mx(campX), my(campY)];
+  // Connect only actual recorded camps and visits, never the unknown goal.
+  const pts = mapRecordedPoints().map(p=>[mx(p.ax),my(p.ay)]);
   if (pts.length > 1){
     mg.strokeStyle = 'rgba(90,60,30,.20)'; mg.lineWidth = 6*u; mg.lineCap = 'round';
     mg.beginPath(); pts.forEach((pt,k) => k ? mg.lineTo(pt[0],pt[1]) : mg.moveTo(pt[0],pt[1])); mg.stroke();
+    mg.strokeStyle = 'rgba(58,36,16,.74)'; mg.lineWidth=1.6*u;
+    mg.beginPath(); pts.forEach((pt,k) => k ? mg.lineTo(pt[0],pt[1]) : mg.moveTo(pt[0],pt[1])); mg.stroke();
   }
-  mg.setLineDash([4.5*u,4.5*u]); mg.lineWidth = 1.6*u; mg.strokeStyle = 'rgba(58,36,16,.6)';
-  mg.beginPath(); pts.forEach((pt,k) => k ? mg.lineTo(pt[0],pt[1]) : mg.moveTo(pt[0],pt[1])); mg.stroke();
-  if (dest){
-    mg.beginPath(); mg.moveTo(from[0],from[1]); mg.lineTo(mx(dest.ax),my(dest.ay)); mg.stroke();
-    // the open leg glows: the pillar waits at its end
-    mg.save(); mg.setLineDash([]); mg.strokeStyle = 'rgba(232,184,74,.55)'; mg.lineWidth = 2*u;
-    mg.shadowColor = 'rgba(232,184,74,.8)'; mg.shadowBlur = 9*u;
-    mg.beginPath(); mg.moveTo(from[0],from[1]); mg.lineTo(mx(dest.ax),my(dest.ay)); mg.stroke(); mg.restore();
-  }
-  mg.setLineDash([]);
 
   // Camps pitched along the way.
   const tent = (ax, ay) => {
@@ -330,11 +322,12 @@ function renderJourneyMap(c = $('aboutMapCanvas'), inset = 0, selected = null){
   (state.campSites||[]).forEach(cs => tent(absOf(cs.x, windowGX), absOf(cs.y, windowGZ)));
   tent(campX, campY);
   mg.fillStyle = '#332112'; mg.font = `600 ${9*u}px Cinzel, Georgia, serif`; mg.textAlign = 'center';
-  mg.fillText('Camp', mx(campX), my(campY)-8*u);
+  mg.fillText(t('Camp'), mx(campX), my(campY)-8*u);
 
   // Stations: visited halts, the pillar's next stop, and the halts still ahead.
   STATIONS.forEach((st,i) => {
-    const visited = state.visited.has(i);
+    const visited = mapStationReached(i);
+    if(!visited)return;
     const active = state.stationIndex === i;
     const x = mx(st.ax), y = my(st.ay);
     pins.push({x,y,r:11*u,kind:'station',i});
@@ -369,12 +362,12 @@ function renderJourneyMap(c = $('aboutMapCanvas'), inset = 0, selected = null){
     }
     mg.font = visited || active || selected === i ? `700 ${11*u}px Georgia, serif` : `italic ${10*u}px Georgia, serif`;
     mg.fillStyle = '#332112';
-    const left = x+(8+mg.measureText(st.name).width/u)*u+8*u > mw-10*u;
+    const left = x+(8+mg.measureText(t(st.name)).width/u)*u+8*u > mw-10*u;
     mg.textAlign = left ? 'right' : 'left';
     const tx = left ? x-8*u : x+8*u;
     mg.strokeStyle = '#e9d2a3'; mg.lineWidth = 2.4*u; mg.lineJoin = 'round';
-    mg.strokeText(st.name,tx,y+3*u);
-    mg.fillText(st.name,tx,y+3*u);
+    mg.strokeText(t(st.name),tx,y+3*u);
+    mg.fillText(t(st.name),tx,y+3*u);
   });
 
   // Moses: a lamp walking the map.
@@ -383,7 +376,7 @@ function renderJourneyMap(c = $('aboutMapCanvas'), inset = 0, selected = null){
   mg.strokeStyle = '#2a1a10'; mg.lineWidth = 1.4*u; mg.stroke();
 
   // Progress, bottom-left, set in an ink pill.
-  const plabel = state.visited.size + ' of ' + STATIONS.length + ' stations reached';
+  const plabel = t('{a} of {b} stations reached',{a:STATIONS.filter((st,i)=>mapStationReached(i)).length,b:STATIONS.length});
   mg.font = `600 ${10*u}px Cinzel, Georgia, serif`; mg.textAlign = 'left';
   const tw = mg.measureText(plabel).width, bx = inset+12*u, by = mh-28*u;
   mg.fillStyle = 'rgba(42,26,16,.78)';
@@ -396,17 +389,15 @@ function renderJourneyMap(c = $('aboutMapCanvas'), inset = 0, selected = null){
 
 function renderJourneyStations(box = $('journeyStations'), interactive = false, selected = null){
   if (!box) return;
-  const dest = currentStation();
   box.innerHTML = STATIONS.map((st,i) => {
-    const visited = state.visited.has(i);
-    const next = dest && dest.id === st.id;
-    const cls = visited ? 'is-visited' : next ? 'is-next' : 'is-ahead';
-    const status = visited ? t('Blessing received') : next ? t('The pillar waits here') : t('Still ahead');
+    if(!mapStationReached(i)) return '';
+    const cls = 'is-visited';
+    const status = t('Blessing received');
     const tag = interactive ? 'button' : 'div';
     const action = interactive ? ` type="button" data-route-station="${i}" aria-pressed="${selected === i}"` : '';
-    return `<${tag} class="jm-row ${cls}"${action}><b>${st.name}</b><span class="jm-scripture">${st.scripture}</span>` +
+    return `<${tag} class="jm-row ${cls}"${action}><b>${t(st.name)}</b><span class="jm-scripture">${t(st.scripture)}</span>` +
       `<span class="jm-status">${status}</span></${tag}>`;
-  }).join('');
+  }).join('') || `<p class="mi-hint">${t('Nothing marked here yet.')}</p>`;
 }
 function closeAbout(){
   $('aboutOverlay').classList.remove('open');

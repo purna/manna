@@ -28,7 +28,7 @@ function updateHud(force){
   const quota = state.day % 7 === 6 ? dailyQuota()*2 : dailyQuota();
   const remaining = Math.max(0, Math.ceil((24 - state.hour) / 24 * DAY_LENGTH / Math.max(1, state.speed)));
   $('hudManna').textContent = state.manna;
-  $('hudQuota').textContent = state.day % 7 === 0 ? 'Sabbath' : quota;
+  $('hudQuota').textContent = state.day % 7 === 0 ? t('Sabbath') : quota;
   $('hudYear').textContent = yearOfMonth();
   $('hudMonth').textContent = monthOfYear();
   $('hudDay').textContent = dayOfMonth();
@@ -63,7 +63,7 @@ function updateHud(force){
 
   const s = currentStation();
   if (s){
-    $('stationName').textContent = s.name;
+    $('stationName').textContent = t(s.name);
     const d = dist(state.player, s);
     const dx = s.x - state.player.x;
     const dy = s.y - state.player.y;
@@ -130,7 +130,7 @@ function updateHud(force){
   }
 
   $('rSkin').textContent = state.waterskin;
-  $('rQuota').textContent = state.day % 7 === 0 ? 'Sabbath' : quota;
+  $('rQuota').textContent = state.day % 7 === 0 ? t('Sabbath') : quota;
   const order = orderInfo();
   state.order = order.label;
   $('rSouls').textContent = totalPopulation().toLocaleString();
@@ -414,37 +414,212 @@ function drawAtlasLandmark(ctx, region, x, y, scale, detailed=false){
   });
 }
 
+/* A single borderless geographic-style atlas. The coastline and route are
+   schematic interpretations of the map_04 chart, not a surveyed Exodus route.
+   Illustrations are painted as inked symbols over continuous land/sea washes. */
 function drawAtlas(ctx,w,h){
-  const left = w*.26, available = w-left;
-  ctx.textAlign = 'center';
-  if (mapRegion !== 'overview'){
-    const center = left+available/2;
-    drawAtlasLandmark(ctx,mapRegion,center,h*.16,(available-40)/(2*ATLAS_SIZE),true);
-    ctx.fillStyle = '#382416'; ctx.font = '600 22px Cinzel, Georgia, serif';
-    ctx.fillText(MAP_REGIONS[mapRegion].name,center,h*.83);
-    ctx.font = '12px Cinzel, Georgia, serif';
-    ctx.fillText('Illustrated region · schematic',center,h*.89);
-    return;
+  const px = x => w*x/100, py = y => h*y/100;
+  const unit = Math.max(.74, Math.min(1.6, Math.min(w/650,h/460)));
+  function outline(points, fill, stroke='#90795d', width=1){
+    ctx.beginPath();
+    points.forEach(([x,y],i) => i ? ctx.lineTo(px(x),py(y)) : ctx.moveTo(px(x),py(y)));
+    if (fill){ ctx.closePath(); ctx.fillStyle=fill; ctx.fill(); }
+    if (stroke){ ctx.strokeStyle=stroke; ctx.lineWidth=width*unit; ctx.lineJoin='round'; ctx.lineCap='round'; ctx.stroke(); }
+  }
+  function wash(x,y,rx,ry,color){
+    ctx.save(); ctx.translate(px(x),py(y)); ctx.scale(px(rx),py(ry));
+    const g=ctx.createRadialGradient(0,0,.12,0,0,1);
+    g.addColorStop(0,color);g.addColorStop(1,'rgba(255,255,255,0)');
+    ctx.fillStyle=g;ctx.fillRect(-1,-1,2,2);ctx.restore();
+  }
+  function label(x,y,text,size=12,color='#765c44',italic=false){
+    ctx.font=`${italic?'italic ':''}600 ${size*unit}px Georgia, serif`;
+    ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=color;
+    ctx.fillText(t(text),px(x),py(y));
+  }
+  function glyph(x,y,size,kind,seed=0){
+    const z=size*unit; ctx.save();ctx.translate(px(x),py(y));ctx.scale(z,z);
+    ctx.lineCap='round';ctx.lineJoin='round';ctx.lineWidth=.075;
+    const ink='#765943';
+    function shape(points,fill,stroke=ink){
+      ctx.beginPath();points.forEach(([u,v],i)=>i?ctx.lineTo(u,v):ctx.moveTo(u,v));
+      if(fill){ctx.closePath();ctx.fillStyle=fill;ctx.fill()}
+      if(stroke){ctx.strokeStyle=stroke;ctx.stroke()}
+    }
+    if(kind==='mountain'){
+      // Three irregular ink peaks: pale side, terracotta shadow and hachures.
+      const peaks=[[-.65,.12,.38,.63],[.10,.05,.60,1.02],[.72,.17,.43,.7]];
+      peaks.forEach(([u,v,r,raise],i)=>{
+        const shift=(isoHash(seed+i,18)-.5)*.14;
+        shape([[u-r,v+.30],[u+shift,v-raise],[u+r,v+.30]],'#dbc3a1');
+        shape([[u+shift,v-raise],[u+r,v+.30],[u+.05,v+.30]],'rgba(128,91,62,.28)',null);
+        shape([[u-r,v+.30],[u+shift,v-raise],[u+r,v+.30]],null);
+        shape([[u+shift,v-raise],[u-.03,v-.27],[u+.15,v+.12]],null);
+        ctx.strokeStyle='rgba(110,78,56,.64)';ctx.lineWidth=.045;
+        for(let j=0;j<4;j++){const a=u+.08+j*.08;shape([[a,v-.16+j*.06],[a+.12,v+.23]],null,ctx.strokeStyle)}
+      });
+    } else if(kind==='hill'){
+      ctx.fillStyle='rgba(174,142,100,.13)';ctx.strokeStyle=ink;
+      ctx.beginPath();ctx.moveTo(-1,.28);ctx.quadraticCurveTo(-.65,-.44,-.25,-.2);ctx.quadraticCurveTo(.18,-.86,.65,-.13);ctx.quadraticCurveTo(.9,-.08,1,.28);ctx.fill();ctx.stroke();
+      ctx.strokeStyle='rgba(118,91,58,.58)';ctx.lineWidth=.05;
+      for(let i=0;i<7;i++){const u=-.66+i*.2;shape([[u,.1],[u+.07,.32]],null,ctx.strokeStyle)}
+    } else if(kind==='city'){
+      ctx.fillStyle='rgba(171,123,72,.24)';ctx.strokeStyle=ink;
+      // Layered buildings with flat roof, crenellations and arched doorways.
+      ctx.fillRect(-.84,-.45,.66,.79);ctx.strokeRect(-.84,-.45,.66,.79);
+      ctx.fillRect(.11,-.62,.70,.96);ctx.strokeRect(.11,-.62,.70,.96);
+      shape([[-.94,.35],[-.94,-.12],[-.70,-.12],[-.70,-.31],[-.47,-.31],[-.47,-.12],[-.18,-.12],[-.18,-.31],[.09,-.31],[.09,-.12],[.39,-.12],[.39,-.31],[.67,-.31],[.67,-.12],[.94,-.12],[.94,.35]],'#d5b181');
+      ctx.beginPath();ctx.moveTo(-.16,.33);ctx.lineTo(-.16,.10);ctx.quadraticCurveTo(0,-.10,.16,.10);ctx.lineTo(.16,.33);ctx.stroke();
+      ctx.beginPath();ctx.moveTo(-1.08,.38);ctx.lineTo(1.08,.38);ctx.stroke();
+    } else if(kind==='palm'){
+      ctx.strokeStyle='#637957';ctx.lineWidth=.09;
+      ctx.beginPath();ctx.moveTo(.05,.45);ctx.quadraticCurveTo(-.04,-.2,.16,-.56);ctx.stroke();
+      for(const a of [-2.6,-1.9,-1.2,-.5,.1]){ctx.beginPath();ctx.moveTo(.16,-.56);ctx.quadraticCurveTo(.16+Math.cos(a)*.48,-.72,.16+Math.cos(a)*.76,-.50+Math.sin(a)*.40);ctx.stroke()}
+      ctx.strokeStyle='rgba(136,107,72,.6)';ctx.lineWidth=.06;
+      ctx.beginPath();ctx.ellipse(.02,.46,.45,.12,0,0,6.28);ctx.stroke();
+    } else if(kind==='wave'){
+      ctx.strokeStyle='#8daaa6';ctx.lineWidth=.07;
+      for(let j=0;j<2;j++){ctx.beginPath();ctx.moveTo(-.65+j*.2,-.12+j*.28);ctx.quadraticCurveTo(-.25,-.34+j*.28,.05,-.12+j*.28);ctx.quadraticCurveTo(.35,-.02+j*.28,.6,-.12+j*.28);ctx.stroke()}
+    } else if(kind==='dune'){
+      ctx.strokeStyle='#b38c60';ctx.lineWidth=.075;
+      for(let j=0;j<3;j++){ctx.beginPath();ctx.moveTo(-.8+j*.18,-.30+j*.25);ctx.quadraticCurveTo(-.4,-.70+j*.25,.05,-.30+j*.25);ctx.quadraticCurveTo(.4,-.07+j*.25,.75,-.30+j*.25);ctx.stroke()}
+    } else if(kind==='oasis'){
+      ctx.fillStyle='rgba(58,122,98,.25)';ctx.strokeStyle='#638875';
+      ctx.beginPath();ctx.ellipse(.25,.22,.65,.28,0,0,6.28);ctx.fill();ctx.stroke();
+      ctx.strokeStyle='#546e4c';ctx.beginPath();ctx.moveTo(-.25,.3);ctx.lineTo(-.3,-.48);ctx.stroke();
+      for(let k=0;k<5;k++){ctx.beginPath();ctx.moveTo(-.3,-.48);ctx.quadraticCurveTo(-.3+Math.cos(k*1.25)*.4,-.8,-.3+Math.cos(k*1.25)*.65,-.42+Math.sin(k*1.25)*.3);ctx.stroke()}
+    }
+    ctx.restore();
+  }
+  const groups=(points,kind)=>points.forEach(([x,y,z],i)=>glyph(x,y,z,kind,i+1));
+  const route=(points)=>{
+    ctx.save();ctx.strokeStyle='rgba(246,232,202,.9)';ctx.lineWidth=5*unit;outline(points,null,ctx.strokeStyle,5);
+    ctx.setLineDash([5*unit,4*unit]);outline(points,null,'#a55132',2.4);ctx.restore();
+  };
+  function dot(x,y,name,region){
+    const r=(region?12:4.5)*unit;
+    ctx.beginPath();ctx.arc(px(x),py(y),r+3*unit,0,6.28);ctx.fillStyle='rgba(241,225,183,.68)';ctx.fill();
+    ctx.beginPath();ctx.arc(px(x),py(y),r,0,6.28);ctx.fillStyle=region?'#b45230':'#9a6738';ctx.fill();ctx.lineWidth=1.8*unit;ctx.strokeStyle='#fae8c9';ctx.stroke();
+    if(region){ctx.beginPath();ctx.arc(px(x),py(y),r-4*unit,0,6.28);ctx.strokeStyle='rgba(255,235,190,.85)';ctx.lineWidth=1*unit;ctx.stroke();}
+    if(name){
+      ctx.font=`700 ${(region?14:11)*unit}px Georgia, serif`;ctx.textAlign='center';ctx.textBaseline='bottom';
+      const yy=py(y)-r-5*unit;
+      ctx.strokeStyle='#f2e3c6';ctx.lineWidth=4*unit;ctx.strokeText(t(name),px(x),yy);
+      ctx.fillStyle='#442c1b';ctx.fillText(t(name),px(x),yy);
+    }
+    if(region) mapHotspots.push({x:px(x),y:py(y),r:Math.max(20*unit,r+9*unit),region});
   }
 
-  const regions = Object.keys(MAP_REGIONS);
-  const positions = [[left+available*.16,h*.26],[left+available*.50,h*.44],[left+available*.84,h*.26]];
-  ctx.setLineDash([4,4]);
-  ctx.beginPath();
-  positions.forEach(([x,y],i) => {
-    if (i) ctx.lineTo(x,y+42);
-    else ctx.moveTo(x,y+42);
-  });
-  ctx.strokeStyle = ATLAS_COLORS.path; ctx.lineWidth = 2; ctx.stroke(); ctx.setLineDash([]);
-  regions.forEach((region,i) => {
-    const [x,y] = positions[i];
-    drawAtlasLandmark(ctx,region,x,y,available/(7*ATLAS_SIZE));
-    ctx.fillStyle = '#382416'; ctx.font = '700 13px Cinzel, Georgia, serif';
-    ctx.fillText(MAP_REGIONS[region].name,x,y+available/7+22);
-    mapHotspots.push({x,y:y+46,r:72,region});
-  });
-  ctx.fillStyle = '#594027'; ctx.font = '13px Cinzel, Georgia, serif';
-  ctx.fillText('Route overview · schematic',left+available/2,h*.91);
+  ctx.save();
+  ctx.fillStyle='#e9d8b8';ctx.fillRect(0,0,w,h);
+  if(mapRegion==='overview'){
+    // East Mediterranean, Egyptian delta, the Sinai triangle and both gulfs.
+    // Coastline is deliberately generalised to avoid implying a known route.
+    outline([[0,0],[100,0],[100,18],[90,19],[84,27],[79,41],[70,48],[63,52],[52,63],[47,78],[40,96],[32,100],[0,100]],'#e9d8b7',null);
+    outline([[0,0],[100,0],[100,8],[91,12],[85,20],[79,26],[75,24],[69,29],[61,33],[53,34],[48,31],[43,35],[38,30],[32,24],[23,21],[17,19],[0,20]],'#c0d1cc');
+    outline([[40,37],[42,39],[44,44],[45,54],[49,63],[54,76],[62,86],[66,89],[68,79],[70,69],[71,59],[73,49],[74,43],[77,48],[76,57],[75,69],[73,79],[71,90],[76,100],[46,100],[43,91],[47,84],[42,74],[39,65],[39,54],[40,46]],'#bed0cd');
+    outline([[84,31],[86,38],[86,48],[84,54],[82,47],[82,38]],'#c0d1cc');
+    outline([[20,100],[24,82],[23,68],[27,55],[27,45],[32,34],[34,25],[30,20]],null,'#6b9996',2);
+    outline([[27,46],[20,36],[17,24],[15,19]],null,'#81a7a0',1.6);
+    outline([[27,45],[33,38],[38,30]],null,'#81a7a0',1.6);
+    wash(27,35,18,15,'rgba(114,153,94,.45)');
+    wash(55,47,20,18,'rgba(183,132,80,.26)');
+    wash(85,73,15,26,'rgba(159,127,87,.28)');
+    wash(83,18,11,13,'rgba(118,151,89,.3)');
+    groups([[27,29,12],[31,35,9],[22,34,9],[32,42,11]],'palm');
+    groups([[31,41,13],[37,38,11],[88,24,13],[90,46,11]],'city');
+    groups([[52,50,11],[58,59,15],[59,70,18],[62,79,11],[78,59,12],[85,61,13],[84,74,15],[90,87,11],[79,32,11]],'mountain');
+    groups([[45,38,12],[56,36,13],[63,42,12],[79,25,10],[92,35,11],[91,69,11],[68,46,12]],'hill');
+    groups([[39,51,8],[51,41,10],[61,57,9],[77,77,10],[93,55,11],[94,88,8]],'dune');
+    groups([[53,54,9],[66,43,8],[77,45,9]],'oasis');
+    groups([[32,10,11],[47,16,12],[63,17,12],[72,9,11],[47,83,8],[55,90,9],[69,72,6],[70,93,8]],'wave');
+    label(56,13,'Mediterranean Sea',13,'#638582',true);
+    label(30,56,'Nile Delta',11);
+    label(49,71,'Gulf of Suez',10,'#64847e',true);
+    label(75,63,'Gulf of Aqaba',10,'#64847e',true);
+    label(57,34,'Sinai Peninsula',12,'#725c45',true);
+    label(90,15,'Canaan',12);
+    label(92,68,'Midian',12); label(93,43,'Moab',11);
+    // These three circles navigate broad regions. The route hypotheses come
+    // from the authored map_04 reference, not from the synthetic world grid.
+    const mode=typeof mapRouteMode==='undefined'?'midian':mapRouteMode;
+    const geo=window.MannaJourneyGeography;
+    const coordinate=(id,fallback)=>{
+      const ll=geo?.coordinate(id,mode) || fallback;
+      return [26+(ll[1]-30.8)*11.5,(33.4-ll[0])*17.7];
+    };
+    const egypt=coordinate('rameses',[30.79,31.82]);
+    const crossing=coordinate('pihahirot',mode==='midian'?[29.03,34.67]:[30.22,32.48]);
+    const wilderness=coordinate('sinai',mode==='midian'?[28.654,35.385]:[28.539,33.975]);
+    const via=mode==='midian'?[[50,57],[59,65]]:[[42,49]];
+    route([egypt,...via,crossing,wilderness]);
+    dot(...egypt,MAP_REGIONS.egypt.name,'egypt');
+    dot(...crossing,MAP_REGIONS.crossing.name,'crossing');
+    dot(...wilderness,MAP_REGIONS.wilderness.name,'wilderness');
+  } else if(mapRegion==='egypt'){
+    // A larger continuous Nile delta chart with canals, fields and cities.
+    outline([[0,0],[100,0],[100,15],[87,22],[72,18],[60,26],[49,19],[34,24],[14,17],[0,23]],'#c0d1cc');
+    wash(42,27,31,23,'rgba(119,154,93,.48)');wash(51,57,23,20,'rgba(124,161,93,.32)');
+    outline([[24,100],[26,83],[31,71],[33,57],[40,43],[49,26],[52,18]],null,'rgba(167,202,192,.72)',9);
+    outline([[24,100],[26,83],[31,71],[33,57],[40,43],[49,26],[52,18]],null,'#719e98',3);
+    outline([[34,47],[24,37],[18,26],[16,20]],null,'#78a39b',2.4);
+    outline([[41,42],[56,37],[65,25],[68,19]],null,'#78a39b',2.4);
+    outline([[48,28],[36,25],[29,19]],null,'#78a39b',1.9);
+    // Small fields sketched in organic patches around the river.
+    for(let i=0;i<35;i++){
+      const x=15+isoHash(i,31)*52,y=27+isoHash(i,51)*59;
+      if(Math.abs(x-(24+(100-y)*.42))>23) continue;
+      const a=2.2+isoHash(i,77)*2,b=1.2+isoHash(i,91);
+      ctx.fillStyle=i%3===0?'rgba(155,177,99,.33)':'rgba(125,151,93,.17)';
+      ctx.fillRect(px(x-a),py(y-b),px(a*2),py(b*2));
+      ctx.strokeStyle='rgba(113,137,81,.48)';ctx.lineWidth=.7*unit;
+      for(let j=1;j<4;j++){ctx.beginPath();ctx.moveTo(px(x-a),py(y-b+j*b*.5));ctx.lineTo(px(x+a),py(y-b+j*b*.5));ctx.stroke()}
+    }
+    groups([[43,35,20],[52,48,16],[70,62,17],[44,72,15],[20,38,14]],'city');
+    groups([[36,35,12],[39,49,12],[45,55,12],[22,64,12],[55,29,12],[61,39,12],[56,59,11],[40,79,12],[31,90,11]],'palm');
+    groups([[83,33,14],[89,49,16],[79,76,14],[93,82,17],[64,91,12]],'dune');
+    groups([[91,29,13],[88,59,12],[76,88,12]],'hill');
+    groups([[35,10,12],[56,11,12],[74,7,12],[89,12,12]],'wave');
+    label(67,9,'Mediterranean Sea',13,'#638582',true);label(34,30,'Nile Delta',13);
+    route([[43,36],[49,45],[57,50],[64,57],[72,63],[82,59],[95,52]]);
+    dot(43,36,'Rameses');dot(72,63,'Succoth');
+  } else {
+    // A broad coastal chart. Opposite shores, rippled water and an illustrated
+    // dry route through it; no exact location is implied by the geometry.
+    ctx.fillStyle='#c0d1cc';ctx.fillRect(0,0,w,h);
+    outline([[0,0],[38,0],[42,9],[39,18],[43,29],[41,38],[46,45],[43,56],[38,67],[40,76],[35,87],[39,100],[0,100]],'#e9d8b7');
+    outline([[75,0],[100,0],[100,100],[70,100],[74,89],[72,79],[76,68],[71,58],[74,48],[69,38],[74,29],[72,19],[76,10]],'#e9d8b7');
+    wash(21,40,25,36,'rgba(182,139,90,.28)');wash(91,67,19,32,'rgba(162,129,88,.35)');
+    groups([[34,13,16],[31,31,20],[31,76,22],[29,89,14],[86,15,19],[89,37,15],[86,70,19],[91,83,17]],'mountain');
+    groups([[22,21,12],[35,50,13],[25,61,12],[82,53,13],[94,57,12]],'hill');
+    groups([[28,42,11],[20,69,11],[30,96,9],[86,28,11],[81,91,10]],'dune');
+    groups([[26,53,11],[84,45,10]],'palm');
+    groups([[26,46,15],[88,45,12]],'city');
+    // The path is dry and its banks are line-art; surrounding waters remain teal.
+    outline([[39,47],[48,46],[57,44],[63,45],[72,47],[74,55],[65,53],[56,52],[48,54],[42,55]],'#e7cba2','#a68563',1.1);
+    for(let j=0;j<5;j++)for(let i=0;i<3;i++){
+      const x=48+i*9+(j%2)*1.5,y=9+j*6;glyph(x,y,10,'wave',j*3+i);
+      glyph(x,y+61,10,'wave',31+j*3+i);
+    }
+    label(55,15,'Red Sea Crossing',13,'#577b79',true);
+    route([[28,52],[40,51],[48,50],[57,48],[65,50],[73,51],[89,51]]);
+    dot(28,52,'Egyptian shore');dot(57,48,'Dry crossing');dot(89,51,'Far shore');
+  }
+  // Fine parchment flecks, ink frame and compass keep the chart tactile.
+  ctx.fillStyle='rgba(107,77,45,.065)';
+  for(let i=0;i<900;i++)ctx.fillRect((isoHash(i,133)*w)|0,(isoHash(i,171)*h)|0,1*unit,1*unit);
+  ctx.strokeStyle='rgba(119,84,49,.56)';ctx.lineWidth=1.3*unit;
+  ctx.strokeRect(5*unit,5*unit,w-10*unit,h-10*unit);
+  ctx.strokeStyle='rgba(119,84,49,.25)';ctx.lineWidth=.8*unit;
+  ctx.strokeRect(9*unit,9*unit,w-18*unit,h-18*unit);
+  ctx.save();ctx.translate(w-34*unit,36*unit);ctx.scale(unit,unit);
+  ctx.strokeStyle='#896b4e';ctx.lineWidth=1;
+  ctx.beginPath();ctx.arc(0,0,17,0,6.28);ctx.stroke();ctx.setLineDash([2,2]);ctx.beginPath();ctx.arc(0,0,12,0,6.28);ctx.stroke();ctx.setLineDash([]);
+  for(let i=0;i<4;i++){ctx.save();ctx.rotate(i*Math.PI/2);ctx.beginPath();ctx.moveTo(0,-15);ctx.lineTo(-3,2);ctx.lineTo(3,2);ctx.closePath();ctx.fillStyle=i===0?'#a44c2c':'#9a7c5a';ctx.fill();ctx.restore()}
+  ctx.font='700 9px Georgia, serif';ctx.textAlign='center';ctx.fillStyle='#765a42';ctx.fillText(t('N'),0,-20);ctx.restore();
+  ctx.font=`italic 600 ${11*unit}px Georgia, serif`;ctx.textAlign='right';ctx.textBaseline='bottom';ctx.fillStyle='#73563d';
+  ctx.fillText(t(mapRegion==='overview'?'Route overview · schematic':'Illustrated region · schematic'),w-15*unit,h-14*unit);
+  ctx.restore();
 }
 
 function renderMapNavigation(){
@@ -458,7 +633,9 @@ function renderMapNavigation(){
   if (route) renderJourneyStations($('mapStationList'),true,mapSelection?.i);
   $('mapLegend').hidden = false;
   $('mapLegendMarkers').hidden = !local;
-  $('mapLegendWarMarkers').hidden = !local;
+  $('mapLegendWarMarkers').hidden = !local || mapPurpose !== 'attack';
+  $('mapLegendMarkers').querySelectorAll('li').forEach(li => { if (li.querySelector('[data-i18n="Foe camp"]')) li.hidden = mapPurpose !== 'attack'; else if (li.querySelector('[data-i18n="Pillar"], [data-i18n="Pillar leads"]')) li.hidden = true; });
+  $('mapRouteLegend').querySelectorAll('li').forEach(li => { if (li.querySelector('[data-i18n="Still ahead"], [data-i18n="Next stop"]')) li.hidden = true; });
   $('mapCanvas').setAttribute('aria-label', local ? t('Wilderness relief map')
     : route ? t('Wilderness route and station progress')
     : mapRegion === 'overview' ? t('Isometric route from Egypt to the Red Sea Crossing and the Wilderness')
@@ -472,17 +649,17 @@ function renderMapNavigation(){
   if (!attack){
     items.push({key:'camp:-1', name:'The camp of Israel', tag:'camp'});
     STATIONS.forEach((station,i) => {
-      if (state.visited.has(i) || i === state.stationIndex){
-        items.push({key:`station:${i}`, name:station.name, tag: i === state.stationIndex ? 'pillar' : 'reached'});
+      if (mapStationReached(i)){
+        items.push({key:`station:${i}`, name:station.name, tag: 'reached'});
       }
     });
     (state.campSites || []).forEach((camp,i) => {
       items.push({key:`camp:${i}`, name:`Earlier camp`, tag:isoVisitText(camp.d)});
     });
   }
-  foeCamps.forEach((camp,i) => {
+  if (attack) foeCamps.forEach((camp,i) => {
     const foe = FOES[camp.id];
-    if (foe) items.push({key:`foe:${i}`, name:foeTargetName(foe), tag:FOE_CITY_NAME[foe.id] ? 'city' : 'foe camp'});
+    if (foe && namedFoeAvailable(camp.id)) items.push({key:`foe:${i}`, name:foeTargetName(foe), tag:FOE_CITY_NAME[foe.id] ? 'city' : 'foe camp'});
   });
   if (attack) MAP_PASSAGES.forEach((passage,i) => {
     if (mapPassagePoint(passage)) items.push({key:`passage:${i}`, name:passage.name, tag:'passage'});
@@ -490,9 +667,9 @@ function renderMapNavigation(){
   const selKey = mapSelection ? `${mapSelection.kind}:${mapSelection.i}` : '';
   list.innerHTML = items.map(it =>
     `<button type="button" class="map-stop${it.key === selKey ? ' sel' : ''}" data-stop="${it.key}" aria-selected="${it.key === selKey}">` +
-      `<b>${it.name}</b><small>${it.tag}</small>` +
-      (loreKeyFor(stopSelection(it.key)) ? '<i class="map-stop-more">read more</i>' : '') +
-    `</button>`).join('') || '<p class="mi-hint">Nothing marked here yet.</p>';
+      `<b>${t(it.name)}</b><small>${t(it.tag)}</small>` +
+      (loreKeyFor(stopSelection(it.key)) ? `<i class="map-stop-more">${t('Read more')}</i>` : '') +
+    `</button>`).join('') || `<p class="mi-hint">${t('Nothing marked here yet.')}</p>`;
   const sel = list.querySelector('.map-stop.sel');
   if (sel) sel.scrollIntoView({block:'nearest'});
 }
@@ -543,9 +720,8 @@ $('mapStopList').addEventListener('pointerleave', () => {
 });
 $('mapCanvas').addEventListener('pointermove', event => {
   if (mapPurpose !== 'attack' && mapRegion !== 'wilderness') return;
-  const c = $('mapCanvas'), r = c.getBoundingClientRect();
-  const x = (event.clientX - r.left) * (c.width/Math.max(1, r.width));
-  const y = (event.clientY - r.top) * (c.height/Math.max(1, r.height));
+  const c = $('mapCanvas');
+  const {x,y} = mapCanvasPoint(event);
   let best = null, bd = 1e9;
   for (const h of mapHotspots){
     if (!h.kind) continue;
@@ -611,29 +787,72 @@ function isoCellElev(ax, ay){
 }
 /* Window-local tiles -> absolute world tiles. */
 const absOf = (v, w) => v + w*GSIZE;
-/* March-progress helpers shared by the chart and its info cards: a halt is
-   reached when its station has been visited, it is the pillar's current
-   goal, or the camp has pitched within a Sabbath day's walk of it. */
-function haltStationIdx(h){ return h.station ? STATIONS.findIndex(s => s.id === h.station) : -1; }
-function haltReached(h){
-  const si = haltStationIdx(h);
-  if (si >= 0 && (state.visited.has(si) || state.stationIndex === si)) return true;
-  if (Math.hypot(h.ax-(CAMP.x+windowGX*GSIZE), h.ay-(CAMP.y+windowGZ*GSIZE)) < 12) return true;
-  return (state.campSites||[]).some(cs => Math.hypot(h.ax-(cs.x+windowGX*GSIZE), h.ay-(cs.y+windowGZ*GSIZE)) < 12);
+/* A site is known only if gameplay recorded a visit or a camp. The next
+   pillar target and a biblical itinerary index are not proof of arrival. */
+function mapStationReached(i){
+  const st=STATIONS[i];
+  return !!st && (state.visited.has(i) || Number(state.stationVisits?.[st.id]?.d)>0);
 }
-function routeReachedOrder(){
-  return ((window.MANNA_ROUTE && MANNA_ROUTE.halts) || []).reduce((max,h) => Math.max(max, haltReached(h) ? h.order : 0), 0);
+function mapRecordedPoints(){
+  const points=(state.campSites||[]).map((cs,i)=>({ax:absOf(cs.x,windowGX),ay:absOf(cs.y,windowGZ),d:Number(cs.d)||0,seq:i}));
+  STATIONS.forEach((st,i)=>{
+    const d=Number(state.stationVisits?.[st.id]?.d)||0;
+    if(mapStationReached(i) && d>0) points.push({ax:st.ax,ay:st.ay,d,seq:points.length});
+  });
+  points.sort((a,b)=>a.d-b.d||a.seq-b.seq);
+  points.push({ax:absOf(CAMP.x,windowGX),ay:absOf(CAMP.y,windowGZ),d:state.day});
+  return points.filter((p,i)=>!i || Math.hypot(p.ax-points[i-1].ax,p.ay-points[i-1].ay)>.5);
+}
+function haltStationIdx(h){ return h.station ? STATIONS.findIndex(s=>s.id===h.station) : -1; }
+function haltReached(h){
+  if(!h)return false;
+  const i=haltStationIdx(h);
+  if(i>=0 && mapStationReached(i))return true;
+  // Each recorded campsite can match at most one nearby named halt, not
+  // every unvisited biblical station which happens to share the same area.
+  const halts=window.MANNA_ROUTE?.halts||[];
+  const camps=[...(state.campSites||[]),CAMP];
+  return camps.some(cs=>{
+    const ax=absOf(cs.x,windowGX),ay=absOf(cs.y,windowGZ);
+    let best=null,d=12;
+    for(const site of halts){
+      const dist=Math.hypot(site.ax-ax,site.ay-ay);
+      if(dist<d){best=site;d=dist;}
+    }
+    return best===h;
+  });
 }
 
+let mapDrawWidth = 720, mapDrawHeight = 520;
+function mapCanvasPoint(event){
+  const c = $('mapCanvas'), r = c.getBoundingClientRect();
+  return {x:(event.clientX-r.left)*mapDrawWidth/Math.max(1,r.width),
+    y:(event.clientY-r.top)*mapDrawHeight/Math.max(1,r.height)};
+}
+function mapCanvasSize(c){
+  const r = c.getBoundingClientRect();
+  // Render at least twice the displayed resolution for fine cartographic ink.
+  const cw = r.width > 1 ? r.width : 720, ch = r.height > 1 ? r.height : 520;
+  const dpi = Math.min(3,Math.max(2,window.devicePixelRatio||1));
+  const bw = Math.round(cw*dpi), bh = Math.round(ch*dpi);
+  if(c.width!==bw || c.height!==bh){c.width=bw;c.height=bh;}
+  const logicalW=Math.max(430,cw), logicalH=logicalW*ch/cw;
+  return {logicalW,logicalH, legendSpace: window.matchMedia?.('(max-width:520px)').matches?0:logicalW*.26};
+}
 function drawMap(){
   const c = $('mapCanvas');
   const mg = c.getContext('2d');
-  const mw = c.width, mh = c.height;
+  const fit = mapCanvasSize(c);
   buildMapLegend();
+  mg.setTransform(1,0,0,1,0,0);
   if (mapRegion === 'route'){
-    mapHotspots = renderJourneyMap(c,mw*.26,mapSelection?.i);
+    mapDrawWidth=c.width; mapDrawHeight=c.height;
+    mapHotspots = renderJourneyMap(c,fit.legendSpace*c.width/fit.logicalW,mapSelection?.i);
     return;
   }
+  const mw = fit.logicalW, mh = fit.logicalH;
+  mapDrawWidth=mw; mapDrawHeight=mh;
+  mg.setTransform(c.width/mw,0,0,c.height/mh,0,0);
   mg.clearRect(0,0,mw,mh);
   mapHotspots = [];
 
@@ -649,7 +868,7 @@ function drawMap(){
     return;
   }
 
-  const legendSpace = mw * .26;
+  const legendSpace = fit.legendSpace;
   if (!GEO_GRID.length){
     // No location map: fall back to the explored window mosaic.
     const margin = 34;
@@ -671,12 +890,14 @@ function drawMap(){
   const mAX = absOf(state.player.x, windowGX), mAY = absOf(state.player.y, windowGZ);
   let ax0 = Math.min(campAX, mAX), ax1 = Math.max(campAX, mAX);
   let ay0 = Math.min(campAY, mAY), ay1 = Math.max(campAY, mAY);
-  STATIONS.forEach(st => {
+  const include = st => {
     ax0 = Math.min(ax0, st.ax); ax1 = Math.max(ax1, st.ax);
     ay0 = Math.min(ay0, st.ay); ay1 = Math.max(ay1, st.ay);
-  });
-  for (const camp of foeCamps){
-    if (!FOES[camp.id]) continue;
+  };
+  STATIONS.forEach((st,i)=>{if(mapStationReached(i)) include(st);});
+  mapRecordedPoints().forEach(include);
+  if(mapPurpose==='attack') for (const camp of foeCamps){
+    if (!FOES[camp.id] || !namedFoeAvailable(camp.id)) continue;
     const ax = absOf(camp.x, windowGX), ay = absOf(camp.y, windowGZ);
     ax0 = Math.min(ax0, ax); ax1 = Math.max(ax1, ax);
     ay0 = Math.min(ay0, ay); ay1 = Math.max(ay1, ay);
@@ -810,7 +1031,7 @@ function drawMap(){
   // of the chart fades into shadow — what Israel has not walked, it does not
   // know. The known circle grows with every halt and pitched camp.
   const anchors = [];
-  STATIONS.forEach((st,i) => { if (state.visited.has(i)) anchors.push([st.ax, st.ay]); });
+  STATIONS.forEach((st,i) => { if (mapStationReached(i)) anchors.push([st.ax, st.ay]); });
   (state.campSites||[]).forEach(cs => anchors.push([absOf(cs.x, windowGX), absOf(cs.y, windowGZ)]));
   anchors.push([campAX, campAY], [mAX, mAY]);
   const cellAnchorDist = (a0, b0) => {
@@ -839,48 +1060,23 @@ function drawMap(){
     }
   }
 
-  // The route of Israel (Numbers 33): every halt of the march in order,
-  // numbered after the atlas example. Legs already walked are inked solid;
-  // the road ahead stays a dashed promise. The open leg to the pillar glows.
-  const halts = (window.MANNA_ROUTE && MANNA_ROUTE.halts) || [];
-  const reachedOrder = routeReachedOrder();
-  if (halts.length && mapPurpose !== 'attack'){
-    const pts = halts.map(h => ({ h, q: pt(h.ax, h.ay) }));
-    mg.lineCap = 'round';
-    for (let i=0;i<pts.length-1;i++){
-      const ahead = pts[i].h.order >= reachedOrder;   // the frontier leg and beyond
-      mg.strokeStyle = ahead ? 'rgba(176,139,99,.8)' : 'rgba(140,93,50,.85)';
-      mg.lineWidth = ahead ? 1.7 : 2.3;
-      mg.setLineDash(ahead ? [5,4] : []);
-      mg.beginPath(); mg.moveTo(pts[i].q.x, pts[i].q.y); mg.lineTo(pts[i+1].q.x, pts[i+1].q.y); mg.stroke();
+  // Solid ink through recorded visits/camps only. Unreached itinerary points
+  // and the future leg are not plotted, numbered, or named.
+  const halts = window.MANNA_ROUTE?.halts || [];
+  if(mapPurpose!=='attack'){
+    const pts=mapRecordedPoints().map(p=>pt(p.ax,p.ay));
+    if(pts.length>1){
+      mg.lineCap='round';mg.setLineDash([]);mg.strokeStyle='rgba(140,93,50,.85)';mg.lineWidth=2.3;
+      mg.beginPath();pts.forEach((q,i)=>i?mg.lineTo(q.x,q.y):mg.moveTo(q.x,q.y));mg.stroke();
     }
-    mg.setLineDash([]);
-    for (const { h, q } of pts){
-      // The numbered badge: gold where Israel has encamped, parchment ahead.
-      const reached = h.order <= reachedOrder;
-      mg.beginPath(); mg.arc(q.x, q.y, 6.4, 0, 6.28);
-      mg.fillStyle = reached ? '#c9a45e' : '#efe3cf'; mg.fill();
-      mg.strokeStyle = 'rgba(42,26,16,.9)'; mg.lineWidth = 1.4; mg.stroke();
-      mg.fillStyle = '#2a1a10'; mg.font = '700 8px Cinzel, Georgia, serif';
-      mg.textAlign = 'center';
-      mg.fillText(String(h.order), q.x, q.y+2.8);
-      labelNb.block(q.x-7, q.y-7, 14, 14);
-      mapHotspots.push({ x:q.x, y:q.y, r:10, kind:'halt', i:halts.indexOf(h) });
-    }
-    for (const { h, q } of pts){
-      if (h.order > reachedOrder) continue;
-      mg.fillStyle = '#332112';
-      labelNb.place(q.x, q.y-9, h.name, false);
-    }
-    const dest = currentStation();
-    if (dest){
-      const fromHalt = pts.filter(p2 => p2.h.order <= reachedOrder).pop();
-      const from = fromHalt ? fromHalt.q : pt(campAX, campAY);
-      const qd = pt(dest.ax, dest.ay);
-      mg.save(); mg.strokeStyle = 'rgba(232,184,74,.6)'; mg.lineWidth = 2;
-      mg.shadowColor = 'rgba(232,184,74,.8)'; mg.shadowBlur = 8;
-      mg.beginPath(); mg.moveTo(from.x,from.y); mg.lineTo(qd.x,qd.y); mg.stroke(); mg.restore();
-    }
+    halts.forEach((h,i)=>{
+      if(!haltReached(h) || haltStationIdx(h)>=0) return;
+      const q=pt(h.ax,h.ay);
+      mg.beginPath();mg.arc(q.x,q.y,5.8,0,6.28);mg.fillStyle='#c9a45e';mg.fill();mg.strokeStyle='#533821';mg.lineWidth=1.2;mg.stroke();
+      mg.fillStyle='#2a1a10';mg.font='700 8px Cinzel, Georgia, serif';mg.textAlign='center';mg.fillText(String(h.order),q.x,q.y+2.8);
+      labelNb.block(q.x-6,q.y-6,12,12);labelNb.place(q.x,q.y-9,t(h.name),false);
+      mapHotspots.push({x:q.x,y:q.y,r:10,kind:'halt',i});
+    });
   }
 
   // Camps pitched along the journey: a tent on every site; the live camp carries its name.
@@ -902,14 +1098,14 @@ function drawMap(){
     const q = tentAt(campAX, campAY);
     mapHotspots.push({ x:q.x, y:q.y-4, r:18, kind:'camp', i:-1, d:0 });
     mg.fillStyle = '#332112';
-    labelNb.place(q.x, q.y-9, 'Camp', false);
+    labelNb.place(q.x, q.y-9, t('Camp'), false);
   }
 
   // Stations: pins over every visited halt and the living pillar; the rest keep quiet.
   STATIONS.forEach((st,i) => {
-    const visited = state.visited.has(i);
+    const visited = mapStationReached(i);
     const active = state.stationIndex === i;
-    if (!visited && !active) return;
+    if (!visited) return;
     const q = pt(st.ax, st.ay, isoCellElev(st.ax, st.ay));
     if (active){
       mg.strokeStyle = 'rgba(232,184,74,.6)'; mg.lineWidth = 1.8;
@@ -923,7 +1119,7 @@ function drawMap(){
     mg.fillStyle = active ? '#e8b84a' : '#9dbb74'; mg.fill(); mg.stroke();
     mg.fillStyle = '#332112';
     labelNb.block(q.x-2.5, q.y-15, 5, 17);
-    labelNb.place(q.x, q.y-13, st.name, true);
+    labelNb.place(q.x, q.y-13, t(st.name), true);
     mapHotspots.push({ x:q.x, y:q.y-9, r:20, kind:'station', i });
     if (mapSelection && mapSelection.kind === 'station' && mapSelection.i === i){
       mg.strokeStyle = '#f2cc6b'; mg.lineWidth = 2.2;
@@ -956,9 +1152,9 @@ function drawMap(){
 
   // Foe camps: a red tents pin warning of the foe — tap one to read its
   // story and muster the army against it.
-  foeCamps.forEach((c, k) => {
+  if (mapPurpose === 'attack') foeCamps.forEach((c, k) => {
     const foe = FOES[c.id];
-    if (!foe) return;
+    if (!foe || !namedFoeAvailable(c.id)) return;
     const fax = absOf(c.x, windowGX), fay = absOf(c.y, windowGZ);
     const q = pt(fax, fay, isoCellElev(fax, fay));
     mg.fillStyle = 'rgba(40,12,6,.35)';
@@ -1005,7 +1201,7 @@ function drawMap(){
     mg.beginPath(); mg.arc(q.x,q.y,3.8,0,6.28); mg.fill();
     mg.strokeStyle = '#2a1a10'; mg.lineWidth = 1.5; mg.stroke();
     mg.fillStyle = '#2a1a10';
-    labelNb.place(q.x, q.y-8, 'Moses', false);
+    labelNb.place(q.x, q.y-8, t('Moses'), false);
   }
 
   // Compass rose after the atlas example: twin rings — the inner dashed —
@@ -1035,9 +1231,9 @@ function drawMap(){
   mg.fillRect(16, mh-24, barPx, 4);
   mg.fillStyle = 'rgba(42,26,16,.85)';
   mg.font = '10px Cinzel, Georgia, serif'; mg.textAlign = 'left';
-  mg.fillText('1 km · one cell = 100 m', 16, mh-30);
+  mg.fillText(t('1 km · one cell = 100 m'), 16, mh-30);
   mg.textAlign = 'right';
-  if (!focus) mg.fillText(`the charted lands run ${fmtDist(ax1-ax0)} by ${fmtDist(ay1-ay0)}`, mw-52, mh-16);
+  if (!focus) mg.fillText(t('the charted lands run {x} by {y}',{x:fmtDist(ax1-ax0),y:fmtDist(ay1-ay0)}), mw-52, mh-16);
 }
 
 /* Tap a pin: the card beneath the chart retells that place's story. */
@@ -1048,17 +1244,20 @@ function loreArticleHTML(key){
     : LORE.byId[key] || null;
   if (!art) return '';
   return `<div class="lore-article">` +
-    `<div class="mi-kicker">${art.scripture || 'The wilderness'}</div>` +
-    `<h4>${art.name}</h4>` +
-    (art.also ? `<div class="mi-title">${art.also}</div>` : '') +
-    (art.summary ? `<p><b>${art.summary}</b></p>` : '') +
-    `<p>${art.history || ''}</p>` +
-    `<button class="mi-back" data-lore-back="1">Back</button>` +
+    `<div class="mi-kicker">${t(art.scripture || 'The wilderness')}</div>` +
+    `<h4>${t(art.name)}</h4>` +
+    (art.also ? `<div class="mi-title">${t(art.also)}</div>` : '') +
+    (art.summary ? `<p><b>${t(art.summary)}</b></p>` : '') +
+    `<p>${t(art.history || '')}</p>` +
+    `<button class="mi-back" data-lore-back="1">${t('Back')}</button>` +
   `</div>`;
 }
 function renderMapInfo(){
   const box = $('mapInfo');
   if (!box) return;
+  if(mapSelection?.kind==='station'&&!mapStationReached(mapSelection.i)) {mapSelection=null;mapLoreOpen=null;}
+  if(mapSelection?.kind==='halt'&&!haltReached((window.MANNA_ROUTE?.halts||[])[mapSelection.i])) {mapSelection=null;mapLoreOpen=null;}
+  if(mapSelection?.kind==='foe'&&mapPurpose!=='attack') {mapSelection=null;mapLoreOpen=null;}
   if (mapLoreOpen){ box.innerHTML = loreArticleHTML(mapLoreOpen); return; }
   if (mapRegion === 'overview'){
     box.innerHTML = `<h4>${t('From Egypt to the Wilderness')}</h4><p>${t('Follow the route from the Nile Delta through the Red Sea. Select a region to see it up close, or open the wilderness chart to revisit the stations and camps you have reached.')}</p>`;
@@ -1070,20 +1269,17 @@ function renderMapInfo(){
       return;
     }
     const st = STATIONS[mapSelection.i];
-    if (!state.visited.has(mapSelection.i) && mapSelection.i !== state.stationIndex){
-      box.innerHTML = `<div class="mi-kicker">${st.scripture}</div><h4>${st.name}</h4><p>${t('Still ahead. Follow the pillar to reach this station.')}</p>`;
-      return;
-    }
+    if (!st || !mapStationReached(mapSelection.i)){ mapSelection=null; return renderMapInfo(); }
   }
   if (mapRegion !== 'wilderness' && mapRegion !== 'route'){
     const region = MAP_REGIONS[mapRegion];
-    box.innerHTML = `<div class="mi-kicker">${region.scripture}</div><h4>${region.name}</h4><div class="mi-title">${region.subtitle}</div><p>${region.text}</p><div class="mi-visit">${t('Earlier in the journey')}</div>`;
+    box.innerHTML = `<div class="mi-kicker">${t(region.scripture)}</div><h4>${t(region.name)}</h4><div class="mi-title">${t(region.subtitle)}</div><p>${t(region.text)}</p><div class="mi-visit">${t('Earlier in the journey')}</div>`;
     return;
   }
   if (!mapSelection && mapPurpose === 'attack'){
     box.innerHTML = foeCamps.some(camp => FOES[camp.id])
-      ? '<h4>Choose a location</h4><p>Red tents mark foe camps, red battlements mark fortified cities, and blue markers show places where Israel seeks passage. Ask Moses to inquire before sending troops.</p>'
-      : '<h4>No attack targets available</h4><p>Continue the journey to discover foe camps and fortified cities. You can seek counsel at blue passage markers when they appear.</p>';
+      ? `<h4>${t('Choose a location')}</h4><p>${t('Red tents mark foe camps, red battlements mark fortified cities, and blue markers show places where Israel seeks passage. Ask Moses to inquire before sending troops.')}</p>`
+      : `<h4>${t('No attack targets available')}</h4><p>${t('Continue the journey to discover foe camps and fortified cities. You can seek counsel at blue passage markers when they appear.')}</p>`;
     return;
   }
   if (!mapSelection){
@@ -1093,8 +1289,8 @@ function renderMapInfo(){
   if (mapSelection.kind === 'passage'){
     const passage = MAP_PASSAGES[mapSelection.i];
     const answered = mapPassageInquiry === mapSelection.i;
-    box.innerHTML = `<div class="mi-kicker">${t('Passage · {ref}', { ref: passage.scripture })}</div><h4>${passage.name}</h4><p>${passage.text}</p>` +
-      (answered ? `<p id="mapPassageCounsel" tabindex="-1"><b>${t('Moses’ counsel')}</b> · ${passage.counsel}</p>`
+    box.innerHTML = `<div class="mi-kicker">${t('Passage · {ref}', { ref: t(passage.scripture) })}</div><h4>${t(passage.name)}</h4><p>${t(passage.text)}</p>` +
+      (answered ? `<p id="mapPassageCounsel" tabindex="-1"><b>${t('Moses’ counsel')}</b> · ${t(passage.counsel)}</p>`
         : `<button class="mi-action" id="mapInquirePassage">${t('Inquire')}</button>`);
     return;
   }
@@ -1106,7 +1302,7 @@ function renderMapInfo(){
     const army = armySize();
     const ready = army >= foe.required;
     box.innerHTML =
-      `<div class="mi-kicker">${t('War counsel · {ref}', { ref: foe.scripture })}</div>` +
+      `<div class="mi-kicker">${t('War counsel · {ref}', { ref: t(foe.scripture) })}</div>` +
       `<h4>${foeTargetName(foe)}</h4>` +
       `<p>${t(foe.text)}</p>` +
       `<div class="mi-chips"><span class="mi-chip"><b>${t('Needed')}</b> ${t('{n} men', { n: foe.required.toLocaleString() })}</span>` +
@@ -1121,9 +1317,9 @@ function renderMapInfo(){
     return;
   }
   if (mapSelection.kind === 'halt'){
-    const h = ((window.MANNA_ROUTE && MANNA_ROUTE.halts) || [])[mapSelection.i];
+    const h = (window.MANNA_ROUTE?.halts || [])[mapSelection.i];
     if (!h){ mapSelection = null; return renderMapInfo(); }
-    const reached = h.order <= routeReachedOrder();
+    const reached = haltReached(h);
     box.innerHTML =
       `<div class="mi-kicker">${t('Halt {n} of the march', { n: h.order })}${h.region ? ' · '+t(h.region) : ''}</div>` +
       `<h4>${t(h.name)}</h4>` +
@@ -1139,14 +1335,14 @@ function renderMapInfo(){
     const halt = (state.routeLog||[]).indexOf(st.id);
     const when = isoVisitText((state.stationVisits||{})[st.id]?.d);
     const chips = st.blessing
-      ? Object.entries(st.blessing).map(([k,v]) => `<span class="mi-chip"><b>${BLESSING_NAMES[k]||k}</b> +${v}</span>`).join('')
+      ? Object.entries(st.blessing).map(([k,v]) => `<span class="mi-chip"><b>${t(BLESSING_NAMES[k]||k)}</b> +${v}</span>`).join('')
       : '';
     box.innerHTML =
-      `<div class="mi-kicker">${st.scripture}${halt >= 0 ? t(' · halt {n} of the journey', { n: halt+1 }) : ''}</div>` +
-      `<h4>${st.name}</h4>` +
-      `<div class="mi-title">${st.title}</div>` +
-      `<p>${st.text}</p>` +
-      (st.trial ? `<p class="mi-trial">${t('The trial: {x}', { x: st.trial })}</p>` : '') +
+      `<div class="mi-kicker">${t(st.scripture)}${halt >= 0 ? t(' · halt {n} of the journey', { n: halt+1 }) : ''}</div>` +
+      `<h4>${t(st.name)}</h4>` +
+      `<div class="mi-title">${t(st.title)}</div>` +
+      `<p>${t(st.text)}</p>` +
+      (st.trial ? `<p class="mi-trial">${t('The trial: {x}', { x: t(st.trial) })}</p>` : '') +
       (chips ? `<div class="mi-chips">${chips}</div>` : '') +
       (loreKeyFor(mapSelection) ? `<button class="mi-more" data-lore="${loreKeyFor(mapSelection)}">${t('Read more')}</button>` : '') +
       `<div class="mi-visit">${active ? t('The pillar of cloud stands here now') : t('Reached · {when}', { when })}</div>`;
@@ -1172,9 +1368,7 @@ function renderMapInfo(){
 }
 
 $('mapCanvas').addEventListener('click', e => {
-  const c = $('mapCanvas'), r = c.getBoundingClientRect();
-  const x = (e.clientX - r.left) * (c.width/Math.max(1, r.width));
-  const y = (e.clientY - r.top) * (c.height/Math.max(1, r.height));
+  const {x,y} = mapCanvasPoint(e);
   let best = null, bd = 1e9;
   for (const h of mapHotspots){
     const d = Math.hypot(h.x-x, h.y-y);
@@ -1184,6 +1378,8 @@ $('mapCanvas').addEventListener('click', e => {
   if (best.region) selectMapRegion(best.region);
   else selectMapRegion(mapRegion, true, {kind:best.kind,i:best.i,d:best.d});
 });
+
+window.addEventListener('resize', () => { if (state.mode==='map') requestAnimationFrame(drawMap); });
 
 /* Keep the daily tally directly under the survival card, whatever size the
    card currently is (minimised or scrolled). */

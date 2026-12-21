@@ -209,11 +209,11 @@ function renderMusterRows(){
     }
     const step = musterStepFor(cap);
     return `<div class="muster-row" data-tribe="${tribe.name}">` +
-      `<span class="mr-id">${tribeBadge(tribe.name, 22)}<div class="mr-name">${tribe.name}<small>up to ${cap.toLocaleString()} men</small></div></span>` +
+      `<span class="mr-id">${tribeBadge(tribe.name, 22)}<div class="mr-name">${tribe.name}<small>${t('up to {n} men', { n:cap.toLocaleString() })}</small></div></span>` +
       `<span class="mr-step">` +
-        `<button type="button" data-muster-step="-1" data-muster-tribe="${tribe.name}" aria-label="Fewer men of ${tribe.name}">&#8722;</button>` +
-        `<input type="number" inputmode="numeric" min="0" max="${cap}" step="${step}" value="${musterDraft[tribe.name] || 0}" data-muster-input="${tribe.name}" aria-label="Men of ${tribe.name}">` +
-        `<button type="button" data-muster-step="1" data-muster-tribe="${tribe.name}" aria-label="More men of ${tribe.name}">&#43;</button>` +
+        `<button type="button" data-muster-step="-1" data-muster-tribe="${tribe.name}" aria-label="${t('Fewer men of {tribe}',{tribe:tribe.name})}">&#8722;</button>` +
+        `<input type="number" inputmode="numeric" min="0" max="${cap}" step="${step}" value="${musterDraft[tribe.name] || 0}" data-muster-input="${tribe.name}" aria-label="${t('Men of {tribe}',{tribe:tribe.name})}">` +
+        `<button type="button" data-muster-step="1" data-muster-tribe="${tribe.name}" aria-label="${t('More men of {tribe}',{tribe:tribe.name})}">&#43;</button>` +
       `</span></div>`;
   }).join('');
 }
@@ -236,7 +236,7 @@ function updateMusterSummary(){
   if (kind === 'attack' && musterState.foe){
     const foe = musterState.foe;
     const shortfall = foe.required - total;
-    chips.push(`<div><b>${t("The foe")}</b>${foe.scripture} · ${t("{n} needed", { n: foe.required.toLocaleString() })}</div>`);
+    chips.push(`<div><b>${t("The foe")}</b>${t(foe.scripture)} · ${t("{n} needed", { n: foe.required.toLocaleString() })}</div>`);
     if (total > 0){
       const pct = Math.round(battleChance(foe, musterState.withStaff, total) * 100);
       chips.push(`<div><b>${t("Odds")}</b>${pct}%${shortfall > 0 ? t(" · {n} men short", { n: shortfall.toLocaleString() }) : t(" · the host is matched")}</div>`);

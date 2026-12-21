@@ -1,0 +1,58 @@
+{
+ "schema": "manna-location/1",
+ "kind": "camp",
+ "id": "rissah",
+ "name": "Rissah",
+ "also": null,
+ "marchOrder": null,
+ "atlasOrder": 18,
+ "isStation": false,
+ "stationId": null,
+ "editorOnly": true,
+ "scripture": "Numbers 33:21-22",
+ "region": "The Wilderness of Paran",
+ "anchor": "kadesh",
+ "coordinates": {
+  "ax": 230,
+  "ay": 142,
+  "windowX": 77,
+  "windowY": 47,
+  "note": "Illustrative synthetic game tiles (0–431), not latitude or longitude; 4×4 tiles per biome cell."
+ },
+ "atlasGeography": {
+  "traditional": {
+   "coordinates": [
+    30.05,
+    33.98
+   ],
+   "site": "Jebel Ruisset el-Negin"
+  },
+  "midian": {
+   "coordinates": [
+    30.05,
+    33.98
+   ],
+   "site": "Jebel Ruisset el-Negin"
+  },
+  "note": "Approximate candidates from examples/map/map_04.html, not confirmed ancient campsite identifications."
+ },
+ "terrain": {
+  "biome": "H",
+  "biomeName": "Hills",
+  "hazards": [
+   "rugged ground",
+   "scarce water"
+  ]
+ },
+ "campQualities": {
+  "water": 1,
+  "pasture": 1,
+  "wood": 1,
+  "stone": 4,
+  "shelter": 3
+ },
+ "capacitySouls": 65000,
+ "summary": "The encampment between Libnah and Kehelathah.",
+ "history": "The itinerary records the camp without describing a separate episode. Its identification with a central Sinai upland is a proposed geographical interpretation.",
+ "note": "Editor-only Numbers 33 camp; terrain quantities and absolute game-map tiles are illustrative and do not add a scheduled campaign halt."
+}

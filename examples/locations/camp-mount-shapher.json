@@ -1,0 +1,58 @@
+{
+ "schema": "manna-location/1",
+ "kind": "camp",
+ "id": "mount-shapher",
+ "name": "Mount Shapher",
+ "also": null,
+ "marchOrder": null,
+ "atlasOrder": 20,
+ "isStation": false,
+ "stationId": null,
+ "editorOnly": true,
+ "scripture": "Numbers 33:23-24",
+ "region": "The Wilderness of Paran",
+ "anchor": "kadesh",
+ "coordinates": {
+  "ax": 250,
+  "ay": 150,
+  "windowX": 83,
+  "windowY": 50,
+  "note": "Illustrative synthetic game tiles (0–431), not latitude or longitude; 4×4 tiles per biome cell."
+ },
+ "atlasGeography": {
+  "traditional": {
+   "coordinates": [
+    30.02,
+    33.58
+   ],
+   "site": "Jebel el-Shereif, central Tih"
+  },
+  "midian": {
+   "coordinates": [
+    30.02,
+    33.58
+   ],
+   "site": "Jebel el-Shereif"
+  },
+  "note": "Approximate candidates from examples/map/map_04.html, not confirmed ancient campsite identifications."
+ },
+ "terrain": {
+  "biome": "M",
+  "biomeName": "Mountains",
+  "hazards": [
+   "steep rock",
+   "cold nights"
+  ]
+ },
+ "campQualities": {
+  "water": 1,
+  "pasture": 1,
+  "wood": 1,
+  "stone": 5,
+  "shelter": 4
+ },
+ "capacitySouls": 65000,
+ "summary": "A mountain encampment on the itinerary after Kehelathah.",
+ "history": "Numbers names the mountain but gives no event there or precise location. The proposed massif in central Sinai and the game terrain are illustrative.",
+ "note": "Editor-only Numbers 33 camp; terrain quantities and absolute game-map tiles are illustrative and do not add a scheduled campaign halt."
+}

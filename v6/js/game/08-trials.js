@@ -61,8 +61,8 @@ function openTrials(){
   $('pauseOverlay').classList.remove('open');
   $('menuOverlay').classList.remove('open');
   document.body.classList.remove('menu-open');
-  $('trialList').innerHTML = TRIALS.map((t, i) =>
-    `<button class="trial-card" data-trial="${i}"><b>${t.title}</b><span>${t.text}</span><em>${t.tag}</em></button>`
+  $('trialList').innerHTML = TRIALS.map((def, i) =>
+    `<button class="trial-card" data-trial="${i}"><b>${t(def.title)}</b><span>${t(def.text)}</span><em>${t(def.tag)}</em></button>`
   ).join('');
   state.mode = 'trials';
   $('trialsOverlay').classList.add('open');
@@ -195,19 +195,19 @@ function buildFixList(){
   const fixes = [];
   const req = stationRequirements();
   const waterNeed = Math.max(18, req.water);
-  if (state.campWater < waterNeed) fixes.push(`Refill camp water (${Math.round(state.campWater)}/${waterNeed}) by assigning water crews at muster.`);
+  if (state.campWater < waterNeed) fixes.push(t("Refill camp water ({now}/{need}) by assigning water crews at muster.",{now:Math.round(state.campWater),need:waterNeed}));
   const quota = dailyQuota();
-  if (state.manna < quota) fixes.push(`Gather ${quota - state.manna} more manna before dusk (daily quota ${quota}).`);
-  if (state.faith < Math.max(50, req.faith)) fixes.push(`Restore faith to ${Math.max(50, req.faith)}% — counsel murmurers, tithe, or pray at the campfire.`);
-  if (state.sick > 0) fixes.push(`Tend ${state.sick} sick citizens — warm them at the campfire.`);
+  if (state.manna < quota) fixes.push(t("Gather {n} more manna before dusk (daily quota {quota}).",{n:quota-state.manna,quota}));
+  if (state.faith < Math.max(50, req.faith)) fixes.push(t("Restore faith to {n}% — counsel murmurers, tithe, or pray at the campfire.",{n:Math.max(50,req.faith)}));
+  if (state.sick > 0) fixes.push(t("Tend {n} sick citizens — warm them at the campfire.",{n:state.sick}));
   const hoard = totalHoard();
-  if (hoard > 0) fixes.push(`Discipline or counsel ${hoard} hoarded manna before it rots at midnight.`);
-  if (state.wood < costOf('tower').wood) fixes.push(`Gather acacia wood for defenses. A watchtower costs ${costLabel('tower')}.`);
-  if (!structures.some(s => s.kind === 'tower')) fixes.push('Build sentry posts or a watchtower before the next night raid (Camp → Build).');
-  if (currentStation() && !canEnterStation()) fixes.push(`The next station needs ${req.manna} manna, ${req.water} water and ${req.faith}% faith.`);
+  if (hoard > 0) fixes.push(t("Discipline or counsel {n} hoarded manna before it rots at midnight.",{n:hoard}));
+  if (state.wood < costOf('tower').wood) fixes.push(t("Gather acacia wood for defenses. A watchtower costs {cost}.",{cost:costLabel('tower')}));
+  if (!structures.some(s => s.kind === 'tower')) fixes.push(t("Build sentry posts or a watchtower before the next night raid (Camp → Build)."));
+  if (currentStation() && !canEnterStation()) fixes.push(t("The next station needs {m} manna, {w} water and {f}% faith.",{m:req.manna,w:req.water,f:req.faith}));
   const restless = TRIBES.filter(t => (state.tribeStats[t.name]?.unrest || 0) >= 55);
-  if (restless.length) fixes.push(`Restless tribes: ${restless.map(t => `${t.name} ${Math.round(state.tribeStats[t.name].unrest)}%`).join(', ')} — give them camp or watch crews and keep the camp fed.`);
-  if (!fixes.length) fixes.push('The camp is stable. Keep following the pillar and gathering surplus.');
+  if (restless.length) fixes.push(t("Restless tribes: {list} — give them camp or watch crews and keep the camp fed.",{list:restless.map(tr=>`${tr.name} ${Math.round(state.tribeStats[tr.name].unrest)}%`).join(', ')}));
+  if (!fixes.length) fixes.push(t("The camp is stable. Keep following the pillar and gathering surplus."));
   return fixes.slice(0, 7);
 }
 
@@ -233,7 +233,7 @@ const TRIAL_LINES = {
   ]
 };
 function trialLine(o){
-  const set = o.hoard > 0 ? TRIAL_LINES.hoard : o.trait === 'murmurer' ? TRIAL_LINES.murmurer : TRIAL_LINES.idle;  return set[o.index % set.length];
+  const set = o.hoard > 0 ? TRIAL_LINES.hoard : o.trait === 'murmurer' ? TRIAL_LINES.murmurer : TRIAL_LINES.idle;  return t(set[o.index % set.length]);
 }
 /* One discipline case as a narrative event card. The four responses keep the
    same data attributes as the old buttons, so disciplineOffender still acts. */
@@ -255,7 +255,7 @@ function trialVerdictHTML(v){
       `<div class="trial-event-head"><span class="trial-kicker">${t('The matter is settled')}</span>` +
         `<span class="trial-where">${t('The camp of {tribe} · morning', { tribe: v.tribe })}</span></div>` +
       `<div class="trial-person">${tribeBadge(v.tribe, 20)}<span><b style="color:${color}">${v.name}</b> ${t('— verdict')}</span></div>` +
-      `<div class="trial-verdict-line">${v.result}</div>` +
+      `<div class="trial-verdict-line">${t(v.result)}</div>` +
       `<div class="trial-dismiss-hint">${t('Tap to put the matter away')}</div>` +
     `</div>`;
 }
@@ -292,77 +292,77 @@ function buildOffenders(limit){
 }
 
 function buildMonthReport(){
-  const t = state.monthTracking || { population: totalPopulation(), livestock: totalLivestock(), faith: state.faith, health: state.health, stations: state.stationIndex, mannaGathered: 0, waterDrawn: 0, woodGathered: 0, raids: 0, raidersDefeated: 0, stolen: 0, attacks: 0, defenseWins: 0, defenseLosses: 0, flocksLost: 0, daysFed: 0, daysShort: 0 };
+  const tracking = state.monthTracking || { population: totalPopulation(), livestock: totalLivestock(), faith: state.faith, health: state.health, stations: state.stationIndex, mannaGathered: 0, waterDrawn: 0, woodGathered: 0, raids: 0, raidersDefeated: 0, stolen: 0, attacks: 0, defenseWins: 0, defenseLosses: 0, flocksLost: 0, daysFed: 0, daysShort: 0 };
   const popNow = totalPopulation();
   const liveNow = totalLivestock();
-  const popDiff = popNow - t.population;
-  const liveDiff = liveNow - t.livestock;
-  const stations = Math.max(0, state.stationIndex - (t.stations || 0));
+  const popDiff = popNow - tracking.population;
+  const liveDiff = liveNow - tracking.livestock;
+  const stations = Math.max(0, state.stationIndex - (tracking.stations || 0));
   const successes = [];
   const failures = [];
 
-  const daysFed = t.daysFed || 0;
-  const daysShort = t.daysShort || 0;
-  if (daysFed >= DAYS_PER_MONTH) successes.push(`The camp was fed and watered on all ${DAYS_PER_MONTH} days.`);
+  const daysFed = tracking.daysFed || 0;
+  const daysShort = tracking.daysShort || 0;
+  if (daysFed >= DAYS_PER_MONTH) successes.push(t("The camp was fed and watered on all {n} days.",{n:DAYS_PER_MONTH}));
   else {
-    if (daysFed) successes.push(`The camp was fed on ${daysFed}/${DAYS_PER_MONTH} days.`);
-    failures.push(`Provisions ran short on ${daysShort}/${DAYS_PER_MONTH} days.`);
-    if (state.lastFoodShort) failures.push(`${state.lastFoodShort} households went hungry at the last dusk.`);
-    if (state.lastWaterShort) failures.push(`The camp was short ${state.lastWaterShort} water at the last dusk.`);
+    if (daysFed) successes.push(t("The camp was fed on {fed}/{n} days.",{fed:daysFed,n:DAYS_PER_MONTH}));
+    failures.push(t("Provisions ran short on {short}/{n} days.",{short:daysShort,n:DAYS_PER_MONTH}));
+    if (state.lastFoodShort) failures.push(t("{n} households went hungry at the last dusk.",{n:state.lastFoodShort}));
+    if (state.lastWaterShort) failures.push(t("The camp was short {n} water at the last dusk.",{n:state.lastWaterShort}));
   }
-  if (t.mannaGathered) successes.push(`Manna gathered: ${t.mannaGathered}.`);
-  if (t.waterDrawn) successes.push(`Water carried to camp: ${t.waterDrawn}.`);
-  if (t.woodGathered) successes.push(`Acacia wood gathered: ${t.woodGathered}.`);
-  if (t.stoneGathered) successes.push(`Stone collected: ${t.stoneGathered}.`);
-  if (t.migrations) successes.push(`The camp packed up and moved to fresh ground ${t.migrations === 1 ? 'once' : t.migrations + ' times'}.`);
-  if (t.battles){
-    if (t.battlesWon) successes.push(`Battles won against the foes of Israel: ${t.battlesWon}.`);
-    if (t.battlesLost) failures.push(`Battles lost: ${t.battlesLost}.`);
+  if (tracking.mannaGathered) successes.push(t("Manna gathered: {n}.",{n:tracking.mannaGathered}));
+  if (tracking.waterDrawn) successes.push(t("Water carried to camp: {n}.",{n:tracking.waterDrawn}));
+  if (tracking.woodGathered) successes.push(t("Acacia wood gathered: {n}.",{n:tracking.woodGathered}));
+  if (tracking.stoneGathered) successes.push(t("Stone collected: {n}.",{n:tracking.stoneGathered}));
+  if (tracking.migrations) successes.push(t("The camp packed up and moved to fresh ground {n} times.",{n:tracking.migrations}));
+  if (tracking.battles){
+    if (tracking.battlesWon) successes.push(t("Battles won against the foes of Israel: {n}.",{n:tracking.battlesWon}));
+    if (tracking.battlesLost) failures.push(t("Battles lost: {n}.",{n:tracking.battlesLost}));
   }
-  if (t.attacks || t.raids){
-    if (t.attacks) successes.push(`Raiders attacked on ${t.attacks} night${t.attacks === 1 ? '' : 's'}.`);
-    if (t.raidersDefeated) successes.push(`Raiders defeated: ${t.raidersDefeated}.`);
-    if (t.defenseWins) successes.push(`Defenses won: ${t.defenseWins}.`);
-    if (t.defenseLosses) failures.push(`Defenses lost: ${t.defenseLosses}.`);
-    if (t.stolen) failures.push(`${t.stolen} manna stolen by raiders.`);
-    if (t.flocksLost) failures.push(`${t.flocksLost} flocks lost or stolen.`);
+  if (tracking.attacks || tracking.raids){
+    if (tracking.attacks) successes.push(t("Raiders attacked on {n} nights.",{n:tracking.attacks}));
+    if (tracking.raidersDefeated) successes.push(t("Raiders defeated: {n}.",{n:tracking.raidersDefeated}));
+    if (tracking.defenseWins) successes.push(t("Defenses won: {n}.",{n:tracking.defenseWins}));
+    if (tracking.defenseLosses) failures.push(t("Defenses lost: {n}.",{n:tracking.defenseLosses}));
+    if (tracking.stolen) failures.push(t("{n} manna stolen by raiders.",{n:tracking.stolen}));
+    if (tracking.flocksLost) failures.push(t("{n} flocks lost or stolen.",{n:tracking.flocksLost}));
   }
-  if (t.tribeRebellions) failures.push(`${t.tribeRebellions} tribal rebellion${t.tribeRebellions === 1 ? '' : 's'} broke out.`);
+  if (tracking.tribeRebellions) failures.push(t("{n} tribal rebellions broke out.",{n:tracking.tribeRebellions}));
   if (state.monthTracking && Array.isArray(state.monthTracking.fatigued) && state.monthTracking.fatigued.length){
     const names = state.monthTracking.fatigued.join(', ');
-    failures.push(`Worn out without rotation: ${names}. Give camp or watch crews, then rest.`);
+    failures.push(t("Worn out without rotation: {names}. Give camp or watch crews, then rest.",{names}));
   }
-  if (stations) successes.push(`Stations reached: ${stations}.`);
-  if (popDiff > 0) successes.push(`Population grew by ${popDiff.toLocaleString()}; flocks ${liveDiff >= 0 ? '+' : ''}${liveDiff.toLocaleString()}.`);
-  else if (popDiff < 0) failures.push(`Population fell by ${Math.abs(popDiff).toLocaleString()}; flocks ${liveDiff}.`);
-  if (state.sick > 0) failures.push(`${state.sick} citizens are sick.`);
+  if (stations) successes.push(t("Stations reached: {n}.",{n:stations}));
+  if (popDiff > 0) successes.push(t("Population grew by {pop}; flocks {flocks}.",{pop:popDiff.toLocaleString(),flocks:(liveDiff>=0?'+':'')+liveDiff.toLocaleString()}));
+  else if (popDiff < 0) failures.push(t("Population fell by {pop}; flocks {flocks}.",{pop:Math.abs(popDiff).toLocaleString(),flocks:liveDiff}));
+  if (state.sick > 0) failures.push(t("{n} citizens are sick.",{n:state.sick}));
   const hoard = totalHoard();
-  if (hoard > 0) failures.push(`${hoard} manna was hoarded; worms and disease follow.`);
-  const faithDiff = state.faith - t.faith;
-  if (faithDiff < -1) failures.push(`Faith fell from ${Math.round(t.faith)}% to ${Math.round(state.faith)}%.`);
-  else if (faithDiff > 1) successes.push(`Faith rose to ${Math.round(state.faith)}%.`);
-  if (state.health < t.health - 2) failures.push(`Wellbeing fell from ${Math.round(t.health)} to ${Math.round(state.health)}.`);
+  if (hoard > 0) failures.push(t("{n} manna was hoarded; worms and disease follow.",{n:hoard}));
+  const faithDiff = state.faith - tracking.faith;
+  if (faithDiff < -1) failures.push(t("Faith fell from {old}% to {now}%.",{old:Math.round(tracking.faith),now:Math.round(state.faith)}));
+  else if (faithDiff > 1) successes.push(t("Faith rose to {n}%.",{n:Math.round(state.faith)}));
+  if (state.health < tracking.health - 2) failures.push(t("Wellbeing fell from {old} to {now}.",{old:Math.round(tracking.health),now:Math.round(state.health)}));
   /* The five camp condition tracks after this week's resolution. */
   const tk = state.weekly && window.MannaWeekly ? MannaWeekly.serialize(state.weekly).tracks : null;
   if (tk){
     const lab = { health:'Health', food:'Food', water:'Water', faith:'Faith', order:'Order' };
-    successes.push(`Camp condition — ${Object.entries(tk).map(([k, v]) => `${lab[k]} ${Math.round(v)}`).join(' · ')}.`);
+    successes.push(t("Camp condition — {list}.",{list:Object.entries(tk).map(([k,v])=>`${t(lab[k])} ${Math.round(v)}`).join(' · ')}));
     for (const [key, value] of Object.entries(tk)){
-      if (value <= 20) failures.push(`${lab[key]} is at ${Math.round(value)} — the camp cannot bear another failing week.`);
-      else if (value < 40) failures.push(`${lab[key]} sits low at ${Math.round(value)}.`);
+      if (value <= 20) failures.push(t("{label} is at {n} — the camp cannot bear another failing week.",{label:t(lab[key]),n:Math.round(value)}));
+      else if (value < 40) failures.push(t("{label} sits low at {n}.",{label:t(lab[key]),n:Math.round(value)}));
     }
   }
   const restless = TRIBES.filter(t => (state.tribeStats[t.name]?.unrest || 0) >= 55);
-  if (restless.length) failures.push(`Restless tribes: ${restless.map(t => `${t.name} (${Math.round(state.tribeStats[t.name].unrest)}%)`).join(', ')}.`);
-  else if (TRIBES.every(t => (state.tribeStats[t.name]?.unrest || 0) < 25)) successes.push('All twelve tribes are content with their work.');
+  if (restless.length) failures.push(t("Restless tribes: {list}.",{list:restless.map(tr=>`${tr.name} (${Math.round(state.tribeStats[tr.name].unrest)}%)`).join(', ')}));
+  else if (TRIBES.every(t => (state.tribeStats[t.name]?.unrest || 0) < 25)) successes.push(t("All twelve tribes are content with their work."));
 
-  if (!successes.length) successes.push('The camp endured the month, but nothing notable was achieved.');
-  if (!failures.length) failures.push('No major failures this month.');
+  if (!successes.length) successes.push(t("The camp endured the month, but nothing notable was achieved."));
+  if (!failures.length) failures.push(t("No major failures this month."));
 
   let annual = '';
   if (monthOfYear() === 12 && state.yearTracking){
     const y = state.yearTracking;
-    annual = `Year ${yearOfMonth()} complete: ${y.mannaGathered} manna gathered · ${y.waterDrawn} water carried · ${y.monthsFed}/12 months fed · ${y.raidersDefeated}/${y.raids} raiders defeated · ${y.stolen} manna stolen · ${y.flocksLost || 0} flocks lost · ${y.tribeRebellions || 0} tribal rebellions.`;
+    annual = t("Year {year} complete: {m} manna gathered · {w} water carried · {fed}/12 months fed · {defeated}/{raids} raiders defeated · {stolen} manna stolen · {flocks} flocks lost · {rebellions} tribal rebellions.",{year:yearOfMonth(),m:y.mannaGathered,w:y.waterDrawn,fed:y.monthsFed,defeated:y.raidersDefeated,raids:y.raids,stolen:y.stolen,flocks:y.flocksLost||0,rebellions:y.tribeRebellions||0});
   }
 
   return {
@@ -399,7 +399,7 @@ function renderReportOffenders(report){
     const why = o.hoard > 0 ? t('hoarded {n} manna', { n: o.hoard }) : o.trait === 'murmurer' ? t('murmuring against Moses') : t('refusing work');
     const head = `<span>${tribeBadge(o.tribe, 18)} <b style="color:${trait.color}">${o.name}</b> ${t('of {tribe}', { tribe: o.tribe })}<br><em>${why}</em></span>`;
     if (o.resolved){
-      return `<div class="report-offender">${head}<span class="report-result">${o.result}</span></div>`;
+      return `<div class="report-offender">${head}<span class="report-result">${t(o.result)}</span></div>`;
     }
     const second = o.trait === 'lazy'
       ? `<button class="calm" data-offender="${o.index}" data-action="assign" title="${t('Assign to work')}">${t('Assign')}</button>`
@@ -508,7 +508,7 @@ function disciplineOffender(index, action, fromMuster = false){
     musterCaseVerdicts.push({ index, name: o.name, tribe: o.tribe, trait: o.trait, hoard: o.hoard, result });
     renderRoleMuster();
   }
-  say(`${c.name || c.tribe} of ${c.tribe}: ${result}`);
+  say(`${c.name || c.tribe} ${t("of {tribe}",{tribe:c.tribe})}: ${t(result)}`);
   // The muster can judge before any monthly report exists, so only refresh
   // the report panel when there is one (the old code referenced an undefined
   // `report` here and threw, leaving the muster UI frozen).
@@ -524,7 +524,7 @@ function showReport(report){
   /* The five camp condition tracks, coloured as on the HUD. */
   const trk = report.summary.tracks;
   const trackSpan = trk
-    ? `<span>Condition <b>${Object.entries(trk).map(([k, v]) =>
+    ? `<span>${t('Condition')} <b>${Object.entries(trk).map(([k, v]) =>
         `<i style="color:${v <= 20 ? '#ff6a52' : v < 40 ? '#ff9a5a' : v < 70 ? '#e8c15a' : '#a8c46e'};font-style:normal">${{ health:'Hl', food:'Fd', water:'Wt', faith:'Fa', order:'Or' }[k]}${Math.round(v)}</i>`).join(' ')}</b></span>`
     : '';
   $('reportSummary').innerHTML =
@@ -942,7 +942,7 @@ function endDay(){
   saveGame();
   if (monthEnd){
     state.score += 20;
-    say(t('Year {y}, Month {m} ({d}/12) begins. The pillar leads to {next}.', { y: yearOfMonth(), m: monthName(), d: monthOfYear(), next: currentStation()?.name || t('the Promised Land') }));
+    say(t('Year {y}, Month {m} ({d}/12) begins. The pillar leads to {next}.', { y: yearOfMonth(), m: monthName(), d: monthOfYear(), next: t(currentStation()?.name || 'the Promised Land') }));
     playSfx('day', 0.25);
     showReport(report);
   }

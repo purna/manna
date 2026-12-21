@@ -16,7 +16,9 @@
       "ui",
       "weekly",
       "world",
-      "judgement/citygate"
+      "judgement/citygate",
+      "lore",
+      "route-settings"
     ],
     "events": "events/en/common.json",
     "eventsDir": "events/en"
@@ -38,7 +40,9 @@
       "ui",
       "weekly",
       "world",
-      "judgement/citygate"
+      "judgement/citygate",
+      "lore",
+      "route-settings"
     ],
     "events": "events/es/common.json",
     "eventsDir": "events/es"

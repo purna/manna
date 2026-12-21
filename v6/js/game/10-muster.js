@@ -323,7 +323,7 @@ function renderRoleMuster(){
   $('musterBanner').hidden = !sabbath && !sixth && !musterCopyFrom && !delivered;
   $('musterBanner').innerHTML = musterCopyFrom
     ? `<span>${t("Copying")} <b>${musterCopyFrom}</b>${t("'s plan — tap Paste on another tribe")}</span>` +
-      `<button data-paste-idle>${t("Paste idle")}</button><button data-copy-cancel>Done</button>`
+      `<button data-paste-idle>${t("Paste idle")}</button><button data-copy-cancel>${t('Done')}</button>`
     : delivered
       ? `<span>${t('Today’s crew deliveries are complete. Gathering changes apply tomorrow.')}</span>`
     : sabbath
@@ -442,7 +442,7 @@ function renderRoleMuster(){
       `<div class="ov-who"><span class="head-tribe">${t('Tribe')}</span></div>` +
       `<div class="ov-crews"><span class="head-tribe">${t('Crews')}</span></div>` +
       `<div class="ov-roles">${LABOR_ROLES.map(role =>
-        `<span class="mini-head" data-role-head="${role.id}" title="${role.label} — ${role.hint}">${role.icon}<small>${role.short}</small></span>`).join('')}</div>` +
+        `<span class="mini-head" data-role-head="${role.id}" title="${t(role.label)} — ${t(role.hint)}">${role.icon}<small>${t(role.short)}</small></span>`).join('')}</div>` +
       `<div class="ov-act"><span class="head-tribe">${t('Plan')}</span></div>` +
     `</div>`;
     const rows = TRIBES.map(tribe => {
@@ -452,10 +452,10 @@ function renderRoleMuster(){
       const used = roleAllocationTotal(alloc);
       const isSource = musterCopyFrom === tribe.name;
       const actions = isSource
-        ? `<span class="copy-chip">source</span>`
+        ? `<span class="copy-chip">${t('source')}</span>`
         : musterCopyFrom
-          ? `<button class="paste-btn" data-paste-tribe="${tribe.name}" title="Copy ${musterCopyFrom}'s plan onto ${tribe.name}">Paste</button>`
-          : `<button class="copy-btn" data-copy-tribe="${tribe.name}" title="Copy ${tribe.name}'s plan to another tribe" aria-label="Copy ${tribe.name}'s plan">⧉</button>`;
+          ? `<button class="paste-btn" data-paste-tribe="${tribe.name}" title="${t("Copy {from}'s plan onto {to}",{from:musterCopyFrom,to:tribe.name})}">${t('Paste')}</button>`
+          : `<button class="copy-btn" data-copy-tribe="${tribe.name}" title="${t("Copy {tribe}'s plan to another tribe",{tribe:tribe.name})}" aria-label="${t("Copy {tribe}'s plan",{tribe:tribe.name})}">⧉</button>`;
       return `<div class="ov-row${caseCounts[tribe.name] ? ' has-cases' : ''}" >` +
         `<button type="button" class="ov-who ov-tribe-button" data-muster-nav="${tribe.name}">${tribeBadge(tribe.name)}<b>${tribe.name}</b>${caseChip(tribe.name)}</button>` +
         `<div class="ov-crews" title="${t('Crew cap follows the tribe’s numbers — one crew per ~18,000 souls, so a larger tribe fields more crews')}"><b>${used}</b><i>/${cap}</i></div>` +
@@ -463,10 +463,10 @@ function renderRoleMuster(){
           {
             const n=alloc[role.id]||0, allowed=canAssignRole(tribe.name,role.id);
             const canAdd=allowed && used<cap && !(sabbath && role.id==='manna');
-            return `<span class="ov-cell${allowed?'':' muted'}" data-role-cell="${role.id}" title="${role.label}">`+
-              stepperButton('role',tribe.name,role.id,-1,n>0,t('Remove {role} crew from {tribe}',{role:role.label,tribe:tribe.name}))+
+            return `<span class="ov-cell${allowed?'':' muted'}" data-role-cell="${role.id}" title="${t(role.label)}">`+
+              stepperButton('role',tribe.name,role.id,-1,n>0,t('Remove {role} crew from {tribe}',{role:t(role.label),tribe:tribe.name}))+
               `<output>${n}</output>`+
-              stepperButton('role',tribe.name,role.id,1,canAdd,t('Add {role} crew to {tribe}',{role:role.label,tribe:tribe.name}))+
+              stepperButton('role',tribe.name,role.id,1,canAdd,t('Add {role} crew to {tribe}',{role:t(role.label),tribe:tribe.name}))+
               '</span>';
           }).join('')}</div>` +
         `<div class="ov-act">${actions}</div>` +
@@ -489,24 +489,24 @@ function renderRoleMuster(){
     const unrest = Math.round(row.unrest || 0);
     const isSource = musterCopyFrom === tribe.name;
     const actions = isSource
-      ? `<span class="copy-chip">source</span>`
+      ? `<span class="copy-chip">${t('source')}</span>`
       : musterCopyFrom
-        ? `<button class="paste-btn" data-paste-tribe="${tribe.name}" title="Copy ${musterCopyFrom}'s plan onto ${tribe.name}">Paste</button>`
-        : `<button class="copy-btn" data-copy-tribe="${tribe.name}" title="Copy ${tribe.name}'s plan to another tribe" aria-label="Copy ${tribe.name}'s plan">⧉</button>`;
+        ? `<button class="paste-btn" data-paste-tribe="${tribe.name}" title="${t("Copy {from}'s plan onto {to}",{from:musterCopyFrom,to:tribe.name})}">${t('Paste')}</button>`
+        : `<button class="copy-btn" data-copy-tribe="${tribe.name}" title="${t("Copy {tribe}'s plan to another tribe",{tribe:tribe.name})}" aria-label="${t("Copy {tribe}'s plan",{tribe:tribe.name})}">⧉</button>`;
     const cells = LABOR_ROLES.map(role => {
       const n = alloc[role.id] || 0;
       if (!canAssignRole(tribe.name, role.id)){
-        return `<div class="unit-cell locked" title="Levi is set apart for service at the tabernacle and was excluded from the military census (Numbers 1:47-49). Its crews do not stand guard.">` +
+        return `<div class="unit-cell locked" title="${t('Levi is set apart for service at the tabernacle and was excluded from the military census (Numbers 1:47-49). Its crews do not stand guard.')}">` +
           `<span class="u-ico">${role.icon}</span>` +
           `<span class="u-lock" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="#a8916a" stroke-width="2.4" stroke-linecap="round"/></svg></span>` +
-          `<small>set apart</small></div>`;
+          `<small>${t('set apart')}</small></div>`;
       }
       const mannaRest = sabbath && role.id === 'manna';
       const canAdd = used < cap && !mannaRest;
       const addTitle = mannaRest ? 'No manna falls on the Sabbath' : `Add ${role.label} crew`;
-      return `<div class="unit-cell" title="${role.label} — ${role.hint}">` +
+      return `<div class="unit-cell" title="${t(role.label)} — ${t(role.hint)}">` +
         `<span class="u-ico">${role.icon}</span>` +
-        `<span class="u-name">${role.short}</span>` +
+        `<span class="u-name">${t(role.short)}</span>` +
         `<b class="u-count">${n}</b>` +
         `<div class="u-btns">` +
           stepperButton('role',tribe.name,role.id,-1,n>0,`Fewer ${role.label} crews for ${tribe.name}`) +
@@ -520,24 +520,24 @@ function renderRoleMuster(){
     const contributionControls = TRIBE_RESOURCES.map(kind => {
       const total = materials.gathered[kind], sent = materials.camp[kind];
       const label = kind[0].toUpperCase() + kind.slice(1);
-      return `<div class="levy-row"><b>${label}</b><div class="levy-stepper">` +
+      return `<div class="levy-row"><b>${t(label)}</b><div class="levy-stepper">` +
         stepperButton('levy',tribe.name,kind,-1,sent>0,`Keep more ${kind} with ${tribe.name}`) +
         `<output aria-label="${label} sent to camp">${sent}/${total}</output>` +
         stepperButton('levy',tribe.name,kind,1,sent<total,`Send more ${kind} from ${tribe.name} to camp`) +
-        `</div><span>${sent} to camp · ${materials.kept[kind]} stays</span></div>`;
+        `</div><span>${t('{sent} to camp · {kept} stays', { sent, kept:materials.kept[kind] })}</span></div>`;
     }).join('');
-    const household = `<div class="muster-materials"><h3>Share the harvest</h3><p>Choose what goes to the camp. Households use their food and water today and save building materials.</p>${contributionControls}` +
-      `<p>Tribal reserve: ${owned.wood || 0} wood, ${owned.stone || 0} stone, ${owned.wool || 0} wool · household projects: ${projects.tent || 0} tents, ${projects.pen || 0} pens · heavy levies this month: ${row.levyHeavyDays || 0}.</p>` +
-      (materials.heavy ? '<p class="levy-warning">Heavy levy: this raises unrest. Three heavy levies in a month pause population and flock growth.</p>'
-        : '<p>Materials kept by the tribe fund a tent or pen at month’s end.</p>') + '</div>';
+    const household = `<div class="muster-materials"><h3>${t('Share the harvest')}</h3><p>${t('Choose what goes to the camp. Households use their food and water today and save building materials.')}</p>${contributionControls}` +
+      `<p>${t('Tribal reserve: {wood} wood, {stone} stone, {wool} wool · household projects: {tents} tents, {pens} pens · heavy levies this month: {n}.', { wood:owned.wood||0, stone:owned.stone||0, wool:owned.wool||0, tents:projects.tent||0, pens:projects.pen||0, n:row.levyHeavyDays||0 })}</p>` +
+      (materials.heavy ? `<p class="levy-warning">${t('Heavy levy: this raises unrest. Three heavy levies in a month pause population and flock growth.')}</p>`
+        : `<p>${t('Materials kept by the tribe fund a tent or pen at month’s end.')}</p>`) + '</div>';
     const showCases = musterTribeTab === 'cases';
-    const tabs = [['work','Crew assignments'],['cases',`Before the elders (${cases.length})`]];
+    const tabs = [['work',t('Crew assignments')],['cases',t('Before the elders ({n})',{n:cases.length})]];
     $('musterDetail').innerHTML =
       `<div class="tribe-head">` +
         `${tribeBadge(tribe.name)}` +
         `<div class="tribe-head-body">` +
-          `<div class="tribe-head-name"><b>${tribe.name}</b><i>${tribe.camp}</i></div>` +
-          `<div class="tribe-head-foot"><span class="tribe-unrest" style="--uc:${unrestColor(unrest)}">Unrest ${unrest}%</span>${actions}</div>` +
+          `<div class="tribe-head-name"><b>${tribe.name}</b><i>${t(tribe.camp)}</i></div>` +
+          `<div class="tribe-head-foot"><span class="tribe-unrest" style="--uc:${unrestColor(unrest)}">${t('Unrest')} ${unrest}%</span>${actions}</div>` +
         `</div>` +
       `</div>` +
       `<div class="muster-tribe-tabs" role="tablist" aria-label="${tribe.name} muster">` +
@@ -555,8 +555,8 @@ function renderRoleMuster(){
         // Answered cases stay visible with their verdict until tapped away;
         // the still-open cases keep their response buttons below them.
         const verdicts = musterCaseVerdicts.filter(v => v.tribe === tribe.name).reverse();
-        if (!cases.length && !verdicts.length) return '<p>This tribe has no cases before the elders.</p>';
-        return (cases.length ? '<p>Choose a response for each person.</p>' : '') +
+        if (!cases.length && !verdicts.length) return `<p>${t('This tribe has no cases before the elders.')}</p>`;
+        return (cases.length ? `<p>${t('Choose a response for each person.')}</p>` : '') +
           verdicts.map(v => trialVerdictHTML(v)).join('') +
           cases.map(o => trialEventHTML(o)).join('');
       })() + `</section>`;
@@ -768,7 +768,7 @@ function updateCampUI(){
       const tents = tentsPerTribe[name] || 0;
       const unrest = Math.round(st.unrest || 0);
       const traitsHtml = Object.entries(TRAITS).map(([id, tr]) =>
-        `<div class="camp-trait"><i style="background:${tr.color}"></i>${tr.label}<b>${r.traits[id] || 0}</b></div>`).join('');
+        `<div class="camp-trait"><i style="background:${tr.color}"></i>${t(tr.label)}<b>${r.traits[id] || 0}</b></div>`).join('');
       const storesHtml =
         `<div class="camp-store"><i style="background:#c9a45e"></i>${t('Flocks')}<b>${st.livestock.toLocaleString()}</b></div>` +
         `<div class="camp-store"><i style="background:#f2cc6b"></i>${t('Silver')}<b>${(st.silver || 0).toLocaleString()}</b></div>` +
@@ -829,7 +829,7 @@ function showBuildBanner(){
   }
   const store = state.defenseStore[kind] || 0;
   const beneficiary = buildForTribe && (kind === 'tent' || kind === 'pen') ? ` for ${buildForTribe}` : '';
-  banner.innerHTML = `${t("Placing")} <b>${BUILD_LABELS[kind]}${beneficiary}</b> · ${store ? `${store} ${t("in store (free)")}` : costLabel(kind)} ${t("· click near camp ·")} <b>Esc</b> ${t("to cancel")}`;
+  banner.innerHTML = `${t("Placing")} <b>${t(BUILD_LABELS[kind])}${beneficiary}</b> · ${store ? `${store} ${t("in store (free)")}` : costLabel(kind)} ${t("· click near camp ·")} <b>Esc</b> ${t("to cancel")}`;
 }
 
 /* The floating build & gather bar (Desert Outpost tool row). */

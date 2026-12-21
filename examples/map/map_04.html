@@ -2126,20 +2126,35 @@
       const TerrainLayer = L.Layer.extend({
         onAdd: function (targetMap) {
           this._map = targetMap;
-          const pane = targetMap.getPane(`overlayPane`);
+          const pane = targetMap.getPane(`bronzeTerrainPane`);
           this._svg = document.createElementNS(`http://www.w3.org/2000/svg`, `svg`);
-          this._svg.setAttribute(`class`, `leaflet-zoom-hide bronze-terrain-svg`);
+          this._svg.setAttribute(`class`, `bronze-terrain-svg`);
           this._svg.style.pointerEvents = `none`;
           pane.appendChild(this._svg);
 
-          targetMap.on(`moveend zoomend viewreset`, this._update, this);
+          targetMap.on(`moveend zoomend viewreset resize`, this._update, this);
+          targetMap.on(`move zoom`, this._scheduleUpdate, this);
           this._update();
         },
         onRemove: function (targetMap) {
-          targetMap.off(`moveend zoomend viewreset`, this._update, this);
+          targetMap.off(`moveend zoomend viewreset resize`, this._update, this);
+          targetMap.off(`move zoom`, this._scheduleUpdate, this);
+          if (this._frame) cancelAnimationFrame(this._frame);
+          this._frame = null;
+          this._map = null;
           if (this._svg && this._svg.parentNode) {
             this._svg.parentNode.removeChild(this._svg);
           }
+        },
+        _scheduleUpdate: function () {
+          if (!this._map || this._frame) return;
+          // During a pan the padded sheet travels with Leaflet. Redraw only
+          // once per frame when its edge is near the viewport or zoom changed.
+          const top = this._map.containerPointToLayerPoint([0,0]);
+          const size = this._map.getSize();
+          const box = this._coverage;
+          if (box && box.zoom === this._map.getZoom() && top.x > box.x + 32 && top.y > box.y + 32 && top.x + size.x < box.x + box.w - 32 && top.y + size.y < box.y + box.h - 32) return;
+          this._frame = requestAnimationFrame(() => { this._frame = null; this._update(); });
         },
         _pt: function (lat, lng) {
           return this._map.latLngToLayerPoint([lat, lng]);
@@ -2158,6 +2173,7 @@
           this._svg.setAttribute(`viewBox`, `${topLeft.x} ${topLeft.y} ${w} ${h}`);
 
           const zoom = this._map.getZoom();
+          this._coverage = { x:topLeft.x, y:topLeft.y, w, h, zoom };
           const scale = Math.pow(2, zoom - 6.5);
           const clampScale = Math.max(0.65, Math.min(2.2, scale));
 
@@ -2428,6 +2444,9 @@
         minZoom: 5,
         maxZoom: 9,
         zoomControl: false,
+        // Keep custom vector artwork visible through every zoom; Leaflet’s
+        // animated zoom hides non-tile artwork unless it is independently transformed.
+        zoomAnimation: false,
         scrollWheelZoom: false,
         maxBounds: [[26.2, 29.2], [34.8, 38.4]],
         maxBoundsViscosity: 0.7
@@ -2435,6 +2454,12 @@
 
       map.attributionControl.addAttribution(`Coastlines: Natural Earth 50m (borderless Bronze-Age reconstruction)`);
 
+      // Coastline arrives asynchronously. Keep its opaque land fill below
+      // the terrain illustrations, regardless of when the request finishes.
+      map.createPane(`bronzeCoastPane`).style.zIndex = 350;
+      map.createPane(`bronzeTerrainPane`).style.zIndex = 390;
+      map.getPane(`bronzeCoastPane`).style.pointerEvents = `none`;
+      map.getPane(`bronzeTerrainPane`).style.pointerEvents = `none`;
       layerGroups.coastline = L.layerGroup().addTo(map);
       layerGroups.terrainSvgLayer = createBronzeAgeOverlayLayer().addTo(map);
       layerGroups.routes = L.layerGroup().addTo(map);
@@ -2452,6 +2477,7 @@
             mergedGeo = topojson.feature(topo, topo.objects.countries);
           }
           L.geoJSON(mergedGeo, {
+            pane: `bronzeCoastPane`,
             style: {
               fillColor: cssTokens.land,
               fillOpacity: 1,
@@ -2472,6 +2498,7 @@
             coordinates: [[[29, 26], [38, 26], [38, 35], [29, 35], [29, 26]]]
           };
           L.geoJSON(fallbackLand, {
+            pane: `bronzeCoastPane`,
             style: { fillColor: cssTokens.land, fillOpacity: 1, stroke: false },
             interactive: false
           }).addTo(layerGroups.coastline);

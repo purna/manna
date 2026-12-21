@@ -37,6 +37,40 @@ Use the scene ID shown by `terrain:list` rather than the display title.
 The tool only changes the tracked `v6/js/location-terrain-scenes.js` registry;
 a dry run does not write it. Import does not push or publish anything.
 
+## Regional navigation and batch download
+
+The authoring viewer's **Game regions** selector matches the game overview:
+
+- Egypt: Rameses, Succoth and Etham (the Nile Delta).
+- Red Sea Crossing: Pi-hahirot (the existing Red Sea Shore station alias),
+  Yam Suf (the sea-crossing scene, covering dry crossing and far shore),
+  and the two shore practice outposts.
+- Wilderness: the remaining historical and practice locations.
+
+These are views of the same shared absolute geography, not separate
+duplicated canonical locations. Open the regional chooser or link directly
+using `examples/location/index.html?region=crossing` or
+`examples/location/index.html?site=shore` (the latter opens Pi-hahirot).
+The viewer includes all 42 Numbers 33 encampments plus Arnon and Paran
+(44 camping scenes total), six battle scenes and 16 practice scenes:
+66 exportable terrain scenes. The nine added camps (By the Red Sea, Rissah,
+Kehelathah, Mount Shapher, Haradah, Hor-Haggidgad, Jotbathah, Abronah and
+Ezion-Geber) are editor-only terrain authoring locations. Their illustrative
+game-map coordinates use the existing 108 × 108 biome geography; neither
+their proposed atlas candidate locations nor their terrain statistics claim
+historical certainty. They are not automatic campaign halts or events.
+All previous 57 scene IDs, game halt indexes, and saved viewer edits are
+preserved.
+
+Select **Export** next to a thumbnail's zoom/reset controls for that scene's
+JSON, or **Export all 66 locations (ZIP)** for one archive containing every
+scene's current authored/edited data, even when the list is filtered. The
+archive includes a manifest and a README. Extract it before calling the
+individual-scene importer; the ZIP and manifest are not directly importable.
+Dry-run each selected scene, since independently regenerated overlapping
+terrain regions can conflict. Importing is an explicit authoring step, not
+an automatic publish.
+
 ## Coordinate and safety rules
 
 - The exported square is 28 × 28 biome cells, north to south by west to east.
@@ -68,7 +102,7 @@ a dry run does not write it. Import does not push or publish anything.
   before adopting a terrain patch for ongoing gameplay.
 - A malformed registry causes the game to use the authored base map rather
   than applying a partial change. The source map files
-  `v5/js/location-map.json` and `v5/js/location-map.js` stay untouched.
+  `v6/js/location-map.json` and `v6/js/location-map.js` stay untouched.
 
 ## What is integrated
 

@@ -101,11 +101,11 @@ function renderBattle(){
   const chanceS = Math.round(battleChance(foe, true)*100);
   // Only what decides the charge: whose ground, how many men, what is won.
   $('battleIntro').innerHTML =
-    `<b>${foeTargetName(foe)}</b> · ${foe.scripture}`;
+    `<b>${foeTargetName(foe)}</b> · ${t(foe.scripture)}`;
   $('battleStats').innerHTML =
     `<div><b>${t("Army of Israel")}</b>${army.toLocaleString()} ${t("fighting men")}${(state.armyCasualties||0) ? ` · ${(state.armyCasualties||0).toLocaleString()} ${t("fallen")}` : ''}</div>` +
-    `<div><b>${t("Foe strength")}</b>${ready ? 'matched' : `${foe.required.toLocaleString()} ${t("men needed —")} ${(foe.required-army).toLocaleString()} ${t("short")}`}</div>` +
-    `<div><b>If won</b>${foe.spoils.livestock} ${t("flocks to the tribes ·")} ${foe.spoils.silver} ${t("silver (half to the camp treasury, half shared among the tribes) · faith +")}${foe.spoils.faith}</div>`;
+    `<div><b>${t("Foe strength")}</b>${ready ? t('matched') : `${foe.required.toLocaleString()} ${t("men needed —")} ${(foe.required-army).toLocaleString()} ${t("short")}`}</div>` +
+    `<div><b>${t('If won')}</b>${foe.spoils.livestock} ${t("flocks to the tribes ·")} ${foe.spoils.silver} ${t("silver (half to the camp treasury, half shared among the tribes) · faith +")}${foe.spoils.faith}</div>`;
   // The muster modal decides the size of the host: any fighting men at all
   // can march, and the muster shows the odds for exactly what is committed.
   $('battleInquiry').textContent = battleInquiryComplete
@@ -113,10 +113,10 @@ function renderBattle(){
     : t('Ask Moses to inquire before committing troops.');
   $('battleHint').hidden = !battleInquiryComplete;
   $('battleActions').innerHTML = !battleInquiryComplete
-    ? '<button class="primary" data-battle-action="inquire"><b>Inquire</b></button>'
+    ? `<button class="primary" data-battle-action="inquire"><b>${t('Inquire')}</b></button>`
     : (
-    `<button class="primary" data-battle-action="attack" ${army > 0 ? '' : 'disabled'}><b>Muster</b><span>Joshua · ${chanceA}%</span></button>` +
-    `<button data-battle-action="staff" ${army > 0 ? '' : 'disabled'}><b>Staff</b><span>Prayer · ${chanceS}${t("% · wounds Moses")}</span></button>` +
+    `<button class="primary" data-battle-action="attack" ${army > 0 ? '' : 'disabled'}><b>${t('Muster')}</b><span>${t('Joshua')} · ${chanceA}%</span></button>` +
+    `<button data-battle-action="staff" ${army > 0 ? '' : 'disabled'}><b>${t('Staff')}</b><span>${t('Prayer')} · ${chanceS}${t("% · wounds Moses")}</span></button>` +
     `<button class="ghost" data-battle-action="withdraw"><b>${t("Withdraw")}</b></button>`);
 }
 
@@ -140,9 +140,9 @@ function resolveBattle(action){
     kind:'attack', foe, withStaff,
     title: withStaff ? 'Muster the host — Moses with the staff' : 'Muster the host',
     goLabel: withStaff ? 'March with the staff' : 'Sound the trumpet',
-    intro:`How many fighting men does <b>each tribe</b> send against ${foe.name}? ` +
-      (withStaff ? 'Moses holds up the staff of God while the army fights (Exodus 17) — Moses is wounded if it fails. ' : 'Joshua leads them. ') +
-      `The host marches with what the tribes commit — no more, no less.`,
+    intro:t('How many fighting men does <b>each tribe</b> send against {name}?', { name: foeDisplayName(foe) }) + ' ' +
+      (withStaff ? t('Moses holds up the staff of God while the army fights (Exodus 17) — Moses is wounded if it fails.') : t('Joshua leads them.')) + ' ' +
+      t('The host marches with what the tribes commit — no more, no less.'),
     onConfirm: muster => { closeBattle(); startSiegeAssault(foe, withStaff, muster); }
   });
 }
@@ -539,7 +539,7 @@ function openRaiderCampRaid(){
       kind:'attack',
       title:'Muster the recovery raid',
       goLabel:'March on their camp',
-      intro:`Choose how many fighting men <b>each tribe</b> carries into the raider camp to recover the ${camp.manna} manna, ${camp.silver||0} silver and ${camp.flocks.toLocaleString()} flocks.`,
+      intro:t('Choose how many fighting men <b>each tribe</b> carries into the raider camp to recover the {m} manna, {s} silver and {f} flocks.', { m:camp.manna, s:camp.silver||0, f:camp.flocks.toLocaleString() }),
       onConfirm: muster => {
         beginSiege({
           mode:'attack', title:'Raid on the raider camp', subtitle:'Recover what was stolen', rec:true,

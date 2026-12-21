@@ -1,0 +1,58 @@
+{
+ "schema": "manna-location/1",
+ "kind": "camp",
+ "id": "hor-haggidgad",
+ "name": "Hor-Haggidgad",
+ "also": null,
+ "marchOrder": null,
+ "atlasOrder": 29,
+ "isStation": false,
+ "stationId": null,
+ "editorOnly": true,
+ "scripture": "Numbers 33:32-33; Deuteronomy 10:7",
+ "region": "The Arabah approach",
+ "anchor": "kadesh",
+ "coordinates": {
+  "ax": 238,
+  "ay": 146,
+  "windowX": 79,
+  "windowY": 49,
+  "note": "Illustrative synthetic game tiles (0–431), not latitude or longitude; 4×4 tiles per biome cell."
+ },
+ "atlasGeography": {
+  "traditional": {
+   "coordinates": [
+    30.12,
+    34.76
+   ],
+   "site": "Wadi Hadahad"
+  },
+  "midian": {
+   "coordinates": [
+    30.12,
+    34.76
+   ],
+   "site": "Wadi Hadahad"
+  },
+  "note": "Approximate candidates from examples/map/map_04.html, not confirmed ancient campsite identifications."
+ },
+ "terrain": {
+  "biome": "H",
+  "biomeName": "Hills",
+  "hazards": [
+   "ravines",
+   "narrow approaches"
+  ]
+ },
+ "campQualities": {
+  "water": 2,
+  "pasture": 1,
+  "wood": 1,
+  "stone": 4,
+  "shelter": 3
+ },
+ "capacitySouls": 65000,
+ "summary": "A wilderness stop after Bene-jaakan on the approach to Jotbathah.",
+ "history": "Numbers lists the camp; Deuteronomy describes a related itinerary from Gudgodah to Jotbathah. A ravine identification remains uncertain and is not a proven campsite.",
+ "note": "Editor-only Numbers 33 camp; terrain quantities and absolute game-map tiles are illustrative and do not add a scheduled campaign halt."
+}

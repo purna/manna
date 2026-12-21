@@ -1,0 +1,58 @@
+{
+ "schema": "manna-location/1",
+ "kind": "camp",
+ "id": "ezion-geber",
+ "name": "Ezion-Geber",
+ "also": null,
+ "marchOrder": null,
+ "atlasOrder": 32,
+ "isStation": false,
+ "stationId": null,
+ "editorOnly": true,
+ "scripture": "Numbers 33:35-36; Deuteronomy 2:8; 1 Kings 9:26",
+ "region": "The Red Sea coast / Arabah",
+ "anchor": "moab",
+ "coordinates": {
+  "ax": 258,
+  "ay": 210,
+  "windowX": 86,
+  "windowY": 70,
+  "note": "Illustrative synthetic game tiles (0–431), not latitude or longitude; 4×4 tiles per biome cell."
+ },
+ "atlasGeography": {
+  "traditional": {
+   "coordinates": [
+    29.46,
+    34.96
+   ],
+   "site": "Tell el-Kheleifeh at the northern tip of the Gulf of Aqaba"
+  },
+  "midian": {
+   "coordinates": [
+    29.46,
+    34.96
+   ],
+   "site": "Tell el-Kheleifeh (Gulf of Aqaba head)"
+  },
+  "note": "Approximate candidates from examples/map/map_04.html, not confirmed ancient campsite identifications."
+ },
+ "terrain": {
+  "biome": "D",
+  "biomeName": "Open desert",
+  "hazards": [
+   "exposed coastal wind",
+   "scarce water"
+  ]
+ },
+ "campQualities": {
+  "water": 2,
+  "pasture": 1,
+  "wood": 1,
+  "stone": 2,
+  "shelter": 3
+ },
+ "capacitySouls": 75000,
+ "summary": "A southern waypoint near the head of the Gulf of Aqaba, before Kadesh.",
+ "history": "Numbers places Ezion-Geber before the return to Kadesh; other biblical passages associate the name with the port near Elath. Identifications such as Tell el-Kheleifeh are debated, and the exact encampment is uncertain.",
+ "note": "Editor-only Numbers 33 camp; terrain quantities and absolute game-map tiles are illustrative and do not add a scheduled campaign halt."
+}

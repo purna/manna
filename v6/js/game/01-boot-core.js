@@ -35,6 +35,8 @@ const SAVE_KEY = 'manna-iso-save-v2';
 const SAVE_BACKUP_KEY = 'manna-iso-save-backup-v1';
 const LEGACY_SAVE_KEY = 'manna-iso-save-v1';
 const SETTINGS_KEY = 'manna-iso-settings-v1';
+// App-wide illustrative map hypothesis; deliberately separate from journey saves.
+let mapRouteMode = 'midian';
 /* Performance & animation settings (keep the save from line-weighting the
    governor): motionMode 'full' | 'quiet' | 'off'; perfMode 'auto' | 'on' | 'off';
    perfActive is the auto/forced engage state read by every frame. */

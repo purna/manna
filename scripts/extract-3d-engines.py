@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Extract the Desert Outpost v11 engine (location scenes) and the Desert
 Siege-17 engine (attackable city scenes) into standalone classic scripts for
-examples/locations-viewer.html.  Terrain, vegetation, dunes, water and
+examples/location/index.html.  Terrain, vegetation, dunes, water and
 neighbourhood labels are driven by the real world GRID around each site.
 
 Generated files (do not edit by hand):
@@ -96,7 +96,7 @@ function wirePointer(){const el=R.domElement;let pd=null;
 # ============================================================================
 # 1) Desert Outpost v11 -> locations-3d.js
 # ============================================================================
-src = read_lines(os.path.join(EX, "Desert Outpost_v11.html"))
+src = read_lines(os.path.join(EX, "desert-outpost", "Desert Outpost_v11.html"))
 src = src[532:1379]  # script body only (lines 533..1379)
 body = cut_ranges(src, [
     (57, 64),      # tipText
@@ -314,12 +314,12 @@ text = text.replace(
 out = HEADER.replace("@@TITLE@@", "Fullscreen 3D location scenes - Desert Outpost engine (extracted from Desert Outpost_v11.html)").replace("@@API@@", "window.Manna3D") + text + ADAPTER
 with open(os.path.join(EX, "location", "locations-3d.js"), "w", encoding="utf-8") as f:
     f.write(out)
-print("wrote examples/locations-3d.js", len(out), "bytes")
+print("wrote examples/location/locations-3d.js", len(out), "bytes")
 
 # ============================================================================
 # 2) Desert Siege-17 -> cities-3d.js
 # ============================================================================
-src = read_lines(os.path.join(EX, "Desert Siege-17.html"))
+src = read_lines(os.path.join(EX, "seige", "Desert Siege-17.html"))
 src = src[22:623]  # script body only (lines 23..623)
 body = cut_ranges(src, [
     (430, 441),   # panel event wiring, keydown, wheel
@@ -452,4 +452,4 @@ out = HEADER.replace("@@TITLE@@", "Fullscreen 3D city scenes - Desert Siege engi
 
 with open(os.path.join(EX, "location", "cities-3d.js"), "w", encoding="utf-8") as f:
     f.write(out)
-print("wrote examples/cities-3d.js", len(out), "bytes")
+print("wrote examples/location/cities-3d.js", len(out), "bytes")

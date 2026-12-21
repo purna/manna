@@ -66,6 +66,9 @@ $('creditsMusicToggle').addEventListener('click', toggleMusic);
 $('setLang').value = I18N.locale;
 $('setLang').addEventListener('change', e => { I18N.setLocale(e.target.value); saveAppSettings(); });
 I18N.onChange(lang => { $('setLang').value = lang; });
+$('setRouteMode').value = mapRouteMode;
+$('setRouteMode').addEventListener('change', e => setMapRouteMode(e.target.value));
+I18N.onChange(() => { $('setRouteMode').value = mapRouteMode; });
 $('settingsClose').addEventListener('click', closeSettings);
 $('setMusic').addEventListener('click', () => {
   state.musicOn = !state.musicOn;

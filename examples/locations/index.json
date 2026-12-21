@@ -1,6 +1,6 @@
 {
  "schema": "manna-location-index/1",
- "count": 57,
+ "count": 66,
  "locations": [
   {
    "kind": "camp",
@@ -343,6 +343,60 @@
    "id": "practice-moab-2",
    "name": "undefined · Raider Outpost",
    "file": "practice-practice-moab-2.json"
+  },
+  {
+   "kind": "camp",
+   "id": "by-red-sea",
+   "name": "By the Red Sea",
+   "file": "camp-by-red-sea.json"
+  },
+  {
+   "kind": "camp",
+   "id": "rissah",
+   "name": "Rissah",
+   "file": "camp-rissah.json"
+  },
+  {
+   "kind": "camp",
+   "id": "kehelathah",
+   "name": "Kehelathah",
+   "file": "camp-kehelathah.json"
+  },
+  {
+   "kind": "camp",
+   "id": "mount-shapher",
+   "name": "Mount Shapher",
+   "file": "camp-mount-shapher.json"
+  },
+  {
+   "kind": "camp",
+   "id": "haradah",
+   "name": "Haradah",
+   "file": "camp-haradah.json"
+  },
+  {
+   "kind": "camp",
+   "id": "hor-haggidgad",
+   "name": "Hor-Haggidgad",
+   "file": "camp-hor-haggidgad.json"
+  },
+  {
+   "kind": "camp",
+   "id": "jotbathah",
+   "name": "Jotbathah",
+   "file": "camp-jotbathah.json"
+  },
+  {
+   "kind": "camp",
+   "id": "abronah",
+   "name": "Abronah",
+   "file": "camp-abronah.json"
+  },
+  {
+   "kind": "camp",
+   "id": "ezion-geber",
+   "name": "Ezion-Geber",
+   "file": "camp-ezion-geber.json"
   }
  ]
 }

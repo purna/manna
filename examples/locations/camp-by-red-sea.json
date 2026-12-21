@@ -1,0 +1,57 @@
+{
+ "schema": "manna-location/1",
+ "kind": "camp",
+ "id": "by-red-sea",
+ "name": "By the Red Sea",
+ "also": null,
+ "marchOrder": null,
+ "atlasOrder": 7,
+ "isStation": false,
+ "stationId": null,
+ "editorOnly": true,
+ "scripture": "Numbers 33:10-11",
+ "region": "The Red Sea coast",
+ "anchor": "elim",
+ "coordinates": {
+  "ax": 246,
+  "ay": 230,
+  "windowX": 82,
+  "windowY": 77,
+  "note": "Illustrative synthetic game tiles (0–431), not latitude or longitude; 4×4 tiles per biome cell."
+ },
+ "atlasGeography": {
+  "traditional": {
+   "coordinates": [
+    28.95,
+    33.15
+   ],
+   "site": "Coastal plain along the Gulf of Suez"
+  },
+  "midian": {
+   "coordinates": [
+    28.32,
+    34.92
+   ],
+   "site": "Eastern shoreline of the Gulf of Aqaba"
+  },
+  "note": "Approximate candidates from examples/map/map_04.html, not confirmed ancient campsite identifications."
+ },
+ "terrain": {
+  "biome": "D",
+  "biomeName": "Open desert",
+  "hazards": [
+   "exposed coastal wind"
+  ]
+ },
+ "campQualities": {
+  "water": 2,
+  "pasture": 1,
+  "wood": 0,
+  "stone": 1,
+  "shelter": 2
+ },
+ "capacitySouls": 65000,
+ "summary": "A coastal stop listed after Elim and before the Wilderness of Sin.",
+ "history": "Numbers names the place as a later encampment beside the Red Sea, distinct from the crossing itself. No precise ancient location or separate event is given.",
+ "note": "Editor-only Numbers 33 camp; terrain quantities and absolute game-map tiles are illustrative and do not add a scheduled campaign halt."
+}

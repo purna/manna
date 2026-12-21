@@ -1,0 +1,57 @@
+{
+ "schema": "manna-location/1",
+ "kind": "camp",
+ "id": "kehelathah",
+ "name": "Kehelathah",
+ "also": null,
+ "marchOrder": null,
+ "atlasOrder": 19,
+ "isStation": false,
+ "stationId": null,
+ "editorOnly": true,
+ "scripture": "Numbers 33:22-23",
+ "region": "The Wilderness of Paran",
+ "anchor": "kadesh",
+ "coordinates": {
+  "ax": 222,
+  "ay": 162,
+  "windowX": 74,
+  "windowY": 54,
+  "note": "Illustrative synthetic game tiles (0–431), not latitude or longitude; 4×4 tiles per biome cell."
+ },
+ "atlasGeography": {
+  "traditional": {
+   "coordinates": [
+    30.26,
+    34.34
+   ],
+   "site": "Possibly Kuntillet Ajrud (ancient desert crossroads)"
+  },
+  "midian": {
+   "coordinates": [
+    30.26,
+    34.34
+   ],
+   "site": "Kuntillet Ajrud ridge"
+  },
+  "note": "Approximate candidates from examples/map/map_04.html, not confirmed ancient campsite identifications."
+ },
+ "terrain": {
+  "biome": "C",
+  "biomeName": "Scrubland",
+  "hazards": [
+   "scarce water"
+  ]
+ },
+ "campQualities": {
+  "water": 2,
+  "pasture": 2,
+  "wood": 2,
+  "stone": 2,
+  "shelter": 3
+ },
+ "capacitySouls": 70000,
+ "summary": "A wilderness waypoint between Rissah and Mount Shapher.",
+ "history": "The camp is named in the itinerary. The identification with a desert crossroads is uncertain; the simulated scrubland is an illustrative landscape.",
+ "note": "Editor-only Numbers 33 camp; terrain quantities and absolute game-map tiles are illustrative and do not add a scheduled campaign halt."
+}

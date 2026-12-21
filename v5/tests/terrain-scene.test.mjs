@@ -75,7 +75,7 @@ test('conflicting overlaps, duplicate site IDs, coast-lock violations and floode
 });
 test('all 57 authored viewer sites accept exact snapped centers but reject altered coordinates or kinds',()=>{
   const index=JSON.parse(read('examples/locations/index.json'));
-  const sites=JSON.parse(read('examples/locations-viewer-v3.html').match(/const SITES = (\[.*?\]);/s)[1]);
+  const sites=JSON.parse(read('examples/location/index.html').match(/const SITES = (\[.*?\]);/s)[1]);
   assert.equal(index.locations.length,57);
   for(const entry of index.locations){
     const dossier=JSON.parse(read('examples/locations/'+entry.file)),viewer=sites.find(s=>s.id===entry.id);

@@ -15,7 +15,10 @@ function updateHud(force){
   $('hudClock').textContent = remaining + 's';
   // The day-clock answers "how long to gather?" — on the sixth day double
   // manna falls, so the clock matters twice as much; it flares when dusk
-  // is close.
+  // is close. A mini clock face sweeps one full turn per day: the hand
+  // starts at noon-top (midnight) and returns there at dusk.
+  const hand = $('hudClockHand');
+  if (hand) hand.setAttribute('transform', `rotate(${(state.hour / 24 * 360).toFixed(1)} 12 12)`);
   const clockWrap = $('hudClockWrap');
   if (clockWrap){
     clockWrap.title = t(state.day % 7 === 6 ? 'Time to dusk — double manna falls tonight' : 'Time to dusk — the day of gathering is ending');

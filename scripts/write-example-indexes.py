@@ -93,16 +93,16 @@ page(ROOT / 'map', 'Maps of the Journey', 'MANNA examples · cartographic atlas'
       entry('map_02.html', 'Map 02', 'Atlas study, iteration 2.'),
       entry('map_01.html', 'Map 01', 'Atlas study, iteration 1.')], '../index.html')
 
-# judgement-01 and locations-viewer-v3 have no gallery: their index.html IS
+# location and judgement have no gallery: their index.html IS
 # the demo itself, so folder links open the example directly.
 
 page(ROOT, 'Examples &amp; Studies', 'Examples',
      'Working studies and authoring tools behind the game. Each folder holds its own index.',
-     [entry('locations-viewer-v3/', 'Locations of the Journey · v3',
+     [entry('location/', 'Locations of the Journey · v3',
             'Terrain authoring viewer \u2014 location cards, WFC terrain, voxel brushes, JSON export.'),
       entry('judgements/', 'The Judgements — City Gate &amp; Mosaic Law',
             'The City Gate hearing engine and the 613-commandment Mosaic Law study.'),
-      entry('judgement-01/', 'Judges at the City Gate — demo',
+      entry('judgement/', 'Judges at the City Gate — demo',
             'Standalone courtroom bench: sixteen petitions under Mosaic law.'),
       entry('pillar/', 'Pillar of Cloud &amp; Fire', 'The Exodus 13:21–22 pillar studies.'),
       entry('seige/', 'Desert Siege', 'Enemy-camp and city-assault siege studies (the battle engine\u2019s source).'),

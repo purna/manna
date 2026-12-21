@@ -95,3 +95,18 @@ Lore prose, tribe blessings and scripture references live in their own data
 files — `js/lore/locations.json`, `js/lore/foes.json` and `js/tribes.json` —
 and are translated directly in those files (or duplicated per language with
 a locale switch, when needed).
+
+## Campaign story events
+
+- `locales/events/en.json` and `locales/events/es.json` hold all story titles,
+  introductions, references, decisions, Scripture reveals and story panel UI.
+- These catalogs use stable `story.<event-id>.<field>` keys (not English prose
+  as keys), because narrative wording may change without changing saved IDs.
+- `locales.json` explicitly registers each event catalog; the loader preloads
+  English for fallback and fetches the selected language. Both files must have
+  matching keys, tested by `tests/story-events.test.mjs`.
+- Dates and numeric outcomes are defined in `js/game/00-story-data.js`; never
+  duplicate them in locale files. Add choices in both languages when changing
+  the gameplay registry.
+- Do not put event prose inside `locales/fragments`. That folder remains the
+  locale-independent extraction/refactoring worksheet described above.

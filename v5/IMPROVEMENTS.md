@@ -53,3 +53,9 @@ The v5 campaign uses the camp and fortified-city layouts with the prepared model
 - [ ] **Instancing/LOD** for station stones, palms and rocks on mobile.
 - [ ] **Automated browser smoke test** once preview automation is reliable.
 - [ ] **Performance budget**: measure station/camp crowd cost on low-end devices.
+
+## Story Chronicle follow-up
+
+- [ ] Live English/Spanish playthrough of new and migrated saves, including court and muster transitions, compact screens and end-of-campaign.
+- [ ] Refactor remaining `locales/fragments` markup/concatenation call sites to placeholder-based normal translations; do not translate the shared extraction worksheet directly.
+- [ ] Review story-specific names on map and battle dossiers against historical timeline; geography/encounter mechanics remain independent of story.

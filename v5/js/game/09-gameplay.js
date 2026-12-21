@@ -2,6 +2,7 @@
 
 function update(dt){
   if (state.mode !== 'playing') return;
+  if (maybeOpenStory()) return;
   if (tentFires.length){
     const now = performance.now()/1000;
     tentFires = tentFires.filter(f => f.until > now);
@@ -131,6 +132,7 @@ function updateVitals(dt){
 }
 
 function updateManna(dt){
+  if (!state.trial) return; // Campaign resources are assigned at muster.
   const p = state.player;
   for (let i=manna.length-1;i>=0;i--){
     const m = manna[i];
@@ -500,11 +502,11 @@ function chooseCitizenTask(p){
   if (p.trait === 'lazy' && !night && Math.random() < 0.62){
     p.task = 'wander'; p.target = wanderTarget(p); p.t = 2 + Math.random()*3; return;
   }
-  if (dawn && p.gatheredMonth < 1 && manna.length && !(p.trait === 'lazy' && Math.random() < 0.7)){
+  if (state.trial && dawn && p.gatheredMonth < 1 && manna.length && !(p.trait === 'lazy' && Math.random() < 0.7)){
     const m = nearestManna(p);
     if (m){ p.task = 'manna'; p.target = m; return; }
   }
-  if (day && !night && p.trait !== 'lazy' && p.trait !== 'murmurer'){
+  if (state.trial && day && !night && p.trait !== 'lazy' && p.trait !== 'murmurer'){
     const n = nearestWoodNode(p);
     if (n){ p.task = 'wood'; p.target = n; return; }
   }
@@ -738,6 +740,7 @@ function clearRaiders(msg){
 }
 
 function checkStation(){
+  if (state.visited.size >= STATIONS.length) return;
   const s = currentStation();
   if (!s) return;
   if (state.mode !== 'playing') return;
@@ -759,7 +762,7 @@ function checkEnd(){
   if (state.health <= 0){
     endGame(false, 'Wellbeing failed. Moses cannot lead the people any further.');
   } else if (state.faith <= 0){
-    endGame(false, 'Faith collapsed, and the people built a golden calf in the wilderness.');
+    endGame(false, t('story.lowFaith'));
   }
 }
 
@@ -807,7 +810,7 @@ function updateInteraction(){
     : nearest?.type === 'rock' ? `${t("A boulder —")} ${nearest.node.stone} ${t("stone remaining.")}`
     : nearest?.type === 'foe' ? `${FOES[nearest.foe.id]?.name || t('The enemy')} ${t("camped near the camp — press E for war counsel.")}`
     : nearest?.type === 'citizen' ? `${nearest.citizen.tribe} · ${TRAITS[nearest.citizen.trait].label}${t('. Counsel with E.')}`
-    : nearest?.type === 'water' ? t('A spring — draw water into the waterskin and the camp stores.')
+    : nearest?.type === 'water' ? t(state.trial ? 'A spring — draw water into the waterskin and the camp stores.' : 'A water source — assign water crews at muster.')
     : nearest?.type === 'fire' ? t('The campfire — warm yourself and recover.')
     : nearest?.type === 'market' ? t('The market stall — trade surplus manna and tithe silver.')
     : '';
@@ -1151,6 +1154,7 @@ function resolveRaidDefense(action, tribeName){
 }
 
 function gatherWood(node){
+  if (!state.trial) { say(t("Assign wood crews at muster.")); return; }
   if (!node || node.wood <= 0) return;
   const amount = Math.min(3, node.wood);
   node.wood -= amount;
@@ -1166,6 +1170,7 @@ function gatherWood(node){
 }
 
 function gatherStone(node){
+  if (!state.trial) { say(t("Assign stone crews at muster.")); return; }
   if (!node || node.stone <= 0) return;
   const amount = Math.min(3, node.stone);
   node.stone -= amount;

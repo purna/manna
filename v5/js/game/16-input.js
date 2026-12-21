@@ -214,6 +214,8 @@ document.addEventListener('keydown', e => {
     return;
   }
   if (key === 'Escape'){
+    if (state.mode === 'event') return;
+    if (state.mode === 'story-chronicle'){ void handleEventAction('story:close-chronicle'); return; }
     // The tribal muster panel floats above whatever opened it: Esc closes
     // just the popup, and the underlying panel keeps its state.
     if ($('musterOverlay')?.classList.contains('open')){ closeMusterModal(); return; }

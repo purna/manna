@@ -38,7 +38,7 @@ HEADER = """/* GENERATED FILE - do not edit by hand; run scripts/extract-3d-engi
    real world GRID around each site (window.GRID, 108x108 biome characters). */
 @@API@@=(function(){
 "use strict";
-const WGRID=(window.GRID||window.MANNA_LOCATION_GRID||[]);
+const WGRID=()=>(window.GRID||window.MANNA_LOCATION_GRID||[]);
 let HOST=null,CURSITE={{}};
 const M3ID={{}};
 const $=id=>M3ID[id]||(M3ID[id]={{style:{{}},textContent:"",innerHTML:"",className:"",
@@ -50,7 +50,7 @@ const GRASEX={{G:1,O:1,C:.4,s:.15,S:0,B:0,D:0,K:0,H:.1,M:0}};
 const ROCEX={{H:.5,M:.5,D:.05,C:.15,K:.1,G:0,O:0,S:0,s:0,B:.1}};
 const WATEX={{S:1,s:.7,B:0,D:0,K:0,C:0,H:0,M:0,G:0,O:0}};
 const bioParam=k=>k==="amp"?AMPEX:k==="grass"?GRASEX:k==="rock"?ROCEX:WATEX;
-const gridChar=(cx,cz)=>{{const E=(CURSITE&&window.SCENE_BIOME_EDITS)?window.SCENE_BIOME_EDITS[CURSITE.id]:null;if(E){{const v=E[cx+","+cz];if(v)return v}}const row=WGRID[cz];return row?(row[cx]||"D"):"D"}};
+const gridChar=(cx,cz)=>{{const E=(CURSITE&&window.SCENE_BIOME_EDITS)?window.SCENE_BIOME_EDITS[CURSITE.id]:null;if(E){{const v=E[(cx-CURSITE.gx)+","+(cz-CURSITE.gy)];if(v)return v}}const row=WGRID()[cz];return row?(row[cx]||"D"):"D"}};
 const clampCell=v=>Math.max(0,Math.min(107,v));
 const LGRID=(cx,cz)=>gridChar(clampCell(cx),clampCell(cz));
 function hashStr(s){{let h=9;for(let i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),387420489);return(h>>>0)%99991}}
@@ -162,12 +162,29 @@ OLD_BIOME = r"""  // oasis: a pond (kind W) ringed by grass
     if(Math.hypot(x-mid,z-mid)<9||Math.hypot(x-ox,z-oz)<pr+3.5||kind[x][z]){L=0;ms=false}
     hl[x][z]=L;mesa[x][z]=ms;ter[x][z]=ms?Math.min(3,L+2):L}}"""
 
-NEW_TENTS = r"""  const tentAt=(x,z)=>{if(x>=1&&z>=1&&x<N-1&&z<N-1&&!kind[x][z]&&!palm[x][z]&&gtype[x][z]===0&&dune[x][z]<0){kind[x][z]='t';lvl[x][z]=1;return 1}return 0};
+NEW_TENTS = r"""  // tent count follows the size of the population (site capacity): up to 1000 tents filling the central pane
+  const nT=SHOW_TAB?Math.max(8,Math.min(1000,Math.round((CURSITE.capacity||60000)/2600))):0;
+  M3NT={want:nT,placed:0};
+  const tentAt=(x,z)=>{if(x>=1&&z>=1&&x<N-1&&z<N-1&&!kind[x][z]&&!palm[x][z]&&gtype[x][z]===0&&dune[x][z]<0){kind[x][z]='t';lvl[x][z]=1;M3NT.placed++;return 1}return 0};
   if(SHOW_TAB){
-    // tent count follows the size of the population (site capacity)
-    const nT=Math.max(8,Math.min(46,Math.round((CURSITE.capacity||60000)/2600)));let placed=0;
-    for(let ring2=0;ring2<7&&placed<nT;ring2++){const rr=6.6+ring2*1.05,cn=Math.max(6,Math.round(2*PI*rr/2.2));
-      for(let i=0;i<cn&&placed<nT;i++){const an=i/cn*2*PI+ring2*.5,x=Math.round(15.5+Math.cos(an)*rr),z=Math.round(16+Math.sin(an)*rr);placed+=tentAt(x,z)}}
+    // tents fan out along tribe spokes: dense near the court, thinning with radius; vast camps widen the wedges and fill the pane
+    const SPOKES=12,RM=14.6,big=nT>140,vast=nT>420;
+    const half=(PI/SPOKES)*(big?1.12:.9),step=vast?.78:big?.95:1.05;
+    for(let s=0;s<SPOKES&&M3NT.placed<nT;s++){const base=s/SPOKES*2*PI+hash(s,3)*.22;
+      for(let rr=6.6;rr<RM&&M3NT.placed<nT;rr+=step){
+        const pOut=1-Math.min(1,(rr-6.6)/(RM-6.6))*(vast?.12:big?.4:.78); // further out: fewer tents (unless the camp is vast)
+        const m=big?Math.max(1,Math.round(2*rr*half*(vast?.95:.8))):1;
+        for(let j=0;j<m&&M3NT.placed<nT;j++){
+          const an=base+(m===1?(hash(s,Math.round(rr*7))-.5)*.26:((m===1?0:j/(m-1))*2*half)-half)+(hash(s*7+j,Math.round(rr*9))-.5)*.22;
+          const rj=rr+(hash(Math.round(rr*9),s*3+j)-.5)*(vast?.5:.8);
+          const x=Math.round(15.5+Math.cos(an)*rj),z=Math.round(16+Math.sin(an)*rj);
+          if(hash(s*31+Math.round(rr*10)+j,7)>pOut)continue;
+          tentAt(x,z)}}}
+    // vast camps: fill every remaining tile of the central pane, nearest first
+    if(M3NT.placed<nT){const order=[];
+      for(let x=1;x<N-1;x++)for(let z=1;z<N-1;z++)order.push([x,z,Math.hypot(x-15.5,z-16)+hash(x*3+z,5)*3]);
+      order.sort((a,b)=>a[2]-b[2]);
+      for(const o of order){if(M3NT.placed>=nT)break;tentAt(o[0],o[1])}}
     [[20,12,2],[11,20,1]].forEach(([x,z,l])=>{if(!kind[x][z]&&!palm[x][z]&&gtype[x][z]===0&&dune[x][z]<0){kind[x][z]='g';lvl[x][z]=l}});
   }else{
     // battle / practice sites: two hosts facing each other across the plain
@@ -186,9 +203,9 @@ OLD_TENTS = r"""  [[10,12,'w',2],[13,12,'w',2],[11,13,'s'],[12,13,'s'],[11,14,'s
   [[15,13],[17,13],[19,13],[13,19],[15,19],[17,19]].forEach(([x,z])=>tentAt(x,z));
   [[20,12,2],[11,20,1]].forEach(([x,z,l])=>{if(!kind[x][z]&&!palm[x][z]&&gtype[x][z]===0&&dune[x][z]<0){kind[x][z]='g';lvl[x][z]=l}}); // two starter grain stores"""
 
-NEW_BIO = r"""function bio(k,x,z){const T=bioParam(k),px=x/N+.5,pz=z/N+.5,a=Math.floor(px),b=Math.floor(pz),fu=sst(0,1,px-a),fv=sst(0,1,pz-b);
-  const gv=(ci,cj)=>T[LGRID(CURSITE.gx+Math.max(-1,Math.min(1,ci)),CURSITE.gy+Math.max(-1,Math.min(1,cj)))]||0;
-  return (gv(a,b)*(1-fu)+gv(a+1,b)*fu)*(1-fv)+(gv(a,b+1)*(1-fu)+gv(a+1,b+1)*fu)*fv}"""
+NEW_BIO = r"""function bio(k,x,z){const T=bioParam(k),fx=(x-2.5)/4+CURSITE.gx,fz=(z-2.5)/4+CURSITE.gy,ix=Math.floor(fx),iz=Math.floor(fz),fu=sst(0,1,fx-ix),fv=sst(0,1,fz-iz);
+  const gv=(ci,cj)=>T[LGRID(ci,cj)]||0;
+  return (gv(ix,iz)*(1-fu)+gv(ix+1,iz)*fu)*(1-fv)+(gv(ix,iz+1)*(1-fu)+gv(ix+1,iz+1)*fu)*fv}"""
 
 OLD_BIO2 = r"""const BIOME={amp:[[1,1,1.2],[.35,1,1.1],[1.3,.8,.3]],grass:[[0,0,0],[0,0,.6],[0,.2,0]],rock:[[.5,.4,.4],[0,0,0],[.5,0,0]]};
 const GNAMES=[["Rocky badlands","Mount Sinai","Mesas"],["Dunes","Your camp","Green valley"],["Mesas","Hills","Dunes"]];
@@ -216,6 +233,11 @@ reps = [
     (OLD_TENTS, NEW_TENTS),
     ("smoke.length=0;\n  {const x0=TB.x0,", "smoke.length=0;\n  if(SHOW_TAB){const x0=TB.x0,"),
     ("for(const pn of pens){const xa=W(pn.x0)-.5,", "for(const pn of SHOW_TAB?pens:[]){const xa=W(pn.x0)-.5,"),
+    ("for(const[k,x,z]of[['fire',-N/2+1.6,-N/2+4.5],['cloud',N/2-1.6,-N/2+4.5]])",
+     "for(const[k,x,z]of[['both',1.2,-N/2+4]])"),
+    ("const fire=P.k==='fire',nm=", "const fire=nightK>.45,nm="),
+    ("P.light=new THREE.PointLight(k==='fire'?0xff8a30:0x9fb8ff,0,22);",
+     "P.light=new THREE.PointLight(0xffc880,0,22);"),
     ("function makePillars(){while(PL.children.length)PL.remove(PL.children[0]);pillars=[];",
      "function makePillars(){while(PL.children.length)PL.remove(PL.children[0]);pillars=[];if(!SHOW_TAB)return;"),
     (OLD_BIO2, NEW_BIO),
@@ -237,6 +259,12 @@ reps = [
      "if(SINAI_SITE){const so=labelSprite(\"Mount Sinai · the route climbs to the summit\",9);so.position.set(SINX+6,sy*.45+4,SINZ+8);GRIDS.add(so)}}"),
     ("function sinH(x,z){const d=Math.hypot(x-SINX,z-SINZ);",
      "function sinH(x,z){if(!SINAI_SITE)return 0;const d=Math.hypot(x-SINX,z-SINZ);"),
+    ("let seed=11,tool='t';","let seed=11,tool='t',M3NT={want:0,placed:0};"),
+    # vast camps: cap the little tribe flags so a 1000-tent camp stays cheap to draw
+    ("const ti=tribeOf(cx,cz),tr=TRIBES[ti],col=tr[1];mem.forEach(q=>{q.tribe=tr[0];tribeAt.set(q.x+\",\"+q.z,tr[0])});tribeCount[ti]++;\n     const topY=",
+     "const ti=tribeOf(cx,cz),tr=TRIBES[ti],col=tr[1];mem.forEach(q=>{q.tribe=tr[0];tribeAt.set(q.x+\",\"+q.z,tr[0])});tribeCount[ti]++;\n     if(gs.length<340||ch){const topY="),
+    ("flags.push({g:fg,c:fc,t:ft,ph:hash(t.x,t.z)*6})}}\n  yoOv=null;",
+     "flags.push({g:fg,c:fc,t:ft,ph:hash(t.x,t.z)*6})}}}\n  yoOv=null;\n  // ---- annex tents: populations above the pane's tile capacity pack a smaller second tent beside the full ones\n  {let need=M3NT.want-M3NT.placed;\n   if(need>0)for(let x=1;x<N-1&&need>0;x++)for(let z=1;z<N-1&&need>0;z++){if(K(x,z)!=='t')continue;\n    const ax=hash(x*5,z*3)>.5?1:0,sg2=hash(x*13,z*7)>.5?1:-1,\n      acx=W(x)+(ax?sg2*.3:0)+(hash(x*2,z*8)-.5)*.1,acz=W(z)+(ax?0:sg2*.3)+(hash(z*2,x*8)-.5)*.1,\n      ar=.3+hash(x+9,z+4)*.08,ah=.6+hash(x+4,z+11)*.18,ak=TCOL[Math.floor(hash(x+1,z+2)*3)];\n    box(gS,ar,ah,ar,ak,acx,G,acz);box(gC,.025,.3,.025,WOOD,acx,G+ah*.55,acz);need--}}"),
     ("function setTool(t){tool=t;['t','s','w','x','f','r','p','m','g'].forEach(i=>$(i).classList.toggle('on',i===t));updHud()}",
      ""),
     ("perfTick(raw);if(mv){handleMove(mv);mv=null}dayT+=dt;", "perfTick(raw);dayT+=dt;"),

@@ -9,6 +9,7 @@ test('raid damage carries back to defenses and repairs charge only for a damaged
   const tent = { kind:'tent', x:10, y:4 };
   const context = createContext({
     t:(s, v) => v ? Object.entries(v).reduce((acc, [k, val]) => acc.split('{' + k + '}').join(val), s) : s,    $:() => null,
+    SVG:inner=>inner, IK:'#2b1a0c', IC:'#f7e8bf', IG:'#f2cc6b', IW:'#7fc4e8', IO:'#c99a5a', IR:'#e0584a',
     structures:[tower, post, tent],
     state:{ wood:1, stone:1 },
     BUILD_LABELS:{ tower:'Watchtower', sentry:'Sentry post' },

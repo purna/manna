@@ -16,16 +16,18 @@ const I18N = {
   locale: 'en',
   catalogs: { en: {} },   // lang -> merged domain map
   available: {},          // lang -> { name, files }
-  ready: null             // promise resolved once the startup locale loads
+  ready: null,            // promise resolved once the startup locale loads
+  eventsReady: false, events: {}
 };
 
 const I18N_LANG_KEY = 'manna-locale';
 
 function t(text, vars){
   let out = text;
+  if (typeof text === 'string' && text.startsWith('story.')) out = I18N.events[I18N.locale]?.[text] ?? I18N.events.en?.[text] ?? text;
   const lang = I18N.catalogs[I18N.locale];
   if (lang && lang[text] != null) out = lang[text];
-  else if (I18N.locale !== 'en' && lang) out = lang[text] != null ? lang[text] : text;
+  else if (I18N.locale !== 'en' && lang && lang[text] != null) out = lang[text];
   if (vars){
     // Plural convention: a '{n} x[one]' variant holds the singular form.
     if (vars.n === 1 && lang){
@@ -67,10 +69,43 @@ async function i18nLoad(lang){
   I18N.catalogs[lang] = merged;
 }
 
+async function i18nLoadEvents(lang){
+  const path = I18N.available[lang]?.events;
+  if (!path) return false;
+  try {
+    const res = await fetch('locales/' + path);
+    if (!res.ok) return false;
+    const data = await res.json();
+    // Require the full English story catalog; localized fields fall back to it.
+    if (!data || typeof data !== 'object' || !data['story.chronicle']) return false;
+    if (lang === 'en' && typeof STORY_SEQUENCE !== 'undefined'){
+      for (const event of STORY_SEQUENCE){
+        for (const key of ['title','intro','reveal','reference',...event.choices.map(c=>c.id)]){
+          if (typeof data['story.'+event.id+'.'+key] !== 'string') return false;
+        }
+      }
+    }
+    I18N.events[lang] = data;
+    return true;
+  } catch { return false; }
+}
+I18N.reloadEvents = async () => {
+  if (!I18N.available.en){
+    try {
+      const res = await fetch('locales/locales.json');
+      if (res.ok) I18N.available = await res.json();
+    } catch {}
+  }
+  I18N.eventsReady = await i18nLoadEvents('en');
+  if (I18N.locale !== 'en') await i18nLoadEvents(I18N.locale);
+  return I18N.eventsReady;
+};
+
 async function i18nSetLocale(lang){
   if (!I18N.available[lang]) return;
   if (!I18N.catalogs[lang]) await i18nLoad(lang);
   I18N.locale = lang;
+  if (!I18N.events[lang]) await i18nLoadEvents(lang);
   document.documentElement.lang = lang;
   try { localStorage.setItem(I18N_LANG_KEY, lang); } catch {}
   i18nApplyDOM();
@@ -82,7 +117,7 @@ I18N.onChange = fn => { I18N._listeners.push(fn); };  // subscribe to switches
 I18N._listeners = [];
 
 /* Boot: read the manifest, restore the saved language, preload its strings. */
-(async function i18nBoot(){
+I18N.ready = (async function i18nBoot(){
   try {
     const res = await fetch('locales/locales.json');
     if (res.ok) I18N.available = await res.json();
@@ -98,5 +133,6 @@ I18N._listeners = [];
     try { localStorage.setItem(I18N_LANG_KEY, saved); } catch {}
     i18nApplyDOM();
   }
-  I18N.ready = Promise.resolve();
+  await I18N.reloadEvents();
+  i18nApplyDOM();
 })();

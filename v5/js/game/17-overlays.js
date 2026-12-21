@@ -156,6 +156,8 @@ $('musterDetail').addEventListener('click', (e) => {
   $("muster-panel-cases")?.focus({preventScroll:true});
 });
 $('rolesOverlay').addEventListener('click', e => {
+  const waterChoice = e.target.closest('[data-water-choice]');
+  if (waterChoice){ resolveCampWaterChoice(waterChoice.dataset.waterChoice); return; }
   const forecastTab = e.target.closest('[data-forecast-tab]');
   if (forecastTab){ selectMusterOverviewTab(forecastTab.dataset.forecastTab, true); return; }
   const need = e.target.closest('[data-muster-need]');
@@ -285,9 +287,9 @@ $('reportContinue').addEventListener('click', () => { closeReport(); openGateCou
 $('gateClose').addEventListener('click', closeGateCourt);
 $('tutorialNext').addEventListener('click', advanceTutorial);
 $('tutorialSkip').addEventListener('click', hideTutorial);
-$('eventChoices').addEventListener('click', e => {
+$('eventOverlay').addEventListener('click', e => {
   const btn = e.target.closest('button[data-event-action]');
-  if (btn && !btn.disabled) handleEventAction(btn.dataset.eventAction);
+  if (btn && !btn.disabled) void handleEventAction(btn.dataset.eventAction);
 });
 $('reportOffenders').addEventListener('click', e => {
   const btn = e.target.closest('button[data-offender]');

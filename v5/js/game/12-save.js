@@ -13,13 +13,13 @@ function savePayload(){
     v:4, grid9:true, geo2:true, gridSeen:[...(state.gridSeen||[])],
     worldSeed:state.worldSeed, worldN:N, day:state.day, hour:state.hour, stationIndex:state.stationIndex,
     camp:{ x:CAMP.x, y:CAMP.y },
-    tribeStats:state.tribeStats, events:state.events,
+    tribeStats:state.tribeStats, events:state.events, story:state.story,
     visited:[...state.visited], routeLog:[...(state.routeLog||[])], player:{ x:state.player.x, y:state.player.y },
     health:state.health, hunger:state.hunger, hydration:state.hydration,
     warmth:state.warmth, stamina:state.stamina, faith:state.faith,
     manna:state.manna, waterskin:state.waterskin, campWater:state.campWater,
     silver:state.silver, wood:state.wood, stone:state.stone, wool:state.wool, sick:state.sick, rot:state.rot, calf:state.calf,
-    defenseStore:state.defenseStore, areaHarvest:state.areaHarvest, campSites:state.campSites,
+    defenseStore:state.defenseStore, areaHarvest:state.areaHarvest, campSupply:state.campSupply, crewHarvest:state.crewHarvest, campSites:state.campSites,
     stationVisits:state.stationVisits,
     gateBand:state.gateBand, harvestMod:state.harvestMod,
     courtNeglect:state.courtNeglect, courtNeglectDay:state.courtNeglectDay,
@@ -197,6 +197,8 @@ function applySaveData(data){
   state.judgesYear = Number(data.judgesYear) || 0;
   state.pendingJudges = false;
   state.events = { rock:false, law:false, calf:false, jordan:false, ...(data.events || {}) };
+  state.story = MannaStory.hydrate(data.story, state.day, state.events);
+  MannaStory.initialiseHealth(state.tribeStats, data.health ?? 100);
   state.stationIndex = clamp(data.stationIndex ?? 0, 0, STATIONS.length);
   state.visited = new Set(data.visited || []);
   state.routeLog = Array.isArray(data.routeLog) ? data.routeLog.filter(x => typeof x === 'string') : [];
@@ -222,6 +224,13 @@ function applySaveData(data){
     ? { sentry: Math.max(0, Math.floor(Number(data.defenseStore.sentry)||0)), tower: Math.max(0, Math.floor(Number(data.defenseStore.tower)||0)) }
     : { sentry:0, tower:0 };
   state.areaHarvest = Math.max(0, Number(data.areaHarvest) || 0);
+  const supply = data.campSupply;
+  state.campSupply = supply && ['water','wood','stone'].every(k=>Number.isFinite(supply[k]) && supply[k]>=0)
+    ? {water:Math.floor(supply.water),wood:Math.floor(supply.wood),stone:Math.floor(supply.stone),prayed:!!supply.prayed} : null;
+  const harvest=data.crewHarvest;
+  state.crewHarvest=harvest?.day===state.day && harvest.materials &&
+    ['manna','water','wood','stone','wool','householdManna','householdWater'].every(k=>Number.isFinite(harvest.materials[k]) && harvest.materials[k]>=0)
+      ? {day:state.day,materials:{...harvest.materials}} : null;
   state.gateBand = data.gateBand || null;
   state.courtNeglect = Math.max(0, Math.min(1, Number(data.courtNeglect) || 0));
   state.courtNeglectDay = Math.max(0, Number(data.courtNeglectDay) || 0);
@@ -310,7 +319,7 @@ function applySaveData(data){
   $('menuOverlay').classList.remove('open');
   document.body.classList.remove('menu-open');
   updateHud(true);
-  if (state.hour >= 6 && state.roleDay !== state.day) openDailyRoles(true);
+  if (!maybeOpenStory() && state.hour >= 6 && state.roleDay !== state.day) openDailyRoles(true);
 }
 
 function loadGame(){
@@ -467,6 +476,7 @@ function startGame(){
   document.body.classList.remove('menu-open');
   $('menuOverlay').classList.remove('open');
   $('endOverlay').classList.remove('open');
+  $('eventOverlay').classList.remove('open');
   $('pauseOverlay').classList.remove('open');
   $('stationOverlay').classList.remove('open');
   $('campOverlay').classList.remove('open');

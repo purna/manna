@@ -60,3 +60,8 @@ PY
 - Browser preview automation in this environment timed out; the overhaul is verified by build + 26 Node tests and static reference checks, not a recorded browser session.
 - Runtime GLB loading is still not wired; all world visuals are procedural.
 - Balance has not been playtested across a full 40-year run.
+
+- `tests/story-events.test.mjs` — 66 unique dates, paired English/Spanish keys,
+  complete 3,360-day scheduler simulation, strict ordering, bounded effects,
+  legacy migration, reload before/after decision, one-time water relief and
+  classic-script integration. Browser playthrough remains a separate check.

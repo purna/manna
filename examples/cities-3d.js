@@ -4,7 +4,7 @@
    real world GRID around each site (window.GRID, 108x108 biome characters). */
 window.MannaSiege=(function(){
 "use strict";
-const WGRID=(window.GRID||window.MANNA_LOCATION_GRID||[]);
+const WGRID=()=>(window.GRID||window.MANNA_LOCATION_GRID||[]);
 let HOST=null,CURSITE={};
 const M3ID={};
 const $=id=>M3ID[id]||(M3ID[id]={style:{},textContent:"",innerHTML:"",className:"",
@@ -16,7 +16,7 @@ const GRASEX={G:1,O:1,C:.4,s:.15,S:0,B:0,D:0,K:0,H:.1,M:0};
 const ROCEX={H:.5,M:.5,D:.05,C:.15,K:.1,G:0,O:0,S:0,s:0,B:.1};
 const WATEX={S:1,s:.7,B:0,D:0,K:0,C:0,H:0,M:0,G:0,O:0};
 const bioParam=k=>k==="amp"?AMPEX:k==="grass"?GRASEX:k==="rock"?ROCEX:WATEX;
-const gridChar=(cx,cz)=>{const E=(CURSITE&&window.SCENE_BIOME_EDITS)?window.SCENE_BIOME_EDITS[CURSITE.id]:null;if(E){const v=E[cx+","+cz];if(v)return v}const row=WGRID[cz];return row?(row[cx]||"D"):"D"};
+const gridChar=(cx,cz)=>{const E=(CURSITE&&window.SCENE_BIOME_EDITS)?window.SCENE_BIOME_EDITS[CURSITE.id]:null;if(E){const v=E[(cx-CURSITE.gx)+","+(cz-CURSITE.gy)];if(v)return v}const row=WGRID()[cz];return row?(row[cx]||"D"):"D"};
 const clampCell=v=>Math.max(0,Math.min(107,v));
 const LGRID=(cx,cz)=>gridChar(clampCell(cx),clampCell(cz));
 function hashStr(s){let h=9;for(let i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),387420489);return(h>>>0)%99991}

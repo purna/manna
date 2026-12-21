@@ -16,6 +16,7 @@
     options = options || {};
     const cfg = engine.cfg, data = engine.data;
     const localize = () => CG.Locale?.localizeTree(root);
+    const caseReading = (c, value) => CG.Locale?.caseReadingText(c, value) ?? value;
     const tr = value => CG.Locale?.text(value) || value;
     const normalize = value => String(value).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
     const $ = (n) => root.querySelector('[data-cg="' + n + '"]');
@@ -159,7 +160,7 @@
       $('case-tier').textContent = 'Tier ' + c.tier + ' · ' + TIER[c.tier] + (c.review ? ' · Review' : '');
       $('case-title').textContent = c.title;
       $('case-witness').textContent = c.witness;
-      $('case-petition').textContent = c.petition;
+      $('case-petition').textContent = caseReading(c, c.petition);
       $('case-evidence').textContent = c.evidence ? 'Evidence note: ' + c.evidence : '';
       const pr = $('pressure');
       if (c.pressure) { pr.innerHTML = '<strong>A whisper at your ear.</strong> ' + esc(c.pressure.text); setHidden(pr, false); } else setHidden(pr, true);
@@ -220,8 +221,8 @@
 
       const hp = $('hint-panel');
       if (u.hintStage >= 1 || u.freeHint) {
-        let html = '<strong>Torah principle:</strong> ' + esc(c.hint);
-        if (u.hintStage >= 2) html += '<br><strong>Elders point you to:</strong> ' + c.citations.map(esc).join('; ');
+        let html = '<strong>Torah principle:</strong> ' + esc(caseReading(c, c.hint));
+        if (u.hintStage >= 2) html += '<br><strong>Elders point you to:</strong> ' + c.citations.map(x => esc(caseReading(c, x))).join('; ');
         hp.innerHTML = html; setHidden(hp, false);
       } else setHidden(hp, true);
     }
@@ -274,7 +275,7 @@
         '<p><strong>Your ruling:</strong> ' + esc(v.chosenLabel || 'No ruling given') + '</p>';
       if (!v.rawCorrect || v.timedOut) {
         h += '<p><strong>The Torah\u2019s ruling:</strong> ' + esc(v.correctLabel) + '</p>' +
-          '<p class="rationale-text">' + esc(c.rationale) + '</p>';
+          '<p class="rationale-text">' + esc(caseReading(c, c.rationale)) + '</p>';
       }
       return h;
     }

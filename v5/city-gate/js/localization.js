@@ -5,6 +5,7 @@
   const CG = (g.CityGate = g.CityGate || {});
   const escapeRE = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   let spanish = {}, patterns = [], excerpts = {}, loaded = null;
+  let register = new Map();
   let legacy = {}, legacyEnglish = {}, slotValues = {}, render = null, caseCopy = new Map();
   const registered = new Map();
   const original = new WeakMap(), originalAttrs = new WeakMap();
@@ -52,6 +53,7 @@
       compile(en, es);
       compile(englishPetitions, petitions);
       excerpts = scripture;
+      register = new Map((data.lawRegister || []).map(law => [law.id, law]));
       legacy = legacyCopy?.templates || {};
       legacyEnglish = legacySource?.templates || {};
       slotValues = legacyCopy?.slotValues || {};
@@ -187,6 +189,14 @@
     caseCopy = new Map(); registered.clear();
     for (const c of cases || []) registerCase(c);
   }
+  // The source-index citation is persistent case metadata. Only the presentation
+  // uses the verified reading reference for the two editions.
+  function readingReference(law) { return law?.reading || law?.reference || ''; }
+  function caseReadingText(c, value) {
+    const law = register.get(c?.templateId);
+    if (!law || typeof value !== 'string') return value;
+    return value.split(law.reference).join(readingReference(law));
+  }
   function scripture(law) {
     return language() === 'es' && excerpts[law.id] ? excerpts[law.id] : law.excerpt;
   }
@@ -218,5 +228,5 @@
       }
     }
   }
-  CG.Locale = {load, text, reference, scripture, legacyView, registerCase, registerCases, scriptureEdition: law => language() === "es" && excerpts[law.id] ? "Reina-Valera" : "KJV", language, localizeTree, onChange, setLanguage};
+  CG.Locale = {load, text, reference, readingReference, caseReadingText, scripture, legacyView, registerCase, registerCases, scriptureEdition: law => language() === "es" && excerpts[law.id] ? "Reina-Valera" : "KJV", language, localizeTree, onChange, setLanguage};
 })(typeof globalThis !== 'undefined' ? globalThis : window);

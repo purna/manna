@@ -292,8 +292,8 @@ const HEBREW_NAMES = [
 ];
 
 const TUTORIAL_STEPS = [
-  { title:'Gather manna', text:'Walk into the glowing flakes. Manna feeds you and the camp; the weekly quota starts at 22 and grows with the years.' },
-  { title:'Draw water', text:'Find a blue spring and press E. The camp water store keeps the people alive; when it is empty, you suffer too.' },
+  { title:'Assign manna crews', text:'At morning muster, assign enough manna crews to feed the camp by dusk.' },
+  { title:'Assign water crews', text:'Water crews draw from the local source. When it runs dry, move camp or ask God for water.' },
   { title:'Lead the camp', text:'Open the Camp panel with C. Review the tribes, counsel murmurers with E, and discipline hoarders.' },
   { title:'Follow the pillar', text:'The compass points to the next station. Approach the pillar to hear its story; the camp must have enough manna, water and faith.' },
   { title:'Prepare defenses', text:'Build sentry posts from Camp → Build before the night raids. Sentries damage raiders; watchtowers hit harder.' },
@@ -356,6 +356,7 @@ function seedTribeStats(){
       livestock: Math.max(8, Math.round(t.population / 2000)),
       silver: t.silver || 0,
       unrest: 0,
+      health: 100,
       lastRebellion: 0
     };
   }
@@ -384,7 +385,6 @@ function musterDayInfo(){
 // manna falls at all.
 function musterNeeds(){
   const { sabbath, sixth } = musterDayInfo();
-  const mult = sabbath ? 0 : (sixth ? 2 : 1);
   let quota = dailyQuota();
   if (sixth) quota *= 2;
   if (sabbath) quota = Math.max(2, Math.round(dailyQuota()*0.6));
@@ -396,37 +396,54 @@ function musterNeeds(){
   // Match laborYields' rounding so the assignment adds only the crews needed.
   const needed = (target, divisor, multiplier, assigned) =>
     Math.max(0, Math.ceil((Math.ceil(target) - .5)*divisor/multiplier) - assigned);
-  const mannaCrews = foodShort > 0 && mult > 0 ? needed(quota-state.manna, 3, mult, totals.manna) : 0;
+  // The crew count must use the same rounded, blessing-adjusted yield as dusk.
+  const mannaCap = TRIBES.reduce((sum,tribe) => sum + (canAssignRole(tribe.name,'manna') ? tribeCrewCap(tribe.name) : 0),0);
+  let mannaCrews = 0;
+  const delivered = state.crewHarvest?.day === state.day && !state.trial;
+  if (foodShort > 0 && !sabbath && !delivered){
+    while (totals.manna + mannaCrews < mannaCap && state.manna + mannaCrewHarvest(totals.manna + mannaCrews) < quota) mannaCrews++;
+  }
+  const foodNote = t('{assigned} manna crews · {gathered} expected + {stored} stored = {total}/{target} manna by dusk', {
+    assigned:totals.manna, gathered:contributions.manna + contributions.householdManna, stored:state.manna,
+    total:state.manna + contributions.manna + contributions.householdManna, target:quota
+  });
   needs.push({
     id:'manna', label: sabbath ? t('Sabbath') : (sixth ? t('Sabbath table ×2') : t('Food')),
-    text: sabbath ? t('no manna falls today')
-      : foodShort > 0 ? t('{n} manna short of tonight’s table', { n: foodShort })
+    text: foodShort > 0 ? t('{n} manna short of tonight’s table', { n: foodShort })
       : t('the table is set'),
+    note: foodShort > 0 ? foodNote + (sabbath ? ' · '+t('no manna falls today') : '') : '',
     crews: mannaCrews,
-    met: sabbath || foodShort === 0,
-    urgent: foodShort > 0 && !sabbath
+    met: foodShort === 0,
+    urgent: foodShort > 0
   });
   const waterTarget = dailyWaterNeed() - state.campWater;
+  const source = availableCampResource('water');
+  const dry = source === 0;
   const waterShort = Math.max(0, Math.ceil(dailyWaterNeed() - Math.min(100,state.campWater + contributions.water) - contributions.householdWater));
   needs.push({
     id:'water', label:t('Water'),
-    text: waterShort > 0 ? t('{n} water short', { n: waterShort }) : t('enough water for today'),
-    crews: waterShort > 0 ? needed(waterTarget, 2, 1, totals.water) : 0,
-    met: waterShort === 0,
-    urgent: waterShort > 0
+    text: waterShort > 0 ? t('{n} water short', { n: waterShort }) : dry ? t('Water source exhausted') : t('enough water for today'),
+    note: Number.isFinite(source) ? t('{n} water remaining at this site',{n:source}) + (dry ? ' · '+t('Choose fresh ground or ask God for water.') : '') : '',
+    crews: waterShort > 0 && !dry && !delivered ? needed(Math.min(waterTarget,source), 1, 1, totals.water) : 0,
+    met: waterShort === 0 && !dry,
+    urgent: waterShort > 0,
+    dry
   });
   for (const material of BUILD_MATERIALS){
     const stock = state[material] || 0;
     const target = Math.max(...CAMP_BUILDINGS.map(kind => costOf(kind)[material]));
     const projected = stock + contributions[material];
     const short = Math.max(0, target - projected);
-    const uncommitted = totals[material] - contributions[material];
-    const crews = Math.max(0, short - uncommitted);
+    const uncommitted = yields[material] - contributions[material];
+    const remaining = availableCampResource(material);
+    const depleted = remaining === 0;
+    const crews = Math.max(0, Math.min(short - uncommitted, remaining - yields[material]));
     needs.push({
       id:material, label:material === 'wood' ? t('Wood') : t('Stone'),
       text:t('{stock} in store · {proj} by dusk{short}', { stock, proj: projected, short: short ? t(' · {n} short of {target}', { n: short, target }) : '' }),
-      note: short ? (uncommitted ? t('{target} to build · review tribal contributions', { target }) : t('{target} needed to build', { target })) : '',
-      crews, met:short === 0, urgent:stock === 0 && short > 0
+      note: (Number.isFinite(remaining) ? t('{n} remaining at this site',{n:remaining}) : '') +
+        (short ? ' · '+(uncommitted ? t('{target} to build · review tribal contributions', { target }) : t('{target} needed to build', { target })) : ''),
+      crews:delivered ? 0 : crews, met:short === 0 && !depleted, urgent:stock === 0 && short > 0, depleted
     });
   }
   const raidRecent = (state.raidLog || []).some(r => state.day - (r.day || 0) <= 10);
@@ -506,16 +523,38 @@ function laborTotals(roles = state.tribeRoles || {}){
   return out;
 }
 
-function laborYields(totals = laborTotals()){
+// The current site has a finite usable supply; it is persisted independently
+// of decorative terrain regeneration. Trial scenarios retain their manual rules.
+function localCampSupply(){
+  if (state.trial || typeof waterNearCamp !== 'function') return null;
+  if (!state.campSupply){
+    const near = n => Math.hypot(n.x-CAMP.x,n.y-CAMP.y) <= 18;
+    state.campSupply = {
+      water:waterNearCamp(CAMP) ? Math.max(24,dailyWaterNeed()*8) : 0,
+      wood:woodNodes.filter(near).reduce((sum,n)=>sum+Math.max(0,n.wood),0),
+      stone:rockNodes.filter(near).reduce((sum,n)=>sum+Math.max(0,n.stone),0),
+      prayed:false
+    };
+  }
+  return state.campSupply;
+}
+function availableCampResource(kind){
+  const supply = localCampSupply();
+  return supply ? supply[kind] : Infinity;
+}
+function mannaCrewHarvest(crews){
   const { sabbath, sixth } = musterDayInfo();
-  // Manna crews gather double on the sixth day to set the Sabbath table, and
-  // gather nothing on the Sabbath itself — no manna falls.
-  const manna = sabbath ? 0 : Math.round(totals.manna * (sixth ? 2 : 1) / 3);
+  // A crew provides one unit at normal yield; Sabbath rules and court modifiers remain.
+  const base = sabbath ? 0 : Math.round(crews * (sixth ? 2 : 1));
+  return base ? Math.max(1,Math.round(base * (state.harvestMod || 1))) : 0;
+}
+
+function laborYields(totals = laborTotals()){
   return {
-    manna,
-    water: Math.round(totals.water / 2),
-    wood: totals.wood || 0,
-    stone: totals.stone || 0,
+    manna:mannaCrewHarvest(totals.manna),
+    water: Math.min(availableCampResource("water"),Math.round(totals.water)),
+    wood: Math.min(availableCampResource("wood"),totals.wood || 0),
+    stone: Math.min(availableCampResource("stone"),totals.stone || 0),
     faith: Math.min(3, totals.camp / 8),
     watch: totals.watch
   };

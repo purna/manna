@@ -99,3 +99,19 @@ The playable Exodus map in `js/game/15-hud.js` uses one canvas for the schematic
 - Terrain, characters and landmarks are procedural Three.js geometry. Blender `.blend`/`.glb` assets in `models/` remain available for future runtime integration.
 - Published paths kept stable: `assets/audio/`, `fonts/`, `js/tribes.json`, `plugins/`, `favicon.ico`.
 - The Vite config copies those runtime assets into `dist/` on build.
+
+## V5.2.5 — Story Chronicle
+
+`js/game/00-story-data.js` defines the 66 authored dates and numeric decisions;
+`00-story-core.js` is the pure chronological scheduler, save migration and
+bounded effects model. `20-story-events.js` renders the shared event overlay,
+persists pending/confirmed/acknowledged phases under the existing save lock,
+and opens the read-only Camp Chronicle. The day loop checks for due events
+before work; location arrival no longer triggers or ends the story.
+The single authoritative morale metric is 100 minus tribal unrest. A separate
+per-tribe health value responds to story choices and daily food/water conditions,
+and can strain growth; existing player survival health remains unchanged by
+story health effects. Both event languages are under `locales/events/`; the
+normal Vite asset copy and revision hashing include them. Legacy flags are
+preserved, earlier missed events become read-only recaps, and no historical
+reward or penalty is replayed.

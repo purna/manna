@@ -1,10 +1,44 @@
 {
   "en": {
     "name": "English",
-    "files": ["boot", "encounters", "gameplay", "havens", "hud", "muster", "overlays", "save", "siege", "survival", "trials", "ui", "weekly", "world", "judgement/citygate"]
+    "files": [
+      "boot",
+      "encounters",
+      "gameplay",
+      "havens",
+      "hud",
+      "muster",
+      "overlays",
+      "save",
+      "siege",
+      "survival",
+      "trials",
+      "ui",
+      "weekly",
+      "world",
+      "judgement/citygate"
+    ],
+    "events": "events/en.json"
   },
   "es": {
     "name": "Español",
-    "files": ["boot", "encounters", "gameplay", "havens", "hud", "muster", "overlays", "save", "siege", "survival", "trials", "ui", "weekly", "world", "judgement/citygate"]
+    "files": [
+      "boot",
+      "encounters",
+      "gameplay",
+      "havens",
+      "hud",
+      "muster",
+      "overlays",
+      "save",
+      "siege",
+      "survival",
+      "trials",
+      "ui",
+      "weekly",
+      "world",
+      "judgement/citygate"
+    ],
+    "events": "events/es.json"
   }
 }

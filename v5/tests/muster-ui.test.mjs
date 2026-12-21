@@ -15,7 +15,7 @@ function setup(){
   }return els.get(id);};
   const ctx=createContext({state,TRIBES,LABOR_ROLES:roles.map(id=>({id,label:id,short:id,icon:'',hint:''})),BUILD_COSTS:{tent:{wood:3,wool:2},pen:{wood:3},granary:{wood:3,stone:2},sentry:{wood:3,stone:3},tower:{wood:6,stone:6}},
     BUILD_LABELS:{tent:'Tent',pen:'Flock pen',granary:'Grain store',sentry:'Sentry post',tower:'Watchtower'},
-    $,document:{querySelector:()=>$('roles-body')},SVG:()=>'',IO:'gold',tribeBadge:()=>'',unrestColor:()=>'',t:(s,vars={})=>s.replace(/\{(\w+)\}/g,(_,k)=>vars[k]??''),emptyTribeRoles,
+    $,document:{querySelector:()=>$('roles-body')},SVG:inner=>inner, IK:'#2b1a0c', IC:'#f7e8bf', IG:'#f2cc6b', IW:'#7fc4e8', IO:'#c99a5a', IR:'#e0584a',tribeBadge:()=>'',unrestColor:()=>'',t:(s,vars={})=>s.replace(/\{(\w+)\}/g,(_,k)=>vars[k]??''),emptyTribeRoles,
     tribeCrewCap:name=>name==='Dan'?2:1,roleAllocationTotal:a=>Object.values(a).reduce((s,n)=>s+n,0),canAssignRole:(name,role)=>name!=='Levi'||role!=='watch',
     laborTotals:()=>Object.fromEntries(roles.map(r=>[r,TRIBES.reduce((s,t)=>s+state.tribeRoles[t.name][r],0)])),
     laborYields:(totals={})=>({manna:totals.manna||0,water:totals.water||0,faith:0,watch:totals.watch||0}),

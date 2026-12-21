@@ -195,7 +195,7 @@ function buildFixList(){
   const fixes = [];
   const req = stationRequirements();
   const waterNeed = Math.max(18, req.water);
-  if (state.campWater < waterNeed) fixes.push(`Refill camp water (${Math.round(state.campWater)}/${waterNeed}) at a spring with E.`);
+  if (state.campWater < waterNeed) fixes.push(`Refill camp water (${Math.round(state.campWater)}/${waterNeed}) by assigning water crews at muster.`);
   const quota = dailyQuota();
   if (state.manna < quota) fixes.push(`Gather ${quota - state.manna} more manna before dusk (daily quota ${quota}).`);
   if (state.faith < Math.max(50, req.faith)) fixes.push(`Restore faith to ${Math.max(50, req.faith)}% — counsel murmurers, tithe, or pray at the campfire.`);
@@ -694,7 +694,7 @@ function closeGateCourt(){
 }
 
 
-function tribeRebellion(t, row){
+function tribeRebellion(tribe, row){
   const fury = Math.round(row.unrest || 0);
   const steal = Math.min(state.manna, 2 + Math.floor(fury / 25));
   state.manna -= steal;
@@ -704,8 +704,8 @@ function tribeRebellion(t, row){
   state.health = clamp(state.health - 2, 0, 100);
   row.unrest = Math.max(0, fury - 28);
   row.lastRebellion = state.day;
-  const lit = igniteTents(1, `A tent is set alight as ${t.name} vents its anger.`);
-  say(`${t.name} ${t("rebels!")} ${steal} ${t("manna")}${waterLost ? ` and ${waterLost} ${t("camp water")}` : ''} ${t("are lost")}${lit ? t(", and a tent burns") : ''}${t('. Assign camp or watch crews before resentment boils over again.')}`);
+  const lit = igniteTents(1, `A tent is set alight as ${tribe.name} vents its anger.`);
+  say(`${tribe.name} ${t("rebels!")} ${steal} ${t("manna")}${waterLost ? ` and ${waterLost} ${t("camp water")}` : ''} ${t("are lost")}${lit ? t(", and a tent burns") : ''}${t('. Assign camp or watch crews before resentment boils over again.')}`);
   playSfx('hurt', 0.35);
   haptic([18, 35, 18]);
   if (state.monthTracking) state.monthTracking.tribeRebellions = (state.monthTracking.tribeRebellions || 0) + 1;
@@ -716,6 +716,8 @@ function resolveTribeDay(){
   for (const t of TRIBES){
     const row = state.tribeStats[t.name];
     if (!row) continue;
+    const lack = (state.lastFoodShort > 0 ? 1 : 0) + (state.lastWaterShort > 0 || state.campWater <= 0 ? 1 : 0);
+    row.health = clamp((row.health ?? 100) + (lack ? -1.5 * lack : state.campFed ? 0.8 : 0), 0, 100);
     const alloc = state.tribeRoles[t.name] || emptyTribeRoles()[t.name];
     const assigned = roleAllocationTotal(alloc);
     const hard = (alloc.manna || 0) + (alloc.water || 0) + (alloc.wood || 0) + (alloc.stone || 0);
@@ -789,12 +791,12 @@ function endDay(){
   }
   if (state.faith < 25){
     state.calf = clamp(state.calf + 12 + traitCounts().murmurer*2, 0, 100);
-    say(t('Gold and silver are being gathered in secret. The Golden Calf is taking shape.'));
+    say(t('story.unrestWarning'));
   } else {
     state.calf = Math.max(0, state.calf - 6);
   }
   if (state.calf >= 100){
-    endGame(false, 'The people completed the Golden Calf. Divine favour is withdrawn, and the camp falls into open rebellion.');
+    endGame(false, t('story.unrestFailure'));
     return;
   }
   if (state.sick > 0){
@@ -889,7 +891,7 @@ function endDay(){
     report = buildMonthReport();
     // If the ground around the camp is spent, Israel packs up before the new
     // week-month begins and pitches the camp on fresh ground.
-    checkMigration();
+    if (state.trial) checkMigration(); // Campaign relocation is a player decision.
     // Start the next week-month immediately so a save made while the report
     // is open resumes with a clean tracking window.
     beginMonthTracking();
@@ -898,7 +900,7 @@ function endDay(){
 
   state.day += 1;
   state.dayTracking = { manna:0, water:0, wood:0, stone:0 };
-  const dayHit = marchCampDaily();
+  const dayHit = state.trial ? marchCampDaily() : null;
   if (dayHit && dayHit.ok && state.mode === 'playing') {
     // A day's march completed: the city gate court sits at day's end, before
     // the camp settles into the new week-month.
@@ -917,7 +919,7 @@ function endDay(){
   rockNodes.forEach(n => { n.claimedBy = null; });
   people.forEach(p => { p.target = null; p.task = 'idle'; p.t = 0.2 + Math.random(); });
   if (state.day > TOTAL_DAYS){
-    endGame(false, 'Forty years are ended, and the people have not reached the Plains of Moab.');
+    endGame(MannaStory.finished(state.story), t(MannaStory.finished(state.story) ? 'story.won' : 'story.noFinish'));
     return;
   }
   saveGame();

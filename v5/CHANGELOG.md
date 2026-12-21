@@ -1,5 +1,22 @@
 # MANNA — Changelog
 
+## v2.5.0 — Story Chronicle (development)
+
+- Added 66 ordered narrative decisions over the 40-year calendar, separated gameplay data from English/Spanish text in `locales/events`, and added a Camp Chronicle.
+- Story decisions affect existing unrest, tribal health and faith, with save migration, outcome persistence and one-time relief; final victory is no longer bound to arriving at a station.
+- Kept fragments as a locale-independent extraction worksheet. Browser and balance verification remain outstanding.
+
+
+- For crew-only collection, one crew now yields one resource unit normally (manna doubles on the sixth day and is absent on the Sabbath; court modifiers still apply). Default deliveries go to the camp unless a player sets a household contribution.
+
+- Crew deliveries now update Gathered today immediately when the player confirms muster, with save-compatible protection against duplicate daily delivery. Fixed a translation collision in tribe rebellion notices.
+
+- Campaign resource gathering is controlled by tribal crew assignments. Local water, wood and stone are finite, saved with the journey and renewed at a fresh camp. Dry sources cause falling morale; muster offers a move or one prayer for fresh water per halt. Manual gathering remains in the existing challenge trials.
+
+- Fixed a siege render-loop translation variable collision that prevented battle rendering. Court stages, petition evidence, warnings and actions now use scalable duotone icons.
+
+- Morning Muster food warnings show actual expected harvest, stores, daily target and the number of additional crews needed; the forecast now uses the same modified yield as dusk.
+
 - The defend dock now deals only with defenses: watchtowers and sentry posts, repair, protection rings (always shown while the dock is open — read the defensive boundaries as the camp grows) and the watch. Grain stores, pens and tents are built from the Camp panel and tribe cards; the battle decides their field spots.
 - Camps settle on a broad open plain (radius 8.5, up from 5.6) around their oasis: flatten no longer dries up ponds inside the campsite, so springs and pools survive as the water the camp rings.
 

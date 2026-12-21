@@ -1,0 +1,888 @@
+--- a/v5/CHANGELOG.md
++++ b/v5/CHANGELOG.md
+@@ -1,4 +1,14 @@
+ # MANNA — Changelog
++
++- For crew-only collection, one crew now yields one resource unit normally (manna doubles on the sixth day and is absent on the Sabbath; court modifiers still apply). Default deliveries go to the camp unless a player sets a household contribution.
++
++- Crew deliveries now update Gathered today immediately when the player confirms muster, with save-compatible protection against duplicate daily delivery. Fixed a translation collision in tribe rebellion notices.
++
++- Campaign resource gathering is controlled by tribal crew assignments. Local water, wood and stone are finite, saved with the journey and renewed at a fresh camp. Dry sources cause falling morale; muster offers a move or one prayer for fresh water per halt. Manual gathering remains in the existing challenge trials.
++
++- Fixed a siege render-loop translation variable collision that prevented battle rendering. Court stages, petition evidence, warnings and actions now use scalable duotone icons.
++
++- Morning Muster food warnings show actual expected harvest, stores, daily target and the number of additional crews needed; the forecast now uses the same modified yield as dusk.
+ 
+ - The defend dock now deals only with defenses: watchtowers and sentry posts, repair, protection rings (always shown while the dock is open — read the defensive boundaries as the camp grows) and the watch. Grain stores, pens and tents are built from the Camp panel and tribe cards; the battle decides their field spots.
+ - Camps settle on a broad open plain (radius 8.5, up from 5.6) around their oasis: flatten no longer dries up ponds inside the campsite, so springs and pools survive as the water the camp rings.
+--- a/v5/FEATURES.md
++++ b/v5/FEATURES.md
+@@ -13,7 +13,7 @@
+ | Map: two-column sheet + brand | Verified | The wilderness map shows the relief chart and the tapped station's story side-by-side without page scroll on desktop; ≤860px stacks; the sheet's Return is a small centred button. Favicon is a pillar-of-fire SVG + fresh .ico + apple-touch icon; social tags point at a designed 1200×630 og-card.png with type/dimensions/alt. | Headless Chromium 1280px: two columns (557/359px), card 402px with a stress dossier, `sheetScroll:0`, favicon links `favicon.svg → apple-touch-icon.png → favicon.ico`; 390px stack single-column, Return 155px, no document scroll; `npm run build` ships `favicon.svg/apple-touch-icon.png/og-card.png` to dist. | — |
+ | Practice raider camps | Implemented (unverified) | Opening Attack adds two selectable outposts at the current wilderness stop and nearby visited stops. Defeated outposts stay cleared. | Node placement regression and Pages build. | Complete a practice assault in the browser. |
+ | Tribal materials and camp building | Implemented (unverified) | Muster forecasts available stores and building capacity. Per-tribe contributions balance camp construction with reserves, projects, unrest and growth. Placed pens and grain stores appear on the raid board. | Node suite and Pages build. | Play through several levies and a month-end report. |
+-| Daily muster shortfall actions | Implemented (unverified) | Need cards assign idle crews up to the remaining shortfall, respecting tribe capacity and role restrictions. | Pages build and Node suite. | Check the morning muster in a browser. |
++| Daily muster shortfall actions | Implemented (unverified) | Need cards assign idle crews up to the remaining shortfall, respecting tribe capacity and role restrictions. Food shows assigned crews, forecast harvest, stores and required food, with a shortcut to adjust assignments. | Pages build and Node suite. | Check the morning muster in a browser. |
+ | Camp defense tools | Implemented (unverified) | Explicit world pan mode. Defend offers placement, repair, coverage and standing watch, with a shortcut from Camp. Tactical raid damage carries back to the camp. | Pages build and Node suite. | Check panning and repairs in a browser. |
+ | Attack map and Moses’ inquiry | Implemented (unverified) | Campaign encounters appear as camps or fortified cities. Edom and Moab have passage counsel. The target card offers Moses’ counsel, direct deployment with the recommended host, and optional custom muster. The tactical board shows gold deployment tiles, 3D troop previews, and detailed camps and cities on terrain sampled from the world. | Node inquiry regression and Pages build. | Play a camp and a later city encounter. |
+ | Tribal muster (attack &amp; defend troops) | Verified | The wilderness map pins foe camps; tapping one musters the army tribe by tribe in a popup; Defend (monthly raid briefing and night-raid panel) opens the same popup to choose defenders; committed men size the tactical reserve, Levi sits the levy out, casualties fall by muster share, and the draft is remembered between battles. | Live browser session: map pin → dossier → war council → muster (odds and squads update live), siege opened with reserve scaled (2,000 full host vs 666/899 part-hosts); raid defense mustered 2,200 men at 70% and resolved; Esc closes just the popup; `node --check` all modules, `npm run build` and `npm test` 48/49 (1 pre-existing environment failure). | Play through a full siege with a part-mustered host. |
+--- a/v5/city-gate/js/walkthrough.js
++++ b/v5/city-gate/js/walkthrough.js
+@@ -153,7 +153,61 @@
+ .cgw-stat b.cgw-up{color:var(--cgw-sage)} .cgw-stat b.cgw-down{color:var(--cgw-red)}
+ .cgw-stat span{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--cgw-dim)}
+ .cgw-foot{flex:0 0 auto;display:flex;gap:10px;align-items:center;padding-top:9px;margin-top:8px;border-top:1px solid rgba(255,255,255,.08)}
+-.cgw-foot .cgw-spacer{flex:1}`;
++.cgw-foot .cgw-spacer{flex:1}
++/* Duotone court symbols, independent of translated text nodes. */
++.cgw-rail [data-step="1"]::before,
++[data-w="hud-petition"]::before,
++[data-w="p-petition"]::before,
++.cgw-rail [data-step="2"]::before,
++[data-w="p-question"]::before,
++[data-w="p-submit"]::before,
++[data-w="p-cat"]::before,
++.cgw-rail [data-step="3"]::before,
++[data-w="hud-diff"]::before,
++[data-w="p-hint-btn"]::before,
++[data-w="p-scroll-btn"]::before,
++[data-w="p-register"] summary::before,
++.cgw-v-row.torah .k::before,
++[data-w="p-pressure"]::before,
++.cgw-opt .cgw-temptation::before,
++[data-w="p-witness"]::before,
++[data-w="p-witness-btn"]::before,
++[data-w="p-evidence2"]::before,
++.cgw-s-case .pill.ok::before,
++.cgw-s-case .pill.bad::before,
++[data-w="p-next"]::before,
++[data-w="v-continue"]::before,
++#gateClose::before,
++[data-w="continue"]::before,
++[data-w="p-timer"]::before,
++[data-w="p-cat"][data-domain-icon="house"]::before,
++[data-w="p-cat"][data-domain-icon="coins"]::before,
++[data-w="hud-standing"]::before,
++[data-w="p-tier"]::before,
++[data-w="p-cat"][data-domain-icon="shield"]::before{content:"";display:inline-block;width:1.15em;height:1.15em;background:currentColor;vertical-align:-.19em;margin-right:.42em;-webkit-mask:var(--cgw-icon) center/contain no-repeat;mask:var(--cgw-icon) center/contain no-repeat}
++.cgw-rail [data-step="1"],[data-w="hud-petition"],[data-w="p-petition"]{--cgw-icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22white%22%3E%3Cpath%20opacity%3D%22.36%22%20d%3D%22M5%203h11l4%204v14H5z%22%2F%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22white%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20d%3D%22M5%203h11l4%204v14H5zM16%203v5h4M8%2012h9M8%2016h7%22%2F%3E%3C%2Fsvg%3E")}
++.cgw-rail [data-step="2"],[data-w="p-question"],[data-w="p-submit"],[data-w="p-cat"]{--cgw-icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22white%22%3E%3Cpath%20opacity%3D%22.4%22%20d%3D%22M2%2014h8a4%204%200%200%201-8%200m12%200h8a4%204%200%200%201-8%200%22%2F%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22white%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20d%3D%22M12%203v17M5%206h14M6%206l-4%208h8L6%206m12%200-4%208h8l-4-8M8%2021h8%22%2F%3E%3C%2Fsvg%3E")}
++.cgw-rail [data-step="3"],[data-w="hud-diff"]{--cgw-icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22white%22%3E%3Crect%20x%3D%223%22%20y%3D%223%22%20width%3D%2218%22%20height%3D%2218%22%20rx%3D%223%22%20opacity%3D%22.36%22%2F%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22white%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20d%3D%22M7%208h10M7%2012h10M7%2016h6%22%2F%3E%3C%2Fsvg%3E")}
++[data-w="p-hint-btn"],[data-w="p-scroll-btn"],[data-w="p-register"] summary,.cgw-v-row.torah .k{--cgw-icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22white%22%3E%3Cpath%20opacity%3D%22.35%22%20d%3D%22M2%205q5-3%2010%201%205-4%2010-1v14q-5-3-10%201-5-4-10-1z%22%2F%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22white%22%20stroke-width%3D%221.6%22%20stroke-linejoin%3D%22round%22%20d%3D%22M2%205q5-3%2010%201%205-4%2010-1v14q-5-3-10%201-5-4-10-1zM12%206v14%22%2F%3E%3C%2Fsvg%3E")}
++[data-w="p-pressure"],.cgw-opt .cgw-temptation{--cgw-icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22white%22%3E%3Cpath%20opacity%3D%22.42%22%20d%3D%22M12%202%2023%2021H1z%22%2F%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22white%22%20stroke-width%3D%221.6%22%20stroke-linejoin%3D%22round%22%20d%3D%22M12%202%2023%2021H1z%22%2F%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22white%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20d%3D%22M12%208v5%22%2F%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2217%22%20r%3D%221.2%22%2F%3E%3C%2Fsvg%3E")}
++[data-w="p-witness"],[data-w="p-witness-btn"]{--cgw-icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22white%22%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%227%22%20r%3D%224%22%20opacity%3D%22.8%22%2F%3E%3Cpath%20opacity%3D%22.35%22%20d%3D%22M3%2021v-3a9%207%200%200%201%2018%200v3z%22%2F%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22white%22%20stroke-width%3D%221.5%22%20d%3D%22M3%2021v-3a9%207%200%200%201%2018%200v3%22%2F%3E%3C%2Fsvg%3E")}
++[data-w="p-evidence2"]{--cgw-icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22white%22%3E%3Ccircle%20cx%3D%2210%22%20cy%3D%2210%22%20r%3D%226.5%22%20opacity%3D%22.36%22%2F%3E%3Ccircle%20cx%3D%2210%22%20cy%3D%2210%22%20r%3D%226.5%22%20fill%3D%22none%22%20stroke%3D%22white%22%20stroke-width%3D%221.7%22%2F%3E%3Cpath%20stroke%3D%22white%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%20d%3D%22m15%2015%206%206%22%2F%3E%3C%2Fsvg%3E")}
++.cgw-s-case .pill.ok,.cgw-opt.is-correct .cgw-letter{--cgw-icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22white%22%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%2210%22%20opacity%3D%22.36%22%2F%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22white%22%20stroke-width%3D%222.2%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20d%3D%22m7%2012%203%203%207-7%22%2F%3E%3C%2Fsvg%3E")}
++.cgw-s-case .pill.bad,.cgw-opt.is-wrong .cgw-letter{--cgw-icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22white%22%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%2210%22%20opacity%3D%22.36%22%2F%3E%3Cpath%20stroke%3D%22white%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20d%3D%22m8%208%208%208m0-8-8%208%22%2F%3E%3C%2Fsvg%3E")}
++[data-w="p-next"],[data-w="v-continue"]{--cgw-icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22white%22%3E%3Cpath%20opacity%3D%22.35%22%20d%3D%22M2%208h12V3l9%209-9%209v-5H2z%22%2F%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22white%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20d%3D%22M2%2012h18m-7-7%207%207-7%207%22%2F%3E%3C%2Fsvg%3E")}
++#gateClose,[data-w="continue"]{--cgw-icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22white%22%3E%3Cpath%20opacity%3D%22.35%22%20d%3D%22M21%208H9V3l-9%209%209%209v-5h12z%22%2F%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22white%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20d%3D%22M21%2012H3m7-7-7%207%207%207%22%2F%3E%3C%2Fsvg%3E")}
++[data-w="p-timer"]{--cgw-icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22white%22%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%229%22%20opacity%3D%22.34%22%2F%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%229%22%20fill%3D%22none%22%20stroke%3D%22white%22%20stroke-width%3D%221.7%22%2F%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22white%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20d%3D%22M12%206v6l4%202%22%2F%3E%3C%2Fsvg%3E")}
++[data-w="p-cat"][data-domain-icon="house"]{--cgw-icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22white%22%3E%3Cpath%20opacity%3D%22.4%22%20d%3D%22M3%2010%2012%202l9%208v11H3z%22%2F%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22white%22%20stroke-width%3D%221.7%22%20stroke-linejoin%3D%22round%22%20d%3D%22m1%2011%2011-9%2011%209M4%209v12h16V9M9%2021v-7h6v7%22%2F%3E%3C%2Fsvg%3E")}
++[data-w="p-cat"][data-domain-icon="coins"]{--cgw-icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22white%22%3E%3Cellipse%20cx%3D%229%22%20cy%3D%227%22%20rx%3D%226%22%20ry%3D%223%22%20opacity%3D%22.4%22%2F%3E%3Cpath%20opacity%3D%22.35%22%20d%3D%22M3%207v8c0%202%203%203%206%203s6-1%206-3V7z%22%2F%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22white%22%20stroke-width%3D%221.6%22%20d%3D%22M3%207v8c0%202%203%203%206%203m6-11c0%202-3%203-6%203S3%209%203%207s3-3%206-3%206%201%206%203zm-3%206c0-2%203-3%206-3s5%201%205%203v4c0%202-2%203-5%203s-6-1-6-3z%22%2F%3E%3C%2Fsvg%3E")}
++[data-w="hud-standing"],[data-w="p-tier"],[data-w="p-cat"][data-domain-icon="shield"]{--cgw-icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22white%22%3E%3Cpath%20opacity%3D%22.35%22%20d%3D%22m12%202%209%204v5c0%206-5%209-9%2011-4-2-9-5-9-11V6z%22%2F%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22white%22%20stroke-width%3D%221.7%22%20d%3D%22m12%202%209%204v5c0%206-5%209-9%2011-4-2-9-5-9-11V6z%22%2F%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22white%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20d%3D%22M12%207v9m-4-4h8%22%2F%3E%3C%2Fsvg%3E")}
++[data-w="p-evidence2"]:empty::before,[data-w="p-witness"]:empty::before{display:none}
++[data-w="p-evidence2"]{color:var(--cgw-dim)}
++[data-w="p-question"]::before,[data-w="p-hint-btn"]::before{color:var(--cgw-gold)}
++.cgw-opt .cgw-letter{display:grid;place-items:center;min-width:1.65em;height:1.65em;border-radius:50%;border:1px solid currentColor;background:rgba(232,184,74,.15);font-size:.9em;line-height:1}
++.cgw-opt.is-correct .cgw-letter{color:var(--cgw-sage)}.cgw-opt.is-wrong .cgw-letter{color:var(--cgw-red)}
++.cgw-timer{font-variant-numeric:tabular-nums}
++@media(max-width:450px){.cgw-rail span::before{display:none}}
++`;
+ 
+     /* ---------- markup ---------- */
+     root.classList.add('cgw-root');
+@@ -401,11 +455,11 @@
+         hb.onclick = () => { engine.useHint(); renderStep2(); };
+         const sb = $('p-scroll-btn');
+         sb.classList.toggle('is-hidden', inv.scroll < 1 || u.freeHint);
+-        sb.textContent = `📜 Scroll of the Elders (${inv.scroll})`;
++        sb.textContent = `Scroll of the Elders (${inv.scroll})`;
+         sb.onclick = () => { engine.useScroll(); renderStep2(); };
+         const wb = $('p-witness-btn');
+         wb.classList.toggle('is-hidden', inv.witness < 1 || u.removed.length > (u.appealed ? 1 : 0));
+-        wb.textContent = `🗣 Second Witness (${inv.witness})`;
++        wb.textContent = `Second Witness (${inv.witness})`;
+         wb.onclick = () => { engine.useWitness(); renderStep2(); };
+         const hp = $('p-hint');
+         if (u.hintStage >= 1) {
+@@ -422,7 +476,7 @@
+           let k = 'cgw-opt';
+           if (u.done) { if (o.id === c.correctId) k += ' is-correct'; else if (v && o.id === v.chosenId) k += ' is-wrong'; else if (removed) k += ' is-removed'; }
+           else { if (removed) k += ' is-removed'; if (selected === o.id) k += ' is-selected'; }
+-          const tag = c.pressure && c.pressure.optionId === o.id && !u.done ? `<small style="color:var(--cgw-amber,#e8a04a)">${esc(c.pressure.tag)}</small>` : '';
++          const tag = c.pressure && c.pressure.optionId === o.id && !u.done ? `<small class="cgw-temptation" style="color:var(--cgw-amber,#e8a04a)">${esc(c.pressure.tag)}</small>` : '';
+           return `<button type="button" class="${k}" data-opt="${esc(o.id)}" aria-pressed="${selected === o.id}" ${u.done || removed || u.pendingWrong ? 'disabled' : ''}>` +
+             `<span class="cgw-letter">${String.fromCharCode(65 + i)}</span><span><span>${esc(o.label)}</span>${o.summary ? '<small>'+esc(o.summary)+'</small>' : ''}${tag}</span></button>`;
+         }).join('');
+@@ -438,7 +492,7 @@
+           const left = u.deadline - Date.now();
+           if (left <= 0) { stopTimer(); engine.timeout(); show(2); renderStep3(); return; }
+           const s = Math.ceil(left / 1000);
+-          chip.textContent = '⏳ ' + Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2);
++          chip.textContent =  Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2);
+           chip.classList.toggle('urgent', left < 10000);
+         };
+         if (Date.now() >= u.deadline) { tick(); return; }
+@@ -452,6 +506,10 @@
+         $('p-kicker').textContent = `Petition ${s.index + 1} of ${s.cases.length} · Year ${s.calendar.year}, Month ${s.calendar.month} · ${TIER[c.tier]}`;
+         $('p-title').textContent = c.title;
+         $('p-cat').textContent = c.category;
++        const domain = String(c.category).toLowerCase();
++        $('p-cat').dataset.domainIcon = /property|negligence|family|marriage|land/.test(domain) ? 'house'
++          : /economic|commerce|debt|theft|restitution/.test(domain) ? 'coins'
++          : /ritual|purity|sacral|worship|covenant/.test(domain) ? 'shield' : 'scales';
+         $('p-tier').textContent = 'Tier ' + c.tier + (c.review ? ' · Review' : '');
+         $('p-witness').textContent = c.witness;
+         $('p-petition').textContent = c.petition;
+@@ -563,8 +621,8 @@
+           (r.flawless ? '<p><span class="cgw-badge ok">Flawless session</span></p>' : '');
+         $('s-band').innerHTML = `<strong>${esc(r.band.label)}.</strong> <span class="cgw-muted">${esc(engine.getBand().narrative)}</span>`;
+         $('s-earned').innerHTML = (r.newBadges.length || r.powerupsEarned.length)
+-          ? r.newBadges.map((b) => `<span class="cgw-badge ok">★ ${esc(b.label || b)} of ${esc(b.category || '')}</span>`).join('') +
+-            r.powerupsEarned.map((k) => `<span class="cgw-badge">${esc(engine.cfg.powerups[k].icon)} ${esc(engine.cfg.powerups[k].label)}</span>`).join('')
++          ? r.newBadges.map((b) => `<span class="cgw-badge ok">${esc(b.label || b)} of ${esc(b.category || '')}</span>`).join('') +
++            r.powerupsEarned.map((k) => `<span class="cgw-badge">${esc(engine.cfg.powerups[k].label)}</span>`).join('')
+           : '';
+       }
+       $('continue').onclick = () => { if (options.onContinue) options.onContinue(engine.state.lastSession); };
+--- a/v5/js/game/01-boot-core.js
++++ b/v5/js/game/01-boot-core.js
+@@ -292,8 +292,8 @@
+ ];
+ 
+ const TUTORIAL_STEPS = [
+-  { title:'Gather manna', text:'Walk into the glowing flakes. Manna feeds you and the camp; the weekly quota starts at 22 and grows with the years.' },
+-  { title:'Draw water', text:'Find a blue spring and press E. The camp water store keeps the people alive; when it is empty, you suffer too.' },
++  { title:'Assign manna crews', text:'At morning muster, assign enough manna crews to feed the camp by dusk.' },
++  { title:'Assign water crews', text:'Water crews draw from the local source. When it runs dry, move camp or ask God for water.' },
+   { title:'Lead the camp', text:'Open the Camp panel with C. Review the tribes, counsel murmurers with E, and discipline hoarders.' },
+   { title:'Follow the pillar', text:'The compass points to the next station. Approach the pillar to hear its story; the camp must have enough manna, water and faith.' },
+   { title:'Prepare defenses', text:'Build sentry posts from Camp → Build before the night raids. Sentries damage raiders; watchtowers hit harder.' },
+@@ -384,7 +384,6 @@
+ // manna falls at all.
+ function musterNeeds(){
+   const { sabbath, sixth } = musterDayInfo();
+-  const mult = sabbath ? 0 : (sixth ? 2 : 1);
+   let quota = dailyQuota();
+   if (sixth) quota *= 2;
+   if (sabbath) quota = Math.max(2, Math.round(dailyQuota()*0.6));
+@@ -396,37 +395,54 @@
+   // Match laborYields' rounding so the assignment adds only the crews needed.
+   const needed = (target, divisor, multiplier, assigned) =>
+     Math.max(0, Math.ceil((Math.ceil(target) - .5)*divisor/multiplier) - assigned);
+-  const mannaCrews = foodShort > 0 && mult > 0 ? needed(quota-state.manna, 3, mult, totals.manna) : 0;
++  // The crew count must use the same rounded, blessing-adjusted yield as dusk.
++  const mannaCap = TRIBES.reduce((sum,tribe) => sum + (canAssignRole(tribe.name,'manna') ? tribeCrewCap(tribe.name) : 0),0);
++  let mannaCrews = 0;
++  const delivered = state.crewHarvest?.day === state.day && !state.trial;
++  if (foodShort > 0 && !sabbath && !delivered){
++    while (totals.manna + mannaCrews < mannaCap && state.manna + mannaCrewHarvest(totals.manna + mannaCrews) < quota) mannaCrews++;
++  }
++  const foodNote = t('{assigned} manna crews · {gathered} expected + {stored} stored = {total}/{target} manna by dusk', {
++    assigned:totals.manna, gathered:contributions.manna + contributions.householdManna, stored:state.manna,
++    total:state.manna + contributions.manna + contributions.householdManna, target:quota
++  });
+   needs.push({
+     id:'manna', label: sabbath ? t('Sabbath') : (sixth ? t('Sabbath table ×2') : t('Food')),
+-    text: sabbath ? t('no manna falls today')
+-      : foodShort > 0 ? t('{n} manna short of tonight’s table', { n: foodShort })
++    text: foodShort > 0 ? t('{n} manna short of tonight’s table', { n: foodShort })
+       : t('the table is set'),
++    note: foodShort > 0 ? foodNote + (sabbath ? ' · '+t('no manna falls today') : '') : '',
+     crews: mannaCrews,
+-    met: sabbath || foodShort === 0,
+-    urgent: foodShort > 0 && !sabbath
++    met: foodShort === 0,
++    urgent: foodShort > 0
+   });
+   const waterTarget = dailyWaterNeed() - state.campWater;
++  const source = availableCampResource('water');
++  const dry = source === 0;
+   const waterShort = Math.max(0, Math.ceil(dailyWaterNeed() - Math.min(100,state.campWater + contributions.water) - contributions.householdWater));
+   needs.push({
+     id:'water', label:t('Water'),
+-    text: waterShort > 0 ? t('{n} water short', { n: waterShort }) : t('enough water for today'),
+-    crews: waterShort > 0 ? needed(waterTarget, 2, 1, totals.water) : 0,
+-    met: waterShort === 0,
+-    urgent: waterShort > 0
++    text: waterShort > 0 ? t('{n} water short', { n: waterShort }) : dry ? t('Water source exhausted') : t('enough water for today'),
++    note: Number.isFinite(source) ? t('{n} water remaining at this site',{n:source}) + (dry ? ' · '+t('Choose fresh ground or ask God for water.') : '') : '',
++    crews: waterShort > 0 && !dry && !delivered ? needed(Math.min(waterTarget,source), 1, 1, totals.water) : 0,
++    met: waterShort === 0 && !dry,
++    urgent: waterShort > 0,
++    dry
+   });
+   for (const material of BUILD_MATERIALS){
+     const stock = state[material] || 0;
+     const target = Math.max(...CAMP_BUILDINGS.map(kind => costOf(kind)[material]));
+     const projected = stock + contributions[material];
+     const short = Math.max(0, target - projected);
+-    const uncommitted = totals[material] - contributions[material];
+-    const crews = Math.max(0, short - uncommitted);
++    const uncommitted = yields[material] - contributions[material];
++    const remaining = availableCampResource(material);
++    const depleted = remaining === 0;
++    const crews = Math.max(0, Math.min(short - uncommitted, remaining - yields[material]));
+     needs.push({
+       id:material, label:material === 'wood' ? t('Wood') : t('Stone'),
+       text:t('{stock} in store · {proj} by dusk{short}', { stock, proj: projected, short: short ? t(' · {n} short of {target}', { n: short, target }) : '' }),
+-      note: short ? (uncommitted ? t('{target} to build · review tribal contributions', { target }) : t('{target} needed to build', { target })) : '',
+-      crews, met:short === 0, urgent:stock === 0 && short > 0
++      note: (Number.isFinite(remaining) ? t('{n} remaining at this site',{n:remaining}) : '') +
++        (short ? ' · '+(uncommitted ? t('{target} to build · review tribal contributions', { target }) : t('{target} needed to build', { target })) : ''),
++      crews:delivered ? 0 : crews, met:short === 0 && !depleted, urgent:stock === 0 && short > 0, depleted
+     });
+   }
+   const raidRecent = (state.raidLog || []).some(r => state.day - (r.day || 0) <= 10);
+@@ -506,16 +522,38 @@
+   return out;
+ }
+ 
++// The current site has a finite usable supply; it is persisted independently
++// of decorative terrain regeneration. Trial scenarios retain their manual rules.
++function localCampSupply(){
++  if (state.trial || typeof waterNearCamp !== 'function') return null;
++  if (!state.campSupply){
++    const near = n => Math.hypot(n.x-CAMP.x,n.y-CAMP.y) <= 18;
++    state.campSupply = {
++      water:waterNearCamp(CAMP) ? Math.max(24,dailyWaterNeed()*8) : 0,
++      wood:woodNodes.filter(near).reduce((sum,n)=>sum+Math.max(0,n.wood),0),
++      stone:rockNodes.filter(near).reduce((sum,n)=>sum+Math.max(0,n.stone),0),
++      prayed:false
++    };
++  }
++  return state.campSupply;
++}
++function availableCampResource(kind){
++  const supply = localCampSupply();
++  return supply ? supply[kind] : Infinity;
++}
++function mannaCrewHarvest(crews){
++  const { sabbath, sixth } = musterDayInfo();
++  // A crew provides one unit at normal yield; Sabbath rules and court modifiers remain.
++  const base = sabbath ? 0 : Math.round(crews * (sixth ? 2 : 1));
++  return base ? Math.max(1,Math.round(base * (state.harvestMod || 1))) : 0;
++}
++
+ function laborYields(totals = laborTotals()){
+-  const { sabbath, sixth } = musterDayInfo();
+-  // Manna crews gather double on the sixth day to set the Sabbath table, and
+-  // gather nothing on the Sabbath itself — no manna falls.
+-  const manna = sabbath ? 0 : Math.round(totals.manna * (sixth ? 2 : 1) / 3);
+   return {
+-    manna,
+-    water: Math.round(totals.water / 2),
+-    wood: totals.wood || 0,
+-    stone: totals.stone || 0,
++    manna:mannaCrewHarvest(totals.manna),
++    water: Math.min(availableCampResource("water"),Math.round(totals.water)),
++    wood: Math.min(availableCampResource("wood"),totals.wood || 0),
++    stone: Math.min(availableCampResource("stone"),totals.stone || 0),
+     faith: Math.min(3, totals.camp / 8),
+     watch: totals.watch
+   };
+--- a/v5/js/game/03-world.js
++++ b/v5/js/game/03-world.js
+@@ -751,7 +751,7 @@
+   return best;
+ }
+ 
+-function findCampSite(){
++function findCampSite(requireWater = false){
+   let best = null, bestScore = -1;
+   for (let i=0;i<420;i++){
+     const x = 5 + rnd()*(N-10), y = 5 + rnd()*(N-10);
+@@ -759,6 +759,7 @@
+     if (Math.hypot(x-CAMP.x, y-CAMP.y) < 13) continue;
+     if (STATIONS.some(s => Math.hypot(x-s.x, y-s.y) < 9)) continue;
+     if ((state.campSites||[]).some(c => Math.hypot(x-c.x, y-c.y) < 10)) continue;
++    if (requireWater && !waterNearCamp({x,y})) continue;
+     // Open sand scores best; a nearby water source is a small bonus.
+     let open = 0, waterNear = 0;
+     for (let dx=-6;dx<=6;dx+=2) for (let dy=-6;dy<=6;dy+=2){
+@@ -840,6 +841,7 @@
+   tentFires = [];
+   raiders = []; state.raidSpawned = false; updateRaidIndicator();
+   state.areaHarvest = 0;
++  state.campSupply = null; // Initialise against the new site on the next forecast.
+   if (state.monthTracking) state.monthTracking.migrations = (state.monthTracking.migrations||0) + 1;
+   state.faith = clamp(state.faith + 4, 0, 100);
+   state.score += 40;
+--- a/v5/js/game/04-state.js
++++ b/v5/js/game/04-state.js
+@@ -1,7 +1,7 @@
+ /* ------------------------------ state -------------------------------- */
+ 
+ /* Bump APP_VERSION every time a new build ships; it shows bottom-left. */
+-const APP_VERSION = '2.4.0';
++const APP_VERSION = '2.4.1';
+ 
+ const state = {
+   mode:'menu', day:1, hour:5.25, stationIndex:0, visited:new Set(), routeLog:[],
+@@ -11,7 +11,7 @@
+   score:0, speed:1, muted:false, musicOn:true, sfxOn:true, reducedMotion:false,
+   wood:0, stone:0, wool:0, sick:0, rot:0, calf:0, raidSpawned:false, order:'Optimal',
+   campFed:false, lastFoodShort:0, lastWaterShort:0, stationWarnCd:0,
+-  defenseStore:{ sentry:0, tower:0 }, areaHarvest:0, campSites:[], armyCasualties:0, foeCamp:null, foesDefeated:[],
++  defenseStore:{ sentry:0, tower:0 }, areaHarvest:0, campSupply:null, crewHarvest:null, campSites:[], armyCasualties:0, foeCamp:null, foesDefeated:[],
+   stationVisits:{},
+   raiderCamp:null, pendingSiegeRaid:false,
+   lastMuster:null,   // the last tribal muster the player drafted { byTribe }
+@@ -132,7 +132,7 @@
+   state.wood = BUILD_COSTS.tower.wood; state.stone = BUILD_COSTS.tower.stone; state.wool = 0; state.sick = 0; state.rot = 0; state.calf = 0;
+   state.dayTracking = { manna:0, water:0, wood:0, stone:0 };
+   felled = new Set();
+-  state.defenseStore = { sentry:0, tower:0 }; state.areaHarvest = 0; state.campSites = [];
++  state.defenseStore = { sentry:0, tower:0 }; state.areaHarvest = 0; state.campSupply = null; state.crewHarvest = null; state.campSites = [];
+   state.stationVisits = {};
+   state.armyCasualties = 0; state.foeCamp = null; state.foesDefeated = [];
+   state.raiderCamp = null; state.pendingSiegeRaid = false; state.lastMuster = null; state.watchOrder = null;
+--- a/v5/js/game/07-time.js
++++ b/v5/js/game/07-time.js
+@@ -100,10 +100,14 @@
+   const totals = laborTotals();
+   const yields = laborYields(totals);
+   const yielded = [];
+-  const materials = collectTribalMaterials();
+-  for (const kind of TRIBE_RESOURCES){
+-    if (materials[kind]) yielded.push(`+${materials[kind]} ${kind} for the camp`);
+-  }
++  const materials = deliverDailyCrewHarvest();
++  const source = localCampSupply();
++  if (source && source.water === 0){
++    state.faith = clamp(state.faith - 4,0,100);
++    for (const tribe of Object.values(state.tribeStats || {})) tribe.unrest = clamp((tribe.unrest||0)+2,0,100);
++    say(t('The water source is exhausted. Morale is falling; move camp or ask God for water at muster.'));
++  }
++  // Resource deliveries are recorded and displayed when the crew plan is confirmed.
+   if (yields.faith > 0.05){ state.faith = clamp(state.faith + yields.faith, 0, 100); yielded.push(`+${yields.faith.toFixed(1)} faith`); }
+   if (yielded.length) say(t('The tribes finish their assigned work: {list}.', { list: yielded.join(', ') }));
+   const sabbath = state.day % 7 === 0;
+@@ -123,6 +127,11 @@
+   state.campFed = foodShort === 0 && waterShort === 0;
+   state.lastFoodShort = foodShort;
+   state.lastWaterShort = waterShort;
++  if (!state.trial){
++    state.hunger = foodShort === 0 ? 100 : clamp(state.hunger-foodShort*3,0,100);
++    state.hydration = waterShort === 0 ? 100 : clamp(state.hydration-waterShort*3,0,100);
++    state.waterskin = waterShort === 0 ? 3 : 0;
++  }
+ 
+   if (waterShort > 0){
+     state.hydration = clamp(state.hydration - waterShort*0.5, 0, 100);
+--- a/v5/js/game/08-trials.js
++++ b/v5/js/game/08-trials.js
+@@ -195,7 +195,7 @@
+   const fixes = [];
+   const req = stationRequirements();
+   const waterNeed = Math.max(18, req.water);
+-  if (state.campWater < waterNeed) fixes.push(`Refill camp water (${Math.round(state.campWater)}/${waterNeed}) at a spring with E.`);
++  if (state.campWater < waterNeed) fixes.push(`Refill camp water (${Math.round(state.campWater)}/${waterNeed}) by assigning water crews at muster.`);
+   const quota = dailyQuota();
+   if (state.manna < quota) fixes.push(`Gather ${quota - state.manna} more manna before dusk (daily quota ${quota}).`);
+   if (state.faith < Math.max(50, req.faith)) fixes.push(`Restore faith to ${Math.max(50, req.faith)}% — counsel murmurers, tithe, or pray at the campfire.`);
+@@ -694,7 +694,7 @@
+ }
+ 
+ 
+-function tribeRebellion(t, row){
++function tribeRebellion(tribe, row){
+   const fury = Math.round(row.unrest || 0);
+   const steal = Math.min(state.manna, 2 + Math.floor(fury / 25));
+   state.manna -= steal;
+@@ -704,8 +704,8 @@
+   state.health = clamp(state.health - 2, 0, 100);
+   row.unrest = Math.max(0, fury - 28);
+   row.lastRebellion = state.day;
+-  const lit = igniteTents(1, `A tent is set alight as ${t.name} vents its anger.`);
+-  say(`${t.name} ${t("rebels!")} ${steal} ${t("manna")}${waterLost ? ` and ${waterLost} ${t("camp water")}` : ''} ${t("are lost")}${lit ? t(", and a tent burns") : ''}${t('. Assign camp or watch crews before resentment boils over again.')}`);
++  const lit = igniteTents(1, `A tent is set alight as ${tribe.name} vents its anger.`);
++  say(`${tribe.name} ${t("rebels!")} ${steal} ${t("manna")}${waterLost ? ` and ${waterLost} ${t("camp water")}` : ''} ${t("are lost")}${lit ? t(", and a tent burns") : ''}${t('. Assign camp or watch crews before resentment boils over again.')}`);
+   playSfx('hurt', 0.35);
+   haptic([18, 35, 18]);
+   if (state.monthTracking) state.monthTracking.tribeRebellions = (state.monthTracking.tribeRebellions || 0) + 1;
+@@ -889,7 +889,7 @@
+     report = buildMonthReport();
+     // If the ground around the camp is spent, Israel packs up before the new
+     // week-month begins and pitches the camp on fresh ground.
+-    checkMigration();
++    if (state.trial) checkMigration(); // Campaign relocation is a player decision.
+     // Start the next week-month immediately so a save made while the report
+     // is open resumes with a clean tracking window.
+     beginMonthTracking();
+@@ -898,7 +898,7 @@
+ 
+   state.day += 1;
+   state.dayTracking = { manna:0, water:0, wood:0, stone:0 };
+-  const dayHit = marchCampDaily();
++  const dayHit = state.trial ? marchCampDaily() : null;
+   if (dayHit && dayHit.ok && state.mode === 'playing') {
+     // A day's march completed: the city gate court sits at day's end, before
+     // the camp settles into the new week-month.
+--- a/v5/js/game/09-gameplay.js
++++ b/v5/js/game/09-gameplay.js
+@@ -131,6 +131,7 @@
+ }
+ 
+ function updateManna(dt){
++  if (!state.trial) return; // Campaign resources are assigned at muster.
+   const p = state.player;
+   for (let i=manna.length-1;i>=0;i--){
+     const m = manna[i];
+@@ -500,11 +501,11 @@
+   if (p.trait === 'lazy' && !night && Math.random() < 0.62){
+     p.task = 'wander'; p.target = wanderTarget(p); p.t = 2 + Math.random()*3; return;
+   }
+-  if (dawn && p.gatheredMonth < 1 && manna.length && !(p.trait === 'lazy' && Math.random() < 0.7)){
++  if (state.trial && dawn && p.gatheredMonth < 1 && manna.length && !(p.trait === 'lazy' && Math.random() < 0.7)){
+     const m = nearestManna(p);
+     if (m){ p.task = 'manna'; p.target = m; return; }
+   }
+-  if (day && !night && p.trait !== 'lazy' && p.trait !== 'murmurer'){
++  if (state.trial && day && !night && p.trait !== 'lazy' && p.trait !== 'murmurer'){
+     const n = nearestWoodNode(p);
+     if (n){ p.task = 'wood'; p.target = n; return; }
+   }
+@@ -807,7 +808,7 @@
+     : nearest?.type === 'rock' ? `${t("A boulder —")} ${nearest.node.stone} ${t("stone remaining.")}`
+     : nearest?.type === 'foe' ? `${FOES[nearest.foe.id]?.name || t('The enemy')} ${t("camped near the camp — press E for war counsel.")}`
+     : nearest?.type === 'citizen' ? `${nearest.citizen.tribe} · ${TRAITS[nearest.citizen.trait].label}${t('. Counsel with E.')}`
+-    : nearest?.type === 'water' ? t('A spring — draw water into the waterskin and the camp stores.')
++    : nearest?.type === 'water' ? t(state.trial ? 'A spring — draw water into the waterskin and the camp stores.' : 'A water source — assign water crews at muster.')
+     : nearest?.type === 'fire' ? t('The campfire — warm yourself and recover.')
+     : nearest?.type === 'market' ? t('The market stall — trade surplus manna and tithe silver.')
+     : '';
+@@ -1151,6 +1152,7 @@
+ }
+ 
+ function gatherWood(node){
++  if (!state.trial) { say(t("Assign wood crews at muster.")); return; }
+   if (!node || node.wood <= 0) return;
+   const amount = Math.min(3, node.wood);
+   node.wood -= amount;
+@@ -1166,6 +1168,7 @@
+ }
+ 
+ function gatherStone(node){
++  if (!state.trial) { say(t("Assign stone crews at muster.")); return; }
+   if (!node || node.stone <= 0) return;
+   const amount = Math.min(3, node.stone);
+   node.stone -= amount;
+--- a/v5/js/game/10-muster.js
++++ b/v5/js/game/10-muster.js
+@@ -25,9 +25,9 @@
+ 
+ function tribeHarvests(){
+   const totals = laborYields();
+-  const manna = totals.manna ? Math.max(1, Math.round(totals.manna * (state.harvestMod || 1))) : 0;
++  const manna = totals.manna;
+   const harvests = Object.fromEntries(TRIBES.map(t => [t.name, {}]));
+-  for (const [kind,amount] of [['manna',manna],['water',totals.water],['wool',flockWoolYield()]]){
++  for (const [kind,amount] of [['manna',manna],['water',totals.water],['wood',totals.wood || 0],['stone',totals.stone || 0],['wool',flockWoolYield()]]){
+     const weights = TRIBES.map(t => kind === 'wool' ? state.tribeStats?.[t.name]?.livestock || 0 : state.tribeRoles?.[t.name]?.[kind] || 0);
+     const weight = weights.reduce((sum,n) => sum+n,0);
+     let seen = 0, issued = 0;
+@@ -43,17 +43,16 @@
+ 
+ function tribeMaterialPlan(name, harvests = tribeHarvests()){
+   const row = state.tribeStats?.[name] || {};
+-  const alloc = state.tribeRoles?.[name] || {};
+-  const gathered = { ...harvests[name], wood:alloc.wood || 0, stone:alloc.stone || 0 };
++  const gathered = { ...harvests[name] };
+   const camp = {}, kept = {};
+   for (const kind of TRIBE_RESOURCES){
+-    const levy = row.materialLevy?.[kind] ?? (BUILD_MATERIALS.includes(kind) ? 0 : gathered[kind]);
++    const levy = row.materialLevy?.[kind] ?? gathered[kind];
+     camp[kind] = Math.min(gathered[kind], Math.max(0, Math.floor(Number(levy) || 0)));
+     kept[kind] = gathered[kind]-camp[kind];
+   }
+   // Count only explicitly chosen levies toward unrest. Existing automatic
+   // pooling of food, water and wool remains the default for older saves.
+-  const chosen = TRIBE_RESOURCES.filter(kind => BUILD_MATERIALS.includes(kind) || row.materialLevy?.[kind] != null);
++  const chosen = TRIBE_RESOURCES.filter(kind => row.materialLevy?.[kind] != null);
+   const chosenTotal = chosen.reduce((sum,kind) => sum+gathered[kind],0);
+   const chosenLevy = chosen.reduce((sum,kind) => sum+camp[kind],0);
+   return {gathered,camp,kept,heavy:chosenTotal > 0 && chosenLevy > chosenTotal*2/3};
+@@ -61,6 +60,11 @@
+ 
+ function campMaterialPlan(){
+   const totals = { ...Object.fromEntries(TRIBE_RESOURCES.map(kind => [kind,0])), householdManna:0, householdWater:0 };
++  if (state.crewHarvest?.day === state.day && !state.trial){
++    totals.householdManna=state.crewHarvest.materials.householdManna;
++    totals.householdWater=state.crewHarvest.materials.householdWater;
++    return totals; // Camp stores already include today's delivery.
++  }
+   const harvests = tribeHarvests();
+   for (const tribe of TRIBES){
+     const {camp,kept} = tribeMaterialPlan(tribe.name,harvests);
+@@ -90,11 +94,30 @@
+       if (!wasStrained && tribeGrowthStrained(row)) say(t('Tribe warning: heavy levies threaten growth for {name}. Reduce its contribution at muster.', { name: tribe.name }));
+     }
+   }
++  const supply = typeof localCampSupply === 'function' ? localCampSupply() : null;
++  const gathered = Object.fromEntries(['manna','water','wood','stone'].map(k=>[k,Object.values(harvests).reduce((sum,h)=>sum+h[k],0)]));
++  if (supply){
++    for (const kind of ['water','wood','stone']) supply[kind] = Math.max(0,supply[kind]-gathered[kind]);
++    state.areaHarvest = (state.areaHarvest || 0) + gathered.wood + gathered.stone;
++  }
++  for (const [kind,month] of Object.entries({manna:'mannaGathered',water:'waterDrawn',wood:'woodGathered',stone:'stoneGathered'})){
++    if (state.monthTracking) state.monthTracking[month]=(state.monthTracking[month]||0)+gathered[kind];
++    if (state.dayTracking) state.dayTracking[kind]=(state.dayTracking[kind]||0)+gathered[kind];
++  }
+   for (const kind of [...CONSTRUCTION_MATERIALS,'manna']) state[kind] = (state[kind] || 0) + transfers[kind];
+   state.campWater = Math.min(100,(state.campWater || 0) + transfers.water);
+   return transfers;
+ }
+ 
++function deliverDailyCrewHarvest(){
++  if (state.trial) return collectTribalMaterials();
++  if (state.crewHarvest?.day === state.day) return state.crewHarvest.materials;
++  const materials=collectTribalMaterials();
++  state.crewHarvest={day:state.day,materials};
++  const delivered=TRIBE_RESOURCES.filter(k=>materials[k]).map(k=>`+${materials[k]} ${t(k[0].toUpperCase()+k.slice(1))}`);
++  if (delivered.length) say(t('Crew deliveries: {list}',{list:delivered.join(' · ')}));
++  return materials;
++}
+ function tribeGrowthStrained(row){
+   return (row.levyHeavyDays || 0) >= 3 || row.unrest >= 55;
+ }
+@@ -181,10 +204,13 @@
+   const assigned = LABOR_ROLES.reduce((sum, role) => sum + totals[role.id], 0);
+   const needs = musterNeeds();
+   $('rolesKicker').textContent = t('Year {y} · Month {m} · Day {d} · morning muster', { y: yearOfMonth(), m: monthName(), d: dayOfMonth() });
+-  $('musterBanner').hidden = !sabbath && !sixth && !musterCopyFrom;
++  const delivered = state.crewHarvest?.day === state.day;
++  $('musterBanner').hidden = !sabbath && !sixth && !musterCopyFrom && !delivered;
+   $('musterBanner').innerHTML = musterCopyFrom
+     ? `<span>${t("Copying")} <b>${musterCopyFrom}</b>${t("'s plan — tap Paste on another tribe")}</span>` +
+       `<button data-paste-idle>${t("Paste idle")}</button><button data-copy-cancel>Done</button>`
++    : delivered
++      ? `<span>${t('Today’s crew deliveries are complete. Gathering changes apply tomorrow.')}</span>`
+     : sabbath
+       ? `<span>${t("The Sabbath — no manna falls today. Set crews to keep order and guard the camp.")}</span>`
+       : sixth
+@@ -237,12 +263,18 @@
+           ? `<button type="button" data-muster-need="${need.id}" aria-label="${t('Assign {n} idle crews to {role}', { n: count, role: need.label })}">${t('Assign {n} crews', { n: count })}</button>`
+           : '';
+         const shortfall = need.crews > available
+-          ? (available ? `<small>${available} of ${need.crews} ${t("needed are free")}</small>` : '<small>Free a crew in a tribe’s plan</small>')
++          ? `<small>${t('{n} more crews needed — reassign from another job',{n:need.crews-available})}</small><button type="button" data-forecast-tab="tribes">${t('Adjust crew assignments')}</button>`
++          : '';
++        const supply = typeof localCampSupply === 'function' ? localCampSupply() : null;
++        const resourceActions = (need.dry || need.depleted) && supply
++          ? `<div class="muster-resource-actions"><button type="button" data-water-choice="move">${t('Move camp')}</button>` +
++              (need.dry ? `<button type="button" data-water-choice="pray" ${supply.prayed?'disabled':''}>${t('Ask God for water')}</button>` : '') +
++              `</div>` + (need.dry && supply.prayed ? `<small>${t('Water has already been provided at this halt. Seek fresh ground.')}</small>` : '')
+           : '';
+         return `<div class="need-chip ${need.met ? 'met' : need.urgent ? 'short' : 'warn'}" data-need-card="${need.id}" tabindex="-1">` +
+           `<div class="need-head"><span class="need-flag" aria-hidden="true"></span><b>${need.label}</b><span class="need-state">${need.text}</span></div>` +
+           (need.note ? `<small class="need-note">${need.note}</small>` : '') +
+-          `${action}${shortfall}</div>`;
++          `${action}${shortfall}${resourceActions}</div>`;
+       };
+       // Shortfalls first as full cards; everything already met folds into a
+       // quiet row of compact chips underneath.
+@@ -422,7 +454,7 @@
+ function openDailyRoles(force = false, tribe = null){
+   if (state.trial) return;
+   if (!force && state.roleDay === state.day) return;
+-  if (state.roleDay !== state.day) state.tribeRoles = emptyTribeRoles();
++  if (!state.tribeRoles || !Object.keys(state.tribeRoles).length) state.tribeRoles = emptyTribeRoles();
+   musterCopyFrom = null;
+   state.rolesReturn = state.mode === 'camp' ? 'camp' : 'playing';
+   state.raidDefense = null;
+@@ -439,11 +471,12 @@
+ 
+ function confirmDailyRoles(){
+   state.roleDay = state.day;
++  deliverDailyCrewHarvest();
+   musterCopyFrom = null;
+   clearMusterCaseVerdicts();
+   $('rolesOverlay').classList.remove('open');
+   state.mode = state.rolesReturn === 'camp' ? 'camp' : 'playing';
+-  if (state.mode === 'camp'){ updateCampUI(); }
++  if (state.mode === 'camp'){ updateCampUI(); updateHud(true); }
+   else {
+     say(t('Day {d} begins. The tribes take up their assigned work.', { d: dayOfMonth() }));
+     updateHud(true);
+@@ -459,6 +492,27 @@
+   }, 0);
+ }
+ 
++function resolveCampWaterChoice(choice){
++  if (state.mode !== 'roles' || state.trial) return;
++  const supply = localCampSupply();
++  if (!supply) return;
++  if (choice === 'pray'){
++    if (supply.water > 0 || supply.prayed) return;
++    supply.prayed = true;
++    supply.water = Math.max(12,dailyWaterNeed()*3);
++    say(t('Water is provided: {n} units. Assign water crews to carry it to the camp.',{n:supply.water}));
++  }else if (choice === 'move'){
++    if (supply.water>0 && supply.wood>0 && supply.stone>0) return;
++    const site = findCampSite(true) || marchSite();
++    if (!site || !migrateCamp(site)){
++      say(t('No fresh camp site is within reach.'));return;
++    }
++    say(t('The camp moves to fresh ground. Review the new source before assigning crews.'));
++  }else return;
++  renderRoleMuster();
++  updateHud(true);
++  saveGame();
++}
+ function assignMusterNeed(roleId){
+   if (state.mode !== 'roles' || musterView !== 'overview') return;
+   const need = musterNeeds().find(item => item.id === roleId);
+--- a/v5/js/game/11-survival.js
++++ b/v5/js/game/11-survival.js
+@@ -45,6 +45,7 @@
+     return;
+   }
+   if (it?.type === 'water'){
++    if (!state.trial){ say(t('Assign water crews at muster.')); return; }
+     state.waterskin = 3;
+     state.campWater = clamp(state.campWater + 25, 0, 100);
+     if (state.monthTracking) state.monthTracking.waterDrawn += 25;
+--- a/v5/js/game/12-save.js
++++ b/v5/js/game/12-save.js
+@@ -19,7 +19,7 @@
+     warmth:state.warmth, stamina:state.stamina, faith:state.faith,
+     manna:state.manna, waterskin:state.waterskin, campWater:state.campWater,
+     silver:state.silver, wood:state.wood, stone:state.stone, wool:state.wool, sick:state.sick, rot:state.rot, calf:state.calf,
+-    defenseStore:state.defenseStore, areaHarvest:state.areaHarvest, campSites:state.campSites,
++    defenseStore:state.defenseStore, areaHarvest:state.areaHarvest, campSupply:state.campSupply, crewHarvest:state.crewHarvest, campSites:state.campSites,
+     stationVisits:state.stationVisits,
+     gateBand:state.gateBand, harvestMod:state.harvestMod,
+     courtNeglect:state.courtNeglect, courtNeglectDay:state.courtNeglectDay,
+@@ -222,6 +222,13 @@
+     ? { sentry: Math.max(0, Math.floor(Number(data.defenseStore.sentry)||0)), tower: Math.max(0, Math.floor(Number(data.defenseStore.tower)||0)) }
+     : { sentry:0, tower:0 };
+   state.areaHarvest = Math.max(0, Number(data.areaHarvest) || 0);
++  const supply = data.campSupply;
++  state.campSupply = supply && ['water','wood','stone'].every(k=>Number.isFinite(supply[k]) && supply[k]>=0)
++    ? {water:Math.floor(supply.water),wood:Math.floor(supply.wood),stone:Math.floor(supply.stone),prayed:!!supply.prayed} : null;
++  const harvest=data.crewHarvest;
++  state.crewHarvest=harvest?.day===state.day && harvest.materials &&
++    ['manna','water','wood','stone','wool','householdManna','householdWater'].every(k=>Number.isFinite(harvest.materials[k]) && harvest.materials[k]>=0)
++      ? {day:state.day,materials:{...harvest.materials}} : null;
+   state.gateBand = data.gateBand || null;
+   state.courtNeglect = Math.max(0, Math.min(1, Number(data.courtNeglect) || 0));
+   state.courtNeglectDay = Math.max(0, Number(data.courtNeglectDay) || 0);
+--- a/v5/js/game/17-overlays.js
++++ b/v5/js/game/17-overlays.js
+@@ -156,6 +156,8 @@
+   $("muster-panel-cases")?.focus({preventScroll:true});
+ });
+ $('rolesOverlay').addEventListener('click', e => {
++  const waterChoice = e.target.closest('[data-water-choice]');
++  if (waterChoice){ resolveCampWaterChoice(waterChoice.dataset.waterChoice); return; }
+   const forecastTab = e.target.closest('[data-forecast-tab]');
+   if (forecastTab){ selectMusterOverviewTab(forecastTab.dataset.forecastTab, true); return; }
+   const need = e.target.closest('[data-muster-need]');
+--- a/v5/js/siege.js
++++ b/v5/js/siege.js
+@@ -814,9 +814,9 @@
+   }));
+ }
+ const clk=new THREE.Clock();let acc=0;
+-function loop(){if(!running){raf=0;return}WIND[0]=WINDV[0]*.76*WS;WIND[1]=WINDV[1]*.76*WS;{const wx=WINDV[0],wz=WINDV[1],rx=Math.sin(yaw),rz=-Math.cos(yaw),fx=-Math.cos(yaw),fz=-Math.sin(yaw);$("wda").style.transform="rotate("+(Math.atan2(wx*rx+wz*rz,wx*fx+wz*fz)*180/PI).toFixed(0)+"deg)";const tx=t("Wind: {x}",{x:(WS<.8?t("light"):WS<1.3?t("moderate"):t("strong"))+(G.sim&&G.sim.storm&&!G.sim.over?" · "+t("sandstorm (warning range cut 40%)"):")")});if($("wdt").textContent!==tx){$("wdt").textContent=tx;$("wd").title=tx;$("wd").setAttribute("aria-label",tx)}}
+-const rdt=Math.min(clk.getDelta(),.05),t=clk.elapsedTime,s=G.sim;if(slowT>0){slowT-=rdt;slow+=(.3-slow)*.2}else slow+=(1-slow)*.15;const dt=rdt*slow;gt+=dt;userMoved=Math.max(0,userMoved-rdt);toastT-=rdt;if(toastT<=0&&$("toast").style.display!="none")$("toast").style.display="none";acc+=dt*G.spd;while(acc>=.025){step(.025);acc-=.025}
+- cam();syncB(gt);syncQ(t);animFx(dt,gt);
++function loop(){if(!running){raf=0;return}WIND[0]=WINDV[0]*.76*WS;WIND[1]=WINDV[1]*.76*WS;{const wx=WINDV[0],wz=WINDV[1],rx=Math.sin(yaw),rz=-Math.cos(yaw),fx=-Math.cos(yaw),fz=-Math.sin(yaw);$("wda").style.transform="rotate("+(Math.atan2(wx*rx+wz*rz,wx*fx+wz*fz)*180/PI).toFixed(0)+"deg)";const tx=t("Wind: {x}",{x:(WS<.8?t("light"):WS<1.3?t("moderate"):t("strong"))+(G.sim&&G.sim.storm&&!G.sim.over?" · "+t("sandstorm (warning range cut 40%)"):"")});if($("wdt").textContent!==tx){$("wdt").textContent=tx;$("wd").title=tx;$("wd").setAttribute("aria-label",tx)}}
++const rdt=Math.min(clk.getDelta(),.05),elapsed=clk.elapsedTime,s=G.sim;if(slowT>0){slowT-=rdt;slow+=(.3-slow)*.2}else slow+=(1-slow)*.15;const dt=rdt*slow;gt+=dt;userMoved=Math.max(0,userMoved-rdt);toastT-=rdt;if(toastT<=0&&$("toast").style.display!="none")$("toast").style.display="none";acc+=dt*G.spd;while(acc>=.025){step(.025);acc-=.025}
++ cam();syncB(gt);syncQ(elapsed);animFx(dt,gt);
+  // range preview: only while placing towers
+  rngF.concat(rngL).forEach(m=>m.visible=false);const h=G.hov;hovM.visible=false;
+  if(h&&!(s&&s.over)){const x=Math.floor(h[0]),y=Math.floor(h[1]);if(x>=0&&y>=0&&x<N&&y<N){hovM.visible=true;hovM.position.set(W(x),THc(x,y)+.06,W(y));const good=s?(T[G.tool]&&okTile(x,y)):(!S[G.tool]||okBuild(x,y));hovM.material.color.setHex(good?0xffffff:0xdc2626);
+@@ -825,7 +825,7 @@
+ 
+  zone.visible=!!(s&&!s.over&&T[G.tool]&&(s.mode==="attack"||!s.go||s.paused||G.hov));
+  if(zone.visible){
+-   zm.opacity=s.go?.32:.64+.08*Math.sin(t*3);
++   zm.opacity=s.go?.32:.64+.08*Math.sin(elapsed*3);
+    zone.children.forEach(tile=>{const {x,y}=tile.userData;tile.visible=(s.mode==="attack"||!s.go||s.paused||(Math.floor(h[0])===x&&Math.floor(h[1])===y))&&okTile(x,y)});
+  }
+  selM.visible=!!(G.sel&&G.sel.hp>0&&qents.has(G.sel));if(selM.visible)selM.position.set(Wc(G.sel.x),H(Wc(G.sel.x),Wc(G.sel.y))+.07,Wc(G.sel.y));
+--- a/v5/locales/en/muster.json
++++ b/v5/locales/en/muster.json
+@@ -146,5 +146,29 @@
+   "Review camp needs": "Review camp needs",
+   "Use + and − to assign crews directly. Select a tribe for detailed assignments, contributions and cases.": "Use + and − to assign crews directly. Select a tribe for detailed assignments, contributions and cases.",
+   "Remove {role} crew from {tribe}": "Remove {role} crew from {tribe}",
+-  "Add {role} crew to {tribe}": "Add {role} crew to {tribe}"
++  "Add {role} crew to {tribe}": "Add {role} crew to {tribe}",
++  "{assigned} manna crews · {gathered} expected + {stored} stored = {total}/{target} manna by dusk": "{assigned} manna crews · {gathered} expected + {stored} stored = {total}/{target} manna by dusk",
++  "{n} more crews needed — reassign from another job": "{n} more crews needed — reassign from another job",
++  "You can also collect the missing manna yourself before dusk.": "You can also collect the missing manna yourself before dusk.",
++  "Water source exhausted": "Water source exhausted",
++  "{n} water remaining at this site": "{n} water remaining at this site",
++  "Choose fresh ground or ask God for water.": "Choose fresh ground or ask God for water.",
++  "{n} remaining at this site": "{n} remaining at this site",
++  "Move camp": "Move camp",
++  "Ask God for water": "Ask God for water",
++  "Water has already been provided at this halt. Seek fresh ground.": "Water has already been provided at this halt. Seek fresh ground.",
++  "Water is provided: {n} units. Assign water crews to carry it to the camp.": "Water is provided: {n} units. Assign water crews to carry it to the camp.",
++  "No fresh camp site is within reach.": "No fresh camp site is within reach.",
++  "The camp moves to fresh ground. Review the new source before assigning crews.": "The camp moves to fresh ground. Review the new source before assigning crews.",
++  "The water source is exhausted. Morale is falling; move camp or ask God for water at muster.": "The water source is exhausted. Morale is falling; move camp or ask God for water at muster.",
++  "Assign wood crews at muster.": "Assign wood crews at muster.",
++  "Assign stone crews at muster.": "Assign stone crews at muster.",
++  "Assign water crews at muster.": "Assign water crews at muster.",
++  "A water source — assign water crews at muster.": "A water source — assign water crews at muster.",
++  "Assign manna crews": "Assign manna crews",
++  "At morning muster, assign enough manna crews to feed the camp by dusk.": "At morning muster, assign enough manna crews to feed the camp by dusk.",
++  "Assign water crews": "Assign water crews",
++  "Water crews draw from the local source. When it runs dry, move camp or ask God for water.": "Water crews draw from the local source. When it runs dry, move camp or ask God for water.",
++  "Today’s crew deliveries are complete. Gathering changes apply tomorrow.": "Today’s crew deliveries are complete. Gathering changes apply tomorrow.",
++  "Crew deliveries: {list}": "Crew deliveries: {list}"
+ }
+--- a/v5/locales/es/judgement/ui.json
++++ b/v5/locales/es/judgement/ui.json
+@@ -99,7 +99,9 @@
+   "Complex": "Complejo",
+   "All counsel received": "Ya recibiste todos los consejos",
+   "📜 Scroll of the Elders ({n})": "📜 Rollo de los ancianos ({n})",
++  "Scroll of the Elders ({n})": "Rollo de los ancianos ({n})",
+   "🗣 Second Witness ({n})": "🗣 Segundo testigo ({n})",
++  "Second Witness ({n})": "Segundo testigo ({n})",
+   "Torah principle": "Principio de la Torá",
+   "Elders point you to": "Los ancianos te remiten a",
+   "Petition {n} of {total} · Year {year}, Month {month} · {tier}": "Petición {n} de {total} · Año {year}, mes {month} · {tier}",
+--- a/v5/locales/es/muster.json
++++ b/v5/locales/es/muster.json
+@@ -155,5 +155,29 @@
+   "Review camp needs": "Revisar las necesidades",
+   "Use + and − to assign crews directly. Select a tribe for detailed assignments, contributions and cases.": "Usa + y − para asignar cuadrillas directamente. Selecciona una tribu para consultar sus asignaciones, aportes y casos.",
+   "Remove {role} crew from {tribe}": "Retirar una cuadrilla de {role} de {tribe}",
+-  "Add {role} crew to {tribe}": "Añadir una cuadrilla de {role} a {tribe}"
++  "Add {role} crew to {tribe}": "Añadir una cuadrilla de {role} a {tribe}",
++  "{assigned} manna crews · {gathered} expected + {stored} stored = {total}/{target} manna by dusk": "{assigned} cuadrillas de maná · {gathered} previstos + {stored} almacenados = {total}/{target} de maná al anochecer",
++  "{n} more crews needed — reassign from another job": "Hacen falta {n} cuadrillas más — reasígnalas desde otra tarea",
++  "You can also collect the missing manna yourself before dusk.": "También puedes recoger el maná que falta antes del anochecer.",
++  "Water source exhausted": "Fuente de agua agotada",
++  "{n} water remaining at this site": "{n} de agua disponible en este lugar",
++  "Choose fresh ground or ask God for water.": "Busca un nuevo lugar o pide agua a Dios.",
++  "{n} remaining at this site": "{n} disponibles en este lugar",
++  "Move camp": "Trasladar el campamento",
++  "Ask God for water": "Pedir agua a Dios",
++  "Water has already been provided at this halt. Seek fresh ground.": "Ya se ha proporcionado agua en este lugar. Busca un nuevo campamento.",
++  "Water is provided: {n} units. Assign water crews to carry it to the camp.": "Se ha proporcionado agua: {n} unidades. Asigna cuadrillas para llevarla al campamento.",
++  "No fresh camp site is within reach.": "No hay un nuevo campamento al alcance.",
++  "The camp moves to fresh ground. Review the new source before assigning crews.": "El campamento se traslada. Revisa la nueva fuente antes de asignar cuadrillas.",
++  "The water source is exhausted. Morale is falling; move camp or ask God for water at muster.": "La fuente se ha agotado. La moral cae; traslada el campamento o pide agua a Dios al asignar cuadrillas.",
++  "Assign wood crews at muster.": "Asigna cuadrillas de madera en el censo.",
++  "Assign stone crews at muster.": "Asigna cuadrillas de piedra en el censo.",
++  "Assign water crews at muster.": "Asigna cuadrillas de agua en el censo.",
++  "A water source — assign water crews at muster.": "Una fuente de agua — asigna cuadrillas en el censo.",
++  "Assign manna crews": "Asignar cuadrillas de maná",
++  "At morning muster, assign enough manna crews to feed the camp by dusk.": "En el censo matutino, asigna suficientes cuadrillas de maná para alimentar al campamento al anochecer.",
++  "Assign water crews": "Asignar cuadrillas de agua",
++  "Water crews draw from the local source. When it runs dry, move camp or ask God for water.": "Las cuadrillas extraen agua de la fuente local. Si se agota, cambia de campamento o pide agua a Dios.",
++  "Today’s crew deliveries are complete. Gathering changes apply tomorrow.": "Las entregas de hoy han terminado. Los cambios en la recolección se aplican mañana.",
++  "Crew deliveries: {list}": "Entregas de cuadrillas: {list}"
+ }
+--- a/v5/tests/muster-needs.test.mjs
++++ b/v5/tests/muster-needs.test.mjs
+@@ -22,8 +22,8 @@
+   assert.equal(run("musterNeeds().find(need => need.id === 'manna').met"), true);
+   run("assignMusterNeed('wood');");
+   assert.equal(run('laborYields().wood'), 6);
+-  assert.equal(run("musterNeeds().find(need => need.id === 'wood').met"), false);
+-  assert.match(run("musterNeeds().find(need => need.id === 'wood').text"), /0 in store · 0 by dusk/);
++  assert.equal(run("musterNeeds().find(need => need.id === 'wood').met"), true);
++  assert.match(run("musterNeeds().find(need => need.id === 'wood').text"), /0 in store · 6 by dusk/);
+   assert.equal(run("musterNeeds().find(need => need.id === 'wood').crews"), 0);
+ 
+   run("state.raidLog = [{day:1}]; state.tribeRoles = emptyTribeRoles(); for (const t of TRIBES) if (t.name !== 'Levi') state.tribeRoles[t.name].camp = tribeCrewCap(t.name);");
+@@ -97,8 +97,8 @@
+       state.tribeStats[name].materialLevy = {manna:0,water:0,wool:0};
+     }`);
+   const forecast = run('campMaterialPlan()');
+-  assert.equal(forecast.manna + forecast.householdManna,2);
+-  assert.equal(forecast.water + forecast.householdWater,3);
++  assert.equal(forecast.manna + forecast.householdManna,6);
++  assert.equal(forecast.water + forecast.householdWater,6);
+   const actual = run('collectTribalMaterials()');
+   assert.equal(actual.manna,forecast.manna);
+   assert.equal(actual.water,forecast.water);
+@@ -107,3 +107,59 @@
+   assert.equal(run('state.campWater'),forecast.water);
+   assert.equal(run('state.wool + Object.values(state.tribeStats).reduce((sum,row) => sum + row.familyMaterials.wool,0)'),run('flockWoolYield()'));
+ });
++
++test('manna forecast shows the real day-one target and exact remaining crew count', () => {
++  const context = createContext({window:{},t:(s,v={})=>s.replace(/\{(\w+)\}/g,(_,k)=>v[k]??''),state:{day:1,manna:0,campWater:34,wood:6,stone:6,harvestMod:1}});
++  const run = src => runInContext(src,context);
++  for (const file of ['01-boot-core.js','10-muster.js']) run(readFileSync(new URL('../js/game/'+file,import.meta.url),'utf8'));
++  run("state.tribeStats=seedTribeStats(); state.tribeRoles=emptyTribeRoles(); let remaining=2; for(const tribe of TRIBES){const n=Math.min(remaining,tribeCrewCap(tribe.name));state.tribeRoles[tribe.name].manna=n;remaining-=n;}");
++  const food=()=>run("musterNeeds().find(n=>n.id==='manna')");
++  assert.equal(food().met,false);
++  assert.equal(food().crews,1);
++  assert.match(food().note,/2 manna crews · 2 expected \+ 0 stored = 2\/3/);
++  run("state.tribeRoles.Dan.manna++;");
++  assert.equal(run('laborYields().manna'),3);
++  assert.equal(food().met,true);
++  run("state.harvestMod=.5;");
++  assert.equal(run('laborYields().manna'),2);
++  assert.equal(food().crews,2);
++  assert.equal(run('Object.values(tribeHarvests()).reduce((s,v)=>s+v.manna,0)'),2);
++  run("state.day=7; state.harvestMod=1;");
++  assert.equal(food().met,false);
++  assert.equal(food().crews,0);
++  assert.match(food().note,/no manna falls today/);
++});
++
++
++test('finite crew deliveries count today, are capped, and cannot be claimed twice', () => {
++  const ctx=createContext({window:{},t:(s,v={})=>s.replace(/\{(\w+)\}/g,(_,k)=>v[k]??''),state:{day:1,mode:'roles',manna:0,campWater:0,wood:0,stone:0,wool:0,dayTracking:{},monthTracking:{},campSupply:{water:1,wood:1,stone:0,prayed:false}},
++    waterNearCamp:()=>true,woodNodes:[],rockNodes:[],say(){},updateHud(){},saveGame(){}});
++  const run = code=>runInContext(code,ctx);
++  for(const file of ['01-boot-core.js','10-muster.js'])run(readFileSync(new URL('../js/game/'+file,import.meta.url),'utf8'));
++  run("state.tribeStats=seedTribeStats();state.tribeRoles=emptyTribeRoles();state.tribeRoles.Judah.water=3;state.tribeRoles.Dan.wood=2;state.tribeRoles.Gad.stone=2;state.tribeRoles.Reuben.manna=2;renderRoleMuster=()=>{};");
++  assert.equal(run('campMaterialPlan().water'),1);
++  run('deliverDailyCrewHarvest();deliverDailyCrewHarvest();');
++  assert.equal(run('state.campWater'),1);
++  assert.equal(run('state.wood'),1);
++  assert.equal(run('state.stone'),0);
++  assert.equal(run('state.dayTracking.manna'),2);
++  assert.equal(run('state.dayTracking.water'),1);
++  assert.equal(run('state.dayTracking.wood'),1);
++  assert.equal(run('state.campSupply.water'),0);
++  assert.equal(run('campMaterialPlan().water'),0);
++  assert.equal(run("musterNeeds().find(n=>n.id==='water').dry"),true);
++  run("resolveCampWaterChoice('pray');");
++  assert.equal(run('state.campSupply.water'),12);
++  assert.equal(run('state.campSupply.prayed'),true);
++  run("state.campSupply.water=0;resolveCampWaterChoice('pray');");
++  assert.equal(run('state.campSupply.water'),0);
++});
++test('rebellion handles translated notices rather than shadowing the translation helper',()=>{
++  const source=readFileSync(new URL('../js/game/08-trials.js',import.meta.url),'utf8');
++  const body=source.slice(source.indexOf('function tribeRebellion('),source.indexOf('function resolveTribeDay('));
++  const messages=[];
++  const context=createContext({state:{day:4,manna:8,campWater:10,faith:60,health:90,monthTracking:{}},row:{unrest:80},t:s=>s,clamp:(n,min,max)=>Math.min(max,Math.max(min,n)),igniteTents:()=>false,say:s=>messages.push(s),playSfx(){},haptic(){}});
++  runInContext(body+";tribeRebellion({name:'Dan'},row)",context);
++  assert.match(messages[0],/Dan rebels!/);
++  assert.equal(context.state.monthTracking.tribeRebellions,1);
++});
+--- a/v5/tests/siege-movement.test.mjs
++++ b/v5/tests/siege-movement.test.mjs
+@@ -28,3 +28,18 @@
+   assert.ok(squad.x > 1.5, 'squad travels around the cliff');
+   assert.ok(objective.hp < 1000, 'archer reaches firing range and attacks');
+ });
++
++test('battle render loop can translate the wind and render its first frame', () => {
++  const loop = source.slice(source.indexOf('function loop(){'),source.indexOf('function rng(s)'));
++  const elements = new Map();
++  const $ = id => { if (!elements.has(id)) elements.set(id,{style:{},textContent:'',setAttribute(){}}); return elements.get(id); };
++  let rendered=0, queued=0;
++  runInNewContext(loop+';loop();', {
++    $, running:true,raf:0, WIND:[0,0],WINDV:[1,0],WS:1,yaw:0,PI:Math.PI,G:{sim:null,spd:1,hov:null,sel:null},
++    t:(s,v={})=>s.replace(/\{(\w+)\}/g,(_,k)=>v[k]??''),clk:{getDelta:()=>.01,elapsedTime:3},
++    slowT:0,slow:1,gt:0,userMoved:0,toastT:1,acc:0,step(){},cam(){},syncB(){},syncQ(n){assert.equal(n,3)},animFx(){},
++    rngF:[],rngL:[],hovM:{},zone:{},selM:{},arrM:[],dsp:[],updateBattleHud(){},R:{render(){rendered++}},SC:{},CAM:{},requestAnimationFrame(){queued++;return 1}
++  });
++  assert.equal(rendered,1);assert.equal(queued,1);
++  assert.equal($('wdt').textContent,'Wind: moderate');
++});

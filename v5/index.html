@@ -208,7 +208,7 @@
 </div>
 
 <!-- Story event -->
-<div class="overlay" id="eventOverlay">
+<div class="overlay" id="eventOverlay" role="dialog" aria-modal="true" aria-labelledby="eventTitle">
   <div class="sheet">
     <div class="kicker" id="eventKicker"></div>
     <h2 id="eventTitle"></h2>
@@ -534,6 +534,7 @@
     </div>
     <div class="camp-return panel-footer">
       <div class="return-divider" aria-hidden="true"></div>
+      <button id="campStoryChronicle" type="button" data-i18n="story.chronicle">Story Chronicle</button>
       <button class="primary" id="campClose" data-i18n="Return">Return</button>
     </div>
   </div>
@@ -827,6 +828,8 @@
 <script src="city-gate/js/boot.js"></script>
 <script src="city-gate/js/localization.js"></script>
 <script src="city-gate/js/walkthrough.js"></script>
+<script src="js/game/00-story-data.js"></script>
+<script src="js/game/00-story-core.js"></script>
 <script src="js/game/01-boot-core.js"></script>
 <script src="js/game/02-engine.js"></script>
 <script src="js/game/03-world.js"></script>
@@ -844,6 +847,7 @@
 <script src="js/game/15-hud.js"></script>
 <script src="js/game/16-input.js"></script>
 <script src="js/game/17-overlays.js"></script>
+<script src="js/game/20-story-events.js"></script>
 <script src="js/game/18-loop.js"></script>
 <script src="js/game/19-muster.js"></script>
 </body>

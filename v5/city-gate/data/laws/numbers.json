@@ -937,39 +937,39 @@
       "id": "mitzvah-404",
       "number": 404,
       "reference": "Numbers 30:3",
-      "reading": "Numbers 30:3",
+      "reading": "Numbers 30:2",
       "examples": [
         {
           "id": "instruction",
-          "question": "A teacher wants to check a rule before recording it for the next generation. The law register points to Numbers 30:3. What should the scribe or elder consult for the wording?",
+          "question": "A teacher wants to check a rule before recording it for the next generation. The law register points to Numbers 30:2. What should the scribe or elder consult for the wording?",
           "answer": "source"
         },
         {
           "id": "application",
-          "question": "The council has heard an accusation citing this law. A witness who could clarify the facts has yet to be heard. The petition cites Numbers 30:3. How should the elders proceed?",
+          "question": "The council has heard an accusation citing this law. A witness who could clarify the facts has yet to be heard. The petition cites Numbers 30:2. How should the elders proceed?",
           "answer": "hear"
         }
       ],
-      "excerpt": "If a woman also vow a vow unto the LORD , and bind herself by a bond, being in her father’s house in her youth;"
+      "excerpt": "If a man vow a vow unto the LORD, or swear an oath to bind his soul with a bond; he shall not break his word, he shall do according to all that proceedeth out of his mouth."
     },
     {
       "id": "mitzvah-405",
       "number": 405,
       "reference": "Numbers 30:3",
-      "reading": "Numbers 30:3",
+      "reading": "Numbers 30:2",
       "examples": [
         {
           "id": "instruction",
-          "question": "A camp scribe is preparing a teaching for the next assembly. The law register points to Numbers 30:3. What should the scribe or elder consult for the wording?",
+          "question": "A camp scribe is preparing a teaching for the next assembly. The law register points to Numbers 30:2. What should the scribe or elder consult for the wording?",
           "answer": "source"
         },
         {
           "id": "application",
-          "question": "Two elders agree on the cited passage but dispute whose account of the incident is reliable. The petition cites Numbers 30:3. How should the elders proceed?",
+          "question": "Two elders agree on the cited passage but dispute whose account of the incident is reliable. The petition cites Numbers 30:2. How should the elders proceed?",
           "answer": "hear"
         }
       ],
-      "excerpt": "If a woman also vow a vow unto the LORD , and bind herself by a bond, being in her father’s house in her youth;"
+      "excerpt": "If a man vow a vow unto the LORD, or swear an oath to bind his soul with a bond; he shall not break his word, he shall do according to all that proceedeth out of his mouth."
     },
     {
       "id": "mitzvah-406",

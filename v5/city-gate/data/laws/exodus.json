@@ -462,58 +462,58 @@
       "id": "mitzvah-027",
       "number": 27,
       "reference": "Exodus 20:5",
-      "reading": "Exodus 20:5",
+      "reading": "Exodus 20:4",
       "examples": [
         {
           "id": "instruction",
-          "question": "A camp scribe is preparing a teaching for the next assembly. The law register points to Exodus 20:5. What should the scribe or elder consult for the wording?",
+          "question": "A camp scribe is preparing a teaching for the next assembly. The law register points to Exodus 20:4. What should the scribe or elder consult for the wording?",
           "answer": "source"
         },
         {
           "id": "application",
-          "question": "Two elders agree on the cited passage but dispute whose account of the incident is reliable. The petition cites Exodus 20:5. How should the elders proceed?",
+          "question": "Two elders agree on the cited passage but dispute whose account of the incident is reliable. The petition cites Exodus 20:4. How should the elders proceed?",
+          "answer": "hear"
+        }
+      ],
+      "excerpt": "Thou shalt not make unto thee any graven image, or any likeness of any thing that is in heaven above, or that is in the earth beneath, or that is in the water under the earth:"
+    },
+    {
+      "id": "mitzvah-028",
+      "number": 28,
+      "reference": "Exodus 20:6",
+      "reading": "Exodus 20:5",
+      "examples": [
+        {
+          "id": "instruction",
+          "question": "A household asks where it can read the instruction cited by a messenger. The law register points to Exodus 20:5. What should the scribe or elder consult for the wording?",
+          "answer": "source"
+        },
+        {
+          "id": "application",
+          "question": "A claimant presents the citation, but the accused disputes what happened. The petition cites Exodus 20:5. How should the elders proceed?",
           "answer": "hear"
         }
       ],
       "excerpt": "Thou shalt not bow down thyself to them, nor serve them: for I the LORD thy God am a jealous God, visiting the iniquity of the fathers upon the children unto the third and fourth generation of them that hate me;"
     },
     {
-      "id": "mitzvah-028",
-      "number": 28,
-      "reference": "Exodus 20:6",
-      "reading": "Exodus 20:6",
-      "examples": [
-        {
-          "id": "instruction",
-          "question": "A household asks where it can read the instruction cited by a messenger. The law register points to Exodus 20:6. What should the scribe or elder consult for the wording?",
-          "answer": "source"
-        },
-        {
-          "id": "application",
-          "question": "A claimant presents the citation, but the accused disputes what happened. The petition cites Exodus 20:6. How should the elders proceed?",
-          "answer": "hear"
-        }
-      ],
-      "excerpt": "And shewing mercy unto thousands of them that love me, and keep my commandments."
-    },
-    {
       "id": "mitzvah-029",
       "number": 29,
       "reference": "Exodus 20:6",
-      "reading": "Exodus 20:6",
+      "reading": "Exodus 20:5",
       "examples": [
         {
           "id": "instruction",
-          "question": "A teacher wants to check a rule before recording it for the next generation. The law register points to Exodus 20:6. What should the scribe or elder consult for the wording?",
+          "question": "A teacher wants to check a rule before recording it for the next generation. The law register points to Exodus 20:5. What should the scribe or elder consult for the wording?",
           "answer": "source"
         },
         {
           "id": "application",
-          "question": "The council has heard an accusation citing this law. A witness who could clarify the facts has yet to be heard. The petition cites Exodus 20:6. How should the elders proceed?",
+          "question": "The council has heard an accusation citing this law. A witness who could clarify the facts has yet to be heard. The petition cites Exodus 20:5. How should the elders proceed?",
           "answer": "hear"
         }
       ],
-      "excerpt": "And shewing mercy unto thousands of them that love me, and keep my commandments."
+      "excerpt": "Thou shalt not bow down thyself to them, nor serve them: for I the LORD thy God am a jealous God, visiting the iniquity of the fathers upon the children unto the third and fourth generation of them that hate me;"
     },
     {
       "id": "mitzvah-030",
@@ -538,39 +538,39 @@
       "id": "mitzvah-031",
       "number": 31,
       "reference": "Exodus 20:9",
-      "reading": "Exodus 20:9",
+      "reading": "Exodus 20:8",
       "examples": [
         {
           "id": "instruction",
-          "question": "A household asks where it can read the instruction cited by a messenger. The law register points to Exodus 20:9. What should the scribe or elder consult for the wording?",
+          "question": "A household asks where it can read the instruction cited by a messenger. The law register points to Exodus 20:8. What should the scribe or elder consult for the wording?",
           "answer": "source"
         },
         {
           "id": "application",
-          "question": "A claimant presents the citation, but the accused disputes what happened. The petition cites Exodus 20:9. How should the elders proceed?",
+          "question": "A claimant presents the citation, but the accused disputes what happened. The petition cites Exodus 20:8. How should the elders proceed?",
           "answer": "hear"
         }
       ],
-      "excerpt": "Six days shalt thou labour, and do all thy work:"
+      "excerpt": "Remember the sabbath day, to keep it holy."
     },
     {
       "id": "mitzvah-032",
       "number": 32,
       "reference": "Exodus 20:11",
-      "reading": "Exodus 20:11",
+      "reading": "Exodus 20:10",
       "examples": [
         {
           "id": "instruction",
-          "question": "A teacher wants to check a rule before recording it for the next generation. The law register points to Exodus 20:11. What should the scribe or elder consult for the wording?",
+          "question": "A teacher wants to check a rule before recording it for the next generation. The law register points to Exodus 20:10. What should the scribe or elder consult for the wording?",
           "answer": "source"
         },
         {
           "id": "application",
-          "question": "The council has heard an accusation citing this law. A witness who could clarify the facts has yet to be heard. The petition cites Exodus 20:11. How should the elders proceed?",
+          "question": "The council has heard an accusation citing this law. A witness who could clarify the facts has yet to be heard. The petition cites Exodus 20:10. How should the elders proceed?",
           "answer": "hear"
         }
       ],
-      "excerpt": "For in six days the LORD made heaven and earth, the sea, and all that in them is , and rested the seventh day: wherefore the LORD blessed the sabbath day, and hallowed it."
+      "excerpt": "But the seventh day is the sabbath of the LORD thy God: in it thou shalt not do any work, thou, nor thy son, nor thy daughter, thy manservant, nor thy maidservant, nor thy cattle, nor thy stranger that is within thy gates:"
     },
     {
       "id": "mitzvah-033",
@@ -595,133 +595,134 @@
       "id": "mitzvah-034",
       "number": 34,
       "reference": "Exodus 20:13",
-      "reading": "Exodus 20:13",
+      "reading": "Exodus 20:12",
       "examples": [
         {
           "id": "instruction",
-          "question": "A household asks where it can read the instruction cited by a messenger. The law register points to Exodus 20:13. What should the scribe or elder consult for the wording?",
+          "question": "A household asks where it can read the instruction cited by a messenger. The law register points to Exodus 20:12. What should the scribe or elder consult for the wording?",
           "answer": "source"
         },
         {
           "id": "application",
-          "question": "A claimant presents the citation, but the accused disputes what happened. The petition cites Exodus 20:13. How should the elders proceed?",
+          "question": "A claimant presents the citation, but the accused disputes what happened. The petition cites Exodus 20:12. How should the elders proceed?",
           "answer": "hear"
         }
       ],
-      "excerpt": "Thou shalt not kill."
+      "excerpt": "Honour thy father and thy mother: that thy days may be long upon the land which the LORD thy God giveth thee."
     },
     {
       "id": "mitzvah-035",
       "number": 35,
       "reference": "Exodus 20:14",
-      "reading": "Exodus 20:14",
-      "examples": [
-        {
-          "id": "instruction",
-          "question": "A teacher wants to check a rule before recording it for the next generation. The law register points to Exodus 20:14. What should the scribe or elder consult for the wording?",
-          "answer": "source"
-        },
-        {
-          "id": "application",
-          "question": "The council has heard an accusation citing this law. A witness who could clarify the facts has yet to be heard. The petition cites Exodus 20:14. How should the elders proceed?",
-          "answer": "hear"
-        }
-      ],
-      "excerpt": "Thou shalt not commit adultery."
-    },
-    {
-      "id": "mitzvah-036",
-      "number": 36,
-      "reference": "Exodus 20:14",
-      "reading": "Exodus 20:14",
-      "examples": [
-        {
-          "id": "instruction",
-          "question": "A camp scribe is preparing a teaching for the next assembly. The law register points to Exodus 20:14. What should the scribe or elder consult for the wording?",
-          "answer": "source"
-        },
-        {
-          "id": "application",
-          "question": "Two elders agree on the cited passage but dispute whose account of the incident is reliable. The petition cites Exodus 20:14. How should the elders proceed?",
-          "answer": "hear"
-        }
-      ],
-      "excerpt": "Thou shalt not commit adultery."
-    },
-    {
-      "id": "mitzvah-037",
-      "number": 37,
-      "reference": "Exodus 20:15",
       "reading": "Exodus 20:15",
       "examples": [
         {
           "id": "instruction",
-          "question": "A household asks where it can read the instruction cited by a messenger. The law register points to Exodus 20:15. What should the scribe or elder consult for the wording?",
+          "question": "A teacher wants to check a rule before recording it for the next generation. The law register points to Exodus 20:15. What should the scribe or elder consult for the wording?",
           "answer": "source"
         },
         {
           "id": "application",
-          "question": "A claimant presents the citation, but the accused disputes what happened. The petition cites Exodus 20:15. How should the elders proceed?",
+          "question": "The council has heard an accusation citing this law. A witness who could clarify the facts has yet to be heard. The petition cites Exodus 20:15. How should the elders proceed?",
           "answer": "hear"
         }
       ],
       "excerpt": "Thou shalt not steal."
     },
     {
-      "id": "mitzvah-038",
-      "number": 38,
-      "reference": "Exodus 20:21",
-      "reading": "Exodus 20:21",
+      "id": "mitzvah-036",
+      "number": 36,
+      "reference": "Exodus 20:14",
+      "reading": "Exodus 20:16",
       "examples": [
         {
           "id": "instruction",
-          "question": "A teacher wants to check a rule before recording it for the next generation. The law register points to Exodus 20:21. What should the scribe or elder consult for the wording?",
+          "question": "A camp scribe is preparing a teaching for the next assembly. The law register points to Exodus 20:16. What should the scribe or elder consult for the wording?",
           "answer": "source"
         },
         {
           "id": "application",
-          "question": "The council has heard an accusation citing this law. A witness who could clarify the facts has yet to be heard. The petition cites Exodus 20:21. How should the elders proceed?",
+          "question": "Two elders agree on the cited passage but dispute whose account of the incident is reliable. The petition cites Exodus 20:16. How should the elders proceed?",
           "answer": "hear"
         }
       ],
-      "excerpt": "And the people stood afar off, and Moses drew near unto the thick darkness where God was ."
+      "excerpt": "Thou shalt not bear false witness against thy neighbour."
+    },
+    {
+      "id": "mitzvah-037",
+      "number": 37,
+      "reference": "Exodus 20:15",
+      "reading": "Exodus 20:17",
+      "examples": [
+        {
+          "id": "instruction",
+          "question": "A household asks where it can read the instruction cited by a messenger. The law register points to Exodus 20:17. What should the scribe or elder consult for the wording?",
+          "answer": "source"
+        },
+        {
+          "id": "application",
+          "question": "A claimant presents the citation, but the accused disputes what happened. The petition cites Exodus 20:17. How should the elders proceed?",
+          "answer": "hear"
+        }
+      ],
+      "excerpt": "Thou shalt not covet thy neighbour’s house, thou shalt not covet thy neighbour’s wife, nor his manservant, nor his maidservant, nor his ox, nor his ass, nor any thing that is thy neighbour’s."
+    },
+    {
+      "id": "mitzvah-038",
+      "number": 38,
+      "reference": "Exodus 20:21",
+      "reading": "Exodus 20:23",
+      "examples": [
+        {
+          "id": "instruction",
+          "question": "A teacher wants to check a rule before recording it for the next generation. The law register points to Exodus 20:23. What should the scribe or elder consult for the wording?",
+          "answer": "source"
+        },
+        {
+          "id": "application",
+          "question": "The council has heard an accusation citing this law. A witness who could clarify the facts has yet to be heard. The petition cites Exodus 20:23. How should the elders proceed?",
+          "answer": "hear"
+        }
+      ],
+      "excerpt": "Ye shall not make with me gods of silver, neither shall ye make unto you gods of gold."
     },
     {
       "id": "mitzvah-039",
       "number": 39,
       "reference": "Exodus 20:24",
-      "reading": "Exodus 20:24",
+      "reading": "Exodus 20:25",
       "examples": [
         {
           "id": "instruction",
-          "question": "A camp scribe is preparing a teaching for the next assembly. The law register points to Exodus 20:24. What should the scribe or elder consult for the wording?",
+          "question": "A camp scribe is preparing a teaching for the next assembly. The law register points to Exodus 20:25. What should the scribe or elder consult for the wording?",
           "answer": "source"
         },
         {
           "id": "application",
-          "question": "Two elders agree on the cited passage but dispute whose account of the incident is reliable. The petition cites Exodus 20:24. How should the elders proceed?",
+          "question": "Two elders agree on the cited passage but dispute whose account of the incident is reliable. The petition cites Exodus 20:25. How should the elders proceed?",
           "answer": "hear"
         }
       ],
-      "excerpt": "An altar of earth thou shalt make unto me, and shalt sacrifice thereon thy burnt offerings, and thy peace offerings, thy sheep, and thine oxen: in all places where I record my name I will come unto thee, and I will bless thee."
+      "excerpt": "And if thou wilt make me an altar of stone, thou shalt not build it of hewn stone: for if thou lift up thy tool upon it, thou hast polluted it."
     },
     {
       "id": "mitzvah-040",
       "number": 40,
       "reference": "Exodus 20:27",
-      "reading": null,
+      "reading": "Exodus 20:26",
       "examples": [
         {
           "id": "instruction",
-          "question": "A household asks where it can read the instruction cited by a messenger. The law register points to Exodus 20:27. What should the scribe or elder consult for the wording?",
+          "question": "A household asks where it can read the instruction cited by a messenger. The law register points to Exodus 20:26. What should the scribe or elder consult for the wording?",
           "answer": "source"
         },
         {
           "id": "application",
-          "question": "A claimant presents the citation, but the accused disputes what happened. The petition cites Exodus 20:27. How should the elders proceed?",
+          "question": "A claimant presents the citation, but the accused disputes what happened. The petition cites Exodus 20:26. How should the elders proceed?",
           "answer": "hear"
         }
-      ]
+      ],
+      "excerpt": "Neither shalt thou go up by steps unto mine altar, that thy nakedness be not discovered thereon."
     },
     {
       "id": "mitzvah-041",
@@ -955,347 +956,291 @@
       "id": "mitzvah-053",
       "number": 53,
       "reference": "Exodus 21:37",
-      "reading": null,
+      "reading": "Exodus 22:1",
       "examples": [
         {
           "id": "instruction",
-          "question": "A teacher wants to check a rule before recording it for the next generation. The law register points to Exodus 21:37. What should the scribe or elder consult for the wording?",
+          "question": "A teacher wants to check a rule before recording it for the next generation. The law register points to Exodus 22:1. What should the scribe or elder consult for the wording?",
           "answer": "source"
         },
         {
           "id": "application",
-          "question": "The council has heard an accusation citing this law. A witness who could clarify the facts has yet to be heard. The petition cites Exodus 21:37. How should the elders proceed?",
+          "question": "The council has heard an accusation citing this law. A witness who could clarify the facts has yet to be heard. The petition cites Exodus 22:1. How should the elders proceed?",
           "answer": "hear"
         }
-      ]
+      ],
+      "excerpt": "If a man shall steal an ox, or a sheep, and kill it, or sell it; he shall restore five oxen for an ox, and four sheep for a sheep."
     },
     {
       "id": "mitzvah-054",
       "number": 54,
       "reference": "Exodus 22:4",
-      "reading": "Exodus 22:4",
-      "examples": [
-        {
-          "id": "instruction",
-          "question": "A camp scribe is preparing a teaching for the next assembly. The law register points to Exodus 22:4. What should the scribe or elder consult for the wording?",
-          "answer": "source"
-        },
-        {
-          "id": "application",
-          "question": "Two elders agree on the cited passage but dispute whose account of the incident is reliable. The petition cites Exodus 22:4. How should the elders proceed?",
-          "answer": "hear"
-        }
-      ],
-      "excerpt": "If the theft be certainly found in his hand alive, whether it be ox, or ass, or sheep; he shall restore double."
-    },
-    {
-      "id": "mitzvah-055",
-      "number": 55,
-      "reference": "Exodus 22:5",
       "reading": "Exodus 22:5",
       "examples": [
         {
           "id": "instruction",
-          "question": "A household asks where it can read the instruction cited by a messenger. The law register points to Exodus 22:5. What should the scribe or elder consult for the wording?",
+          "question": "A camp scribe is preparing a teaching for the next assembly. The law register points to Exodus 22:5. What should the scribe or elder consult for the wording?",
           "answer": "source"
         },
         {
           "id": "application",
-          "question": "A claimant presents the citation, but the accused disputes what happened. The petition cites Exodus 22:5. How should the elders proceed?",
+          "question": "Two elders agree on the cited passage but dispute whose account of the incident is reliable. The petition cites Exodus 22:5. How should the elders proceed?",
           "answer": "hear"
         }
       ],
       "excerpt": "If a man shall cause a field or vineyard to be eaten, and shall put in his beast, and shall feed in another man’s field; of the best of his own field, and of the best of his own vineyard, shall he make restitution."
     },
     {
-      "id": "mitzvah-056",
-      "number": 56,
-      "reference": "Exodus 22:6",
+      "id": "mitzvah-055",
+      "number": 55,
+      "reference": "Exodus 22:5",
       "reading": "Exodus 22:6",
       "examples": [
         {
           "id": "instruction",
-          "question": "A teacher wants to check a rule before recording it for the next generation. The law register points to Exodus 22:6. What should the scribe or elder consult for the wording?",
+          "question": "A household asks where it can read the instruction cited by a messenger. The law register points to Exodus 22:6. What should the scribe or elder consult for the wording?",
           "answer": "source"
         },
         {
           "id": "application",
-          "question": "The council has heard an accusation citing this law. A witness who could clarify the facts has yet to be heard. The petition cites Exodus 22:6. How should the elders proceed?",
+          "question": "A claimant presents the citation, but the accused disputes what happened. The petition cites Exodus 22:6. How should the elders proceed?",
           "answer": "hear"
         }
       ],
       "excerpt": "If fire break out, and catch in thorns, so that the stacks of corn, or the standing corn, or the field, be consumed therewith; he that kindled the fire shall surely make restitution."
     },
     {
-      "id": "mitzvah-057",
-      "number": 57,
-      "reference": "Exodus 22:8",
-      "reading": "Exodus 22:8",
+      "id": "mitzvah-056",
+      "number": 56,
+      "reference": "Exodus 22:6",
+      "reading": "Exodus 22:7–8",
       "examples": [
         {
           "id": "instruction",
-          "question": "A camp scribe is preparing a teaching for the next assembly. The law register points to Exodus 22:8. What should the scribe or elder consult for the wording?",
+          "question": "A teacher wants to check a rule before recording it for the next generation. The law register points to Exodus 22:7–8. What should the scribe or elder consult for the wording?",
           "answer": "source"
         },
         {
           "id": "application",
-          "question": "Two elders agree on the cited passage but dispute whose account of the incident is reliable. The petition cites Exodus 22:8. How should the elders proceed?",
+          "question": "The council has heard an accusation citing this law. A witness who could clarify the facts has yet to be heard. The petition cites Exodus 22:7–8. How should the elders proceed?",
           "answer": "hear"
         }
       ],
-      "excerpt": "If the thief be not found, then the master of the house shall be brought unto the judges, to see whether he have put his hand unto his neighbour’s goods."
+      "excerpt": "If a man shall deliver unto his neighbour money or stuff to keep, and it be stolen out of the man’s house; if the thief be found, let him pay double. If the thief be not found, then the master of the house shall be brought unto the judges, to see whether he have put his hand unto his neighbour’s goods."
     },
     {
-      "id": "mitzvah-058",
-      "number": 58,
-      "reference": "Exodus 22:9",
+      "id": "mitzvah-057",
+      "number": 57,
+      "reference": "Exodus 22:8",
       "reading": "Exodus 22:9",
       "examples": [
         {
           "id": "instruction",
-          "question": "A household asks where it can read the instruction cited by a messenger. The law register points to Exodus 22:9. What should the scribe or elder consult for the wording?",
+          "question": "A camp scribe is preparing a teaching for the next assembly. The law register points to Exodus 22:9. What should the scribe or elder consult for the wording?",
           "answer": "source"
         },
         {
           "id": "application",
-          "question": "A claimant presents the citation, but the accused disputes what happened. The petition cites Exodus 22:9. How should the elders proceed?",
+          "question": "Two elders agree on the cited passage but dispute whose account of the incident is reliable. The petition cites Exodus 22:9. How should the elders proceed?",
           "answer": "hear"
         }
       ],
       "excerpt": "For all manner of trespass, whether it be for ox, for ass, for sheep, for raiment, or for any manner of lost thing, which another challengeth to be his, the cause of both parties shall come before the judges; and whom the judges shall condemn, he shall pay double unto his neighbour."
     },
     {
-      "id": "mitzvah-059",
-      "number": 59,
-      "reference": "Exodus 22:13",
-      "reading": "Exodus 22:13",
+      "id": "mitzvah-058",
+      "number": 58,
+      "reference": "Exodus 22:9",
+      "reading": "Exodus 22:10–13",
       "examples": [
         {
           "id": "instruction",
-          "question": "A teacher wants to check a rule before recording it for the next generation. The law register points to Exodus 22:13. What should the scribe or elder consult for the wording?",
+          "question": "A household asks where it can read the instruction cited by a messenger. The law register points to Exodus 22:10–13. What should the scribe or elder consult for the wording?",
           "answer": "source"
         },
         {
           "id": "application",
-          "question": "The council has heard an accusation citing this law. A witness who could clarify the facts has yet to be heard. The petition cites Exodus 22:13. How should the elders proceed?",
+          "question": "A claimant presents the citation, but the accused disputes what happened. The petition cites Exodus 22:10–13. How should the elders proceed?",
           "answer": "hear"
         }
       ],
-      "excerpt": "If it be torn in pieces, then let him bring it for witness, and he shall not make good that which was torn."
+      "excerpt": "If a man deliver unto his neighbour an ass, or an ox, or a sheep, or any beast, to keep; and it die, or be hurt, or driven away, no man seeing it: Then shall an oath of the LORD be between them both, that he hath not put his hand unto his neighbour’s goods; and the owner of it shall accept thereof, and he shall not make it good. And if it be stolen from him, he shall make restitution unto the owner thereof. If it be torn in pieces, then let him bring it for witness, and he shall not make good that which was torn."
+    },
+    {
+      "id": "mitzvah-059",
+      "number": 59,
+      "reference": "Exodus 22:13",
+      "reading": "Exodus 22:14–15",
+      "examples": [
+        {
+          "id": "instruction",
+          "question": "A teacher wants to check a rule before recording it for the next generation. The law register points to Exodus 22:14–15. What should the scribe or elder consult for the wording?",
+          "answer": "source"
+        },
+        {
+          "id": "application",
+          "question": "The council has heard an accusation citing this law. A witness who could clarify the facts has yet to be heard. The petition cites Exodus 22:14–15. How should the elders proceed?",
+          "answer": "hear"
+        }
+      ],
+      "excerpt": "And if a man borrow ought of his neighbour, and it be hurt, or die, the owner thereof being not with it, he shall surely make it good. But if the owner thereof be with it, he shall not make it good: if it be an hired thing, it came for his hire."
     },
     {
       "id": "mitzvah-060",
       "number": 60,
       "reference": "Exodus 22:15",
-      "reading": "Exodus 22:15",
+      "reading": "Exodus 22:16–17",
       "examples": [
         {
           "id": "instruction",
-          "question": "A camp scribe is preparing a teaching for the next assembly. The law register points to Exodus 22:15. What should the scribe or elder consult for the wording?",
+          "question": "A camp scribe is preparing a teaching for the next assembly. The law register points to Exodus 22:16–17. What should the scribe or elder consult for the wording?",
           "answer": "source"
         },
         {
           "id": "application",
-          "question": "Two elders agree on the cited passage but dispute whose account of the incident is reliable. The petition cites Exodus 22:15. How should the elders proceed?",
+          "question": "Two elders agree on the cited passage but dispute whose account of the incident is reliable. The petition cites Exodus 22:16–17. How should the elders proceed?",
           "answer": "hear"
         }
       ],
-      "excerpt": "But if the owner thereof be with it, he shall not make it good: if it be an hired thing , it came for his hire."
+      "excerpt": "And if a man entice a maid that is not betrothed, and lie with her, he shall surely endow her to be his wife. If her father utterly refuse to give her unto him, he shall pay money according to the dowry of virgins."
     },
     {
       "id": "mitzvah-061",
       "number": 61,
       "reference": "Exodus 22:17",
-      "reading": "Exodus 22:17",
+      "reading": "Exodus 22:18",
       "examples": [
         {
           "id": "instruction",
-          "question": "A household asks where it can read the instruction cited by a messenger. The law register points to Exodus 22:17. What should the scribe or elder consult for the wording?",
+          "question": "A household asks where it can read the instruction cited by a messenger. The law register points to Exodus 22:18. What should the scribe or elder consult for the wording?",
           "answer": "source"
         },
         {
           "id": "application",
-          "question": "A claimant presents the citation, but the accused disputes what happened. The petition cites Exodus 22:17. How should the elders proceed?",
+          "question": "A claimant presents the citation, but the accused disputes what happened. The petition cites Exodus 22:18. How should the elders proceed?",
           "answer": "hear"
         }
       ],
-      "excerpt": "If her father utterly refuse to give her unto him, he shall pay money according to the dowry of virgins."
+      "excerpt": "Thou shalt not suffer a witch to live."
     },
     {
       "id": "mitzvah-062",
       "number": 62,
       "reference": "Exodus 22:20",
-      "reading": "Exodus 22:20",
-      "examples": [
-        {
-          "id": "instruction",
-          "question": "A teacher wants to check a rule before recording it for the next generation. The law register points to Exodus 22:20. What should the scribe or elder consult for the wording?",
-          "answer": "source"
-        },
-        {
-          "id": "application",
-          "question": "The council has heard an accusation citing this law. A witness who could clarify the facts has yet to be heard. The petition cites Exodus 22:20. How should the elders proceed?",
-          "answer": "hear"
-        }
-      ],
-      "excerpt": "He that sacrificeth unto any god, save unto the LORD only, he shall be utterly destroyed."
-    },
-    {
-      "id": "mitzvah-063",
-      "number": 63,
-      "reference": "Exodus 22:20",
-      "reading": "Exodus 22:20",
-      "examples": [
-        {
-          "id": "instruction",
-          "question": "A camp scribe is preparing a teaching for the next assembly. The law register points to Exodus 22:20. What should the scribe or elder consult for the wording?",
-          "answer": "source"
-        },
-        {
-          "id": "application",
-          "question": "Two elders agree on the cited passage but dispute whose account of the incident is reliable. The petition cites Exodus 22:20. How should the elders proceed?",
-          "answer": "hear"
-        }
-      ],
-      "excerpt": "He that sacrificeth unto any god, save unto the LORD only, he shall be utterly destroyed."
-    },
-    {
-      "id": "mitzvah-064",
-      "number": 64,
-      "reference": "Exodus 22:21",
       "reading": "Exodus 22:21",
       "examples": [
         {
           "id": "instruction",
-          "question": "A household asks where it can read the instruction cited by a messenger. The law register points to Exodus 22:21. What should the scribe or elder consult for the wording?",
+          "question": "A teacher wants to check a rule before recording it for the next generation. The law register points to Exodus 22:21. What should the scribe or elder consult for the wording?",
           "answer": "source"
         },
         {
           "id": "application",
-          "question": "A claimant presents the citation, but the accused disputes what happened. The petition cites Exodus 22:21. How should the elders proceed?",
+          "question": "The council has heard an accusation citing this law. A witness who could clarify the facts has yet to be heard. The petition cites Exodus 22:21. How should the elders proceed?",
           "answer": "hear"
         }
       ],
       "excerpt": "Thou shalt neither vex a stranger, nor oppress him: for ye were strangers in the land of Egypt."
     },
     {
-      "id": "mitzvah-065",
-      "number": 65,
-      "reference": "Exodus 22:24",
-      "reading": "Exodus 22:24",
+      "id": "mitzvah-063",
+      "number": 63,
+      "reference": "Exodus 22:20",
+      "reading": "Exodus 22:21",
       "examples": [
         {
           "id": "instruction",
-          "question": "A teacher wants to check a rule before recording it for the next generation. The law register points to Exodus 22:24. What should the scribe or elder consult for the wording?",
+          "question": "A camp scribe is preparing a teaching for the next assembly. The law register points to Exodus 22:21. What should the scribe or elder consult for the wording?",
           "answer": "source"
         },
         {
           "id": "application",
-          "question": "The council has heard an accusation citing this law. A witness who could clarify the facts has yet to be heard. The petition cites Exodus 22:24. How should the elders proceed?",
+          "question": "Two elders agree on the cited passage but dispute whose account of the incident is reliable. The petition cites Exodus 22:21. How should the elders proceed?",
           "answer": "hear"
         }
       ],
-      "excerpt": "And my wrath shall wax hot, and I will kill you with the sword; and your wives shall be widows, and your children fatherless."
+      "excerpt": "Thou shalt neither vex a stranger, nor oppress him: for ye were strangers in the land of Egypt."
+    },
+    {
+      "id": "mitzvah-064",
+      "number": 64,
+      "reference": "Exodus 22:21",
+      "reading": "Exodus 22:22",
+      "examples": [
+        {
+          "id": "instruction",
+          "question": "A household asks where it can read the instruction cited by a messenger. The law register points to Exodus 22:22. What should the scribe or elder consult for the wording?",
+          "answer": "source"
+        },
+        {
+          "id": "application",
+          "question": "A claimant presents the citation, but the accused disputes what happened. The petition cites Exodus 22:22. How should the elders proceed?",
+          "answer": "hear"
+        }
+      ],
+      "excerpt": "Ye shall not afflict any widow, or fatherless child."
+    },
+    {
+      "id": "mitzvah-065",
+      "number": 65,
+      "reference": "Exodus 22:24",
+      "reading": "Exodus 22:25",
+      "examples": [
+        {
+          "id": "instruction",
+          "question": "A teacher wants to check a rule before recording it for the next generation. The law register points to Exodus 22:25. What should the scribe or elder consult for the wording?",
+          "answer": "source"
+        },
+        {
+          "id": "application",
+          "question": "The council has heard an accusation citing this law. A witness who could clarify the facts has yet to be heard. The petition cites Exodus 22:25. How should the elders proceed?",
+          "answer": "hear"
+        }
+      ],
+      "excerpt": "If thou lend money to any of my people that is poor by thee, thou shalt not be to him as an usurer, neither shalt thou lay upon him usury."
     },
     {
       "id": "mitzvah-066",
       "number": 66,
       "reference": "Exodus 22:24",
-      "reading": "Exodus 22:24",
+      "reading": "Exodus 22:25",
       "examples": [
         {
           "id": "instruction",
-          "question": "A camp scribe is preparing a teaching for the next assembly. The law register points to Exodus 22:24. What should the scribe or elder consult for the wording?",
+          "question": "A camp scribe is preparing a teaching for the next assembly. The law register points to Exodus 22:25. What should the scribe or elder consult for the wording?",
           "answer": "source"
         },
         {
           "id": "application",
-          "question": "Two elders agree on the cited passage but dispute whose account of the incident is reliable. The petition cites Exodus 22:24. How should the elders proceed?",
+          "question": "Two elders agree on the cited passage but dispute whose account of the incident is reliable. The petition cites Exodus 22:25. How should the elders proceed?",
           "answer": "hear"
         }
       ],
-      "excerpt": "And my wrath shall wax hot, and I will kill you with the sword; and your wives shall be widows, and your children fatherless."
+      "excerpt": "If thou lend money to any of my people that is poor by thee, thou shalt not be to him as an usurer, neither shalt thou lay upon him usury."
     },
     {
       "id": "mitzvah-067",
       "number": 67,
       "reference": "Exodus 22:24",
-      "reading": "Exodus 22:24",
+      "reading": "Exodus 22:25",
       "examples": [
         {
           "id": "instruction",
-          "question": "A household asks where it can read the instruction cited by a messenger. The law register points to Exodus 22:24. What should the scribe or elder consult for the wording?",
+          "question": "A household asks where it can read the instruction cited by a messenger. The law register points to Exodus 22:25. What should the scribe or elder consult for the wording?",
           "answer": "source"
         },
         {
           "id": "application",
-          "question": "A claimant presents the citation, but the accused disputes what happened. The petition cites Exodus 22:24. How should the elders proceed?",
+          "question": "A claimant presents the citation, but the accused disputes what happened. The petition cites Exodus 22:25. How should the elders proceed?",
           "answer": "hear"
         }
       ],
-      "excerpt": "And my wrath shall wax hot, and I will kill you with the sword; and your wives shall be widows, and your children fatherless."
+      "excerpt": "If thou lend money to any of my people that is poor by thee, thou shalt not be to him as an usurer, neither shalt thou lay upon him usury."
     },
     {
       "id": "mitzvah-068",
       "number": 68,
       "reference": "Exodus 22:27",
-      "reading": "Exodus 22:27",
-      "examples": [
-        {
-          "id": "instruction",
-          "question": "A teacher wants to check a rule before recording it for the next generation. The law register points to Exodus 22:27. What should the scribe or elder consult for the wording?",
-          "answer": "source"
-        },
-        {
-          "id": "application",
-          "question": "The council has heard an accusation citing this law. A witness who could clarify the facts has yet to be heard. The petition cites Exodus 22:27. How should the elders proceed?",
-          "answer": "hear"
-        }
-      ],
-      "excerpt": "For that is his covering only, it is his raiment for his skin: wherein shall he sleep? and it shall come to pass, when he crieth unto me, that I will hear; for I am gracious."
-    },
-    {
-      "id": "mitzvah-069",
-      "number": 69,
-      "reference": "Exodus 22:27",
-      "reading": "Exodus 22:27",
-      "examples": [
-        {
-          "id": "instruction",
-          "question": "A camp scribe is preparing a teaching for the next assembly. The law register points to Exodus 22:27. What should the scribe or elder consult for the wording?",
-          "answer": "source"
-        },
-        {
-          "id": "application",
-          "question": "Two elders agree on the cited passage but dispute whose account of the incident is reliable. The petition cites Exodus 22:27. How should the elders proceed?",
-          "answer": "hear"
-        }
-      ],
-      "excerpt": "For that is his covering only, it is his raiment for his skin: wherein shall he sleep? and it shall come to pass, when he crieth unto me, that I will hear; for I am gracious."
-    },
-    {
-      "id": "mitzvah-070",
-      "number": 70,
-      "reference": "Exodus 22:27",
-      "reading": "Exodus 22:27",
-      "examples": [
-        {
-          "id": "instruction",
-          "question": "A household asks where it can read the instruction cited by a messenger. The law register points to Exodus 22:27. What should the scribe or elder consult for the wording?",
-          "answer": "source"
-        },
-        {
-          "id": "application",
-          "question": "A claimant presents the citation, but the accused disputes what happened. The petition cites Exodus 22:27. How should the elders proceed?",
-          "answer": "hear"
-        }
-      ],
-      "excerpt": "For that is his covering only, it is his raiment for his skin: wherein shall he sleep? and it shall come to pass, when he crieth unto me, that I will hear; for I am gracious."
-    },
-    {
-      "id": "mitzvah-071",
-      "number": 71,
-      "reference": "Exodus 22:28",
       "reading": "Exodus 22:28",
       "examples": [
         {
@@ -1312,23 +1257,80 @@
       "excerpt": "Thou shalt not revile the gods, nor curse the ruler of thy people."
     },
     {
-      "id": "mitzvah-072",
-      "number": 72,
-      "reference": "Exodus 22:30",
-      "reading": "Exodus 22:30",
+      "id": "mitzvah-069",
+      "number": 69,
+      "reference": "Exodus 22:27",
+      "reading": "Exodus 22:28",
       "examples": [
         {
           "id": "instruction",
-          "question": "A camp scribe is preparing a teaching for the next assembly. The law register points to Exodus 22:30. What should the scribe or elder consult for the wording?",
+          "question": "A camp scribe is preparing a teaching for the next assembly. The law register points to Exodus 22:28. What should the scribe or elder consult for the wording?",
           "answer": "source"
         },
         {
           "id": "application",
-          "question": "Two elders agree on the cited passage but dispute whose account of the incident is reliable. The petition cites Exodus 22:30. How should the elders proceed?",
+          "question": "Two elders agree on the cited passage but dispute whose account of the incident is reliable. The petition cites Exodus 22:28. How should the elders proceed?",
           "answer": "hear"
         }
       ],
-      "excerpt": "Likewise shalt thou do with thine oxen, and with thy sheep: seven days it shall be with his dam; on the eighth day thou shalt give it me."
+      "excerpt": "Thou shalt not revile the gods, nor curse the ruler of thy people."
+    },
+    {
+      "id": "mitzvah-070",
+      "number": 70,
+      "reference": "Exodus 22:27",
+      "reading": "Exodus 22:28",
+      "examples": [
+        {
+          "id": "instruction",
+          "question": "A household asks where it can read the instruction cited by a messenger. The law register points to Exodus 22:28. What should the scribe or elder consult for the wording?",
+          "answer": "source"
+        },
+        {
+          "id": "application",
+          "question": "A claimant presents the citation, but the accused disputes what happened. The petition cites Exodus 22:28. How should the elders proceed?",
+          "answer": "hear"
+        }
+      ],
+      "excerpt": "Thou shalt not revile the gods, nor curse the ruler of thy people."
+    },
+    {
+      "id": "mitzvah-071",
+      "number": 71,
+      "reference": "Exodus 22:28",
+      "reading": "Exodus 22:29",
+      "examples": [
+        {
+          "id": "instruction",
+          "question": "A teacher wants to check a rule before recording it for the next generation. The law register points to Exodus 22:29. What should the scribe or elder consult for the wording?",
+          "answer": "source"
+        },
+        {
+          "id": "application",
+          "question": "The council has heard an accusation citing this law. A witness who could clarify the facts has yet to be heard. The petition cites Exodus 22:29. How should the elders proceed?",
+          "answer": "hear"
+        }
+      ],
+      "excerpt": "Thou shalt not delay to offer the first of thy ripe fruits, and of thy liquors: the firstborn of thy sons shalt thou give unto me."
+    },
+    {
+      "id": "mitzvah-072",
+      "number": 72,
+      "reference": "Exodus 22:30",
+      "reading": "Exodus 22:31",
+      "examples": [
+        {
+          "id": "instruction",
+          "question": "A camp scribe is preparing a teaching for the next assembly. The law register points to Exodus 22:31. What should the scribe or elder consult for the wording?",
+          "answer": "source"
+        },
+        {
+          "id": "application",
+          "question": "Two elders agree on the cited passage but dispute whose account of the incident is reliable. The petition cites Exodus 22:31. How should the elders proceed?",
+          "answer": "hear"
+        }
+      ],
+      "excerpt": "And ye shall be holy men unto me: neither shall ye eat any flesh that is torn of beasts in the field; ye shall cast it to the dogs."
     },
     {
       "id": "mitzvah-073",

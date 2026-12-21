@@ -18,11 +18,13 @@ function addGameTime(hours){
       state.hour = next - 24;
       crossPhases(prev, 24);
       endDay();
+      if (state.mode !== 'playing' || maybeOpenStory()) return;
       crossPhases(0, state.hour);
     } else {
       state.hour = next;
       crossPhases(prev, state.hour);
     }
+    if (state.mode !== 'playing') return;
     remaining -= step;
   }
 }
@@ -100,10 +102,14 @@ function duskMeal(){
   const totals = laborTotals();
   const yields = laborYields(totals);
   const yielded = [];
-  const materials = collectTribalMaterials();
-  for (const kind of TRIBE_RESOURCES){
-    if (materials[kind]) yielded.push(`+${materials[kind]} ${kind} for the camp`);
+  const materials = deliverDailyCrewHarvest();
+  const source = localCampSupply();
+  if (source && source.water === 0){
+    state.faith = clamp(state.faith - 4,0,100);
+    for (const tribe of Object.values(state.tribeStats || {})) tribe.unrest = clamp((tribe.unrest||0)+2,0,100);
+    say(t('The water source is exhausted. Morale is falling; move camp or ask God for water at muster.'));
   }
+  // Resource deliveries are recorded and displayed when the crew plan is confirmed.
   if (yields.faith > 0.05){ state.faith = clamp(state.faith + yields.faith, 0, 100); yielded.push(`+${yields.faith.toFixed(1)} faith`); }
   if (yielded.length) say(t('The tribes finish their assigned work: {list}.', { list: yielded.join(', ') }));
   const sabbath = state.day % 7 === 0;
@@ -123,6 +129,11 @@ function duskMeal(){
   state.campFed = foodShort === 0 && waterShort === 0;
   state.lastFoodShort = foodShort;
   state.lastWaterShort = waterShort;
+  if (!state.trial){
+    state.hunger = foodShort === 0 ? 100 : clamp(state.hunger-foodShort*3,0,100);
+    state.hydration = waterShort === 0 ? 100 : clamp(state.hydration-waterShort*3,0,100);
+    state.waterskin = waterShort === 0 ? 3 : 0;
+  }
 
   if (waterShort > 0){
     state.hydration = clamp(state.hydration - waterShort*0.5, 0, 100);

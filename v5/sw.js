@@ -4,7 +4,7 @@
 /* v3: the judgement court's walkthrough styles were rebuilt (button text was
    nearly invisible against the dark sheet); a fresh cache name forces every
    returning player's browser past the stale cached city-gate scripts. */
-const CACHE = 'manna-iso-judgement-v09';
+const CACHE = 'manna-iso-story-events-v1';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './favicon.ico', './js/iso-core.js', './js/location-map.js', './plugins/three.min.js'];
 
 self.addEventListener('install', (event) => {

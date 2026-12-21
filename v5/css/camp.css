@@ -426,3 +426,22 @@
 #campWorkshop .camp-supply-actions{display:flex;flex-wrap:wrap;justify-content:flex-start;align-items:center;gap:8px;margin-top:0;padding-top:9px;border-top:1px solid #e8b84a33}
 #campWorkshop .camp-supply-actions button{flex:1 1 125px;min-height:34px;padding:6px 10px}
 @media(max-width:500px){#campOverlay #campWorkshop{padding:10px}#campWorkshop .build-buttons{grid-template-columns:1fr}#campWorkshop .camp-build-card{gap:6px 9px}}
+
+/* Story Chronicle uses the existing story modal and the same duotone palette. */
+#eventOverlay .sheet{width:min(850px,95vw);max-height:92dvh}
+#eventOverlay .panel-body{min-height:0;overflow:auto}
+#eventOverlay .event-list{list-style:none;padding-left:0;font-size:inherit}
+#eventOverlay .event-list h3{color:#edc575;margin:12px 0 8px}
+#eventOverlay .event-list p{margin:8px 0;line-height:1.55}
+.story-choice-grid{display:grid;gap:8px}
+.story-option{width:100%;text-align:left;padding:14px;border:1px solid #957139;border-radius:9px;background:#251b12;color:#efdfbf}
+.story-option.selected{border-color:#e8b84a;background:#493419;box-shadow:inset 3px 0 #e8b84a}
+.story-option:focus-visible,#eventChoices button:focus-visible{outline:2px solid #f3ce7e;outline-offset:3px}
+.story-effects{display:flex;flex-wrap:wrap;gap:8px}
+.story-effect{display:flex;gap:12px;align-items:center;border:1px solid #93794166;padding:8px 12px;border-radius:8px;background:#332515}
+.story-effect b{font-variant-numeric:tabular-nums}
+.story-up{color:#c4dc98}.story-down{color:#f6a59b}.story-muted{color:#c2ad8e;font-size:.9em}
+.story-chronicle-item{padding:12px;border-bottom:1px solid #93794166}
+.story-chronicle-item summary{cursor:pointer;color:#edc575}
+.story-icon{display:inline-block;width:1.3em;height:1.3em;vertical-align:-.2em;color:#a67b39;flex:none}
+#eventTitle .story-icon{margin-right:.4em}

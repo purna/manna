@@ -348,101 +348,44 @@
       "id": "mitzvah-130",
       "number": 130,
       "reference": "Leviticus 6:3",
-      "reading": "Leviticus 6:3",
-      "examples": [
-        {
-          "id": "instruction",
-          "question": "A household asks where it can read the instruction cited by a messenger. The law register points to Leviticus 6:3. What should the scribe or elder consult for the wording?",
-          "answer": "source"
-        },
-        {
-          "id": "application",
-          "question": "A claimant presents the citation, but the accused disputes what happened. The petition cites Leviticus 6:3. How should the elders proceed?",
-          "answer": "hear"
-        }
-      ],
-      "excerpt": "Or have found that which was lost, and lieth concerning it, and sweareth falsely; in any of all these that a man doeth, sinning therein:"
-    },
-    {
-      "id": "mitzvah-131",
-      "number": 131,
-      "reference": "Leviticus 6:6",
-      "reading": "Leviticus 6:6",
-      "examples": [
-        {
-          "id": "instruction",
-          "question": "A teacher wants to check a rule before recording it for the next generation. The law register points to Leviticus 6:6. What should the scribe or elder consult for the wording?",
-          "answer": "source"
-        },
-        {
-          "id": "application",
-          "question": "The council has heard an accusation citing this law. A witness who could clarify the facts has yet to be heard. The petition cites Leviticus 6:6. How should the elders proceed?",
-          "answer": "hear"
-        }
-      ],
-      "excerpt": "And he shall bring his trespass offering unto the LORD , a ram without blemish out of the flock, with thy estimation, for a trespass offering, unto the priest:"
-    },
-    {
-      "id": "mitzvah-132",
-      "number": 132,
-      "reference": "Leviticus 6:6",
-      "reading": "Leviticus 6:6",
-      "examples": [
-        {
-          "id": "instruction",
-          "question": "A camp scribe is preparing a teaching for the next assembly. The law register points to Leviticus 6:6. What should the scribe or elder consult for the wording?",
-          "answer": "source"
-        },
-        {
-          "id": "application",
-          "question": "Two elders agree on the cited passage but dispute whose account of the incident is reliable. The petition cites Leviticus 6:6. How should the elders proceed?",
-          "answer": "hear"
-        }
-      ],
-      "excerpt": "And he shall bring his trespass offering unto the LORD , a ram without blemish out of the flock, with thy estimation, for a trespass offering, unto the priest:"
-    },
-    {
-      "id": "mitzvah-133",
-      "number": 133,
-      "reference": "Leviticus 6:9",
-      "reading": "Leviticus 6:9",
-      "examples": [
-        {
-          "id": "instruction",
-          "question": "A household asks where it can read the instruction cited by a messenger. The law register points to Leviticus 6:9. What should the scribe or elder consult for the wording?",
-          "answer": "source"
-        },
-        {
-          "id": "application",
-          "question": "A claimant presents the citation, but the accused disputes what happened. The petition cites Leviticus 6:9. How should the elders proceed?",
-          "answer": "hear"
-        }
-      ],
-      "excerpt": "Command Aaron and his sons, saying, This is the law of the burnt offering: It is the burnt offering, because of the burning upon the altar all night unto the morning, and the fire of the altar shall be burning in it."
-    },
-    {
-      "id": "mitzvah-134",
-      "number": 134,
-      "reference": "Leviticus 6:10",
       "reading": "Leviticus 6:10",
       "examples": [
         {
           "id": "instruction",
-          "question": "A teacher wants to check a rule before recording it for the next generation. The law register points to Leviticus 6:10. What should the scribe or elder consult for the wording?",
+          "question": "A household asks where it can read the instruction cited by a messenger. The law register points to Leviticus 6:10. What should the scribe or elder consult for the wording?",
           "answer": "source"
         },
         {
           "id": "application",
-          "question": "The council has heard an accusation citing this law. A witness who could clarify the facts has yet to be heard. The petition cites Leviticus 6:10. How should the elders proceed?",
+          "question": "A claimant presents the citation, but the accused disputes what happened. The petition cites Leviticus 6:10. How should the elders proceed?",
           "answer": "hear"
         }
       ],
       "excerpt": "And the priest shall put on his linen garment, and his linen breeches shall he put upon his flesh, and take up the ashes which the fire hath consumed with the burnt offering on the altar, and he shall put them beside the altar."
     },
     {
-      "id": "mitzvah-135",
-      "number": 135,
-      "reference": "Leviticus 6:13",
+      "id": "mitzvah-131",
+      "number": 131,
+      "reference": "Leviticus 6:6",
+      "reading": "Leviticus 6:13",
+      "examples": [
+        {
+          "id": "instruction",
+          "question": "A teacher wants to check a rule before recording it for the next generation. The law register points to Leviticus 6:13. What should the scribe or elder consult for the wording?",
+          "answer": "source"
+        },
+        {
+          "id": "application",
+          "question": "The council has heard an accusation citing this law. A witness who could clarify the facts has yet to be heard. The petition cites Leviticus 6:13. How should the elders proceed?",
+          "answer": "hear"
+        }
+      ],
+      "excerpt": "The fire shall ever be burning upon the altar; it shall never go out."
+    },
+    {
+      "id": "mitzvah-132",
+      "number": 132,
+      "reference": "Leviticus 6:6",
       "reading": "Leviticus 6:13",
       "examples": [
         {
@@ -459,9 +402,9 @@
       "excerpt": "The fire shall ever be burning upon the altar; it shall never go out."
     },
     {
-      "id": "mitzvah-136",
-      "number": 136,
-      "reference": "Leviticus 6:16",
+      "id": "mitzvah-133",
+      "number": 133,
+      "reference": "Leviticus 6:9",
       "reading": "Leviticus 6:16",
       "examples": [
         {
@@ -478,42 +421,99 @@
       "excerpt": "And the remainder thereof shall Aaron and his sons eat: with unleavened bread shall it be eaten in the holy place; in the court of the tabernacle of the congregation they shall eat it."
     },
     {
-      "id": "mitzvah-137",
-      "number": 137,
-      "reference": "Leviticus 6:18",
-      "reading": "Leviticus 6:18",
+      "id": "mitzvah-134",
+      "number": 134,
+      "reference": "Leviticus 6:10",
+      "reading": "Leviticus 6:17",
       "examples": [
         {
           "id": "instruction",
-          "question": "A teacher wants to check a rule before recording it for the next generation. The law register points to Leviticus 6:18. What should the scribe or elder consult for the wording?",
+          "question": "A teacher wants to check a rule before recording it for the next generation. The law register points to Leviticus 6:17. What should the scribe or elder consult for the wording?",
           "answer": "source"
         },
         {
           "id": "application",
-          "question": "The council has heard an accusation citing this law. A witness who could clarify the facts has yet to be heard. The petition cites Leviticus 6:18. How should the elders proceed?",
+          "question": "The council has heard an accusation citing this law. A witness who could clarify the facts has yet to be heard. The petition cites Leviticus 6:17. How should the elders proceed?",
           "answer": "hear"
         }
       ],
-      "excerpt": "All the males among the children of Aaron shall eat of it. It shall be a statute for ever in your generations concerning the offerings of the LORD made by fire: every one that toucheth them shall be holy."
+      "excerpt": "It shall not be baken with leaven. I have given it unto them for their portion of my offerings made by fire; it is most holy, as is the sin offering, and as the trespass offering."
+    },
+    {
+      "id": "mitzvah-135",
+      "number": 135,
+      "reference": "Leviticus 6:13",
+      "reading": "Leviticus 6:20",
+      "examples": [
+        {
+          "id": "instruction",
+          "question": "A camp scribe is preparing a teaching for the next assembly. The law register points to Leviticus 6:20. What should the scribe or elder consult for the wording?",
+          "answer": "source"
+        },
+        {
+          "id": "application",
+          "question": "Two elders agree on the cited passage but dispute whose account of the incident is reliable. The petition cites Leviticus 6:20. How should the elders proceed?",
+          "answer": "hear"
+        }
+      ],
+      "excerpt": "This is the offering of Aaron and of his sons, which they shall offer unto the LORD in the day when he is anointed; the tenth part of an ephah of fine flour for a meat offering perpetual, half of it in the morning, and half thereof at night."
+    },
+    {
+      "id": "mitzvah-136",
+      "number": 136,
+      "reference": "Leviticus 6:16",
+      "reading": "Leviticus 6:23",
+      "examples": [
+        {
+          "id": "instruction",
+          "question": "A household asks where it can read the instruction cited by a messenger. The law register points to Leviticus 6:23. What should the scribe or elder consult for the wording?",
+          "answer": "source"
+        },
+        {
+          "id": "application",
+          "question": "A claimant presents the citation, but the accused disputes what happened. The petition cites Leviticus 6:23. How should the elders proceed?",
+          "answer": "hear"
+        }
+      ],
+      "excerpt": "For every meat offering for the priest shall be wholly burnt: it shall not be eaten."
+    },
+    {
+      "id": "mitzvah-137",
+      "number": 137,
+      "reference": "Leviticus 6:18",
+      "reading": "Leviticus 6:25",
+      "examples": [
+        {
+          "id": "instruction",
+          "question": "A teacher wants to check a rule before recording it for the next generation. The law register points to Leviticus 6:25. What should the scribe or elder consult for the wording?",
+          "answer": "source"
+        },
+        {
+          "id": "application",
+          "question": "The council has heard an accusation citing this law. A witness who could clarify the facts has yet to be heard. The petition cites Leviticus 6:25. How should the elders proceed?",
+          "answer": "hear"
+        }
+      ],
+      "excerpt": "Speak unto Aaron and to his sons, saying, This is the law of the sin offering: In the place where the burnt offering is killed shall the sin offering be killed before the LORD: it is most holy."
     },
     {
       "id": "mitzvah-138",
       "number": 138,
       "reference": "Leviticus 6:23",
-      "reading": "Leviticus 6:23",
+      "reading": "Leviticus 6:30",
       "examples": [
         {
           "id": "instruction",
-          "question": "A camp scribe is preparing a teaching for the next assembly. The law register points to Leviticus 6:23. What should the scribe or elder consult for the wording?",
+          "question": "A camp scribe is preparing a teaching for the next assembly. The law register points to Leviticus 6:30. What should the scribe or elder consult for the wording?",
           "answer": "source"
         },
         {
           "id": "application",
-          "question": "Two elders agree on the cited passage but dispute whose account of the incident is reliable. The petition cites Leviticus 6:23. How should the elders proceed?",
+          "question": "Two elders agree on the cited passage but dispute whose account of the incident is reliable. The petition cites Leviticus 6:30. How should the elders proceed?",
           "answer": "hear"
         }
       ],
-      "excerpt": "For every meat offering for the priest shall be wholly burnt: it shall not be eaten."
+      "excerpt": "And no sin offering, whereof any of the blood is brought into the tabernacle of the congregation to reconcile withal in the holy place, shall be eaten: it shall be burnt in the fire."
     },
     {
       "id": "mitzvah-139",

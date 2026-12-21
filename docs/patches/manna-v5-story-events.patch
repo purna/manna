@@ -1,0 +1,2158 @@
+diff --git a/v5/ARCHITECTURE.md b/v5/ARCHITECTURE.md
+--- a/v5/ARCHITECTURE.md
++++ b/v5/ARCHITECTURE.md
+@@ -99,3 +99,19 @@
+ - Terrain, characters and landmarks are procedural Three.js geometry. Blender `.blend`/`.glb` assets in `models/` remain available for future runtime integration.
+ - Published paths kept stable: `assets/audio/`, `fonts/`, `js/tribes.json`, `plugins/`, `favicon.ico`.
+ - The Vite config copies those runtime assets into `dist/` on build.
++
++## V5.2.5 — Story Chronicle
++
++`js/game/00-story-data.js` defines the 66 authored dates and numeric decisions;
++`00-story-core.js` is the pure chronological scheduler, save migration and
++bounded effects model. `20-story-events.js` renders the shared event overlay,
++persists pending/confirmed/acknowledged phases under the existing save lock,
++and opens the read-only Camp Chronicle. The day loop checks for due events
++before work; location arrival no longer triggers or ends the story.
++The single authoritative morale metric is 100 minus tribal unrest. A separate
++per-tribe health value responds to story choices and daily food/water conditions,
++and can strain growth; existing player survival health remains unchanged by
++story health effects. Both event languages are under `locales/events/`; the
++normal Vite asset copy and revision hashing include them. Legacy flags are
++preserved, earlier missed events become read-only recaps, and no historical
++reward or penalty is replayed.
+diff --git a/v5/CHANGELOG.md b/v5/CHANGELOG.md
+--- a/v5/CHANGELOG.md
++++ b/v5/CHANGELOG.md
+@@ -1,4 +1,11 @@
+ # MANNA — Changelog
++
++## v2.5.0 — Story Chronicle (development)
++
++- Added 66 ordered narrative decisions over the 40-year calendar, separated gameplay data from English/Spanish text in `locales/events`, and added a Camp Chronicle.
++- Story decisions affect existing unrest, tribal health and faith, with save migration, outcome persistence and one-time relief; final victory is no longer bound to arriving at a station.
++- Kept fragments as a locale-independent extraction worksheet. Browser and balance verification remain outstanding.
++
+ 
+ - For crew-only collection, one crew now yields one resource unit normally (manna doubles on the sixth day and is absent on the Sabbath; court modifiers still apply). Default deliveries go to the camp unless a player sets a household contribution.
+ 
+diff --git a/v5/FEATURES.md b/v5/FEATURES.md
+--- a/v5/FEATURES.md
++++ b/v5/FEATURES.md
+@@ -92,3 +92,5 @@
+ Verification: `npm test` 40/40; `npm run build` passes; live smoke of raid,
+ retaliation raid (recovery) and the scheduled Rephidim assault through the war
+ council; save round-trip of raiderCamp/pendingSiegeRaid.
++
++| Story Chronicle and linear wilderness events | Implemented (browser verification pending) | 66 chronological milestones with EN/ES localized decisions, one-time effects on tribal morale/health/faith, persisted outcomes, read-only Chronicle, final Jordan epilogue at year 40. | `tests/story-events.test.mjs`; complete calendar simulated. | Play new and migrated journeys in both languages; tune impact sizes and long quiet years. |
+diff --git a/v5/IMPROVEMENTS.md b/v5/IMPROVEMENTS.md
+--- a/v5/IMPROVEMENTS.md
++++ b/v5/IMPROVEMENTS.md
+@@ -53,3 +53,9 @@
+ - [ ] **Instancing/LOD** for station stones, palms and rocks on mobile.
+ - [ ] **Automated browser smoke test** once preview automation is reliable.
+ - [ ] **Performance budget**: measure station/camp crowd cost on low-end devices.
++
++## Story Chronicle follow-up
++
++- [ ] Live English/Spanish playthrough of new and migrated saves, including court and muster transitions, compact screens and end-of-campaign.
++- [ ] Refactor remaining `locales/fragments` markup/concatenation call sites to placeholder-based normal translations; do not translate the shared extraction worksheet directly.
++- [ ] Review story-specific names on map and battle dossiers against historical timeline; geography/encounter mechanics remain independent of story.
+diff --git a/v5/TESTING.md b/v5/TESTING.md
+--- a/v5/TESTING.md
++++ b/v5/TESTING.md
+@@ -60,3 +60,8 @@
+ - Browser preview automation in this environment timed out; the overhaul is verified by build + 26 Node tests and static reference checks, not a recorded browser session.
+ - Runtime GLB loading is still not wired; all world visuals are procedural.
+ - Balance has not been playtested across a full 40-year run.
++
++- `tests/story-events.test.mjs` — 66 unique dates, paired English/Spanish keys,
++  complete 3,360-day scheduler simulation, strict ordering, bounded effects,
++  legacy migration, reload before/after decision, one-time water relief and
++  classic-script integration. Browser playthrough remains a separate check.
+diff --git a/v5/css/camp.css b/v5/css/camp.css
+--- a/v5/css/camp.css
++++ b/v5/css/camp.css
+@@ -426,3 +426,22 @@
+ #campWorkshop .camp-supply-actions{display:flex;flex-wrap:wrap;justify-content:flex-start;align-items:center;gap:8px;margin-top:0;padding-top:9px;border-top:1px solid #e8b84a33}
+ #campWorkshop .camp-supply-actions button{flex:1 1 125px;min-height:34px;padding:6px 10px}
+ @media(max-width:500px){#campOverlay #campWorkshop{padding:10px}#campWorkshop .build-buttons{grid-template-columns:1fr}#campWorkshop .camp-build-card{gap:6px 9px}}
++
++/* Story Chronicle uses the existing story modal and the same duotone palette. */
++#eventOverlay .sheet{width:min(850px,95vw);max-height:92dvh}
++#eventOverlay .panel-body{min-height:0;overflow:auto}
++#eventOverlay .event-list{list-style:none;padding-left:0;font-size:inherit}
++#eventOverlay .event-list h3{color:#edc575;margin:12px 0 8px}
++#eventOverlay .event-list p{margin:8px 0;line-height:1.55}
++.story-choice-grid{display:grid;gap:8px}
++.story-option{width:100%;text-align:left;padding:14px;border:1px solid #957139;border-radius:9px;background:#251b12;color:#efdfbf}
++.story-option.selected{border-color:#e8b84a;background:#493419;box-shadow:inset 3px 0 #e8b84a}
++.story-option:focus-visible,#eventChoices button:focus-visible{outline:2px solid #f3ce7e;outline-offset:3px}
++.story-effects{display:flex;flex-wrap:wrap;gap:8px}
++.story-effect{display:flex;gap:12px;align-items:center;border:1px solid #93794166;padding:8px 12px;border-radius:8px;background:#332515}
++.story-effect b{font-variant-numeric:tabular-nums}
++.story-up{color:#c4dc98}.story-down{color:#f6a59b}.story-muted{color:#c2ad8e;font-size:.9em}
++.story-chronicle-item{padding:12px;border-bottom:1px solid #93794166}
++.story-chronicle-item summary{cursor:pointer;color:#edc575}
++.story-icon{display:inline-block;width:1.3em;height:1.3em;vertical-align:-.2em;color:#a67b39;flex:none}
++#eventTitle .story-icon{margin-right:.4em}
+diff --git a/v5/index.html b/v5/index.html
+--- a/v5/index.html
++++ b/v5/index.html
+@@ -208,7 +208,7 @@
+ </div>
+ 
+ <!-- Story event -->
+-<div class="overlay" id="eventOverlay">
++<div class="overlay" id="eventOverlay" role="dialog" aria-modal="true" aria-labelledby="eventTitle">
+   <div class="sheet">
+     <div class="kicker" id="eventKicker"></div>
+     <h2 id="eventTitle"></h2>
+@@ -534,6 +534,7 @@
+     </div>
+     <div class="camp-return panel-footer">
+       <div class="return-divider" aria-hidden="true"></div>
++      <button id="campStoryChronicle" type="button" data-i18n="story.chronicle">Story Chronicle</button>
+       <button class="primary" id="campClose" data-i18n="Return">Return</button>
+     </div>
+   </div>
+@@ -827,6 +828,8 @@
+ <script src="city-gate/js/boot.js"></script>
+ <script src="city-gate/js/localization.js"></script>
+ <script src="city-gate/js/walkthrough.js"></script>
++<script src="js/game/00-story-data.js"></script>
++<script src="js/game/00-story-core.js"></script>
+ <script src="js/game/01-boot-core.js"></script>
+ <script src="js/game/02-engine.js"></script>
+ <script src="js/game/03-world.js"></script>
+@@ -844,6 +847,7 @@
+ <script src="js/game/15-hud.js"></script>
+ <script src="js/game/16-input.js"></script>
+ <script src="js/game/17-overlays.js"></script>
++<script src="js/game/20-story-events.js"></script>
+ <script src="js/game/18-loop.js"></script>
+ <script src="js/game/19-muster.js"></script>
+ </body>
+diff --git a/v5/js/i18n.js b/v5/js/i18n.js
+--- a/v5/js/i18n.js
++++ b/v5/js/i18n.js
+@@ -16,16 +16,18 @@
+   locale: 'en',
+   catalogs: { en: {} },   // lang -> merged domain map
+   available: {},          // lang -> { name, files }
+-  ready: null             // promise resolved once the startup locale loads
++  ready: null,            // promise resolved once the startup locale loads
++  eventsReady: false, events: {}
+ };
+ 
+ const I18N_LANG_KEY = 'manna-locale';
+ 
+ function t(text, vars){
+   let out = text;
++  if (typeof text === 'string' && text.startsWith('story.')) out = I18N.events[I18N.locale]?.[text] ?? I18N.events.en?.[text] ?? text;
+   const lang = I18N.catalogs[I18N.locale];
+   if (lang && lang[text] != null) out = lang[text];
+-  else if (I18N.locale !== 'en' && lang) out = lang[text] != null ? lang[text] : text;
++  else if (I18N.locale !== 'en' && lang && lang[text] != null) out = lang[text];
+   if (vars){
+     // Plural convention: a '{n} x[one]' variant holds the singular form.
+     if (vars.n === 1 && lang){
+@@ -67,10 +69,43 @@
+   I18N.catalogs[lang] = merged;
+ }
+ 
++async function i18nLoadEvents(lang){
++  const path = I18N.available[lang]?.events;
++  if (!path) return false;
++  try {
++    const res = await fetch('locales/' + path);
++    if (!res.ok) return false;
++    const data = await res.json();
++    // Require the full English story catalog; localized fields fall back to it.
++    if (!data || typeof data !== 'object' || !data['story.chronicle']) return false;
++    if (lang === 'en' && typeof STORY_SEQUENCE !== 'undefined'){
++      for (const event of STORY_SEQUENCE){
++        for (const key of ['title','intro','reveal','reference',...event.choices.map(c=>c.id)]){
++          if (typeof data['story.'+event.id+'.'+key] !== 'string') return false;
++        }
++      }
++    }
++    I18N.events[lang] = data;
++    return true;
++  } catch { return false; }
++}
++I18N.reloadEvents = async () => {
++  if (!I18N.available.en){
++    try {
++      const res = await fetch('locales/locales.json');
++      if (res.ok) I18N.available = await res.json();
++    } catch {}
++  }
++  I18N.eventsReady = await i18nLoadEvents('en');
++  if (I18N.locale !== 'en') await i18nLoadEvents(I18N.locale);
++  return I18N.eventsReady;
++};
++
+ async function i18nSetLocale(lang){
+   if (!I18N.available[lang]) return;
+   if (!I18N.catalogs[lang]) await i18nLoad(lang);
+   I18N.locale = lang;
++  if (!I18N.events[lang]) await i18nLoadEvents(lang);
+   document.documentElement.lang = lang;
+   try { localStorage.setItem(I18N_LANG_KEY, lang); } catch {}
+   i18nApplyDOM();
+@@ -82,7 +117,7 @@
+ I18N._listeners = [];
+ 
+ /* Boot: read the manifest, restore the saved language, preload its strings. */
+-(async function i18nBoot(){
++I18N.ready = (async function i18nBoot(){
+   try {
+     const res = await fetch('locales/locales.json');
+     if (res.ok) I18N.available = await res.json();
+@@ -98,5 +133,6 @@
+     try { localStorage.setItem(I18N_LANG_KEY, saved); } catch {}
+     i18nApplyDOM();
+   }
+-  I18N.ready = Promise.resolve();
++  await I18N.reloadEvents();
++  i18nApplyDOM();
+ })();
+diff --git a/v5/js/game/00-story-data.js b/v5/js/game/00-story-data.js
+new file mode 100644
+--- /dev/null
++++ b/v5/js/game/00-story-data.js
+@@ -0,0 +1,69 @@
++/* Chronological gameplay registry. Narrative and labels: locales/events/{en,es}.json. */
++const STORY_SEQUENCE = [
++  {"id": "exodus-passover", "day": 1, "choices": [{"id": "support", "morale": 5, "health": 0, "faith": 4}, {"id": "neglect", "morale": -5, "health": 0, "faith": -3}]},
++  {"id": "red-sea", "day": 2, "choices": [{"id": "support", "morale": 5, "health": 2, "faith": 2}, {"id": "neglect", "morale": -6, "health": -2, "faith": -2}]},
++  {"id": "marah", "day": 3, "choices": [{"id": "support", "morale": 4, "health": 5, "faith": 2}, {"id": "neglect", "morale": -5, "health": -4, "faith": -2}]},
++  {"id": "elim", "day": 4, "choices": [{"id": "support", "morale": 4, "health": 5, "faith": 2}, {"id": "neglect", "morale": -5, "health": -4, "faith": -2}]},
++  {"id": "manna", "day": 8, "choices": [{"id": "support", "morale": 4, "health": 5, "faith": 2}, {"id": "neglect", "morale": -5, "health": -4, "faith": -2}]},
++  {"id": "sabbath-manna", "day": 9, "choices": [{"id": "support", "morale": 5, "health": 0, "faith": 4}, {"id": "neglect", "morale": -5, "health": 0, "faith": -3}]},
++  {"id": "rephidim-rock", "day": 11, "choices": [{"id": "support", "morale": 4, "health": 5, "faith": 2}, {"id": "neglect", "morale": -5, "health": -4, "faith": -2}], "waterRelief": true},
++  {"id": "amalek", "day": 12, "choices": [{"id": "support", "morale": 5, "health": 2, "faith": 2}, {"id": "neglect", "morale": -6, "health": -2, "faith": -2}]},
++  {"id": "jethro", "day": 14, "choices": [{"id": "support", "morale": 5, "health": 0, "faith": 2}, {"id": "neglect", "morale": -6, "health": 0, "faith": -2}]},
++  {"id": "sinai-arrival", "day": 15, "choices": [{"id": "support", "morale": 5, "health": 0, "faith": 4}, {"id": "neglect", "morale": -5, "health": 0, "faith": -3}]},
++  {"id": "commandments", "day": 16, "choices": [{"id": "support", "morale": 5, "health": 0, "faith": 4}, {"id": "neglect", "morale": -5, "health": 0, "faith": -3}]},
++  {"id": "covenant", "day": 17, "choices": [{"id": "support", "morale": 5, "health": 0, "faith": 4}, {"id": "neglect", "morale": -5, "health": 0, "faith": -3}]},
++  {"id": "first-tablets", "day": 18, "choices": [{"id": "support", "morale": 5, "health": 0, "faith": 3}, {"id": "neglect", "morale": -4, "health": 0, "faith": -2}]},
++  {"id": "golden-calf", "day": 24, "choices": [{"id": "support", "morale": 5, "health": 0, "faith": 5}, {"id": "neglect", "morale": -6, "health": 0, "faith": -5}, {"id": "intercede", "morale": 6, "health": 0, "faith": 4}]},
++  {"id": "broken-tablets", "day": 25, "choices": [{"id": "support", "morale": 4, "health": 0, "faith": 3}, {"id": "neglect", "morale": -7, "health": 0, "faith": -3}]},
++  {"id": "intercession", "day": 26, "choices": [{"id": "support", "morale": 5, "health": 0, "faith": 4}, {"id": "neglect", "morale": -5, "health": 0, "faith": -3}]},
++  {"id": "second-tablets", "day": 31, "choices": [{"id": "support", "morale": 6, "health": 0, "faith": 4}, {"id": "neglect", "morale": -2, "health": 0, "faith": 0}]},
++  {"id": "radiant-face", "day": 32, "choices": [{"id": "support", "morale": 5, "health": 2, "faith": 2}, {"id": "neglect", "morale": -6, "health": -2, "faith": -2}]},
++  {"id": "tabernacle-instructions", "day": 36, "choices": [{"id": "support", "morale": 5, "health": 0, "faith": 4}, {"id": "neglect", "morale": -5, "health": 0, "faith": -3}]},
++  {"id": "freewill-offerings", "day": 38, "choices": [{"id": "support", "morale": 5, "health": 0, "faith": 2}, {"id": "neglect", "morale": -6, "health": 0, "faith": -2}]},
++  {"id": "craftsmen", "day": 43, "choices": [{"id": "support", "morale": 5, "health": 0, "faith": 2}, {"id": "neglect", "morale": -6, "health": 0, "faith": -2}]},
++  {"id": "ark", "day": 57, "choices": [{"id": "support", "morale": 5, "health": 0, "faith": 4}, {"id": "neglect", "morale": -5, "health": 0, "faith": -3}]},
++  {"id": "tabernacle-raised", "day": 85, "choices": [{"id": "support", "morale": 5, "health": 0, "faith": 4}, {"id": "neglect", "morale": -5, "health": 0, "faith": -3}]},
++  {"id": "priesthood", "day": 86, "choices": [{"id": "support", "morale": 5, "health": 0, "faith": 4}, {"id": "neglect", "morale": -5, "health": 0, "faith": -3}]},
++  {"id": "nadab-abihu", "day": 87, "choices": [{"id": "support", "morale": 5, "health": 2, "faith": 2}, {"id": "neglect", "morale": -6, "health": -2, "faith": -2}]},
++  {"id": "second-passover", "day": 88, "choices": [{"id": "support", "morale": 5, "health": 0, "faith": 4}, {"id": "neglect", "morale": -5, "health": 0, "faith": -3}]},
++  {"id": "first-census", "day": 92, "choices": [{"id": "support", "morale": 5, "health": 0, "faith": 2}, {"id": "neglect", "morale": -6, "health": 0, "faith": -2}]},
++  {"id": "cloud-departs", "day": 94, "choices": [{"id": "support", "morale": 4, "health": 5, "faith": 2}, {"id": "neglect", "morale": -5, "health": -4, "faith": -2}]},
++  {"id": "taberah", "day": 99, "choices": [{"id": "support", "morale": 5, "health": 0, "faith": 2}, {"id": "neglect", "morale": -6, "health": 0, "faith": -2}]},
++  {"id": "meat-demand", "day": 100, "choices": [{"id": "support", "morale": 5, "health": 0, "faith": 2}, {"id": "neglect", "morale": -6, "health": 0, "faith": -2}]},
++  {"id": "seventy-elders", "day": 101, "choices": [{"id": "support", "morale": 5, "health": 0, "faith": 2}, {"id": "neglect", "morale": -6, "health": 0, "faith": -2}]},
++  {"id": "quail-plague", "day": 102, "choices": [{"id": "support", "morale": 4, "health": 5, "faith": 2}, {"id": "neglect", "morale": -5, "health": -4, "faith": -2}]},
++  {"id": "miriam-aaron", "day": 106, "choices": [{"id": "support", "morale": 5, "health": 2, "faith": 2}, {"id": "neglect", "morale": -6, "health": -2, "faith": -2}]},
++  {"id": "twelve-spies", "day": 113, "choices": [{"id": "support", "morale": 5, "health": 0, "faith": 2}, {"id": "neglect", "morale": -6, "health": 0, "faith": -2}]},
++  {"id": "spies-report", "day": 114, "choices": [{"id": "support", "morale": 5, "health": 0, "faith": 4}, {"id": "neglect", "morale": -5, "health": 0, "faith": -3}]},
++  {"id": "forty-years", "day": 115, "choices": [{"id": "support", "morale": 5, "health": 2, "faith": 2}, {"id": "neglect", "morale": -6, "health": -2, "faith": -2}]},
++  {"id": "failed-invasion", "day": 116, "choices": [{"id": "support", "morale": 4, "health": 5, "faith": 2}, {"id": "neglect", "morale": -5, "health": -4, "faith": -2}]},
++  {"id": "korah-challenge", "day": 792, "choices": [{"id": "support", "morale": 5, "health": 0, "faith": 2}, {"id": "neglect", "morale": -6, "health": 0, "faith": -2}]},
++  {"id": "ground-opens", "day": 793, "choices": [{"id": "support", "morale": 5, "health": 0, "faith": 2}, {"id": "neglect", "morale": -8, "health": 0, "faith": -3}]},
++  {"id": "aaron-intercedes", "day": 794, "choices": [{"id": "support", "morale": 4, "health": 6, "faith": 3}, {"id": "neglect", "morale": -6, "health": -5, "faith": -3}]},
++  {"id": "budding-staff", "day": 795, "choices": [{"id": "support", "morale": 6, "health": 0, "faith": 4}, {"id": "neglect", "morale": -6, "health": 0, "faith": -3}]},
++  {"id": "miriam-death", "day": 3277, "choices": [{"id": "support", "morale": 5, "health": 2, "faith": 2}, {"id": "neglect", "morale": -6, "health": -2, "faith": -2}]},
++  {"id": "meribah-rock", "day": 3279, "choices": [{"id": "support", "morale": 4, "health": 4, "faith": 2}, {"id": "neglect", "morale": -6, "health": -3, "faith": -3}]},
++  {"id": "edom-refusal", "day": 3291, "choices": [{"id": "support", "morale": 5, "health": 0, "faith": 2}, {"id": "neglect", "morale": -6, "health": 0, "faith": -2}]},
++  {"id": "aaron-death", "day": 3305, "choices": [{"id": "support", "morale": 5, "health": 2, "faith": 2}, {"id": "neglect", "morale": -6, "health": -2, "faith": -2}]},
++  {"id": "arad", "day": 3312, "choices": [{"id": "support", "morale": 4, "health": 5, "faith": 2}, {"id": "neglect", "morale": -5, "health": -4, "faith": -2}]},
++  {"id": "bronze-serpent", "day": 3314, "choices": [{"id": "support", "morale": 5, "health": 8, "faith": 4}, {"id": "neglect", "morale": -6, "health": -6, "faith": -4}]},
++  {"id": "beer-well", "day": 3316, "choices": [{"id": "support", "morale": 4, "health": 5, "faith": 2}, {"id": "neglect", "morale": -5, "health": -4, "faith": -2}]},
++  {"id": "sihon", "day": 3319, "choices": [{"id": "support", "morale": 5, "health": 2, "faith": 2}, {"id": "neglect", "morale": -6, "health": -2, "faith": -2}]},
++  {"id": "og", "day": 3321, "choices": [{"id": "support", "morale": 4, "health": 5, "faith": 2}, {"id": "neglect", "morale": -5, "health": -4, "faith": -2}]},
++  {"id": "balaam-donkey", "day": 3326, "choices": [{"id": "support", "morale": 5, "health": 0, "faith": 4}, {"id": "neglect", "morale": -5, "health": 0, "faith": -3}]},
++  {"id": "balaam-blessing", "day": 3328, "choices": [{"id": "support", "morale": 5, "health": 0, "faith": 4}, {"id": "neglect", "morale": -5, "health": 0, "faith": -3}]},
++  {"id": "baal-peor", "day": 3330, "choices": [{"id": "support", "morale": 4, "health": 5, "faith": 2}, {"id": "neglect", "morale": -5, "health": -4, "faith": -2}]},
++  {"id": "second-census", "day": 3333, "choices": [{"id": "support", "morale": 5, "health": 0, "faith": 2}, {"id": "neglect", "morale": -6, "health": 0, "faith": -2}]},
++  {"id": "zelophehad", "day": 3334, "choices": [{"id": "support", "morale": 5, "health": 0, "faith": 2}, {"id": "neglect", "morale": -6, "health": 0, "faith": -2}]},
++  {"id": "joshua-appointed", "day": 3335, "choices": [{"id": "support", "morale": 5, "health": 0, "faith": 2}, {"id": "neglect", "morale": -6, "health": 0, "faith": -2}]},
++  {"id": "midian", "day": 3340, "choices": [{"id": "support", "morale": 5, "health": 2, "faith": 2}, {"id": "neglect", "morale": -6, "health": -2, "faith": -2}]},
++  {"id": "moses-review", "day": 3347, "choices": [{"id": "support", "morale": 5, "health": 0, "faith": 4}, {"id": "neglect", "morale": -5, "health": 0, "faith": -3}]},
++  {"id": "law-restated", "day": 3348, "choices": [{"id": "support", "morale": 5, "health": 0, "faith": 4}, {"id": "neglect", "morale": -5, "health": 0, "faith": -3}]},
++  {"id": "covenant-renewal", "day": 3349, "choices": [{"id": "support", "morale": 5, "health": 0, "faith": 4}, {"id": "neglect", "morale": -5, "health": 0, "faith": -3}]},
++  {"id": "choose-life", "day": 3350, "choices": [{"id": "support", "morale": 5, "health": 0, "faith": 4}, {"id": "neglect", "morale": -5, "health": 0, "faith": -3}]},
++  {"id": "joshua-commission", "day": 3354, "choices": [{"id": "support", "morale": 5, "health": 0, "faith": 2}, {"id": "neglect", "morale": -6, "health": 0, "faith": -2}]},
++  {"id": "song-of-moses", "day": 3355, "choices": [{"id": "support", "morale": 5, "health": 0, "faith": 4}, {"id": "neglect", "morale": -5, "health": 0, "faith": -3}]},
++  {"id": "final-blessings", "day": 3356, "choices": [{"id": "support", "morale": 5, "health": 0, "faith": 2}, {"id": "neglect", "morale": -6, "health": 0, "faith": -2}]},
++  {"id": "mount-nebo", "day": 3358, "choices": [{"id": "support", "morale": 5, "health": 0, "faith": 3}, {"id": "neglect", "morale": -7, "health": 0, "faith": -2}]},
++  {"id": "jordan-epilogue", "day": 3360, "choices": [{"id": "support", "morale": 5, "health": 0, "faith": 2}, {"id": "neglect", "morale": -6, "health": 0, "faith": -2}]}
++];
+diff --git a/v5/js/game/00-story-core.js b/v5/js/game/00-story-core.js
+new file mode 100644
+--- /dev/null
++++ b/v5/js/game/00-story-core.js
+@@ -0,0 +1,107 @@
++/* Narrative time and effects are independent of station travel and localized UI.
++   This module is intentionally DOM-free so the entire calendar can be tested. */
++const MannaStory = (() => {
++  const bounded = n => Math.max(0, Math.min(100, Number(n) || 0));
++  const events = STORY_SEQUENCE;
++  const byId = new Map(events.map(e => [e.id, e]));
++  const legacyFlags = {'rephidim-rock':'rock', commandments:'law', 'golden-calf':'calf', 'jordan-epilogue':'jordan'};
++  const newProgress = () => ({version:1, pendingId:null, phase:'idle', completed:{}});
++  function hydrate(saved, day, flags = {}){
++    const result = newProgress();
++    for (const event of events){
++      const record = saved?.completed?.[event.id];
++      if (record && ['choice','recap','legacy'].includes(record.source)){
++        if (record.source !== 'choice' || event.choices.some(c => c.id === record.choiceId)){
++          result.completed[event.id] = {...record, acknowledged: record.acknowledged !== false};
++          continue;
++        }
++      }
++      if (!saved && legacyFlags[event.id] && flags[legacyFlags[event.id]]){
++        result.completed[event.id] = {source:'legacy', day:event.day, acknowledged:true};
++      } else if (!saved && event.day < day){
++        result.completed[event.id] = {source:'recap', day:event.day, acknowledged:true};
++      }
++    }
++    if (saved && byId.has(saved.pendingId)){
++      const record = result.completed[saved.pendingId];
++      const earlierUnresolved = events.some(e => e.day < byId.get(saved.pendingId).day && !result.completed[e.id]?.acknowledged);
++      if (!earlierUnresolved && byId.get(saved.pendingId).day <= day){
++        if (record?.source === 'choice' && !record.acknowledged){
++          result.pendingId = saved.pendingId; result.phase = 'outcome';
++        } else if (!record){
++          result.pendingId = saved.pendingId; result.phase = 'choosing';
++        }
++      }
++    }
++    // An interrupted or older outcome can be reconstructed without reapplying it.
++    const unacknowledged = events.find(e => result.completed[e.id] && !result.completed[e.id].acknowledged);
++    if (unacknowledged && !result.pendingId && !events.some(e => e.day < unacknowledged.day && !result.completed[e.id]?.acknowledged)){
++      result.pendingId = unacknowledged.id; result.phase = 'outcome';
++    }
++    return result;
++  }
++  function next(progress, day){
++    const first = events.find(e => !progress.completed[e.id]?.acknowledged);
++    return first && first.day <= day ? first : null;
++  }
++  function begin(progress, day){
++    const event = next(progress, day);
++    if (!event) return null;
++    if (progress.completed[event.id]){
++      progress.pendingId = event.id; progress.phase = 'outcome';
++    } else {
++      progress.pendingId = event.id; progress.phase = 'choosing';
++    }
++    return event;
++  }
++  function initialiseHealth(rows, fallback = 100){
++    for (const row of Object.values(rows || {})){
++      row.health = bounded(row.health == null || !Number.isFinite(Number(row.health)) ? fallback : row.health);
++    }
++  }
++  function weighted(rows, get){
++    let total = 0, population = 0;
++    for (const row of Object.values(rows || {})){
++      const weight = Math.max(0, Number(row.population) || 0);
++      total += get(row) * weight; population += weight;
++    }
++    return population ? total / population : 0;
++  }
++  const morale = rows => weighted(rows, row => 100 - bounded(row.unrest));
++  const health = rows => weighted(rows, row => bounded(row.health ?? 100));
++  const rounded = n => Math.round(n * 10) / 10;
++  function choose(state, id, choiceId){
++    const progress = state.story;
++    const event = byId.get(id);
++    if (!event || progress.pendingId !== id || progress.phase !== 'choosing' ||
++        progress.completed[id] || next(progress, state.day)?.id !== id) return null;
++    const choice = event.choices.find(c => c.id === choiceId);
++    if (!choice) return null;
++    initialiseHealth(state.tribeStats, state.health);
++    const before = {morale:morale(state.tribeStats), health:health(state.tribeStats), faith:bounded(state.faith)};
++    for (const row of Object.values(state.tribeStats)){
++      row.unrest = bounded(bounded(row.unrest) - choice.morale);
++      row.health = bounded(row.health + choice.health);
++    }
++    state.faith = bounded(before.faith + choice.faith);
++    const effects = {morale:rounded(morale(state.tribeStats) - before.morale), health:rounded(health(state.tribeStats) - before.health), faith:rounded(state.faith - before.faith)};
++    state.events ||= {};
++    if (event.waterRelief && !state.events.rock){
++      effects.water = rounded(100 - bounded(state.campWater));
++      effects.hydration = rounded(100 - bounded(state.hydration));
++      state.campWater = 100; state.hydration = 100;
++    }
++    if (legacyFlags[id]) state.events[legacyFlags[id]] = true;
++    if (id === 'golden-calf') state.calf = 0;
++    const record = {source:'choice', choiceId, day:state.day, effects, acknowledged:false};
++    progress.completed[id] = record; progress.phase = 'outcome';
++    return record;
++  }
++  function acknowledge(progress, id){
++    if (progress.phase !== 'outcome' || progress.pendingId !== id || !progress.completed[id] || progress.completed[id].acknowledged) return false;
++    progress.completed[id].acknowledged = true; progress.pendingId = null; progress.phase = 'idle';
++    return true;
++  }
++  const finished = progress => events.every(e => progress.completed[e.id]?.acknowledged);
++  return {events, byId, newProgress, hydrate, begin, next, choose, acknowledge, finished, initialiseHealth, morale, health, bounded};
++})();
+diff --git a/v5/js/game/01-boot-core.js b/v5/js/game/01-boot-core.js
+--- a/v5/js/game/01-boot-core.js
++++ b/v5/js/game/01-boot-core.js
+@@ -356,6 +356,7 @@
+       livestock: Math.max(8, Math.round(t.population / 2000)),
+       silver: t.silver || 0,
+       unrest: 0,
++      health: 100,
+       lastRebellion: 0
+     };
+   }
+diff --git a/v5/js/game/04-state.js b/v5/js/game/04-state.js
+--- a/v5/js/game/04-state.js
++++ b/v5/js/game/04-state.js
+@@ -1,7 +1,7 @@
+ /* ------------------------------ state -------------------------------- */
+ 
+ /* Bump APP_VERSION every time a new build ships; it shows bottom-left. */
+-const APP_VERSION = '2.4.1';
++const APP_VERSION = '2.5.0';
+ 
+ const state = {
+   mode:'menu', day:1, hour:5.25, stationIndex:0, visited:new Set(), routeLog:[],
+@@ -19,7 +19,7 @@
+   gateBand:null, harvestMod:1, courtNeglect:0, courtNeglectDay:0,
+   tribeStats: seedTribeStats(),
+   monthTracking:null, yearTracking:null, dayTracking:null, lastReport:null,
+-  events:{ rock:false, law:false, calf:false, jordan:false },
++  events:{ rock:false, law:false, calf:false, jordan:false }, story:MannaStory.newProgress(),
+   tutorialStep:-1, tutorialDone:false, tutorialCampSeen:false,
+   buildMode:null, clickMode:'walk', mouseWorld:null, raidDefense:null,
+   keys:{}, log:[], explored:new Set(), exploreTimer:0,
+@@ -140,6 +140,7 @@
+   state.campFed = false; state.lastFoodShort = 0; state.lastWaterShort = 0; state.stationWarnCd = 0;
+   state.tribeStats = seedTribeStats();
+   state.events = { rock:false, law:false, calf:false, jordan:false };
++  state.story = MannaStory.newProgress();
+   state.monthTracking = null; state.yearTracking = null; state.lastReport = null;
+   state.tutorialStep = -1; state.tutorialDone = false; state.tutorialCampSeen = false;
+   $('tutorialPanel').hidden = true;
+diff --git a/v5/js/game/07-time.js b/v5/js/game/07-time.js
+--- a/v5/js/game/07-time.js
++++ b/v5/js/game/07-time.js
+@@ -18,11 +18,13 @@
+       state.hour = next - 24;
+       crossPhases(prev, 24);
+       endDay();
++      if (state.mode !== 'playing' || maybeOpenStory()) return;
+       crossPhases(0, state.hour);
+     } else {
+       state.hour = next;
+       crossPhases(prev, state.hour);
+     }
++    if (state.mode !== 'playing') return;
+     remaining -= step;
+   }
+ }
+diff --git a/v5/js/game/08-trials.js b/v5/js/game/08-trials.js
+--- a/v5/js/game/08-trials.js
++++ b/v5/js/game/08-trials.js
+@@ -716,6 +716,8 @@
+   for (const t of TRIBES){
+     const row = state.tribeStats[t.name];
+     if (!row) continue;
++    const lack = (state.lastFoodShort > 0 ? 1 : 0) + (state.lastWaterShort > 0 || state.campWater <= 0 ? 1 : 0);
++    row.health = clamp((row.health ?? 100) + (lack ? -1.5 * lack : state.campFed ? 0.8 : 0), 0, 100);
+     const alloc = state.tribeRoles[t.name] || emptyTribeRoles()[t.name];
+     const assigned = roleAllocationTotal(alloc);
+     const hard = (alloc.manna || 0) + (alloc.water || 0) + (alloc.wood || 0) + (alloc.stone || 0);
+@@ -789,12 +791,12 @@
+   }
+   if (state.faith < 25){
+     state.calf = clamp(state.calf + 12 + traitCounts().murmurer*2, 0, 100);
+-    say(t('Gold and silver are being gathered in secret. The Golden Calf is taking shape.'));
++    say(t('story.unrestWarning'));
+   } else {
+     state.calf = Math.max(0, state.calf - 6);
+   }
+   if (state.calf >= 100){
+-    endGame(false, 'The people completed the Golden Calf. Divine favour is withdrawn, and the camp falls into open rebellion.');
++    endGame(false, t('story.unrestFailure'));
+     return;
+   }
+   if (state.sick > 0){
+@@ -917,7 +919,7 @@
+   rockNodes.forEach(n => { n.claimedBy = null; });
+   people.forEach(p => { p.target = null; p.task = 'idle'; p.t = 0.2 + Math.random(); });
+   if (state.day > TOTAL_DAYS){
+-    endGame(false, 'Forty years are ended, and the people have not reached the Plains of Moab.');
++    endGame(MannaStory.finished(state.story), t(MannaStory.finished(state.story) ? 'story.won' : 'story.noFinish'));
+     return;
+   }
+   saveGame();
+diff --git a/v5/js/game/09-gameplay.js b/v5/js/game/09-gameplay.js
+--- a/v5/js/game/09-gameplay.js
++++ b/v5/js/game/09-gameplay.js
+@@ -2,6 +2,7 @@
+ 
+ function update(dt){
+   if (state.mode !== 'playing') return;
++  if (maybeOpenStory()) return;
+   if (tentFires.length){
+     const now = performance.now()/1000;
+     tentFires = tentFires.filter(f => f.until > now);
+@@ -739,6 +740,7 @@
+ }
+ 
+ function checkStation(){
++  if (state.visited.size >= STATIONS.length) return;
+   const s = currentStation();
+   if (!s) return;
+   if (state.mode !== 'playing') return;
+@@ -760,7 +762,7 @@
+   if (state.health <= 0){
+     endGame(false, 'Wellbeing failed. Moses cannot lead the people any further.');
+   } else if (state.faith <= 0){
+-    endGame(false, 'Faith collapsed, and the people built a golden calf in the wilderness.');
++    endGame(false, t('story.lowFaith'));
+   }
+ }
+ 
+diff --git a/v5/js/game/10-muster.js b/v5/js/game/10-muster.js
+--- a/v5/js/game/10-muster.js
++++ b/v5/js/game/10-muster.js
+@@ -119,7 +119,7 @@
+   return materials;
+ }
+ function tribeGrowthStrained(row){
+-  return (row.levyHeavyDays || 0) >= 3 || row.unrest >= 55;
++  return (row.levyHeavyDays || 0) >= 3 || row.unrest >= 55 || (row.health ?? 100) < 50;
+ }
+ 
+ function advanceTribeProjects(row){
+@@ -453,6 +453,7 @@
+ 
+ function openDailyRoles(force = false, tribe = null){
+   if (state.trial) return;
++  if (state.mode === 'playing' && maybeOpenStory()) return;
+   if (!force && state.roleDay === state.day) return;
+   if (!state.tribeRoles || !Object.keys(state.tribeRoles).length) state.tribeRoles = emptyTribeRoles();
+   musterCopyFrom = null;
+@@ -589,7 +590,9 @@
+     `<span>${t('Flocks')} <b>${totalLivestock().toLocaleString()}</b></span>` +
+     `<span>${t('Order')} <b style="color:${order.color}">${order.label}</b></span>` +
+     `<span>${t('Faith')} <b>${Math.round(state.faith)}%</b></span>` +
+-    `<span>${t('Calf')} <b>${Math.round(state.calf)}%</b></span>`;
++    `<span>${t('story.pressure')} <b>${Math.round(state.calf)}%</b></span>` +
++    `<span>${t('story.morale')} <b>${Math.round(MannaStory.morale(state.tribeStats))}%</b></span>` +
++    `<span>${t('story.health')} <b>${Math.round(MannaStory.health(state.tribeStats))}%</b></span>`;
+   /* Camp-wide stores, shown as a strip at the head of the All Tribes list. */
+   $('campStoresStrip').innerHTML =
+     `<span>${t('Basket manna')} <b>${state.manna}</b></span>` +
+@@ -648,7 +651,8 @@
+         `<div class="camp-store"><i style="background:#e0a24a"></i>${t('Hoarded manna')}<b>${r.hoard}</b></div>` +
+         `<div class="camp-store"><i style="background:#e0584a"></i>${t('Sick')}<b>${r.sick}</b></div>` +
+         `<div class="camp-store"><i style="background:#c99a5a"></i>${t('Tents')}<b>${tents}</b></div>` +
+-        `<div class="camp-store"><i style="background:${unrestColor(unrest)}"></i>Unrest<b style="color:${unrestColor(unrest)}">${unrest}%</b></div>`;
++        `<div class="camp-store"><i style="background:${unrestColor(unrest)}"></i>${t('story.morale')}<b style="color:${unrestColor(unrest)}">${100-unrest}%</b></div>` +
++        `<div class="camp-store"><i style="background:#b9ce94"></i>${t('story.health')}<b>${Math.round(st.health ?? 100)}%</b></div>`;
+       return `<div class="camp-tribe-card${name === campSel ? ' sel' : ''}" id="campCard-${name}" data-camp-card="${name}">` +
+         `<div class="camp-tribe-head">${tribeBadge(name, 30)}<b>${name}</b><span>${t('{n} souls', { n: st.population.toLocaleString() })}</span></div>` +
+         `<div class="camp-tribe-line">${t('Represented')} <b>${r.rep}</b> · ${t('Work')} <b>${roleSummaryForTribe(name)}</b></div>` +
+diff --git a/v5/js/game/11-survival.js b/v5/js/game/11-survival.js
+--- a/v5/js/game/11-survival.js
++++ b/v5/js/game/11-survival.js
+@@ -113,7 +113,8 @@
+   // yet visited (Kadesh and the Plains of Moab close the journey).
+   const nextIdx = pickNextStation(CAMP);
+   if (nextIdx < 0){
+-    endGame(true, 'Every station of the wilderness lies behind you. The pillar stands still on the Plains of Moab, and the Promised Land lies open before the people.');
++    say(t('story.allStations'));
++    saveGame(); updateHud(true);
+     return;
+   }
+   state.stationIndex = nextIdx;
+@@ -140,12 +141,6 @@
+   $('stationOverlay').classList.remove('open');
+   const s = state.focusStation || currentStation();
+   state.mode = 'playing';
+-  if (s){
+-    if (s.id === 'rephidim' && !state.events.rock){ openEvent('rephidim'); return; }
+-    if (s.id === 'sinai' && !state.events.law){ openEvent('sinai'); return; }
+-    if (s.id === 'sinai' && !state.events.calf){ openEvent('goldenCalf'); return; }
+-    if (s.id === 'moab' && !state.events.jordan){ openEvent('moab'); return; }
+-  }
+   onStationLeft(s);
+   advanceStation();
+ }
+@@ -156,145 +151,16 @@
+   if (!s) return;
+   if (s.id === 'rephidim'){
+     spawnFoeCamp('amalek', s);
+-    say(t('Word of the battle at Rephidim spreads: the Amalekites may strike the camp at any nightfall.'));
++    say(t('story.raiders'));
+   } else if (s.id === 'kadesh'){
+     spawnFoeCamp('sihon', s);
+-    say(t('Sihon king of the Amorites has refused Israel passage. His host waits at Jahaz.'));
++    say(t('story.raiders'));
+   } else if (s.id === 'moab'){
+     spawnFoeCamp('midian', s);
+-    say(t('The Midianites seduced Israel at Peor. The Lord commands: afflict the Midianites.'));
+-  }
+-  updateHud(true);
+-}
+-
+-const STORY_EVENTS = {
+-  rephidim: {
+-    kicker:'Exodus 17:1-7',
+-    title:'Strike the Rock',
+-    text:'The people camp at Rephidim, and there is no water. They quarrel with Moses and test the Lord. God tells Moses to take the staff and strike the rock at Horeb.',
+-    list:['The camp is dry and afraid.','Strike the rock, and water will come out for the people and their livestock.'],
+-    choices:[{ label:'Strike the rock with the staff', action:'strikeRock', cls:'primary' }]
+-  },
+-  sinai: {
+-    kicker:'Exodus 19-20',
+-    title:'The Ten Commandments',
+-    text:'Mount Sinai trembles. Moses ascends into the thick cloud, and the Lord gives the covenant to Israel.',
+-    list:[
+-      'You shall have no other gods before me.',
+-      'Do not make or worship idols.',
+-      'Do not take the name of the Lord in vain.',
+-      'Remember the Sabbath and keep it holy.',
+-      'Honour your father and your mother.',
+-      'Do not murder.',
+-      'Do not commit adultery.',
+-      'Do not steal.',
+-      'Do not bear false witness.',
+-      'Do not covet what belongs to your neighbour.'
+-    ],
+-    choices:[{ label:'Receive the commandments', action:'receiveLaw', cls:'primary' }]
+-  },
+-  goldenCalf: {
+-    kicker:'Exodus 32',
+-    title:'The Golden Calf',
+-    text:'While Moses is on the mountain, the people grow afraid. They gather gold and silver and build a calf to worship. The camp stands on the edge of rebellion.',
+-    list:['The people need a leader. Confront the idolatry, intercede for them, or let the calf stand.'],
+-    choices:[
+-      { label:'Confront the idolaters (-8 wellbeing, faith restored)', action:'confrontCalf', cls:'danger' },
+-      { label:'Intercede for the people (-12 silver, great mercy)', action:'intercedeCalf', cls:'calm', cost:'silver' },
+-      { label:'Allow the calf (faith falls, rebellion grows)', action:'allowCalf', cls:'danger' }
+-    ]
+-  },
+-
+-  moab: {
+-    kicker:'Deuteronomy 34 · Joshua 3',
+-    title:'Cross the Jordan',
+-    text:'Moses looks across the Jordan from the plains of Moab. The forty years are ended. Joshua will lead the people through the parted waters into the land promised to their fathers.',
+-    list:['The pillar stands still. The Promised Land lies beyond the river.'],
+-    choices:[{ label:'Cross the Jordan into Israel', action:'crossJordan', cls:'primary' }]
+-  }
+-};
+-
+-function openEvent(id){
+-  const ev = STORY_EVENTS[id];
+-  if (!ev) return;
+-  state.mode = 'event';
+-  $('eventKicker').textContent = ev.kicker;
+-  $('eventTitle').textContent = ev.title;
+-  $('eventText').textContent = ev.text;
+-  // Long lists (ten commandments and the like) lay out as two tablets.
+-  const list = $('eventList');
+-  list.innerHTML = (ev.list || []).map(item => `<li>${item}</li>`).join('');
+-  list.classList.toggle('split', (ev.list || []).length >= 8);
+-  $('eventChoices').innerHTML = ev.choices.map(choice => {
+-    const disabled = choice.cost === 'silver' && state.silver < 12;
+-    return `<button class="${choice.cls || ''}" data-event-action="${choice.action}" ${disabled ? 'disabled' : ''}>${t(choice.label)}${disabled ? t(' — not enough silver') : ''}</button>`;
+-  }).join('');
+-  $('eventOverlay').classList.add('open');
+-  playSfx('coins', 0.2);
+-}
+-
+-function closeEvent(){
+-  $('eventOverlay').classList.remove('open');
+-  if (state.mode === 'event') state.mode = 'playing';
+-}
+-
+-function handleEventAction(action){
+-  if (action === 'strikeRock'){
+-    state.events.rock = true;
+-    state.campWater = 100;
+-    state.hydration = 100;
+-    state.faith = clamp(state.faith + 6, 0, 100);
+-    state.health = clamp(state.health + 8, 0, 100);
+-    say(t('Moses strikes the rock, and water pours out for the people.'));
+-    burst(state.player.x, state.player.y, '#7fc4e8', 14);
+-  } else if (action === 'receiveLaw'){
+-    state.events.law = true;
+-    state.faith = clamp(state.faith + 8, 0, 100);
+-    state.health = clamp(state.health + 5, 0, 100);
+-    state.score += 50;
+-    say(t('Moses receives the Ten Commandments on Sinai.'));
+-    closeEvent();
+-    saveGame();
+-    openEvent('goldenCalf');
+-    return;
+-  } else if (action === 'confrontCalf'){
+-    state.events.calf = true;
+-    state.calf = 0;
+-    state.faith = clamp(state.faith + 8, 0, 100);
+-    state.health = clamp(state.health - 8, 0, 100);
+-    state.score += 40;
+-    say(t('Moses confronts the Golden Calf and calls the people back.'));
+-  } else if (action === 'intercedeCalf'){
+-    if (state.silver < 12) return;
+-    state.events.calf = true;
+-    state.calf = 0;
+-    state.silver -= 12;
+-    state.faith = clamp(state.faith + 10, 0, 100);
+-    state.health = clamp(state.health + 4, 0, 100);
+-    state.score += 35;
+-    say(t('Moses intercedes, and the Lord spares the camp.'));
+-  } else if (action === 'allowCalf'){
+-    state.events.calf = true;
+-    state.calf = clamp(state.calf + 30, 0, 100);
+-    state.faith = clamp(state.faith - 15, 0, 100);
+-    say(t('The calf remains, and disobedience spreads through the camp.'));
+-    if (state.calf >= 100){
+-      closeEvent();
+-      endGame(false, 'The Golden Calf is completed, and divine favour is withdrawn from the camp.');
+-      return;
+-    }
+-  } else if (action === 'crossJordan'){
+-    state.events.jordan = true;
+-    closeEvent();
+-    endGame(true, 'The waters of the Jordan part. Moses and the people cross into the Promised Land, and the forty years of wandering are ended.');
+-    return;
+-  }
+-  saveGame();
+-  closeEvent();
+-  onStationLeft(state.focusStation || currentStation());
+-  advanceStation();
+-}
+-
++    say(t('story.raiders'));
++  }
++  updateHud(true);
++}
+ 
+ function openMarket(){
+   state.mode = 'market';
+@@ -651,8 +517,8 @@
+   if (state.mode === 'end') return;
+   state.mode = 'end';
+   state.endShown = true;
+-  $('endKicker').textContent = win ? t('Deuteronomy 34:1-4') : t('The wilderness');
+-  $('endTitle').textContent = win ? t('The Promised Land in sight') : t('The journey ends');
++  $('endKicker').textContent = win ? t('story.finalReference') : t('The wilderness');
++  $('endTitle').textContent = win ? t('story.promisedLand') : t('The journey ends');
+   $('endReason').textContent = reason;
+   const reached = state.visited.size;
+   $('endStats').innerHTML = `
+diff --git a/v5/js/game/12-save.js b/v5/js/game/12-save.js
+--- a/v5/js/game/12-save.js
++++ b/v5/js/game/12-save.js
+@@ -13,7 +13,7 @@
+     v:4, grid9:true, geo2:true, gridSeen:[...(state.gridSeen||[])],
+     worldSeed:state.worldSeed, worldN:N, day:state.day, hour:state.hour, stationIndex:state.stationIndex,
+     camp:{ x:CAMP.x, y:CAMP.y },
+-    tribeStats:state.tribeStats, events:state.events,
++    tribeStats:state.tribeStats, events:state.events, story:state.story,
+     visited:[...state.visited], routeLog:[...(state.routeLog||[])], player:{ x:state.player.x, y:state.player.y },
+     health:state.health, hunger:state.hunger, hydration:state.hydration,
+     warmth:state.warmth, stamina:state.stamina, faith:state.faith,
+@@ -197,6 +197,8 @@
+   state.judgesYear = Number(data.judgesYear) || 0;
+   state.pendingJudges = false;
+   state.events = { rock:false, law:false, calf:false, jordan:false, ...(data.events || {}) };
++  state.story = MannaStory.hydrate(data.story, state.day, state.events);
++  MannaStory.initialiseHealth(state.tribeStats, data.health ?? 100);
+   state.stationIndex = clamp(data.stationIndex ?? 0, 0, STATIONS.length);
+   state.visited = new Set(data.visited || []);
+   state.routeLog = Array.isArray(data.routeLog) ? data.routeLog.filter(x => typeof x === 'string') : [];
+@@ -317,7 +319,7 @@
+   $('menuOverlay').classList.remove('open');
+   document.body.classList.remove('menu-open');
+   updateHud(true);
+-  if (state.hour >= 6 && state.roleDay !== state.day) openDailyRoles(true);
++  if (!maybeOpenStory() && state.hour >= 6 && state.roleDay !== state.day) openDailyRoles(true);
+ }
+ 
+ function loadGame(){
+@@ -474,6 +476,7 @@
+   document.body.classList.remove('menu-open');
+   $('menuOverlay').classList.remove('open');
+   $('endOverlay').classList.remove('open');
++  $('eventOverlay').classList.remove('open');
+   $('pauseOverlay').classList.remove('open');
+   $('stationOverlay').classList.remove('open');
+   $('campOverlay').classList.remove('open');
+diff --git a/v5/js/game/14-entities.js b/v5/js/game/14-entities.js
+--- a/v5/js/game/14-entities.js
++++ b/v5/js/game/14-entities.js
+@@ -1258,7 +1258,7 @@
+   }
+   drawPops();
+   drawParticles();
+-  if (state.mode === 'menu' || state.mode === 'station' || state.mode === 'market' || state.mode === 'map' || state.mode === 'paused' || state.mode === 'about' || state.mode === 'credits' || state.mode === 'camp' || state.mode === 'report' || state.mode === 'event' || state.mode === 'raid' || state.mode === 'end'){
++  if (state.mode === 'menu' || state.mode === 'station' || state.mode === 'market' || state.mode === 'map' || state.mode === 'paused' || state.mode === 'about' || state.mode === 'credits' || state.mode === 'camp' || state.mode === 'report' || state.mode === 'event' || state.mode === 'story-chronicle' || state.mode === 'raid' || state.mode === 'end'){
+     g.fillStyle = 'rgba(14,9,5,.30)';
+     g.fillRect(0,0,W,H);
+   }
+diff --git a/v5/js/game/16-input.js b/v5/js/game/16-input.js
+--- a/v5/js/game/16-input.js
++++ b/v5/js/game/16-input.js
+@@ -214,6 +214,8 @@
+     return;
+   }
+   if (key === 'Escape'){
++    if (state.mode === 'event') return;
++    if (state.mode === 'story-chronicle'){ void handleEventAction('story:close-chronicle'); return; }
+     // The tribal muster panel floats above whatever opened it: Esc closes
+     // just the popup, and the underlying panel keeps its state.
+     if ($('musterOverlay')?.classList.contains('open')){ closeMusterModal(); return; }
+diff --git a/v5/js/game/17-overlays.js b/v5/js/game/17-overlays.js
+--- a/v5/js/game/17-overlays.js
++++ b/v5/js/game/17-overlays.js
+@@ -287,9 +287,9 @@
+ $('gateClose').addEventListener('click', closeGateCourt);
+ $('tutorialNext').addEventListener('click', advanceTutorial);
+ $('tutorialSkip').addEventListener('click', hideTutorial);
+-$('eventChoices').addEventListener('click', e => {
++$('eventOverlay').addEventListener('click', e => {
+   const btn = e.target.closest('button[data-event-action]');
+-  if (btn && !btn.disabled) handleEventAction(btn.dataset.eventAction);
++  if (btn && !btn.disabled) void handleEventAction(btn.dataset.eventAction);
+ });
+ $('reportOffenders').addEventListener('click', e => {
+   const btn = e.target.closest('button[data-offender]');
+diff --git a/v5/js/game/20-story-events.js b/v5/js/game/20-story-events.js
+new file mode 100644
+--- /dev/null
++++ b/v5/js/game/20-story-events.js
+@@ -0,0 +1,223 @@
++/* The campaign owns one story modal at a time. Text never lives here. */
++let storyBusy = false;
++let storyChoice = null;
++let storyChronicleReturn = null;
++function storyText(id, key){ return t('story.' + id + '.' + key); }
++function storyDate(day){
++  return t('story.date', {y:Math.floor((day-1)/84)+1, m:Math.floor((day-1)/7)%12+1, d:(day-1)%7+1});
++}
++function storyNode(tag, text, parent, cls){
++  const el = document.createElement(tag);
++  if (text != null) el.textContent = text;
++  if (cls) el.className = cls;
++  parent.append(el); return el;
++}
++function storyIcon(kind, parent){
++  const paths = {
++    morale:['M12 21s-9-5.5-9-12a5 5 0 0 1 9-3 5 5 0 0 1 9 3c0 6.5-9 12-9 12Z','M6 12h3l2-4 2 7 2-3h3'],
++    health:['M5 3h14v18H5z','M12 7v10M7 12h10'],
++    faith:['M12 2l8 9-8 11-8-11z','M12 6v12M8 11h8'],
++    water:['M12 2C9 7 4 12 4 16a8 8 0 0 0 16 0c0-4-5-9-8-14Z','M8 16a4 4 0 0 0 4 4'],
++    scroll:['M5 4h14v16H5z','M8 8h8M8 12h8M8 16h5']
++  };
++  const [shape,detail] = paths[kind] || paths.scroll;
++  const svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
++  svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');svg.classList.add('story-icon');
++  for(const [d,fill,stroke,width] of [[shape,'currentColor','currentColor','1'],[detail,'none','var(--story-icon-detail, #f4dfab)','1.7']]){
++    const path=document.createElementNS(svg.namespaceURI,'path');path.setAttribute('d',d);path.setAttribute('fill',fill);
++    path.setAttribute('stroke',stroke);path.setAttribute('stroke-width',width);path.setAttribute('stroke-linecap','round');path.setAttribute('stroke-linejoin','round');svg.append(path);
++  }
++  parent.prepend(svg);
++}
++function storyButton(label, action, parent, cls){
++  const btn = storyNode('button', t(label), parent, cls);
++  btn.type = 'button'; btn.dataset.eventAction = action;
++  return btn;
++}
++function storyPanel(title, kicker, intro){
++  $('eventTitle').textContent = title;
++  storyIcon('scroll',$('eventTitle'));
++  $('eventKicker').textContent = kicker;
++  $('eventText').textContent = intro || '';
++  $('eventList').replaceChildren();
++  $('eventList').classList.remove('split');
++  $('eventChoices').replaceChildren();
++  $('eventChoices').classList.remove('story-choice-grid');
++  $('eventOverlay').classList.add('open');
++  $('eventTitle').tabIndex = -1;
++  $('eventTitle').focus({preventScroll:true});
++}
++function storyEffects(parent, record){
++  if (!record.effects){
++    storyNode('p', t(record.source === 'legacy' ? 'story.legacy' : 'story.recap'), parent);
++    return;
++  }
++  storyNode('h3', t('story.consequence'), parent);
++  storyNode('p', t('story.average'), parent, 'story-muted');
++  const row = storyNode('div', null, parent, 'story-effects');
++  for (const [key, delta] of Object.entries(record.effects)){
++    if (!Number.isFinite(delta) || !['morale','health','faith','water','hydration'].includes(key)) continue;
++    const chip = storyNode('span', null, row, 'story-effect');
++    storyIcon(key === 'hydration' ? 'water' : key,chip);
++    storyNode('span', t('story.'+key), chip);
++    storyNode('b', (delta > 0 ? '+' : '') + delta, chip, delta > 0 ? 'story-up' : delta < 0 ? 'story-down' : '');
++  }
++}
++function storyRender(error){
++  const ev = MannaStory.byId.get(state.story.pendingId);
++  if (!ev) return;
++  const record = state.story.completed[ev.id];
++  storyPanel(storyText(ev.id,'title'), storyDate(ev.day)+' · '+storyText(ev.id,'reference'), storyText(ev.id,'intro'));
++  const body = $('eventList'), actions = $('eventChoices');
++  if (error) storyNode('li', t('story.savedError'), body, 'story-down');
++  if (record){
++    const item = storyNode('li', null, body);
++    storyNode('h3', t('story.recorded'), item);
++    storyNode('p', storyText(ev.id,'reveal'), item);
++    storyNode('p', t('story.decision')+': '+storyText(ev.id,record.choiceId), item);
++    storyEffects(item, record);
++    storyButton('story.continue','story:continue',actions,'primary');
++  } else {
++    const item = storyNode('li', null, body);
++    storyNode('h3', t('story.prompt'), item);
++    const choices = storyNode('div',null,item,'story-choice-grid');
++    for (const choice of ev.choices){
++      const btn = storyButton('story.'+ev.id+'.'+choice.id,'story:select:'+choice.id,choices,'story-option');
++      btn.setAttribute('aria-pressed', String(choice.id === storyChoice));
++      btn.classList.toggle('selected',choice.id === storyChoice);
++    }
++    const confirm = storyButton('story.confirm','story:confirm',actions,'primary');
++    confirm.disabled = !storyChoice;
++  }
++}
++async function storySaveNow(){
++  // Use the same lock as ordinary saves; await the durable write, not merely
++  // the request to acquire a lock. Other game updates are paused in event mode.
++  if (navigator.locks?.request){
++    try { return await navigator.locks.request('manna-iso-save', () => writeSaveData(savePayload())); }
++    catch { return false; }
++  }
++  return writeSaveData(savePayload());
++}
++function storySnapshot(){
++  return JSON.parse(JSON.stringify({story:state.story, tribeStats:state.tribeStats, faith:state.faith, campWater:state.campWater,
++    hydration:state.hydration, events:state.events, calf:state.calf}));
++}
++function storyRestore(before){ Object.assign(state,before); }
++function storyRelease(){
++  $('eventOverlay').classList.remove('open');
++  state.mode = 'playing';
++  checkEnd();
++  if (state.mode === 'end') return;
++  if (state.day === TOTAL_DAYS && MannaStory.finished(state.story)){
++    endGame(true,t('story.won')); return;
++  }
++  if (state.hour >= 6 && state.roleDay !== state.day) openDailyRoles();
++  updateHud(true);
++}
++async function storyPrepare(){
++  if (storyBusy) return;
++  storyBusy = true;
++  try {
++    await I18N.ready;
++    if (!I18N.eventsReady){
++      storyPanel(t('story.chronicle'), '', t('story.loadError'));
++      storyButton('story.retry','story:retry-text',$('eventChoices'),'primary');
++      return;
++    }
++    if (!(await storySaveNow())){
++      storyPanel(t('story.chronicle'), '', t('story.savedError'));
++      storyButton('story.retry','story:retry-save',$('eventChoices'),'primary');
++      return;
++    }
++    storyRender();
++  } finally { storyBusy = false; }
++}
++function maybeOpenStory(){
++  if (state.mode !== 'playing' || state.trial || !state.story) return false;
++  if (state.faith <= 0 || state.health <= 0){ checkEnd(); return state.mode === 'end'; }
++  if (!MannaStory.next(state.story,state.day)){
++    // Completed old saves that already visited Moab cannot end early.
++    if (state.day === TOTAL_DAYS && MannaStory.finished(state.story)){
++      endGame(true,t('story.won')); return true;
++    }
++    return false;
++  }
++  MannaStory.begin(state.story,state.day);
++  storyChoice = null;
++  state.mode = 'event';
++  storyPanel(t('story.chronicle'), '', t('story.loading'));
++  void storyPrepare();
++  return true;
++}
++async function handleEventAction(action){
++  if (storyBusy) return;
++  if (state.mode === 'story-chronicle'){
++    if (action === 'story:close-chronicle'){
++      $('eventOverlay').classList.remove('open');
++      state.mode = storyChronicleReturn || 'playing';
++      if (state.mode === 'camp') $('campOverlay').classList.add('open');
++      storyChronicleReturn = null;
++    }
++    return;
++  }
++  if (state.mode !== 'event' || !state.story.pendingId) return;
++  if (action === 'story:retry-text'){
++    storyBusy = true;
++    try { await I18N.reloadEvents(); } finally { storyBusy = false; }
++    void storyPrepare(); return;
++  }
++  if (action === 'story:retry-save'){ void storyPrepare(); return; }
++  const id = state.story.pendingId;
++  const ev = MannaStory.byId.get(id);
++  if (action.startsWith('story:select:') && state.story.phase === 'choosing'){
++    const selection = action.slice('story:select:'.length);
++    if (ev.choices.some(c => c.id === selection)){
++      storyChoice = selection; storyRender();
++      $('eventList').querySelector('button.selected')?.focus({preventScroll:true});
++    }
++    return;
++  }
++  if (action !== 'story:confirm' && action !== 'story:continue') return;
++  const before = storySnapshot();
++  const changed = action === 'story:confirm' ? MannaStory.choose(state,id,storyChoice) : MannaStory.acknowledge(state.story,id);
++  if (!changed) return;
++  storyBusy = true;
++  for (const btn of $('eventOverlay').querySelectorAll('button')) btn.disabled = true;
++  try {
++    if (!(await storySaveNow())){ storyRestore(before); storyRender(true); return; }
++    if (action === 'story:confirm'){ storyRender(); updateHud(true); }
++  } finally { storyBusy = false; }
++  if (action === 'story:continue') storyRelease();
++}
++function openStoryChronicle(){
++  if (!['camp','playing'].includes(state.mode) || !I18N.eventsReady || state.trial) return;
++  storyChronicleReturn = state.mode;
++  if (state.mode === 'camp') $('campOverlay').classList.remove('open');
++  state.mode = 'story-chronicle';
++  renderStoryChronicle();
++}
++function renderStoryChronicle(){
++  storyPanel(t('story.chronicle'), '', '');
++  const body = $('eventList');
++  for (const ev of MannaStory.events){
++    const record = state.story?.completed[ev.id];
++    if (!record) continue;
++    const item = storyNode('li',null,body,'story-chronicle-item');
++    const details = storyNode('details',null,item);
++    storyNode('summary',storyDate(ev.day)+' · '+storyText(ev.id,'title'),details);
++    storyNode('p',storyText(ev.id,'reference'),details,'story-muted');
++    storyNode('p',storyText(ev.id,'reveal'),details);
++    if (record.choiceId) storyNode('p',t('story.decision')+': '+storyText(ev.id,record.choiceId),details);
++    storyEffects(details,record);
++  }
++  if (!body.childElementCount) storyNode('li',t('story.empty'),body);
++  storyButton('story.close','story:close-chronicle',$('eventChoices'),'primary');
++}
++$('campStoryChronicle').addEventListener('click',openStoryChronicle);
++I18N.onChange(() => {
++  if (state.mode === 'event' && !storyBusy) storyRender();
++  else if (state.mode === 'story-chronicle') renderStoryChronicle();
++  $('campStoryChronicle').textContent = t('story.chronicle');
++});
++I18N.ready.then(() => { $('campStoryChronicle').textContent = t('story.chronicle'); });
+diff --git a/v5/locales/README.md b/v5/locales/README.md
+--- a/v5/locales/README.md
++++ b/v5/locales/README.md
+@@ -95,3 +95,18 @@
+ files — `js/lore/locations.json`, `js/lore/foes.json` and `js/tribes.json` —
+ and are translated directly in those files (or duplicated per language with
+ a locale switch, when needed).
++
++## Campaign story events
++
++- `locales/events/en.json` and `locales/events/es.json` hold all story titles,
++  introductions, references, decisions, Scripture reveals and story panel UI.
++- These catalogs use stable `story.<event-id>.<field>` keys (not English prose
++  as keys), because narrative wording may change without changing saved IDs.
++- `locales.json` explicitly registers each event catalog; the loader preloads
++  English for fallback and fetches the selected language. Both files must have
++  matching keys, tested by `tests/story-events.test.mjs`.
++- Dates and numeric outcomes are defined in `js/game/00-story-data.js`; never
++  duplicate them in locale files. Add choices in both languages when changing
++  the gameplay registry.
++- Do not put event prose inside `locales/fragments`. That folder remains the
++  locale-independent extraction/refactoring worksheet described above.
+diff --git a/v5/locales/locales.json b/v5/locales/locales.json
+--- a/v5/locales/locales.json
++++ b/v5/locales/locales.json
+@@ -1,10 +1,44 @@
+ {
+   "en": {
+     "name": "English",
+-    "files": ["boot", "encounters", "gameplay", "havens", "hud", "muster", "overlays", "save", "siege", "survival", "trials", "ui", "weekly", "world", "judgement/citygate"]
++    "files": [
++      "boot",
++      "encounters",
++      "gameplay",
++      "havens",
++      "hud",
++      "muster",
++      "overlays",
++      "save",
++      "siege",
++      "survival",
++      "trials",
++      "ui",
++      "weekly",
++      "world",
++      "judgement/citygate"
++    ],
++    "events": "events/en.json"
+   },
+   "es": {
+     "name": "Español",
+-    "files": ["boot", "encounters", "gameplay", "havens", "hud", "muster", "overlays", "save", "siege", "survival", "trials", "ui", "weekly", "world", "judgement/citygate"]
++    "files": [
++      "boot",
++      "encounters",
++      "gameplay",
++      "havens",
++      "hud",
++      "muster",
++      "overlays",
++      "save",
++      "siege",
++      "survival",
++      "trials",
++      "ui",
++      "weekly",
++      "world",
++      "judgement/citygate"
++    ],
++    "events": "events/es.json"
+   }
+ }
+diff --git a/v5/locales/events/en.json b/v5/locales/events/en.json
+new file mode 100644
+--- /dev/null
++++ b/v5/locales/events/en.json
+@@ -0,0 +1,433 @@
++{
++  "story.date": "Year {y} · Month {m} · Day {d}",
++  "story.prompt": "How should the elders respond?",
++  "story.confirm": "Confirm decision",
++  "story.continue": "Continue journey",
++  "story.recorded": "What happened in Scripture",
++  "story.consequence": "Your camp's response",
++  "story.morale": "Tribal morale",
++  "story.health": "Tribal health",
++  "story.faith": "Faith",
++  "story.water": "Camp water",
++  "story.hydration": "Hydration",
++  "story.chronicle": "Story Chronicle",
++  "story.close": "Return to camp",
++  "story.recap": "Historical recap — no effects applied",
++  "story.legacy": "Recorded in your previous save",
++  "story.empty": "Your decisions will appear here as the journey unfolds.",
++  "story.decision": "Your decision",
++  "story.nochange": "No change to camp conditions.",
++  "story.savedError": "The decision could not be saved. Please retry before continuing.",
++  "story.loading": "Loading story translations…",
++  "story.loadError": "Story text could not load. Retry before continuing.",
++  "story.retry": "Retry",
++  "story.won": "Joshua leads Israel across the Jordan. The wilderness journey is complete.",
++  "story.allStations": "The mapped stations have been visited. Continue caring for the camp until the journey is complete.",
++  "story.lowFaith": "Faith collapsed and the camp fell into unrest.",
++  "story.unrestFailure": "Persistent unrest has overwhelmed the camp.",
++  "story.unrestWarning": "Discontent is spreading through the camp.",
++  "story.pressure": "Discontent",
++  "story.raiders": "A hostile camp has been sighted nearby.",
++  "story.noFinish": "The wilderness journey ends before the camp completes its final story.",
++  "story.choose": "Select a response before confirming.",
++  "story.average": "Population-weighted change, in percentage points",
++  "story.promisedLand": "The Promised Land",
++  "story.finalReference": "Joshua 3–4",
++  "story.exodus-passover.title": "Passover and departure",
++  "story.exodus-passover.intro": "The families remember their final night in Egypt and prepare to leave bondage behind.",
++  "story.exodus-passover.reveal": "The Lord delivers Israel from Egypt; the people are instructed to remember the Passover.",
++  "story.exodus-passover.support": "Help every household remember the deliverance",
++  "story.exodus-passover.neglect": "Leave remembrance to a few elders",
++  "story.exodus-passover.reference": "Ex 12–13",
++  "story.red-sea.title": "Through the sea",
++  "story.red-sea.intro": "The people remember their fear when the sea lay before them and Pharaoh pursued them.",
++  "story.red-sea.reveal": "The Lord opens a way through the waters, and Israel crosses to safety.",
++  "story.red-sea.support": "Reassure the frightened families",
++  "story.red-sea.neglect": "Concentrate on regrouping without comforting them",
++  "story.red-sea.reference": "Ex 14–15:21",
++  "story.marah.title": "Bitter water",
++  "story.marah.intro": "The people find water at Marah, but it is bitter and undrinkable.",
++  "story.marah.reveal": "Moses cries out to the Lord, who shows him how to make the water drinkable.",
++  "story.marah.support": "Help thirsty households and seek guidance",
++  "story.marah.neglect": "Let the quarrelling spread",
++  "story.marah.reference": "Ex 15:22–26",
++  "story.elim.title": "Rest at Elim",
++  "story.elim.intro": "The oasis offers a welcome respite after the difficult journey.",
++  "story.elim.reveal": "Israel camps at Elim, where there are twelve springs and seventy palms.",
++  "story.elim.support": "Prioritise exhausted households and share water",
++  "story.elim.neglect": "Let each household fend for itself",
++  "story.elim.reference": "Ex 15:27",
++  "story.manna.title": "Manna and quail",
++  "story.manna.intro": "Food is scarce in the wilderness and the people complain of hunger.",
++  "story.manna.reveal": "God provides quail and manna, with instructions to gather what is needed.",
++  "story.manna.support": "Encourage fair daily distribution",
++  "story.manna.neglect": "Allow hoarding and competition",
++  "story.manna.reference": "Ex 16:1–21",
++  "story.sabbath-manna.title": "Preparation for the Sabbath",
++  "story.sabbath-manna.intro": "The families must prepare for a day of rest, when manna will not fall.",
++  "story.sabbath-manna.reveal": "On the sixth day Israel gathers a double portion and rests on the seventh.",
++  "story.sabbath-manna.support": "Prepare together and protect the Sabbath rest",
++  "story.sabbath-manna.neglect": "Leave preparation until the last moment",
++  "story.sabbath-manna.reference": "Ex 16:22–36",
++  "story.rephidim-rock.title": "Water from the rock",
++  "story.rephidim-rock.intro": "At Refidim the water shortage provokes quarrels and fear.",
++  "story.rephidim-rock.reveal": "At the Lord's instruction Moses strikes the rock at Horeb and water comes out.",
++  "story.rephidim-rock.support": "Calm the camp and help distribute the water",
++  "story.rephidim-rock.neglect": "Allow arguments over access to water",
++  "story.rephidim-rock.reference": "Ex 17:1–7",
++  "story.amalek.title": "The battle with Amalek",
++  "story.amalek.intro": "Amalek threatens Israel at Refidim, and the community is anxious.",
++  "story.amalek.reveal": "Joshua leads the people in battle while Moses, assisted by Aaron and Hur, lifts his hands.",
++  "story.amalek.support": "Support the weary and reassure families",
++  "story.amalek.neglect": "Ignore the needs of the anxious camp",
++  "story.amalek.reference": "Ex 17:8–16",
++  "story.jethro.title": "Jethro's counsel",
++  "story.jethro.intro": "Jethro sees Moses burdened by the many disputes brought before him.",
++  "story.jethro.reveal": "Moses appoints capable leaders to judge ordinary matters and hears the difficult cases.",
++  "story.jethro.support": "Support the appointment of capable elders",
++  "story.jethro.neglect": "Keep every dispute with Moses",
++  "story.jethro.reference": "Ex 18",
++  "story.sinai-arrival.title": "At the foot of Sinai",
++  "story.sinai-arrival.intro": "Israel reaches Sinai and prepares to hear the covenant.",
++  "story.sinai-arrival.reveal": "The people prepare while Moses goes up to meet the Lord.",
++  "story.sinai-arrival.support": "Help all households prepare",
++  "story.sinai-arrival.neglect": "Leave preparation to a small group",
++  "story.sinai-arrival.reference": "Ex 19",
++  "story.commandments.title": "The Ten Commandments",
++  "story.commandments.intro": "The mountain trembles as the Lord speaks to Israel.",
++  "story.commandments.reveal": "God gives commandments governing worship, rest, family, life, property and truth.",
++  "story.commandments.support": "Teach the commandments throughout the camp",
++  "story.commandments.neglect": "Limit instruction to the elders",
++  "story.commandments.reference": "Ex 20",
++  "story.covenant.title": "The covenant confirmed",
++  "story.covenant.intro": "Moses presents the words of the covenant to the people.",
++  "story.covenant.reveal": "Israel pledges obedience and the covenant is confirmed.",
++  "story.covenant.support": "Explain the shared responsibilities",
++  "story.covenant.neglect": "Treat the commitment as a formality",
++  "story.covenant.reference": "Ex 24:1–11",
++  "story.first-tablets.title": "The first stone tablets",
++  "story.first-tablets.intro": "Moses remains on the mountain, and the waiting people grow impatient.",
++  "story.first-tablets.reveal": "God gives Moses two stone tablets of the testimony.",
++  "story.first-tablets.support": "Reassure households and encourage patience",
++  "story.first-tablets.neglect": "Leave the elders to face the fear alone",
++  "story.first-tablets.reference": "Ex 24:12–18; 31:18",
++  "story.golden-calf.title": "The Golden Calf",
++  "story.golden-calf.intro": "While Moses is away, the people ask Aaron for a visible god and make a golden calf.",
++  "story.golden-calf.reveal": "The Lord reveals the rebellion to Moses, who pleads on behalf of Israel.",
++  "story.golden-calf.support": "Resist the pressure and encourage repentance",
++  "story.golden-calf.neglect": "Tolerate the calf to avoid disagreement",
++  "story.golden-calf.reference": "Ex 32:1–14",
++  "story.golden-calf.intercede": "Support Moses’ intercession and reconcile the community",
++  "story.broken-tablets.title": "The tablets broken",
++  "story.broken-tablets.intro": "Moses returns to find the camp worshipping the calf.",
++  "story.broken-tablets.reveal": "Moses breaks the first tablets and destroys the calf; the rebellion has grave consequences.",
++  "story.broken-tablets.support": "Promote accountability and reconciliation",
++  "story.broken-tablets.neglect": "Encourage blame and division",
++  "story.broken-tablets.reference": "Ex 32:15–29",
++  "story.intercession.title": "Moses intercedes",
++  "story.intercession.intro": "The people are in distress after their rebellion.",
++  "story.intercession.reveal": "Moses pleads for the people and seeks the Lord's continued presence with them.",
++  "story.intercession.support": "Support repentance and restoration",
++  "story.intercession.neglect": "Withdraw from strained relationships",
++  "story.intercession.reference": "Ex 32:30–35; 33",
++  "story.second-tablets.title": "The replacement tablets",
++  "story.second-tablets.intro": "Moses is told to prepare two new tablets and return to the mountain.",
++  "story.second-tablets.reveal": "The Lord renews the covenant and the commandments are written on the replacement tablets.",
++  "story.second-tablets.support": "Teach the renewed covenant to every tribe",
++  "story.second-tablets.neglect": "Leave instruction to a small circle",
++  "story.second-tablets.reference": "Ex 34:1–28",
++  "story.radiant-face.title": "Moses' radiant face",
++  "story.radiant-face.intro": "Moses descends from the mountain and the people are afraid of his radiant face.",
++  "story.radiant-face.reveal": "Moses speaks the Lord's commands to Israel and wears a veil afterwards.",
++  "story.radiant-face.support": "Help the people approach without fear",
++  "story.radiant-face.neglect": "Withdraw and allow the fear to grow",
++  "story.radiant-face.reference": "Ex 34:29–35",
++  "story.tabernacle-instructions.title": "A dwelling among the people",
++  "story.tabernacle-instructions.intro": "Moses now shares the sanctuary instructions received earlier on Sinai.",
++  "story.tabernacle-instructions.reveal": "The people are called to prepare a sanctuary according to the instructions given to Moses.",
++  "story.tabernacle-instructions.support": "Explain its purpose and organise service",
++  "story.tabernacle-instructions.neglect": "Leave households uninformed",
++  "story.tabernacle-instructions.reference": "Ex 25–31 (instructions received before the calf); 35",
++  "story.freewill-offerings.title": "Willing gifts",
++  "story.freewill-offerings.intro": "The sanctuary needs materials, and Moses invites those willing to contribute.",
++  "story.freewill-offerings.reveal": "The people bring voluntary offerings in abundance; the craftsmen eventually have enough.",
++  "story.freewill-offerings.support": "Encourage voluntary and equitable participation",
++  "story.freewill-offerings.neglect": "Pressure reluctant households",
++  "story.freewill-offerings.reference": "Ex 35:4–29; 36:2–7",
++  "story.craftsmen.title": "Bezalel and Oholiab",
++  "story.craftsmen.intro": "Skilled workers are needed to prepare the furnishings and sanctuary.",
++  "story.craftsmen.reveal": "Bezalel, Oholiab and other skilled workers carry out the sanctuary work.",
++  "story.craftsmen.support": "Share responsibilities and support the craftsmen",
++  "story.craftsmen.neglect": "Leave the craftsmen unsupported",
++  "story.craftsmen.reference": "Ex 35:30–36:2; 36–39",
++  "story.ark.title": "The Ark and furnishings",
++  "story.ark.intro": "The sacred furnishings are being prepared for the sanctuary.",
++  "story.ark.reveal": "The craftsmen make the Ark and other furnishings according to the instructions.",
++  "story.ark.support": "Teach the significance of the sacred furnishings",
++  "story.ark.neglect": "Neglect instruction about their purpose",
++  "story.ark.reference": "Ex 37–39",
++  "story.tabernacle-raised.title": "The Tabernacle is raised",
++  "story.tabernacle-raised.intro": "The completed sanctuary is ready to be erected in the second year.",
++  "story.tabernacle-raised.reveal": "Moses sets up the Tabernacle and the glory of the Lord fills it.",
++  "story.tabernacle-raised.support": "Unite the households in celebration and service",
++  "story.tabernacle-raised.neglect": "Allow rivalry over contributions",
++  "story.tabernacle-raised.reference": "Ex 40:1–38",
++  "story.priesthood.title": "The priests consecrated",
++  "story.priesthood.intro": "Aaron and his sons are prepared for priestly service.",
++  "story.priesthood.reveal": "Moses consecrates Aaron and his sons; the people witness the beginning of their service.",
++  "story.priesthood.support": "Explain and support their responsibilities",
++  "story.priesthood.neglect": "Ignore the need for orderly service",
++  "story.priesthood.reference": "Lev 8–9",
++  "story.nadab-abihu.title": "Nadab and Abihu",
++  "story.nadab-abihu.intro": "An act of unauthorised worship brings grief to Aaron's family.",
++  "story.nadab-abihu.reveal": "Nadab and Abihu die; Moses instructs the priests about the sanctity of their service.",
++  "story.nadab-abihu.support": "Respond with compassion and respectful instruction",
++  "story.nadab-abihu.neglect": "Encourage gossip about the family",
++  "story.nadab-abihu.reference": "Lev 10",
++  "story.second-passover.title": "Passover in the wilderness",
++  "story.second-passover.intro": "Some households cannot observe the Passover at the appointed time.",
++  "story.second-passover.reveal": "The Lord provides an alternative time for those unable to observe it then.",
++  "story.second-passover.support": "Explain the provision and include households",
++  "story.second-passover.neglect": "Leave the affected families uninformed",
++  "story.second-passover.reference": "Num 9:1–14",
++  "story.first-census.title": "The tribes counted",
++  "story.first-census.intro": "The tribes are to be counted and organised for the journey.",
++  "story.first-census.reveal": "The census is conducted and the Levites are assigned sanctuary duties.",
++  "story.first-census.support": "Help the elders organise households fairly",
++  "story.first-census.neglect": "Allow favouritism in organisation",
++  "story.first-census.reference": "Num 1–4",
++  "story.cloud-departs.title": "The cloud lifts",
++  "story.cloud-departs.intro": "After the encampment at Sinai, the cloud begins to move.",
++  "story.cloud-departs.reveal": "Israel sets out from Sinai under the cloud's guidance.",
++  "story.cloud-departs.support": "Coordinate readiness and assist vulnerable households",
++  "story.cloud-departs.neglect": "Let the unprepared struggle alone",
++  "story.cloud-departs.reference": "Num 9:15–23; 10:11–36",
++  "story.taberah.title": "Complaints at Taberah",
++  "story.taberah.intro": "The difficulties of the journey lead to bitter complaints.",
++  "story.taberah.reveal": "Fire afflicts the edge of the camp; Moses prays and it subsides.",
++  "story.taberah.support": "Listen to distress and restore calm",
++  "story.taberah.neglect": "Spread further complaints",
++  "story.taberah.reference": "Num 11:1–3",
++  "story.meat-demand.title": "The demand for meat",
++  "story.meat-demand.intro": "Some Israelites long for the food of Egypt and begin to complain about manna.",
++  "story.meat-demand.reveal": "Moses brings the burden of the complaining people before the Lord.",
++  "story.meat-demand.support": "Listen without encouraging discontent",
++  "story.meat-demand.neglect": "Encourage nostalgia and grievance",
++  "story.meat-demand.reference": "Num 11:4–15",
++  "story.seventy-elders.title": "Seventy elders appointed",
++  "story.seventy-elders.intro": "Moses cannot bear the burden of leadership alone.",
++  "story.seventy-elders.reveal": "The Lord appoints seventy elders to share Moses' burden and grants them the Spirit.",
++  "story.seventy-elders.support": "Welcome shared responsibility",
++  "story.seventy-elders.neglect": "Encourage rivalry among leaders",
++  "story.seventy-elders.reference": "Num 11:16–30",
++  "story.quail-plague.title": "Quail and the plague",
++  "story.quail-plague.intro": "The people receive quail, but a crisis follows their craving.",
++  "story.quail-plague.reveal": "A plague afflicts the people at Kibroth Hattaavah.",
++  "story.quail-plague.support": "Organise care for the sick and encourage moderation",
++  "story.quail-plague.neglect": "Neglect afflicted households",
++  "story.quail-plague.reference": "Num 11:31–35",
++  "story.miriam-aaron.title": "Miriam and Aaron challenge Moses",
++  "story.miriam-aaron.intro": "Miriam and Aaron speak against Moses and challenge his leadership.",
++  "story.miriam-aaron.reveal": "Miriam is afflicted and spends seven days outside the camp; Moses prays for her healing.",
++  "story.miriam-aaron.support": "Encourage reconciliation and support Miriam",
++  "story.miriam-aaron.neglect": "Spread gossip and resentment",
++  "story.miriam-aaron.reference": "Num 12",
++  "story.twelve-spies.title": "Twelve spies sent",
++  "story.twelve-spies.intro": "Representatives of the tribes are chosen to explore Canaan.",
++  "story.twelve-spies.reveal": "The twelve spies explore the land for forty days and return with its fruit.",
++  "story.twelve-spies.support": "Prepare the camp to hear an honest report",
++  "story.twelve-spies.neglect": "Encourage rumours before they return",
++  "story.twelve-spies.reference": "Num 13:1–25",
++  "story.spies-report.title": "Joshua and Caleb's report",
++  "story.spies-report.intro": "The spies return; many fear the inhabitants, while Joshua and Caleb urge trust.",
++  "story.spies-report.reveal": "The people reject the faithful report and grumble against Moses and Aaron.",
++  "story.spies-report.support": "Encourage courage and trust",
++  "story.spies-report.neglect": "Amplify the fearful reports",
++  "story.spies-report.reference": "Num 13:26–33; 14:1–10",
++  "story.forty-years.title": "Forty years of wandering",
++  "story.forty-years.intro": "The rebellion at Kadesh has consequences for the entire generation.",
++  "story.forty-years.reveal": "Israel is sentenced to wander forty years; Joshua and Caleb are promised entry.",
++  "story.forty-years.support": "Help families face the journey with hope",
++  "story.forty-years.neglect": "Allow despair to spread",
++  "story.forty-years.reference": "Num 14:11–38",
++  "story.failed-invasion.title": "The attempted invasion",
++  "story.failed-invasion.intro": "Some people decide to go up into the land despite Moses' warning.",
++  "story.failed-invasion.reveal": "The attempt fails; the people are driven back.",
++  "story.failed-invasion.support": "Urge restraint and care for the returning people",
++  "story.failed-invasion.neglect": "Encourage further impulsive action",
++  "story.failed-invasion.reference": "Num 14:39–45",
++  "story.korah-challenge.title": "Korah's challenge",
++  "story.korah-challenge.intro": "Korah and others challenge the authority of Moses and Aaron.",
++  "story.korah-challenge.reveal": "Moses calls the challengers before the Lord so that the matter may be made known.",
++  "story.korah-challenge.support": "Hear concerns without endorsing rivalry",
++  "story.korah-challenge.neglect": "Encourage divisions among the tribes",
++  "story.korah-challenge.reference": "Num 16:1–19",
++  "story.ground-opens.title": "The ground opens",
++  "story.ground-opens.intro": "The rebellion brings a terrifying judgement and the camp is shaken.",
++  "story.ground-opens.reveal": "The earth opens and swallows those associated with the rebellion; the people are terrified.",
++  "story.ground-opens.support": "Comfort grieving families and restore order",
++  "story.ground-opens.neglect": "Let fear and recrimination spread",
++  "story.ground-opens.reference": "Num 16:20–40",
++  "story.aaron-intercedes.title": "The plague and Aaron's intercession",
++  "story.aaron-intercedes.intro": "After further complaints a plague afflicts Israel.",
++  "story.aaron-intercedes.reveal": "Aaron makes atonement among the people, and the plague stops.",
++  "story.aaron-intercedes.support": "Support Aaron and organise care for the sick",
++  "story.aaron-intercedes.neglect": "Neglect the sick and repeat the complaints",
++  "story.aaron-intercedes.reference": "Num 16:41–50",
++  "story.budding-staff.title": "Aaron's budding staff",
++  "story.budding-staff.intro": "A staff from each tribal leader is placed before the Lord to settle the dispute.",
++  "story.budding-staff.reveal": "Aaron's staff sprouts buds, blossoms and almonds, confirming the appointed priesthood.",
++  "story.budding-staff.support": "Recognise the sign and reconcile the tribes",
++  "story.budding-staff.neglect": "Encourage continued rivalry",
++  "story.budding-staff.reference": "Num 17",
++  "story.miriam-death.title": "Miriam's death",
++  "story.miriam-death.intro": "Miriam, who shared the people's journey from Egypt, dies at Kadesh.",
++  "story.miriam-death.reveal": "Miriam is buried at Kadesh.",
++  "story.miriam-death.support": "Support mourning households",
++  "story.miriam-death.neglect": "Ignore the community's grief",
++  "story.miriam-death.reference": "Num 20:1",
++  "story.meribah-rock.title": "Water at Meribah",
++  "story.meribah-rock.intro": "The camp lacks water again. The Lord instructs Moses to speak to the rock.",
++  "story.meribah-rock.reveal": "Moses strikes the rock instead; water comes out, but Moses and Aaron are denied entry to the land.",
++  "story.meribah-rock.support": "Calm complaints and care for the thirsty",
++  "story.meribah-rock.neglect": "Intensify quarrelling over water",
++  "story.meribah-rock.reference": "Num 20:2–13",
++  "story.edom-refusal.title": "Edom refuses passage",
++  "story.edom-refusal.intro": "Moses requests passage through Edom, but the request is refused.",
++  "story.edom-refusal.reveal": "Israel turns away and continues by another route.",
++  "story.edom-refusal.support": "Accept the detour and reassure the tribes",
++  "story.edom-refusal.neglect": "Encourage confrontation",
++  "story.edom-refusal.reference": "Num 20:14–21",
++  "story.aaron-death.title": "Aaron dies on Mount Hor",
++  "story.aaron-death.intro": "Aaron's long service comes to an end at Mount Hor.",
++  "story.aaron-death.reveal": "Eleazar receives the priestly garments; Israel mourns Aaron for thirty days.",
++  "story.aaron-death.support": "Support mourning and the transition to Eleazar",
++  "story.aaron-death.neglect": "Allow disputes over the succession",
++  "story.aaron-death.reference": "Num 20:22–29; 33:38",
++  "story.arad.title": "The encounter with Arad",
++  "story.arad.intro": "The king of Arad attacks Israel during the final journey.",
++  "story.arad.reveal": "Israel appeals to the Lord and overcomes the opposition.",
++  "story.arad.support": "Support affected households and maintain unity",
++  "story.arad.neglect": "Neglect the exhausted households",
++  "story.arad.reference": "Num 21:1–3",
++  "story.bronze-serpent.title": "The bronze serpent",
++  "story.bronze-serpent.intro": "The people complain on the journey around Edom, and venomous snakes afflict the camp.",
++  "story.bronze-serpent.reveal": "Moses intercedes. God tells him to raise a bronze serpent on a pole; those who look upon it live, according to the biblical account.",
++  "story.bronze-serpent.support": "Relay Moses' instruction and support the afflicted",
++  "story.bronze-serpent.neglect": "Respond with distrust and neglect vulnerable families",
++  "story.bronze-serpent.reference": "Num 21:4–9",
++  "story.beer-well.title": "The well at Beer",
++  "story.beer-well.intro": "The people come to a place where the Lord promises water.",
++  "story.beer-well.reveal": "Israel gathers at the well and sings in celebration.",
++  "story.beer-well.support": "Share water fairly and encourage thanksgiving",
++  "story.beer-well.neglect": "Allow competition over the supply",
++  "story.beer-well.reference": "Num 21:10–20",
++  "story.sihon.title": "Sihon refuses passage",
++  "story.sihon.intro": "Sihon, king of the Amorites, refuses Israel passage.",
++  "story.sihon.reveal": "Israel overcomes Sihon's opposition and occupies his territory.",
++  "story.sihon.support": "Reassure the community and support the weary",
++  "story.sihon.neglect": "Leave households to cope alone",
++  "story.sihon.reference": "Num 21:21–31",
++  "story.og.title": "Og of Bashan",
++  "story.og.intro": "Israel faces further opposition from Og, king of Bashan.",
++  "story.og.reveal": "The Lord reassures Moses and Israel overcomes Og.",
++  "story.og.support": "Care for exhausted households",
++  "story.og.neglect": "Ignore growing exhaustion",
++  "story.og.reference": "Num 21:32–35",
++  "story.balaam-donkey.title": "Balaam and his donkey",
++  "story.balaam-donkey.intro": "Balak seeks to have Israel cursed and summons Balaam.",
++  "story.balaam-donkey.reveal": "On the journey the donkey sees the angel before Balaam does; Balaam is warned to speak only the word given to him.",
++  "story.balaam-donkey.support": "Reflect on the warning and resist false assurances",
++  "story.balaam-donkey.neglect": "Trust flattering promises without discernment",
++  "story.balaam-donkey.reference": "Num 22",
++  "story.balaam-blessing.title": "Blessings instead of curses",
++  "story.balaam-blessing.intro": "Balak expects Balaam to curse Israel.",
++  "story.balaam-blessing.reveal": "Balaam instead pronounces blessings upon Israel as the Lord directs.",
++  "story.balaam-blessing.support": "Encourage gratitude",
++  "story.balaam-blessing.neglect": "Allow complacency to grow",
++  "story.balaam-blessing.reference": "Num 23–24",
++  "story.baal-peor.title": "Baal of Peor and the plague",
++  "story.baal-peor.intro": "Israel joins in the worship of Baal of Peor and a plague follows.",
++  "story.baal-peor.reveal": "The account records judgement and the end of the plague following Phinehas's intervention.",
++  "story.baal-peor.support": "Reject idolatry and support affected households",
++  "story.baal-peor.neglect": "Ignore the suffering and division",
++  "story.baal-peor.reference": "Num 25",
++  "story.second-census.title": "A new generation counted",
++  "story.second-census.intro": "The long journey has brought a new generation to the plains of Moab.",
++  "story.second-census.reveal": "A second census is conducted in preparation for the inheritance.",
++  "story.second-census.support": "Support fair organisation of the new generation",
++  "story.second-census.neglect": "Allow favouritism in the census",
++  "story.second-census.reference": "Num 26",
++  "story.zelophehad.title": "The daughters of Zelophehad",
++  "story.zelophehad.intro": "Five sisters petition Moses about their father's inheritance.",
++  "story.zelophehad.reveal": "The Lord affirms their claim, and Israel receives inheritance instructions.",
++  "story.zelophehad.support": "Hear and respect the petition",
++  "story.zelophehad.neglect": "Dismiss their concerns",
++  "story.zelophehad.reference": "Num 27:1–11",
++  "story.joshua-appointed.title": "Joshua appointed",
++  "story.joshua-appointed.intro": "Moses asks for a successor who will lead the congregation.",
++  "story.joshua-appointed.reveal": "The Lord appoints Joshua; Moses commissions him before the people.",
++  "story.joshua-appointed.support": "Support continuity in leadership",
++  "story.joshua-appointed.neglect": "Allow factions over the succession",
++  "story.joshua-appointed.reference": "Num 27:12–23",
++  "story.midian.title": "The Midian episode",
++  "story.midian.intro": "The conflict with Midian follows the events at Peor.",
++  "story.midian.reveal": "Numbers records the conflict and its aftermath, including instructions for the returning community.",
++  "story.midian.support": "Support the returning families and reflect on responsibilities",
++  "story.midian.neglect": "Neglect the community in the aftermath",
++  "story.midian.reference": "Num 31",
++  "story.moses-review.title": "Moses recalls the journey",
++  "story.moses-review.intro": "On the plains of Moab Moses addresses a generation that grew up in the wilderness.",
++  "story.moses-review.reveal": "Moses recalls the journey and urges Israel to learn from it.",
++  "story.moses-review.support": "Teach the new generation the lessons of the journey",
++  "story.moses-review.neglect": "Let the lessons be forgotten",
++  "story.moses-review.reference": "Deut 1–4",
++  "story.law-restated.title": "The commandments restated",
++  "story.law-restated.intro": "Moses reminds Israel of the laws and the covenant at Horeb.",
++  "story.law-restated.reveal": "He restates the commandments and urges households to teach them to their children.",
++  "story.law-restated.support": "Encourage instruction within every household",
++  "story.law-restated.neglect": "Leave the next generation without instruction",
++  "story.law-restated.reference": "Deut 5–6",
++  "story.covenant-renewal.title": "Blessings and warnings",
++  "story.covenant-renewal.intro": "Israel is reminded of the consequences of faithfulness and disobedience.",
++  "story.covenant-renewal.reveal": "Moses sets out the blessings and warnings and renews the covenant in Moab.",
++  "story.covenant-renewal.support": "Encourage communal responsibility",
++  "story.covenant-renewal.neglect": "Ignore signs of neglect",
++  "story.covenant-renewal.reference": "Deut 27–29",
++  "story.choose-life.title": "Choose life",
++  "story.choose-life.intro": "Moses calls the people to love and obey the Lord as they prepare to enter the land.",
++  "story.choose-life.reveal": "Moses urges Israel to choose life and hold fast to the Lord.",
++  "story.choose-life.support": "Encourage renewed commitment and mutual care",
++  "story.choose-life.neglect": "Treat the appeal with indifference",
++  "story.choose-life.reference": "Deut 30",
++  "story.joshua-commission.title": "Joshua commissioned",
++  "story.joshua-commission.intro": "Moses prepares Israel for leadership under Joshua.",
++  "story.joshua-commission.reveal": "Moses strengthens Joshua with encouragement to be strong and courageous.",
++  "story.joshua-commission.support": "Publicly support Joshua and reassure the camp",
++  "story.joshua-commission.neglect": "Allow uncertainty to turn into rivalry",
++  "story.joshua-commission.reference": "Deut 31",
++  "story.song-of-moses.title": "The Song of Moses",
++  "story.song-of-moses.intro": "Moses gives the people a song to preserve the covenant's lessons.",
++  "story.song-of-moses.reveal": "The song is taught so Israel will remember the Lord's faithfulness and its own responsibilities.",
++  "story.song-of-moses.support": "Teach the song to the next generation",
++  "story.song-of-moses.neglect": "Leave it to be forgotten",
++  "story.song-of-moses.reference": "Deut 32",
++  "story.final-blessings.title": "Moses blesses the tribes",
++  "story.final-blessings.intro": "Moses speaks blessings over Israel's tribes before his death.",
++  "story.final-blessings.reveal": "The blessings recognise the tribes and conclude Moses' ministry to them.",
++  "story.final-blessings.support": "Encourage mutual respect between tribes",
++  "story.final-blessings.neglect": "Encourage rivalry over the blessings",
++  "story.final-blessings.reference": "Deut 33",
++  "story.mount-nebo.title": "Moses sees the land",
++  "story.mount-nebo.intro": "Moses ascends Mount Nebo and sees the land promised to Israel.",
++  "story.mount-nebo.reveal": "Moses dies outside the land, and Israel mourns him; Joshua succeeds him.",
++  "story.mount-nebo.support": "Honour Moses and support grieving families",
++  "story.mount-nebo.neglect": "Allow grief to become division",
++  "story.mount-nebo.reference": "Deut 34",
++  "story.jordan-epilogue.title": "Joshua leads across the Jordan",
++  "story.jordan-epilogue.intro": "The wilderness journey is over; the next generation prepares to enter the land under Joshua.",
++  "story.jordan-epilogue.reveal": "Under Joshua's leadership, Israel crosses the Jordan and sets up memorial stones. This epilogue follows the forty-year journey.",
++  "story.jordan-epilogue.support": "Support the new leadership and shared responsibility",
++  "story.jordan-epilogue.neglect": "Allow disputes to weaken the community",
++  "story.jordan-epilogue.reference": "Josh 1–4"
++}
+diff --git a/v5/locales/events/es.json b/v5/locales/events/es.json
+new file mode 100644
+--- /dev/null
++++ b/v5/locales/events/es.json
+@@ -0,0 +1,433 @@
++{
++  "story.date": "Año {y} · Mes {m} · Día {d}",
++  "story.prompt": "¿Cómo deben responder los ancianos?",
++  "story.confirm": "Confirmar decisión",
++  "story.continue": "Continuar el viaje",
++  "story.recorded": "Lo que ocurrió según las Escrituras",
++  "story.consequence": "La respuesta de tu campamento",
++  "story.morale": "Moral de las tribus",
++  "story.health": "Salud de las tribus",
++  "story.faith": "Fe",
++  "story.water": "Agua del campamento",
++  "story.hydration": "Hidratación",
++  "story.chronicle": "Crónica del viaje",
++  "story.close": "Volver al campamento",
++  "story.recap": "Resumen histórico — sin efectos aplicados",
++  "story.legacy": "Registrado en tu partida anterior",
++  "story.empty": "Tus decisiones aparecerán aquí a medida que avance el viaje.",
++  "story.decision": "Tu decisión",
++  "story.nochange": "Sin cambios en las condiciones del campamento.",
++  "story.savedError": "No se pudo guardar la decisión. Vuelve a intentarlo antes de continuar.",
++  "story.loading": "Cargando las traducciones de la historia…",
++  "story.loadError": "No se pudo cargar el texto de la historia. Vuelve a intentarlo antes de continuar.",
++  "story.retry": "Reintentar",
++  "story.won": "Josué guía a Israel a través del Jordán. El viaje por el desierto ha terminado.",
++  "story.allStations": "Ya se han visitado las estaciones del mapa. Continúa cuidando del campamento hasta completar el viaje.",
++  "story.lowFaith": "La fe se derrumbó y el campamento cayó en la agitación.",
++  "story.unrestFailure": "La agitación persistente ha desbordado al campamento.",
++  "story.unrestWarning": "El descontento se extiende por el campamento.",
++  "story.pressure": "Descontento",
++  "story.raiders": "Se ha avistado un campamento hostil cerca.",
++  "story.noFinish": "El viaje por el desierto termina antes de que el campamento complete su última historia.",
++  "story.choose": "Selecciona una respuesta antes de confirmar.",
++  "story.average": "Cambio ponderado por población, en puntos porcentuales",
++  "story.promisedLand": "La Tierra Prometida",
++  "story.finalReference": "Josué 3–4",
++  "story.exodus-passover.title": "La Pascua y la salida",
++  "story.exodus-passover.intro": "Las familias recuerdan su última noche en Egipto y se preparan para dejar atrás la esclavitud.",
++  "story.exodus-passover.reveal": "El Señor libera a Israel de Egipto y manda al pueblo recordar la Pascua.",
++  "story.exodus-passover.support": "Ayudar a cada familia a recordar la liberación",
++  "story.exodus-passover.neglect": "Dejar la memoria en manos de unos pocos ancianos",
++  "story.exodus-passover.reference": "Éx 12–13",
++  "story.red-sea.title": "A través del mar",
++  "story.red-sea.intro": "El pueblo recuerda su temor cuando tenía el mar delante y el faraón lo perseguía.",
++  "story.red-sea.reveal": "El Señor abre un camino entre las aguas e Israel cruza a salvo.",
++  "story.red-sea.support": "Tranquilizar a las familias atemorizadas",
++  "story.red-sea.neglect": "Centrarse en reagrupar al pueblo sin consolarlo",
++  "story.red-sea.reference": "Éx 14–15:21",
++  "story.marah.title": "Las aguas amargas",
++  "story.marah.intro": "El pueblo encuentra agua en Mara, pero es amarga y no se puede beber.",
++  "story.marah.reveal": "Moisés clama al Señor, quien le muestra cómo hacer potable el agua.",
++  "story.marah.support": "Ayudar a las familias sedientas y buscar orientación",
++  "story.marah.neglect": "Dejar que se extiendan las disputas",
++  "story.marah.reference": "Éx 15:22–26",
++  "story.elim.title": "Descanso en Elim",
++  "story.elim.intro": "El oasis ofrece un respiro tras el difícil viaje.",
++  "story.elim.reveal": "Israel acampa en Elim, donde hay doce fuentes y setenta palmeras.",
++  "story.elim.support": "Dar prioridad a las familias agotadas y compartir el agua",
++  "story.elim.neglect": "Dejar que cada familia se las arregle sola",
++  "story.elim.reference": "Éx 15:27",
++  "story.manna.title": "Maná y codornices",
++  "story.manna.intro": "Escasea la comida en el desierto y el pueblo se queja del hambre.",
++  "story.manna.reveal": "Dios provee codornices y maná, con instrucciones de recoger lo necesario.",
++  "story.manna.support": "Fomentar un reparto diario justo",
++  "story.manna.neglect": "Permitir el acaparamiento y la competencia",
++  "story.manna.reference": "Éx 16:1–21",
++  "story.sabbath-manna.title": "Preparación para el sábado",
++  "story.sabbath-manna.intro": "Las familias deben prepararse para un día de descanso en el que no caerá maná.",
++  "story.sabbath-manna.reveal": "El sexto día Israel recoge una doble porción y descansa el séptimo.",
++  "story.sabbath-manna.support": "Prepararse juntos y proteger el descanso del sábado",
++  "story.sabbath-manna.neglect": "Dejar la preparación para el último momento",
++  "story.sabbath-manna.reference": "Éx 16:22–36",
++  "story.rephidim-rock.title": "Agua de la roca",
++  "story.rephidim-rock.intro": "En Refidim la falta de agua provoca disputas y temor.",
++  "story.rephidim-rock.reveal": "Por orden del Señor, Moisés golpea la roca en Horeb y brota agua.",
++  "story.rephidim-rock.support": "Calmar al campamento y ayudar a repartir el agua",
++  "story.rephidim-rock.neglect": "Permitir discusiones por el acceso al agua",
++  "story.rephidim-rock.reference": "Éx 17:1–7",
++  "story.amalek.title": "La batalla con Amalec",
++  "story.amalek.intro": "Amalec amenaza a Israel en Refidim y la comunidad está inquieta.",
++  "story.amalek.reveal": "Josué dirige al pueblo en la batalla mientras Moisés, ayudado por Aarón y Hur, mantiene las manos alzadas.",
++  "story.amalek.support": "Apoyar a los agotados y tranquilizar a las familias",
++  "story.amalek.neglect": "Ignorar las necesidades del campamento inquieto",
++  "story.amalek.reference": "Éx 17:8–16",
++  "story.jethro.title": "El consejo de Jetró",
++  "story.jethro.intro": "Jetró ve a Moisés abrumado por las numerosas disputas que debe resolver.",
++  "story.jethro.reveal": "Moisés nombra dirigentes capaces para juzgar los asuntos ordinarios y escucha los casos difíciles.",
++  "story.jethro.support": "Apoyar el nombramiento de ancianos capaces",
++  "story.jethro.neglect": "Dejar todas las disputas en manos de Moisés",
++  "story.jethro.reference": "Éx 18",
++  "story.sinai-arrival.title": "Al pie del Sinaí",
++  "story.sinai-arrival.intro": "Israel llega al Sinaí y se prepara para escuchar el pacto.",
++  "story.sinai-arrival.reveal": "El pueblo se prepara mientras Moisés sube al encuentro del Señor.",
++  "story.sinai-arrival.support": "Ayudar a todas las familias a prepararse",
++  "story.sinai-arrival.neglect": "Dejar la preparación a un grupo pequeño",
++  "story.sinai-arrival.reference": "Éx 19",
++  "story.commandments.title": "Los Diez Mandamientos",
++  "story.commandments.intro": "El monte tiembla mientras el Señor habla a Israel.",
++  "story.commandments.reveal": "Dios da mandamientos sobre la adoración, el descanso, la familia, la vida, la propiedad y la verdad.",
++  "story.commandments.support": "Enseñar los mandamientos en todo el campamento",
++  "story.commandments.neglect": "Limitar la enseñanza a los ancianos",
++  "story.commandments.reference": "Éx 20",
++  "story.covenant.title": "El pacto confirmado",
++  "story.covenant.intro": "Moisés presenta al pueblo las palabras del pacto.",
++  "story.covenant.reveal": "Israel promete obediencia y se confirma el pacto.",
++  "story.covenant.support": "Explicar las responsabilidades compartidas",
++  "story.covenant.neglect": "Tratar el compromiso como una formalidad",
++  "story.covenant.reference": "Éx 24:1–11",
++  "story.first-tablets.title": "Las primeras tablas de piedra",
++  "story.first-tablets.intro": "Moisés permanece en el monte y el pueblo que espera empieza a impacientarse.",
++  "story.first-tablets.reveal": "Dios entrega a Moisés dos tablas de piedra del testimonio.",
++  "story.first-tablets.support": "Tranquilizar a las familias y fomentar la paciencia",
++  "story.first-tablets.neglect": "Dejar que los ancianos afronten solos el temor",
++  "story.first-tablets.reference": "Éx 24:12–18; 31:18",
++  "story.golden-calf.title": "El becerro de oro",
++  "story.golden-calf.intro": "Mientras Moisés está ausente, el pueblo pide a Aarón un dios visible y fabrica un becerro de oro.",
++  "story.golden-calf.reveal": "El Señor revela la rebelión a Moisés, quien ruega por Israel.",
++  "story.golden-calf.support": "Resistir la presión y fomentar el arrepentimiento",
++  "story.golden-calf.neglect": "Tolerar el becerro para evitar desacuerdos",
++  "story.golden-calf.reference": "Éx 32:1–14",
++  "story.golden-calf.intercede": "Apoyar la intercesión de Moisés y reconciliar a la comunidad",
++  "story.broken-tablets.title": "Las tablas quebradas",
++  "story.broken-tablets.intro": "Moisés regresa y encuentra al campamento adorando al becerro.",
++  "story.broken-tablets.reveal": "Moisés rompe las primeras tablas y destruye el becerro; la rebelión tiene graves consecuencias.",
++  "story.broken-tablets.support": "Promover la responsabilidad y la reconciliación",
++  "story.broken-tablets.neglect": "Fomentar las acusaciones y la división",
++  "story.broken-tablets.reference": "Éx 32:15–29",
++  "story.intercession.title": "Moisés intercede",
++  "story.intercession.intro": "El pueblo está angustiado tras su rebelión.",
++  "story.intercession.reveal": "Moisés ruega por el pueblo y pide que la presencia del Señor siga acompañándolo.",
++  "story.intercession.support": "Apoyar el arrepentimiento y la restauración",
++  "story.intercession.neglect": "Apartarse de las relaciones deterioradas",
++  "story.intercession.reference": "Éx 32:30–35; 33",
++  "story.second-tablets.title": "Las nuevas tablas de piedra",
++  "story.second-tablets.intro": "Moisés recibe la orden de preparar dos nuevas tablas y volver al monte.",
++  "story.second-tablets.reveal": "El Señor renueva el pacto y los mandamientos quedan escritos en las nuevas tablas.",
++  "story.second-tablets.support": "Enseñar el pacto renovado a todas las tribus",
++  "story.second-tablets.neglect": "Dejar la enseñanza a un grupo reducido",
++  "story.second-tablets.reference": "Éx 34:1–28",
++  "story.radiant-face.title": "El rostro resplandeciente de Moisés",
++  "story.radiant-face.intro": "Moisés baja del monte y el pueblo teme al ver su rostro resplandeciente.",
++  "story.radiant-face.reveal": "Moisés comunica a Israel los mandamientos del Señor y después se cubre con un velo.",
++  "story.radiant-face.support": "Ayudar al pueblo a acercarse sin miedo",
++  "story.radiant-face.neglect": "Apartarse y dejar que crezca el temor",
++  "story.radiant-face.reference": "Éx 34:29–35",
++  "story.tabernacle-instructions.title": "Una morada entre el pueblo",
++  "story.tabernacle-instructions.intro": "Moisés comparte ahora las instrucciones del santuario recibidas antes en el Sinaí.",
++  "story.tabernacle-instructions.reveal": "El pueblo recibe el encargo de preparar un santuario según las instrucciones dadas a Moisés.",
++  "story.tabernacle-instructions.support": "Explicar su propósito y organizar el servicio",
++  "story.tabernacle-instructions.neglect": "Dejar a las familias sin información",
++  "story.tabernacle-instructions.reference": "Éx 25–31 (instructions received before the calf); 35",
++  "story.freewill-offerings.title": "Ofrendas voluntarias",
++  "story.freewill-offerings.intro": "El santuario necesita materiales y Moisés invita a contribuir a quienes deseen hacerlo.",
++  "story.freewill-offerings.reveal": "El pueblo trae abundantes ofrendas voluntarias; los artesanos llegan a tener suficiente.",
++  "story.freewill-offerings.support": "Fomentar una participación voluntaria y equitativa",
++  "story.freewill-offerings.neglect": "Presionar a las familias reticentes",
++  "story.freewill-offerings.reference": "Éx 35:4–29; 36:2–7",
++  "story.craftsmen.title": "Bezaleel y Aholiab",
++  "story.craftsmen.intro": "Se necesitan trabajadores hábiles para preparar el mobiliario y el santuario.",
++  "story.craftsmen.reveal": "Bezaleel, Aholiab y otros artesanos hábiles realizan el trabajo del santuario.",
++  "story.craftsmen.support": "Compartir responsabilidades y apoyar a los artesanos",
++  "story.craftsmen.neglect": "Dejar a los artesanos sin apoyo",
++  "story.craftsmen.reference": "Éx 35:30–36:2; 36–39",
++  "story.ark.title": "El arca y el mobiliario sagrado",
++  "story.ark.intro": "Se está preparando el mobiliario sagrado para el santuario.",
++  "story.ark.reveal": "Los artesanos construyen el arca y los demás objetos según las instrucciones.",
++  "story.ark.support": "Enseñar el significado del mobiliario sagrado",
++  "story.ark.neglect": "Descuidar la enseñanza sobre su propósito",
++  "story.ark.reference": "Éx 37–39",
++  "story.tabernacle-raised.title": "Se levanta el tabernáculo",
++  "story.tabernacle-raised.intro": "El santuario terminado está listo para levantarse en el segundo año.",
++  "story.tabernacle-raised.reveal": "Moisés levanta el tabernáculo y la gloria del Señor lo llena.",
++  "story.tabernacle-raised.support": "Unir a las familias en la celebración y el servicio",
++  "story.tabernacle-raised.neglect": "Permitir rivalidades por las contribuciones",
++  "story.tabernacle-raised.reference": "Éx 40:1–38",
++  "story.priesthood.title": "La consagración de los sacerdotes",
++  "story.priesthood.intro": "Aarón y sus hijos se preparan para el servicio sacerdotal.",
++  "story.priesthood.reveal": "Moisés consagra a Aarón y a sus hijos; el pueblo presencia el inicio de su servicio.",
++  "story.priesthood.support": "Explicar y apoyar sus responsabilidades",
++  "story.priesthood.neglect": "Ignorar la necesidad de un servicio ordenado",
++  "story.priesthood.reference": "Lev 8–9",
++  "story.nadab-abihu.title": "Nadab y Abiú",
++  "story.nadab-abihu.intro": "Un acto de culto no autorizado trae dolor a la familia de Aarón.",
++  "story.nadab-abihu.reveal": "Nadab y Abiú mueren; Moisés instruye a los sacerdotes sobre la santidad de su servicio.",
++  "story.nadab-abihu.support": "Responder con compasión y enseñanza respetuosa",
++  "story.nadab-abihu.neglect": "Fomentar rumores sobre la familia",
++  "story.nadab-abihu.reference": "Lev 10",
++  "story.second-passover.title": "La Pascua en el desierto",
++  "story.second-passover.intro": "Algunas familias no pueden celebrar la Pascua en el momento señalado.",
++  "story.second-passover.reveal": "El Señor establece otra fecha para quienes no pueden celebrarla en ese momento.",
++  "story.second-passover.support": "Explicar la disposición e incluir a las familias",
++  "story.second-passover.neglect": "Dejar a las familias afectadas sin información",
++  "story.second-passover.reference": "Núm 9:1–14",
++  "story.first-census.title": "El censo de las tribus",
++  "story.first-census.intro": "Las tribus deben ser censadas y organizadas para el viaje.",
++  "story.first-census.reveal": "Se realiza el censo y los levitas reciben tareas del santuario.",
++  "story.first-census.support": "Ayudar a los ancianos a organizar las familias con justicia",
++  "story.first-census.neglect": "Permitir favoritismos en la organización",
++  "story.first-census.reference": "Núm 1–4",
++  "story.cloud-departs.title": "La nube se levanta",
++  "story.cloud-departs.intro": "Tras la estancia en el Sinaí, la nube empieza a moverse.",
++  "story.cloud-departs.reveal": "Israel parte del Sinaí bajo la guía de la nube.",
++  "story.cloud-departs.support": "Coordinar los preparativos y ayudar a las familias vulnerables",
++  "story.cloud-departs.neglect": "Dejar que los menos preparados se las arreglen solos",
++  "story.cloud-departs.reference": "Núm 9:15–23; 10:11–36",
++  "story.taberah.title": "Quejas en Taberá",
++  "story.taberah.intro": "Las dificultades del viaje provocan amargas quejas.",
++  "story.taberah.reveal": "Un fuego alcanza el extremo del campamento; Moisés ora y se apaga.",
++  "story.taberah.support": "Escuchar la angustia y restaurar la calma",
++  "story.taberah.neglect": "Difundir más quejas",
++  "story.taberah.reference": "Núm 11:1–3",
++  "story.meat-demand.title": "La demanda de carne",
++  "story.meat-demand.intro": "Algunos israelitas añoran los alimentos de Egipto y se quejan del maná.",
++  "story.meat-demand.reveal": "Moisés presenta ante el Señor la carga de las quejas del pueblo.",
++  "story.meat-demand.support": "Escuchar sin fomentar el descontento",
++  "story.meat-demand.neglect": "Fomentar la nostalgia y el resentimiento",
++  "story.meat-demand.reference": "Núm 11:4–15",
++  "story.seventy-elders.title": "Los setenta ancianos",
++  "story.seventy-elders.intro": "Moisés no puede llevar solo la carga del liderazgo.",
++  "story.seventy-elders.reveal": "El Señor designa a setenta ancianos para compartir la carga de Moisés y les concede el Espíritu.",
++  "story.seventy-elders.support": "Acoger la responsabilidad compartida",
++  "story.seventy-elders.neglect": "Fomentar rivalidades entre los dirigentes",
++  "story.seventy-elders.reference": "Núm 11:16–30",
++  "story.quail-plague.title": "Las codornices y la plaga",
++  "story.quail-plague.intro": "El pueblo recibe codornices, pero tras su deseo sobreviene una crisis.",
++  "story.quail-plague.reveal": "Una plaga aflige al pueblo en Kibrot Hataavá.",
++  "story.quail-plague.support": "Organizar el cuidado de los enfermos y fomentar la moderación",
++  "story.quail-plague.neglect": "Descuidar a las familias afectadas",
++  "story.quail-plague.reference": "Núm 11:31–35",
++  "story.miriam-aaron.title": "María y Aarón cuestionan a Moisés",
++  "story.miriam-aaron.intro": "María y Aarón hablan contra Moisés y cuestionan su liderazgo.",
++  "story.miriam-aaron.reveal": "María queda afligida y pasa siete días fuera del campamento; Moisés ora por su sanidad.",
++  "story.miriam-aaron.support": "Fomentar la reconciliación y apoyar a María",
++  "story.miriam-aaron.neglect": "Difundir rumores y resentimiento",
++  "story.miriam-aaron.reference": "Núm 12",
++  "story.twelve-spies.title": "Los doce exploradores",
++  "story.twelve-spies.intro": "Se elige a representantes de las tribus para explorar Canaán.",
++  "story.twelve-spies.reveal": "Los doce exploradores recorren la tierra durante cuarenta días y regresan con sus frutos.",
++  "story.twelve-spies.support": "Preparar al campamento para escuchar un informe honesto",
++  "story.twelve-spies.neglect": "Fomentar rumores antes de su regreso",
++  "story.twelve-spies.reference": "Núm 13:1–25",
++  "story.spies-report.title": "El informe de Josué y Caleb",
++  "story.spies-report.intro": "Los exploradores regresan; muchos temen a los habitantes, mientras Josué y Caleb animan a confiar.",
++  "story.spies-report.reveal": "El pueblo rechaza el informe fiel y murmura contra Moisés y Aarón.",
++  "story.spies-report.support": "Fomentar la valentía y la confianza",
++  "story.spies-report.neglect": "Amplificar los informes temerosos",
++  "story.spies-report.reference": "Núm 13:26–33; 14:1–10",
++  "story.forty-years.title": "Cuarenta años de peregrinación",
++  "story.forty-years.intro": "La rebelión en Cades tiene consecuencias para toda la generación.",
++  "story.forty-years.reveal": "Israel debe peregrinar cuarenta años; a Josué y Caleb se les promete la entrada.",
++  "story.forty-years.support": "Ayudar a las familias a afrontar el viaje con esperanza",
++  "story.forty-years.neglect": "Dejar que se extienda la desesperación",
++  "story.forty-years.reference": "Núm 14:11–38",
++  "story.failed-invasion.title": "El intento de invasión",
++  "story.failed-invasion.intro": "Algunos deciden subir a la tierra a pesar de la advertencia de Moisés.",
++  "story.failed-invasion.reveal": "El intento fracasa y el pueblo es rechazado.",
++  "story.failed-invasion.support": "Instar a la prudencia y cuidar de quienes regresan",
++  "story.failed-invasion.neglect": "Fomentar más acciones impulsivas",
++  "story.failed-invasion.reference": "Núm 14:39–45",
++  "story.korah-challenge.title": "El desafío de Coré",
++  "story.korah-challenge.intro": "Coré y otros cuestionan la autoridad de Moisés y Aarón.",
++  "story.korah-challenge.reveal": "Moisés convoca a los rebeldes ante el Señor para que se aclare el asunto.",
++  "story.korah-challenge.support": "Escuchar las inquietudes sin promover rivalidades",
++  "story.korah-challenge.neglect": "Fomentar divisiones entre las tribus",
++  "story.korah-challenge.reference": "Núm 16:1–19",
++  "story.ground-opens.title": "La tierra se abre",
++  "story.ground-opens.intro": "La rebelión trae un juicio terrible y el campamento queda conmocionado.",
++  "story.ground-opens.reveal": "La tierra se abre y traga a quienes están asociados con la rebelión; el pueblo queda aterrorizado.",
++  "story.ground-opens.support": "Consolar a las familias afligidas y restaurar el orden",
++  "story.ground-opens.neglect": "Dejar que se extiendan el miedo y las acusaciones",
++  "story.ground-opens.reference": "Núm 16:20–40",
++  "story.aaron-intercedes.title": "La plaga y la intercesión de Aarón",
++  "story.aaron-intercedes.intro": "Tras nuevas quejas, una plaga aflige a Israel.",
++  "story.aaron-intercedes.reveal": "Aarón realiza la expiación entre el pueblo y la plaga cesa.",
++  "story.aaron-intercedes.support": "Apoyar a Aarón y organizar el cuidado de los enfermos",
++  "story.aaron-intercedes.neglect": "Descuidar a los enfermos y repetir las quejas",
++  "story.aaron-intercedes.reference": "Núm 16:41–50",
++  "story.budding-staff.title": "La vara de Aarón florece",
++  "story.budding-staff.intro": "Se coloca una vara de cada dirigente tribal ante el Señor para resolver la disputa.",
++  "story.budding-staff.reveal": "La vara de Aarón produce brotes, flores y almendras, confirmando el sacerdocio designado.",
++  "story.budding-staff.support": "Reconocer la señal y reconciliar a las tribus",
++  "story.budding-staff.neglect": "Fomentar la rivalidad continua",
++  "story.budding-staff.reference": "Núm 17",
++  "story.miriam-death.title": "La muerte de María",
++  "story.miriam-death.intro": "María, que acompañó al pueblo desde Egipto, muere en Cades.",
++  "story.miriam-death.reveal": "María es sepultada en Cades.",
++  "story.miriam-death.support": "Apoyar a las familias en duelo",
++  "story.miriam-death.neglect": "Ignorar el dolor de la comunidad",
++  "story.miriam-death.reference": "Núm 20:1",
++  "story.meribah-rock.title": "Agua en Meribá",
++  "story.meribah-rock.intro": "El campamento vuelve a carecer de agua. El Señor manda a Moisés hablar a la roca.",
++  "story.meribah-rock.reveal": "Moisés golpea la roca en vez de hablarle; brota agua, pero se les niega a Moisés y Aarón la entrada a la tierra.",
++  "story.meribah-rock.support": "Calmar las quejas y cuidar de los sedientos",
++  "story.meribah-rock.neglect": "Intensificar las disputas por el agua",
++  "story.meribah-rock.reference": "Núm 20:2–13",
++  "story.edom-refusal.title": "Edom niega el paso",
++  "story.edom-refusal.intro": "Moisés pide pasar por Edom, pero se le niega el permiso.",
++  "story.edom-refusal.reveal": "Israel se aparta y continúa por otra ruta.",
++  "story.edom-refusal.support": "Aceptar el desvío y tranquilizar a las tribus",
++  "story.edom-refusal.neglect": "Fomentar la confrontación",
++  "story.edom-refusal.reference": "Núm 20:14–21",
++  "story.aaron-death.title": "Aarón muere en el monte Hor",
++  "story.aaron-death.intro": "El largo servicio de Aarón llega a su fin en el monte Hor.",
++  "story.aaron-death.reveal": "Eleazar recibe las vestiduras sacerdotales; Israel llora a Aarón durante treinta días.",
++  "story.aaron-death.support": "Apoyar el duelo y la transición a Eleazar",
++  "story.aaron-death.neglect": "Permitir disputas por la sucesión",
++  "story.aaron-death.reference": "Núm 20:22–29; 33:38",
++  "story.arad.title": "El encuentro con Arad",
++  "story.arad.intro": "El rey de Arad ataca a Israel durante el viaje final.",
++  "story.arad.reveal": "Israel clama al Señor y supera la oposición.",
++  "story.arad.support": "Apoyar a las familias afectadas y mantener la unidad",
++  "story.arad.neglect": "Descuidar a las familias agotadas",
++  "story.arad.reference": "Núm 21:1–3",
++  "story.bronze-serpent.title": "La serpiente de bronce",
++  "story.bronze-serpent.intro": "El pueblo se queja en el camino alrededor de Edom y serpientes venenosas afligen al campamento.",
++  "story.bronze-serpent.reveal": "Moisés intercede. Dios le manda alzar una serpiente de bronce sobre un asta; quienes la miran viven, según el relato bíblico.",
++  "story.bronze-serpent.support": "Transmitir la instrucción de Moisés y apoyar a los afligidos",
++  "story.bronze-serpent.neglect": "Responder con desconfianza y descuidar a las familias vulnerables",
++  "story.bronze-serpent.reference": "Núm 21:4–9",
++  "story.beer-well.title": "El pozo de Beer",
++  "story.beer-well.intro": "El pueblo llega a un lugar donde el Señor promete agua.",
++  "story.beer-well.reveal": "Israel se reúne junto al pozo y canta para celebrarlo.",
++  "story.beer-well.support": "Repartir el agua con justicia y fomentar la gratitud",
++  "story.beer-well.neglect": "Permitir la competencia por el agua",
++  "story.beer-well.reference": "Núm 21:10–20",
++  "story.sihon.title": "Sehón niega el paso",
++  "story.sihon.intro": "Sehón, rey de los amorreos, niega el paso a Israel.",
++  "story.sihon.reveal": "Israel vence la oposición de Sehón y ocupa su territorio.",
++  "story.sihon.support": "Tranquilizar a la comunidad y apoyar a los agotados",
++  "story.sihon.neglect": "Dejar que las familias se las arreglen solas",
++  "story.sihon.reference": "Núm 21:21–31",
++  "story.og.title": "Og de Basán",
++  "story.og.intro": "Israel se enfrenta a la oposición de Og, rey de Basán.",
++  "story.og.reveal": "El Señor tranquiliza a Moisés e Israel vence a Og.",
++  "story.og.support": "Cuidar de las familias agotadas",
++  "story.og.neglect": "Ignorar el agotamiento creciente",
++  "story.og.reference": "Núm 21:32–35",
++  "story.balaam-donkey.title": "Balaam y su asna",
++  "story.balaam-donkey.intro": "Balac busca que Israel sea maldecido y llama a Balaam.",
++  "story.balaam-donkey.reveal": "En el camino el asna ve al ángel antes que Balaam; se le advierte que diga solo la palabra que le sea dada.",
++  "story.balaam-donkey.support": "Reflexionar sobre la advertencia y resistir falsas seguridades",
++  "story.balaam-donkey.neglect": "Confiar en promesas aduladoras sin discernimiento",
++  "story.balaam-donkey.reference": "Núm 22",
++  "story.balaam-blessing.title": "Bendiciones en vez de maldiciones",
++  "story.balaam-blessing.intro": "Balac espera que Balaam maldiga a Israel.",
++  "story.balaam-blessing.reveal": "Balaam pronuncia bendiciones sobre Israel según las instrucciones del Señor.",
++  "story.balaam-blessing.support": "Fomentar la gratitud",
++  "story.balaam-blessing.neglect": "Dejar que crezca la complacencia",
++  "story.balaam-blessing.reference": "Núm 23–24",
++  "story.baal-peor.title": "Baal de Peor y la plaga",
++  "story.baal-peor.intro": "Israel participa en el culto a Baal de Peor y sobreviene una plaga.",
++  "story.baal-peor.reveal": "El relato registra el juicio y el fin de la plaga tras la intervención de Finees.",
++  "story.baal-peor.support": "Rechazar la idolatría y apoyar a las familias afectadas",
++  "story.baal-peor.neglect": "Ignorar el sufrimiento y la división",
++  "story.baal-peor.reference": "Núm 25",
++  "story.second-census.title": "El censo de una nueva generación",
++  "story.second-census.intro": "El largo viaje ha traído a una nueva generación a las llanuras de Moab.",
++  "story.second-census.reveal": "Se realiza un segundo censo en preparación para la herencia.",
++  "story.second-census.support": "Apoyar la organización justa de la nueva generación",
++  "story.second-census.neglect": "Permitir favoritismos en el censo",
++  "story.second-census.reference": "Núm 26",
++  "story.zelophehad.title": "Las hijas de Zelofehad",
++  "story.zelophehad.intro": "Cinco hermanas presentan a Moisés una petición sobre la herencia de su padre.",
++  "story.zelophehad.reveal": "El Señor confirma su reclamación e Israel recibe instrucciones sobre la herencia.",
++  "story.zelophehad.support": "Escuchar y respetar la petición",
++  "story.zelophehad.neglect": "Desestimar sus inquietudes",
++  "story.zelophehad.reference": "Núm 27:1–11",
++  "story.joshua-appointed.title": "Josué es nombrado",
++  "story.joshua-appointed.intro": "Moisés pide un sucesor que dirija a la congregación.",
++  "story.joshua-appointed.reveal": "El Señor designa a Josué; Moisés lo comisiona ante el pueblo.",
++  "story.joshua-appointed.support": "Apoyar la continuidad del liderazgo",
++  "story.joshua-appointed.neglect": "Permitir divisiones por la sucesión",
++  "story.joshua-appointed.reference": "Núm 27:12–23",
++  "story.midian.title": "El episodio de Madián",
++  "story.midian.intro": "El conflicto con Madián sigue a los acontecimientos de Peor.",
++  "story.midian.reveal": "Números relata el conflicto y sus consecuencias, incluidas instrucciones para la comunidad que regresa.",
++  "story.midian.support": "Apoyar a las familias que regresan y reflexionar sobre las responsabilidades",
++  "story.midian.neglect": "Descuidar a la comunidad tras el conflicto",
++  "story.midian.reference": "Núm 31",
++  "story.moses-review.title": "Moisés recuerda el viaje",
++  "story.moses-review.intro": "En las llanuras de Moab, Moisés se dirige a una generación que creció en el desierto.",
++  "story.moses-review.reveal": "Moisés recuerda el viaje e insta a Israel a aprender de él.",
++  "story.moses-review.support": "Enseñar a la nueva generación las lecciones del viaje",
++  "story.moses-review.neglect": "Dejar que se olviden las lecciones",
++  "story.moses-review.reference": "Deut 1–4",
++  "story.law-restated.title": "Los mandamientos reiterados",
++  "story.law-restated.intro": "Moisés recuerda a Israel las leyes y el pacto de Horeb.",
++  "story.law-restated.reveal": "Reitera los mandamientos e insta a las familias a enseñarlos a sus hijos.",
++  "story.law-restated.support": "Fomentar la enseñanza en cada familia",
++  "story.law-restated.neglect": "Dejar sin enseñanza a la próxima generación",
++  "story.law-restated.reference": "Deut 5–6",
++  "story.covenant-renewal.title": "Bendiciones y advertencias",
++  "story.covenant-renewal.intro": "Se recuerda a Israel las consecuencias de la fidelidad y la desobediencia.",
++  "story.covenant-renewal.reveal": "Moisés expone las bendiciones y advertencias y renueva el pacto en Moab.",
++  "story.covenant-renewal.support": "Fomentar la responsabilidad comunitaria",
++  "story.covenant-renewal.neglect": "Ignorar las señales de descuido",
++  "story.covenant-renewal.reference": "Deut 27–29",
++  "story.choose-life.title": "Escoge la vida",
++  "story.choose-life.intro": "Moisés llama al pueblo a amar y obedecer al Señor mientras se prepara para entrar en la tierra.",
++  "story.choose-life.reveal": "Moisés insta a Israel a escoger la vida y aferrarse al Señor.",
++  "story.choose-life.support": "Fomentar un compromiso renovado y el cuidado mutuo",
++  "story.choose-life.neglect": "Acoger el llamamiento con indiferencia",
++  "story.choose-life.reference": "Deut 30",
++  "story.joshua-commission.title": "La misión de Josué",
++  "story.joshua-commission.intro": "Moisés prepara a Israel para el liderazgo de Josué.",
++  "story.joshua-commission.reveal": "Moisés anima a Josué a ser fuerte y valiente.",
++  "story.joshua-commission.support": "Apoyar públicamente a Josué y tranquilizar al campamento",
++  "story.joshua-commission.neglect": "Dejar que la incertidumbre se convierta en rivalidad",
++  "story.joshua-commission.reference": "Deut 31",
++  "story.song-of-moses.title": "El cántico de Moisés",
++  "story.song-of-moses.intro": "Moisés entrega al pueblo un cántico para conservar las lecciones del pacto.",
++  "story.song-of-moses.reveal": "Se enseña el cántico para que Israel recuerde la fidelidad del Señor y sus propias responsabilidades.",
++  "story.song-of-moses.support": "Enseñar el cántico a la próxima generación",
++  "story.song-of-moses.neglect": "Dejar que se olvide",
++  "story.song-of-moses.reference": "Deut 32",
++  "story.final-blessings.title": "Moisés bendice a las tribus",
++  "story.final-blessings.intro": "Moisés pronuncia bendiciones sobre las tribus de Israel antes de morir.",
++  "story.final-blessings.reveal": "Las bendiciones reconocen a las tribus y concluyen el ministerio de Moisés entre ellas.",
++  "story.final-blessings.support": "Fomentar el respeto mutuo entre las tribus",
++  "story.final-blessings.neglect": "Fomentar rivalidades por las bendiciones",
++  "story.final-blessings.reference": "Deut 33",
++  "story.mount-nebo.title": "Moisés contempla la tierra",
++  "story.mount-nebo.intro": "Moisés sube al monte Nebo y contempla la tierra prometida a Israel.",
++  "story.mount-nebo.reveal": "Moisés muere fuera de la tierra e Israel lo llora; Josué le sucede.",
++  "story.mount-nebo.support": "Honrar a Moisés y apoyar a las familias en duelo",
++  "story.mount-nebo.neglect": "Dejar que el duelo se convierta en división",
++  "story.mount-nebo.reference": "Deut 34",
++  "story.jordan-epilogue.title": "Josué guía el cruce del Jordán",
++  "story.jordan-epilogue.intro": "Termina la peregrinación por el desierto; la nueva generación se prepara para entrar en la tierra bajo Josué.",
++  "story.jordan-epilogue.reveal": "Bajo el liderazgo de Josué, Israel cruza el Jordán y levanta piedras conmemorativas. Este epílogo sigue a los cuarenta años de viaje.",
++  "story.jordan-epilogue.support": "Apoyar el nuevo liderazgo y la responsabilidad compartida",
++  "story.jordan-epilogue.neglect": "Permitir que las disputas debiliten a la comunidad",
++  "story.jordan-epilogue.reference": "Jos 1–4"
++}
+diff --git a/v5/tests/story-events.test.mjs b/v5/tests/story-events.test.mjs
+new file mode 100644
+--- /dev/null
++++ b/v5/tests/story-events.test.mjs
+@@ -0,0 +1,143 @@
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import fs from 'node:fs';
++import vm from 'node:vm';
++const src = file => fs.readFileSync(new URL('../'+file,import.meta.url),'utf8');
++const json = file => JSON.parse(src(file));
++const story = vm.runInNewContext(src('js/game/00-story-data.js')+'\n'+src('js/game/00-story-core.js')+'\nMannaStory');
++const clone = x => JSON.parse(JSON.stringify(x));
++function campaign(day=1){
++  return {day, story:story.newProgress(), events:{}, tribeStats:{Judah:{population:1000,unrest:50,health:70}, Levi:{population:100,unrest:10,health:95}}, faith:60,health:80,campWater:20,hydration:40,calf:0};
++}
++test('all 66 story dates, IDs, choices and translations are valid', () => {
++  const en=json('locales/events/en.json'),es=json('locales/events/es.json'), manifest=json('locales/locales.json');
++  assert.deepEqual(Object.keys(en).sort(),Object.keys(es).sort());
++  assert.equal(manifest.en.events,'events/en.json'); assert.equal(manifest.es.events,'events/es.json');
++  assert.equal(story.events.length,66); assert.equal(new Set(story.events.map(e=>e.id)).size,66);
++  let prior=0;
++  for(const e of story.events){
++    assert.ok(Number.isInteger(e.day) && e.day>prior && e.day<=3360); prior=e.day;
++    assert.ok(e.choices.length>=2);
++    assert.equal(new Set(e.choices.map(c=>c.id)).size,e.choices.length);
++    for(const suffix of ['title','intro','reveal','reference',...e.choices.map(c=>c.id)]){
++      const key='story.'+e.id+'.'+suffix;
++      assert.ok(en[key]?.trim() && es[key]?.trim(),key);
++      if (suffix!=='reference') assert.notEqual(en[key],es[key],key);
++    }
++    for(const c of e.choices) for(const k of ['morale','health','faith']) assert.ok(Number.isInteger(c[k]) && Math.abs(c[k])<=10);
++  }
++  assert.equal(prior,3360);
++});
++test('entire 3360-day campaign resolves each milestone in strict order once',()=>{
++  const s=campaign(), seen=[];
++  for(let d=1;d<=3360;d++){
++    s.day=d;
++    const e=story.begin(s.story,d);
++    if(!e) continue;
++    seen.push(e.id);
++    assert.equal(e.day,d);
++    const c=story.choose(s,e.id,e.choices[0].id);assert.ok(c);
++    assert.equal(story.choose(s,e.id,e.choices[0].id),null);
++    assert.equal(story.acknowledge(s.story,e.id),true);
++    assert.equal(story.acknowledge(s.story,e.id),false);
++    assert.equal(story.begin(s.story,d),null);
++    if(d<3360)assert.equal(story.finished(s.story),false);
++  }
++  assert.equal(seen.join(','),story.events.map(e=>e.id).join(','));
++  assert.ok(story.finished(s.story));
++});
++test('a time jump cannot open a later event ahead of pending earlier milestones',()=>{
++  const s=campaign(3360);
++  assert.equal(story.begin(s.story,s.day).id,'exodus-passover');
++  assert.equal(story.choose(s,'jordan-epilogue','support'),null);
++});
++test('decisions clamp health, faith and morale; population is unchanged',()=>{
++  const s=campaign();
++  s.tribeStats.Judah.unrest=1;s.tribeStats.Judah.health=99;s.faith=99;
++  story.begin(s.story,1);
++  const result=story.choose(s,'exodus-passover','support');
++  assert.equal(s.tribeStats.Judah.unrest,0);assert.equal(s.faith,100);
++  assert.equal(s.tribeStats.Judah.population,1000);
++  assert.equal(s.tribeStats.Judah.health,99);
++  assert.equal(result.effects.faith,1); assert.ok(result.effects.morale>0 && result.effects.morale<5);
++});
++test('legacy migration recaps past dates, preserves flags, and does not grant effects',()=>{
++  const s=campaign(300); s.events={rock:true,law:true,calf:true};
++  const before=clone(s.tribeStats);
++  s.story=story.hydrate(null,s.day,s.events);
++  assert.equal(s.story.completed['rephidim-rock'].source,'legacy');
++  assert.equal(s.story.completed['first-tablets'].source,'recap');
++  assert.equal(s.story.completed['second-tablets'].source,'recap');
++  assert.equal(s.story.completed['bronze-serpent'],undefined);
++  assert.deepEqual(s.tribeStats,before);
++  assert.deepEqual(clone(story.hydrate(clone(s.story),s.day,s.events)),clone(s.story));
++});
++test('reload choosing and outcome phases, no reward replay',()=>{
++  const s=campaign();
++  story.begin(s.story,1);
++  s.story=story.hydrate(clone(s.story),1);
++  assert.equal(s.story.phase,'choosing');
++  assert.ok(story.choose(s,'exodus-passover','support'));
++  const after=clone(s.tribeStats);
++  s.story=story.hydrate(clone(s.story),1);
++  assert.equal(s.story.phase,'outcome');
++  assert.equal(story.choose(s,'exodus-passover','support'),null);
++  assert.deepEqual(s.tribeStats,after);
++  assert.equal(story.acknowledge(s.story,'exodus-passover'),true);
++  s.story=story.hydrate(clone(s.story),1);
++  assert.equal(story.begin(s.story,1),null);
++});
++test('water miracle is a one-time relief, and both rock stories remain distinct',()=>{
++  const event=story.byId.get('rephidim-rock');
++  const s=campaign(event.day);
++  s.story=story.hydrate(null,s.day,{});
++  assert.equal(story.begin(s.story,s.day).id,event.id);
++  assert.ok(story.choose(s,event.id,'support'));
++  assert.equal(s.campWater,100);assert.equal(s.hydration,100);
++  s.campWater=20;
++  assert.equal(story.choose(s,event.id,'support'),null);
++  assert.equal(s.campWater,20);
++  assert.ok(story.byId.get('meribah-rock').day>event.day);
++});
++test('old tribe scores migrate once, including preserved zero health',()=>{
++  const rows={a:{health:0},b:{},c:{health:110}};
++  story.initialiseHealth(rows,42);
++  assert.deepEqual(rows,{a:{health:0},b:{health:42},c:{health:100}});
++  story.initialiseHealth(rows,90);assert.equal(rows.b.health,42);
++});
++test('classic script order and production integration are present',()=>{
++  const html=src('index.html');
++  assert.ok(html.indexOf('00-story-data.js')<html.indexOf('00-story-core.js'));
++  assert.ok(html.indexOf('00-story-core.js')<html.indexOf('04-state.js'));
++  assert.ok(html.indexOf('20-story-events.js')<html.indexOf('18-loop.js'));
++  assert.match(src('js/game/09-gameplay.js'),/if \(maybeOpenStory\(\)\) return;/);
++  assert.match(src('js/game/12-save.js'),/story:state\.story/);
++  assert.match(src('js/game/12-save.js'),/MannaStory\.hydrate/);
++  assert.doesNotMatch(src('js/game/11-survival.js'),/endGame\(true|const STORY_EVENTS|function handleEventAction/);
++  assert.match(src('js/game/20-story-events.js'),/await storySaveNow\(\)/);
++});
++test('real locale loader selects Spanish event text and English fallback',async()=>{
++  const ctx=vm.createContext({
++    URLSearchParams, location:{search:'?lang=es'},
++    localStorage:{getItem:()=>null,setItem:()=>{}},
++    document:{documentElement:{lang:'en'},querySelectorAll:()=>[]},
++    fetch:async path=>{
++      try { const data=json(path); return {ok:true,json:async()=>data}; }
++      catch {return {ok:false};}
++    }
++  });
++  vm.runInContext(src('js/game/00-story-data.js')+'\n'+src('js/i18n.js'),ctx);
++  await vm.runInContext('I18N.ready',ctx);
++  assert.equal(vm.runInContext('I18N.eventsReady',ctx),true);
++  assert.equal(vm.runInContext("t('story.bronze-serpent.title')",ctx),'La serpiente de bronce');
++  await vm.runInContext("I18N.setLocale('en')",ctx);
++  assert.equal(vm.runInContext("t('story.bronze-serpent.title')",ctx),'The bronze serpent');
++});
++test('all changed classic runtime scripts parse without Vite transformation',()=>{
++  for(const file of ['js/i18n.js','js/game/00-story-data.js','js/game/00-story-core.js',
++    'js/game/01-boot-core.js','js/game/04-state.js','js/game/07-time.js','js/game/08-trials.js','js/game/09-gameplay.js',
++    'js/game/10-muster.js','js/game/11-survival.js','js/game/12-save.js','js/game/14-entities.js',
++    'js/game/16-input.js','js/game/17-overlays.js','js/game/20-story-events.js']) {
++    assert.doesNotThrow(()=>new vm.Script(src(file),{filename:file}));
++  }
++});

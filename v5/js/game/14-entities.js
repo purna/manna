@@ -1258,7 +1258,7 @@ function draw(dt = 0){
   }
   drawPops();
   drawParticles();
-  if (state.mode === 'menu' || state.mode === 'station' || state.mode === 'market' || state.mode === 'map' || state.mode === 'paused' || state.mode === 'about' || state.mode === 'credits' || state.mode === 'camp' || state.mode === 'report' || state.mode === 'event' || state.mode === 'raid' || state.mode === 'end'){
+  if (state.mode === 'menu' || state.mode === 'station' || state.mode === 'market' || state.mode === 'map' || state.mode === 'paused' || state.mode === 'about' || state.mode === 'credits' || state.mode === 'camp' || state.mode === 'report' || state.mode === 'event' || state.mode === 'story-chronicle' || state.mode === 'raid' || state.mode === 'end'){
     g.fillStyle = 'rgba(14,9,5,.30)';
     g.fillRect(0,0,W,H);
   }

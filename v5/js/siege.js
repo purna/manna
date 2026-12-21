@@ -814,9 +814,9 @@ function updateBattleHud(sim){
   }));
 }
 const clk=new THREE.Clock();let acc=0;
-function loop(){if(!running){raf=0;return}WIND[0]=WINDV[0]*.76*WS;WIND[1]=WINDV[1]*.76*WS;{const wx=WINDV[0],wz=WINDV[1],rx=Math.sin(yaw),rz=-Math.cos(yaw),fx=-Math.cos(yaw),fz=-Math.sin(yaw);$("wda").style.transform="rotate("+(Math.atan2(wx*rx+wz*rz,wx*fx+wz*fz)*180/PI).toFixed(0)+"deg)";const tx=t("Wind: {x}",{x:(WS<.8?t("light"):WS<1.3?t("moderate"):t("strong"))+(G.sim&&G.sim.storm&&!G.sim.over?" · "+t("sandstorm (warning range cut 40%)"):")")});if($("wdt").textContent!==tx){$("wdt").textContent=tx;$("wd").title=tx;$("wd").setAttribute("aria-label",tx)}}
-const rdt=Math.min(clk.getDelta(),.05),t=clk.elapsedTime,s=G.sim;if(slowT>0){slowT-=rdt;slow+=(.3-slow)*.2}else slow+=(1-slow)*.15;const dt=rdt*slow;gt+=dt;userMoved=Math.max(0,userMoved-rdt);toastT-=rdt;if(toastT<=0&&$("toast").style.display!="none")$("toast").style.display="none";acc+=dt*G.spd;while(acc>=.025){step(.025);acc-=.025}
- cam();syncB(gt);syncQ(t);animFx(dt,gt);
+function loop(){if(!running){raf=0;return}WIND[0]=WINDV[0]*.76*WS;WIND[1]=WINDV[1]*.76*WS;{const wx=WINDV[0],wz=WINDV[1],rx=Math.sin(yaw),rz=-Math.cos(yaw),fx=-Math.cos(yaw),fz=-Math.sin(yaw);$("wda").style.transform="rotate("+(Math.atan2(wx*rx+wz*rz,wx*fx+wz*fz)*180/PI).toFixed(0)+"deg)";const tx=t("Wind: {x}",{x:(WS<.8?t("light"):WS<1.3?t("moderate"):t("strong"))+(G.sim&&G.sim.storm&&!G.sim.over?" · "+t("sandstorm (warning range cut 40%)"):"")});if($("wdt").textContent!==tx){$("wdt").textContent=tx;$("wd").title=tx;$("wd").setAttribute("aria-label",tx)}}
+const rdt=Math.min(clk.getDelta(),.05),elapsed=clk.elapsedTime,s=G.sim;if(slowT>0){slowT-=rdt;slow+=(.3-slow)*.2}else slow+=(1-slow)*.15;const dt=rdt*slow;gt+=dt;userMoved=Math.max(0,userMoved-rdt);toastT-=rdt;if(toastT<=0&&$("toast").style.display!="none")$("toast").style.display="none";acc+=dt*G.spd;while(acc>=.025){step(.025);acc-=.025}
+ cam();syncB(gt);syncQ(elapsed);animFx(dt,gt);
  // range preview: only while placing towers
  rngF.concat(rngL).forEach(m=>m.visible=false);const h=G.hov;hovM.visible=false;
  if(h&&!(s&&s.over)){const x=Math.floor(h[0]),y=Math.floor(h[1]);if(x>=0&&y>=0&&x<N&&y<N){hovM.visible=true;hovM.position.set(W(x),THc(x,y)+.06,W(y));const good=s?(T[G.tool]&&okTile(x,y)):(!S[G.tool]||okBuild(x,y));hovM.material.color.setHex(good?0xffffff:0xdc2626);
@@ -825,7 +825,7 @@ const rdt=Math.min(clk.getDelta(),.05),t=clk.elapsedTime,s=G.sim;if(slowT>0){slo
 
  zone.visible=!!(s&&!s.over&&T[G.tool]&&(s.mode==="attack"||!s.go||s.paused||G.hov));
  if(zone.visible){
-   zm.opacity=s.go?.32:.64+.08*Math.sin(t*3);
+   zm.opacity=s.go?.32:.64+.08*Math.sin(elapsed*3);
    zone.children.forEach(tile=>{const {x,y}=tile.userData;tile.visible=(s.mode==="attack"||!s.go||s.paused||(Math.floor(h[0])===x&&Math.floor(h[1])===y))&&okTile(x,y)});
  }
  selM.visible=!!(G.sel&&G.sel.hp>0&&qents.has(G.sel));if(selM.visible)selM.position.set(Wc(G.sel.x),H(Wc(G.sel.x),Wc(G.sel.y))+.07,Wc(G.sel.y));

@@ -29,9 +29,25 @@ language must not re-roll a case or move its answers.
   consequences and legal rationales). The English locale is applied to the
   shared data bundle and the Spanish locale renders the same case recipe.
 - `v5/locales/es/judgement/scripture.json`: Spanish Reina-Valera excerpts indexed
-  by stable mitzvah IDs, using the existing KJV reading reference to select the
-  corresponding verse. 611 entries have an excerpt; two entries already had
-  no verified reading reference and remain citation-only.
+  by stable mitzvah IDs. All 613 entries now have excerpts in both languages.
+  `reference` retains the inherited index citation (and persistent case metadata);
+  `reading` is the corrected reference used in the KJV and Reina-Valera datasets.
+  The two datasets use the same chapter/verse counts for all five books.
+  The court displays the reading reference without mutating cases or verdict IDs.
+  The register also shows/searches the original index citation.
+
+### Scripture reference audit (2026-12-21)
+
+All 613 references were checked against the [CrossWire MT-to-KJV mapping](https://github.com/AndBible/jsword/blob/develop/src/main/resources/org/crosswire/jsword/versification/MT.properties)
+and compared with verse-level KJV and Reina-Valera data. The mixed-numbered
+Exodus 20 and Deuteronomy 5 entries were checked individually against the
+commandment titles. Corrected 59 reading references, including the two
+previously missing excerpts (#40, #53). Four Exodus 22 disputes display
+the contiguous passage where the relevant rule continues across verses.
+New English excerpts use the [Arul John KJV JSON dataset](https://github.com/aruljohn/Bible-kjv);
+existing KJV excerpts are retained. This is a reference and text-alignment
+audit, not a new rabbinic interpretation or a claim that every single
+verse alone establishes the full scope of each commandment.
 
 Spanish excerpts are from [Arul John's Reina-Valera JSON dataset](https://github.com/aruljohn/Reina-Valera)
 (MIT; see the accompanying source licence). The wording is labelled Reina-Valera,

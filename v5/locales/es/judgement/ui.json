@@ -99,7 +99,9 @@
   "Complex": "Complejo",
   "All counsel received": "Ya recibiste todos los consejos",
   "📜 Scroll of the Elders ({n})": "📜 Rollo de los ancianos ({n})",
+  "Scroll of the Elders ({n})": "Rollo de los ancianos ({n})",
   "🗣 Second Witness ({n})": "🗣 Segundo testigo ({n})",
+  "Second Witness ({n})": "Segundo testigo ({n})",
   "Torah principle": "Principio de la Torá",
   "Elders point you to": "Los ancianos te remiten a",
   "Petition {n} of {total} · Year {year}, Month {month} · {tier}": "Petición {n} de {total} · Año {year}, mes {month} · {tier}",
@@ -425,5 +427,6 @@
   "The ruling is lenient or clumsy; the dispute festers and neighbours quarrel over what the law really requires.": "El fallo es demasiado indulgente o desacertado; la disputa se agrava y los vecinos discuten lo que exige realmente la ley.",
   "The injured party leaves unsatisfied and the guilty learn that the court can be moved; discontent spreads through the town.": "La parte perjudicada queda insatisfecha y los culpables aprenden que se puede influir en el tribunal; el descontento se extiende por la localidad.",
   "A ruling this serious shakes the people's trust in the gate and invites bloodguilt, vengeance or oppression across the tribes.": "Un fallo tan grave sacude la confianza del pueblo en el tribunal y propicia culpa de sangre, venganza u opresión entre las tribus.",
-  "Spanish narrative unavailable for this saved case.": "No hay relato en español disponible para este caso guardado."
+  "Spanish narrative unavailable for this saved case.": "No hay relato en español disponible para este caso guardado.",
+  "Index reference:": "Referencia del índice:"
 }

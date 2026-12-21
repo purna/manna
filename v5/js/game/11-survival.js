@@ -45,6 +45,7 @@ function interact(){
     return;
   }
   if (it?.type === 'water'){
+    if (!state.trial){ say(t('Assign water crews at muster.')); return; }
     state.waterskin = 3;
     state.campWater = clamp(state.campWater + 25, 0, 100);
     if (state.monthTracking) state.monthTracking.waterDrawn += 25;
@@ -112,7 +113,8 @@ function advanceStation(){
   // yet visited (Kadesh and the Plains of Moab close the journey).
   const nextIdx = pickNextStation(CAMP);
   if (nextIdx < 0){
-    endGame(true, 'Every station of the wilderness lies behind you. The pillar stands still on the Plains of Moab, and the Promised Land lies open before the people.');
+    say(t('story.allStations'));
+    saveGame(); updateHud(true);
     return;
   }
   state.stationIndex = nextIdx;
@@ -139,12 +141,6 @@ function closeStation(){
   $('stationOverlay').classList.remove('open');
   const s = state.focusStation || currentStation();
   state.mode = 'playing';
-  if (s){
-    if (s.id === 'rephidim' && !state.events.rock){ openEvent('rephidim'); return; }
-    if (s.id === 'sinai' && !state.events.law){ openEvent('sinai'); return; }
-    if (s.id === 'sinai' && !state.events.calf){ openEvent('goldenCalf'); return; }
-    if (s.id === 'moab' && !state.events.jordan){ openEvent('moab'); return; }
-  }
   onStationLeft(s);
   advanceStation();
 }
@@ -155,145 +151,16 @@ function onStationLeft(s){
   if (!s) return;
   if (s.id === 'rephidim'){
     spawnFoeCamp('amalek', s);
-    say(t('Word of the battle at Rephidim spreads: the Amalekites may strike the camp at any nightfall.'));
+    say(t('story.raiders'));
   } else if (s.id === 'kadesh'){
     spawnFoeCamp('sihon', s);
-    say(t('Sihon king of the Amorites has refused Israel passage. His host waits at Jahaz.'));
+    say(t('story.raiders'));
   } else if (s.id === 'moab'){
     spawnFoeCamp('midian', s);
-    say(t('The Midianites seduced Israel at Peor. The Lord commands: afflict the Midianites.'));
+    say(t('story.raiders'));
   }
   updateHud(true);
 }
-
-const STORY_EVENTS = {
-  rephidim: {
-    kicker:'Exodus 17:1-7',
-    title:'Strike the Rock',
-    text:'The people camp at Rephidim, and there is no water. They quarrel with Moses and test the Lord. God tells Moses to take the staff and strike the rock at Horeb.',
-    list:['The camp is dry and afraid.','Strike the rock, and water will come out for the people and their livestock.'],
-    choices:[{ label:'Strike the rock with the staff', action:'strikeRock', cls:'primary' }]
-  },
-  sinai: {
-    kicker:'Exodus 19-20',
-    title:'The Ten Commandments',
-    text:'Mount Sinai trembles. Moses ascends into the thick cloud, and the Lord gives the covenant to Israel.',
-    list:[
-      'You shall have no other gods before me.',
-      'Do not make or worship idols.',
-      'Do not take the name of the Lord in vain.',
-      'Remember the Sabbath and keep it holy.',
-      'Honour your father and your mother.',
-      'Do not murder.',
-      'Do not commit adultery.',
-      'Do not steal.',
-      'Do not bear false witness.',
-      'Do not covet what belongs to your neighbour.'
-    ],
-    choices:[{ label:'Receive the commandments', action:'receiveLaw', cls:'primary' }]
-  },
-  goldenCalf: {
-    kicker:'Exodus 32',
-    title:'The Golden Calf',
-    text:'While Moses is on the mountain, the people grow afraid. They gather gold and silver and build a calf to worship. The camp stands on the edge of rebellion.',
-    list:['The people need a leader. Confront the idolatry, intercede for them, or let the calf stand.'],
-    choices:[
-      { label:'Confront the idolaters (-8 wellbeing, faith restored)', action:'confrontCalf', cls:'danger' },
-      { label:'Intercede for the people (-12 silver, great mercy)', action:'intercedeCalf', cls:'calm', cost:'silver' },
-      { label:'Allow the calf (faith falls, rebellion grows)', action:'allowCalf', cls:'danger' }
-    ]
-  },
-
-  moab: {
-    kicker:'Deuteronomy 34 · Joshua 3',
-    title:'Cross the Jordan',
-    text:'Moses looks across the Jordan from the plains of Moab. The forty years are ended. Joshua will lead the people through the parted waters into the land promised to their fathers.',
-    list:['The pillar stands still. The Promised Land lies beyond the river.'],
-    choices:[{ label:'Cross the Jordan into Israel', action:'crossJordan', cls:'primary' }]
-  }
-};
-
-function openEvent(id){
-  const ev = STORY_EVENTS[id];
-  if (!ev) return;
-  state.mode = 'event';
-  $('eventKicker').textContent = ev.kicker;
-  $('eventTitle').textContent = ev.title;
-  $('eventText').textContent = ev.text;
-  // Long lists (ten commandments and the like) lay out as two tablets.
-  const list = $('eventList');
-  list.innerHTML = (ev.list || []).map(item => `<li>${item}</li>`).join('');
-  list.classList.toggle('split', (ev.list || []).length >= 8);
-  $('eventChoices').innerHTML = ev.choices.map(choice => {
-    const disabled = choice.cost === 'silver' && state.silver < 12;
-    return `<button class="${choice.cls || ''}" data-event-action="${choice.action}" ${disabled ? 'disabled' : ''}>${t(choice.label)}${disabled ? t(' — not enough silver') : ''}</button>`;
-  }).join('');
-  $('eventOverlay').classList.add('open');
-  playSfx('coins', 0.2);
-}
-
-function closeEvent(){
-  $('eventOverlay').classList.remove('open');
-  if (state.mode === 'event') state.mode = 'playing';
-}
-
-function handleEventAction(action){
-  if (action === 'strikeRock'){
-    state.events.rock = true;
-    state.campWater = 100;
-    state.hydration = 100;
-    state.faith = clamp(state.faith + 6, 0, 100);
-    state.health = clamp(state.health + 8, 0, 100);
-    say(t('Moses strikes the rock, and water pours out for the people.'));
-    burst(state.player.x, state.player.y, '#7fc4e8', 14);
-  } else if (action === 'receiveLaw'){
-    state.events.law = true;
-    state.faith = clamp(state.faith + 8, 0, 100);
-    state.health = clamp(state.health + 5, 0, 100);
-    state.score += 50;
-    say(t('Moses receives the Ten Commandments on Sinai.'));
-    closeEvent();
-    saveGame();
-    openEvent('goldenCalf');
-    return;
-  } else if (action === 'confrontCalf'){
-    state.events.calf = true;
-    state.calf = 0;
-    state.faith = clamp(state.faith + 8, 0, 100);
-    state.health = clamp(state.health - 8, 0, 100);
-    state.score += 40;
-    say(t('Moses confronts the Golden Calf and calls the people back.'));
-  } else if (action === 'intercedeCalf'){
-    if (state.silver < 12) return;
-    state.events.calf = true;
-    state.calf = 0;
-    state.silver -= 12;
-    state.faith = clamp(state.faith + 10, 0, 100);
-    state.health = clamp(state.health + 4, 0, 100);
-    state.score += 35;
-    say(t('Moses intercedes, and the Lord spares the camp.'));
-  } else if (action === 'allowCalf'){
-    state.events.calf = true;
-    state.calf = clamp(state.calf + 30, 0, 100);
-    state.faith = clamp(state.faith - 15, 0, 100);
-    say(t('The calf remains, and disobedience spreads through the camp.'));
-    if (state.calf >= 100){
-      closeEvent();
-      endGame(false, 'The Golden Calf is completed, and divine favour is withdrawn from the camp.');
-      return;
-    }
-  } else if (action === 'crossJordan'){
-    state.events.jordan = true;
-    closeEvent();
-    endGame(true, 'The waters of the Jordan part. Moses and the people cross into the Promised Land, and the forty years of wandering are ended.');
-    return;
-  }
-  saveGame();
-  closeEvent();
-  onStationLeft(state.focusStation || currentStation());
-  advanceStation();
-}
-
 
 function openMarket(){
   state.mode = 'market';
@@ -650,8 +517,8 @@ function endGame(win, reason){
   if (state.mode === 'end') return;
   state.mode = 'end';
   state.endShown = true;
-  $('endKicker').textContent = win ? t('Deuteronomy 34:1-4') : t('The wilderness');
-  $('endTitle').textContent = win ? t('The Promised Land in sight') : t('The journey ends');
+  $('endKicker').textContent = win ? t('story.finalReference') : t('The wilderness');
+  $('endTitle').textContent = win ? t('story.promisedLand') : t('The journey ends');
   $('endReason').textContent = reason;
   const reached = state.visited.size;
   $('endStats').innerHTML = `

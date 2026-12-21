@@ -59,7 +59,7 @@ test('Spanish register includes every entry with an existing excerpt and retains
   const {context,CG,data}=await setup();
   context.I18N.locale='es';
   const translated=data.lawRegister.filter(law=>law.excerpt);
-  assert.equal(translated.length,611);
+  assert.equal(translated.length,613);
   for(const law of translated){
     assert.notEqual(CG.Locale.scripture(law),law.excerpt,law.id);
     assert.ok(CG.Locale.reference(law.reference));
@@ -232,4 +232,132 @@ test('DOM localisation reverses labels and tracks updated tooltip source text wi
   assert.equal(node.nodeValue,'Open the Codex');
   assert.equal(attrs.title,'Close the Session');
   assert.equal(attrs['data-opt'],'stable-id');
+});
+
+// The index citation is historical provenance, not the Bible edition's verse
+// numbering. Cases keep their canonical IDs and citations even on resume.
+test('all 613 readings use the edition reference and both locales keep case identity', async()=>{
+  const {context,CG,data}=await setup();
+  const changed = {
+  "2": "Genesis 32:32",
+  "27": "Exodus 20:4",
+  "28": "Exodus 20:5",
+  "29": "Exodus 20:5",
+  "31": "Exodus 20:8",
+  "32": "Exodus 20:10",
+  "34": "Exodus 20:12",
+  "35": "Exodus 20:15",
+  "36": "Exodus 20:16",
+  "37": "Exodus 20:17",
+  "38": "Exodus 20:23",
+  "39": "Exodus 20:25",
+  "40": "Exodus 20:26",
+  "53": "Exodus 22:1",
+  "54": "Exodus 22:5",
+  "55": "Exodus 22:6",
+  "56": "Exodus 22:7–8",
+  "57": "Exodus 22:9",
+  "58": "Exodus 22:10–13",
+  "59": "Exodus 22:14–15",
+  "60": "Exodus 22:16–17",
+  "61": "Exodus 22:18",
+  "62": "Exodus 22:21",
+  "63": "Exodus 22:21",
+  "64": "Exodus 22:22",
+  "65": "Exodus 22:25",
+  "66": "Exodus 22:25",
+  "67": "Exodus 22:25",
+  "68": "Exodus 22:28",
+  "69": "Exodus 22:28",
+  "70": "Exodus 22:28",
+  "71": "Exodus 22:29",
+  "72": "Exodus 22:31",
+  "128": "Leviticus 6:4",
+  "129": "Leviticus 6:6",
+  "130": "Leviticus 6:10",
+  "131": "Leviticus 6:13",
+  "132": "Leviticus 6:13",
+  "133": "Leviticus 6:16",
+  "134": "Leviticus 6:17",
+  "135": "Leviticus 6:20",
+  "136": "Leviticus 6:23",
+  "137": "Leviticus 6:25",
+  "138": "Leviticus 6:30",
+  "404": "Numbers 30:2",
+  "405": "Numbers 30:2",
+  "413": "Deuteronomy 5:21",
+  "450": "Deuteronomy 12:32",
+  "451": "Deuteronomy 12:32",
+  "452": "Deuteronomy 13:3",
+  "453": "Deuteronomy 13:8",
+  "454": "Deuteronomy 13:8",
+  "455": "Deuteronomy 13:8",
+  "456": "Deuteronomy 13:8",
+  "457": "Deuteronomy 13:8",
+  "458": "Deuteronomy 13:11",
+  "459": "Deuteronomy 13:13",
+  "460": "Deuteronomy 13:13",
+  "461": "Deuteronomy 13:14",
+  "462": "Deuteronomy 13:16",
+  "463": "Deuteronomy 13:16",
+  "464": "Deuteronomy 13:17",
+  "557": "Deuteronomy 23:1",
+  "558": "Deuteronomy 23:2",
+  "559": "Deuteronomy 23:3",
+  "560": "Deuteronomy 23:6",
+  "561": "Deuteronomy 23:7",
+  "562": "Deuteronomy 23:7",
+  "563": "Deuteronomy 23:10",
+  "564": "Deuteronomy 23:12",
+  "565": "Deuteronomy 23:13",
+  "566": "Deuteronomy 23:15",
+  "567": "Deuteronomy 23:15",
+  "568": "Deuteronomy 23:17",
+  "569": "Deuteronomy 23:18",
+  "570": "Deuteronomy 23:19",
+  "571": "Deuteronomy 23:20",
+  "572": "Deuteronomy 23:21",
+  "573": "Deuteronomy 23:23",
+  "574": "Deuteronomy 23:24",
+  "575": "Deuteronomy 23:24",
+  "576": "Deuteronomy 23:25"
+};
+  const gen=CG.Generator.create(data);
+  for(const law of data.lawRegister){
+    assert.equal(law.reading,changed[law.number] || law.reference,law.id);
+    assert.ok(law.excerpt,law.id);
+    context.I18N.locale='es';
+    assert.ok(CG.Locale.scripture(law),law.id);
+    const c=gen.buildCase({forceTemplateId:law.id,rng:CG.RNG.make(law.id),state:{seen:{}},round:1});
+    const snapshot=JSON.stringify(c);
+    assert.equal(c.citations[0],law.reference);
+    const display=CG.Locale.caseReadingText(c,c.citations[0]);
+    assert.equal(display,law.reading);
+    assert.ok(CG.Locale.text(CG.Locale.caseReadingText(c,c.petition)).includes(CG.Locale.reference(law.reading)),law.id);
+    context.I18N.locale='en';
+    assert.ok(CG.Locale.caseReadingText(c,c.petition).includes(law.reading),law.id);
+    assert.equal(JSON.stringify(c),snapshot);
+  }
+});
+test('corrected readings match the subject in both editions',async()=>{
+  const {context,CG,data}=await setup();
+  const fixtures=[
+    [36,/false witness/i,/falso testimonio/i],
+    [39,/hewn stone/i,/labres/i],
+    [40,/steps/i,/gradas/i],
+    [53,/steal an ox/i,/hurtare buey/i],
+    [54,/another man.?.?s field/i,/tierra de otro/i],
+    [55,/fire break out/i,/fuego/i],
+    [56,/money or stuff/i,/plata, o vasos/i],
+    [130,/ashes/i,/cenizas?/i],
+    [404,/vow/i,/voto/i],
+    [450,/add thereto/i,/añad/i]
+  ];
+  for(const [id,en,es] of fixtures){
+    const law=data.lawRegister.find(l=>l.number===id);
+    context.I18N.locale='en';
+    assert.match(CG.Locale.scripture(law),en,law.id);
+    context.I18N.locale='es';
+    assert.match(CG.Locale.scripture(law),es,law.id);
+  }
 });

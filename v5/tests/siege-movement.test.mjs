@@ -28,3 +28,18 @@ test('an advancing archer routes around a cliff toward an off-centre objective',
   assert.ok(squad.x > 1.5, 'squad travels around the cliff');
   assert.ok(objective.hp < 1000, 'archer reaches firing range and attacks');
 });
+
+test('battle render loop can translate the wind and render its first frame', () => {
+  const loop = source.slice(source.indexOf('function loop(){'),source.indexOf('function rng(s)'));
+  const elements = new Map();
+  const $ = id => { if (!elements.has(id)) elements.set(id,{style:{},textContent:'',setAttribute(){}}); return elements.get(id); };
+  let rendered=0, queued=0;
+  runInNewContext(loop+';loop();', {
+    $, running:true,raf:0, WIND:[0,0],WINDV:[1,0],WS:1,yaw:0,PI:Math.PI,G:{sim:null,spd:1,hov:null,sel:null},
+    t:(s,v={})=>s.replace(/\{(\w+)\}/g,(_,k)=>v[k]??''),clk:{getDelta:()=>.01,elapsedTime:3},
+    slowT:0,slow:1,gt:0,userMoved:0,toastT:1,acc:0,step(){},cam(){},syncB(){},syncQ(n){assert.equal(n,3)},animFx(){},
+    rngF:[],rngL:[],hovM:{},zone:{},selM:{},arrM:[],dsp:[],updateBattleHud(){},R:{render(){rendered++}},SC:{},CAM:{},requestAnimationFrame(){queued++;return 1}
+  });
+  assert.equal(rendered,1);assert.equal(queued,1);
+  assert.equal($('wdt').textContent,'Wind: moderate');
+});

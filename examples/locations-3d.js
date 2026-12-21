@@ -4,7 +4,7 @@
    real world GRID around each site (window.GRID, 108x108 biome characters). */
 window.Manna3D=(function(){
 "use strict";
-const WGRID=(window.GRID||window.MANNA_LOCATION_GRID||[]);
+const WGRID=()=>(window.GRID||window.MANNA_LOCATION_GRID||[]);
 let HOST=null,CURSITE={};
 const M3ID={};
 const $=id=>M3ID[id]||(M3ID[id]={style:{},textContent:"",innerHTML:"",className:"",
@@ -16,7 +16,7 @@ const GRASEX={G:1,O:1,C:.4,s:.15,S:0,B:0,D:0,K:0,H:.1,M:0};
 const ROCEX={H:.5,M:.5,D:.05,C:.15,K:.1,G:0,O:0,S:0,s:0,B:.1};
 const WATEX={S:1,s:.7,B:0,D:0,K:0,C:0,H:0,M:0,G:0,O:0};
 const bioParam=k=>k==="amp"?AMPEX:k==="grass"?GRASEX:k==="rock"?ROCEX:WATEX;
-const gridChar=(cx,cz)=>{const E=(CURSITE&&window.SCENE_BIOME_EDITS)?window.SCENE_BIOME_EDITS[CURSITE.id]:null;if(E){const v=E[cx+","+cz];if(v)return v}const row=WGRID[cz];return row?(row[cx]||"D"):"D"};
+const gridChar=(cx,cz)=>{const E=(CURSITE&&window.SCENE_BIOME_EDITS)?window.SCENE_BIOME_EDITS[CURSITE.id]:null;if(E){const v=E[(cx-CURSITE.gx)+","+(cz-CURSITE.gy)];if(v)return v}const row=WGRID()[cz];return row?(row[cx]||"D"):"D"};
 const clampCell=v=>Math.max(0,Math.min(107,v));
 const LGRID=(cx,cz)=>gridChar(clampCell(cx),clampCell(cz));
 function hashStr(s){let h=9;for(let i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),387420489);return(h>>>0)%99991}
@@ -43,7 +43,7 @@ let PD=false,pr=0,ox=-99,oz=-99,OSET=new Set(),SHOW_TAB=true,SINAI_SITE=false,ra
 function bioAt(x,z){const cx=CURSITE.gx+Math.floor((x-N/2)/4),cz=CURSITE.gy+Math.floor((z-N/2)/4);
   return LGRID(cx,cz)}
 
-let seed=11,tool='t';
+let seed=11,tool='t',M3NT={want:0,placed:0};
 function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 const W=i=>i-N/2+.5,cellOf=v=>Math.floor(v+N/2);
 const R=new THREE.WebGLRenderer({antialias:!LOWDEV,powerPreference:'high-performance'});const dprCap=Math.min(devicePixelRatio||1,2);let dpr=dprCap;R.setPixelRatio(dpr);R.shadowMap.enabled=true;R.shadowMap.autoUpdate=false;R.shadowMap.needsUpdate=true;
@@ -219,12 +219,29 @@ function gen(){
    const sgg=new THREE.BufferGeometry();sgg.setAttribute('position',new THREE.Float32BufferAttribute(sp,3));sgg.setAttribute('color',new THREE.Float32BufferAttribute(sc2,3));sgg.computeVertexNormals();
    GR.add(new THREE.Mesh(sgg,new THREE.MeshStandardMaterial({vertexColors:true,roughness:1,side:THREE.DoubleSide})))}
   groundMesh=gm;gm.receiveShadow=true;gm.castShadow=true;GR.add(gm);
-  const tentAt=(x,z)=>{if(x>=1&&z>=1&&x<N-1&&z<N-1&&!kind[x][z]&&!palm[x][z]&&gtype[x][z]===0&&dune[x][z]<0){kind[x][z]='t';lvl[x][z]=1;return 1}return 0};
+  // tent count follows the size of the population (site capacity): up to 1000 tents filling the central pane
+  const nT=SHOW_TAB?Math.max(8,Math.min(1000,Math.round((CURSITE.capacity||60000)/2600))):0;
+  M3NT={want:nT,placed:0};
+  const tentAt=(x,z)=>{if(x>=1&&z>=1&&x<N-1&&z<N-1&&!kind[x][z]&&!palm[x][z]&&gtype[x][z]===0&&dune[x][z]<0){kind[x][z]='t';lvl[x][z]=1;M3NT.placed++;return 1}return 0};
   if(SHOW_TAB){
-    // tent count follows the size of the population (site capacity)
-    const nT=Math.max(8,Math.min(46,Math.round((CURSITE.capacity||60000)/2600)));let placed=0;
-    for(let ring2=0;ring2<7&&placed<nT;ring2++){const rr=6.6+ring2*1.05,cn=Math.max(6,Math.round(2*PI*rr/2.2));
-      for(let i=0;i<cn&&placed<nT;i++){const an=i/cn*2*PI+ring2*.5,x=Math.round(15.5+Math.cos(an)*rr),z=Math.round(16+Math.sin(an)*rr);placed+=tentAt(x,z)}}
+    // tents fan out along tribe spokes: dense near the court, thinning with radius; vast camps widen the wedges and fill the pane
+    const SPOKES=12,RM=14.6,big=nT>140,vast=nT>420;
+    const half=(PI/SPOKES)*(big?1.12:.9),step=vast?.78:big?.95:1.05;
+    for(let s=0;s<SPOKES&&M3NT.placed<nT;s++){const base=s/SPOKES*2*PI+hash(s,3)*.22;
+      for(let rr=6.6;rr<RM&&M3NT.placed<nT;rr+=step){
+        const pOut=1-Math.min(1,(rr-6.6)/(RM-6.6))*(vast?.12:big?.4:.78); // further out: fewer tents (unless the camp is vast)
+        const m=big?Math.max(1,Math.round(2*rr*half*(vast?.95:.8))):1;
+        for(let j=0;j<m&&M3NT.placed<nT;j++){
+          const an=base+(m===1?(hash(s,Math.round(rr*7))-.5)*.26:((m===1?0:j/(m-1))*2*half)-half)+(hash(s*7+j,Math.round(rr*9))-.5)*.22;
+          const rj=rr+(hash(Math.round(rr*9),s*3+j)-.5)*(vast?.5:.8);
+          const x=Math.round(15.5+Math.cos(an)*rj),z=Math.round(16+Math.sin(an)*rj);
+          if(hash(s*31+Math.round(rr*10)+j,7)>pOut)continue;
+          tentAt(x,z)}}}
+    // vast camps: fill every remaining tile of the central pane, nearest first
+    if(M3NT.placed<nT){const order=[];
+      for(let x=1;x<N-1;x++)for(let z=1;z<N-1;z++)order.push([x,z,Math.hypot(x-15.5,z-16)+hash(x*3+z,5)*3]);
+      order.sort((a,b)=>a[2]-b[2]);
+      for(const o of order){if(M3NT.placed>=nT)break;tentAt(o[0],o[1])}}
     [[20,12,2],[11,20,1]].forEach(([x,z,l])=>{if(!kind[x][z]&&!palm[x][z]&&gtype[x][z]===0&&dune[x][z]<0){kind[x][z]='g';lvl[x][z]=l}});
   }else{
     // battle / practice sites: two hosts facing each other across the plain
@@ -338,14 +355,21 @@ function build(){
     else if(p<.6){lb(.16,.1,.12,0xb5a284,cx,cz,d,hw-.16,G+.05,fo);lb(.12,.09,.1,0xa8977f,cx,cz,d,hw-.3,G+.045,fo+.03)}
     else if(p<.8)lb(.24,.03,.18,0x6f5a44,cx,cz,d,-hw+.2,G+.02,fo-.02);
     {const ti=tribeOf(cx,cz),tr=TRIBES[ti],col=tr[1];mem.forEach(q=>{q.tribe=tr[0];tribeAt.set(q.x+","+q.z,tr[0])});tribeCount[ti]++;
-     const topY=v===4?G+.8*Hs:v===5?G+.58*Hs:v===6?G-.02+Wd*.9*.707+.03:v===2?y0+.32:y0+.08,ph=.5+(ch?.28:0)+(sz>=3?.1:0),k2=ch?1.35:1;
+     if(gs.length<340||ch){const topY=v===4?G+.8*Hs:v===5?G+.58*Hs:v===6?G-.02+Wd*.9*.707+.03:v===2?y0+.32:y0+.08,ph=.5+(ch?.28:0)+(sz>=3?.1:0),k2=ch?1.35:1;
      box(gB,.025,ph,.025,WOOD,cx,topY+ph/2,cz);
      const fg=new THREE.Group();fg.position.set(cx,topY+ph+(yoOv!==null?yoOv:yo(cx,cz)),cz);T.add(fg);
      const fc=new THREE.Group(),ft=new THREE.Group();fg.add(fc);ft.position.set(.3*k2,0,0);fc.add(ft);
      const fm=(par,w,h,c,lx,y)=>{const m=new THREE.Mesh(gB,M(c));m.scale.set(w,h,.02);m.position.set(lx,y,0);m.castShadow=true;par.add(m)};
      {const fb=newB();addPart(fb,gB,.3*k2,.18*k2,.02,.15*k2,-.1*k2,0,0,0,0,col);addPart(fb,gB,.12*k2,.1*k2,.02,.1*k2,-.1*k2,0,0,0,0,0xf5e9c8);const fmm=batchMesh(fb);fmm.userData.own=true;fc.add(fmm)}fm(ft,.12*k2,.1*k2,col,.06*k2,-.1*k2);
-     flags.push({g:fg,c:fc,t:ft,ph:hash(t.x,t.z)*6})}}
+     flags.push({g:fg,c:fc,t:ft,ph:hash(t.x,t.z)*6})}}}
   yoOv=null;
+  // ---- annex tents: populations above the pane's tile capacity pack a smaller second tent beside the full ones
+  {let need=M3NT.want-M3NT.placed;
+   if(need>0)for(let x=1;x<N-1&&need>0;x++)for(let z=1;z<N-1&&need>0;z++){if(K(x,z)!=='t')continue;
+    const ax=hash(x*5,z*3)>.5?1:0,sg2=hash(x*13,z*7)>.5?1:-1,
+      acx=W(x)+(ax?sg2*.3:0)+(hash(x*2,z*8)-.5)*.1,acz=W(z)+(ax?0:sg2*.3)+(hash(z*2,x*8)-.5)*.1,
+      ar=.3+hash(x+9,z+4)*.08,ah=.6+hash(x+4,z+11)*.18,ak=TCOL[Math.floor(hash(x+1,z+2)*3)];
+    box(gS,ar,ah,ar,ak,acx,G,acz);box(gC,.025,.3,.025,WOOD,acx,G+ah*.55,acz);need--}}
   // ---- fires, hearth stones, sheep folds
   for(const f of nodes.filter(q=>q.t==='fire')){const cx=W(f.x),cz=W(f.z);
     box(gB,.34,.06,.07,0x3a2616,cx,G+.04,cz,.5);box(gB,.34,.06,.07,0x3a2616,cx,G+.04,cz,-.5);
@@ -617,9 +641,9 @@ const WRG=new THREE.Group(),GRIDS=new THREE.Group();S.add(WRG,GRIDS);let NH=null
 const sst=(a,b,x)=>{const u=Math.max(0,Math.min(1,(x-a)/(b-a)));return u*u*(3-2*u)};
 function vn2(x,z){const i=Math.floor(x),j=Math.floor(z),fx=x-i,fz=z-j,u=fx*fx*(3-2*fx),v=fz*fz*(3-2*fz),h=(a,b)=>hash(a+500,b+500);return(h(i,j)*(1-u)+h(i+1,j)*u)*(1-v)+(h(i,j+1)*(1-u)+h(i+1,j+1)*u)*v}
 // per grid character, blended between grid centres: hill amplitude, grass, bare rock (rows north to south, columns west to east)
-function bio(k,x,z){const T=bioParam(k),px=x/N+.5,pz=z/N+.5,a=Math.floor(px),b=Math.floor(pz),fu=sst(0,1,px-a),fv=sst(0,1,pz-b);
-  const gv=(ci,cj)=>T[LGRID(CURSITE.gx+Math.max(-1,Math.min(1,ci)),CURSITE.gy+Math.max(-1,Math.min(1,cj)))]||0;
-  return (gv(a,b)*(1-fu)+gv(a+1,b)*fu)*(1-fv)+(gv(a,b+1)*(1-fu)+gv(a+1,b+1)*fu)*fv}
+function bio(k,x,z){const T=bioParam(k),fx=(x-2.5)/4+CURSITE.gx,fz=(z-2.5)/4+CURSITE.gy,ix=Math.floor(fx),iz=Math.floor(fz),fu=sst(0,1,fx-ix),fv=sst(0,1,fz-iz);
+  const gv=(ci,cj)=>T[LGRID(ci,cj)]||0;
+  return (gv(ix,iz)*(1-fu)+gv(ix+1,iz)*fu)*(1-fv)+(gv(ix,iz+1)*(1-fu)+gv(ix+1,iz+1)*fu)*fv}
 const sinProf=r=>SINH*Math.pow(Math.max(0,1-r/SINR),1.5);
 function sinH(x,z){if(!SINAI_SITE)return 0;const d=Math.hypot(x-SINX,z-SINZ);if(d>=SINR)return 0;const rn=.7+.3*vn2(x*.33,z*.33)+.2*(1-Math.abs(2*vn2(x*.6+3,z*.6+7)-1));return sinProf(d)*rn+Math.max(0,1-d/3.2)*1.6}
 function rawH(x,z){const amp=bio('amp',x,z),f=.5*vn2(x*.07,z*.07)+.3*vn2(x*.16,z*.16)+.2*vn2(x*.35,z*.35);
@@ -704,16 +728,16 @@ const PC={cloud:new THREE.Color(0xe4e0d8),lit:new THREE.Color(0xfffaf0),fire:new
 function ribbonGeo(off,turns,w){const pos=[],idx=[],n=90;for(let k=0;k<=n;k++){const u=k/n,a=off+u*PI*2*turns,r=1.15-.35*u,y=u*PH,ww=w*(1-.55*u);for(const s of[-1,1]){const rr=r+s*ww;pos.push(Math.cos(a)*rr,y,Math.sin(a)*rr)}}
   for(let k=0;k<n;k++){const a=k*2;idx.push(a,a+1,a+2,a+2,a+1,a+3)}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);return g}
 function makePillars(){while(PL.children.length)PL.remove(PL.children[0]);pillars=[];if(!SHOW_TAB)return;
-  for(const[k,x,z]of[['fire',-N/2+1.6,-N/2+4.5],['cloud',N/2-1.6,-N/2+4.5]]){const P={k,x,z,y0:hgAt(x,z),tiers:[],ribbons:[]},g=new THREE.Group();g.position.set(x,P.y0,z);PL.add(g);P.g=g;
+  for(const[k,x,z]of[['both',1.2,-N/2+4]]){const P={k,x,z,y0:hgAt(x,z),tiers:[],ribbons:[]},g=new THREE.Group();g.position.set(x,P.y0,z);PL.add(g);P.g=g;
     P.coreMat=new THREE.MeshBasicMaterial({color:0xfff8e6,transparent:true,opacity:.4,depthWrite:false,side:THREE.DoubleSide});P.core=new THREE.Mesh(new THREE.CylinderGeometry(.55,.95,PH,14,1,true),P.coreMat);P.core.position.y=PH/2;g.add(P.core);
     PTIER.forEach((T,ti)=>{const mat=new THREE.MeshStandardMaterial({color:0xe4e0d8,flatShading:true,transparent:true,roughness:1,emissive:0x2a2822,emissiveIntensity:.2}),inst=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,0),mat,T.n),pf=[];
       inst.frustumCulled=false;g.add(inst);for(let i=0;i<T.n;i++)pf.push({a:i/T.n*PI*2+ti*.7,sp:(.3+hash(ti*7+i,3)*.4)*(ti%2?-1:1),ph:hash(ti,i+9)*6,bob:.08+hash(i,ti+21)*.1});P.tiers.push({T,mat,inst,pf})});
     for(let i=0;i<3;i++){const m=new THREE.MeshBasicMaterial({color:0xfff1d0,transparent:true,opacity:.2,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending}),r=new THREE.Mesh(ribbonGeo(i*2.1,2.2,.2),m);r.userData.sp=.35+i*.12;g.add(r);P.ribbons.push({mesh:r,mat:m})}
-    P.light=new THREE.PointLight(k==='fire'?0xff8a30:0x9fb8ff,0,22);P.light.position.y=PH*.35;g.add(P.light);pillars.push(P)}}
+    P.light=new THREE.PointLight(0xffc880,0,22);P.light.position.y=PH*.35;g.add(P.light);pillars.push(P)}}
 function updPillars(t,fr){const dt=Math.min(.1,t-(updPillars.lt||t));updPillars.lt=t;
   const real=1-PSTY,keep=Math.max(.28,1-Math.pow(real,1.2)*.62),flick=.85+.15*Math.sin(t*11)+.07*Math.sin(t*23),wx=Math.cos(wind.a)*wind.s*2,wz=Math.sin(wind.a)*wind.s*2,
     nCl=Math.round(110*PQ*real),nFi=Math.round(140*PQ*real),nSp=Math.round(60*PQ*real),nEm=Math.round(40*PQ*real),nRg=Math.max(6,Math.round(24*PQ*real)),nLk=Math.round(30*PQ*real);
-  for(const P of pillars){const fire=P.k==='fire',nm=fire?Math.min(1,nightK*1.2+.28):nightK*.85,lean=h=>{const s=Math.pow(Math.min(1.2,h/PH),1.55);return[wx*s,wz*s]};
+  for(const P of pillars){const fire=nightK>.45,nm=fire?Math.min(1,nightK*1.2+.28):nightK*.85,lean=h=>{const s=Math.pow(Math.min(1.2,h/PH),1.55);return[wx*s,wz*s]};
     // stylised core
     P.core.visible=PSTY>.001;P.coreMat.color.copy(PC.core0).lerp(PC.core1,nm);P.coreMat.opacity=(.36+.44*nm)*keep;const cp=1+Math.sin(t*5)*.06;P.core.scale.set(cp,1,cp);P.core.position.set(wx*.45,PH/2,wz*.45);
     // faceted puffs, one instanced mesh per tier: they swirl, bob, pulse and shift downwind, and change from cloud to fire with the night

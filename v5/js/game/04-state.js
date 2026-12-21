@@ -1,7 +1,7 @@
 /* ------------------------------ state -------------------------------- */
 
 /* Bump APP_VERSION every time a new build ships; it shows bottom-left. */
-const APP_VERSION = '2.4.0';
+const APP_VERSION = '2.5.0';
 
 const state = {
   mode:'menu', day:1, hour:5.25, stationIndex:0, visited:new Set(), routeLog:[],
@@ -11,7 +11,7 @@ const state = {
   score:0, speed:1, muted:false, musicOn:true, sfxOn:true, reducedMotion:false,
   wood:0, stone:0, wool:0, sick:0, rot:0, calf:0, raidSpawned:false, order:'Optimal',
   campFed:false, lastFoodShort:0, lastWaterShort:0, stationWarnCd:0,
-  defenseStore:{ sentry:0, tower:0 }, areaHarvest:0, campSites:[], armyCasualties:0, foeCamp:null, foesDefeated:[],
+  defenseStore:{ sentry:0, tower:0 }, areaHarvest:0, campSupply:null, crewHarvest:null, campSites:[], armyCasualties:0, foeCamp:null, foesDefeated:[],
   stationVisits:{},
   raiderCamp:null, pendingSiegeRaid:false,
   lastMuster:null,   // the last tribal muster the player drafted { byTribe }
@@ -19,7 +19,7 @@ const state = {
   gateBand:null, harvestMod:1, courtNeglect:0, courtNeglectDay:0,
   tribeStats: seedTribeStats(),
   monthTracking:null, yearTracking:null, dayTracking:null, lastReport:null,
-  events:{ rock:false, law:false, calf:false, jordan:false },
+  events:{ rock:false, law:false, calf:false, jordan:false }, story:MannaStory.newProgress(),
   tutorialStep:-1, tutorialDone:false, tutorialCampSeen:false,
   buildMode:null, clickMode:'walk', mouseWorld:null, raidDefense:null,
   keys:{}, log:[], explored:new Set(), exploreTimer:0,
@@ -132,7 +132,7 @@ function resetState(){
   state.wood = BUILD_COSTS.tower.wood; state.stone = BUILD_COSTS.tower.stone; state.wool = 0; state.sick = 0; state.rot = 0; state.calf = 0;
   state.dayTracking = { manna:0, water:0, wood:0, stone:0 };
   felled = new Set();
-  state.defenseStore = { sentry:0, tower:0 }; state.areaHarvest = 0; state.campSites = [];
+  state.defenseStore = { sentry:0, tower:0 }; state.areaHarvest = 0; state.campSupply = null; state.crewHarvest = null; state.campSites = [];
   state.stationVisits = {};
   state.armyCasualties = 0; state.foeCamp = null; state.foesDefeated = [];
   state.raiderCamp = null; state.pendingSiegeRaid = false; state.lastMuster = null; state.watchOrder = null;
@@ -140,6 +140,7 @@ function resetState(){
   state.campFed = false; state.lastFoodShort = 0; state.lastWaterShort = 0; state.stationWarnCd = 0;
   state.tribeStats = seedTribeStats();
   state.events = { rock:false, law:false, calf:false, jordan:false };
+  state.story = MannaStory.newProgress();
   state.monthTracking = null; state.yearTracking = null; state.lastReport = null;
   state.tutorialStep = -1; state.tutorialDone = false; state.tutorialCampSeen = false;
   $('tutorialPanel').hidden = true;

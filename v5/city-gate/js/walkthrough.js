@@ -32,6 +32,7 @@
 
     const TIER = ['', 'Routine', 'Contested', 'Complex'];
     const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const caseReading = (c, value) => CG.Locale?.caseReadingText(c, value) ?? value;
     const sign = (n) => (n > 0 ? '+' + n : String(n));
     const cls = (d) => d > 0 ? 'cgw-up' : d < 0 ? 'cgw-down' : '';
 
@@ -153,7 +154,61 @@
 .cgw-stat b.cgw-up{color:var(--cgw-sage)} .cgw-stat b.cgw-down{color:var(--cgw-red)}
 .cgw-stat span{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--cgw-dim)}
 .cgw-foot{flex:0 0 auto;display:flex;gap:10px;align-items:center;padding-top:9px;margin-top:8px;border-top:1px solid rgba(255,255,255,.08)}
-.cgw-foot .cgw-spacer{flex:1}`;
+.cgw-foot .cgw-spacer{flex:1}
+/* Duotone court symbols, independent of translated text nodes. */
+.cgw-rail [data-step="1"]::before,
+[data-w="hud-petition"]::before,
+[data-w="p-petition"]::before,
+.cgw-rail [data-step="2"]::before,
+[data-w="p-question"]::before,
+[data-w="p-submit"]::before,
+[data-w="p-cat"]::before,
+.cgw-rail [data-step="3"]::before,
+[data-w="hud-diff"]::before,
+[data-w="p-hint-btn"]::before,
+[data-w="p-scroll-btn"]::before,
+[data-w="p-register"] summary::before,
+.cgw-v-row.torah .k::before,
+[data-w="p-pressure"]::before,
+.cgw-opt .cgw-temptation::before,
+[data-w="p-witness"]::before,
+[data-w="p-witness-btn"]::before,
+[data-w="p-evidence2"]::before,
+.cgw-s-case .pill.ok::before,
+.cgw-s-case .pill.bad::before,
+[data-w="p-next"]::before,
+[data-w="v-continue"]::before,
+#gateClose::before,
+[data-w="continue"]::before,
+[data-w="p-timer"]::before,
+[data-w="p-cat"][data-domain-icon="house"]::before,
+[data-w="p-cat"][data-domain-icon="coins"]::before,
+[data-w="hud-standing"]::before,
+[data-w="p-tier"]::before,
+[data-w="p-cat"][data-domain-icon="shield"]::before{content:"";display:inline-block;width:1.15em;height:1.15em;background:currentColor;vertical-align:-.19em;margin-right:.42em;-webkit-mask:var(--cgw-icon) center/contain no-repeat;mask:var(--cgw-icon) center/contain no-repeat}
+.cgw-rail [data-step="1"],[data-w="hud-petition"],[data-w="p-petition"]{--cgw-icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22white%22%3E%3Cpath%20opacity%3D%22.36%22%20d%3D%22M5%203h11l4%204v14H5z%22%2F%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22white%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20d%3D%22M5%203h11l4%204v14H5zM16%203v5h4M8%2012h9M8%2016h7%22%2F%3E%3C%2Fsvg%3E")}
+.cgw-rail [data-step="2"],[data-w="p-question"],[data-w="p-submit"],[data-w="p-cat"]{--cgw-icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22white%22%3E%3Cpath%20opacity%3D%22.4%22%20d%3D%22M2%2014h8a4%204%200%200%201-8%200m12%200h8a4%204%200%200%201-8%200%22%2F%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22white%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20d%3D%22M12%203v17M5%206h14M6%206l-4%208h8L6%206m12%200-4%208h8l-4-8M8%2021h8%22%2F%3E%3C%2Fsvg%3E")}
+.cgw-rail [data-step="3"],[data-w="hud-diff"]{--cgw-icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22white%22%3E%3Crect%20x%3D%223%22%20y%3D%223%22%20width%3D%2218%22%20height%3D%2218%22%20rx%3D%223%22%20opacity%3D%22.36%22%2F%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22white%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20d%3D%22M7%208h10M7%2012h10M7%2016h6%22%2F%3E%3C%2Fsvg%3E")}
+[data-w="p-hint-btn"],[data-w="p-scroll-btn"],[data-w="p-register"] summary,.cgw-v-row.torah .k{--cgw-icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22white%22%3E%3Cpath%20opacity%3D%22.35%22%20d%3D%22M2%205q5-3%2010%201%205-4%2010-1v14q-5-3-10%201-5-4-10-1z%22%2F%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22white%22%20stroke-width%3D%221.6%22%20stroke-linejoin%3D%22round%22%20d%3D%22M2%205q5-3%2010%201%205-4%2010-1v14q-5-3-10%201-5-4-10-1zM12%206v14%22%2F%3E%3C%2Fsvg%3E")}
+[data-w="p-pressure"],.cgw-opt .cgw-temptation{--cgw-icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22white%22%3E%3Cpath%20opacity%3D%22.42%22%20d%3D%22M12%202%2023%2021H1z%22%2F%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22white%22%20stroke-width%3D%221.6%22%20stroke-linejoin%3D%22round%22%20d%3D%22M12%202%2023%2021H1z%22%2F%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22white%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20d%3D%22M12%208v5%22%2F%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2217%22%20r%3D%221.2%22%2F%3E%3C%2Fsvg%3E")}
+[data-w="p-witness"],[data-w="p-witness-btn"]{--cgw-icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22white%22%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%227%22%20r%3D%224%22%20opacity%3D%22.8%22%2F%3E%3Cpath%20opacity%3D%22.35%22%20d%3D%22M3%2021v-3a9%207%200%200%201%2018%200v3z%22%2F%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22white%22%20stroke-width%3D%221.5%22%20d%3D%22M3%2021v-3a9%207%200%200%201%2018%200v3%22%2F%3E%3C%2Fsvg%3E")}
+[data-w="p-evidence2"]{--cgw-icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22white%22%3E%3Ccircle%20cx%3D%2210%22%20cy%3D%2210%22%20r%3D%226.5%22%20opacity%3D%22.36%22%2F%3E%3Ccircle%20cx%3D%2210%22%20cy%3D%2210%22%20r%3D%226.5%22%20fill%3D%22none%22%20stroke%3D%22white%22%20stroke-width%3D%221.7%22%2F%3E%3Cpath%20stroke%3D%22white%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%20d%3D%22m15%2015%206%206%22%2F%3E%3C%2Fsvg%3E")}
+.cgw-s-case .pill.ok,.cgw-opt.is-correct .cgw-letter{--cgw-icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22white%22%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%2210%22%20opacity%3D%22.36%22%2F%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22white%22%20stroke-width%3D%222.2%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20d%3D%22m7%2012%203%203%207-7%22%2F%3E%3C%2Fsvg%3E")}
+.cgw-s-case .pill.bad,.cgw-opt.is-wrong .cgw-letter{--cgw-icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22white%22%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%2210%22%20opacity%3D%22.36%22%2F%3E%3Cpath%20stroke%3D%22white%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20d%3D%22m8%208%208%208m0-8-8%208%22%2F%3E%3C%2Fsvg%3E")}
+[data-w="p-next"],[data-w="v-continue"]{--cgw-icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22white%22%3E%3Cpath%20opacity%3D%22.35%22%20d%3D%22M2%208h12V3l9%209-9%209v-5H2z%22%2F%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22white%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20d%3D%22M2%2012h18m-7-7%207%207-7%207%22%2F%3E%3C%2Fsvg%3E")}
+#gateClose,[data-w="continue"]{--cgw-icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22white%22%3E%3Cpath%20opacity%3D%22.35%22%20d%3D%22M21%208H9V3l-9%209%209%209v-5h12z%22%2F%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22white%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20d%3D%22M21%2012H3m7-7-7%207%207%207%22%2F%3E%3C%2Fsvg%3E")}
+[data-w="p-timer"]{--cgw-icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22white%22%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%229%22%20opacity%3D%22.34%22%2F%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%229%22%20fill%3D%22none%22%20stroke%3D%22white%22%20stroke-width%3D%221.7%22%2F%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22white%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20d%3D%22M12%206v6l4%202%22%2F%3E%3C%2Fsvg%3E")}
+[data-w="p-cat"][data-domain-icon="house"]{--cgw-icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22white%22%3E%3Cpath%20opacity%3D%22.4%22%20d%3D%22M3%2010%2012%202l9%208v11H3z%22%2F%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22white%22%20stroke-width%3D%221.7%22%20stroke-linejoin%3D%22round%22%20d%3D%22m1%2011%2011-9%2011%209M4%209v12h16V9M9%2021v-7h6v7%22%2F%3E%3C%2Fsvg%3E")}
+[data-w="p-cat"][data-domain-icon="coins"]{--cgw-icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22white%22%3E%3Cellipse%20cx%3D%229%22%20cy%3D%227%22%20rx%3D%226%22%20ry%3D%223%22%20opacity%3D%22.4%22%2F%3E%3Cpath%20opacity%3D%22.35%22%20d%3D%22M3%207v8c0%202%203%203%206%203s6-1%206-3V7z%22%2F%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22white%22%20stroke-width%3D%221.6%22%20d%3D%22M3%207v8c0%202%203%203%206%203m6-11c0%202-3%203-6%203S3%209%203%207s3-3%206-3%206%201%206%203zm-3%206c0-2%203-3%206-3s5%201%205%203v4c0%202-2%203-5%203s-6-1-6-3z%22%2F%3E%3C%2Fsvg%3E")}
+[data-w="hud-standing"],[data-w="p-tier"],[data-w="p-cat"][data-domain-icon="shield"]{--cgw-icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22white%22%3E%3Cpath%20opacity%3D%22.35%22%20d%3D%22m12%202%209%204v5c0%206-5%209-9%2011-4-2-9-5-9-11V6z%22%2F%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22white%22%20stroke-width%3D%221.7%22%20d%3D%22m12%202%209%204v5c0%206-5%209-9%2011-4-2-9-5-9-11V6z%22%2F%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22white%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20d%3D%22M12%207v9m-4-4h8%22%2F%3E%3C%2Fsvg%3E")}
+[data-w="p-evidence2"]:empty::before,[data-w="p-witness"]:empty::before{display:none}
+[data-w="p-evidence2"]{color:var(--cgw-dim)}
+[data-w="p-question"]::before,[data-w="p-hint-btn"]::before{color:var(--cgw-gold)}
+.cgw-opt .cgw-letter{display:grid;place-items:center;min-width:1.65em;height:1.65em;border-radius:50%;border:1px solid currentColor;background:rgba(232,184,74,.15);font-size:.9em;line-height:1}
+.cgw-opt.is-correct .cgw-letter{color:var(--cgw-sage)}.cgw-opt.is-wrong .cgw-letter{color:var(--cgw-red)}
+.cgw-timer{font-variant-numeric:tabular-nums}
+@media(max-width:450px){.cgw-rail span::before{display:none}}
+`;
 
     /* ---------- markup ---------- */
     root.classList.add('cgw-root');
@@ -261,12 +316,12 @@
         const normalize = value => value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
         const value = normalize(search.value.trim());
         const matches = data.lawRegister.filter(law =>
-          String(law.number) === value || normalize(law.reference).includes(value) || normalize(CG.Locale?.reference(law.reference) || law.reference).includes(value));
+          String(law.number) === value || [law.reference, law.reading].filter(Boolean).some(ref => normalize(ref).includes(value) || normalize(CG.Locale?.reference(ref) || ref).includes(value)));
         $('p-register-count').textContent = matches.length > 30
           ? `Showing 30 of ${matches.length} entries. Narrow the search to see more.`
           : `${matches.length} entries`;
         $('p-register-list').innerHTML = matches.slice(0,30).map(law =>
-          `<li value="${law.number}"><b>${esc(CG.Locale?.reference(law.reference) || law.reference)}</b>${law.excerpt ? ' · ' + (law.reading !== law.reference ? esc(CG.Locale?.reference(law.reading) || law.reading) + ' · ' : '') + esc(CG.Locale?.scripture(law) || law.excerpt) + ' (' + (CG.Locale?.scriptureEdition(law) || 'KJV') + ')' : ' · No source excerpt available.'}<br><small>${law.examples.length} ${esc(translate('practice variants'))}</small></li>`
+          `<li value="${law.number}"><b>${esc(CG.Locale?.reference(law.reading || law.reference) || law.reading || law.reference)}</b>${law.reading && law.reading !== law.reference ? ' · <small><span>' + esc(translate('Index reference:')) + '</span> ' + esc(CG.Locale?.reference(law.reference) || law.reference) + '</small>' : ''}${law.excerpt ? ' · ' + esc(CG.Locale?.scripture(law) || law.excerpt) + ' (' + (CG.Locale?.scriptureEdition(law) || 'KJV') + ')' : ' · No source excerpt available.'}<br><small>${law.examples.length} ${esc(translate('practice variants'))}</small></li>`
         ).join('');
       };
       register.addEventListener('toggle', () => { if (register.open) renderRegister(); });
@@ -401,17 +456,17 @@
         hb.onclick = () => { engine.useHint(); renderStep2(); };
         const sb = $('p-scroll-btn');
         sb.classList.toggle('is-hidden', inv.scroll < 1 || u.freeHint);
-        sb.textContent = `📜 Scroll of the Elders (${inv.scroll})`;
+        sb.textContent = `Scroll of the Elders (${inv.scroll})`;
         sb.onclick = () => { engine.useScroll(); renderStep2(); };
         const wb = $('p-witness-btn');
         wb.classList.toggle('is-hidden', inv.witness < 1 || u.removed.length > (u.appealed ? 1 : 0));
-        wb.textContent = `🗣 Second Witness (${inv.witness})`;
+        wb.textContent = `Second Witness (${inv.witness})`;
         wb.onclick = () => { engine.useWitness(); renderStep2(); };
         const hp = $('p-hint');
         if (u.hintStage >= 1) {
-          let html = `<span class="cgw-h-label">Torah principle</span>${esc(c.hint)}`;
+          let html = `<span class="cgw-h-label">Torah principle</span>${esc(caseReading(c, c.hint))}`;
           if (u.hintStage >= 2) html += `<span class="cgw-h-label cites">Elders point you to</span>` +
-            c.citations.map((x) => `<span class="cgw-h-cite">${esc(x)}</span>`).join('');
+            c.citations.map((x) => `<span class="cgw-h-cite">${esc(caseReading(c, x))}</span>`).join('');
           hp.innerHTML = html; hp.classList.remove('is-hidden');
         } else hp.classList.add('is-hidden');
       }
@@ -422,7 +477,7 @@
           let k = 'cgw-opt';
           if (u.done) { if (o.id === c.correctId) k += ' is-correct'; else if (v && o.id === v.chosenId) k += ' is-wrong'; else if (removed) k += ' is-removed'; }
           else { if (removed) k += ' is-removed'; if (selected === o.id) k += ' is-selected'; }
-          const tag = c.pressure && c.pressure.optionId === o.id && !u.done ? `<small style="color:var(--cgw-amber,#e8a04a)">${esc(c.pressure.tag)}</small>` : '';
+          const tag = c.pressure && c.pressure.optionId === o.id && !u.done ? `<small class="cgw-temptation" style="color:var(--cgw-amber,#e8a04a)">${esc(c.pressure.tag)}</small>` : '';
           return `<button type="button" class="${k}" data-opt="${esc(o.id)}" aria-pressed="${selected === o.id}" ${u.done || removed || u.pendingWrong ? 'disabled' : ''}>` +
             `<span class="cgw-letter">${String.fromCharCode(65 + i)}</span><span><span>${esc(o.label)}</span>${o.summary ? '<small>'+esc(o.summary)+'</small>' : ''}${tag}</span></button>`;
         }).join('');
@@ -438,7 +493,7 @@
           const left = u.deadline - Date.now();
           if (left <= 0) { stopTimer(); engine.timeout(); show(2); renderStep3(); return; }
           const s = Math.ceil(left / 1000);
-          chip.textContent = '⏳ ' + Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2);
+          chip.textContent =  Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2);
           chip.classList.toggle('urgent', left < 10000);
         };
         if (Date.now() >= u.deadline) { tick(); return; }
@@ -452,9 +507,13 @@
         $('p-kicker').textContent = `Petition ${s.index + 1} of ${s.cases.length} · Year ${s.calendar.year}, Month ${s.calendar.month} · ${TIER[c.tier]}`;
         $('p-title').textContent = c.title;
         $('p-cat').textContent = c.category;
+        const domain = String(c.category).toLowerCase();
+        $('p-cat').dataset.domainIcon = /property|negligence|family|marriage|land/.test(domain) ? 'house'
+          : /economic|commerce|debt|theft|restitution/.test(domain) ? 'coins'
+          : /ritual|purity|sacral|worship|covenant/.test(domain) ? 'shield' : 'scales';
         $('p-tier').textContent = 'Tier ' + c.tier + (c.review ? ' · Review' : '');
         $('p-witness').textContent = c.witness;
-        $('p-petition').textContent = c.petition;
+        $('p-petition').textContent = caseReading(c, c.petition);
         $('p-question').textContent = translate(c.question || 'What ruling should the elders give?');
         $('p-evidence2').textContent = c.evidence ? 'Evidence note: ' + c.evidence : '';
         const pr = $('p-pressure');
@@ -522,8 +581,8 @@
             (shownTorah ? `<div class="cgw-v-row torah"><span class="k">${esc(translate('Supported ruling'))}</span><span class="t">${esc(v.correctLabel)}</span></div>` : '') +
           `</div>` +
           (feedback.detail ? '<p>'+esc(feedback.detail)+'</p>' : '') +
-          (feedback.rationale ? '<blockquote class="cgw-v-quote">'+esc(feedback.rationale)+'</blockquote>' : '') +
-          (current.citations?.length ? '<p class="cgw-small">'+esc(translate('Source:'))+' '+esc(current.citations.join(' · '))+'</p>' : '') +
+          (feedback.rationale ? '<blockquote class="cgw-v-quote">'+esc(caseReading(current, feedback.rationale))+'</blockquote>' : '') +
+          (current.citations?.length ? '<p class="cgw-small">'+esc(translate('Source:'))+' '+esc(current.citations.map(x => caseReading(current, x)).join(' · '))+'</p>' : '') +
           (v.breakdown && v.breakdown.length ? `<p class="cgw-v-weigh">${v.breakdown.map((b) => `<em>${esc(b)}</em>`).join('')}</p>` : '');
         const more = s.index < s.cases.length - 1;
         $('v-note').textContent = more ? `Petition ${s.index + 2} of ${s.cases.length} awaits.` : 'That was the last petition — the court will adjourn.';
@@ -563,8 +622,8 @@
           (r.flawless ? '<p><span class="cgw-badge ok">Flawless session</span></p>' : '');
         $('s-band').innerHTML = `<strong>${esc(r.band.label)}.</strong> <span class="cgw-muted">${esc(engine.getBand().narrative)}</span>`;
         $('s-earned').innerHTML = (r.newBadges.length || r.powerupsEarned.length)
-          ? r.newBadges.map((b) => `<span class="cgw-badge ok">★ ${esc(b.label || b)} of ${esc(b.category || '')}</span>`).join('') +
-            r.powerupsEarned.map((k) => `<span class="cgw-badge">${esc(engine.cfg.powerups[k].icon)} ${esc(engine.cfg.powerups[k].label)}</span>`).join('')
+          ? r.newBadges.map((b) => `<span class="cgw-badge ok">${esc(b.label || b)} of ${esc(b.category || '')}</span>`).join('') +
+            r.powerupsEarned.map((k) => `<span class="cgw-badge">${esc(engine.cfg.powerups[k].label)}</span>`).join('')
           : '';
       }
       $('continue').onclick = () => { if (options.onContinue) options.onContinue(engine.state.lastSession); };

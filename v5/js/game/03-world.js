@@ -751,7 +751,7 @@ function findCampSiteNear(st){
   return best;
 }
 
-function findCampSite(){
+function findCampSite(requireWater = false){
   let best = null, bestScore = -1;
   for (let i=0;i<420;i++){
     const x = 5 + rnd()*(N-10), y = 5 + rnd()*(N-10);
@@ -759,6 +759,7 @@ function findCampSite(){
     if (Math.hypot(x-CAMP.x, y-CAMP.y) < 13) continue;
     if (STATIONS.some(s => Math.hypot(x-s.x, y-s.y) < 9)) continue;
     if ((state.campSites||[]).some(c => Math.hypot(x-c.x, y-c.y) < 10)) continue;
+    if (requireWater && !waterNearCamp({x,y})) continue;
     // Open sand scores best; a nearby water source is a small bonus.
     let open = 0, waterNear = 0;
     for (let dx=-6;dx<=6;dx+=2) for (let dy=-6;dy<=6;dy+=2){
@@ -840,6 +841,7 @@ function migrateCamp(site){
   tentFires = [];
   raiders = []; state.raidSpawned = false; updateRaidIndicator();
   state.areaHarvest = 0;
+  state.campSupply = null; // Initialise against the new site on the next forecast.
   if (state.monthTracking) state.monthTracking.migrations = (state.monthTracking.migrations||0) + 1;
   state.faith = clamp(state.faith + 4, 0, 100);
   state.score += 40;

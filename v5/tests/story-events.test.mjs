@@ -1,0 +1,143 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+const src = file => fs.readFileSync(new URL('../'+file,import.meta.url),'utf8');
+const json = file => JSON.parse(src(file));
+const story = vm.runInNewContext(src('js/game/00-story-data.js')+'\n'+src('js/game/00-story-core.js')+'\nMannaStory');
+const clone = x => JSON.parse(JSON.stringify(x));
+function campaign(day=1){
+  return {day, story:story.newProgress(), events:{}, tribeStats:{Judah:{population:1000,unrest:50,health:70}, Levi:{population:100,unrest:10,health:95}}, faith:60,health:80,campWater:20,hydration:40,calf:0};
+}
+test('all 66 story dates, IDs, choices and translations are valid', () => {
+  const en=json('locales/events/en.json'),es=json('locales/events/es.json'), manifest=json('locales/locales.json');
+  assert.deepEqual(Object.keys(en).sort(),Object.keys(es).sort());
+  assert.equal(manifest.en.events,'events/en.json'); assert.equal(manifest.es.events,'events/es.json');
+  assert.equal(story.events.length,66); assert.equal(new Set(story.events.map(e=>e.id)).size,66);
+  let prior=0;
+  for(const e of story.events){
+    assert.ok(Number.isInteger(e.day) && e.day>prior && e.day<=3360); prior=e.day;
+    assert.ok(e.choices.length>=2);
+    assert.equal(new Set(e.choices.map(c=>c.id)).size,e.choices.length);
+    for(const suffix of ['title','intro','reveal','reference',...e.choices.map(c=>c.id)]){
+      const key='story.'+e.id+'.'+suffix;
+      assert.ok(en[key]?.trim() && es[key]?.trim(),key);
+      if (suffix!=='reference') assert.notEqual(en[key],es[key],key);
+    }
+    for(const c of e.choices) for(const k of ['morale','health','faith']) assert.ok(Number.isInteger(c[k]) && Math.abs(c[k])<=10);
+  }
+  assert.equal(prior,3360);
+});
+test('entire 3360-day campaign resolves each milestone in strict order once',()=>{
+  const s=campaign(), seen=[];
+  for(let d=1;d<=3360;d++){
+    s.day=d;
+    const e=story.begin(s.story,d);
+    if(!e) continue;
+    seen.push(e.id);
+    assert.equal(e.day,d);
+    const c=story.choose(s,e.id,e.choices[0].id);assert.ok(c);
+    assert.equal(story.choose(s,e.id,e.choices[0].id),null);
+    assert.equal(story.acknowledge(s.story,e.id),true);
+    assert.equal(story.acknowledge(s.story,e.id),false);
+    assert.equal(story.begin(s.story,d),null);
+    if(d<3360)assert.equal(story.finished(s.story),false);
+  }
+  assert.equal(seen.join(','),story.events.map(e=>e.id).join(','));
+  assert.ok(story.finished(s.story));
+});
+test('a time jump cannot open a later event ahead of pending earlier milestones',()=>{
+  const s=campaign(3360);
+  assert.equal(story.begin(s.story,s.day).id,'exodus-passover');
+  assert.equal(story.choose(s,'jordan-epilogue','support'),null);
+});
+test('decisions clamp health, faith and morale; population is unchanged',()=>{
+  const s=campaign();
+  s.tribeStats.Judah.unrest=1;s.tribeStats.Judah.health=99;s.faith=99;
+  story.begin(s.story,1);
+  const result=story.choose(s,'exodus-passover','support');
+  assert.equal(s.tribeStats.Judah.unrest,0);assert.equal(s.faith,100);
+  assert.equal(s.tribeStats.Judah.population,1000);
+  assert.equal(s.tribeStats.Judah.health,99);
+  assert.equal(result.effects.faith,1); assert.ok(result.effects.morale>0 && result.effects.morale<5);
+});
+test('legacy migration recaps past dates, preserves flags, and does not grant effects',()=>{
+  const s=campaign(300); s.events={rock:true,law:true,calf:true};
+  const before=clone(s.tribeStats);
+  s.story=story.hydrate(null,s.day,s.events);
+  assert.equal(s.story.completed['rephidim-rock'].source,'legacy');
+  assert.equal(s.story.completed['first-tablets'].source,'recap');
+  assert.equal(s.story.completed['second-tablets'].source,'recap');
+  assert.equal(s.story.completed['bronze-serpent'],undefined);
+  assert.deepEqual(s.tribeStats,before);
+  assert.deepEqual(clone(story.hydrate(clone(s.story),s.day,s.events)),clone(s.story));
+});
+test('reload choosing and outcome phases, no reward replay',()=>{
+  const s=campaign();
+  story.begin(s.story,1);
+  s.story=story.hydrate(clone(s.story),1);
+  assert.equal(s.story.phase,'choosing');
+  assert.ok(story.choose(s,'exodus-passover','support'));
+  const after=clone(s.tribeStats);
+  s.story=story.hydrate(clone(s.story),1);
+  assert.equal(s.story.phase,'outcome');
+  assert.equal(story.choose(s,'exodus-passover','support'),null);
+  assert.deepEqual(s.tribeStats,after);
+  assert.equal(story.acknowledge(s.story,'exodus-passover'),true);
+  s.story=story.hydrate(clone(s.story),1);
+  assert.equal(story.begin(s.story,1),null);
+});
+test('water miracle is a one-time relief, and both rock stories remain distinct',()=>{
+  const event=story.byId.get('rephidim-rock');
+  const s=campaign(event.day);
+  s.story=story.hydrate(null,s.day,{});
+  assert.equal(story.begin(s.story,s.day).id,event.id);
+  assert.ok(story.choose(s,event.id,'support'));
+  assert.equal(s.campWater,100);assert.equal(s.hydration,100);
+  s.campWater=20;
+  assert.equal(story.choose(s,event.id,'support'),null);
+  assert.equal(s.campWater,20);
+  assert.ok(story.byId.get('meribah-rock').day>event.day);
+});
+test('old tribe scores migrate once, including preserved zero health',()=>{
+  const rows={a:{health:0},b:{},c:{health:110}};
+  story.initialiseHealth(rows,42);
+  assert.deepEqual(rows,{a:{health:0},b:{health:42},c:{health:100}});
+  story.initialiseHealth(rows,90);assert.equal(rows.b.health,42);
+});
+test('classic script order and production integration are present',()=>{
+  const html=src('index.html');
+  assert.ok(html.indexOf('00-story-data.js')<html.indexOf('00-story-core.js'));
+  assert.ok(html.indexOf('00-story-core.js')<html.indexOf('04-state.js'));
+  assert.ok(html.indexOf('20-story-events.js')<html.indexOf('18-loop.js'));
+  assert.match(src('js/game/09-gameplay.js'),/if \(maybeOpenStory\(\)\) return;/);
+  assert.match(src('js/game/12-save.js'),/story:state\.story/);
+  assert.match(src('js/game/12-save.js'),/MannaStory\.hydrate/);
+  assert.doesNotMatch(src('js/game/11-survival.js'),/endGame\(true|const STORY_EVENTS|function handleEventAction/);
+  assert.match(src('js/game/20-story-events.js'),/await storySaveNow\(\)/);
+});
+test('real locale loader selects Spanish event text and English fallback',async()=>{
+  const ctx=vm.createContext({
+    URLSearchParams, location:{search:'?lang=es'},
+    localStorage:{getItem:()=>null,setItem:()=>{}},
+    document:{documentElement:{lang:'en'},querySelectorAll:()=>[]},
+    fetch:async path=>{
+      try { const data=json(path); return {ok:true,json:async()=>data}; }
+      catch {return {ok:false};}
+    }
+  });
+  vm.runInContext(src('js/game/00-story-data.js')+'\n'+src('js/i18n.js'),ctx);
+  await vm.runInContext('I18N.ready',ctx);
+  assert.equal(vm.runInContext('I18N.eventsReady',ctx),true);
+  assert.equal(vm.runInContext("t('story.bronze-serpent.title')",ctx),'La serpiente de bronce');
+  await vm.runInContext("I18N.setLocale('en')",ctx);
+  assert.equal(vm.runInContext("t('story.bronze-serpent.title')",ctx),'The bronze serpent');
+});
+test('all changed classic runtime scripts parse without Vite transformation',()=>{
+  for(const file of ['js/i18n.js','js/game/00-story-data.js','js/game/00-story-core.js',
+    'js/game/01-boot-core.js','js/game/04-state.js','js/game/07-time.js','js/game/08-trials.js','js/game/09-gameplay.js',
+    'js/game/10-muster.js','js/game/11-survival.js','js/game/12-save.js','js/game/14-entities.js',
+    'js/game/16-input.js','js/game/17-overlays.js','js/game/20-story-events.js']) {
+    assert.doesNotThrow(()=>new vm.Script(src(file),{filename:file}));
+  }
+});

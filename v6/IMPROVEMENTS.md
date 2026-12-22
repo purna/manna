@@ -2,6 +2,20 @@
 
 The v6 campaign uses the camp and fortified-city layouts with the prepared model pack. Compare both types of raid in a live browser as part of the next gameplay pass.
 
+## Current priorities — 21 December 2026
+
+See [implementation plan](../docs/IMPLEMENTATION_PLAN.md) for ordered acceptance criteria.
+
+- [ ] Proportional raid-loss penalties, order/faith recovery and sustainable flock/population growth. Mixed run fails reproducibly on day 1057 despite food and water security.
+- [ ] Resource-priority controls in Projected Stores; show trade-offs, retain minimum subsistence cover and derive forecast from actual assignments.
+- [ ] Expand optional station-specific objectives; integrate remaining nine Numbers waypoints into gameplay deliberately without breaking dates or saves.
+- [ ] Review scriptural references, law case applicability and both locale catalogues.
+- [ ] Real tactical camp/city combat; physical-device WebGL performance, keyboard/touch and long-run gameplay; verify the exact published release.
+
+**Completed since the earlier list:** 66 bilingual chronological decisions, 40 annual Chronicle summaries, progressive story-based mechanics, all six named encounters tied to narrative, 613-law Codex and campaign gates, collection history, all 42 Numbers locations in editor, 5×5 visible terrain and 0–8 height imports, visited-only illustrated maps/route preference, bilingual Journey task checklist and completion history, cache isolation and flat v6 release build. 172 game and 10 editor tests pass. Automated results do not prove real-device performance.
+
+## Earlier improvement log — historical reference
+
 ## Completed in the Exodus overhaul
 
 - [x] **Camp tabs** separate the overview from building and layout tools.

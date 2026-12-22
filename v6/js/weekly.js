@@ -44,8 +44,9 @@
     faithLossPerRebellion: 9,
     orderGainPeacefulWeek: 2,
     orderLossPerRebellion: 11,
-    orderLossPerStolen: 4, // unrest after raiders carried plunder away
-    orderLossPerBattleLost: 8,
+    orderLossForTotalRaidLoss: 32,
+    faithLossForTotalRaidLoss: 16,
+    orderLossPerBattleLost: 16,
     countsOnWeeksFed: 4, // fully fed weeks needed before camp tracks can rise
   };
 
@@ -74,7 +75,8 @@
       tribeRebellions: 0,
       raids: 0,
       raidersDefeated: 0,
-      stolen: 0, // manna and flocks carried off by raiders
+      stolen: 0, // raw manna and flock count, for the report only
+      raidLossShare: null, // known share lost, or null for old records
       battles: 0,
       battlesWon: 0,
       judgementsGood: 0,
@@ -91,6 +93,7 @@
     e.raids = Math.max(0, Math.floor(Number(e.raids) || 0));
     e.raidersDefeated = Math.max(0, Math.floor(Number(e.raidersDefeated) || 0));
     e.stolen = Math.max(0, Math.floor(Number(e.stolen) || 0));
+    e.raidLossShare = Number.isFinite(e.raidLossShare) ? Math.max(0, Math.min(1, e.raidLossShare)) : null;
     e.battles = Math.max(0, Math.floor(Number(e.battles) || 0));
     e.battlesWon = Math.max(0, Math.floor(Number(e.battlesWon) || 0));
     e.judgementsGood = Math.max(0, Math.floor(Number(e.judgementsGood) || 0));
@@ -122,28 +125,33 @@
 
     const thriving = fedStreak >= options.countsOnWeeksFed;
 
+    // Legacy records without opening stocks get a small fixed penalty, never
+    // the old per-unit charge. Raw quantities remain unchanged in reports.
+    const raidLossShare = e.raidLossShare ?? (e.stolen ? 0.1 : 0);
+
     // Hunger / food security
     deltas.food = -e.daysShort * options.foodLossPerShortDay
       + (thriving ? 1 : 0)
       - (e.daysShort === 0 ? 0 : 1);
 
     // Thirst / water security
-    deltas.water = e.thirsty ? -options.waterLossPerThirstyWeek : 0;
+    deltas.water = e.thirsty ? -options.waterLossPerThirstyWeek : 3;
 
     // Health / wellbeing
     deltas.health = -e.sick * options.healthLossPerSick;
-    if (w.food < 25 || w.water < 25) deltas.health -= options.healthLossPerFailingTrack;
+    if (w.tracks.food < 25 || w.tracks.water < 25) deltas.health -= options.healthLossPerFailingTrack;
+    else if (!e.sick && !e.daysShort && !e.thirsty) deltas.health += 2;
 
     // Faith
     deltas.faith = (e.daysShort === 0 ? options.faithGainFedWeek : 0)
       - e.daysShort * options.faithLossPerShortDay
       - e.tribeRebellions * options.faithLossPerRebellion
-      - e.stolen * 0.5;
+      - raidLossShare * options.faithLossForTotalRaidLoss;
 
     // Order / peace
     deltas.order = (e.tribeRebellions === 0 ? options.orderGainPeacefulWeek : 0)
       - e.tribeRebellions * options.orderLossPerRebellion
-      - e.stolen * options.orderLossPerStolen * 0.5
+      - raidLossShare * options.orderLossForTotalRaidLoss
       - (Math.max(0, e.battles - e.battlesWon)) * options.orderLossPerBattleLost
       + e.raidersDefeated * 2
       + e.judgementsGood * 6
@@ -218,7 +226,8 @@
     w.week = Math.max(1, Math.floor(Number(data.week) || 1));
     const src = data.tracks && typeof data.tracks === 'object' ? data.tracks : {};
     for (const [key] of TRACK_DEFS) {
-      w.tracks[key] = clamp01(Number(src[key]) ?? 100);
+      const value = src[key] == null ? NaN : Number(src[key]);
+      if (Number.isFinite(value)) w.tracks[key] = clamp01(value);
     }
     w.weeksFedStreak = Math.max(0, Math.floor(Number(data.weeksFedStreak) || 0));
     return w;

@@ -2,6 +2,13 @@
 
 ## v0.6.0 — v6 development build
 
+- Expanded Journey with contextual next-step guidance, direct stores/construction shortcuts, a seven-day provisioning challenge, optional new shelter/pen/guard construction tasks and a recent shortage review. No new rewards or early story unlocks; completion is based on actual recorded actions.
+
+- Added Collection priority in Projected Stores. Preview and apply one crew change at a time, with before/after stock totals and protection for food, water and the next Sabbath meal.
+
+- Weekly raid penalties now track the share of food or flocks lost rather than the raw unit count. Repeated defeats remain dangerous. Exact combat allocations and partial recovery preserve actual quantities and prevent duplicate recovery.
+- Healthy weeks restore water and wellbeing; flock births taper as herds approach capacity, while pens increase it. Fixed missing weekly condition values in older saves.
+
 - Expanded the visible terrain window to 5×5 regions with an affordable, geography-aware outer ring, wider camera bounds and unchanged 3×3 active simulation and saves. The terrain importer now accepts the viewer’s 0–8 sculpted elevations and validated dry biome paint metadata.
 - Added the Journey objective panel: live camp and landmark requirements, progress and recent actual completions, with bilingual feedback at station arrivals and successful daily provisioning. Existing gameplay rewards are unchanged.
 

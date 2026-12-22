@@ -668,7 +668,10 @@ const sst=(a,b,x)=>{const u=Math.max(0,Math.min(1,(x-a)/(b-a)));return u*u*(3-2*
 function vn2(x,z){const i=Math.floor(x),j=Math.floor(z),fx=x-i,fz=z-j,u=fx*fx*(3-2*fx),v=fz*fz*(3-2*fz),h=(a,b)=>hash(a+500,b+500);return(h(i,j)*(1-u)+h(i+1,j)*u)*(1-v)+(h(i,j+1)*(1-u)+h(i+1,j+1)*u)*v}
 // per grid character, blended between grid centres: hill amplitude, grass, bare rock (rows north to south, columns west to east)
 function bio(k,x,z){const T=bioParam(k),fx=(x-2.5)/4+CURSITE.gx,fz=(z-2.5)/4+CURSITE.gy,ix=Math.floor(fx),iz=Math.floor(fz),fu=sst(0,1,fx-ix),fv=sst(0,1,fz-iz);
-  const gv=(ci,cj)=>T[LGRID(ci,cj)]||0;
+  // ring cells inside the wfc window keep the wfc code (continuity with the playable cell); beyond it the
+  // real world GRID decides (the wfc grid is only 28x28 and codeAt clamps to its edge, which smeared
+  // edge cells outward and turned open sea into flat land)
+  const gv=(ci,cj)=>{const dx=ci-CURSITE.gx,dz=cj-CURSITE.gy,w=(CURSITE.wfc&&window.MannaLocationWFC&&dx>=-13&&dx<=13&&dz>=-13&&dz<=13)?window.MannaLocationWFC.codeAt(CURSITE.wfc,dx,dz):gridChar(clampCell(ci),clampCell(cj));return T[w]||0};
   return (gv(ix,iz)*(1-fu)+gv(ix+1,iz)*fu)*(1-fv)+(gv(ix,iz+1)*(1-fu)+gv(ix+1,iz+1)*fu)*fv}
 const sinProf=r=>SINH*Math.pow(Math.max(0,1-r/SINR),1.5);
 function sinH(x,z){if(!SINAI_SITE)return 0;const d=Math.hypot(x-SINX,z-SINZ);if(d>=SINR)return 0;const rn=.7+.3*vn2(x*.33,z*.33)+.2*(1-Math.abs(2*vn2(x*.6+3,z*.6+7)-1));return sinProf(d)*rn+Math.max(0,1-d/3.2)*1.6}
@@ -698,7 +701,7 @@ function buildWorld(){while(WRG.children.length)WRG.remove(WRG.children[0]);whil
    NH=new Float32Array(WNV*WNV);const PK=new Float32Array(WNV*WNV),cl2=v=>Math.max(-N/2,Math.min(N/2,v)),inMain=(x,z)=>Math.abs(x)<=N/2&&Math.abs(z)<=N/2;
   for(let iz=0;iz<WNV;iz++)for(let ix=0;ix<WNV;ix++){const x=ix/WS-WHALF,z=iz/WS-WHALF,k=iz*WNV+ix;
     if(inMain(x,z)){NH[k]=hgAt(x,z);continue}
-    const bx=cl2(x),bz=cl2(z),d=Math.hypot(x-bx,z-bz),e=hgAt(bx,bz);let h=e+(rawH(x,z)-e)*sst(0,7,d);const wt=bio('water',x,z);if(wt>.05)h=G-.38*wt;
+    const bx=cl2(x),bz=cl2(z),d=Math.hypot(x-bx,z-bz),e=hgAt(bx,bz);let h=e+(rawH(x,z)-e)*sst(0,7,d);const wt=bio('water',x,z);if(wt>.05)h=G-.06*wt;
     if(x>PB[0]&&x<PB[1]&&z>PB[2]&&z<PB[3]){let bd=1e9,bi=0;for(let i=0;i<SINP.length;i++){const dx=SINP[i][0]-x,dz=SINP[i][1]-z,q=dx*dx+dz*dz;if(q<bd){bd=q;bi=i}}
       const dd=Math.sqrt(bd);h+=(SINP[bi][2]-h)*(1-sst(.7,1.9,dd));PK[k]=1-sst(.55,.95,dd)}
     NH[k]=h}
@@ -711,6 +714,26 @@ function buildWorld(){while(WRG.children.length)WRG.remove(WRG.children[0]);whil
   const idx=[];for(let iz=0;iz<WN*WS;iz++)for(let ix=0;ix<WN*WS;ix++){const xc=(ix+.5)/WS-WHALF,zc=(iz+.5)/WS-WHALF;if(Math.abs(xc)<N/2&&Math.abs(zc)<N/2)continue;const a=iz*WNV+ix,b=a+1,c=a+WNV,d=c+1;idx.push(a,c,b,b,c,d)}
   const gg=new THREE.BufferGeometry();gg.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));gg.setAttribute('color',new THREE.Float32BufferAttribute(col,3));gg.setIndex(idx);gg.computeVertexNormals();
   const gm=new THREE.Mesh(gg,gmatG);gm.receiveShadow=true;WRG.add(gm);
+  // beyond the ring: where the real map edge is water the sea runs on flat to the horizon (apron at the
+  // main water level, continuous with the main-cell sea), otherwise a sand skirt drops to the base plane
+  // so no void or floating edge shows past the neighbourhood
+  let ringApron=null;
+  {const hx2=h=>[(h>>16&255)/255,(h>>8&255)/255,(h&255)/255],AP=[],AC=[],APW=G-.06,APOUT=110,
+    aput=(v,c)=>{AP.push(v[0],v[1],v[2]);AC.push(c[0],c[1],c[2])},
+    aq=(A,B,Cc,D,c)=>{aput(A,c);aput(B,c);aput(Cc,c);aput(Cc,c);aput(B,c);aput(D,c)},
+    seaC=hx2(hash(Math.round(CURSITE.gx*7+CURSITE.gy*3),4)<.5?0x4a9ab8:0x5aa6c2),sandC=hx2(0xb89a62);
+   for(let t2=0;t2<WN;t2++){const a=t2-WHALF,b=a+1;
+    if(bio('water',WHALF,a)>.05)aq([WHALF,APW,a],[WHALF,APW,b],[WHALF+APOUT,APW,b],[WHALF+APOUT,APW,a],seaC);
+    else aq([WHALF,nhAt(WHALF,a),a],[WHALF,-.05,a],[WHALF,nhAt(WHALF,b),b],[WHALF,-.05,b],sandC);
+    if(bio('water',-WHALF,a)>.05)aq([-WHALF,APW,a],[-WHALF,APW,b],[-WHALF-APOUT,APW,b],[-WHALF-APOUT,APW,a],seaC);
+    else aq([-WHALF,nhAt(-WHALF,a),a],[-WHALF,-.05,a],[-WHALF,nhAt(-WHALF,b),b],[-WHALF,-.05,b],sandC);
+    if(bio('water',a,WHALF)>.05)aq([a,APW,WHALF],[b,APW,WHALF],[b,APW,WHALF+APOUT],[a,APW,WHALF+APOUT],seaC);
+    else aq([a,nhAt(a,WHALF),WHALF],[a,-.05,WHALF],[b,nhAt(b,WHALF),WHALF],[b,-.05,WHALF],sandC);
+    if(bio('water',a,-WHALF)>.05)aq([a,APW,-WHALF],[b,APW,-WHALF],[b,APW,-WHALF-APOUT],[a,APW,-WHALF-APOUT],seaC);
+    else aq([a,nhAt(a,-WHALF),-WHALF],[a,-.05,-WHALF],[b,nhAt(b,-WHALF),-WHALF],[b,-.05,-WHALF],sandC)}
+   for(const sx of[-1,1])for(const sz of[-1,1])if(bio('water',sx*WHALF,sz*WHALF)>.05)aq([sx*WHALF,APW,sz*WHALF],[sx*(WHALF+APOUT),APW,sz*WHALF],[sx*(WHALF+APOUT),APW,sz*(WHALF+APOUT)],[sx*WHALF,APW,sz*(WHALF+APOUT)],seaC);
+   const ag=new THREE.BufferGeometry();ag.setAttribute('position',new THREE.Float32BufferAttribute(AP,3));ag.setAttribute('color',new THREE.Float32BufferAttribute(AC,3));ag.computeVertexNormals();
+   const am=new THREE.Mesh(ag,new THREE.MeshStandardMaterial({vertexColors:true,roughness:1,side:THREE.DoubleSide}));am.receiveShadow=true;WRG.add(am);ringApron=am}
   // sparse trees and rocks on the neighbouring grids (instanced: one draw call each)
   const rocks=[],trunks=[],crowns=[];
   for(let i=0;i<WN;i++)for(let j=0;j<WN;j++){const x=i-WHALF+.5,z=j-WHALF+.5;if(inMain(x,z))continue;const h1=hash(i+900,j+30),h2=hash(i+50,j+700),y=nhAt(x,z),jx=(h2-.5)*.8,jz=(h1-.5)*.8;
@@ -721,7 +744,7 @@ function buildWorld(){while(WRG.children.length)WRG.remove(WRG.children[0]);whil
   const ringM=[];const inst=(geo,list)=>{if(!list.length)return;const m=new THREE.InstancedMesh(geo,new THREE.MeshStandardMaterial({roughness:.9,flatShading:true}),list.length),d=new THREE.Object3D(),c=new THREE.Color();
     list.forEach((q,i)=>{d.position.set(q.x,q.y,q.z);d.rotation.set(0,q.ry||0,0);d.scale.set(q.sx,q.sy,q.sz);d.updateMatrix();m.setMatrixAt(i,d.matrix);m.setColorAt(i,c.setHex(q.c))});WRG.add(m);ringM.push(m)};
   inst(gB,rocks);inst(gC,trunks);inst(gS,crowns);
-  RINGC.push({key:rkey,nh:NH,ground:gg,meshes:ringM.concat([gm])})
+  RINGC.push({key:rkey,nh:NH,ground:gg,meshes:ringM.concat([gm,ringApron])})
   }
   // route markers: stone cairns beside the path, a stone altar and flame at the summit
   const wb=(w,h,d,c,x,y,z,ry)=>{const m=new THREE.Mesh(gB,M(c));m.scale.set(w,h,d);m.position.set(x,y,z);m.rotation.y=ry||0;m.castShadow=true;WRG.add(m)};
@@ -735,7 +758,7 @@ function buildWorld(){while(WRG.children.length)WRG.remove(WRG.children[0]);whil
     for(let k=0;k<n;k++){const a=k*2;ii.push(a,a+1,a+2,a+2,a+1,a+3)}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pp,3));g.setIndex(ii);
     GRIDS.add(new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:0xfff2c8,transparent:true,opacity:.6,depthWrite:false,side:THREE.DoubleSide})))};
   for(const v of[-N/2,N/2]){line(v,-WHALF,v,WHALF);line(-WHALF,v,WHALF,v)}
-  for(let cj=-2;cj<=2;cj++)for(let ci=-2;ci<=2;ci++){const ch=LGRID(CURSITE.gx+ci,CURSITE.gy+cj);const nm=(ci===0&&cj===0)?((CURSITE.kind==='camp'?'Camp · ':'')+CURSITE.name):LNAME[ch];const sp=labelSprite("Grid ("+ci+","+cj+") · "+nm,8);sp.position.set(ci*N,whAt(ci*N,cj*N)+3.2,cj*N);GRIDS.add(sp)}
+  for(let cj=-2;cj<=2;cj++)for(let ci=-2;ci<=2;ci++){const ch=LGRID(CURSITE.gx+ci*8,CURSITE.gy+cj*8);const nm=(ci===0&&cj===0)?((CURSITE.kind==='camp'?'Camp · ':'')+CURSITE.name):LNAME[ch];const sp=labelSprite("Grid ("+ci+","+cj+") · "+nm,8);sp.position.set(ci*N,whAt(ci*N,cj*N)+3.2,cj*N);GRIDS.add(sp)}
   if(SINAI_SITE){const so=labelSprite("Mount Sinai · the route climbs to the summit",9);so.position.set(SINX+6,sy*.45+4,SINZ+8);GRIDS.add(so)}}
 // ---- PARTICLES: two Points objects (additive for fire and sparks, normal for smoke). Particles are stateless: position and colour come from the time and an index, so there is no per-particle bookkeeping.
 const uPx={value:350};let nightK=0;

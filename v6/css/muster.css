@@ -449,3 +449,15 @@
 .collection-details{margin-top:12px;color:#f7e8bf}.collection-details summary{cursor:pointer;padding:8px 0}
 #musterSupplies .collection-empty{padding:20px;border:1px dashed #e8b84a55;border-radius:8px;text-align:center}
 @media(max-width:520px){.collection-grid{grid-template-columns:1fr 1fr;gap:6px}.collection-card{padding:8px}.collection-card-head{flex-wrap:wrap;gap:2px}.collection-card-head strong{font-size:18px}.collection-bars{height:64px}.collection-controls{gap:5px}.collection-controls button{padding:7px 9px;font-size:12px}}
+
+/* Collection priority preview shares the forecast’s responsive flow. */
+.muster-priority{margin:14px 0;padding:14px;border:1px solid #d4aa594a;border-radius:10px;background:#120c0780}
+.muster-priority h3{margin-top:0}
+.muster-priority p{margin:8px 0}
+.muster-priority button{min-height:40px}
+.muster-priority button[aria-pressed=true]{color:#ffe5a0;border-color:#e8b84a;background:#74521f66}
+.muster-priority button[data-apply-crew-priority]{color:#241607;background:#e8b84a;border-color:#f4ce78;font-weight:bold}
+.priority-deltas{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.priority-deltas span{padding:5px 8px;border:1px solid #e8b84a3b;border-radius:6px}
+.priority-deltas b{color:#f2cc6b}
+.priority-applied{color:#b6ce8a}

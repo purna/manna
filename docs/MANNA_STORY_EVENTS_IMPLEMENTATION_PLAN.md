@@ -1,12 +1,25 @@
 # MANNA — Wilderness Story Events
 ## Implementation plan for the 40-year campaign
 
-**Status:** Proposed design and engineering plan, 21 December 2026  
-**Target:** MANNA V5, English and Spanish  
-**Source:** `/Users/nigelmorris/Projects/__Mana/v5`  
+**Status:** Original proposal implemented in v5 and extended in current v6; see the current record below
+**Target:** MANNA V5, English and Spanish
+**Source:** `/Users/nigelmorris/Projects/__Mana/v5`
 **Scope:** Extend the existing game, not a separate game mode or a redesign of the map.
 
-## 1. Design objective
+## Current v6 implementation record — 21 December 2026
+
+This original V5 design and QA record is retained for provenance. **The active implementation is v6, game version 0.6.0; the root build publishes directly to dist/.** The standalone historical V5 patch must not be reapplied to v6.
+
+- All 66 event IDs, 147 choices, ordered narrative sequence and English/Spanish introductions are implemented, with 40 yearly summaries, separate translated event files, actual effects and one-time acknowledgement, deferred modal scheduling, legacy recap and original-save recovery.
+- The story controls the chronological gameplay gates: provision-only opening; manna D8, Sabbath D9, Jethro's court D14, progressively introduced law after D16, sanctuary preparation D36, completed Tabernacle D85, priesthood D86 and census D92. D1 no longer directs the player to Sinai; Sinai is available on D15 after the relevant acknowledgement. The Jordan epilogue on D3360 determines the terminal win.
+- All eight landmark tasks have chronological availability and six named tactical encounters unlock on the exact story days. In the controlled fixture: shoreline D2, Marah D3, Elim D4, Sin D8, Rephidim D11, Sinai D15, Kadesh D113, Moab D3326. Optional battles: Rephidim D12, First Hormah D116, Arad D3312, Jahaz D3319, Edrei D3321, Midian D3340.
+- Journey now shows localized current objectives, resource and arrival requirements, daily readiness, confirmed completion history, success feedback and saved mid-station acknowledgement. The game map reveals actual visited places and the editor supports 67 scenes (all 42 Numbers stops plus extras), with 5×5 visible terrain integrated into v6. The nine editor-only sites are not new mandatory gameplay stops.
+- Current verification: 172 game regression tests, 10 editor tests, production build pass; favourable render-free accelerated campaign completes day 3360 with 66 decisions, 3359 daily musters/meals, 478 court sittings (956 petitions) and 479 controlled battle outcomes. English desktop and Spanish mobile built entrypoint checks cover narrative progression, journey task feedback and 25 terrain region meshes with GPU renderer substituted. Actual combat, real-phone WebGL performance and published build still require sign-off.
+- Latest mixed fixture fails on day 1057 (year 13, month 7, day 7), after 1057 fed days, 41 story events, 149 court sittings and 15 controlled losses in 150 battles. Order fell 100 to 0 in the final week with 57 stolen units and a lost battle; health, food, water and tribal morale were 100. Proportional loss and long-term growth balancing are the next priority. The favourable run ended with 9,071,530 livestock and 3,326,441 population; these are simulation results, not historical counts.
+
+The [current implementation plan](IMPLEMENTATION_PLAN.md) supersedes previous delivery-stage estimates and describes current priorities and acceptance criteria.
+
+## 1. Design objective — original proposal
 
 Make the wilderness journey a continuous, biblically ordered narrative from the departure from Egypt to the death of Moses and the handover to Joshua. The existing 40-year camp-management simulation continues between story events. At selected dates, a story panel presents an important episode, explains what is happening, and asks the player to make a leadership decision. That decision changes the morale and, where relevant, the health of the tribes.
 
@@ -375,4 +388,4 @@ Indicative total: **17–28 working days** for implementation, content writing, 
 
 Following approval, implement on a dedicated branch, update the game's feature/architecture documentation and English/Spanish content, run the existing and new tests, and build the normal GitHub Pages distribution. Keep the current version playable until the complete story sequence is ready.
 
-**This document is a plan, not a completed code modification.** The reference dates and example effect magnitudes are proposed design decisions; the current code and exact integration hooks require verification during Stage 1.
+**Historical note from the original proposed design:** The reference dates and example effect magnitudes are proposed design decisions; the current code and exact integration hooks require verification during Stage 1.

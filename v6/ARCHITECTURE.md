@@ -2,7 +2,35 @@
 
 The v6 Three.js scenes share a lazy glTF model cache in `js/building-models.js`. The camp and siege scenes fit those models into the current tile footprints and show their built-in geometry until the asset loads. The build stages the browser-sized kit from `assets/game-models`. Regenerate it from the local model authoring project with `node v5/scripts/prepare-building-models.mjs` from the repository root (requires macOS `sips` and `cwebp`).
 
-## Runtime
+## Current v6 runtime (0.6.0)
+
+The authoritative player entry is `v6/index.html`, with classic scripts in `js/game/00-story-*.js` and `01-boot-core.js` through `21-journey-tasks.js` loaded in dependency order. Vite copies assets and locale catalogues, rewrites classic script revisions, hashes the worker and builds `v6/dist`. The root build script stages the game directly in `dist/index.html`. The earlier module-based implementation notes below are historical.
+
+| Responsibility | Current modules |
+|---|---|
+| Game clock, state and world | `01-boot-core.js`, `03-world.js`, `04-state.js`, `07-time.js` |
+| Story content/scheduler and UI | `00-story-data.js`, `00-story-core.js`, `20-story-events.js`, `locales/events/`; fixed IDs/days, acknowledgement and saved effects |
+| Camp and resource management | `05-havens.js`, `09-gameplay.js`, `10-muster.js`, `19-muster.js`; daily deliveries and bounded collection history |
+| Station progression and objectives | `04-state.js`, `11-survival.js`, `21-journey-tasks.js`; objective readiness from live state, real outcomes on dusk/arrival; `12-save.js` persists bounded `journeyDayOutcomes` and `pendingStationDeparture` |
+| Court / raids | `08-trials.js`, `city-gate/`, `06-encounters.js`, `js/siege.js`, `js/weekly.js`; story-based legal and combat eligibility |
+| Camera, rendering, controls | `02-engine.js`, `13-draw.js`, `14-entities.js`, `15-hud.js`, `16-input.js`, `17-overlays.js`, `18-loop.js` |
+| Geography / authoring | `js/location-map.js`, `js/location-map.json`, `js/journey-geography.js`, `js/terrain-scene.js`, `js/location-terrain-scenes.js`; selected route is cartographic, simulation coordinates remain stable |
+| Bilingual UI | `js/i18n.js`, `locales/locales.json`, EN/ES domain JSON; locale boot finishes before dynamic UI |
+| Saves and offline shell | `12-save.js`, existing browser save keys/rolling backup, versioned payload, `sw.js` Manna-owned cache namespace and revision |
+
+### Game progression and terrain
+
+The campaign calendar is 12 months × 7 days × 40 years. Story gates require both canonical game day and acknowledgement. The active landmark comes from the chronological station picker; early tasks prepare departure and sustain camp before the first eligible arrival. Story decisions cannot replace canonical events. The final Jordan epilogue is the win gate. Court templates are filtered by introduced scripture, and the six named foes unlock independently from monthly raids. The sanctuary mesh and priesthood/census UI progress with acknowledged events.
+
+The full synthetic geography is 108×108 biome cells (100 m per cell; 4×4 game tiles), implemented as a 9×9 supergrid of 48-tile regions (25 m per tile). Active simulation is 3×3 (144×144 tiles) in window-local coordinates; the visible 5×5 window adds 16 lightweight outer regions in interior areas and clips at map edges. The outer region uses the same absolute geography and height lookup, does not add gameplay entities or raycast targets, and uses lower resolution for mobile/performance mode. Existing walking recenter and camp-migration limits apply. Imports accept the existing 28×28 absolute-cell scene format with 0–8 dry heights, preserve protected anchors and reject conflicting overlapping patches. No automatic bulk merge.
+
+### Current verification and open risks
+
+The current suite has 172 passing game tests and 10 editor tests. Controlled favourable simulation completes day 3360. A mixed strategy fails after day 1057 with 57 stolen units and abrupt order collapse. The next architecture change should normalize and calibrate loss severity without compromising real store accounting or legacy saves. Browser checks with a substituted renderer confirmed layout, 25 region meshes and task feedback, not actual GPU performance.
+
+## Historical architecture notes — earlier implementations
+
+## Runtime (historical)
 
 Campaign sheets use a shared scroll body and fixed action footer, with titles and navigation outside the scroll area.
 

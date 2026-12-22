@@ -1,7 +1,7 @@
 # MANNA — Implementation plan
 
-Updated: 21 December 2026  
-Current source: `v6/` · game version **0.6.0** · flat Pages output: `dist/`.  
+Updated: 22 December 2026
+Current source: `v6/` · game version **0.6.0** · flat Pages output: `dist/`.
 Design authority: [Source of Truth](SOURCE_OF_TRUTH.md); current verification: [Testing guide](../v6/TESTING.md).
 
 ## Current position
@@ -16,14 +16,14 @@ The game calendar has twelve seven-day game months per year (84 game days per ye
 |---|---|---|
 | 0. Baseline and state | Implemented | Shared state, saved campaign and migration, deterministic seed and active source inventory. Keep documentation current. |
 | 1. Calendar and resolver | Implemented; automated QA | Daily dawn/dusk and monthly weekly-condition resolver, 40 years, idempotent narrative sequencing. Longer pacing and difficult strategies need validation. |
-| 2. Camp condition | Implemented; balance open | Five health, food, water, faith and order tracks, distinct personal vitals, breakdown report and zero-track ending. Review disproportionate losses and recovery. |
+| 2. Camp condition | Implemented; balance open | Five health, food, water, faith and order tracks, distinct personal vitals, breakdown report and zero-track ending. Proportional raid penalties and gradual health and water recovery. |
 | 3. Workforce and resources | Implemented; tuning open | Daily tribal crews, food/water/wood/stone/wool and finite sources, household contributions, rest/faith, projected stores and historical charts. Improve prioritisation and forecast decisions. |
-| 4. Population and flocks | Implemented; balance open | Tribe totals, monthly growth, casualties and resource pressure; estimated population until census. Calibrate growth, density, carrying capacity and demand. |
+| 4. Population and flocks | Implemented; balance open | Tribe totals, monthly growth, casualties and resource pressure; estimated population until census. Flock growth tapers near capacity; playtest demand separately. |
 | 5. Law and judgement | Implemented; educational review open | Court begins after Jethro, expands by acknowledged legal milestones; bilingual cases, randomized ordering and distinct feedback. 613-law Codex and practice coverage, not 613 bespoke disputes. |
-| 6. Watch, raids and recovery | Implemented; balance and real combat QA open | Recruit/allocate defenders, towers and sentries, deploy tactical units, stolen supplies/animals and recovery raids. Correct loss severity relative to inventory and population. |
+| 6. Watch, raids and recovery | Implemented; balance and real combat QA open | Recruit/allocate defenders, towers and sentries, deploy tactical units, stolen supplies/animals and recovery raids. Exact loss and recovery accounting; playtest this in real combat. |
 | 7. Migration and named battles | Implemented; route expansion open | Eight playable landmark stops, 35 existing simulation halts, story-locked six named opportunities, camp relocation and retained history. Nine canonical itinerary sites remain editor-only. |
 | 8. Interface and onboarding | Implemented; playtesting open | Brown/gold responsive UI, Journey objective panel, bilingual completion feedback, maps, Chronicle, crew forecast, remappable controls. Physical-device and full tactical playtests remain. |
-| 9. Release and regression | Local build verified; release sign-off open | 172 game tests and 10 viewer tests pass. Favourable accelerated campaign wins, mixed campaign fails. Build exports directly to dist; owner publishes. Actual deployed revision must be checked. |
+| 9. Release and regression | Local build verified; release sign-off open | 187 game tests and 10 viewer tests pass. Favourable and mixed campaigns reach Year 40. Build exports directly to dist; owner publishes. Actual deployed revision must be checked. |
 
 ## Story, terrain and educational work completed
 
@@ -41,35 +41,35 @@ The game calendar has twelve seven-day game months per year (84 game days per ye
 
 | Measure | Favourable 40-year fixture | Mixed-strategy fixture |
 |---|---|---|
-| Result | Victory, day 3360 | Open unrest, day 1057 (year 13, month 7, day 7) |
-| Daily musters / shortage days | 3359 / 0 | 1057 / 0 |
-| Distinct story decisions | 66 | 41 |
-| Court sittings / petitions | 478 / 956, all correct | 149 / 298, 42 wrong |
-| Controlled raid or battle outcomes | 479, all successful | 150, 15 losses |
-| Final weekly condition | All tracks 100 | Health, food, water 100; faith 71; order 0 |
-| Final population / livestock | 3,326,441 / 9,071,530 | 971,153 / 5,764 |
+| Result | Victory, day 3360 | Victory, day 3360 |
+| Daily musters / shortage days | 3359 / 0 | 3359 / 0 |
+| Distinct story decisions | 66 | 66 |
+| Court sittings / petitions | 478 / 956, all correct | 478 / 956, 136 wrong |
+| Controlled raid or battle outcomes | 479, all successful | 479, 47 losses |
+| Final weekly condition | All tracks 100 | All tracks 100; lowest order 84 |
+| Final population / livestock | 1,307,186 / 12,649 | 1,299,152 / 11,888 |
 
-The mixed fixture's fatal week began at order 100 and ended at zero after 57 stolen units and one controlled lost battle; all three physical camp tracks and tribal morale were 100. The current weekly calculation applies absolute stolen-unit penalties, making small proportional herd losses increasingly catastrophic as livestock grows. The baseline's very large herd also signals an unbalanced growth model. These are reproducible game outcomes, not historical population estimates.
+Before this pass, the mixed fixture lost at day 1057 after a minor raid dropped order from 100 to zero. It now wins at day 3360 on both tested seeds. Four successive heavy defeats still cause unrest on day 35. Leaving stores unstaffed causes defeat on day 25. These are controlled game outcomes, not historical estimates.
 
-Latest local regression: 172/172 game tests, 10/10 terrain-editor tests, flat production build and diff check pass. English desktop (1440×900) and Spanish mobile (390×844) isolated browser checks verified 25 region meshes, checklist, completion notification and history, no horizontal overflow or page errors with GPU rendering substituted. Actual WebGL frame rate, physical phones, complete manual combat and public deployment after the latest push remain unverified. The accelerated campaign uses actual clock, economy, court and narrative logic with controlled walking, oasis and tactical results.
+Latest local regression: 187/187 game tests, 10/10 terrain-editor tests, flat production build and diff check pass. English desktop (1440×900) and Spanish mobile (390×844) isolated browser checks verified 25 region meshes, checklist, completion notification and history, no horizontal overflow or page errors with GPU rendering substituted. Actual WebGL frame rate, physical phones, complete manual combat and public deployment after the latest push remain unverified. The accelerated campaign uses actual clock, economy, court and narrative logic with controlled walking, oasis and tactical results.
 
 ## Next implementation stages (priority order)
 
-### 1. Campaign balance and recovery — next, highest priority
+### 1. Campaign balance and recovery — first pass verified
 
-- [ ] Record pre-raid stores and flock counts and normalize stolen food/livestock using severity relative to available stock. Keep real goods and casualties exact.
-- [ ] Bound order and faith penalties for small proportional losses; distinguish serious or repeated losses, retain consequences and meaningful possibility of failure.
-- [ ] Scale population/flock growth and demand to camp capacity, health and resources; audit recovery and relationship between tribal morale and global order.
-- [ ] Add deterministic small-, moderate- and severe-loss fixtures, recovery and repeated-defeat tests; preserve existing saved data and meaningful end conditions.
-- [ ] Run several seeded favourable, mixed, neglected-camp and severe-stress 40-year campaigns. Good management should be viable, imperfect management recoverable, and genuinely unsustainable management still able to fail. Compare yearly population, livestock, condition and resource trends.
+- [x] Record opening and pre-raid stocks; calculate the share lost. Keep actual goods and casualties exact.
+- [x] Bound minor losses; leave repeated defeats consequential.
+- [x] Tune growth and recovery. Pens raise the flock capacity; new births taper as herds approach it.
+- [x] Verify small, moderate and severe losses, partial recovery, and legacy weekly conditions.
+- [x] Run favourable, two seeded mixed, neglected and severe-loss fixtures. Good and mixed play won; repeated heavy raids and neglect still lost.
 
-Exit: no healthy camp falls from 100 order to zero solely because of a minor proportional raid loss; repeated severe losses or neglect remain consequential.
+Remaining balance QA: real tactical defense and recovery, then playtest demand. Food and water quotas still follow the authored calendar; tribal morale is separate from camp order.
 
-### 2. Make camp and journey decisions more interesting
+### 2. Make camp and journey decisions more interesting — next
 
-- [ ] Add resource priorities in Projected Stores (e.g. food/water safety floor plus one player-selected construction/resource priority). Make crew redistribution transparent; show exactly which yields trade off, rather than free bonuses.
-- [ ] Add clearer success/shortage feedback, next useful action and recovery cues; teach the first daily/monthly cycle and mission completion with the new Journey checklist.
-- [ ] Add distinct optional historically relevant camp tasks, early objectives and longer-term goals, with no contradictory future instructions or automatic rewards.
+- [x] Add Collection priority in Projected Stores. Preview one idle or reassigned crew and the exact stock trade-off; protect food, water and the sixth-day Sabbath reserve. Watch and camp crews are unchanged.
+- [x] Add a recommended next action, direct forecast and construction shortcuts, projected readiness, evening shortage feedback and recent shortage review.
+- [x] Add an optional seven-day provisioning challenge and three one-time construction objectives (tent, pen, sentry post or watchtower), recorded only on genuine completion.
 - [ ] Use collection-history charts to compare demand, gross deliveries, reserves and shortage trends.
 
 Exit: decisions improve measurable outcomes, priorities cannot silently exceed crew capacity, and the player understands why a task is incomplete.

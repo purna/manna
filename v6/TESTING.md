@@ -1,6 +1,46 @@
 # MANNA — Testing guide
 
-## Automated checks
+## Current regression and release checks (v0.6.0, 21 December 2026)
+
+Run from the repository root:
+
+```sh
+npm test
+npm run test:viewer
+npm run test:campaign
+npm run test:campaign -- --mixed
+npm run test:campaign -- --mixed --seed=4102
+npm run test:campaign -- --severe
+npm run test:campaign -- --neglect
+npm run build:pages
+python3 -m http.server 5500 --directory dist
+```
+
+Latest local result: **187/187 game tests and 10/10 editor tests passed**, flat Pages production output and diff check passed. Regression families: chronology gates (food, court, route, sanctuary); event scheduler, localization, named battles, land/map, terrain validator/horizon, crew forecast/collection, court rules/register, siege/defense, journey objectives and saved arrival, offline cache, deterministic weekly and save migration.
+
+The accelerated campaign uses the actual game clock, daily crew/consumption, court and story scheduler, but controlled arrival, oasis and battle outcome fixtures. Favourable result: day 3360 victory, all 66 events, 3359 fed musters, 478 courts/956 petitions, 479 outcomes, 8 landmark arrivals and 6 named unlock days. Mixed result (both seeds): victory at day 3360, no shortages, 66 events, 956 petitions (136 wrong), 479 controlled raids (47 losses), order low of 84 and final order 100. Heavy repeated raids: unrest loss at day 35, four defeats. Unstaffed stores: loss at day 25.
+
+### Current hands-on QA checklist
+
+- Journey guidance: verify projected readiness and recommended shortcut, seven completed days (no inferred legacy days), new construction goals (not re-pitched structures), shortage toast and recent shortage review. Actual built UI shortcut and warning checks passed at EN desktop and ES mobile widths, with the 3D renderer substituted.
+
+- Projected Stores: choose a Collection priority, review the crew source and stock changes, then cancel or apply. Verify protected rations, sixth-day reserves, depleted sources and no second delivery. The built UI passed isolated Chrome checks in English desktop and Spanish mobile widths with the 3D renderer substituted.
+
+- Fresh Day 1 in both languages: departure provisions and camp assembly, no Mount Sinai spoiler or manna; choose first event, assign crews, review Projected Stores and daily forecast; correct success toast/history after a fully supplied dusk.
+- Landmarks unlock with relevant day + story acknowledgement; arrive, receive blessing once, reload before Continue, verify recorded arrival and migration without duplicate gain. Map shows visited places only; choose both geographical hypotheses.
+- Check Days 8/9 food/Sabbath, Day 14 court, Days 36/85/86 sanctuary/priesthood and Day 92 census. Test the six named battles at their authored dates, plus monthly raid and recovery flow.
+- Use pan and zoom across the 5×5 window, walk toward edges and observe streaming. Ensure ground, collision, camp layout, protected anchors, mobile performance mode. Test an individual imported scene after dry-run; confirm conflicting overlap refusal.
+- Verify Spanish text and keyboard/touch controls at desktop and phone widths, fixed panel footers, HUD clock and real task feedback. Isolated Chromium tested 1440×900 EN and 390×844 ES with renderer substituted, zero horizontal overflow or page errors. Full graphical and physical-phone QA is still open.
+- Test new, legacy, corrupt-primary backup and imported saves; reload in story, court, station and raid flows; verify no duplicate resource or outcome effects. Check offline cache and acceptance of updates without removing sibling-project data.
+- After owner push, identify exact deployed SHA, visit public root and both language paths, verify Day 1 and the latest Journey UI in a fresh browser. Do not identify a new build by semantic version alone.
+
+### Next balance acceptance checks
+
+Play real defense and recovery battles. Check inventory, tribe totals, monthly report and Chronicle agree. Compare crew pressure against calendar-based quotas before making demand population-dependent.
+
+## Earlier test documentation — historical reference
+
+## Automated checks (historical)
 
 ```bash
 npm run build

@@ -24,7 +24,8 @@
       "judgement-chronology",
       "food-chronology",
       "sanctuary-chronology",
-      "journey-tasks"
+      "journey-tasks",
+      "muster-priority"
     ],
     "events": "events/en/common.json",
     "eventsDir": "events/en"
@@ -54,7 +55,8 @@
       "judgement-chronology",
       "food-chronology",
       "sanctuary-chronology",
-      "journey-tasks"
+      "journey-tasks",
+      "muster-priority"
     ],
     "events": "events/es/common.json",
     "eventsDir": "events/es"

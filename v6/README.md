@@ -20,6 +20,7 @@ Source entry point: `index.html`. Classic game modules live in `js/game/`; local
 
 The current v6 retains the previous browser save keys and Chronicle recovery flow. Export an existing save before testing substantial balancing or terrain changes.
 
+- [Current implementation plan and next steps](../docs/IMPLEMENTATION_PLAN.md)
 - [Feature tracker](FEATURES.md)
 - [Architecture](ARCHITECTURE.md)
 - [Changelog](CHANGELOG.md)

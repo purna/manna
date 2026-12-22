@@ -17,6 +17,48 @@ function journeyDayOutcome(snapshot=state){
 function journeyDayComplete(record){
   return !!record && record.plan && record.foodShort===0 && record.waterShort===0;
 }
+// Optional objectives are measured in completed game actions, not
+// inventory guesses. A pre-existing or re-pitched tent is not a new build.
+const JOURNEY_BUILD_GOALS = {
+  tent:{title:'Raise a family shelter',detail:'Build and place one new tent for a tribe.'},
+  pen:{title:'Care for the flocks',detail:'Build and place one new flock pen.'},
+  watch:{title:'Protect the households',detail:'Build and place a new sentry post or watchtower.'}
+};
+function validJourneyBuildGoals(raw,day){
+  return Object.fromEntries(Object.keys(JOURNEY_BUILD_GOALS).filter(k=>Number.isInteger(raw?.[k])&&raw[k]>=1&&raw[k]<=day).map(k=>[k,raw[k]]));
+}
+function recordJourneyBuildGoal(kind,fromStore){
+  if(state.trial||fromStore)return false;
+  const key=kind==='sentry'||kind==='tower'?'watch':kind;
+  if(!Object.hasOwn(JOURNEY_BUILD_GOALS,key)||state.journeyBuildGoals?.[key])return false;
+  state.journeyBuildGoals=validJourneyBuildGoals({...state.journeyBuildGoals,[key]:state.day},state.day);
+  showJourneyComplete(t(JOURNEY_BUILD_GOALS[key].title),t('New structure placed in camp.'));
+  say(t('Task complete: {name}',{name:t(JOURNEY_BUILD_GOALS[key].title)}));
+  return true;
+}
+function journeyWeekProgress(snapshot=state,day=snapshot.day){
+  const start=day-((day-1)%7);
+  const records=(snapshot.journeyDayOutcomes||[]).filter(r=>r.day>=start&&r.day<=day);
+  const count=records.filter(journeyDayComplete).length;
+  return {start,count,recorded:records.length,elapsed:day-start+1,complete:count===7};
+}
+function journeyNextAction(station,camp){
+  if(!camp)return {action:'resume',text:t('Continue the wilderness trial.')};
+  if(camp.result){
+    const result=camp.result;
+    if(result.foodShort||result.waterShort)return {action:'resume',text:t('Tonight’s meal is recorded. Rest, then correct the shortages at the next muster.')};
+    if(station&&!station.ready)return {action:'resume',text:t('The meal is complete. Prepare for the active landmark or continue the march.')};
+    return {action:'resume',text:t('Rest and continue to the next morning.')};
+  }
+  if(!camp.plan)return {action:'forecast',text:t('Review projected stores, cover food and water, then begin the day.')};
+  if(camp.foodShort||camp.waterShort)return {action:'resume',text:t('Today’s crews have delivered. Review camp needs; plan more provisions or water at the next muster.')};
+  if(station?.ready)return {action:'resume',text:t('All landmark requirements are met. Continue to the pillar.')};
+  if(station&&!station.rows[0].done)return {action:'forecast',text:t('Build up food reserves for the landmark. Check the gathering forecast before assigning crews.')};
+  if(station&&!station.rows[1].done)return {action:'forecast',text:t('Build up water reserves for the landmark. Check the available water source.')};
+  if(station&&!station.rows[2].done)return {action:'resume',text:t('Strengthen faith through care for the people and wise decisions.')};
+  if(station)return {action:'map',text:t('Follow the pillar to the active landmark.')};
+  return {action:'resume',text:t('Supplies are ready. Complete the day and share the meal at dusk.')};
+}
 function journeyDate(day){
   return t('Year {y} · Month {m} · Day {d}',{y:yearOfMonth(day),m:monthOfYear(day),d:dayOfMonth(day)});
 }
@@ -45,31 +87,34 @@ function journeyObjectiveData(){
     const quota=sabbath?Math.max(2,Math.round(dailyQuota()*.6)):dailyQuota()*(sixth?2:1);
     const water=dailyWaterNeed();
     const materials=state.crewHarvest?.day===state.day?state.crewHarvest.materials:{};
-    const deliveredFood=state.manna+(Number(materials.householdManna)||0);
-    const deliveredWater=state.campWater+(Number(materials.householdWater)||0);
+    const plan=result?result.plan:state.roleDay===state.day;
+    const projection=!plan&&!result&&typeof musterStoreProjection==='function'?musterStoreProjection():null;
+    const deliveredFood=projection?projection.food:state.manna+(Number(materials.householdManna)||0);
+    const deliveredWater=projection?projection.water:state.campWater+(Number(materials.householdWater)||0);
     const mealRow=(label,value,target,short)=>result?
       {label,detail:short===0?t('Provided'):t('{n} short',{n:short}),done:short===0,ratio:Math.max(0,1-short/Math.max(1,target))}:
       metric(label,value,target);
-    const plan=result?result.plan:state.roleDay===state.day;
     const rows=[
       {label:'Confirm the tribe assignments',detail:t(plan?'Confirmed':'Not confirmed'),done:plan,ratio:plan?1:0},
       mealRow('Food for dusk',deliveredFood,quota,result?.foodShort),
       mealRow('Water for dusk',deliveredWater,water,result?.waterShort),
       {label:'Share the evening meal',detail:t(result?(result.foodShort===0&&result.waterShort===0?'Provided':'Shortage recorded'):'At dusk'),done:!!result&&result.foodShort===0&&result.waterShort===0,ratio:!!result&&result.foodShort===0&&result.waterShort===0?1:0}
     ];
-    camp={title:t(task.title),text:t(task.text),rows,result,complete:journeyDayComplete(result)};
+    camp={title:t(task.title),text:t(task.text),rows,result,plan,projected:!!projection,
+      foodShort:Math.max(0,quota-deliveredFood),waterShort:Math.max(0,water-deliveredWater),
+      complete:journeyDayComplete(result)};
   }
   return {station,camp};
 }
-function showJourneyComplete(title, detail){
+function showJourneyComplete(title, detail, warning=false){
   // No new gameplay effects: visual/sound acknowledgement only.
   document.getElementById('journeyCompleteToast')?.remove();
   const toast=document.createElement('div');
-  toast.id='journeyCompleteToast';toast.className='journey-complete-toast';
+  toast.id='journeyCompleteToast';toast.className='journey-complete-toast'+(warning?' journey-warning-toast':'');
   toast.setAttribute('role','status');
-  const icon=document.createElement('span');icon.className='journey-complete-check';icon.textContent='✓';
+  const icon=document.createElement('span');icon.className='journey-complete-check';icon.textContent=warning?'!':'✓';
   const copy=document.createElement('div');
-  const kicker=document.createElement('small');kicker.textContent=t('Task complete');
+  const kicker=document.createElement('small');kicker.textContent=t(warning?'Camp needs attention':'Task complete');
   const heading=document.createElement('strong');heading.textContent=title;
   const body=document.createElement('p');body.textContent=detail;
   copy.append(kicker,heading,body);toast.append(icon,copy);document.body.append(toast);
@@ -81,9 +126,12 @@ function recordJourneyDayOutcome(){
   const result={day:state.day,plan:state.roleDay===state.day,foodShort:state.lastFoodShort,waterShort:state.lastWaterShort};
   state.journeyDayOutcomes=validJourneyDayOutcomes([...(state.journeyDayOutcomes||[]),result],state.day);
   if(journeyDayComplete(result)){
-    showJourneyComplete(t('Camp provisions secured'),t('The tribes have completed muster and shared a full meal.'));
+    const week=journeyWeekProgress();
+    showJourneyComplete(t(week.complete?'Seven days provided for':'Camp provisions secured'),t(week.complete?'All seven days of this month were confirmed, fed and watered.':'The tribes have completed muster and shared a full meal.'));
     say(t('Task complete: the camp is fed and watered.'));
     playSfx('coins',.22);haptic([20,30,25]);
+  }else if(result.foodShort||result.waterShort){
+    showJourneyComplete(t('Evening shortfall'),t('Food short: {f} · Water short: {w}. Review Projected Stores at the next muster.',{f:result.foodShort,w:result.waterShort}),true);
   }
   // Save after the actual dusk result and existing score/food adjustments,
   // so reloading this day cannot replay the meal or its completion feedback.
@@ -129,7 +177,24 @@ function renderJourneyTaskCard(card,type){
     card.complete?'Task complete':card.result?'Day recorded':'In progress';
   const rows=card.rows.map(r=>`<li class="journey-task-row ${r.done?'ready':''}">
     <span class="journey-task-check" aria-hidden="true">${r.done?'✓':'○'}</span><div class="journey-task-item"><b>${escapeHtml(t(r.label))}</b><span class="journey-task-meter"><i style="width:${Math.round(r.ratio*100)}%"></i></span></div><span class="journey-task-detail">${escapeHtml(r.detail)}</span></li>`).join('');
-  return `<article class="journey-task-card ${card.complete?'complete':''}"><div class="journey-task-top"><small>${escapeHtml(t(type==='station'?'Active landmark':'Today’s camp task'))}</small><span class="journey-task-status">${escapeHtml(t(status))}</span></div><h3>${escapeHtml(card.title)}</h3><p>${escapeHtml(card.text)}</p><div class="journey-task-progress"><span>${escapeHtml(t('{n} of {total} checks ready',{n:done,total:card.rows.length}))}</span><progress max="${card.rows.length}" value="${done}" aria-label="${escapeHtml(t('Objective readiness'))}"></progress></div><ul class="journey-task-list">${rows}</ul></article>`;
+  return `<article class="journey-task-card ${card.complete?'complete':''}"><div class="journey-task-top"><small>${escapeHtml(t(type==='station'?'Active landmark':'Today’s camp task'))}</small><span class="journey-task-status">${escapeHtml(t(status))}</span></div><h3>${escapeHtml(card.title)}</h3><p>${escapeHtml(card.text)}</p>${card.projected?'<p class="journey-projected">'+escapeHtml(t('Food and water checks use the current projected crew deliveries.'))+'</p>':''}<div class="journey-task-progress"><span>${escapeHtml(t('{n} of {total} checks ready',{n:done,total:card.rows.length}))}</span><progress max="${card.rows.length}" value="${done}" aria-label="${escapeHtml(t('Objective readiness'))}"></progress></div><ul class="journey-task-list">${rows}</ul></article>`;
+}
+function renderJourneyExtra(objectives){
+  const container=$('journeyExtra');
+  if(!container)return;
+  container.hidden=!!state.trial;
+  if(state.trial){container.innerHTML='';return;}
+  const next=journeyNextAction(objectives.station,objectives.camp);
+  const week=journeyWeekProgress();
+  const label={forecast:'Review Projected Stores',resume:'Continue journey',map:'Open journey map'};
+  const goals=Object.entries(JOURNEY_BUILD_GOALS).map(([key,goal])=>{
+    const day=state.journeyBuildGoals?.[key];
+    return '<li class="journey-goal-row'+(day?' done':'')+'"><span aria-hidden="true">'+(day?'✓':'○')+'</span><div><b>'+escapeHtml(t(goal.title))+'</b><small>'+escapeHtml(day?t('Completed on {date}',{date:journeyDate(day)}):t(goal.detail))+'</small></div></li>';
+  }).join('');
+  container.innerHTML='<div class="journey-next"><small>'+escapeHtml(t('Recommended next step'))+'</small><p>'+escapeHtml(next.text)+'</p><button type="button" class="primary" data-journey-action="'+next.action+'">'+escapeHtml(t(label[next.action]))+'</button></div>'+
+    '<section class="journey-week"><h3>'+escapeHtml(t('Seven-day camp challenge'))+'</h3><p>'+escapeHtml(t('{n} of 7 days fully provided for · {recorded} recorded',{n:week.count,recorded:week.recorded}))+'</p><progress value="'+week.count+'" max="7" aria-label="'+escapeHtml(t('Days fully provided for'))+'"></progress>'+
+    '<p>'+escapeHtml(t(week.complete?'All seven days of this month were confirmed, fed and watered.':'Confirm the crews and feed and water the camp each day. Unrecorded days do not count.'))+'</p></section>'+
+    '<section class="journey-week"><h3>'+escapeHtml(t('Optional camp improvements'))+'</h3><p>'+escapeHtml(t('Practical goals, not required story events. Build at your own pace.'))+'</p><ul class="journey-goal-list">'+goals+'</ul><button type="button" data-journey-action="build">'+escapeHtml(t('Open construction'))+'</button></section>';
 }
 function renderJourneyTasks(){
   const box=$('journeyTaskCards'), log=$('journeyTaskHistory'), summary=$('journeyTaskSummary'), actions=$('journeyTaskActions');
@@ -140,10 +205,16 @@ function renderJourneyTasks(){
   summary.innerHTML=`<span><small>${escapeHtml(t('Journey date'))}</small><b>${escapeHtml(journeyDate(state.day))}</b></span><span><small>${escapeHtml(t('Landmarks reached'))}</small><b>${reached} / ${STATIONS.length}</b></span><span><small>${escapeHtml(t('Journey progress'))}</small><b>${(MannaStory.finished(state.story)?100:Math.floor(100*(state.day-1)/TOTAL_DAYS))}%</b></span>`;
   box.innerHTML=renderJourneyTaskCard(objectives.station,'station')+renderJourneyTaskCard(objectives.camp,'camp')||
     `<p class="mi-hint">${escapeHtml(t('Continue the wilderness trial.'))}</p>`;
+  renderJourneyExtra(objectives);
   for(const el of actions.querySelectorAll('[data-journey-campaign]'))el.hidden=!!state.trial;
   const entries=[];
   if(!state.trial){
     for(const r of state.journeyDayOutcomes||[]) if(journeyDayComplete(r))entries.push({day:r.day,heading:'Camp provisions secured',detail:'The tribes have completed muster and shared a full meal.'});
+    const days=new Set((state.journeyDayOutcomes||[]).filter(r=>r.day%7===0).map(r=>r.day));
+    for(const day of days)if(journeyWeekProgress(state,day).complete)entries.push({day,heading:'Seven days provided for',detail:'All seven days of this month were confirmed, fed and watered.'});
+    for(const [key,day] of Object.entries(state.journeyBuildGoals||{})){
+      if(JOURNEY_BUILD_GOALS[key]&&day<=state.day)entries.push({day,heading:JOURNEY_BUILD_GOALS[key].title,detail:'New structure placed in camp.'});
+    }
     for(const st of STATIONS){
       const record=state.stationVisits?.[st.id];
       if(Number.isInteger(record?.d)&&record.d>0&&record.d<=state.day)entries.push({day:record.d,heading:st.name,detail:'Landmark reached'});
@@ -160,4 +231,10 @@ function renderJourneyTasks(){
     `<li><span class="journey-task-check" aria-hidden="true">✓</span><div><b>${escapeHtml(e.localized?e.heading:t(e.heading))}</b><small>${escapeHtml(t(e.detail))}</small></div><time>${escapeHtml(journeyDate(e.day))}</time></li>`).join('') ||
     `<li class="mi-hint">${escapeHtml(t('Your confirmed tasks will be recorded here.'))}</li>`;
   if(state.trial)log.parentElement.hidden=true;else log.parentElement.hidden=false;
+  const review=$('journeyShortageReview');
+  if(review){
+    const misses=state.trial?[]:(state.journeyDayOutcomes||[]).filter(r=>r.foodShort||r.waterShort).slice(-5).reverse();
+    review.hidden=!misses.length;
+    review.innerHTML=misses.length?'<h3>'+escapeHtml(t('Recent shortages'))+'</h3><ul>'+misses.map(r=>'<li><b>'+escapeHtml(journeyDate(r.day))+'</b> · '+escapeHtml(t('Food short: {f} · Water short: {w}',{f:r.foodShort,w:r.waterShort}))+'</li>').join('')+'</ul>':'';
+  }
 }

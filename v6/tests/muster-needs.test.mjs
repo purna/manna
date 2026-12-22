@@ -166,3 +166,71 @@ test('rebellion handles translated notices rather than shadowing the translation
   assert.match(messages[0],/Dan rebels!/);
   assert.equal(context.state.monthTracking.tribeRebellions,1);
 });
+
+function priorityFixture(){
+  const ctx=createContext({mannaEnabled:()=>true,sabbathMannaEnabled:()=>true,foodLabel:()=>'Manna',
+    window:{},t:(s,v={})=>s.replace(/\{(\w+)\}/g,(_,k)=>v[k]??''),
+    document:{getElementById:()=>({querySelector:()=>null})},playSfx(){},say(){},updateHud(){},
+    waterNearCamp:()=>true,state:{mode:'roles',day:10,manna:3,campWater:4,wood:0,stone:0,wool:0,
+      dayTracking:{},monthTracking:{},campSupply:{water:10,wood:10,stone:10}}
+  });
+  const run=src=>runInContext(src,ctx);
+  for(const file of ['01-boot-core.js','10-muster.js'])
+    run(readFileSync(new URL('../js/game/'+file,import.meta.url),'utf8'));
+  run(`state.tribeStats=seedTribeStats();state.tribeRoles=emptyTribeRoles();
+    renderRoleMuster=()=>{}; musterOverviewTab='stores';
+    for(const t of TRIBES) state.tribeRoles[t.name].camp=tribeCrewCap(t.name);`);
+  return run;
+}
+
+test('collection priority moves one crew, previews the real result, and leaves stock alone until delivery',()=>{
+  const run=priorityFixture();
+  run('state.tribeRoles.Reuben.camp--;state.tribeRoles.Reuben.wood++;changeMusterPriority("select","stone")');
+  const p=run('previewMusterPriority("stone")');
+  assert.equal(p.tribe,'Reuben');assert.equal(p.from,'wood');assert.equal(p.gain,1);assert.equal(p.cost,1);
+  assert.match(run("musterForecastHTML([])"), /Wood <b>1 → 0<\/b>/);
+  assert.match(run("musterForecastHTML([])"), /Stone <b>0 → 1<\/b>/);
+  assert.equal(run('state.tribeRoles.Reuben.stone'),0);
+  run('changeMusterPriority("cancel");changeMusterPriority("apply")');
+  assert.equal(run('state.tribeRoles.Reuben.wood'),1);
+  run('changeMusterPriority("select","stone");changeMusterPriority("apply")');
+  assert.equal(run('state.tribeRoles.Reuben.wood'),0);
+  assert.equal(run('state.stone'),0);
+  run('deliverDailyCrewHarvest()');
+  assert.equal(run('state.stone'),1);
+  assert.equal(run('state.campSupply.stone'),9);
+  assert.equal(run('previewMusterPriority("wood").status'),'delivered');
+  run('changeMusterPriority("select","wood");changeMusterPriority("apply")');
+  assert.equal(run('state.tribeRoles.Reuben.wood'),0);
+});
+
+test('a priority prefers idle crews, respects capacity, and cannot cook up yield at a depleted source',()=>{
+  const run=priorityFixture();
+  run('state.tribeRoles.Reuben.camp--; state.tribeRoles.Reuben.wood++; state.tribeRoles.Dan.camp--');
+  const p=run('previewMusterPriority("stone")');
+  assert.equal(p.tribe,'Dan');assert.equal(p.from,'idle');assert.equal(p.cost,0);
+  run('state.tribeStats.Dan.materialLevy={stone:0}');
+  assert.equal(run('previewMusterPriority("stone").tribe'),'Reuben');
+  run('state.campSupply.stone=0');
+  assert.equal(run('previewMusterPriority("stone").status'),'noGain');
+  run('state.tribeRoles.Reuben.wood--;state.tribeRoles.Reuben.watch++;');
+  assert.equal(run('previewMusterPriority("wood").from'),'idle');
+  assert.equal(run('state.tribeRoles.Reuben.watch'),1);
+});
+
+test('rations, water and the sixth-day Sabbath reserve are protected',()=>{
+  const run=priorityFixture();
+  run('state.manna=0;state.campWater=3;state.tribeRoles.Reuben.camp-=3;state.tribeRoles.Reuben.manna=3;');
+  assert.equal(run('previewMusterPriority("stone").status'),'short');
+  run('state.tribeRoles.Dan.camp--;');
+  assert.equal(run('previewMusterPriority("water").from'),'idle');
+  run('state.tribeRoles.Dan.camp++;');
+  assert.equal(run('previewMusterPriority("water").status'),'noGain','must not worsen food to cover water');
+  run('state.campWater=4;state.day=13;state.manna=2;');
+  assert.equal(run('musterStoreProjection().sabbathShort'),0);
+  assert.equal(run('previewMusterPriority("wood").status'),'noGain','moving a manna crew would use up saved Sabbath food');
+  run('state.day=14');
+  assert.equal(run('previewMusterPriority("manna").status'),'locked');
+  run('state.day=1;mannaEnabled=()=>false;');
+  assert.equal(run('previewMusterPriority("manna").status'),'locked');
+});

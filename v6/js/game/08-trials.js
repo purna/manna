@@ -926,16 +926,13 @@ function endDay(){
       if (!row) continue;
       const strained = advanceTribeProjects(row);
       if (strained) stalled.push(t.name);
-      const boost = 1 + (row.goodwill || 0) * 0.002;
       if (struggling){
-        row.population = Math.max(50, Math.round(row.population * Math.min(strained ? 1 : Infinity, 0.997 * boost)));
-        row.livestock = Math.max(0, Math.round(row.livestock * Math.min(strained ? 1 : Infinity, 0.97 * boost)));
+        row.population = Math.max(0, Math.round(row.population * 0.997));
+        row.livestock = Math.max(0, Math.round(row.livestock * 0.97));
       } else if (!strained){
-        const planned = structures.filter(st => st.tribe === t.name);
-        const tentBonus = Math.min(.001, ((row.familyProjects?.tent || 0) + planned.filter(st => st.kind === 'tent').length)*.0002);
-        const penBonus = Math.min(.06, ((row.familyProjects?.pen || 0) + planned.filter(st => st.kind === 'pen').length)*.015);
-        row.population = Math.round(row.population * ((healthy ? 1.0015 : 1.0004) + tentBonus) * boost);
-        row.livestock = Math.round(row.livestock * ((healthy ? 1.02 : 1.005) + penBonus) * boost);
+        const rate = tribeGrowthRates(t, row, healthy, false);
+        row.population = Math.round(row.population * (1 + rate.population));
+        row.livestock = Math.round(row.livestock * (1 + rate.livestock));
       }
       row.goodwill = Math.max(0, (row.goodwill || 0) - 1);
     }
@@ -974,6 +971,7 @@ function endDay(){
         raids: wt.raids || 0,
         raidersDefeated: wt.raidersDefeated || 0,
         stolen: (wt.stolen || 0) + (wt.flocksLost || 0),
+        raidLossShare: weeklyRaidLossShare(wt),
         battles: wt.battles || 0,
         battlesWon: wt.battlesWon || 0,
         judgementsGood: wt.gateGood || 0,

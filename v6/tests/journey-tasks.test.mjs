@@ -64,7 +64,7 @@ test('only actual dusk results complete a camp task, once; reload does not repla
  run('renderJourneyTasks()');assert.match($('journeyTaskCards').innerHTML,/Task complete/);assert.match($('journeyTaskHistory').innerHTML,/Camp provisions secured/);
  state.day=2;state.roleDay=2;state.lastWaterShort=1;
  assert.equal(run('recordJourneyDayOutcome()'),true);assert.equal(run('journeyDayComplete(journeyDayOutcome())'),false);
- assert.equal(toasts.length,1);assert.equal(saves.length,2);assert.equal(state.score,77);
+ assert.equal(toasts.length,2);assert.match(toasts[1].className,/journey-warning-toast/);assert.equal(saves.length,2);assert.equal(state.score,77);
  state.day=3;state.trial={};assert.equal(run('recordJourneyDayOutcome()'),false);
 });
 test('legacy saves remain empty, invalid/duplicate records are removed, and save/load integration restores actual dusk state',()=>{
@@ -120,4 +120,47 @@ test('standalone trials hide campaign calendar counters and completion journal, 
  run('renderJourneyTasks()');assert.equal($('journeyTaskSummary').hidden,true);
  assert.equal($('journeyTaskHistory').parentElement.hidden,true);
  state.trial=null;run('renderJourneyTasks()');assert.equal($('journeyTaskSummary').hidden,false);
+});
+
+test('weekly challenge counts only genuine confirmed, supplied days, including legacy gaps',()=>{
+ const {run,state,toasts,$}=fixture();state.day=7;state.roleDay=7;state.duskDone=true;
+ state.journeyDayOutcomes=Array.from({length:6},(_,i)=>({day:i+1,plan:true,foodShort:0,waterShort:0}));
+ assert.equal(run('journeyWeekProgress().count'),6);
+ run('recordJourneyDayOutcome()');assert.equal(run('journeyWeekProgress().complete'),true);
+ assert.match(toasts[0].children[1].children[1].textContent,/Seven days provided for/);
+ run('renderJourneyTasks()');
+ assert.match($('journeyExtra').innerHTML,/7 of 7 days fully provided for/);
+ state.day=8;assert.equal(run('journeyWeekProgress().count'),0);
+ state.journeyDayOutcomes.splice(1,1);assert.equal(run('journeyWeekProgress(state,7).complete'),false);
+});
+test('only actual new player construction completes optional goals; old and repeat placements are ignored',()=>{
+ const {run,state,toasts,$}=fixture('es');
+ assert.equal(run('recordJourneyBuildGoal("tent",true)'),false);
+ assert.equal(run('recordJourneyBuildGoal("tent",false)'),true);
+ assert.equal(run('recordJourneyBuildGoal("tent",false)'),false);
+ assert.equal(run('recordJourneyBuildGoal("sentry",false)'),true);
+ assert.equal(run('recordJourneyBuildGoal("tower",false)'),false);
+ assert.equal(toasts.length,2);
+ assert.equal(state.score,77);
+ assert.equal(run('Object.keys(validJourneyBuildGoals({tent:1,watch:3,pen:-2,bogus:1},1)).join(",")'),'tent');
+ run('renderJourneyTasks()');
+ assert.match($('journeyExtra').innerHTML,/Levantar un refugio familiar/);
+ assert.match($('journeyExtra').innerHTML,/Completado el Año 1/);
+ assert.match($('journeyTaskHistory').innerHTML,/Levantar un refugio familiar/);
+ assert.match(read('js/game/10-muster.js'),/structures\.push\(\{ kind, x, y, s:[^\n]*\n  recordJourneyBuildGoal\(kind,fromStore\)/);
+ assert.match(read('js/game/12-save.js'),/validJourneyBuildGoals\(data\.journeyBuildGoals,state\.day\)/);
+});
+test('next steps distinguish a planned delivery from an actual shortage and show recovery history',()=>{
+ const {run,state,$,ctx}=fixture();
+ ctx.musterStoreProjection=()=>({food:30,water:30});
+ run('renderJourneyTasks()');
+ assert.match($('journeyExtra').innerHTML,/Review projected stores, cover food and water/);
+ assert.match($('journeyTaskCards').innerHTML,/current projected crew deliveries/);
+ state.roleDay=1;state.duskDone=true;state.lastFoodShort=2;
+ run('recordJourneyDayOutcome();renderJourneyTasks()');
+ assert.match($('journeyExtra').innerHTML,/correct the shortages at the next muster/);
+ assert.match($('journeyShortageReview').innerHTML,/Food short: 2/);
+ assert.equal($('journeyShortageReview').hidden,false);
+ state.trial={};run('renderJourneyTasks()');
+ assert.equal($('journeyExtra').hidden,true);assert.equal($('journeyShortageReview').hidden,true);
 });

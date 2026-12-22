@@ -29,12 +29,17 @@ $('btnPause').addEventListener('click', openPause);
 $('btnMute').addEventListener('click', () => setMuted(!state.muted));
 $('btnMap').addEventListener('click', () => state.mode === 'playing' && openMap());
 $('btnAbout').addEventListener('click', openAbout);
-$('journeyTaskActions').addEventListener('click', e=>{
+$('aboutPanel-journey').addEventListener('click', e=>{
   const button=e.target.closest('[data-journey-action]');
   if(!button||button.hidden||state.mode!=='about')return;
   closeAbout();
   const action=button.dataset.journeyAction;
   if(action==='muster')openDailyRoles(true);
+  else if(action==='forecast'){
+    openDailyRoles(true);
+    if(state.mode==='roles')selectMusterOverviewTab('stores',true);
+  }
+  else if(action==='build'){openCamp();if(state.mode==='camp')selectCampTab($('campBuildTab'));}
   else if(action==='map')openMap();
   else if(action==='chronicle')openStoryChronicle();
   else focusPlayer();
@@ -182,6 +187,10 @@ $('musterDetail').addEventListener('click', (e) => {
 $('rolesOverlay').addEventListener('click', e => {
   const waterChoice = e.target.closest('[data-water-choice]');
   if (waterChoice){ resolveCampWaterChoice(waterChoice.dataset.waterChoice); return; }
+  const priority = e.target.closest('[data-crew-priority]');
+  if (priority){ changeMusterPriority('select',priority.dataset.crewPriority); return; }
+  if (e.target.closest('[data-apply-crew-priority]')){ changeMusterPriority('apply'); return; }
+  if (e.target.closest('[data-cancel-crew-priority]')){ changeMusterPriority('cancel'); return; }
   const storesView = e.target.closest('[data-stores-view]');
   if (storesView){ selectMusterStoresView(storesView.dataset.storesView); return; }
   const historyRange = e.target.closest('[data-history-range]');

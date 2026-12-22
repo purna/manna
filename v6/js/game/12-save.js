@@ -20,7 +20,7 @@ function savePayload(){
     manna:state.manna, departureProvisions:state.departureProvisions, waterskin:state.waterskin, campWater:state.campWater,
     silver:state.silver, wood:state.wood, stone:state.stone, wool:state.wool, sick:state.sick, rot:state.rot, calf:state.calf,
     defenseStore:state.defenseStore, areaHarvest:state.areaHarvest, campSupply:state.campSupply, crewHarvest:state.crewHarvest, collectionHistory:state.collectionHistory, campSites:state.campSites,
-    stationVisits:state.stationVisits, journeyDayOutcomes:state.journeyDayOutcomes, pendingStationDeparture:state.pendingStationDeparture,
+    stationVisits:state.stationVisits, journeyDayOutcomes:state.journeyDayOutcomes, journeyBuildGoals:state.journeyBuildGoals, pendingStationDeparture:state.pendingStationDeparture,
     gateBand:state.gateBand, harvestMod:state.harvestMod,
     courtNeglect:state.courtNeglect, courtNeglectDay:state.courtNeglectDay,
     armyCasualties:state.armyCasualties, foeCamp:state.foeCamp, foeCamps, foesDefeated:state.foesDefeated,
@@ -234,6 +234,7 @@ function applySaveData(data){
   state.routeLog = Array.isArray(data.routeLog) ? data.routeLog.filter(x => typeof x === 'string') : [];
   state.stationVisits = (data.stationVisits && typeof data.stationVisits === 'object') ? data.stationVisits : {};
   state.journeyDayOutcomes = validJourneyDayOutcomes(data.journeyDayOutcomes,state.day);
+  state.journeyBuildGoals = validJourneyBuildGoals(data.journeyBuildGoals,state.day);
   state.pendingStationDeparture = typeof data.pendingStationDeparture === 'string' ? data.pendingStationDeparture : null;
   if (!data.chronologicalStations && !state.routeLog.includes(STATIONS[state.stationIndex]?.id) && !state.stationVisits[STATIONS[state.stationIndex]?.id]) state.visited.delete(state.stationIndex);
   syncJourneyStation();
@@ -299,7 +300,9 @@ function applySaveData(data){
   state.raiderCamp = data.raiderCamp && Number.isFinite(Number(data.raiderCamp.level))
     ? { manna:Math.max(0, Number(data.raiderCamp.manna)||0), flocks:Math.max(0, Number(data.raiderCamp.flocks)||0),
         silver:Math.max(0, Number(data.raiderCamp.silver)||0),
-        level:clamp(Number(data.raiderCamp.level)||0, 0, 2), day:state.day }
+        level:clamp(Number(data.raiderCamp.level)||0, 0, 2), day:state.day,
+        lootMonth:Number.isInteger(data.raiderCamp.lootMonth) ? data.raiderCamp.lootMonth : null,
+        monthLoot:Object.fromEntries(['manna','silver','flocks'].map(k => [k, Math.min(Math.max(0, Number(data.raiderCamp[k]) || 0), Math.max(0, Number(data.raiderCamp.monthLoot?.[k]) || 0))])) }
     : null;
   state.pendingSiegeRaid = !!data.pendingSiegeRaid;
   state.blueprints = Array.isArray(data.blueprints) ? data.blueprints.slice(0,3) : [null,null,null];

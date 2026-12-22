@@ -102,3 +102,30 @@ test('older saves without a weekly block hydrate to the default campaign state',
   assert.equal(junk.tracks.health, 100);
   assert.equal(junk.tracks.order, 0);
 });
+
+test('equal proportional raid losses have equal effects regardless of unit count', () => {
+  const fresh = WEEKLY.createWeeklyState();
+  const hit = (stolen, raidLossShare) => WEEKLY.resolveWeek(fresh, {stolen, raidLossShare, battles:1});
+  const small = hit(1,.01), large = hit(90057,.01), severe = hit(90057,.8);
+  assert.deepEqual(small.state.tracks, large.state.tracks);
+  assert.match(large.report.notes.join(' '), /90057/);
+  assert.ok(severe.state.tracks.order < small.state.tracks.order);
+  assert.equal(severe.gameOver,null);
+  assert.deepEqual(hit(57,null).state.tracks, hit(90057,null).state.tracks);
+});
+
+test('well-supplied peaceful weeks recover conditions after disruption', () => {
+  const start = WEEKLY.hydrateWeekly({tracks:{water:62,health:68,food:70,faith:69,order:65}});
+  const healed = WEEKLY.advanceWeeks(start,Array.from({length:20},()=>({daysShort:0}))).state;
+  for(const track of ['water','health','food','faith','order']) assert.ok(healed.tracks[track] > start.tracks[track]);
+  const danger = WEEKLY.resolveWeek(WEEKLY.hydrateWeekly({tracks:{water:18}}),{thirsty:true});
+  assert.equal(danger.state.tracks.health,91);
+});
+
+test('repeated severe defeats are fatal even with full rations and fair rulings', () => {
+  const event = {stolen:600,raidLossShare:.6,battles:1,judgementsGood:2};
+  const {state,reports} = WEEKLY.advanceWeeks(WEEKLY.createWeeklyState(),Array(12).fill(event));
+  assert.equal(state.gameOver.track,'order');
+  assert.ok(reports.length>1);
+  assert.equal(state.tracks.food,100);
+});

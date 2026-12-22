@@ -48,7 +48,7 @@ The geographical atlas contains both 42-station Numbers 33 route hypotheses. The
 
 The latest local regression pass and controlled accelerated campaign are described below. These checks do not represent a complete real-device graphical playthrough.
 
-- The latest integrated local regression pass covers the game and all registered exportable terrain scenes. The controlled 40-year accelerated campaign also validates story-gated landmark and court progression.
+- The latest integrated local regression pass covers the game and registered terrain scenes: 172/172 game tests and 10/10 viewer tests pass. The controlled 40-year accelerated campaign also validates story-gated landmark and court progression.
 - The controlled accelerated campaign reached Year 40, day 3,360, resolved all 66 story events, verified the six named encounter unlock days, all eight chronological landmark-arrival fixtures and exercised 479 regular raid transitions and 478 court sessions (956 petitions, with the pre-Jethro court skipped) without food or water shortages. Tactical outcomes, walking and arrival resource thresholds were fixtures, not AI combat victories or a graphical playthrough.
 - Isolated browser tests checked the story/Chronicle, Spanish mobile layouts, collection history, terrain sculpting and export. Actual physical-phone performance and full graphical combat still need a dedicated playtest.
 
@@ -93,7 +93,8 @@ Open these pages over HTTP (e.g. `npm run dev`'s server or `python3 -m http.serv
 
 ## Priorities / known limits
 
-- Balance the proportion of stores and livestock lost in raids against weekly order penalties, and review long-term livestock growth. A previous mixed-strategy campaign exposed disproportionately severe order loss despite healthy tribes and adequate food/water.
+- **Campaign balance verified in simulation.** Both favourable and mixed runs reach Year 40; repeated severe defeats and neglected supplies still cause losses. Collection priority is now in Projected Stores. Journey now includes recommended actions, a seven-day provisioning challenge, optional construction goals and shortage feedback. Next: collection charts for demand, reserves and shortages.
+- Add resource-priority controls in Projected Stores and expand optional Journey tasks with transparent trade-offs.
 - Complete real graphical tactical battles, full keyboard/touch and physical mobile playtesting, and longer mixed-strategy campaigns.
 - Review educational content and disputed biblical geographical identifications. Candidate map links are not proof of exact historical locations.
 - Author more varied law-specific hearing scenarios and continue checking English/Spanish content coverage.

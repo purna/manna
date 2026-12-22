@@ -5,6 +5,8 @@ let musterTribeTab = 'work';
 let musterOverviewTab = 'tribes';
 let musterStoresView = 'forecast';
 let musterHistoryRange = 'days';
+let musterPriority = '';
+let musterPriorityNotice = '';
 
 /* ---- Duotone icons for the camp-needs panel: a translucent base shape
    (the resource at a glance) under a full-strength gold accent. Same hue as
@@ -60,12 +62,12 @@ function musterRoleLabel(role){return role.id==='manna'?foodLabel():t(role.label
 function musterRoleHint(role){return role.id==='manna'&&!mannaEnabled()?t('No manna yet — use the departure provisions'):t(role.hint);}
 function musterRoleShort(role){return role.id==='manna'?foodLabel():t(role.short);}
 
-function tribeHarvests(){
-  const totals = laborYields();
+function tribeHarvests(roles = state.tribeRoles){
+  const totals = laborYields(laborTotals(roles));
   const manna = totals.manna;
   const harvests = Object.fromEntries(TRIBES.map(t => [t.name, {}]));
   for (const [kind,amount] of [['manna',manna],['water',totals.water],['wood',totals.wood || 0],['stone',totals.stone || 0],['wool',flockWoolYield()]]){
-    const weights = TRIBES.map(t => kind === 'wool' ? state.tribeStats?.[t.name]?.livestock || 0 : state.tribeRoles?.[t.name]?.[kind] || 0);
+    const weights = TRIBES.map(t => kind === 'wool' ? state.tribeStats?.[t.name]?.livestock || 0 : roles?.[t.name]?.[kind] || 0);
     const weight = weights.reduce((sum,n) => sum+n,0);
     let seen = 0, issued = 0;
     TRIBES.forEach((t,i) => {
@@ -95,14 +97,14 @@ function tribeMaterialPlan(name, harvests = tribeHarvests()){
   return {gathered,camp,kept,heavy:chosenTotal > 0 && chosenLevy > chosenTotal*2/3};
 }
 
-function campMaterialPlan(){
+function campMaterialPlan(roles = state.tribeRoles){
   const totals = { ...Object.fromEntries(TRIBE_RESOURCES.map(kind => [kind,0])), householdManna:0, householdWater:0 };
   if (state.crewHarvest?.day === state.day && !state.trial){
     totals.householdManna=state.crewHarvest.materials.householdManna;
     totals.householdWater=state.crewHarvest.materials.householdWater;
     return totals; // Camp stores already include today's delivery.
   }
-  const harvests = tribeHarvests();
+  const harvests = tribeHarvests(roles);
   for (const tribe of TRIBES){
     const {camp,kept} = tribeMaterialPlan(tribe.name,harvests);
     totals.householdManna += kept.manna;
@@ -279,17 +281,109 @@ function selectMusterStoresView(view, range){
   if (!range) $('rolesOverlay').querySelector('.roles-body').scrollTop=0;
 }
 
-function musterForecastHTML(needs){
-  if (musterStoresView === 'history') return collectionHistoryHTML();
-  const incoming = campMaterialPlan();
+function musterStoreProjection(roles = state.tribeRoles){
+  const incoming = campMaterialPlan(roles);
   const now = {manna:state.manna || 0,water:state.campWater || 0,wood:state.wood || 0,stone:state.stone || 0,wool:state.wool || 0};
   const projected = Object.fromEntries(TRIBE_RESOURCES.map(k=>[k,now[k]+incoming[k]]));
   projected.water = Math.min(100, projected.water);
   const {sabbath,sixth} = musterDayInfo();
-  const foodTarget = sabbath ? Math.max(2,Math.round(dailyQuota()*.6)) : dailyQuota()*(sixth?2:1);
+  const quota = dailyQuota();
+  const sabbathMeal = Math.max(2,Math.round(quota*.6));
+  const foodTarget = sabbath ? sabbathMeal : quota*(sixth?2:1);
   const waterTarget = dailyWaterNeed();
-  const foodShort = Math.max(0,Math.ceil(foodTarget-projected.manna-incoming.householdManna));
-  const waterShort = Math.max(0,Math.ceil(waterTarget-projected.water-incoming.householdWater));
+  const food = projected.manna + incoming.householdManna;
+  const water = projected.water + incoming.householdWater;
+  const foodShort = Math.max(0,Math.ceil(foodTarget-food));
+  const waterShort = Math.max(0,Math.ceil(waterTarget-water));
+  // Household food feeds this evening but does not go back into the basket
+  // for tomorrow. Protect the actual stored Sabbath reserve on day six.
+  const sabbathShort = sixth ? Math.max(0,sabbathMeal-Math.max(0,projected.manna-Math.max(0,foodTarget-incoming.householdManna))) : 0;
+  return {incoming,now,projected,foodTarget,waterTarget,foodShort,waterShort,sabbathShort,food,water};
+}
+
+const MUSTER_PRIORITIES = ['manna','water','wood','stone'];
+
+// One real crew assignment at a time. Do not touch rest or guard crews.
+// Simulate each candidate with the same finite-source and household rules
+// as the forecast and actual delivery. No saved plan changes until Apply.
+function previewMusterPriority(kind){
+  if (!MUSTER_PRIORITIES.includes(kind) || state.trial) return {status:'locked'};
+  if (state.crewHarvest?.day === state.day) return {status:'delivered'};
+  if (kind === 'manna' && mannaCrewLocked()) return {status:'locked'};
+  const before = musterStoreProjection();
+  const essential = kind === 'manna' || kind === 'water';
+  if (!essential && (before.foodShort || before.waterShort || before.sabbathShort)) return {status:'short'};
+  const value = (p,k) => k==='manna' ? p.food : k==='water' ? p.water : p.projected[k];
+  let best = null;
+  for (const tribe of TRIBES){
+    const alloc = state.tribeRoles?.[tribe.name];
+    if (!alloc || !canAssignRole(tribe.name,kind)) continue;
+    const used = roleAllocationTotal(alloc), cap = tribeCrewCap(tribe.name);
+    if (used > cap) continue;
+    const donors = used < cap ? ['idle'] : MUSTER_PRIORITIES.filter(k => k!==kind && alloc[k]>0);
+    for (const from of donors){
+      const next = {...alloc,[kind]:(alloc[kind]||0)+1};
+      if (from!=='idle') next[from]--;
+      const after = musterStoreProjection({...state.tribeRoles,[tribe.name]:next});
+      if (after.foodShort>before.foodShort || after.waterShort>before.waterShort || after.sabbathShort>before.sabbathShort) continue;
+      const gain = value(after,kind)-value(before,kind);
+      if (gain<=0) continue;
+      const cost = from==='idle' ? 0 : Math.max(0,value(before,from)-value(after,from));
+      if (!best || (from==='idle')>(best.from==='idle') ||
+          ((from==='idle')===(best.from==='idle') && (gain>best.gain || (gain===best.gain && cost<best.cost)))){
+        best={status:'ready',tribe:tribe.name,from,kind,next,before,after,gain,cost};
+      }
+    }
+  }
+  return best || {status:'noGain'};
+}
+
+function musterPriorityHTML(labels){
+  const delivered = state.crewHarvest?.day === state.day;
+  const keys = MUSTER_PRIORITIES.filter(k=>k!=='manna' || !mannaCrewLocked());
+  const buttons = keys.map(k=>'<button type="button" data-crew-priority="'+k+'" aria-pressed="'+String(k===musterPriority)+'"'+(delivered?' disabled':'')+'>'+labels[k]+'</button>').join('');
+  let proposal = '';
+  if (musterPriority && !delivered){
+    const p = previewMusterPriority(musterPriority);
+    if (p.status==='ready'){
+      const changes = TRIBE_RESOURCES.map(k=>({kind:k,a:p.before.projected[k],b:p.after.projected[k]})).filter(row=>row.a!==row.b)
+        .map(row=>'<span>'+labels[row.kind]+' <b>'+row.a+' → '+row.b+'</b></span>');
+      for (const [key,label] of [['householdManna',t('Household food')],['householdWater',t('Household water')]]){
+        if (p.before.incoming[key]!==p.after.incoming[key]) changes.push('<span>'+label+' <b>'+p.before.incoming[key]+' → '+p.after.incoming[key]+'</b></span>');
+      }
+      const movement = p.from==='idle' ? t('{tribe}: assign one idle crew to {to}.',{tribe:t(p.tribe),to:labels[p.kind]})
+        : t('{tribe}: move one crew from {from} to {to}.',{tribe:t(p.tribe),from:labels[p.from],to:labels[p.kind]});
+      proposal='<p>'+movement+'</p><div class="priority-deltas" aria-label="'+t('Change in projected stores')+'">'+changes.join('')+'</div>'+
+        '<div class="forecast-actions"><button type="button" data-apply-crew-priority>'+t('Apply crew change')+'</button><button type="button" data-cancel-crew-priority>'+t('Cancel preview')+'</button></div>';
+    } else {
+      proposal='<p>'+t(p.status==='short'?'Cover food and water first, including the Sabbath reserve on the sixth day.':p.status==='locked'?'This resource cannot be gathered today.':'No crew move would increase this resource without putting food or water at risk. Check the local supply and tribe contributions.')+'</p>';
+    }
+  }
+  return '<section class="muster-priority" aria-labelledby="musterPriorityTitle"><h3 id="musterPriorityTitle">'+t('Collection priority')+'</h3>'+
+    '<p>'+t(delivered?'Today’s crew deliveries are complete. Choose a priority at the next morning muster.':'Preview one crew change at a time. Camp and watch crews stay in place.')+'</p>'+
+    '<div class="forecast-actions" role="group" aria-label="'+t('Choose a resource')+'">'+buttons+'</div>'+
+    '<div aria-live="polite">'+proposal+(musterPriorityNotice?'<p class="priority-applied">'+musterPriorityNotice+'</p>':'')+'</div></section>';
+}
+
+function changeMusterPriority(action, kind){
+  if (state.mode!=='roles' || state.trial || musterView!=='overview' || musterOverviewTab!=='stores' || musterStoresView!=='forecast') return;
+  musterPriorityNotice = '';
+  if (action==='apply'){
+    const p=previewMusterPriority(musterPriority);
+    if (p.status!=='ready') return;
+    state.tribeRoles[p.tribe]=p.next;
+    musterPriorityNotice=t('Crew change applied. Begin the day to use this plan.');
+  } else if (action==='select' && MUSTER_PRIORITIES.includes(kind)) musterPriority=kind;
+  else if (action==='cancel') musterPriority='';
+  else return;
+  renderRoleMuster();
+  $('musterSupplies').querySelector(musterPriority ? '[data-crew-priority="'+musterPriority+'"]' : '[data-crew-priority]:not(:disabled)')?.focus({preventScroll:true});
+  playSfx('click',.15);
+}
+
+function musterForecastHTML(needs){
+  if (musterStoresView === 'history') return collectionHistoryHTML();
+  const {incoming,now,projected,foodTarget,waterTarget,foodShort,waterShort}=musterStoreProjection();
   const labels = {manna:foodLabel(),water:t('Water'),wood:t('Wood'),stone:t('Stone'),wool:t('Wool')};
   const rows = TRIBE_RESOURCES.map(kind=>{
     const need=needs.find(n=>n.id===kind);
@@ -310,6 +404,7 @@ function musterForecastHTML(needs){
   }).join('');
   return '<div class="collection-header"><h3>'+t('Camp supplies forecast')+'</h3><button type="button" data-stores-view="history">'+t('Collection history')+'</button></div><p>'+t('Based on the current crew plan, before tonight’s consumption.')+'</p>'+
     '<div class="forecast-table-wrap"><table class="forecast-table"><thead><tr><th>'+t('Resource')+'</th><th>'+t('Now')+'</th><th>'+t('Incoming to camp')+'</th><th>'+t('At dusk')+'</th><th>'+t('Daily needs')+'</th></tr></thead><tbody>'+rows+'</tbody></table></div>'+
+    musterPriorityHTML(labels)+
     '<h3>'+t('Construction options at dusk')+'</h3><div class="forecast-build-grid">'+cards+'</div>'+
     '<p>'+t('Each construction count assumes all available materials are spent on that type alone. Counts cannot be added together.')+'</p>'+
     '<div class="forecast-actions"><button type="button" data-forecast-tab="tribes">'+t('Adjust crew assignments')+'</button><button type="button" data-forecast-tab="needs">'+t('Review camp needs')+'</button></div>';
@@ -584,6 +679,8 @@ function openDailyRoles(force = false, tribe = null){
   musterTribeTab = 'work';
   musterOverviewTab = 'tribes';
   musterStoresView = 'forecast';
+  musterPriority = '';
+  musterPriorityNotice = '';
   $('raidOverlay').classList.remove('open');
   $('pauseOverlay').classList.remove('open');
   renderRoleMuster();
@@ -1083,6 +1180,7 @@ function placeStructure(x,y){
   if (!payFor(kind)) return true;
   const tribe = kind === 'tent' || kind === 'pen' ? buildForTribe || quarterTribeAt(x,y) : undefined;
   structures.push({ kind, x, y, s: kind === 'tent' ? 1.05 : 1, tribe });
+  recordJourneyBuildGoal(kind,fromStore);
   markRebuild();
   if (kind === 'tent') state.faith = clamp(state.faith + 1, 0, 100);
   pops.push({ x, y, text:t('{name} built',{name:t(BUILD_LABELS[kind])}), color:'#e8b84a', t:1.2, max:1.2 });

@@ -609,7 +609,8 @@ function updateRaiders(dt){
     }
     if (r.hp <= 0){
       state.manna += r.loot;
-      if (r.lootSilver){ state.silver += r.lootSilver; r.lootSilver = 0; }
+      state.silver += r.lootSilver || 0;
+      creditRecoveredRaidLoot(r.loot || 0, r.lootSilver || 0);
       if (state.monthTracking) state.monthTracking.raidersDefeated++;
       state.faith = clamp(state.faith + 1, 0, 100);
       state.score += 15;
@@ -825,6 +826,8 @@ function attackRaider(r){
   playSfx('hurt', 0.25);
   if (r.hp <= 0){
     state.manna += r.loot;
+    state.silver += r.lootSilver || 0;
+    creditRecoveredRaidLoot(r.loot || 0, r.lootSilver || 0);
     if (state.monthTracking) state.monthTracking.raidersDefeated++;
     state.faith = clamp(state.faith + 1, 0, 100);
     state.score += 15;
@@ -1101,6 +1104,7 @@ function resolveRaidDefense(action, tribeName){
   if (success){
     state.manna += loot;
     state.silver += lootSilver;
+    creditRecoveredRaidLoot(loot, lootSilver);
     if (state.monthTracking){
       state.monthTracking.raidersDefeated = (state.monthTracking.raidersDefeated || 0) + count;
       state.monthTracking.defenseWins = (state.monthTracking.defenseWins || 0) + 1;
@@ -1126,19 +1130,19 @@ function resolveRaidDefense(action, tribeName){
     state.silver -= silverSteal;
     silverLost = silverSteal;
     if (opt){
-      flocksLost = 1 + Math.floor(count/2);
+      flocksLost = Math.min(opt.row.livestock || 0, 1 + Math.floor(count/2));
       opt.row.livestock = Math.max(0, (opt.row.livestock || 0) - flocksLost);
     } else if (action === 'moses'){
       state.health = clamp(state.health - 10, 0, 100);
       state.stamina = clamp(state.stamina - 25, 0, 100);
       const names = Object.keys(state.tribeStats);
       const name = names[Math.floor(Math.random()*names.length)];
-      flocksLost = 1;
+      flocksLost = Math.min(state.tribeStats[name].livestock || 0, 1);
       state.tribeStats[name].livestock = Math.max(0, (state.tribeStats[name].livestock || 0) - 1);
     } else {
       const names = Object.keys(state.tribeStats);
       const name = names[Math.floor(Math.random()*names.length)];
-      flocksLost = 1;
+      flocksLost = Math.min(state.tribeStats[name].livestock || 0, 1);
       state.tribeStats[name].livestock = Math.max(0, (state.tribeStats[name].livestock || 0) - 1);
     }
     if (state.monthTracking){

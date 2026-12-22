@@ -176,8 +176,6 @@ function renderTribeStats(){
     : healthy
       ? { label:'Thriving', color:'#9dbb74', text:'Fed, watered and faithful: this tribe and its flocks increase month by month.' }
       : { label:'Steady', color:'#f2cc6b', text:'The tribe endures, but growth stays slow while the camp is uneasy.' };
-  const popRate = struggling ? -0.3 : healthy ? 0.15 : 0.04;
-  const flockRate = struggling ? -3 : healthy ? 2 : 0.5;
   const byTribe = {};
   TRIBES.forEach(t => { byTribe[t.name] = []; });
   for (const p of people){ if (byTribe[p.tribe]) byTribe[p.tribe].push(p); }
@@ -222,8 +220,9 @@ function renderTribeStats(){
           ? t(priesthoodReady() ? 'Unrest is at least 55%. Share provisions, seek Levi’s blessing, or assign camp crews to reduce it.' : 'Unrest is at least 55%. Share provisions or assign camp crews to reduce it.')
           : t('Three or more heavy levies this month have stalled growth. Leave more materials with the tribe in Morning Muster.') }
       : status;
-    const populationTrend = strained && popRate > 0 ? 0 : popRate;
-    const flockTrend = strained && flockRate > 0 ? 0 : flockRate;
+    const rate = tribeGrowthRates(tribe, st, healthy, struggling);
+    const populationTrend = Number((rate.population * 100).toFixed(2));
+    const flockTrend = Number((rate.livestock * 100).toFixed(2));
     const members = byTribe[tribe.name];
     const motif = TRIBE_EMBLEMS[tribe.name]?.motif;
     const showMotif = motif && motif.toLowerCase() !== tribe.epithet.toLowerCase();

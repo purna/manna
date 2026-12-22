@@ -2,6 +2,28 @@
 
 v6 uses the same model pack in the main camp and tactical scenes. Early targets use tents and supplies. Named city targets use fortified walls, gates and masonry.
 
+## Current v6 verified inventory (21 December 2026)
+
+The following current status supersedes counts and baseline descriptions in the historical feature tables below. “Automated verified” proves the named behavior in tests, not full graphical playability.
+
+| System | Current status | Evidence / remaining |
+|---|---|---|
+| Story Chronicle | Implemented, automated verified | 66 story events, 147 responses and 40 annual summaries in EN/ES; stable IDs, save recap, final day and chronological system gates. Scripture/editorial sign-off remains. |
+| Daily camp | Implemented, automated verified | Morning crew allocation and forecast, finite water/wood/stone, wool/household delivery, five collection histories, first-week departure reserve, manna/Sabbath gates. Resource priority redistribution is planned. |
+| Court / Codex | Implemented, automated verified | Court after Jethro; progressively eligible law pool, correct/incorrect and randomization, 613-entry register, 1,226 generated practice variants, 30 authored scenarios, 628 legacy combinations. Add fact-specific applicability cases. |
+| Journey progression | Implemented, tested in isolated browser | Eight chronological landmark tasks; no premature Sinai guidance; daily/landmark resource and arrival checklist, completion feedback, journal, saved arrival acknowledgement and recovery. More optional tasks planned. |
+| Sanctuary / census | Implemented, automated verified | Assembly → preparation (D36) → Tabernacle (D85) → priesthood (D86) → census (D92); old saves maintained. |
+| Battle / defense | Implemented, controlled QA | Six exact story unlocks, independent raids, inquiry, tribal muster, camp defense and recovery; real graphical combat and mixed-run balance remain open. |
+| Terrain and scene authoring | Implemented, automated and isolated browser verified | 67 exportable scenes, 42 Numbers 33 sites, full WFC, coast lock, 0–8 heights, paint metadata, 5×5 visible game region window with 3×3 active simulation, importer conflict/anchor protection. Physical WebGL performance and nine editor-only camps remain. |
+| Geography and map | Implemented, tested | Illustrated full-panel maps, actual visits only, circular region navigation, Saudi/Midian default or Traditional Sinai, source-linked site descriptions. These are hypotheses, not proven coordinates. |
+| Localisation and HUD | Implemented, targeted browser verified | Both languages audited, dynamic UI translated, mini clock aligned right, Journey desktop/mobile completion messages confirmed. Continue long-run bilingual checks. |
+| Build and offline | Implemented, local verified | v0.6.0 from v6 into flat dist/, correct Pages URL, scoped offline cache, worker-sensitive revision. Actual latest Pages deployment remains to be verified by owner after push. |
+| Balancing | Open; reproduced issue | Favourable 40-year fixture wins; mixed fixture fails day 1057, order 100→0 after 57 stolen units despite healthy camp. Next: proportional penalties, recovery/growth and strategy tests. |
+
+Regression: **172 game tests + 10 viewer tests passed**, plus favourable day-3360 and mixed day-1057 campaign results. Latest desktop/mobile smoke substituted GPU rendering; physical phone and graphical tactical verification are open.
+
+## Prior implementation evidence (historical)
+
 Statuses: Planned, In progress, Implemented (unverified), Verified, Blocked. “Verified” means an automated test or a recorded manual check proves it.
 
 | Feature / area | Status | Acceptance criteria | Evidence / checks | Next action |

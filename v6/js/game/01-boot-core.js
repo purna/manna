@@ -593,6 +593,35 @@ function laborYields(totals = laborTotals()){
 function totalPopulation(){
   return Object.values(state.tribeStats || {}).reduce((sum, t) => sum + (t.population || 0), 0);
 }
+// Compare losses with supplies available over the turn, not unlike units
+// added together. Unknown legacy baselines use the weekly resolver fallback.
+function weeklyRaidLossShare(tracking){
+  function share(loss, available){
+    if (!(loss > 0)) return 0;
+    return Number.isFinite(available) && available > 0 ? Math.min(1, loss / available) : 0.1;
+  }
+  const food = Number.isFinite(tracking.manna) ? tracking.manna + (tracking.mannaGathered || 0) : NaN;
+  return Math.max(share(tracking.stolen, tracking.raidFoodBase ? Math.max(food || 0, tracking.raidFoodBase) : food),
+    share(tracking.flocksLost, tracking.raidFlockBase ? Math.max(tracking.livestock || 0, tracking.raidFlockBase) : tracking.livestock));
+}
+
+function tribeGrowthRates(tribe, row, healthy, struggling){
+  if (struggling) return { population:-.003, livestock:-.03 };
+  if (tribeGrowthStrained(row)) return { population:0, livestock:0 };
+  const planned = structures.filter(st => st.tribe === tribe.name);
+  const tents = (row.familyProjects?.tent || 0) + planned.filter(st => st.kind === 'tent').length;
+  const pens = (row.familyProjects?.pen || 0) + planned.filter(st => st.kind === 'pen').length;
+  const goodwill = Math.max(0, Math.min(10, row.goodwill || 0));
+  // Pens raise the supportable flock-to-population ratio; births taper as
+  // the herd approaches it. Existing (including imported) flocks stay intact.
+  const capacity = Math.max(8, row.population * (.015 + Math.min(6, pens) * .003));
+  const headroom = Math.max(0, 1 - row.livestock / capacity);
+  return {
+    population:(healthy ? .0015 : .0004) + Math.min(.0005, tents * .0001) + goodwill * .00004,
+    livestock:((healthy ? .02 : .005) + Math.min(.006, pens * .001) + goodwill * .0002) * headroom
+  };
+}
+
 function beginMonthTracking(){
   state.monthTracking = {
     population: totalPopulation(),

@@ -1,11 +1,19 @@
 # MANNA — Source of Truth
 
-Updated: 2 December 2026  
-Live game: https://purna.github.io/Mana/  
-Repository: https://github.com/purna/Mana  
-Active implementation: `v4/` (the Pages workflow builds `v4/` and publishes its output).
+Updated: 21 December 2026
+Live game: https://purna.github.io/manna/
+Repository: https://github.com/purna/manna
+Active implementation: `v6/` (game version 0.6.0; Pages builds into flat `dist/`).
 
-> This document defines the current product direction. `v4/FEATURES.md` remains the implementation inventory. A feature marked Planned here is not shipped merely because an older prototype or experiment exists. This replaces the previous daily, solo-wanderer game loop as the active design.
+> This document defines the current product direction. `v6/FEATURES.md` is the current implementation inventory; [Implementation plan](IMPLEMENTATION_PLAN.md) records progress, evidence and remaining priorities. A feature marked Planned here is not shipped merely because an older prototype or experiment exists. This replaces the previous daily, solo-wanderer game loop as the active design.
+
+## Current v6 design decisions — 21 December 2026
+
+The biblical sequence is fixed; player leadership responses and camp consequences vary. Sixty-six story decisions are scheduled across the compressed 40 years. Release of landmarks, named battles, manna, Sabbath, judges and law, sanctuary, priesthood and census requires the relevant story acknowledgement. The narrative epilogue, not early station arrival, determines final victory.
+
+The illustrated map shows actual camp/landmark visits only. Saudi/Midian is the default geographical hypothesis; Traditional Sinai is selectable. Neither hypothesis establishes an archaeological identification. The 42 Numbers camps in the editor are not all playable stops: eight interactive landmarks and 35 simulation halts currently retain their stable IDs. The visible terrain is 5×5 with a 3×3 active simulation; detailed scene exports must be explicitly imported and validated.
+
+Daily workforce priorities, fair proportional raid losses, realistic long-term growth and clear feedback are the next design focus. Task readiness is not completion; real arrival and dusk outcomes are recorded once, without duplicating rewards on reload. Do not treat perfect controlled campaigns as proof of balance: the latest mixed fixture failed on day 1057 when 57 stolen units drove order 100 to zero despite ample food and water.
 
 ## 1. The game
 
@@ -74,7 +82,7 @@ The Moses experience remains a playable interface, not just a menu or cut-scene.
 
 ## 3. Time model — weekly turns, monthly and yearly milestones
 
-**The main management turn is one week.** The player makes workforce and camp decisions each week and then resolves the consequences.
+**Current game:** the player confirms tribal work each morning, shares food and water each dusk, and receives monthly condition and campaign reports at the end of the compressed seven-day month. The original weekly management design remains the guiding aim; the live day/night and month-end cycle is not four weeks per month.
 
 Months and years remain visible campaign milestones. They are not replaced by weeks, and the existing forty-year Exodus structure remains the long campaign frame.
 
@@ -94,7 +102,7 @@ The weekly report must make cause and effect clear. Do not hide population loss,
 - **Year end:** show an annual report for population, flocks, resources, faith, order, battles and journey progress. Apply year-level story and campaign milestones.
 - **Forty-year campaign:** preserve the existing year-40 deadline and eight-station Exodus journey unless a later explicit design decision changes them.
 
-**Calendar default for implementation:** four weekly turns per campaign month (48 management weeks per campaign year), configurable in one calendar module. This is a pacing default to validate, not a claim about the current implementation. Existing weekly watch setup should be integrated into the weekly cycle rather than duplicated.
+**Calendar in v6:** twelve seven-day months per year, 84 days/year, 3,360 days total. The older four-week-per-month validation default in the weekly core is not the live calendar. Do not change the narrative day schedule without an explicit pacing decision. Existing weekly watch setup should be integrated into the weekly cycle rather than duplicated.
 
 ## 4. Camp condition and game-over rules
 
@@ -222,7 +230,9 @@ Preserve and integrate:
 
 **Do not regress the three interfaces:** camp placement, people/work management and direct Moses play remain available and connected to one save/campaign.
 
-## 12. Current implementation versus target design
+## 12. Original v4 baseline versus target design (historical)
+
+The following table records the earlier design baseline, not v6 status. See the [current implementation plan](IMPLEMENTATION_PLAN.md) for the verified phase-by-phase inventory.
 
 | Area | Current v4 baseline | Target direction |
 |---|---|---|
@@ -236,7 +246,7 @@ Preserve and integrate:
 | Raids/battles | Tactical raids, recovery and named battles exist | Make results depend on shared population, flocks, faith, supplies and defences |
 | Destination | Eight stations and year-40 campaign ending exist | Make final victory explicitly mean taking possession of the Holy Land |
 
-Do not mark a target feature as implemented until code and tests demonstrate it. `v4/FEATURES.md` is the detailed status tracker.
+Do not mark a target feature as implemented until code and tests demonstrate it. `v6/FEATURES.md` is the detailed status tracker.
 
 ## 13. Technical and data principles
 

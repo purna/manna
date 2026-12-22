@@ -310,7 +310,7 @@ test('week transition receives the real tracking record before clearing it',()=>
   let received;
   const ctx=vm.createContext({t:s=>s,
     window:{MannaWeekly:true}, state:{weekly:{},campWater:90,sick:1,monthTracking:{raids:2,gateGood:3,gatePoor:1,tribeRebellions:1,stolen:4,flocksLost:2}},
-    daysShort:1, say(){}, MannaWeekly:{normalizeWeekEvents:e=>e,resolveWeek:(state,e)=>{received=e; return {state,report:{notes:[]}}}}
+    daysShort:1, say(){}, weeklyRaidLossShare:()=>0.1, MannaWeekly:{normalizeWeekEvents:e=>e,resolveWeek:(state,e)=>{received=e; return {state,report:{notes:[]}}}}
   });
   vm.runInContext('(function(){'+segment+'})()',ctx);
   assert.equal(received.raids,2);

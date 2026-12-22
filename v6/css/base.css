@@ -380,3 +380,21 @@ button.jm-row:hover{border-color:rgba(232,184,74,.45)}
   .journey-task-history time{max-width:76px;font-size:9px}.journey-complete-toast{right:14px;bottom:82px}
 }
 @media(prefers-reduced-motion:reduce){.journey-complete-toast{transition:none}}
+
+.journey-extra{display:grid;gap:10px;margin:10px 0}
+.journey-extra[hidden],.journey-shortage-review[hidden]{display:none}
+.journey-next,.journey-week,.journey-shortage-review{padding:12px;border:1px solid #e8b84a44;border-radius:9px;background:#160e0855;min-width:0}
+.journey-next small{color:#f2cc6b;font-weight:bold;text-transform:uppercase;font-size:11px;letter-spacing:.05em}
+.journey-next p,.journey-week p,.journey-projected{color:#decba8;font-size:12px;line-height:1.45;margin:6px 0}
+.journey-extra button{padding:8px 12px;min-height:36px;white-space:normal}
+.journey-week h3,.journey-shortage-review h3{color:#f2cc6b;font-size:15px;margin:0 0 6px}
+.journey-week progress{width:100%;height:10px;accent-color:#9dbb74}
+.journey-goal-list{list-style:none;padding:0;margin:8px 0;display:grid;gap:8px}
+.journey-goal-row{display:flex;gap:8px;align-items:flex-start;color:#e0c798}
+.journey-goal-row div{min-width:0;overflow-wrap:anywhere}
+.journey-goal-row small{display:block;color:#ccba99;font-size:11px;margin-top:2px}
+.journey-goal-row.done{color:#b5d096}
+.journey-shortage-review{border-color:#c86f5266;color:#f2b29e;margin:10px 0}
+.journey-shortage-review ul{list-style:none;padding:0;font-size:12px;line-height:1.5}
+.journey-warning-toast{border-color:#da8768!important}
+.journey-warning-toast .journey-complete-check{color:#f8b49c;border-color:#da8768;background:#7d392c55}

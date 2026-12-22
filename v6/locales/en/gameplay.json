@@ -237,5 +237,18 @@
   "{who} is approaching camp.": "{who} is approaching camp.",
   "{who} are approaching camp.": "{who} are approaching camp.",
   "A failed defense costs roughly <b>{m} manna</b>, <b>{s} silver</b> and <b>{f}</b>, or wounds to Moses.": "A failed defense costs roughly <b>{m} manna</b>, <b>{s} silver</b> and <b>{f}</b>, or wounds to Moses.",
-  "{m} manna · {s} silver stolen · {f} lost": "{m} manna · {s} silver stolen · {f} lost"
+  "{m} manna · {s} silver stolen · {f} lost": "{m} manna · {s} silver stolen · {f} lost",
+  "Choose stationed defenders, call available Watch companies, or negotiate tribute.": "Choose stationed defenders, call available Watch companies, or negotiate tribute.",
+  "Already carried away before the alarm: {f} flocks, {m} manna, {s} silver.": "Already carried away before the alarm: {f} flocks, {m} manna, {s} silver.",
+  "Mobile Watch companies available: {n}.": "Mobile Watch companies available: {n}.",
+  "No companies are ready. The camp may be overwhelmed.": "No companies are ready. The camp may be overwhelmed.",
+  "Defend with the standing watch": "Defend with the standing watch",
+  "Play the defense with no additional companies": "Play the defense with no additional companies",
+  "Open the tribal muster — commit available Watch companies, then play the defense on the field": "Open the tribal muster — commit available Watch companies, then play the defense on the field",
+  "The result depends on the actual fighting and supplies protected.": "The result depends on the actual fighting and supplies protected.",
+  "Earlier warning gives defenders more time to mobilise. Loot already carried off can only be reclaimed from the raider camp.": "Earlier warning gives defenders more time to mobilise. Loot already carried off can only be reclaimed from the raider camp.",
+  "Commit available Watch companies from each tribe. If supplies run short, defend with the standing watch without additional troops.": "Commit available Watch companies from each tribe. If supplies run short, defend with the standing watch without additional troops.",
+  "The camp may lose further supplies, buildings and lives during the defense.": "The camp may lose further supplies, buildings and lives during the defense.",
+  "{n} companies available": "{n} companies available",
+  "Raiding squads expected: {n}.": "Raiding squads expected: {n}."
 }

@@ -20,10 +20,10 @@ The game calendar has twelve seven-day game months per year (84 game days per ye
 | 3. Workforce and resources | Implemented; tuning open | Daily tribal crews, food/water/wood/stone/wool and finite sources, household contributions, rest/faith, projected stores and historical charts. Improve prioritisation and forecast decisions. |
 | 4. Population and flocks | Implemented; balance open | Tribe totals, monthly growth, casualties and resource pressure; estimated population until census. Flock growth tapers near capacity; playtest demand separately. |
 | 5. Law and judgement | Implemented; educational review open | Court begins after Jethro, expands by acknowledged legal milestones; bilingual cases, randomized ordering and distinct feedback. 613-law Codex and practice coverage, not 613 bespoke disputes. |
-| 6. Watch, raids and recovery | Implemented; balance and real combat QA open | Recruit/allocate defenders, towers and sentries, deploy tactical units, stolen supplies/animals and recovery raids. Exact loss and recovery accounting; playtest this in real combat. |
+| 6. Watch, raids and recovery | Implemented; balance and real combat QA open | Three-level sentries and four-level watchtowers, actual stationed Watch companies, early/late detection and paused raid council; night and monthly raids share a playable tactical field, meaningful staffing limits, fire damage, persistent ruins and loss/recovery reports. Full manual campaign balance remains open. |
 | 7. Migration and named battles | Implemented; route expansion open | Eight playable landmark stops, 35 existing simulation halts, story-locked six named opportunities, camp relocation and retained history. Nine canonical itinerary sites remain editor-only. |
 | 8. Interface and onboarding | Implemented; playtesting open | Brown/gold responsive UI, Journey objective panel, bilingual completion feedback, maps, Chronicle, crew forecast, remappable controls. Physical-device and full tactical playtests remain. |
-| 9. Release and regression | Local build verified; release sign-off open | 243 game tests and 19 viewer tests pass. Favourable and mixed campaigns reach Year 40. Build exports directly to dist; owner publishes. Actual deployed revision must be checked. |
+| 9. Release and regression | Local build verified; release sign-off open | 258 game tests and 19 viewer tests pass. Favourable and mixed campaigns reach Year 40. Build exports directly to dist; owner publishes. Actual deployed revision must be checked. |
 
 ## Story, terrain and educational work completed
 
@@ -51,7 +51,7 @@ The game calendar has twelve seven-day game months per year (84 game days per ye
 
 Before this pass, the mixed fixture lost at day 1057 after a minor raid dropped order from 100 to zero. It now wins at day 3360 on both tested seeds. Four successive heavy defeats still cause unrest on day 35. Leaving stores unstaffed causes defeat on day 25. These are controlled game outcomes, not historical estimates.
 
-Latest local regression: 243/243 game tests, 19/19 terrain-editor tests, flat production build and diff check pass. English desktop (1440×900) and Spanish mobile (390×844) isolated browser checks verified 25 region meshes, checklist, completion notification and history, no horizontal overflow or page errors with GPU rendering substituted. Actual WebGL frame rate, physical phones, complete manual combat and public deployment after the latest push remain unverified. The accelerated campaign uses actual clock, economy, court and narrative logic with controlled walking, oasis and tactical results.
+Latest local regression: 258/258 game tests, 19/19 terrain-editor tests, flat production build and diff check pass. English desktop (1440×900) and Spanish mobile (390×844) isolated browser checks verified 25 region meshes, checklist, completion notification and history, no horizontal overflow or page errors with GPU rendering substituted. Actual WebGL frame rate, physical phones, complete manual combat and public deployment after the latest push remain unverified. The accelerated campaign uses actual clock, economy, court and narrative logic with controlled walking, oasis and tactical results.
 
 ## Next implementation stages (priority order)
 

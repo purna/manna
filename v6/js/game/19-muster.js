@@ -23,7 +23,7 @@ function tribeFightingMen(name, kind='defend', duty=state.watchDuty){
   const pool=TRIBES.reduce((sum,t)=>sum+tribeRawLevy(t.name),0);
   const remaining=Math.max(0,pool-Math.max(0,state.armyCasualties||0));
   const levy=Math.floor(raw*remaining/Math.max(1,pool));
-  if(kind!=='attack'||state.trial)return levy;
+  if((kind!=='attack'&&kind!=='defend-raid')||state.trial)return levy;
   const crews=Math.max(0,tribeCrewCap(name));
   const assigned=Math.max(0,Math.min(crews,Math.floor(duty?.[name]||0)));
   return Math.floor(levy*assigned/Math.max(1,crews));
@@ -77,10 +77,11 @@ function siegeRaidScale(){
 /* Committed men -> tactical reserve points. Committing the whole muster
    reproduces the army-wide budget the old code used; committing a part only
    fields that part. Every squad costs 80 points to muster on the field. */
+function siegeLevyTotal(){return musterPoolTotal()+(typeof campDefenseGarrison==='function'?campDefenseGarrison().total:0);}
 function siegeReserveForMen(men, scale){
   if (!men || men <= 0) return 0;
   const full = siegeSquadCount(scale || 1);
-  const frac = Math.min(1, men / Math.max(1, musterPoolTotal()));
+  const frac = Math.min(1, men / Math.max(1, siegeLevyTotal()));
   return Math.max(80, Math.round(full * 80 * frac));
 }
 
@@ -89,7 +90,7 @@ function siegeReserveForMen(men, scale){
 function musterSquadEstimate(men, scale){
   if (!men || men <= 0) return 0;
   const full = siegeSquadCount(scale || 1);
-  return Math.max(1, Math.round(full * Math.min(1, men / Math.max(1, musterPoolTotal()))));
+  return Math.max(1, Math.round(full * Math.min(1, men / Math.max(1, siegeLevyTotal()))));
 }
 
 let musterState = null;   // open modal config: {kind, foe, withStaff, goLabel, onConfirm}
@@ -292,7 +293,7 @@ function updateMusterSummary(){
       chips.push(`<div><b>${t("Odds")}</b>${t("— no men committed · {n} needed", { n: foe.required.toLocaleString() })}</div>`);
     }
   } else if (kind === 'defend-raid'){
-    const squads = musterSquadEstimate(total, siegeRaidScale());
+    const squads = Math.min(26,Math.floor(total/100));
     if (squads) chips.push(`<div><b>${t('The field')}</b>${t('about {n} squad{s} deployed to hold the camp', { n: squads, s: squads === 1 ? '' : 's' })}</div>`);
   } else {
     const squads = musterSquadEstimate(total, musterState.kind === 'attack' ? 1 : siegeRaidScale());
@@ -312,7 +313,7 @@ function updateMusterSummary(){
           opt.manna > state.manna ? `${opt.manna - state.manna} manna` : '',
           opt.water > state.campWater ? `${Math.ceil(opt.water - state.campWater)} water` : ''
         ].filter(Boolean).join(' and ');
-        chips.push(`<div><b>${t("Short by {m}", { m: missing })}</b>${t("Defend as Moses without using supplies.")}</div>`);
+        chips.push(`<div><b>${t("Short by {m}", { m: missing })}</b>${t("Defend with the standing watch without additional supplies.")}</div>`);
       }
     }
   }

@@ -239,5 +239,15 @@
   "Raiders were intercepted before reaching the camp.": "Raiders were intercepted before reaching the camp.",
   "No early warning was recorded.": "No early warning was recorded.",
   "Raiders have reached the camp — deploy or order troops, then Resume": "Raiders have reached the camp — deploy or order troops, then Resume",
-  "Camp alarm: raiders spotted {n} metres away.": "Camp alarm: raiders spotted {n} metres away."
+  "Camp alarm: raiders spotted {n} metres away.": "Camp alarm: raiders spotted {n} metres away.",
+  "The raiders break and flee from the defenders!": "The raiders break and flee from the defenders!",
+  "Tents destroyed": "Tents destroyed",
+  "Flock pens destroyed": "Flock pens destroyed",
+  "Grain stores destroyed": "Grain stores destroyed",
+  "Tents still burning": "Tents still burning",
+  "Already lost at the alarm (included above)": "Already lost at the alarm (included above)",
+  "Exposed grain and flocks secured: {p}%": "Exposed grain and flocks secured: {p}%",
+  "{win}{p}% of exposed grain and flocks secured{warned} ({d} structures in ruins).": "{win}{p}% of exposed grain and flocks secured{warned} ({d} structures in ruins).",
+  "Recoverable from the raider camp": "Recoverable from the raider camp",
+  "Burned or scattered stores cannot be reclaimed.": "Burned or scattered stores cannot be reclaimed."
 }

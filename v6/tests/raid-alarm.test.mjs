@@ -94,3 +94,24 @@ test('quick raid outcome preserves final real amounts and pauses until Return to
   vm.runInContext('update(100)',ctx);assert.equal(state.hour,21);
   vm.runInContext('closeRaidDefense()',ctx);assert.equal(state.mode,'playing');
 });
+
+test('late exposed alarm takes real flocks once, early warning prevents losses, and saved ledger restores without another debit',()=>{
+  const make=()=>{
+    const state={day:15,manna:10,silver:8,tribeStats:{A:{livestock:10},B:{livestock:20}},monthTracking:{}};
+    const raiders=[{x:58,y:50,hp:80,maxHp:100,state:'raid'},{x:57,y:50,hp:80,maxHp:100,state:'raid'}];
+    const camps=[];
+    const ctx=vm.createContext({state,raiders,CAMP:{x:50,y:50},FOES:{},clamp,
+      tieRaiderCamp:(...x)=>camps.push(x), apportionRaidUnits:(amount,weights)=>[Math.floor(amount/3),amount-Math.floor(amount/3)]});
+    vm.runInContext(read('09-gameplay')+"\nraidEncounterProtection=()=>({companies:0});",ctx);
+    vm.runInContext(slice(read('12-save'),'function raidSaveSnapshot()','function savePayload()'),ctx);
+    return {state,ctx,camps,run:s=>vm.runInContext(s,ctx)};
+  };
+  const early=make();early.run("settleLateRaidAlarm({source:'tower',distance:14})");assert.equal(early.state.tribeStats.A.livestock+early.state.tribeStats.B.livestock,30);
+  const late=make();late.run("state.raidAlarm={source:'perimeter',distance:8};settleLateRaidAlarm(state.raidAlarm)");
+  assert.deepEqual(clone(late.state.raidAlarm.priorLoss),{manna:1,silver:0,flocks:4});
+  assert.equal(late.state.tribeStats.A.livestock+late.state.tribeStats.B.livestock,26);assert.equal(late.state.manna,9);
+  assert.equal(late.state.monthTracking.flocksLost,4);assert.equal(late.camps.length,1);
+  late.ctx.snap=clone(late.run('raidSaveSnapshot()'));
+  late.run("state.raidAlarm=normalizeRaidSnapshot(snap,15,96).alarm;settleLateRaidAlarm(state.raidAlarm)");
+  assert.equal(late.state.tribeStats.A.livestock+late.state.tribeStats.B.livestock,26);assert.equal(late.camps.length,1);
+});

@@ -147,7 +147,7 @@ test('only actual new player construction completes optional goals; old and repe
  assert.match($('journeyExtra').innerHTML,/Levantar un refugio familiar/);
  assert.match($('journeyExtra').innerHTML,/Completado el Año 1/);
  assert.match($('journeyTaskHistory').innerHTML,/Levantar un refugio familiar/);
- assert.match(read('js/game/10-muster.js'),/structures\.push\(\{ kind, x, y, s:[^\n]*\n  recordJourneyBuildGoal\(kind,fromStore\)/);
+ assert.match(read('js/game/10-muster.js'),/structures\.push\(\{ kind, x, y, s:[\s\S]*?\}\);\s*recordJourneyBuildGoal\(kind,fromStore\)/);
  assert.match(read('js/game/12-save.js'),/validJourneyBuildGoals\(data\.journeyBuildGoals,state\.day\)/);
 });
 test('next steps distinguish a planned delivery from an actual shortage and show recovery history',()=>{

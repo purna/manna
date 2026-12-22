@@ -185,3 +185,19 @@ test('defense levels, confirmed company staffing, exact upgrades, migration stor
   run("state.defenseStore.tower=10;");assert.equal(run('remainingDefenseSlots()'),0);
   assert.equal(run("canAfford('sentry')"),false);
 });
+
+test('ruined placed flock pens and tents are removed alongside ruined defenses without shifting indices',()=>{
+ const ctx=createContext({structures:[{kind:'tower'},{kind:'pen'},{kind:'tent'},{kind:'granary'}],
+   CAMP_DEFENSE_RANGE:{tower:8},clamp:(n,a,b)=>Math.max(a,Math.min(b,n)),markRebuild(){}});
+ runInContext(readFileSync(new URL('../js/game/06-encounters.js',import.meta.url),'utf8'),ctx);
+ runInContext('applyRaidDefenseDamage([{index:0,integrity:0}],[{index:1,destroyed:true},{index:2,destroyed:true},{index:3,destroyed:false}]);',ctx);
+ assert.deepEqual(Array.from(ctx.structures,s=>s.kind),['granary']);
+});
+
+test('ruined tribal tents remain removed from the active camp and have a stable saved key',()=>{
+ const ctx=createContext({state:{ruinedCampTents:[]},structures:[],campTents:[{x:4,y:5},{x:7,y:9}],CAMP_DEFENSE_RANGE:{},markRebuild(){}});
+ runInContext(readFileSync(new URL('../js/game/06-encounters.js',import.meta.url),'utf8'),ctx);
+ runInContext('applyRaidDefenseDamage([],[],["4,5"]);',ctx);
+ assert.deepEqual(Array.from(ctx.campTents,t=>[t.x,t.y]),[[7,9]]);
+ assert.deepEqual(Array.from(ctx.state.ruinedCampTents),['4,5']);
+});

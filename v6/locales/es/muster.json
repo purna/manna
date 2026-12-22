@@ -288,5 +288,6 @@
   "Currently staffed: {staffed} / capacity {capacity}.": "Dotación actual: {staffed} / capacidad {capacity}.",
   "{name} upgraded to level {n}. Capacity: {companies}; range: {range} tiles.": "{name} mejorada al nivel {n}. Capacidad: {companies}; alcance: {range} casillas.",
   "Staffed: {staffed} / capacity {capacity} from Watch duty. Unstaffed defenses provide no active protection.": "Dotación: {staffed} / capacidad {capacity} de guardia. Las defensas sin guardia no ofrecen protección activa.",
-  "Level {n}, {companies}, range {range} tiles": "Nivel {n}, {companies}, alcance {range} casillas"
+  "Level {n}, {companies}, range {range} tiles": "Nivel {n}, {companies}, alcance {range} casillas",
+  "Defend with the standing watch without additional supplies.": "Defiende con la guardia permanente sin suministros adicionales."
 }

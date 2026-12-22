@@ -21,7 +21,7 @@ const state = {
   monthTracking:null, yearTracking:null, dayTracking:null, lastReport:null,
   events:{ rock:false, law:false, calf:false, jordan:false }, story:MannaStory.newProgress(),
   tutorialStep:-1, tutorialDone:false, tutorialCampSeen:false,
-  buildMode:null, clickMode:'walk', mouseWorld:null, raidDefense:null, raidAlarm:null, activeDefenseBattle:null, perimeterDeployment:null,
+  ruinedCampTents:[], buildMode:null, clickMode:'walk', mouseWorld:null, raidDefense:null, raidAlarm:null, activeDefenseBattle:null, perimeterDeployment:null,
   keys:{}, log:[], explored:new Set(), exploreTimer:0,
   duskDone:false, nightDone:false, mannaSpawned:false,
   interaction:null, lastHud:0, started:false, endShown:false,
@@ -290,7 +290,7 @@ function resetState(){
   state.score = 0; state.speed = 1; state.keys = {}; state.log = [];
   state.explored = new Set(); state.exploreTimer = 0;
   state.duskDone = false; state.nightDone = false; state.mannaSpawned = false;
-  state.interaction = null; state.endShown = false; state.raidDefense = null; state.raidAlarm=null;state.activeDefenseBattle=null;state.perimeterDeployment=null;
+  state.ruinedCampTents=[]; state.interaction = null; state.endShown = false; state.raidDefense = null; state.raidAlarm=null;state.activeDefenseBattle=null;state.perimeterDeployment=null;
   $('buildBanner').hidden = true;
   $('raidBanner').hidden = true;
   $('raidIndicator').hidden = true;

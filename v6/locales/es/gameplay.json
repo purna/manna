@@ -245,5 +245,18 @@
   "{who} is approaching camp.": "{who} se acerca al campamento.",
   "{who} are approaching camp.": "{who} se acercan al campamento.",
   "A failed defense costs roughly <b>{m} manna</b>, <b>{s} silver</b> and <b>{f}</b>, or wounds to Moses.": "Una defensa fallida cuesta aproximadamente <b>{m} maná</b>, <b>{s} plata</b> y <b>{f}</b>, o heridas a Moisés.",
-  "{m} manna · {s} silver stolen · {f} lost": "{m} maná · {s} plata robada · {f} perdidos"
+  "{m} manna · {s} silver stolen · {f} lost": "{m} maná · {s} plata robada · {f} perdidos",
+  "Choose stationed defenders, call available Watch companies, or negotiate tribute.": "Elige los defensores destacados, convoca compañías disponibles de vigilancia o negocia un tributo.",
+  "Already carried away before the alarm: {f} flocks, {m} manna, {s} silver.": "Robado antes de la alarma: {f} rebaños, {m} maná y {s} plata.",
+  "Mobile Watch companies available: {n}.": "Compañías móviles de vigilancia disponibles: {n}.",
+  "No companies are ready. The camp may be overwhelmed.": "No hay compañías preparadas. El campamento podría ser desbordado.",
+  "Defend with the standing watch": "Defender con la guardia permanente",
+  "Play the defense with no additional companies": "Juega la defensa sin compañías adicionales",
+  "Open the tribal muster — commit available Watch companies, then play the defense on the field": "Abre la leva tribal, asigna las compañías de vigilancia disponibles y juega la defensa en el campo.",
+  "The result depends on the actual fighting and supplies protected.": "El resultado depende del combate y de los suministros protegidos.",
+  "Earlier warning gives defenders more time to mobilise. Loot already carried off can only be reclaimed from the raider camp.": "El aviso temprano da más tiempo a los defensores para movilizarse. El botín ya robado solo puede recuperarse en el campamento enemigo.",
+  "Commit available Watch companies from each tribe. If supplies run short, defend with the standing watch without additional troops.": "Asigna las compañías de vigilancia disponibles de cada tribu. Si faltan suministros, defiende con la guardia permanente sin tropas adicionales.",
+  "The camp may lose further supplies, buildings and lives during the defense.": "El campamento puede perder más suministros, edificios y vidas durante la defensa.",
+  "{n} companies available": "{n} compañías disponibles",
+  "Raiding squads expected: {n}.": "Escuadrones asaltantes previstos: {n}."
 }

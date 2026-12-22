@@ -226,7 +226,7 @@ function march(s,q,dt){if(q.docked)return 2;const D=q.ot?q.of:(q.adv?s.pf:null);
 function step(dt){const s=G.sim;if(!s||s.over||!s.go||s.paused)return;s.t+=dt;s.alert=Math.max(0,s.alert-dt);rg(s);WA+=(Math.random()-.5)*.5*dt;WS=Math.max(.4,Math.min(1.8,WS+(Math.random()-.5)*.3*dt));WINDV[0]=Math.cos(WA);WINDV[1]=Math.sin(WA);
  const pal=s.bl.find(b=>b.t=="palace");
  if(s.dirty){s.pf=fld(s,pal?.x ?? C,pal?.y ?? C);s.dirty=0;s.sq.forEach(q=>{if(q.ot)q.of=fld(s,q.ot[0],q.ot[1])})}
- while(s.waves.length&&s.waves[0].t<=s.t){const w=s.waves.shift();w.u.forEach((t,k)=>{const[ee,u]=pickSpawn(w.e,Math.max(3,Math.min(N-3,w.p+(k-1)*1.5))),p=[[u,-6],[-6,u],[N+6,u],[u,N+6]][ee];const q=mkq("A",t,p[0],p[1],(opts&&opts.menPerSquad)||SQ);if(G.lv>=1&&k==0&&w.t>0)q.role="decoy";else if(Math.random()<[.15,.3,.45][G.lv])q.role="arson";s.sq.push(q)})}
+ while(s.waves.length&&s.waves[0].t<=s.t){const w=s.waves.shift();w.u.forEach((t,k)=>{const[ee,u]=pickSpawn(w.e,Math.max(3,Math.min(N-3,w.p+(k-1)*1.5))),p=[[u,-6],[-6,u],[N+6,u],[u,N+6]][ee];const pos=w.positions?.[k]||p;const q=mkq("A",t,pos[0],pos[1],(opts&&opts.raidMenPerSquad)||((opts&&opts.menPerSquad)||SQ));if(G.lv>=1&&k==0&&w.t>0)q.role="decoy";else if(Math.random()<[.15,.3,.45][G.lv])q.role="arson";s.sq.push(q)})}
  const A=s.sq.filter(q=>q.side=="A"&&q.hp>0),D=s.sq.filter(q=>q.side=="D"&&q.hp>0);
  s.bl.forEach(b=>{if(b.hp<=0||(b.t!="tower"&&!b.sentry))return;const power=postPower(b);if(!power)return;const r=protectiveRange(b);b.cd-=dt;let t=null,m=1e9;A.forEach(q=>{const k=Math.hypot(q.x-b.x-.5,q.y-b.y-.5);if(k<=r&&k<m){m=k;t=q}});
   if(t){t.hp-=power*(t.t=="ram"?.3:t.t=="siege"?.5:1)*dt;if(b.cd<=0){b.cd=.4;for(let i=0;i<3;i++)arrow(s,b.x+.5,b.y+.5,b.sentry?.5:b.lv*TL+.5,t.x+Math.random()-.5,t.y+Math.random()-.5)}}});
@@ -239,7 +239,8 @@ function step(dt){const s=G.sim;if(!s||s.over||!s.go||s.paused)return;s.t+=dt;s.
   foes.forEach(f=>{const k=Math.hypot(f.x-q.x,f.y-q.y);if(k<m){m=k;foe=f}});
   q.slow=q.side=="A"&&s.bl.some(b=>b.t=="spikes"&&b.hp>0&&b.x==(q.x|0)&&b.y==(q.y|0));if(q.slow)q.hp-=30*dt;
   q.busy=0;q.mvg=0;q.wat=0;q.stl=0;q.ac-=dt;if(q.burn>0){q.burn-=dt;q.hp-=q.max*.025*dt}
-  if(foe&&m<=d.r){q.fa=Math.atan2(foe.x-q.x,foe.y-q.y);foe.hp-=dps(q,foe)*dt;q.busy=1;if(m<3){if(Math.random()<.05)snd("clash");if(Math.random()<.14)puff(s,(q.x+foe.x)/2,(q.y+foe.y)/2,0xffe9a0,.25,.35)}if(q.t=="archer"&&q.ac<=0){q.ac=.5;for(let i=0;i<4;i++)arrow(s,q.x,q.y,.3,foe.x+Math.random()-.5,foe.y+Math.random()-.5)}}
+  if(q.side==='A'&&s.mode==='defend'&&s.routed)lootAI(s,q,dt);
+  else if(foe&&m<=d.r){q.fa=Math.atan2(foe.x-q.x,foe.y-q.y);foe.hp-=dps(q,foe)*dt;q.busy=1;if(m<3){if(Math.random()<.05)snd("clash");if(Math.random()<.14)puff(s,(q.x+foe.x)/2,(q.y+foe.y)/2,0xffe9a0,.25,.35)}if(q.t=="archer"&&q.ac<=0){q.ac=.5;for(let i=0;i<4;i++)arrow(s,q.x,q.y,.3,foe.x+Math.random()-.5,foe.y+Math.random()-.5)}}
   else if(q.side=="D"&&q.t=="water"&&waterAI(s,q,dt)){}
   else if(q.side=="D"){const ag=q.st=="hold"||q.st=="back"||q.t=="water"?0:q.st=="charge"?16:(q.t=="archer"?7:6),ch=foe&&m<=ag&&Math.hypot(q.x-q.hx,q.y-q.hy)<(q.st=="charge"?99:9);q.mvg=mv(s,q,ch?foe.x:q.hx,ch?foe.y:q.hy,dt,ch?d.r*.8:.1)}
   else if(s.mode=="defend")lootAI(s,q,dt);
@@ -248,7 +249,7 @@ function step(dt){const s=G.sim;if(!s||s.over||!s.go||s.paused)return;s.t+=dt;s.
    else{if(q.fire&&q.t=="archer"&&q.adv&&!(q.hunt>s.t)){let nt=null,mm=1e9;s.bl.forEach(b=>{if(b.hp>0&&(b.t=="tent"||b.t=="house")&&!(b.fire>0)){const k=Math.hypot(b.x+.5-q.x,b.y+.5-q.y);if(k<mm){mm=k;nt=b}}});if(nt){if(!q.ot||q.ot[0]!=nt.x||q.ot[1]!=nt.y){const f=fld(s,nt.x,nt.y);if(f[Math.floor(q.x)+Math.floor(q.y)*N]<26){q.ot=[nt.x,nt.y];q.of=f;q.autoT=1}else{q.ot=null;q.autoT=0;q.hunt=s.t+3}}}else if(q.autoT){q.ot=null;q.autoT=0}}
     const r=march(s,q,dt);q.busy=r==2;q.mvg=r==1}}
   if(q.side=="A"&&s.mode=="defend"){q.st5=(q.st5||0)+dt;if(q.st5>=5){q.st5=0;if(q.px!==undefined&&Math.hypot(q.x-q.px,q.y-q.py)<.4&&!q.busy&&!q.stl)q.stall=(q.stall||0)+1;else q.stall=0;q.px=q.x;q.py=q.y;
-   if(q.stall>=3){if(q.carry>0&&q.site)q.site.loot=Math.min(q.site.lootMax,q.site.loot+q.carry);q.gone=1;q.hp=0;say(t("🏃 A raider squad is cut off by the terrain and gives up"))}}}
+   if(q.stall>=3){returnRaidCargo(q);q.gone=1;q.hp=0;say(t("🏃 A raider squad is cut off by the terrain and gives up"))}}}
   if((q.busy||q.mvg)&&Math.random()<.5&&s.dust.length<210)puff(s,q.x+Math.random()-.5,q.y+Math.random()-.5,0xd6b076,.9)});
  s.bl.forEach(b=>{if(b.ladder>0){if(b.bridge&&!(b.bq&&b.bq.hp>0))b.ladder=0;else b.ladder-=dt*(b.bridge?1:D.some(q=>Math.hypot(q.x-b.x-.5,q.y-b.y-.5)<1.6)?3:1);if(b.ladder<=0){b.ladder=0;s.dirty=1;say(t(b.bridge?"🏰 The siege bridge is gone":"🪜 A ladder is thrown down"));b.bridge=0;b.bq=null}}});
  s.bl.forEach(b=>{if(b.oil&&b.hp>0){b.oilCd-=dt;const inZ=q=>{const dx=q.x-b.x-.5,dy=q.y-b.y-.5,out=dx*b.fo[0]+dy*b.fo[1],lat=Math.abs(dx*b.fo[1]-dy*b.fo[0]);return out>-1&&out<2.8&&lat<1.2};
@@ -261,9 +262,14 @@ function step(dt){const s=G.sim;if(!s||s.over||!s.go||s.paused)return;s.t+=dt;s.
  s.bl.forEach(b=>{if(b.hp<=0&&!b.dead&&b.t!="spikes"&&b.t!="firebreak"){b.dead=1;s.dirty=1;if(s.rec&&b.loot>0)s.recAmt=(s.recAmt||0)+b.loot;if(b.loot>0){say(t(b.t=="pen"?"🐑 The flock scatters in the flames!":"🌾 The grain is lost!"));b.loot=0}b.rs=(Math.random()*1e9)|0;{let m=1e9;s.sq.forEach(q=>{if(q.side=="A"&&q.hp>0){const k=Math.hypot(q.x-b.x-.5,q.y-b.y-.5);if(k<m&&k>.01){m=k;b.ix=(q.x-b.x-.5)/k;b.iz=(q.y-b.y-.5)/k}}})}
  s.bl.forEach(n=>{if(n===b||n.hp<=0||!S[n.t].blk)return;const dd=Math.max(Math.abs(n.x-b.x),Math.abs(n.y-b.y));if(s.mode=="attack"){if(dd<=1){n.hp-=n.max*(b.t=="tower"||b.t=="palace"?.5:.35);if(b.t=="tent"&&n.t=="tent")n.fire=10}else if(dd==2)n.hp-=n.max*.12}else if(dd<=1)n.fire=n.t=="tent"?12:8});
  if(s.mode=="attack")s.sq.forEach(q=>{if(Math.hypot(q.x-b.x-.5,q.y-b.y-.5)<1.6)q.hp-=q.max*(b.t=="tower"?.12:.06)});say(t("✖ {x} destroyed{y}",{x:NM(b),y:s.mode=="attack"?t(" — masonry rains down on its neighbours"):t(" — fire spreads to adjacent structures")}));for(let i=0;i<14;i++)puff(s,b.x+.5+Math.random()-.5,b.y+.5+Math.random()-.5,i%3?0xb59a6a:0x3a3128,1.8,.2+Math.random()*.6)}});
- s.sq.forEach(q=>{if(q.hp<=0&&!q.dead){q.dead=1;if(q.side=="A")s.lostA=(s.lostA||0)+1;else s.lostD=(s.lostD||0)+1;if(q.gone)return;if(q.carry>0&&q.site){q.site.loot=Math.min(q.site.lootMax,q.site.loot+q.carry);say(t("🐑 Loot recovered!"))}say(t("☠ {who}{name} routed",{who:q.side=="A"?t("Raider "):t("Friendly "),name:t(T[q.t].n)}));for(let i=0;i<8;i++)puff(s,q.x+Math.random()-.5,q.y+Math.random()-.5,0xd6b076,1.2,.2)}});
+ s.sq.forEach(q=>{if(q.hp<=0&&!q.dead){q.dead=1;if(q.side=="A")s.lostA=(s.lostA||0)+1;else s.lostD=(s.lostD||0)+1;if(q.gone)return;if(q.carry>0){returnRaidCargo(q);say(t("🐑 Loot recovered!"))}say(t("☠ {who}{name} routed",{who:q.side=="A"?t("Raider "):t("Friendly "),name:t(T[q.t].n)}));for(let i=0;i<8;i++)puff(s,q.x+Math.random()-.5,q.y+Math.random()-.5,0xd6b076,1.2,.2)}});
  s.sq=s.sq.filter(q=>q.hp>0);s.arr.forEach(a=>a.l-=dt);s.arr=s.arr.filter(a=>a.l>0);s.dust.forEach(p=>{p.l-=dt;p.z+=dt*.35});s.dust=s.dust.filter(p=>p.l>0);
  const al=s.sq.filter(q=>q.side=="A").length;
+ if(s.mode==="defend"&&!s.waves.length&&al&&s.raidSquads>2&&!s.routed&&
+    (s.lostA||0)-(s.escaped||0)>=Math.ceil(s.raidSquads*.6)){
+   s.routed=true;say(t('The raiders break and flee from the defenders!'));
+   for(const q of s.sq)if(q.side==='A'){q.fl=1;q.ot=edgeT(q);q.of=fld(s,q.ot[0],q.ot[1]);}
+ }
  if(s.mode=="attack"&&pal&&pal.dead)endBattle("The hall tent lies in ruins.");
  else if(s.mode=="defend"&&!al&&!s.waves.length)endBattle("");
  else if(s.mode=="attack"&&!al&&s.res<70)endBattle("assault-broken");
@@ -276,16 +282,20 @@ function waterAI(s,q,dt){if(q.st=="hold")return false;let bt=null,mm=1e9;s.bl.fo
  else q.mvg=mv(s,q,bt.x+.5,bt.y+.5,dt,1.8);return true}
 function pickEdge(e,u){if(!CUR||!CUR.reach)return u;const tile=v=>e==0?[v,0]:e==1?[0,v]:e==2?[N-1,v]:[v,N-1];for(let d=0;d<N;d++)for(const v of[Math.round(u)+d,Math.round(u)-d]){if(v<1||v>N-2)continue;const[a,b]=tile(v);if(CUR.reach[a+b*N])return v}return u}
 function pickSpawn(e,u){for(let k=0;k<4;k++){const ee=(e+k)%4,v=pickEdge(ee,u),[a,b]=ee==0?[v,0]:ee==1?[0,v]:ee==2?[N-1,v]:[v,N-1];if(!CUR||!CUR.reach||CUR.reach[a+b*N])return[ee,v]}return[e,u]}
+function returnRaidCargo(q){
+  for(const cargo of q.cargo||[]){if(cargo.site.hp>0&&!cargo.site.dead)cargo.site.loot=Math.min(cargo.site.lootMax,cargo.site.loot+cargo.amount);}
+  q.cargo=[];q.carry=0;
+}
 function lootAI(s,q,dt){
  const flee=()=>{q.fl=1;q.ot=edgeT(q);q.of=fld(s,q.ot[0],q.ot[1])};
  if(q.carry>=q.cap&&!q.fl){flee();say(t("🐑 {name} flee with loot!",{name:t(T[q.t].n)}))}
- if(q.fl){if(onB(q)){if(q.carry>0){s.stolen+=q.carry;say(t("💰 {n} loot carried off the map",{n:Math.round(q.carry)}))}s.escaped=(s.escaped||0)+1;q.gone=1;q.hp=0;return}const r=march(s,q,dt);q.busy=r==2;q.mvg=r==1;return}
- if(q.role=="arson"){let tg=q.at;if(!tg||tg.hp<=0||tg.fire>0){tg=q.at=null;let m=1e9;s.bl.forEach(b=>{if(b.hp>0&&!(b.fire>0)&&(b.t=="tent"||b.t=="granary")){const k=Math.hypot(b.x+.5-q.x,b.y+.5-q.y);if(k<m){m=k;tg=q.at=b}}});if(tg){q.ot=[tg.x,tg.y];q.of=fld(s,tg.x,tg.y);if(!q.ann){q.ann=1;say(t("🔥 Arsonists are heading for a {x}!",{x:NM(tg).toLowerCase()}))}}else q.role=null}
+ if(q.fl){if(onB(q)){if(q.carry>0){s.stolen+=q.carry;s.escapedLoot||={granary:0,pen:0};for(const cargo of q.cargo||[])s.escapedLoot[cargo.site.t]=(s.escapedLoot[cargo.site.t]||0)+cargo.amount;say(t("💰 {n} loot carried off the map",{n:Math.round(q.carry)}))}s.escaped=(s.escaped||0)+1;q.gone=1;q.hp=0;return}const r=march(s,q,dt);q.busy=r==2;q.mvg=r==1;return}
+ if(q.role=="arson"){let tg=q.at;if(!tg||tg.hp<=0||tg.fire>0){tg=q.at=null;let m=1e9;s.bl.forEach(b=>{if(b.hp>0&&!(b.fire>0)&&(b.t=="tent"||b.t=="granary"||b.t=="pen")){const k=Math.hypot(b.x+.5-q.x,b.y+.5-q.y);if(k<m){m=k;tg=q.at=b}}});if(tg){q.ot=[tg.x,tg.y];q.of=fld(s,tg.x,tg.y);if(!q.ann){q.ann=1;say(t("🔥 Arsonists are heading for a {x}!",{x:NM(tg).toLowerCase()}))}}else q.role=null}
   if(tg){if(Math.hypot(tg.x+.5-q.x,tg.y+.5-q.y)<1.5){q.tm=(q.tm||0)+dt;q.busy=1;q.fa=Math.atan2(tg.x+.5-q.x,tg.y+.5-q.y);if(q.tm>1.2){tg.fire=tg.t=="tent"?12:9;q.tm=0;q.at=null;say(t('{name} is set alight!',{name:NM(tg)}));q.torched=(q.torched||0)+1;if(q.torched>=3)q.role=null}}else{const r=march(s,q,dt);q.busy=r==2;q.mvg=r==1}return}}
  if(q.role=="decoy"){let tg=q.dt;if(!tg||tg.hp<=0){tg=q.dt=null;let m=1e9;s.bl.forEach(b=>{if(b.hp>0&&b.t=="tower"){const k=Math.hypot(b.x+.5-q.x,b.y+.5-q.y);if(k<m){m=k;tg=q.dt=b}}});if(tg){q.ot=[tg.x,tg.y];q.of=fld(s,tg.x,tg.y);say(t("⚠ A decoy squad is assaulting a watchtower!"))}else q.role=null}if(tg){const r=march(s,q,dt);q.busy=r==2;q.mvg=r==1;return}}
  let st=q.site;if(!st||st.loot<=.5){let m=1e9;st=q.site=null;s.bl.forEach(b=>{if(b.loot>.5&&!b.dead){const k=Math.hypot(b.x+.5-q.x,b.y+.5-q.y);if(k<m){m=k;st=q.site=b}}});if(st){q.ot=[st.x,st.y];q.of=fld(s,st.x,st.y)}}
  if(!st){flee();return}
- if(Math.hypot(st.x+.5-q.x,st.y+.5-q.y)<1.1){const t=Math.min(st.loot,nn(q)*.35*dt,q.cap-q.carry);st.loot-=t;q.carry+=t;q.stl=1}
+ if(Math.hypot(st.x+.5-q.x,st.y+.5-q.y)<1.1){const t=Math.min(st.loot,nn(q)*.35*dt,q.cap-q.carry);st.loot-=t;q.carry+=t;const cargo=(q.cargo||=[]).find(c=>c.site===st);if(cargo)cargo.amount+=t;else q.cargo.push({site:st,amount:t});q.stl=1}
  else{const r=march(s,q,dt);q.busy=r==2;q.mvg=r==1}}
 function runRaid(){const bl=G.mine.map(b=>({...b,hp:b.dead?0:b.max,cd:0,loot:b.lootMax})),tw=bl.filter(b=>b.t=="tower"&&!b.dead),ring=[];
  for(let i=0;i<N;i++)for(let j=0;j<N;j++)if((i==0||j==0||i==N-1||j==N-1)&&reachOK(i,j))ring.push([i,j]);
@@ -705,7 +715,7 @@ function protectiveRange(b){
 function postPower(b){
   if(Number.isFinite(b.staffed)){
     if(b.staffed<=0)return 0;
-    return Math.max(0,b.strength||0)*2.5*(.65+.35*Math.min(1,b.staffed/Math.max(100,b.capacity||100)))*Math.max(0,b.hp/Math.max(1,b.max));
+    return Math.max(0,b.strength||0)*(2.3+1.8*Math.min(b.staffed,b.capacity||100)/100)*Math.max(0,b.hp/Math.max(1,b.max));
   }
   return b.sentry?0:45+10*(b.stone?2:b.lv);
 }
@@ -718,10 +728,10 @@ function raidFieldStats(s){
   return {secured,posts:posts.length,staffed:staffed.length,companies,wave:(s.wt||0)-(s.waves?.length||0),waves:s.wt||0,warning:s.warn!=null,contact:!!s.contact,lead:s.warn==null?null:Math.max(0,Math.round((s.contact||s.t)-s.warn)),ruins:s.bl.filter(b=>b.dead&&b.t!=='spikes'&&b.t!=='firebreak').length,damaged:live.filter(b=>b.hp<b.max*.99&&b.t!=='spikes'&&b.t!=='firebreak').length};
 }
 function raidDashboardHTML(s){
-  const d=raidFieldStats(s),phase=!s.go?t('Prepare the watch'):d.contact?t('Raiders at the camp'):d.warning?t('Early warning — reserves mobilising'):t('Watching the approaches');
+  const d=raidFieldStats(s),exposed=typeof opts!=='undefined'&&opts?.raidApproach?.length,phase=!s.go?t('Prepare the watch'):d.contact?t('Raiders at the camp'):d.warning?t('Early warning — reserves mobilising'):t('Watching the approaches');
   const alarm=typeof opts!=='undefined'&&opts?.alarm;
   const source=alarm&&Number.isFinite(alarm.distance)?'<small>'+t('Camp alarm: raiders spotted {n} metres away.',{n:Math.round(alarm.distance*10)})+'</small>':'';
-  return '<section class="sg-raid-dash"><b>'+phase+'</b>'+source+'<span>'+t('Grain and flocks secured: {p}%',{p:d.secured})+'</span><div class="sg-raid-meter" role="progressbar" aria-label="'+t('Grain and flocks secured')+'" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+d.secured+'"><i style="width:'+d.secured+'%"></i></div><div class="sg-raid-grid">'+
+  return '<section class="sg-raid-dash"><b>'+phase+'</b>'+source+'<span>'+t(exposed?'Exposed grain and flocks secured: {p}%':'Grain and flocks secured: {p}%',{p:d.secured})+'</span><div class="sg-raid-meter" role="progressbar" aria-label="'+t('Grain and flocks secured')+'" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+d.secured+'"><i style="width:'+d.secured+'%"></i></div><div class="sg-raid-grid">'+
     '<div><small>'+t('Raid waves')+'</small><b>'+d.wave+'/'+d.waves+'</b></div><div><small>'+t('Staffed posts')+'</small><b>'+d.staffed+'/'+d.posts+'</b></div><div><small>'+t('Stationed companies')+'</small><b>'+d.companies+'</b></div><div><small>'+t('Reserve points')+'</small><b>'+Math.floor(s.res||0)+'</b></div><div><small>'+t('Ruins / damaged')+'</small><b>'+d.ruins+' / '+d.damaged+'</b></div><div><small>'+t('Warning lead')+'</small><b>'+(d.lead==null?'—':t('{n}s',{n:d.lead}))+'</b></div></div><div class="sg-raid-legend"><span class="warning">'+t('Gold: warning range')+'</span><span class="protect">'+t('Teal: active protection')+'</span></div></section>';
 }
 
@@ -778,9 +788,9 @@ function battleOutcomeHTML(report,res){
   if(res.mode==='defend'){
     const saved=Math.min(100,Math.max(0,Number(res.savedPct)||0));
     const summary=res.tactical||{};
-    html+='<section class="sg-outcome-group"><h4>'+t('Raid report')+'</h4><p>'+t('Grain and flocks secured: {p}%',{p:saved})+'</p><div class="sg-raid-meter" role="progressbar" aria-label="'+t('Grain and flocks secured')+'" aria-valuenow="'+saved+'" aria-valuemin="0" aria-valuemax="100"><i style="width:'+saved+'%"></i></div><dl>'+
+    html+='<section class="sg-outcome-group"><h4>'+t('Raid report')+'</h4><p>'+t(res.exposure!=null?'Exposed grain and flocks secured: {p}%':'Grain and flocks secured: {p}%',{p:saved})+'</p><div class="sg-raid-meter" role="progressbar" aria-label="'+t('Grain and flocks secured')+'" aria-valuenow="'+saved+'" aria-valuemin="0" aria-valuemax="100"><i style="width:'+saved+'%"></i></div><dl>'+
       row('Raid duration (seconds)',res.seconds)+(summary.hadContact?row('Warning lead (seconds)',summary.warningLead):'<small class="sg-outcome-note">'+t(summary.hadWarning?'Raiders were intercepted before reaching the camp.':'No early warning was recorded.')+'</small>')+row('Raid waves faced',summary.waves)+row('Raider squads escaped',summary.escaped)+row('Raider squads stopped',summary.stopped)+
-      row('Structures destroyed',res.structuresLost)+row('Structures damaged',summary.damaged)+row('Defense posts destroyed',summary.postsDestroyed)+row('Defense posts damaged',summary.postsDamaged)+'</dl></section>';
+      row('Structures destroyed',res.structuresLost)+row('Tents destroyed',summary.tentsDestroyed)+row('Flock pens destroyed',summary.pensDestroyed)+row('Grain stores destroyed',summary.storesDestroyed)+row('Tents still burning',summary.tentsBurning)+row('Structures damaged',summary.damaged)+row('Defense posts destroyed',summary.postsDestroyed)+row('Defense posts damaged',summary.postsDamaged)+'</dl></section>';
   }else if(res.mode==='attack'){
     html+='<section class="sg-outcome-group"><h4>'+t('Battle report')+'</h4><dl>'+row('Raid duration (seconds)',res.seconds)+row('Structures destroyed',res.structuresLost)+row('Enemy squads routed',res.enemySquadsLost)+'</dl></section>';
   }
@@ -791,7 +801,9 @@ function battleOutcomeHTML(report,res){
     }else if(report.kind==='recovery')html+=group('Supplies recovered',report.recovered);
     else{
       html+=group('Supplies lost',report.lost,true);
+      if(report.priorLoss&&Object.values(report.priorLoss).some(n=>n>0))html+=group('Already lost at the alarm (included above)',report.priorLoss,true);
       if(report.kind==='perimeter')html+=group('Supplies recovered',report.recovered);
+      if(report.recoverable)html+=group('Recoverable from the raider camp',report.recoverable,false,t('Burned or scattered stores cannot be reclaimed.'));
     }
   }
   const fallen=report?.soulsLost??((res.playerSquadsLost||0)*(res.menPerSquad||0));
@@ -1132,6 +1144,8 @@ function modeLayout(cfg) {
     if(nb.sentry&&Number.isFinite(nb.strength))nb.hp=nb.max=150+Math.round(nb.strength*35);
     if(nb.t==='tower'&&Number.isFinite(nb.strength))nb.hp=nb.max=450+Math.round(nb.strength*28);
     if (Number.isInteger(b.defenseIndex)) nb.defenseIndex = b.defenseIndex;
+    if (Number.isInteger(b.structureIndex)&&b.structureIndex>=0) nb.structureIndex=b.structureIndex;
+    if(typeof b.campTentKey==='string')nb.campTentKey=b.campTentKey;
     if (b.integrity != null) nb.hp = Math.max(1, Math.min(nb.max, Math.round(nb.max * b.integrity)));
     if (b.loot != null) nb.loot = b.loot;
     bl.push(nb);
@@ -1152,7 +1166,7 @@ function endBattle(reason) {
   const deadA = s.lostA || 0, deadD = s.lostD || 0;
   s.over = true;
   let win;
-  if (s.mode === 'defend') win = reason !== 'retreat' && savedPct >= 60;
+  if (s.mode === 'defend') win = reason !== 'retreat' && reason !== 'time' && savedPct >= 60;
   else win = s.rec ? reason !== "retreat" && (s.recAmt > 0 || palDead(s)) : palDead(s);
   const recd = Math.round((s.recAmt || 0) + (s.rec && palDead(s) ? lootLeft : 0));
   const recoveredPct = s.rec ? Math.round(100 * recd / Math.max(1, s.total || 1)) : 0;
@@ -1167,11 +1181,21 @@ function endBattle(reason) {
   };
   if (s.mode === 'defend') {
     const d=raidFieldStats(s),posts=s.bl.filter(b=>Number.isInteger(b.defenseIndex));
-    result.tactical={warningLead:d.lead??0,hadWarning:d.warning,hadContact:d.contact,waves:d.wave,escaped:s.escaped||0,stopped:Math.max(0,deadA-(s.escaped||0)),damaged:d.damaged,postsDestroyed:posts.filter(b=>b.dead).length,postsDamaged:posts.filter(b=>!b.dead&&b.hp<b.max*.99).length};
+    result.tactical={tentsDestroyed:s.bl.filter(b=>b.t==='tent'&&b.dead).length,pensDestroyed:s.bl.filter(b=>b.t==='pen'&&b.dead).length,storesDestroyed:s.bl.filter(b=>b.t==='granary'&&b.dead).length,tentsBurning:s.bl.filter(b=>b.t==='tent'&&!b.dead&&b.fire>0).length,warningLead:d.lead??0,hadWarning:d.warning,hadContact:d.contact,waves:d.wave,escaped:s.escaped||0,stopped:Math.max(0,deadA-(s.escaped||0)),damaged:d.damaged,postsDestroyed:posts.filter(b=>b.dead).length,postsDamaged:posts.filter(b=>!b.dead&&b.hp<b.max*.99).length};
+    const lossFraction=kind=>{const sites=s.bl.filter(b=>b.t===kind),initial=sites.reduce((n,b)=>n+(b.lootMax||0),0);
+      return initial?Math.max(0,Math.min(1,1-sites.reduce((n,b)=>n+(b.dead?0:b.loot||0),0)/initial)):0;};
+    result.storeLoss={grain:lossFraction('granary'),flocks:lossFraction('pen')};
+    const escapeFraction=k=>Math.max(0,Math.min(1,(s.escapedLoot?.[k]||0)/Math.max(1,s.bl.filter(b=>b.t===k).reduce((n,b)=>n+(b.lootMax||0),0))));
+    result.escapedStoreShare={grain:escapeFraction('granary'),flocks:escapeFraction('pen')};
+    // Tactical stores represent the stock exposed to this raid, not every
+    // animal in the nation. Larger raiding bands threaten a greater share.
+    if(opts.raidApproach?.length)result.exposure=Math.min(1,.12+.09*opts.raidApproach.length);
+    result.baseTentLosses=s.bl.filter(b=>b.dead&&b.campTentKey).map(b=>b.campTentKey);
+    result.buildingLosses=s.bl.filter(b=>Number.isInteger(b.structureIndex)).map(b=>({index:b.structureIndex,destroyed:!!b.dead}));
     result.defenses = s.bl.filter(b => Number.isInteger(b.defenseIndex)).map(b => ({
       index: b.defenseIndex, integrity: b.dead ? 0 : Math.max(0, Math.min(1, b.hp / b.max))
     }));
-    result.blurb = t('{win}{p}% of grain and flocks secured{warned} ({d} structures in ruins).', {
+    result.blurb = t(result.exposure!=null?'{win}{p}% of exposed grain and flocks secured{warned} ({d} structures in ruins).':'{win}{p}% of grain and flocks secured{warned} ({d} structures in ruins).', {
       win: win ? t('Raid repelled — ') : t('The raid breaks through — '), p: savedPct,
       warned: (s.contact != null && s.warn != null) ? t(' · warned {n}s before contact', { n: Math.max(0, Math.round(s.contact - s.warn)) }) : '',
       d: destroyed });
@@ -1241,14 +1265,25 @@ function runHostRaid() {
   const edges = [0, 1, 2, 3];
   for (let k = 0; k * 3 < sq.length; k++)
     waves.push({ t: 4 + k * 16, e: edges[k % 4], p: 6 + (k * 7) % 16, u: sq.slice(k * 3, k * 3 + 3) });
+  const approach=Array.isArray(opts.raidApproach)?opts.raidApproach:[];
+  if(approach.length){
+    waves.length=0;
+    const types=['sword','spear','archer'];
+    // Each raiding band becomes two tactical squads on the actual approach.
+    for(let i=0;i<approach.length;i++){
+      const a=approach[i], x=Math.max(-5,Math.min(N+5,C+.5+a.x)),y=Math.max(-5,Math.min(N+5,C+.5+a.y));
+      waves.push({t:i===0?0:i*2,e:0,p:C,u:[types[i%3],types[(i+1)%3]],positions:[[x,y],[x+.4,y+.4]]});
+    }
+  }
   const reserve = opts.reserve ?? 120;
-  const ready = Math.min(reserve, Math.max(120,Math.floor(reserve*.55)));
+  const early=opts.alarm?Math.max(0,Math.min(1,(opts.alarm.distance-8)/10)):.55;
+  const ready = Math.min(reserve, Math.floor(reserve*early));
   newSim(bl, [], 'defend', ready);
   const s = G.sim;
   s.go = false;
   s.reinforcements = reserve - ready;
   G.showW = true;
-  s.waves = waves; s.wt = waves.length; s.weak = (ring[0] && ring[0].x < C) ? 3 : 1;
+  s.waves = waves; s.wt = waves.length; s.raidSquads=waves.reduce((n,w)=>n+w.u.length,0);if(opts.alarm){s.warn=0;s.alert=3;} s.weak = (ring[0] && ring[0].x < C) ? 3 : 1;
   s.storm = opts && opts.storm != null ? !!opts.storm : (lvl >= 1 && Math.random() < .4);
   s.lostA = 0; s.lostD = 0; s.recAmt = 0;
   if (s.storm) say(t('A sandstorm cuts warning range by 40%.'));

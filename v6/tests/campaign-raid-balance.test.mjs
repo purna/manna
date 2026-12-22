@@ -121,3 +121,19 @@ test('tactical squad size cannot cause more campaign deaths than committed men',
  assert.equal(go('tacticalBattleFallen({playerSquadsLost:2,menPerSquad:500},{total:120})'),120);
  assert.equal(go('siegeCampaignReport({kind:"named",foe:{spoils:{livestock:1,silver:2}},men:120},{win:true,playerSquadsLost:2,menPerSquad:500},{total:120}).soulsLost'),120);
 });
+
+test('small raid can lose its entire exposed stock without erasing unexposed stores',()=>{
+ setup();
+ const loss=plain(go('raidPlunderPlan(0,{grain:1,flocks:1},.3)'));
+ assert.deepEqual(loss,{manna:15,silver:10,flocks:5});
+ const actual=plain(go('takeRaidPlunder(0,{grain:1,flocks:1},.3)'));
+ assert.deepEqual(actual,loss);
+ assert.equal(ctx.state.manna,34);
+ assert.equal(sum(ctx.state,'livestock'),11);
+});
+
+test('only escaped loot is recoverable; grain burned in its store is not in the raider camp',()=>{
+ vm.runInContext(functions('06-encounters',['recoverableRaidPlunder']),ctx);
+ const plan=plain(go('recoverableRaidPlunder({manna:10,silver:2,flocks:20},{storeLoss:{grain:.5,flocks:1},escapedStoreShare:{grain:.2,flocks:.25}})'));
+ assert.deepEqual(plan,{manna:4,flocks:5,silver:2});
+});

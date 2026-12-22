@@ -833,7 +833,7 @@ function migrateCamp(site){
   state.campSites.push({ x:CAMP.x, y:CAMP.y, d:state.day });
   if (state.campSites.length > 8) state.campSites.shift();
   const oldX = CAMP.x, oldY = CAMP.y;
-  CAMP.x = target.x; CAMP.y = target.y;
+  CAMP.x = target.x; CAMP.y = target.y; state.ruinedCampTents=[];
   syncWorldExtent();
 
   flattenAt(CAMP.x, CAMP.y, 8.5);

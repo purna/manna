@@ -29,7 +29,8 @@ function normalizeRaidSnapshot(raw,day,N){
   if(raw.alarm&&units.length){
     const d=Number(raw.alarm.distance),source=['tower','sentry','moses','perimeter'].includes(raw.alarm.source)?raw.alarm.source:'perimeter';
     alarm={source,distance:Number.isFinite(d)?clamp(d,0,100):0,level:Math.max(1,Math.min(4,Math.floor(Number(raw.alarm.level)||1))),
-      staffed:Math.max(0,Math.min(400,Math.floor(Number(raw.alarm.staffed)||0)))};
+      staffed:Math.max(0,Math.min(400,Math.floor(Number(raw.alarm.staffed)||0))),monthly:!!raw.alarm.monthly,
+      ...(raw.alarm.priorLoss?{priorLoss:Object.fromEntries(['manna','silver','flocks'].map(k=>[k,Math.max(0,Math.min(10000000,Math.floor(Number(raw.alarm.priorLoss[k])||0)))]))}:{})};
   }
   return {units,alarm,spawned:!!raw.spawned||units.length>0,nightDone:!!raw.nightDone};
 }
@@ -53,7 +54,7 @@ function savePayload(){
     raiderCamp:state.raiderCamp, pendingSiegeRaid:!!state.pendingSiegeRaid, raidSnapshot:raidSaveSnapshot(),
     lastMuster:state.lastMuster || null,
     watchOrder:state.watchOrder || null,
-    structures:structures, score:state.score, speed:state.speed,
+    structures:structures, ruinedCampTents:[...(state.ruinedCampTents||[])], score:state.score, speed:state.speed,
     felled:[...felled],
     explored:[...state.explored],
     monthTracking:state.monthTracking, yearTracking:state.yearTracking, dayTracking:state.dayTracking,
@@ -366,6 +367,8 @@ function applySaveData(data){
   structures = Array.isArray(data.structures)
     ? data.structures.map(normalizeDefenseStructure)
     : [];
+  state.ruinedCampTents=Array.isArray(data.ruinedCampTents)?data.ruinedCampTents.filter(k=>typeof k==='string'&&/^\d+,\d+$/.test(k)).slice(0,240):[];
+  if(state.ruinedCampTents.length){const ruined=new Set(state.ruinedCampTents);campTents=campTents.filter(st=>!ruined.has(Math.round(st.x)+','+Math.round(st.y)));}
   felled = new Set(Array.isArray(data.felled) ? data.felled.filter(k => typeof k === 'string') : []);
   const restoredRaid=normalizeRaidSnapshot(data.raidSnapshot,state.day,N);
   raiders=restoredRaid.units; state.raidAlarm=restoredRaid.alarm; state.raidDefense=null;

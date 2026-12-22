@@ -279,5 +279,6 @@
   "Currently staffed: {staffed} / capacity {capacity}.": "Currently staffed: {staffed} / capacity {capacity}.",
   "{name} upgraded to level {n}. Capacity: {companies}; range: {range} tiles.": "{name} upgraded to level {n}. Capacity: {companies}; range: {range} tiles.",
   "Staffed: {staffed} / capacity {capacity} from Watch duty. Unstaffed defenses provide no active protection.": "Staffed: {staffed} / capacity {capacity} from Watch duty. Unstaffed defenses provide no active protection.",
-  "Level {n}, {companies}, range {range} tiles": "Level {n}, {companies}, range {range} tiles"
+  "Level {n}, {companies}, range {range} tiles": "Level {n}, {companies}, range {range} tiles",
+  "Defend with the standing watch without additional supplies.": "Defend with the standing watch without additional supplies."
 }

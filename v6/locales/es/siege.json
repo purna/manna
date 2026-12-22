@@ -239,5 +239,15 @@
   "Raiders were intercepted before reaching the camp.": "Los saqueadores fueron interceptados antes de llegar al campamento.",
   "No early warning was recorded.": "No se registró ningún aviso temprano.",
   "Raiders have reached the camp — deploy or order troops, then Resume": "Los saqueadores han llegado al campamento: despliega u ordena tropas y después reanuda",
-  "Camp alarm: raiders spotted {n} metres away.": "Alarma del campamento: saqueadores avistados a {n} metros."
+  "Camp alarm: raiders spotted {n} metres away.": "Alarma del campamento: saqueadores avistados a {n} metros.",
+  "The raiders break and flee from the defenders!": "¡Los asaltantes rompen filas y huyen de los defensores!",
+  "Tents destroyed": "Tiendas destruidas",
+  "Flock pens destroyed": "Corrales destruidos",
+  "Grain stores destroyed": "Graneros destruidos",
+  "Tents still burning": "Tiendas aún en llamas",
+  "Already lost at the alarm (included above)": "Ya perdido al sonar la alarma (incluido arriba)",
+  "Exposed grain and flocks secured: {p}%": "Grano y rebaños expuestos protegidos: {p}%",
+  "{win}{p}% of exposed grain and flocks secured{warned} ({d} structures in ruins).": "{win}{p}% del grano y los rebaños expuestos protegidos{warned} ({d} estructuras en ruinas).",
+  "Recoverable from the raider camp": "Recuperable del campamento asaltante",
+  "Burned or scattered stores cannot be reclaimed.": "Los suministros quemados o dispersados no se pueden recuperar."
 }

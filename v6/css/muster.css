@@ -442,6 +442,8 @@
 .collection-card-head strong{font-size:22px;color:var(--bar);font-variant-numeric:tabular-nums}
 .collection-card small,.collection-axis{font-size:11px;color:#cbb894}
 .collection-bars{display:flex;height:88px;gap:2px;align-items:stretch;border-bottom:1px solid #e8b84a66;margin:12px 0 4px;background:repeating-linear-gradient(to top,transparent 0,transparent calc(25% - 1px),#e8b84a16 calc(25% - 1px),#e8b84a16 25%)}
+.collection-chart{position:relative;height:110px;margin:12px 0 4px}
+.collection-chart canvas{width:100%!important;height:100%!important}
 .collection-column{flex:1;min-width:0;display:flex;align-items:flex-end}
 .collection-bar{width:100%;height:var(--height);background:var(--bar);border-radius:2px 2px 0 0;opacity:.9}
 .collection-bar.zero{height:2px;opacity:.7}.collection-bar.missing{height:2px;background:#cbb89450;opacity:.65}

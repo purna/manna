@@ -57,7 +57,7 @@ function writeRegistry(root, registry, version){
     try{unlinkSync(temp)}catch(error){if(error.code!=='ENOENT')throw error;}
   }
 }
-export function changeRegistry({command, file, id, replace=false, dryRun=false, root=ROOT, version}){
+export function changeRegistry({command, file, scene:payload, batch, id, replace=false, dryRun=false, root=ROOT, version}){
   // Historical isolated fixtures can still exercise the v5 registry. The
   // actual repository never silently falls back from its current version.
   const target=version||(root!==ROOT&&!existsSync(path.join(root,registryPath(DEFAULT_VERSION)))&&existsSync(path.join(root,registryPath('v5')))?'v5':DEFAULT_VERSION);
@@ -68,10 +68,13 @@ export function changeRegistry({command, file, id, replace=false, dryRun=false, 
   if(command==='list')return {command,version:target,registry:before.registry,summaries:before.summaries,affected:before.affected};
   let scenes=registry.scenes,siteId;
   if(command==='import'){
-    const scene=validateAuthoredSite(readJSON(path.resolve(file)),base,root);
-    siteId=scene.siteId;
-    if(scenes.some(s=>s.siteId===siteId)&&!replace) throw Error('Scene '+siteId+' already exists; use --replace to update it deliberately.');
-    scenes=[...scenes.filter(s=>s.siteId!==siteId),scene];
+    const inputs=batch??[payload??readJSON(path.resolve(file))];
+    if(!Array.isArray(inputs)||inputs.length<1||inputs.length>100)throw Error('Choose 1–100 edited terrain scenes.');
+    const incoming=inputs.map(scene=>validateAuthoredSite(scene,base,root)),ids=new Set(incoming.map(scene=>scene.siteId));
+    if(ids.size!==incoming.length)throw Error('Duplicate location in batch.');
+    siteId=incoming.length===1?incoming[0].siteId:incoming.length+' edited locations';
+    if(scenes.some(s=>ids.has(s.siteId))&&!replace) throw Error('A scene already exists; use --replace to update it deliberately.');
+    scenes=[...scenes.filter(s=>!ids.has(s.siteId)),...incoming];
   }else if(command==='remove'){
     siteId=id;
     if(!scenes.some(s=>s.siteId===siteId))throw Error('Scene '+siteId+' is not registered.');

@@ -56,8 +56,8 @@ window.MannaLocationSources = (() => {
     ),
     sinai: record(
       "Mount Sinai or Horeb is the sacred mountain associated in Exodus with the covenant and the giving of the Law. Jebel Musa in southern Sinai, near Saint Catherine's Monastery, is an important traditional identification.",
-      [verse("Exodus","19"),verse("Exodus","20"),verse("Exodus","24"),n33("15-16"),link("Saint Catherine Area · UNESCO World Heritage","https://whc.unesco.org/en/list/954/")],
-      "Jebel Musa is a traditional holy site, not a proven identification of the mountain in the Exodus account; the viewer may show alternative route hypotheses."
+      [verse("Exodus","19"),verse("Exodus","20"),verse("Exodus","24"),n33("15-16"),link("Saint Catherine Area · UNESCO World Heritage","https://whc.unesco.org/en/list/954/"),link("Jabal al-Lawz range · Saudipedia","https://saudipedia.com/en/jabal-al-lawz"),link("Google Earth · Jebel Musa summit","https://earth.google.com/web/search/Jebel%20Musa%2C%20Saint%20Catherine%2C%20Egypt"),link("Google Earth · Jabal al-Lawz range","https://earth.google.com/web/search/Jabal%20al-Lawz%2C%20Saudi%20Arabia")],
+      "Jebel Musa is a traditional holy site, not a proven identification of the mountain in the Exodus account; the viewer may show alternative route hypotheses. The prominent game summit is inspired by the real Jebel Musa and Jabal al-Lawz ranges, not a surveyed elevation model."
     ),
     kibroth: record(
       "Kibroth-hattaavah is named in the narrative about the craving for meat, the arrival of quail, and a plague. The itinerary subsequently places Hazeroth after this camp.",
@@ -95,8 +95,8 @@ window.MannaLocationSources = (() => {
     "ezion-geber": record("The itinerary leads from Abronah to Ezion-Geber and then to the Wilderness of Zin at Kadesh. Other biblical passages associate Ezion-Geber with Elath and the southern Red Sea/Arabah setting.",[n33("35-36"),verse("Deuteronomy","2:8"),verse("1 Kings","9:26")],"The Tell el-Kheleifeh candidate and exact ancient campsite remain debated. The game uses an illustrative coastal landscape."),
     hor: record(
       "Mount Hor lies on the border of Edom in the Numbers narrative and is associated with Aaron's death and the succession of Eleazar. Jabal Harun near Petra is revered in later Jewish, Christian and Islamic traditions.",
-      [verse("Numbers","20:22-29"),n33("37-39"),link("Mount Aaron archaeological research · University of Helsinki","https://375humanistia.helsinki.fi/en/jaakko-frosen/archaeological-digs-at-mount-aaron-in-petra")],
-      "Jabal Harun is a traditional identification of Mount Hor and Aaron's burial place, not archaeological proof of the biblical event."
+      [verse("Numbers","20:22-29"),n33("37-39"),link("Mount Aaron archaeological research · University of Helsinki","https://375humanistia.helsinki.fi/en/jaakko-frosen/archaeological-digs-at-mount-aaron-in-petra"),link("Jabal Harun summit · Visit Petra","https://www.visitpetra.jo/en/Location/76"),link("Google Earth · Jabal Harun","https://earth.google.com/web/search/Jabal%20Harun%2C%20Petra%2C%20Jordan")],
+      "Jabal Harun is a traditional identification of Mount Hor and Aaron's burial place, not archaeological proof of the biblical event. The game uses an illustrative summit and terraced approaches."
     ),
     zalmona: record("Zalmonah, sometimes written Zalmona, occurs in the itinerary after Mount Hor and before Punon. Its exact modern location and terrain are not established.",[n33("41-42")],itinerary),
     punon: record("Punon is a stop between Zalmonah and Oboth in the Numbers itinerary. Biblical geography places the late journey in the Edom and Moab region, but Numbers does not describe this camp's landscape.",[n33("42-43")],itinerary),
@@ -122,8 +122,8 @@ window.MannaLocationSources = (() => {
     ),
     nebo: record(
       "Numbers names the Abarim mountains facing Nebo, and Deuteronomy recounts Moses ascending from the Plains of Moab to a viewpoint from which he could see the land of Canaan. Modern Mount Nebo in Jordan preserves that tradition.",
-      [verse("Numbers","27:12-14"),n33("47-48"),verse("Deuteronomy","34:1-6"),link("Mount Nebo · Jordan Tourism Board","https://international.visitjordan.com/wheretogo/mount-nebo/")],
-      "Mount Nebo is a traditional geographical reference, not proof of the precise biblical viewpoint."
+      [verse("Numbers","27:12-14"),n33("47-48"),verse("Deuteronomy","34:1-6"),link("Mount Nebo · Jordan Tourism Board","https://international.visitjordan.com/wheretogo/mount-nebo/"),link("Ras Siyagha and the summit · Custody of the Holy Land","https://mountneboonline.com/en/visit"),link("Google Earth · Mount Nebo","https://earth.google.com/web/search/Mount%20Nebo%2C%20Jordan")],
+      "Mount Nebo is a traditional geographical reference, not proof of the precise biblical viewpoint. The game uses a lower illustrative ridge and summit rather than surveyed heights."
     ),
     "yam-suf": record(
       "The sea crossing is the account of Israel's departure from Egyptian pursuit and passage through the waters. The Hebrew name Yam Suf is often translated Sea of Reeds or Red Sea; its geographical identification has several competing interpretations.",

@@ -237,7 +237,44 @@ function stepperButton(type,tribe,key,delta,enabled,label){
 }
 
 /* The forecast separates communal stores from household contributions and
-   distinguishes possible new construction from already stored defenses. */
+   distinguishes possible new construction from already stored defenses.
+   Charts are drawn with Chart.js (vendored at plugins/chart.umd.js): one simple
+   animated bar chart per resource. When the library is unavailable the old
+   hand-rolled CSS bars are used instead. */
+let collectionCharts=[];
+let collectionChartDefs=[];
+function destroyCollectionCharts(){for(const c of collectionCharts)c.destroy();collectionCharts=[]}
+function initCollectionCharts(root){
+  destroyCollectionCharts();
+  if(!root||typeof window==='undefined'||!window.Chart||!collectionChartDefs.length)return;
+  const font=getComputedStyle(document.body).fontFamily||'inherit';
+  Chart.defaults.font.family=font;
+  Chart.defaults.color='#d8c99a';
+  for(const def of collectionChartDefs){
+    const cv=root.querySelector('canvas[data-collection-chart="'+def.index+'"]');
+    if(!cv)continue;
+    collectionCharts.push(new Chart(cv,{
+      type:'bar',
+      data:{labels:def.buckets.map(b=>def.label(b.day)),
+        datasets:[{data:def.data,backgroundColor:def.color,borderRadius:3,maxBarThickness:26}]},
+      options:{
+        responsive:true,maintainAspectRatio:false,
+        animation:{duration:650,easing:'easeOutQuart'},
+        plugins:{
+          legend:{display:false},
+          tooltip:{displayColors:false,callbacks:{
+            title:items=>def.label(def.buckets[items[0].dataIndex].day),
+            label:ctx=>def.buckets[ctx.dataIndex].recorded?def.format(def.values[ctx.dataIndex]):t('Not recorded')
+          }}
+        },
+        scales:{
+          x:{grid:{display:false},border:{color:'rgba(232,184,74,.25)'},ticks:{maxRotation:0,autoSkip:true,maxTicksLimit:8,font:{size:10}}},
+          y:{beginAtZero:true,grid:{color:'rgba(247,232,191,.08)'},border:{display:false},ticks:{font:{size:10},callback:v=>def.format(v)}}
+        }
+      }
+    }));
+  }
+}
 function collectionHistoryHTML(){
   const range = musterHistoryRange;
   const buckets = collectionHistoryBuckets(range,state.day,state.collectionHistory);
@@ -245,13 +282,25 @@ function collectionHistoryHTML(){
     range === 'year' ? t('Month {m}',{m:monthOfYear(day)}) :
     t('Y{y} M{m} D{d}',{y:yearOfMonth(day),m:monthOfYear(day),d:dayOfMonth(day)});
   const format = n => n.toLocaleString(typeof I18N !== 'undefined' ? I18N.locale : 'en');
+  // bar colours — keep in sync with the --bar values in css/muster.css
+  const BAR_COLORS={manna:'#e7bd65',water:'#7fc4e8',wood:'#c99a5a',stone:'#b7b7aa',wool:'#e7dbbf'};
+  collectionChartDefs=[];
   const labels = TRIBE_RESOURCES.map(k=>k==='manna'?foodLabel():t(k[0].toUpperCase()+k.slice(1)));
   const recorded = buckets.reduce((sum,b)=>sum+b.recorded,0);
   const controls = [['days','Last 7 game days'],['year','This year · monthly'],['journey','Whole journey · yearly']]
     .map(([id,name])=>'<button type="button" data-history-range="'+id+'" aria-pressed="'+(id===range)+'">'+t(name)+'</button>').join('');
-  const cards = labels.map((name,i)=>{
+  const cards=labels.map((name,i)=>{
     const values=buckets.map(b=>b.totals[i]);
-    const max=Math.max(1,...values), total=values.reduce((s,n)=>s+n,0);
+    const total=values.reduce((s,n)=>s+n,0);
+    const color=BAR_COLORS[TRIBE_RESOURCES[i]]||'#e7bd65';
+    if(typeof window!=='undefined'&&window.Chart){
+      collectionChartDefs.push({index:i,buckets,values,label,format,color,
+        data:values.map((v,j)=>buckets[j].recorded?v:null)});
+      return '<div class="collection-card collection-'+TRIBE_RESOURCES[i]+'"><div class="collection-card-head"><b>'+name+'</b><strong>'+format(total)+'</strong></div>'+
+        '<small>'+t('Collected total')+' · '+t('Peak {n}',{n:format(Math.max(...values))})+'</small>'+
+        '<div class="collection-chart"><canvas data-collection-chart="'+i+'"></canvas></div></div>';
+    }
+    const max=Math.max(1,...values);
     const bars=buckets.map((b,j)=>{
       const amount=values[j];
       const tip=label(b.day)+': '+(b.recorded?format(amount):t('Not recorded'));
@@ -275,7 +324,9 @@ function selectMusterStoresView(view, range){
   if (!['forecast','history'].includes(view)) return;
   musterStoresView=view;
   if (['days','year','journey'].includes(range)) musterHistoryRange=range;
+  destroyCollectionCharts();
   $('musterSupplies').innerHTML=musterForecastHTML(musterNeeds());
+  if(musterStoresView==='history')initCollectionCharts($('musterSupplies'));
   const selector=range?'[data-history-range="'+range+'"]':'[data-stores-view="'+(view==='history'?'forecast':'history')+'"]';
   $('musterSupplies').querySelector(selector)?.focus({preventScroll:true});
   if (!range) $('rolesOverlay').querySelector('.roles-body').scrollTop=0;
@@ -450,8 +501,10 @@ function renderRoleMuster(){
   }
   $('roleAssignmentStatus').textContent = '';
   $('roleSummary').hidden = !overview;
-  if (overview) $('musterSupplies').innerHTML = musterForecastHTML(needs);
   if (overview){
+    destroyCollectionCharts();
+    $('musterSupplies').innerHTML = musterForecastHTML(needs);
+    if(musterStoresView==='history')initCollectionCharts($('musterSupplies'));
     // The summary chips double as column keys: each carries its role's icon
     // and clicking one spotlights that column in the tribe table below
     // (the same toggle as the table's own header icons).
@@ -679,6 +732,7 @@ function openDailyRoles(force = false, tribe = null){
   musterTribeTab = 'work';
   musterOverviewTab = 'tribes';
   musterStoresView = 'forecast';
+  destroyCollectionCharts();
   musterPriority = '';
   musterPriorityNotice = '';
   $('raidOverlay').classList.remove('open');

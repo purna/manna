@@ -1,4 +1,4 @@
-/* GENERATED v3 adapter — run scripts/build-locations-v3-engines.py */
+/* Maintained v3 editor adapter: shared terrain data and sculpt/paint controls. */
 /* Fullscreen 3D location scenes - Desert Outpost engine (extracted from Desert Outpost_v11.html)
    Terrain, vegetation, dunes, water and neighbourhood labels are driven by the
    real world GRID around each site (window.GRID, 108x108 biome characters). */
@@ -19,7 +19,8 @@ const bioParam=k=>k==="amp"?AMPEX:k==="grass"?GRASEX:k==="rock"?ROCEX:WATEX;
 const gridChar=(cx,cz)=>{const E=(CURSITE&&window.SCENE_BIOME_EDITS)?window.SCENE_BIOME_EDITS[CURSITE.id]:null;if(E){const v=E[(cx-CURSITE.gx)+","+(cz-CURSITE.gy)];if(v)return v}const row=WGRID()[cz];return row?(row[cx]||"D"):"D"};
 const clampCell=v=>Math.max(0,Math.min(107,v));
 const LGRID=(cx,cz)=>CURSITE.wfc?window.MannaLocationWFC.codeAt(CURSITE.wfc,cx-CURSITE.gx,cz-CURSITE.gy):gridChar(clampCell(cx),clampCell(cz));
-const manualWorldLevel=(x,z)=>CURSITE.wfc?window.MannaLocationWFC.levelAt(CURSITE.wfc,Math.floor(x/4),Math.floor(z/4)):null;
+const sharedSample=(x,z)=>CURSITE.wfc?window.MannaLocationWFC.worldSample(CURSITE.wfc,x===CURSITE.wfc.size*2?x-1e-7:x,z===CURSITE.wfc.size*2?z-1e-7:z):null;
+const manualWorldLevel=(x,z)=>sharedSample(x,z)?.level??null;
 const manualTileLevel=(x,z)=>manualWorldLevel(x-N/2,z-N/2);
 function hashStr(s){let h=9;for(let i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),387420489);return(h>>>0)%99991}
 
@@ -52,8 +53,8 @@ const R=new THREE.WebGLRenderer({antialias:!LOWDEV,powerPreference:'high-perform
 const S=new THREE.Scene();S.background=new THREE.Color(0xf0d7a4);
 const C=new THREE.OrthographicCamera();
 let yaw=PI/4,yawT=PI/4,zoom=.85;const tgt={x:0,z:.5};
-function proj(){const w2=HOST?HOST.clientWidth:innerWidth,h2=HOST?HOST.clientHeight:innerHeight;if(w2&&h2)R.setSize(w2,h2);const a=(w2||16)/(h2||9),v=9.5/zoom;Object.assign(C,{left:-v*a,right:v*a,top:v,bottom:-v,near:.1,far:120});C.updateProjectionMatrix()}
-function cam(){yaw+=(yawT-yaw)*.14;const d=40,el=.6155;C.position.set(tgt.x+Math.cos(yaw)*Math.cos(el)*d,Math.sin(el)*d,tgt.z+Math.sin(yaw)*Math.cos(el)*d);C.lookAt(tgt.x,0,tgt.z)}
+function proj(){const w2=HOST?HOST.clientWidth:innerWidth,h2=HOST?HOST.clientHeight:innerHeight;if(w2&&h2)R.setSize(w2,h2);const a=(w2||16)/(h2||9),v=9.5/zoom;Object.assign(C,{left:-v*a,right:v*a,top:v,bottom:-v,near:.1,far:240});C.updateProjectionMatrix()}
+function cam(){yaw+=(yawT-yaw)*.14;const d=100,el=.6155;C.position.set(tgt.x+Math.cos(yaw)*Math.cos(el)*d,Math.sin(el)*d,tgt.z+Math.sin(yaw)*Math.cos(el)*d);C.lookAt(tgt.x,0,tgt.z)}
 const hemi=new THREE.HemisphereLight(0xfff0d6,0xb08a5a,.8);S.add(hemi);
 const moon=new THREE.DirectionalLight(0x8fa8ff,0);moon.position.set(-12,16,-8);S.add(moon);
 const sun=new THREE.DirectionalLight(0xffe2b0,.95);sun.position.set(18,16,8);sun.castShadow=true;sun.shadow.mapSize.set(3072,3072);sun.shadow.bias=-.0006;sun.shadow.normalBias=.05;
@@ -94,12 +95,10 @@ const hl=[],mesa=[],dcl=[],tribeAt=new Map();let HG=null;const S6=LOWDEV?4:6,NS6
 function hgAt(x,z){const u=Math.max(0,Math.min(NS6,(x+N/2)*S6)),v=Math.max(0,Math.min(NS6,(z+N/2)*S6)),i=Math.min(NS6-1,Math.floor(u)),j=Math.min(NS6-1,Math.floor(v)),fu=u-i,fv=v-j;
   return(HG[j*NV+i]*(1-fu)+HG[j*NV+i+1]*fu)*(1-fv)+(HG[(j+1)*NV+i]*(1-fu)+HG[(j+1)*NV+i+1]*fu)*fv}
 // click picking: march the view ray down onto the heightfield (the ground mesh has too many triangles to raycast on every mouse move)
-function terrainHit(r){const o=r.origin,d=r.direction,step=.2;let t=0;
-  for(let i=0;i<800;i++){const x=o.x+d.x*t,y=o.y+d.y*t,z=o.z+d.z*t;
-    if(Math.abs(x)<N/2+2&&Math.abs(z)<N/2+2&&y<=hgAt(x,z)){let a=Math.max(0,t-step),b=t;for(let k=0;k<10;k++){const m=(a+b)/2;if(o.y+d.y*m<=hgAt(o.x+d.x*m,o.z+d.z*m))b=m;else a=m}return new THREE.Vector3(o.x+d.x*b,o.y+d.y*b,o.z+d.z*b)}
-    t+=step}return null}
+function terrainHit(r){const p=window.MannaLocationWFC.pickWorld(r.origin,r.direction,whAt,(CURSITE.wfc?.size||40)*2);return p?new THREE.Vector3(p.x,p.y,p.z):null}
 // pick: unproject a mouse position onto the heightfield (near-plane origin so tall peaks cannot trap the march)
-function pickAt(cx,cy){if(!HOST)return null;const r=HOST.getBoundingClientRect();if(!r.width||!r.height)return null;
+function pickAt(cx,cy){if(!HOST)return null;const r=R.domElement.getBoundingClientRect();if(!r.width||!r.height)return null;
+ C.updateMatrixWorld(true);
  const ndx=(cx-r.left)/r.width*2-1,ndy=-((cy-r.top)/r.height*2-1);
  const o=new THREE.Vector3(ndx,ndy,-1).unproject(C),d=new THREE.Vector3();C.getWorldDirection(d);
  const h=terrainHit({origin:o,direction:d});return h?{x:h.x,z:h.z}:null}
@@ -201,6 +200,10 @@ function gen(){
       for(const[a,b]of dn.cells){const xa=a-N/2,za=b-N/2;m+=(dcl[a][b]?1.35:1)*(Phi((xa+1-x)/.3)-Phi((xa-x)/.3))*(Phi((za+1-z)/.3)-Phi((za-z)/.3))}
       if(m<.02)continue;const tt=sm(-.45,.45,((x-cxm)*DWX+(z-czm)*DWZ)/Rd),hh=Hd*(sm(.15,.95,m)*(1-tt)+sm(.32,.85,m)*tt);DHV[iz*NV+ix]=Math.max(DHV[iz*NV+ix],hh)}}
   for(let k=0;k<DHV.length;k++)HG[k]+=DHV[k];
+  if(CURSITE.wfc)for(let iz=0;iz<NV;iz++)for(let ix=0;ix<NV;ix++){
+    const x=ix/S6-N/2,z=iz/S6-N/2,q=sharedSample(x,z);
+    if(q)HG[iz*NV+ix]=q.wet?G-.06:G+LV*q.relief;
+  }
   for(let x=0;x<N;x++){FD[x]=[];for(let z=0;z<N;z++){TH[x][z]=HG[(z*S6+S6/2)*NV+x*S6+S6/2];let mn=1e9;
     for(const[a,b]of[[1,1],[5,1],[1,5],[5,5],[3,1],[1,3],[5,3],[3,5]].map(([p,q])=>[Math.round(p*S6/6),Math.round(q*S6/6)]))mn=Math.min(mn,HG[(z*S6+b)*NV+x*S6+a]);FD[x][z]=Math.max(0,TH[x][z]-mn)}}
   // vertex colours: smooth blend of tile colours (sand, grass, pond...), steep slopes turn sandstone, concave cliff feet darken (scree / ambient shade), convex lips lighten
@@ -224,8 +227,9 @@ function gen(){
     .replace('#include <color_fragment>','#include <color_fragment>\nfloat slp=1.0-clamp(normalize(vWN).y,0.0,1.0);float flatW=1.0-smoothstep(0.10,0.38,slp);\nfloat rp=sin((vWP.x*0.85+vWP.z*0.53)*15.0+vWP.y*14.0+vn(vWP.xz*1.6)*5.5)*0.5+0.5;\nfloat rmask=1.0-smoothstep(0.58,0.70,vn(vWP.xz*0.13+vec2(7.3,2.1)));\nfloat gW=smoothstep(0.03,0.12,diffuseColor.g-diffuseColor.r);\nfloat rm2=max(rmask,gW);\nfloat rip=mix(1.0,mix(mix(0.925,0.80,gW),mix(1.035,1.10,gW),rp*rp),rm2)*mix(0.97,1.03,vn(vWP.xz*0.3));\ndiffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(1.10,1.06,0.82),rp*rp*gW*0.55*flatW);\nfloat grain=mix(0.985,0.955+0.09*h21(floor(vWP.xz*70.0)),0.35+0.65*rm2);\nfloat st=sin(vWP.y*30.0+vn(vec2((vWP.x+vWP.z)*2.5,vWP.y*5.0))*3.0)*0.5+0.5;\nfloat streak=vn(vec2((vWP.x+vWP.z)*6.0,vWP.y*1.5));\nfloat rock=mix(0.80,1.07,st)*mix(0.86,1.04,streak);\nfloat cm=smoothstep(0.60,0.70,vn(vWP.xz*0.07+vec2(31.0,17.0)))*(1.0-gW);\nfloat cr=1.0;if(cm>0.01){cr=smoothstep(0.0,0.07,cellD(vWP.xz*3.2));}\nfloat crk=mix(1.0,mix(0.58,1.0,cr)*0.97,cm);\ndiffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(1.05,0.95,0.86),cm*flatW);\ndiffuseColor.rgb*=mix(rock,rip*grain*crk,flatW);')};
   const gLite=sh=>{gFull(sh);sh.fragmentShader=sh.fragmentShader.replace(/float cm=[^\n]*/,'float cm=0.0;').replace(/float cr=[^\n]*/,'float cr=1.0;').replace(/float grain=[^\n]*/,'float grain=1.0;')};groundShaders.full=gFull;groundShaders.lite=gLite;gmat.onBeforeCompile=TIERS[tier].lite?gLite:gFull;
   const gm=new THREE.Mesh(gg,gmat);
-  // sand skirt round the map edge; sea rims get a water apron so the sea runs out past the tile edge
-  {const sp=[],sc2=[],c0=hx(0xb89a62),WT=G-.06,OUT=52,put=(v,c)=>{sp.push(v[0],v[1],v[2]);sc2.push(c[0],c[1],c[2])},
+  // Standalone terrain only. The shared five-by-five mesh owns the entire
+  // parcel in edit mode, so a centre-grid apron would overlap it and z-fight.
+  if(!CURSITE.wfc){const sp=[],sc2=[],c0=hx(0xb89a62),WT=G-.06,OUT=52,put=(v,c)=>{sp.push(v[0],v[1],v[2]);sc2.push(c[0],c[1],c[2])},
     quad=(A,B,Cc,D,col)=>{put(A,col);put(B,col);put(Cc,col);put(Cc,col);put(B,col);put(D,col)},
     seg=(h1,px,pz,h2,qx,qz)=>{for(const[a,b,c]of[[px,h1,pz],[px,-.05,pz],[qx,h2,qz],[qx,h2,qz],[px,-.05,pz],[qx,-.05,qz]])put([a,b,c],c0)},
     apron=(px,pz,qx,qz,wx,wz,ux,uz)=>{const c1=hx(hash(Math.round(px*7+pz*3),4)<.5?0x4a9ab8:0x5aa6c2);
@@ -240,7 +244,7 @@ function gen(){
     if(wetT(N-1,ti))apron(N/2,a,N/2,b,N/2+OUT,a,N/2+OUT,b);else seg(hAt(NS6,t2),N/2,a,hAt(NS6,t2+1),N/2,b)}
    const sgg=new THREE.BufferGeometry();sgg.setAttribute('position',new THREE.Float32BufferAttribute(sp,3));sgg.setAttribute('color',new THREE.Float32BufferAttribute(sc2,3));sgg.computeVertexNormals();
    GR.add(new THREE.Mesh(sgg,new THREE.MeshStandardMaterial({vertexColors:true,roughness:1,side:THREE.DoubleSide})))}
-  groundMesh=gm;gm.receiveShadow=true;gm.castShadow=true;GR.add(gm);
+  groundMesh=gm;gm.receiveShadow=true;gm.castShadow=true;if(!CURSITE.wfc)GR.add(gm);
   // tent count follows the size of the population (site capacity): up to 1000 tents filling the central pane
   const nT=SHOW_TAB?Math.max(8,Math.min(1000,Math.round((CURSITE.capacity||60000)/2600))):0;
   M3NT={want:nT,placed:0};
@@ -523,7 +527,7 @@ function build(){
 }
 const cv=R.domElement;let pd=null,wasDrag=false;
 function panBy(dx,dy){const s=2*(9.5/zoom)/(HOST?HOST.clientHeight:innerHeight),rx=Math.sin(yaw),rz=-Math.cos(yaw),fx=-Math.cos(yaw),fz=-Math.sin(yaw);
-  tgt.x+=-rx*dx*s+fx*dy*s/.577;tgt.z+=-rz*dx*s+fz*dy*s/.577;const m=N*1.4;tgt.x=Math.max(-m,Math.min(m,tgt.x));tgt.z=Math.max(-m,Math.min(m,tgt.z))}
+  tgt.x+=-rx*dx*s+fx*dy*s/.577;tgt.z+=-rz*dx*s+fz*dy*s/.577;const m=WHALF;tgt.x=Math.max(-m,Math.min(m,tgt.x));tgt.z=Math.max(-m,Math.min(m,tgt.z))}
 
 let mt=0;function say(t){const m=$('msg');m.textContent=t;m.style.opacity=1;clearTimeout(mt);mt=setTimeout(()=>m.style.opacity=0,3000)}
 // ---- flocks of sheep and goats
@@ -548,7 +552,7 @@ const DAY=100,HOME=new Set(['tohome','enter','sleep','leave']);let dayT=12,lastD
 const SK=[[0,0xf4c49a,0xffd9b8,0x8a6a50,0xffb070,.4,.42],[.12,0xe9d3a6,0xf2e2c6,0xa88a5c,0xffd9a8,.62,.5],[.4,0xe2d2a8,0xe8dcc0,0xa48a60,0xffe0b0,.55,.42],[.7,0xe8cd9c,0xf0dcba,0xa88a5c,0xffd098,.58,.46],[.82,0xe8a070,0xffb890,0x6a5060,0xff9a55,.5,.42],[.92,0x1a2342,0x3a4a7a,0x1a1a2a,0x8fa8ff,0,.3],[.97,0x5a4a70,0x7a6a98,0x2a2030,0xffb070,0,.38],[1,0xf4c49a,0xffd9b8,0x8a6a50,0xffb070,.4,.42]];
 const _c1=new THREE.Color(),_c2=new THREE.Color();
 function skyAt(fr){let i=0;while(i<SK.length-2&&fr>=SK[i+1][0])i++;const a=SK[i],b=SK[i+1],u=Math.max(0,Math.min(1,(fr-a[0])/(b[0]-a[0]))),mix=k=>_c1.set(a[k]).lerp(_c2.set(b[k]),u);
-  S.background.copy(mix(1));hemi.color.copy(mix(2));hemi.groundColor.copy(mix(3));sun.color.copy(mix(4));
+  if(CURSITE.wfc)S.background.setHex(0x160f09);else S.background.copy(mix(1));hemi.color.copy(mix(2));hemi.groundColor.copy(mix(3));sun.color.copy(mix(4));
   const vis=Math.min(1,Math.max(0,(fr-.02)/.08),Math.max(0,(.88-fr)/.1)),ang=Math.min(PI,Math.max(0,(fr-.02)/.86*PI));
   sun.intensity=(a[5]+(b[5]-a[5])*u)*vis;hemi.intensity=a[6]+(b[6]-a[6])*u;sun.position.set(Math.cos(ang)*22,4+Math.sin(ang)*15,9);
   moon.intensity=.34*(fr>=.8?Math.min(1,(fr-.8)/.1):Math.max(0,(.08-fr)/.08))}
@@ -659,7 +663,7 @@ function windName(){const from=(wind.a+PI)*180/PI,i=((Math.round(from/45)%8)+8)%
 // ---- pillars of fire and cloud on the map edge: 3D models plus particle sprites, leaning with the wind
 // ---- NEIGHBOURING GRIDS: the WCELLS x WCELLS block of 32x32 grids around the camp (low resolution, 3 samples a tile), with Mount Sinai in the northern grid
 // the neighbouring world ring: WCELLS x WCELLS grids of 32x32 tiles around the camp
-const WCELLS=LOWDEV?4:5,WHALF=N*WCELLS/2,WS=LOWDEV?2:3,WN=N*WCELLS,WNV=WN*WS+1,SINX=6,SINZ=-N-1,SINR=13.5,SINH=12,JUMP2=1.9;
+const WCELLS=5,WHALF=N*WCELLS/2,WS=LOWDEV?2:3,WN=N*WCELLS,WNV=WN*WS+1,SINX=6,SINZ=-N-1,SINR=13.5,SINH=12,JUMP2=1.9;
 const WRG=new THREE.Group(),GRIDS=new THREE.Group();S.add(WRG,GRIDS);let NH=null,SINP=[],SIN=null,PB=[0,0,0,0];
 // ring cache: the low-res neighbour world is expensive to rebuild and does not depend on
 // interior sculpting, so keep the last two rings (ring ground geometry + instanced decor)
@@ -669,17 +673,17 @@ function vn2(x,z){const i=Math.floor(x),j=Math.floor(z),fx=x-i,fz=z-j,u=fx*fx*(3
 // per grid character, blended between grid centres: hill amplitude, grass, bare rock (rows north to south, columns west to east)
 function bio(k,x,z){const T=bioParam(k),fx=(x-2.5)/4+CURSITE.gx,fz=(z-2.5)/4+CURSITE.gy,ix=Math.floor(fx),iz=Math.floor(fz),fu=sst(0,1,fx-ix),fv=sst(0,1,fz-iz);
   // ring cells inside the wfc window keep the wfc code (continuity with the playable cell); beyond it the
-  // real world GRID decides (the wfc grid is only 28x28 and codeAt clamps to its edge, which smeared
+  // real world GRID decides (the wfc grid is finite and codeAt clamps to its edge, which smeared
   // edge cells outward and turned open sea into flat land)
-  const gv=(ci,cj)=>{const dx=ci-CURSITE.gx,dz=cj-CURSITE.gy,w=(CURSITE.wfc&&window.MannaLocationWFC&&dx>=-13&&dx<=13&&dz>=-13&&dz<=13)?window.MannaLocationWFC.codeAt(CURSITE.wfc,dx,dz):gridChar(clampCell(ci),clampCell(cj));return T[w]||0};
+  const gv=(ci,cj)=>{const dx=ci-CURSITE.gx,dz=cj-CURSITE.gy,w=(CURSITE.wfc&&window.MannaLocationWFC&&dx>=-CURSITE.wfc.size/2&&dx<CURSITE.wfc.size/2&&dz>=-CURSITE.wfc.size/2&&dz<CURSITE.wfc.size/2)?window.MannaLocationWFC.codeAt(CURSITE.wfc,dx,dz):gridChar(clampCell(ci),clampCell(cj));return T[w]||0};
   return (gv(ix,iz)*(1-fu)+gv(ix+1,iz)*fu)*(1-fv)+(gv(ix,iz+1)*(1-fu)+gv(ix+1,iz+1)*fu)*fv}
 const sinProf=r=>SINH*Math.pow(Math.max(0,1-r/SINR),1.5);
 function sinH(x,z){if(!SINAI_SITE)return 0;const d=Math.hypot(x-SINX,z-SINZ);if(d>=SINR)return 0;const rn=.7+.3*vn2(x*.33,z*.33)+.2*(1-Math.abs(2*vn2(x*.6+3,z*.6+7)-1));return sinProf(d)*rn+Math.max(0,1-d/3.2)*1.6}
-function rawH(x,z){const manual=manualWorldLevel(x,z);if(manual!==null)return G+LV*manual;const amp=bio('amp',x,z),f=.5*vn2(x*.07,z*.07)+.3*vn2(x*.16,z*.16)+.2*vn2(x*.35,z*.35);
+function rawH(x,z){const shared=sharedSample(x,z);if(shared)return shared.wet?G-.06:G+LV*shared.relief;const amp=bio('amp',x,z),f=.5*vn2(x*.07,z*.07)+.3*vn2(x*.16,z*.16)+.2*vn2(x*.35,z*.35);
   return Math.max(G+LV*Math.max(0,f-.4)*7*amp+JUMP2*sst(.62,.7,vn2(x*.05+9,z*.05+3))*Math.min(1,amp),G+sinH(x,z))}
 function nhAt(x,z){const M=WN*WS,u=Math.max(0,Math.min(M,(x+WHALF)*WS)),v=Math.max(0,Math.min(M,(z+WHALF)*WS)),i=Math.min(M-1,Math.floor(u)),j=Math.min(M-1,Math.floor(v)),fu=u-i,fv=v-j;
-  return(NH[j*WNV+i]*(1-fu)+NH[j*WNV+i+1]*fu)*(1-fv)+(NH[(j+1)*WNV+i]*(1-fu)+NH[(j+1)*WNV+i+1]*fu)*fv}
-const whAt=(x,z)=>(Math.abs(x)<=N/2&&Math.abs(z)<=N/2)||!NH?hgAt(x,z):nhAt(x,z);
+  const a=NH[j*WNV+i],b=NH[j*WNV+i+1],c=NH[(j+1)*WNV+i],d=NH[(j+1)*WNV+i+1];return fu+fv<=1?a+(b-a)*fu+(c-a)*fv:d+(c-d)*(1-fu)+(b-d)*(1-fv)}
+const whAt=(x,z)=>!NH||(!CURSITE.wfc&&Math.abs(x)<=N/2&&Math.abs(z)<=N/2)?hgAt(x,z):nhAt(x,z);
 // the route: from the north edge of the camp grid, across to the foot of the mountain, then a gentle spiral up to the summit
 function buildSinaiPath(){const P=[],ex=4,ez=-N/2-.4,fx=SINX+1.5,fz=SINZ+SINR*.88,r0=Math.hypot(fx-SINX,fz-SINZ),a0=Math.atan2(fz-SINZ,fx-SINX),n=170,hE=hgAt(ex,-N/2);
   for(let i=0;i<=24;i++){const u=i/24;P.push([ex+(fx-ex)*u,ez+(fz-ez)*u,hE+(G+sinProf(r0)-hE)*u])}
@@ -693,6 +697,7 @@ function buildWorld(){while(WRG.children.length)WRG.remove(WRG.children[0]);whil
   // cache key: site, seed, wfc codes (hash every code so painting invalidates), and the camp rim heights (sculpting near the rim shifts the blend seam)
   let rkey='';{let bh=0;for(let i=-N/2;i<=N/2;i+=2)bh=(bh*33+Math.round((hgAt(i,-N/2)+hgAt(i,N/2)+hgAt(-N/2,i)+hgAt(N/2,i))*40))|0;
    let gh=0;if(CURSITE.wfc&&CURSITE.wfc.grid)for(const row of CURSITE.wfc.grid){const rn=row.length;for(let c=0;c<rn;c++)gh=(gh*31+(typeof row==='string'?row.charCodeAt(c):row[c].charCodeAt(0)))|0};
+   if(CURSITE.wfc)for(const h of window.MannaLocationWFC.exportRelief(CURSITE.wfc).heightLevels)gh=(gh*31+(h==null?9:h))|0;
    rkey=CURSITE.id+'|'+seed+'|'+(CURSITE.wfc?'w'+CURSITE.wfc.seed+'h'+(gh>>>0):'-')+'|'+bh}
   const hit=RINGC.find(c=>c.key===rkey);
   if(hit){NH=hit.nh;for(const m of hit.meshes)WRG.add(m)}
@@ -700,8 +705,8 @@ function buildWorld(){while(WRG.children.length)WRG.remove(WRG.children[0]);whil
    if(RINGC.length>=2){const ev=RINGC.shift();if(ev.ground)ev.ground.dispose()}
    NH=new Float32Array(WNV*WNV);const PK=new Float32Array(WNV*WNV),cl2=v=>Math.max(-N/2,Math.min(N/2,v)),inMain=(x,z)=>Math.abs(x)<=N/2&&Math.abs(z)<=N/2;
   for(let iz=0;iz<WNV;iz++)for(let ix=0;ix<WNV;ix++){const x=ix/WS-WHALF,z=iz/WS-WHALF,k=iz*WNV+ix;
-    if(inMain(x,z)){NH[k]=hgAt(x,z);continue}
-    const bx=cl2(x),bz=cl2(z),d=Math.hypot(x-bx,z-bz),e=hgAt(bx,bz);let h=e+(rawH(x,z)-e)*sst(0,7,d);const wt=bio('water',x,z);if(wt>.05)h=G-.06*wt;
+    if(!CURSITE.wfc&&inMain(x,z)){NH[k]=hgAt(x,z);continue}
+    const bx=cl2(x),bz=cl2(z),d=Math.hypot(x-bx,z-bz),e=hgAt(bx,bz);let h=e+(rawH(x,z)-e)*sst(0,7,d);const shared=sharedSample(x,z),wt=bio('water',x,z);if(shared)h=shared.wet?G-.06:rawH(x,z);else if(wt>.05)h=G-.06*wt;
     if(x>PB[0]&&x<PB[1]&&z>PB[2]&&z<PB[3]){let bd=1e9,bi=0;for(let i=0;i<SINP.length;i++){const dx=SINP[i][0]-x,dz=SINP[i][1]-z,q=dx*dx+dz*dz;if(q<bd){bd=q;bi=i}}
       const dd=Math.sqrt(bd);h+=(SINP[bi][2]-h)*(1-sst(.7,1.9,dd));PK[k]=1-sst(.55,.95,dd)}
     NH[k]=h}
@@ -711,29 +716,15 @@ function buildWorld(){while(WRG.children.length)WRG.remove(WRG.children[0]);whil
       slope=1-1/Math.sqrt(1+gx*gx+gz*gz),rm=Math.max(sst(.12,.45,slope),bio('rock',x,z)*.4*sst(.3,.7,vn2(x*.2,z*.2)),sst(4,7,h-G)*.5),
       sm2=sst(.2,2.5,sinH(x,z)),ao=(hAtN(ix+1,iz)+hAtN(ix-1,iz)+hAtN(ix,iz+1)+hAtN(ix,iz-1))/4-h,sh=Math.min(1.05,1-Math.max(0,Math.min(.3,ao*10))+Math.max(0,Math.min(.07,-ao*8))),pk=PK[k];
     const wt2=bio('water',x,z);for(let c=0;c<3;c++){let v=wt2>.05?[.16,.42,.53][c]:(s[c]+(gr[c]-s[c])*gW);if(wt2<=.05){v+=(rk[c]-v)*rm;v+=(sc[c]-v)*sm2*.8;v=(v+(pc[c]-v)*pk)}col[k*3+c]=Math.min(1,v*sh)}}
-  const idx=[];for(let iz=0;iz<WN*WS;iz++)for(let ix=0;ix<WN*WS;ix++){const xc=(ix+.5)/WS-WHALF,zc=(iz+.5)/WS-WHALF;if(Math.abs(xc)<N/2&&Math.abs(zc)<N/2)continue;const a=iz*WNV+ix,b=a+1,c=a+WNV,d=c+1;idx.push(a,c,b,b,c,d)}
+  const idx=[];for(let iz=0;iz<WN*WS;iz++)for(let ix=0;ix<WN*WS;ix++){const xc=(ix+.5)/WS-WHALF,zc=(iz+.5)/WS-WHALF;if(!CURSITE.wfc&&Math.abs(xc)<N/2&&Math.abs(zc)<N/2)continue;const a=iz*WNV+ix,b=a+1,c=a+WNV,d=c+1;idx.push(a,c,b,b,c,d)}
   const gg=new THREE.BufferGeometry();gg.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));gg.setAttribute('color',new THREE.Float32BufferAttribute(col,3));gg.setIndex(idx);gg.computeVertexNormals();
-  const gm=new THREE.Mesh(gg,gmatG);gm.receiveShadow=true;WRG.add(gm);
-  // beyond the ring: where the real map edge is water the sea runs on flat to the horizon (apron at the
-  // main water level, continuous with the main-cell sea), otherwise a sand skirt drops to the base plane
-  // so no void or floating edge shows past the neighbourhood
-  let ringApron=null;
-  {const hx2=h=>[(h>>16&255)/255,(h>>8&255)/255,(h&255)/255],AP=[],AC=[],APW=G-.06,APOUT=110,
-    aput=(v,c)=>{AP.push(v[0],v[1],v[2]);AC.push(c[0],c[1],c[2])},
-    aq=(A,B,Cc,D,c)=>{aput(A,c);aput(B,c);aput(Cc,c);aput(Cc,c);aput(B,c);aput(D,c)},
-    seaC=hx2(hash(Math.round(CURSITE.gx*7+CURSITE.gy*3),4)<.5?0x4a9ab8:0x5aa6c2),sandC=hx2(0xb89a62);
-   for(let t2=0;t2<WN;t2++){const a=t2-WHALF,b=a+1;
-    if(bio('water',WHALF,a)>.05)aq([WHALF,APW,a],[WHALF,APW,b],[WHALF+APOUT,APW,b],[WHALF+APOUT,APW,a],seaC);
-    else aq([WHALF,nhAt(WHALF,a),a],[WHALF,-.05,a],[WHALF,nhAt(WHALF,b),b],[WHALF,-.05,b],sandC);
-    if(bio('water',-WHALF,a)>.05)aq([-WHALF,APW,a],[-WHALF,APW,b],[-WHALF-APOUT,APW,b],[-WHALF-APOUT,APW,a],seaC);
-    else aq([-WHALF,nhAt(-WHALF,a),a],[-WHALF,-.05,a],[-WHALF,nhAt(-WHALF,b),b],[-WHALF,-.05,b],sandC);
-    if(bio('water',a,WHALF)>.05)aq([a,APW,WHALF],[b,APW,WHALF],[b,APW,WHALF+APOUT],[a,APW,WHALF+APOUT],seaC);
-    else aq([a,nhAt(a,WHALF),WHALF],[a,-.05,WHALF],[b,nhAt(b,WHALF),WHALF],[b,-.05,WHALF],sandC);
-    if(bio('water',a,-WHALF)>.05)aq([a,APW,-WHALF],[b,APW,-WHALF],[b,APW,-WHALF-APOUT],[a,APW,-WHALF-APOUT],seaC);
-    else aq([a,nhAt(a,-WHALF),-WHALF],[a,-.05,-WHALF],[b,nhAt(b,-WHALF),-WHALF],[b,-.05,-WHALF],sandC)}
-   for(const sx of[-1,1])for(const sz of[-1,1])if(bio('water',sx*WHALF,sz*WHALF)>.05)aq([sx*WHALF,APW,sz*WHALF],[sx*(WHALF+APOUT),APW,sz*WHALF],[sx*(WHALF+APOUT),APW,sz*(WHALF+APOUT)],[sx*WHALF,APW,sz*(WHALF+APOUT)],seaC);
-   const ag=new THREE.BufferGeometry();ag.setAttribute('position',new THREE.Float32BufferAttribute(AP,3));ag.setAttribute('color',new THREE.Float32BufferAttribute(AC,3));ag.computeVertexNormals();
-   const am=new THREE.Mesh(ag,new THREE.MeshStandardMaterial({vertexColors:true,roughness:1,side:THREE.DoubleSide}));am.receiveShadow=true;WRG.add(am);ringApron=am}
+  const gm=new THREE.Mesh(gg,gmatG);gm.receiveShadow=true;gm.castShadow=!!CURSITE.wfc;gm.name="Shared editable terrain surface";WRG.add(gm);
+  // A finite cutaway around the editable parcel. No horizon-sized sea strips
+  // or outer ground planes: these previously extended past the tile boundary.
+  const AP=[],edge=(x,z,u,v)=>{const a=[x,nhAt(x,z),z],b=[u,nhAt(u,v),v],c=[x,-.4,z],d=[u,-.4,v];AP.push(...a,...b,...c,...c,...b,...d)};
+  for(let k=0;k<WN*WS;k++){const i=k/WS-WHALF,j=(k+1)/WS-WHALF;edge(-WHALF,i,-WHALF,j);edge(WHALF,i,WHALF,j);edge(i,-WHALF,j,-WHALF);edge(i,WHALF,j,WHALF);}
+  const ag=new THREE.BufferGeometry();ag.setAttribute('position',new THREE.Float32BufferAttribute(AP,3));ag.computeVertexNormals();
+  const ringApron=new THREE.Mesh(ag,new THREE.MeshStandardMaterial({color:0x69513b,roughness:1,side:THREE.DoubleSide}));WRG.add(ringApron);
   // sparse trees and rocks on the neighbouring grids (instanced: one draw call each)
   const rocks=[],trunks=[],crowns=[];
   for(let i=0;i<WN;i++)for(let j=0;j<WN;j++){const x=i-WHALF+.5,z=j-WHALF+.5;if(inMain(x,z))continue;const h1=hash(i+900,j+30),h2=hash(i+50,j+700),y=nhAt(x,z),jx=(h2-.5)*.8,jz=(h1-.5)*.8;
@@ -861,6 +852,10 @@ function openScene(host,site){
   CURSITE={id:site.id||"site",name:site.name||"",
     gx:cl[0],gy:cl[1],wfc:site.wfcTerrain||null,tabernacle:site.tabernacle,
     capacity:site.capacity||60000,kind:site.kind===undefined?"camp":site.kind,foe:site.foe||""};
+  outer.visible=!CURSITE.wfc;
+  const half=(CURSITE.wfc?.size||40)*2;
+  R.clippingPlanes=CURSITE.wfc?[new THREE.Plane(new THREE.Vector3(1,0,0),half),new THREE.Plane(new THREE.Vector3(-1,0,0),half),new THREE.Plane(new THREE.Vector3(0,0,1),half),new THREE.Plane(new THREE.Vector3(0,0,-1),half)]:[];
+  if(CURSITE.wfc)S.background.setHex(0x160f09);
   SHOW_TAB=CURSITE.kind==="camp";
   // the tabernacle and its pillar stand only from Sinai onwards (Exodus 40:17)
   SHOW_TABER=SHOW_TAB&&CURSITE.tabernacle!==false;
@@ -874,13 +869,13 @@ function openScene(host,site){
   if(raf){cancelAnimationFrame(raf);raf=0}
   applyQuality(tier);
   try{gen()}catch(e){console.error("Manna3D gen failed",e);return false}
-  zoom=CURSITE.wfc?.28:.85;proj()
+  zoom=CURSITE.wfc?.115:.85;proj()
   loop();
   return true}
 function closeScene(){if(raf){cancelAnimationFrame(raf);raf=0}
   if(R&&R.domElement&&R.domElement.parentNode)R.domElement.parentNode.removeChild(R.domElement)}
-function zoomBy(f){zoom=Math.max(.18,Math.min(2.4,zoom*f));proj()}
-function resetView(){yaw=yawT=PI/4;zoom=CURSITE.wfc?.28:.85;tgt.x=0;tgt.z=.5;proj()}
+function zoomBy(f){zoom=Math.max(.10,Math.min(2.4,zoom*f));proj()}
+function resetView(){yaw=yawT=PI/4;zoom=CURSITE.wfc?.115:.85;tgt.x=0;tgt.z=.5;proj()}
 function orbitBy(d){yawT+=d*PI/12}
 function resize(){proj()}
 
@@ -895,20 +890,22 @@ function setHost(host){HOST=(typeof host==="string")?document.getElementById(hos
   return true}
 let SCULPT_MODE=false,sculptCb=null;
 let PAN_MODE=false;
-function wirePointer(){const el=R.domElement;let pd=null;
-  el.addEventListener("pointerdown",e=>{pd={x:e.clientX,y:e.clientY};
-    if(SCULPT_MODE&&sculptCb){const p=pickAt(e.clientX,e.clientY);if(p){try{el.setPointerCapture(e.pointerId)}catch(_){}sculptCb("down",p);return;}}
-    try{el.setPointerCapture(e.pointerId)}catch(_){}} );
-  el.addEventListener("pointermove",e=>{
-    if(SCULPT_MODE&&sculptCb){const p=pickAt(e.clientX,e.clientY);if(p)sculptCb("move",p);if(pd)return;}
-    if(!pd)return;const dx=e.clientX-pd.x,dy=e.clientY-pd.y;pd={x:e.clientX,y:e.clientY};
-    if(PAN_MODE||e.shiftKey||e.buttons===2)panBy(dx,dy);else yawT+=dx*.0075});
-  el.addEventListener("pointerup",()=>{if(SCULPT_MODE&&sculptCb)sculptCb("up",null);pd=null});
-  el.addEventListener("pointercancel",()=>{if(SCULPT_MODE&&sculptCb)sculptCb("up",null);pd=null});
-  el.addEventListener("wheel",e=>{e.preventDefault();zoomBy(e.deltaY<0?1.12:1/1.12)},{passive:false});
-  el.addEventListener("contextmenu",e=>e.preventDefault())}
+function wirePointer(){const el=R.domElement;let pd=null,stroke=false;
+  el.addEventListener('pointerdown',e=>{if(e.button!==0&&e.button!==2)return;
+    try{el.setPointerCapture(e.pointerId)}catch(_){}
+    if(SCULPT_MODE&&sculptCb&&e.button===0&&!e.shiftKey){stroke=!!sculptCb('down',pickAt(e.clientX,e.clientY));pd=null;return}
+    pd={x:e.clientX,y:e.clientY};});
+  el.addEventListener('pointermove',e=>{if(stroke){sculptCb?.('move',pickAt(e.clientX,e.clientY));return}if(!pd)return;
+    const dx=e.clientX-pd.x,dy=e.clientY-pd.y;pd={x:e.clientX,y:e.clientY};
+    if(PAN_MODE||e.shiftKey||e.buttons===2)panBy(dx,dy);else yawT+=dx*.0075;});
+  const finish=()=>{const active=stroke;stroke=false;pd=null;if(active)sculptCb?.('up',null)};
+  el.addEventListener('pointerup',finish);el.addEventListener('pointercancel',finish);el.addEventListener('lostpointercapture',finish);
+  el.addEventListener('wheel',e=>{e.preventDefault();zoomBy(e.deltaY<0?1.12:1/1.12)},{passive:false});
+  el.addEventListener('contextmenu',e=>e.preventDefault())}
 
 function regen(ns){if(ns!=null)SEEDOV=ns;if(LASTHOST&&LASTSITE)openScene(LASTHOST,LASTSITE)}
 function panByWorld(dx,dz){tgt.x+=dx;tgt.z+=dz;const m=N*(WCELLS/2+.2);tgt.x=Math.max(-m,Math.min(m,tgt.x));tgt.z=Math.max(-m,Math.min(m,tgt.z))}
-return{open:openScene,close:closeScene,zoom:zoomBy,reset:resetView,orbit:orbitBy,pick:pickAt,camState:camGet,setCam:camSet,setSculptMode:(on,cb)=>{SCULPT_MODE=!!on;sculptCb=on?cb||sculptCb:null},resize:resize,pan:panByWorld,regen:regen,setPanMode:value=>{PAN_MODE=!!value}};
+wirePointer();
+function projectCell(x,z){const px=(x-(CURSITE.wfc?.size||40)/2+.5)*4,pz=(z-(CURSITE.wfc?.size||40)/2+.5)*4;cam();C.updateMatrixWorld(true);const q=new THREE.Vector3(px,whAt(px,pz),pz).project(C);const r=R.domElement.getBoundingClientRect();return {x:r.left+(q.x+1)*r.width/2,y:r.top+(1-q.y)*r.height/2};}
+return{projectCell,open:openScene,close:closeScene,zoom:zoomBy,reset:resetView,orbit:orbitBy,pick:pickAt,camState:camGet,setCam:camSet,setSculptMode:(on,cb)=>{SCULPT_MODE=!!on;for(const guide of GRIDS.children)if(guide.isMesh)guide.visible=!on;R.domElement.style.cursor=on?"crosshair":"grab";sculptCb=on?cb||sculptCb:null},resize:resize,pan:panByWorld,regen:regen,setPanMode:value=>{PAN_MODE=!!value}};
 })();

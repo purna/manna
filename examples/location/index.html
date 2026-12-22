@@ -150,7 +150,7 @@
 .ed-section{border-top:1px solid #c19a5555;margin-top:12px;padding-top:10px}
 #sm-edit .ed-section h4{font-size:13px;margin-bottom:7px}
 .ed-tools{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
-#ed-brush{background:#261a0d;color:var(--ink);border:1px solid var(--line);border-radius:5px;padding:4px}
+#ed-load-terrain{max-width:100%;font-size:11px}#ed-brush{background:#261a0d;color:var(--ink);border:1px solid var(--line);border-radius:5px;padding:4px}
 #ed-sculpt-status,#ed-export-status{font-size:11px;color:var(--gold);margin:5px 0}
 #sm-edit{bottom:90px;min-height:130px;max-height:none;overflow:auto}
 @media(max-width:600px){.sm-plate{max-width:calc(100% - 76px);max-height:none}#sm-description{max-height:108px;overflow:auto}.sm-plate span{font-size:17px}.sm-plate .place-description{font-size:11px}.sm-plate .place-description .place-note{font-size:9px}.place-links a{font-size:10px}.sm-view-tabs button{font-size:11px;padding:4px 6px}}
@@ -169,7 +169,7 @@
 #sceneModal.clean-view .sm-ui-toggle{background:rgba(24,16,8,.75)}
 #sm-details[hidden],#sm-edit[hidden]{display:none!important}
 @media(max-width:600px){.sm-ui-toggle{right:12px;top:26px;font-size:11px;padding:6px 8px}.sm-minimise-button{font-size:10px}.sm-plate{max-width:calc(100% - 118px)}}
-#sceneModal #sceneHost canvas#sceneBig{inset:0;border:0;width:100%!important;height:100%!important}
+#sceneModal #sceneHost canvas{inset:0;border:0;width:100%!important;height:100%!important;box-shadow:none;border-radius:0}
 @media(max-width:600px){#sm-edit{left:12px;width:min(280px,calc(100vw - 82px));bottom:64px;max-height:calc(100vh - 180px)}.sm-controls{right:12px;bottom:35px;gap:4px}.sm-controls button{width:34px;height:34px}.sm-plate{top:26px;left:28px}.sm-hint{display:none}}
 @media(max-width:600px){.sm-plate{top:68px;left:28px;max-width:calc(100% - 76px)}}
 </style>
@@ -201,6 +201,7 @@
       <p id="region-description"></p>
       <label for="region-site">Open terrain scene</label>
       <select id="region-site" aria-label="Open terrain scene"></select>
+      <button type="button" class="export-all" id="install-all" hidden>Apply all edited locations to game</button>
       <button type="button" class="export-all" id="export-all">Export all 66 locations (ZIP)</button>
       <small>Includes all scenes, regardless of the selected region or filter. Unzip and dry-run or import the desired scene JSON files; overlapping changes may conflict.</small>
       <p id="page-export-status" role="status" aria-live="polite"></p>
@@ -217,6 +218,8 @@
 <script src="locations-terrain-export.js"></script>
 <script src="locations-regions.js"></script>
 <script src="../../v6/js/journey-geography.js"></script>
+<script src="../../v6/js/location-terrain-scenes.js"></script>
+<script src="../../v6/js/terrain-scene.js"></script>
 <script src="locations-viewer-sources.js"></script>
 <script>
 const LEGEND = {"S":{"name":"Sea","color":"#2e7d96","water":true,"walkable":false,"note":"Deep water — the Great Sea the camp crossed. Impassable in play."},"s":{"name":"Shallows","color":"#5fb0c4","water":true,"walkable":false,"note":"Reed flats and shallows along coasts and rivers."},"B":{"name":"Shore sand","color":"#e8d8a8","water":false,"walkable":true,"note":"The beach where the chariots sank."},"D":{"name":"Open desert","color":"#d9c08a","water":false,"walkable":true,"note":"Gravel plain and hammada — most of the journey."},"K":{"name":"Dune field","color":"#eed6a0","water":false,"walkable":true,"note":"Rolling sand hills; slow, heavy walking."},"C":{"name":"Scrubland","color":"#b5a26a","water":false,"walkable":true,"note":"Dry acacia scrub; wood for the camp fires."},"H":{"name":"Hills","color":"#b08a5e","water":false,"walkable":true,"note":"Low rocky hills with stone for building."},"M":{"name":"Mountains","color":"#8a6f85","water":false,"walkable":false,"note":"Sheer massifs — impassable except where a ramp is carved (Sinai)."},"O":{"name":"Oasis","color":"#7fae62","water":false,"walkable":true,"note":"Palms and a spring; water and rest."},"G":{"name":"Grassy plain","color":"#93b462","water":false,"walkable":true,"note":"The green plains of Moab, beside the Jordan."}};
@@ -885,20 +888,32 @@ function ensureSceneModal(){
         '<button data-ed="newseed">New seed</button>' +
         '<button data-ed="apply" class="ed-apply">Apply</button>' +
         '<button data-ed="resetreal">Reset to real</button></div>' +
-      '<div class="ed-hint">28 × 28 cells. WFC weights control the entire site; the real sea stays locked by default.</div>' +
+      '<div class="ed-hint">40 × 40 cells. WFC weights control the entire site; the real sea stays locked by default.</div>' +
       '<section class="ed-section"><h4>Shape the terrain</h4><div class="ed-tools">' +
       '<button data-tool="pan" aria-pressed="true">Pan</button><button data-tool="raise" aria-pressed="false">Raise +</button><button data-tool="lower" aria-pressed="false">Lower −</button><button data-tool="smooth" aria-pressed="false">Smooth</button><button data-tool="sharpen" aria-pressed="false">Sharpen</button></div>' +
       '<label class="ed-row"><span>Brush size</span><select id="ed-brush"><option value="0">1 cell</option><option value="1">3 × 3</option><option value="2">5 × 5</option></select></label>' +
-      '<div class="ed-tools"><button data-tool="grass" aria-pressed="false">Paint grass</button><button data-tool="scrub" aria-pressed="false">Paint scrub</button><button data-tool="desert" aria-pressed="false">Paint desert</button></div>' +
-      '<div class="ed-tools"><button data-ed="expand">Expand ×2</button><button data-ed="undoheight">Undo stroke</button><button data-ed="resetheight">Reset heights</button></div>' +
+      '<div class="ed-tools"><button data-tool="grass" aria-pressed="false">Paint grass</button><button data-tool="scrub" aria-pressed="false">Paint scrub</button><button data-tool="desert" aria-pressed="false">Paint desert</button><button data-tool="dunes" aria-pressed="false">Dunes</button><button data-tool="hills" aria-pressed="false">Hills</button><button data-tool="mountain" aria-pressed="false">Mountains</button><button data-tool="oasis" aria-pressed="false">Oasis</button><button data-tool="shore" aria-pressed="false">Shore sand</button></div>' +
+      '<div class="ed-tools"><button data-ed="natural">Natural slopes</button><button data-ed="expand">Expand ×2</button><button data-ed="undoheight">Undo stroke</button><button data-ed="resetheight">Reset strokes</button></div>' +
       '<p id="ed-sculpt-status" role="status">Choose a tool, then click or drag on the terrain. Water and the centre are protected.</p></section>' +
       '<section class="ed-section"><h4>Export scene</h4><p class="ed-help">Export the biome grid, the sculpted height levels and preview layers. The game protects fixed camp and station foundations.</p>' +
       '<button type="button" id="ed-export" data-ed="export">Export terrain to Manna (JSON)</button>' +
-      '<p id="ed-export-status" role="status"></p><div class="ed-help">Preview the import from the repository using <code>npm run terrain:import -- &lt;file&gt; --dry-run</code>.</div></section>' +
+      '<label class="ed-chk">Load exported terrain JSON<input type="file" id="ed-load-terrain" accept="application/json,.json"></label>' +
+      '<button type="button" id="ed-install" data-ed="install" hidden>Export &amp; apply to local game</button><p id="ed-export-status" role="status"></p><div class="ed-help">Run <code>npm run terrain:editor</code> in the repository to enable direct local installation, or import the downloaded JSON using <code>npm run terrain:import -- &lt;file&gt;</code> and <code>npm run build</code>.</div></section>' +
     '</div>' +
     '<div class="sm-hint" id="sm-hint">drag to explore &middot; wheel to zoom</div>';
   document.body.appendChild(m);
   wireScene(document.getElementById('sceneBig'),null);
+  document.getElementById('ed-load-terrain').addEventListener('change',async e=>{
+    const file=e.target.files?.[0],status=document.getElementById('ed-export-status');
+    if(!file)return;try{
+      const data=MannaTerrainScene.validateScene(JSON.parse(await file.text()));
+      const site=document.getElementById('sceneBig').__site,center=realCoast(site);
+      if(data.siteId!==site.id||data.siteKind!==KIND(site)||data.center.x!==center.x||data.center.z!==center.z)throw Error('This export belongs to another location. Open that location first.');
+      EDITS[site.id]={...editOf(site),custom:true,baseMode:'imported',imported:data,seed:data.seed,weights:data.weights,seaLocked:data.seaLocked,heightLevels:data.heightLevels||MannaLocationWFC.EMPTY_HEIGHTS(),paints:data.paints||{}};
+      HEIGHT_UNDO.delete(site.id);applyEdits(site);refreshCard(site);refreshScene(site);fillEditPanel(site);
+      status.textContent='Export loaded into both views. Apply to the local game when ready.';
+    }catch(err){status.textContent=err.message;}finally{e.target.value='';}
+  });
   m.addEventListener('click', e => {
     const cv = document.getElementById('sceneBig');
     const b = e.target.closest('[data-sm]');
@@ -911,8 +926,8 @@ function ensureSceneModal(){
         setEditorVisible(db==='edit'&&document.getElementById('sm-edit').hidden);
         return;
       }
-      if(db==='terrain'||db==='3d'){m.__terrainOnly=db==='terrain';m.__pan3d=false;reopenScene(cv.__site);setTool('pan');return;}
-      if(db==='pan'){if(eng){m.__pan3d=!m.__pan3d;eng.setPanMode?.(m.__pan3d);b.setAttribute('aria-pressed',String(m.__pan3d));}else setTool('pan');return;}
+      if(db==='terrain'||db==='3d'){m.__terrainOnly=db==='terrain';m.__pan3d=false;reopenScene(cv.__site);setTool(SCULPT_TOOL);return;}
+      if(db==='pan'){if(eng){m.__pan3d=SCULPT_TOOL!=='pan'||!m.__pan3d;setTool('pan');eng.setPanMode?.(m.__pan3d);b.setAttribute('aria-pressed',String(m.__pan3d));}else setTool('pan');return;}
       if (db === 'panup'){ eng ? eng.pan(0, -4) : pan2d(cv, 0, -46); return; }
       if (db === 'pandown'){ eng ? eng.pan(0, 4) : pan2d(cv, 0, 46); return; }
       if (db === 'panleft'){ eng ? eng.pan(-4, 0) : pan2d(cv, -46, 0); return; }
@@ -943,29 +958,33 @@ function ensureSceneModal(){
         fillEditPanel(site); applyEdits(site); reopenScene(site); refreshCard(site);
       }
       else if (db === 'apply'){
-        m.__terrainOnly = true;
         if (applyPanelSettings(site)) refreshCard(site);
       }
       else if (db === 'newseed'){
-        const ed = EDITS[site.id] || (EDITS[site.id] = {});
-        ed.custom = true;
-        ed.baseMode = 'wfc';
-        ed.weights = readSliders();
-        ed.layers = document.getElementById('ed-layers').checked;
-        ed.seaLocked = document.getElementById('ed-sealock').checked;
-        ed.seed = (Math.random()*4294967296)>>>0;
-        try{applyEdits(site);m.__terrainOnly=true;reopenScene(site);refreshCard(site);fillEditPanel(site);}
-        catch(err){document.getElementById('ed-status').textContent=err.message;}
+        document.getElementById('ed-custom').checked=true;
+        document.getElementById('ed-seed').value=(Math.random()*4294967296)>>>0;
+        if(applyPanelSettings(site))refreshCard(site);
       }
+      else if(db==='install'){installTerrain(site);}
       else if(db==='export'){
         try{downloadTerrain(site);document.getElementById('ed-export-status').textContent='Terrain JSON exported for '+site.name+'.';}
         catch(err){document.getElementById('ed-export-status').textContent=err.message;}
       }
       else if(db==='terrain'||db==='3d'){
         m.__terrainOnly=db==='terrain';m.__pan3d=false;
-        reopenScene(site);setTool('pan');fillEditPanel(site);
+        reopenScene(site);setTool(SCULPT_TOOL);fillEditPanel(site);
       }
       else if(db==='undoheight'||db==='resetheight'){restoreHeights(site,db==='undoheight');}
+      else if(db==='natural'){
+        const data=ensureEditable(site),before=data.heightLevels.slice(),paintsBefore={...(data.paints||{})};
+        const plan=MannaLocationWFC.reliefPlan(data,data.summit?null:site.id,{manual:true});let changed=0;
+        for(const [i,code] of Object.entries(plan.paints)){
+          const index=Number(i);changed+=MannaLocationWFC.paint(data,index%data.size,Math.floor(index/data.size),code);
+        }
+        for(let i=0;i<plan.heights.length;i++)if(before[i]==null&&Number.isInteger(plan.heights[i])&&MannaLocationWFC.effectiveLevel(data,i%data.size,Math.floor(i/data.size))!==plan.heights[i]){data.heightLevels[i]=plan.heights[i];changed++;}
+        if(changed){rememberHeight(site,before,paintsBefore);persistEdits();refreshCard(site);refreshScene(site);updateHeightStatus(site);}
+        const st=document.getElementById('ed-sculpt-status');if(st)st.textContent=changed?'Natural slopes applied around untouched cells. Undo restores the previous terrain.':'The mountain shoulders are already shaped or protected by manual edits.';
+      }
       else if(db==='expand'){
         const data=ensureEditable(site),before=data.heightLevels.slice();
         const changed=MannaLocationWFC.expand(data);
@@ -1003,7 +1022,7 @@ function reopenScene(site){
   if(m.__engine3d)m.__engine3d.close();
   cv.__engine=null;m.__engine3d=null;
   cv.style.display='block';
-  const data=terrainFor(site);
+  const data=overviewFor(site);
   document.getElementById('sm-sea').innerHTML=seaBadge(site);
   const token=m.__sceneToken=(m.__sceneToken||0)+1;
   const wants3D=!m.__terrainOnly;
@@ -1018,8 +1037,8 @@ function reopenScene(site){
   m.querySelector('[data-sm="terrain"]').setAttribute('aria-pressed',String(m.__terrainOnly));m.querySelector('[data-sm="3d"]').setAttribute('aria-pressed',String(!m.__terrainOnly));
   sizeSceneModal();
   if(!cv.__engine)renderScene(cv,site,cv.__cam,cv.__geo);
-  document.getElementById('sm-hint').textContent=cv.__engine?'drag to orbit · shift-drag to pan · wheel to zoom':'drag to pan · wheel to zoom · rotate with the arrow controls';
-  const status=document.getElementById('ed-status');if(status)status.textContent=data?'784 cells · seed '+data.seed+(m.__terrainOnly?' · layered overview':' · 3D terrain'):'Real geography';
+  document.getElementById('sm-hint').textContent=cv.__engine?'drag to orbit · shift-drag to pan · choose a sculpt or paint tool to edit the shared 40 × 40 region · wheel to zoom':'drag to pan · wheel to zoom · rotate with the arrow controls';
+  const status=document.getElementById('ed-status');if(status)status.textContent=data?'1,600 cells · seed '+data.seed+(m.__terrainOnly?' · layered overview':' · 3D terrain'):'Real geography';
   if(wants3D&&!eng){
     // Only create the requested WebGL renderer, not both engines on page load.
     // The isometric canvas stays usable while loading or on low-end devices.
@@ -1035,7 +1054,7 @@ function refreshCard(site){
   if(card&&card.__cv){
     card.__cv.__cam={z:1,px:0,py:0,rot:0};
     renderScene(card.__cv,site,card.__cv.__cam,card.__cv.__geo);
-    card.querySelector('.scene-hint').textContent='28 × 28 terrain overview · click to edit';
+    card.querySelector('.scene-hint').textContent='40 × 40 terrain overview · click to edit';
     const badge=card.querySelector('.sea-badge');if(badge)badge.innerHTML=seaBadge(site);
   }
 }
@@ -1051,29 +1070,26 @@ function readSliders(){
    With the box unticked it re-applies the current edit as it stands —
    handy after height sculpting. Returns true when an edit was applied. */
 function applyPanelSettings(site){
-  const ed = EDITS[site.id] || (EDITS[site.id] = {});
-  const status = document.getElementById('ed-status');
-  const custom = document.getElementById('ed-custom').checked;
-  if (custom){
-    const preview = overviewFor(site);
-    const sculpted = (preview.heightLevels || []).some(v => Number.isInteger(v));
-    if (!sculpted){
-      if (status) status.textContent = 'Nothing changed — that regeneration would erase the sculpted heights.';
-      return false;
-    }
-    ed.custom = true;
-    ed.baseMode = 'wfc';
-    ed.weights = readSliders();
-    ed.layers = document.getElementById('ed-layers').checked;
-    ed.seaLocked = document.getElementById('ed-sealock').checked;
-    ed.seed = Number(document.getElementById('ed-seed').value) >>> 0;
-    ed.heightLevels = (preview.heightLevels || []).slice();
-    WFC_CACHE.delete(site.id);
-  }
-  persistEdits();
-  reopenScene(site, true);
-  if (status) status.textContent = ed.custom ? '784 cells · seed ' + (ed.seed ?? 1234) : 'Real geography';
-  return true;
+ const previous=editOf(site),draft={...(previous||{})};
+ const regenerate=document.getElementById('ed-custom').checked;
+ if(regenerate){
+   draft.custom=true;draft.baseMode='wfc';delete draft.imported;draft.weights=readSliders();
+   draft.seaLocked=document.getElementById('ed-sealock').checked;
+   draft.seed=Number(document.getElementById('ed-seed').value)>>>0;
+ }
+ draft.layers=document.getElementById('ed-layers').checked;
+ const heights=(previous?.heightLevels||MannaLocationWFC.EMPTY_HEIGHTS()).slice(),paints={...(previous?.paints||{})};
+ draft.heightLevels=heights;draft.paints=paints;
+ EDITS[site.id]=draft;WFC_CACHE.delete(site.id);
+ try{
+   overviewFor(site);
+   const lost=heights.some((v,i)=>Number.isInteger(v)&&draft.heightLevels?.[i]!==v)||Object.keys(paints).some(i=>draft.paints?.[i]!==paints[i]);
+   if(lost)throw Error('Regeneration would remove some manual edits. Reset terrain deliberately or choose another seed.');
+   persistEdits();refreshScene(site);fillEditPanel(site);return true;
+ }catch(err){
+   if(previous)EDITS[site.id]=previous;else delete EDITS[site.id];
+   WFC_CACHE.delete(site.id);document.getElementById('ed-status').textContent=err.message;return false;
+ }
 }
 function fillEditPanel(site){
   const ed = editOf(site) || {};
@@ -1081,7 +1097,7 @@ function fillEditPanel(site){
   const tentsRow = document.getElementById('ed-tents-row');
   tentsRow.style.display = kind === 'camp' ? '' : 'none';
   document.getElementById('ed-tents').textContent = tentsFor(site);
-  document.getElementById('ed-custom').checked = !!ed.custom;
+  document.getElementById('ed-custom').checked = ed.baseMode==='wfc';
   const w = ed.weights || defaultWeights(site);
   const host = document.getElementById('ed-sliders');
   host.innerHTML = BIOME_KEYS.map(([k, name]) =>
@@ -1096,9 +1112,10 @@ function fillEditPanel(site){
   const syncSea=()=>{seaSlider.disabled=lock.checked;seaSlider.title=lock.checked?'Sea footprint is fixed by real geography':'Sea weight for free generation';};
   lock.onchange=syncSea;syncSea();
   document.getElementById('ed-export').disabled=false;
+  document.getElementById('ed-install').hidden=!document.querySelector('meta[name=manna-editor-token]');
   updateHeightStatus(site);
   host.querySelectorAll('input').forEach(sl=>sl.addEventListener('input',()=>sl.nextElementSibling.value=sl.value));
-  document.getElementById('ed-status').textContent=ed.custom?'784 cells · seed '+(ed.seed??1234):'Real geography';
+  document.getElementById('ed-status').textContent=ed.custom?'1,600 cells · seed '+(ed.seed??1234):'Real geography';
 }
 const ENGINE_LOADS=new Map();
 function engineName(site){
@@ -1219,7 +1236,7 @@ function wireScene(cv, site){
     drag={x:e.clientX,y:e.clientY};
   });
   cv.addEventListener('pointermove',e=>{
-    if(stroke){const hit=cv.__engine?wfcFromWorld(cv.__engine.pick?.(e.clientX,e.clientY)):MannaLocationWFC.pickTile(cv,e.clientX,e.clientY);if(hit)sculptAt(cv,stroke,hit);return;}
+    if(stroke){const hit=cv.__engine?wfcFromWorld(cv.__engine.pick?.(e.clientX,e.clientY)):MannaLocationWFC.pickTile(cv,e.clientX,e.clientY);sculptAt(cv,stroke,hit);return;}
     if(!drag){
       if(modal&&SCULPT_TOOL!=='pan'&&!cv.__engine){
         const hit=MannaLocationWFC.pickTile(cv,e.clientX,e.clientY),old=cv.__wfcHover;
@@ -1241,8 +1258,8 @@ function wireScene(cv, site){
   cv.addEventListener('pointerup',finish);cv.addEventListener('pointercancel',finish);
   // Sculpt strokes can also come from the 3D engine's own canvas (the modal canvas is hidden in engine mode).
   const startStroke=hit=>{if(!hit||stroke)return false;stroke={site:current(),visited:new Set(),before:overviewFor(current()).heightLevels.slice(),paintsBefore:{...(editOf(current())?.paints||{})},changed:0};sculptAt(cv,stroke,hit);return true};
-  const moveStroke=hit=>{if(stroke&&hit)sculptAt(cv,stroke,hit)};
-  cv.__sculptHandlers={down:startStroke,move:moveStroke,up:finish};
+  const moveStroke=hit=>{if(stroke)sculptAt(cv,stroke,hit)};
+  cv.__sculptHandlers=(phase,world)=>{const hit=wfcFromWorld(world);if(phase==='down')return startStroke(hit);if(phase==='move')moveStroke(hit);else if(phase==='up')finish();};
   cv.addEventListener('pointerleave',()=>{if(!stroke&&cv.__wfcHover){cv.__wfcHover=null;renderScene(cv,current(),cv.__cam)}});
   cv.addEventListener('wheel',e=>{e.preventDefault();zoomScene(cv,current(),e.deltaY<0?1.2:1/1.2)},{passive:false});
   cv.addEventListener('dblclick',()=>{if(!modal||SCULPT_TOOL==='pan'){cv.__cam={z:1,px:0,py:0,rot:0};renderScene(cv,current(),cv.__cam)}});
@@ -1262,7 +1279,7 @@ function tentsFor(site){
 const WFC_CACHE=new Map(),AUTHORED_CACHE=new Map(),HEIGHT_UNDO=new Map();
 let SCULPT_TOOL='pan';
 function setTool(tool){
- if(!['pan','raise','lower','smooth','sharpen','grass','scrub','desert'].includes(tool))return;
+ if(!['pan','raise','lower','smooth','sharpen','grass','scrub','desert','dunes','hills','mountain','oasis','shore'].includes(tool))return;
  const m=document.getElementById('sceneModal'),cv=document.getElementById('sceneBig');
  if(tool!=='pan'&&m?.__pan3d){m.__pan3d=false;m?.__engine3d?.setPanMode?.(false);}
  if(m?.__engine3d)m.__engine3d.setSculptMode?.(tool!=='pan',cv?.__sculptHandlers);
@@ -1271,8 +1288,28 @@ function setTool(tool){
  m?.querySelector('[data-sm="pan"]')?.setAttribute('aria-pressed',String(tool==='pan'&&!m.__engine3d||!!m.__pan3d));
  if(cv){cv.style.cursor=tool==='pan'?'grab':'crosshair';cv.__wfcHover=null;if(cv.__site&&!cv.__engine)renderScene(cv,cv.__site,cv.__cam);}
 }
+// One profile for the entire authored world: overlapping scene windows export
+// exactly the same absolute foothills and peaks. WFC regeneration remains a
+// deliberately independent procedural alternative.
+let WORLD_RELIEF=null;
+function authoredProfile(site,seed=hash32(site.id)){
+ const coast=realCoast(site),data=MannaLocationWFC.fromGeography(coast.sample,seed),n=data.size,half=n/2;
+ if(!WORLD_RELIEF){
+  const peaks=SITES.filter(s=>Object.hasOwn(MannaLocationWFC.SUMMITS,s.id)).map(s=>{const [x,z]=snapCell(s);return {id:s.id,x,z}});
+  WORLD_RELIEF=MannaLocationWFC.reliefPlan({size:GRID.length,grid:GRID},null,{sites:peaks,protect:()=>false});
+ }
+ const heights=MannaLocationWFC.EMPTY_HEIGHTS(n),paints={};
+ for(let z=0;z<n;z++)for(let x=0;x<n;x++){
+  if(MannaLocationWFC.protectedCell(x,z,n))continue;
+  const ax=Math.max(0,Math.min(107,coast.x+x-half)),az=Math.max(0,Math.min(107,coast.z+z-half)),src=az*GRID.length+ax,dst=z*n+x;
+  heights[dst]=WORLD_RELIEF.heights[src];
+  if(Object.hasOwn(WORLD_RELIEF.paints,src))paints[dst]=WORLD_RELIEF.paints[src];
+ }
+ const p=WORLD_RELIEF.summits[site.id],peak=p?{x:p.x-coast.x+half,z:p.z-coast.z+half,level:p.level}:null;
+ return MannaLocationWFC.profileTerrain(data,site.id,{heights,paints,peak});
+}
 function authoredTerrain(site){
- if(!AUTHORED_CACHE.has(site.id))AUTHORED_CACHE.set(site.id,MannaLocationWFC.fromGeography(realCoast(site).sample,hash32(site.id)));
+ if(!AUTHORED_CACHE.has(site.id))AUTHORED_CACHE.set(site.id,authoredProfile(site));
  return AUTHORED_CACHE.get(site.id);
 }
 function overviewFor(site){return terrainFor(site)||authoredTerrain(site)}
@@ -1288,11 +1325,12 @@ function ensureEditable(site){
  e.paints=data.paints||{};
  return data;
 }
-// Map an engine world-space pick (scene tiles, -16..16) back to wfc cell coordinates.
+// Map an engine world-space pick (scene tiles, -80..80) back to wfc cell coordinates.
 function wfcFromWorld(p){
  if(!p)return null;
  const half=MannaLocationWFC.HALF,size=MannaLocationWFC.SIZE;
- const x=half+Math.floor(p.x/4),z=half+Math.floor(p.z/4);
+ const x=Math.min(size-1,half+Math.floor(p.x/4)),z=Math.min(size-1,half+Math.floor(p.z/4));
+ if(Math.abs(p.x)>half*4+1e-7||Math.abs(p.z)>half*4+1e-7)return null;
  return x>=0&&z>=0&&x<size&&z<size?{x,z}:null;
 }
 // Redraw after an edit: rebuild the 3D scene (keeping the camera) or rerender the overview.
@@ -1302,28 +1340,31 @@ function refreshScene(site){
  const cs=cv.__engine?.camState?.();reopenScene(site);
  const eng=document.getElementById('sceneBig').__engine;if(cs&&eng)eng.setCam?.(cs);
 }
-const PAINT_CODES={grass:'G',scrub:'C',desert:'D'};
+const PAINT_CODES={grass:'G',scrub:'C',desert:'D',dunes:'K',hills:'H',mountain:'M',oasis:'O',shore:'B'};
 function sculptAt(cv,stroke,hit){
+ if(!hit){stroke.lastHit=null;return;}
+ const points=MannaLocationWFC.strokePath(stroke.lastHit,hit);stroke.lastHit=hit;
  const preview=overviewFor(stroke.site),radius=Number(document.getElementById('ed-brush').value)||0;
- // Don't convert an untouched geographic scene to a custom scene on a blocked click.
- if(radius===0&&(MannaLocationWFC.protectedCell(hit.x,hit.z)||'Ss'.includes(preview.grid[hit.z][hit.x]))){
-  document.getElementById('ed-sculpt-status').textContent='Water and central site cells are protected.';return;
- }
+ const editable=points.filter(p=>radius!==0||(!MannaLocationWFC.protectedCell(p.x,p.z)&&!'Ss'.includes(preview.grid[p.z][p.x])));
+ if(!editable.length){document.getElementById('ed-sculpt-status').textContent='Water and central site cells are protected.';return;}
  const data=ensureEditable(stroke.site);
- let changed;
- if(SCULPT_TOOL==='smooth')changed=MannaLocationWFC.smooth(data,hit.x,hit.z,radius,stroke.visited);
- else if(SCULPT_TOOL==='sharpen')changed=MannaLocationWFC.sharpen(data,hit.x,hit.z,radius,stroke.visited);
- else if(PAINT_CODES[SCULPT_TOOL])changed=MannaLocationWFC.paint(data,hit.x,hit.z,PAINT_CODES[SCULPT_TOOL],radius,stroke.visited);
- else changed=MannaLocationWFC.sculpt(data,hit.x,hit.z,SCULPT_TOOL==='raise'?1:-1,radius,stroke.visited);
- stroke.changed+=changed;cv.__wfcHover=hit;if(!cv.__engine)renderScene(cv,stroke.site,cv.__cam);
+ for(const p of editable){
+  let changed;
+  if(SCULPT_TOOL==='smooth')changed=MannaLocationWFC.smooth(data,p.x,p.z,radius,stroke.visited);
+  else if(SCULPT_TOOL==='sharpen')changed=MannaLocationWFC.sharpen(data,p.x,p.z,radius,stroke.visited);
+  else if(PAINT_CODES[SCULPT_TOOL])changed=MannaLocationWFC.paint(data,p.x,p.z,PAINT_CODES[SCULPT_TOOL],radius,stroke.visited);
+  else changed=MannaLocationWFC.sculpt(data,p.x,p.z,SCULPT_TOOL==='raise'?1:-1,radius,stroke.visited);
+  stroke.changed+=changed;
+ }
+ cv.__wfcHover=hit;if(!cv.__engine)renderScene(cv,stroke.site,cv.__cam);
  document.getElementById('ed-sculpt-status').textContent='Stroke: '+stroke.changed+' cells edited · click or drag to continue.';
 }
 function rememberHeight(site,before,paintsBefore){let list=HEIGHT_UNDO.get(site.id)||[];list.push({heights:before.slice(),paints:{...(paintsBefore!==undefined?paintsBefore:(editOf(site)?.paints||{}))}});HEIGHT_UNDO.set(site.id,list.slice(-30));}
 function updateHeightStatus(site){
  const e=editOf(site),count=(e?.heightLevels||[]).filter(Number.isInteger).length,paints=Object.keys(e?.paints||{}).length;
- const status=document.getElementById('ed-sculpt-status');if(status)status.textContent=count+' height overrides · '+paints+' painted cells · raise, lower, smooth, sharpen or paint dry cells. Water and central site protected.';
+ const status=document.getElementById('ed-sculpt-status');if(status)status.textContent=count+' height overrides · '+paints+' painted cells · raise, lower, smooth, sharpen or paint dry cells. Natural slopes adds foothills around raised ground; water and the centre stay protected.';
  const undo=document.querySelector('[data-ed="undoheight"]');if(undo)undo.disabled=!(HEIGHT_UNDO.get(site.id)||[]).length;
- const reset=document.querySelector('[data-ed="resetheight"]');if(reset)reset.disabled=!count;
+ const reset=document.querySelector('[data-ed="resetheight"]');if(reset)reset.disabled=!count&&!paints;
 }
 function restoreHeights(site,undo){
  const e=editOf(site);if(!e?.custom)return;
@@ -1375,17 +1416,29 @@ function terrainFor(site){
   const key=JSON.stringify([e.seed,e.weights,locked,e.baseMode||"wfc"]);
   const cached=WFC_CACHE.get(site.id);
   if(cached?.key===key)return cached.data;
-  const data=e.baseMode==='authored'?MannaLocationWFC.fromGeography(realCoast(site).sample,e.seed??hash32(site.id)):
+  // Legacy saves and imports used a 28-cell window. Reconstruct the original
+  // seeded terrain and centre it in the larger real-geography footprint.
+  const n=MannaLocationWFC.SIZE,oldImport=e.baseMode==='imported'&&e.imported?.size===28;
+  if(oldImport||e.heightLevels?.length===784){
+    const rows=realCoast(site).sample,legacyRows=rows.slice(6,34).map(r=>r.slice(6,34));
+    const legacy=oldImport?e.imported:e.baseMode==='authored'?MannaLocationWFC.fromGeography(legacyRows,e.seed):
+      MannaLocationWFC.generate(e.weights||defaultWeights(site),e.seed??1234,locked?{coast:legacyRows,size:28}:{size:28});
+    const migrated=MannaLocationWFC.extendLegacy({...legacy,heightLevels:e.heightLevels?.length===784?e.heightLevels:legacy.heightLevels,paints:e.paints||legacy.paints||{}},rows);
+    const patchOnly=e.baseMode==='authored'||legacy.patchOnly===true;
+    e.baseMode='imported';e.imported={...migrated,patchOnly,baseSize:28};e.heightLevels=migrated.heightLevels;e.paints=migrated.paints;
+  }
+  const data=e.baseMode==='imported'&&e.imported?{...e.imported,grid:e.imported.grid.map(r=>[...r]),covers:[...e.imported.covers],decorations:[...e.imported.decorations]}:e.baseMode==='authored'?authoredProfile(site,e.seed??hash32(site.id)):
     MannaLocationWFC.generate(e.weights||defaultWeights(site),e.seed??1234,locked?{coast:realCoast(site).sample}:{});
+  if(e.baseMode!=='imported'&&e.baseMode!=='authored')MannaLocationWFC.profileTerrain(data,site.id);
   data.heightLevels=MannaLocationWFC.EMPTY_HEIGHTS().map((_,i)=>{
-    const v=e.heightLevels?.[i];return Number.isInteger(v)&&v>=0&&v<=8&&!('Ss'.includes(data.grid[Math.floor(i/28)][i%28]))&&!MannaLocationWFC.protectedCell(i%28,Math.floor(i/28))?v:null;
+    const v=e.heightLevels?.[i];return Number.isInteger(v)&&v>=0&&v<=8&&!('Ss'.includes(data.grid[Math.floor(i/n)][i%n]))&&!MannaLocationWFC.protectedCell(i%n,Math.floor(i/n))?v:null;
   });
  // Painted biome codes reapply over the regenerated grid (dry cells only).
  data.paints={...(e.paints||{})};
  for(const [i,code] of Object.entries(data.paints)){
-  const idx=Number(i),z=Math.floor(idx/28),x=idx%28;
-  if(!Number.isInteger(idx)||idx<0||idx>=28*28||!MannaLocationWFC.TYPES.includes(code)||'Ss'.includes(data.grid[z][x])||MannaLocationWFC.protectedCell(x,z))delete data.paints[idx];
-  else data.grid[z][x]=code;
+  const idx=Number(i),z=Math.floor(idx/n),x=idx%n;
+  if(!Number.isInteger(idx)||idx<0||idx>=n*n||!MannaLocationWFC.TYPES.includes(code)||'Ss'.includes(data.grid[z][x])||MannaLocationWFC.protectedCell(x,z))delete data.paints[idx];
+  else MannaLocationWFC.paint(data,x,z,code);
  }
  e.heightLevels=data.heightLevels;e.paints=data.paints;
   WFC_CACHE.set(site.id,{key,data});
@@ -1398,13 +1451,26 @@ function exportTerrain(site){
     coordinateFrame:'manna-location-map/absolute-cells',
     origin:{x:centre.x-half,z:centre.z-half},center:{x:centre.x,z:centre.z},
     cellTiles:4,metersPerTile:25,size:data.size,seed:data.seed,weights:{...(e.weights||defaultWeights(site))},
-    seaLocked:e.seaLocked!==false,grid:data.grid.map(row=>row.join('')),
-    covers:[...data.covers],decorations:[...data.decorations],heightLevels:[...data.heightLevels],paints:{...(data.paints||{})}};
+    seaLocked:e.seaLocked!==false,...(e.baseMode==='imported'&&data.baseSize===28&&!e.imported?.patchOnly?{baseSize:28}:{}),...((!e.custom||e.baseMode==='authored'||e.baseMode==='imported'&&e.imported?.patchOnly)&&e.seaLocked!==false?{patchOnly:true}:{}),grid:data.grid.map(row=>row.join('')),
+    covers:[...data.covers],decorations:[...data.decorations],...MannaLocationWFC.exportRelief(data)};
 }
 function downloadBlob(blob,name){
   const url=URL.createObjectURL(blob),a=document.createElement('a');
   a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();
   setTimeout(()=>URL.revokeObjectURL(url),10000);
+}
+async function installTerrain(site){
+ const status=document.getElementById('ed-export-status'),button=document.getElementById('ed-install');
+ const token=document.querySelector('meta[name=manna-editor-token]')?.content;
+ if(!token)return;
+ button.disabled=true;status.textContent='Validating and rebuilding local game…';
+ try{
+  const payload=exportTerrain(site);
+  const res=await fetch('/api/terrain/install',{method:'POST',headers:{'Content-Type':'application/json','X-Manna-Editor':token},body:JSON.stringify(payload)});
+  const result=await res.json();if(!res.ok)throw Error(result.error||'Import failed');
+  status.textContent='Applied '+site.name+' · '+result.changes+' changed map cells · '+result.heightChanges+' elevation changes. Reload the local game.';
+  downloadBlob(new Blob([JSON.stringify(payload,null,2)+'\\n'],{type:'application/json'}),'manna-terrain-'+site.id+'.json');
+ }catch(err){status.textContent=err.message;}finally{button.disabled=false;}
 }
 function downloadTerrain(site){
   const payload=exportTerrain(site);
@@ -1436,6 +1502,10 @@ function applyEdits(site){
   persistEdits();
 }
 try{Object.assign(EDITS,JSON.parse(localStorage.getItem('manna-locations-v3-edits')||'{}'));}catch(_){}
+for(const data of window.MANNA_TERRAIN_SCENES?.scenes||[]){
+ if(EDITS[data.siteId])continue;
+ EDITS[data.siteId]={custom:true,baseMode:'imported',imported:data,seed:data.seed,weights:data.weights,seaLocked:data.seaLocked,heightLevels:data.heightLevels||MannaLocationWFC.EMPTY_HEIGHTS(),paints:data.paints||{}};
+}
 function locationDescription(site){
  const data=window.MannaLocationSources?.[site.id]||{},el=document.createElement('div');el.className='place-description';
  const paragraph=document.createElement('p');paragraph.textContent=data.description||site.summary||site.approach||'A location on the Manna journey.';el.appendChild(paragraph);
@@ -1497,7 +1567,7 @@ function render(){
       el.insertBefore(scene, el.querySelector('.scr'));
       const ui = document.createElement('div');
       ui.className = 'scene-ui';
-      ui.innerHTML = '<span class="scene-hint">28 × 28 terrain overview · click to edit</span>' +
+      ui.innerHTML = '<span class="scene-hint">40 × 40 terrain overview · click to edit</span>' +
         '<button data-sz="-" aria-label="Zoom out">&minus;</button>' +
         '<button data-sz="+" aria-label="Zoom in">+</button>' +
         '<button data-sz="r" aria-label="Reset view">&#8962;</button>' +
@@ -1567,6 +1637,21 @@ regionSite.addEventListener('change',()=>{
 });
 document.getElementById('export-all').textContent='Export all '+SITES.length+' locations (ZIP)';
 document.getElementById('export-all').addEventListener('click',downloadAllTerrain);
+const installAll=document.getElementById('install-all');
+installAll.hidden=!document.querySelector('meta[name=manna-editor-token]');
+installAll.addEventListener('click',async()=>{
+ const status=document.getElementById('page-export-status');
+ const sites=SITES.filter(site=>editOf(site)?.custom);
+ if(!sites.length){status.textContent='No edited locations to apply.';return;}
+ installAll.disabled=true;status.textContent='Validating '+sites.length+' edited locations and rebuilding the game…';
+ try{
+  const scenes=sites.map(exportTerrain),token=document.querySelector('meta[name=manna-editor-token]').content;
+  const res=await fetch('/api/terrain/install',{method:'POST',headers:{'Content-Type':'application/json','X-Manna-Editor':token},body:JSON.stringify(scenes)});
+  const result=await res.json();
+  if(!res.ok)throw Error(result.error||'Import failed');
+  status.textContent='Applied '+sites.length+' edited locations · '+result.changes+' changed cells · '+result.heightChanges+' elevation changes. Reload the game.';
+ }catch(err){status.textContent=err.message;}finally{installAll.disabled=false;}
+});
 const query=new URLSearchParams(location.search),linkedSite=MannaLocationRegions.find(SITES,query.get('site'));
 const linkedRegion=query.get('region')||(linkedSite?MannaLocationRegions.regionOf(linkedSite):'all');
 selectRegion(Object.prototype.hasOwnProperty.call(MannaLocationRegions.regions,linkedRegion)?linkedRegion:'all');

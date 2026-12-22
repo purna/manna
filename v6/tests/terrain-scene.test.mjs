@@ -250,3 +250,39 @@ test('game window terrain selection applies imported levels and respects safe gr
   assert.match(world,/buildTerrain\(false\)/);
   assert.match(world,/ter\[x\]\[y\] = authored===null\?L:authored/);
 });
+
+test('stroke-only scenes can overlap without claiming unedited surrounding terrain',()=>{
+ const a=scene('stroke-a'),b=scene('stroke-b');
+ const indexes=[];for(let i=0;i<784&&indexes.length<2;i++)if(!wet(a.grid[Math.floor(i/28)][i%28]))indexes.push(i);
+ const [i,j]=indexes;
+ for(const s of [a,b]){s.patchOnly=true;s.paints={};s.heightLevels=Array(784).fill(null);}
+ const painted=a.grid[Math.floor(i/28)][i%28]==='G'?'D':'G';
+ const row=[...a.grid[Math.floor(i/28)]];row[i%28]=painted;a.grid[Math.floor(i/28)]=row.join('');a.paints[i]=painted;
+ b.heightLevels[j]=6;
+ const merged=api.merge(base,registry([a,b]));
+ const ax=a.origin.x+i%28,az=a.origin.z+Math.floor(i/28),bx=b.origin.x+j%28,bz=b.origin.z+Math.floor(j/28);
+ assert.equal(merged.grid[az][ax],painted);
+ assert.equal(merged.heightLevels[bz*108+bx],6);
+ assert.equal(api.validateScene(a).patchOnly,true);
+ // Both editors explicitly painting the same absolute cell differently is a real conflict.
+ b.paints[i]=b.grid[Math.floor(i/28)][i%28];assert.throws(()=>api.merge(base,registry([a,b])),/conflicting overlap/);
+});
+
+test('40-cell edge edits and migrated legacy full claims merge in absolute coordinates',()=>{
+ const center={x:50,z:50},origin={x:30,z:30};
+ const expanded={...scene('expanded',center),origin,size:40,grid:Array.from({length:40},(_,z)=>Array.from({length:40},(_,x)=>baseCell(origin.x+x,origin.z+z)).join('')),covers:Array(1681).fill(0),decorations:Array(1600).fill(0),heightLevels:Array(1600).fill(null),paints:{},baseSize:28};
+ let i=-1,j=-1;
+ for(let z=0;z<40;z++)for(let x=0;x<40;x++)if((x<6||x>=34||z<6||z>=34)&&!wet(expanded.grid[z][x])){if(i<0)i=z*40+x;else if(j<0)j=z*40+x;}
+ assert.ok(i>=0&&j>=0);
+ const x=i%40,z=Math.floor(i/40),code=expanded.grid[z][x]==='G'?'D':'G';
+ changeCell(expanded,x,z,code);expanded.paints[i]=code;expanded.heightLevels[i]=5;
+ const other=scene('other',{x:origin.x+j%40,z:origin.z+Math.floor(j/40)});
+ const otherCode=other.grid[14][14]==='G'?'D':'G';changeCell(other,14,14,otherCode);
+ other.patchOnly=true;other.paints={[14*28+14]:otherCode};other.heightLevels=Array(784).fill(null);
+ const result=api.merge(base,registry([expanded,other]));
+ assert.equal(result.grid[origin.z+z][origin.x+x],code);
+ assert.equal(result.heightLevels[(origin.z+z)*108+origin.x+x],5);
+ assert.equal(result.grid[other.center.z][other.center.x],otherCode);
+ assert.equal(api.validateScene(expanded).size,40);
+ assert.equal(api.validateScene(expanded).baseSize,28);
+});

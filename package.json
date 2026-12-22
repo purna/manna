@@ -10,6 +10,7 @@
     "test": "node --test v6/tests/*.test.mjs",
     "build:pages": "node scripts/build-pages.mjs",
     "test:campaign": "node v6/tests/campaign-fast-forward.cjs",
+    "terrain:editor": "node scripts/terrain-editor.mjs",
     "terrain:import": "node scripts/import-terrain-scene.mjs import",
     "terrain:list": "node scripts/import-terrain-scene.mjs list",
     "terrain:remove": "node scripts/import-terrain-scene.mjs remove",

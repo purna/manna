@@ -7,6 +7,10 @@ def change(s,a,b):
     if s.count(a)!=1: raise ValueError((s.count(a),a[:80]))
     return s.replace(a,b)
 for name in ('locations','cities'):
+    target=ROOT/f'{name}-3d-v3.js'
+    if target.exists() and target.read_text().startswith('/* Maintained v3 editor adapter:'):
+        print(f'Keeping maintained {target.name}; the legacy generator cannot recreate the shared editor adapter.')
+        continue
     src=(ROOT/f'{name}-3d.js').read_text()
     src=change(src,'/* GENERATED FILE - do not edit by hand; run scripts/extract-3d-engines.py */','/* GENERATED v3 adapter — run scripts/build-locations-v3-engines.py */')
     src=change(src,'const LGRID=(cx,cz)=>gridChar(clampCell(cx),clampCell(cz));',

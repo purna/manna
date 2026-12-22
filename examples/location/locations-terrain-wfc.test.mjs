@@ -14,7 +14,7 @@ test('seed controls all layers reproducibly and re-seeding changes terrain',()=>
 });
 test('all 784 terrain and decoration cells and 841 cover vertices resolve over 30 seeds',()=>{
  for(let n=1;n<=30;n++){
-  const x=w.generate(n%5===0?{S:3}:n%5===1?{M:3}:n%5===2?{O:3}:n%5===3?weights:{D:3,K:3,H:3},n);
+  const x=w.generate(n%5===0?{S:3}:n%5===1?{M:3}:n%5===2?{O:3}:n%5===3?weights:{D:3,K:3,H:3},n,{size:28});
   assert.equal(x.grid.length,28);assert.equal(x.covers.length,841);assert.equal(x.decorations.length,784);
   assert.ok(x.covers.every(v=>v>=0&&v<4));
   assert.ok(x.decorations.every(v=>v>=0&&v<5));
@@ -100,15 +100,15 @@ test('Apply retains sculpted authored or WFC terrain and rolls back a regenerati
  const EDITS={fixture:original},site={id:'fixture'},cache=new Map();
  let wouldFlood=false,remembered=0,keepCamera=false;
  const ctx=vm.createContext({EDITS,WFC_CACHE:cache,document:{getElementById:id=>settings[id]},editOf:s=>EDITS[s.id],
-   overviewFor:s=>({heightLevels:wouldFlood?[null,null]:EDITS[s.id].heightLevels}),readSliders:()=>({S:3,D:1}),
-   persistEdits:()=>remembered++,reopenScene:(_s,keep)=>{keepCamera=keep},refreshCard:()=>{},fillEditPanel:()=>{}});
+   MannaLocationWFC:w,overviewFor:s=>{if(wouldFlood)EDITS[s.id].heightLevels=[null,null];return EDITS[s.id]},readSliders:()=>({S:3,D:1}),
+   persistEdits:()=>remembered++,refreshScene:()=>{keepCamera=true},refreshCard:()=>{},fillEditPanel:()=>{}});
  vm.runInContext(code,ctx);
  ctx.applyPanelSettings(site,false);
  assert.equal(EDITS.fixture.custom,true);assert.equal(EDITS.fixture.baseMode,'authored');
  assert.equal(EDITS.fixture.seed,1234);assert.equal(EDITS.fixture.heightLevels[1],2);
  assert.equal(keepCamera,true);assert.equal(remembered,1);
  const saved=EDITS.fixture;settings['ed-custom'].checked=true;wouldFlood=true;
- ctx.applyPanelSettings(site,false);assert.equal(EDITS.fixture,saved);assert.equal(remembered,1);assert.match(settings['ed-status'].textContent,/Nothing changed/);
+ ctx.applyPanelSettings(site,false);assert.equal(EDITS.fixture,saved);assert.equal(remembered,1);assert.match(settings['ed-status'].textContent,/Regeneration would remove/);
  wouldFlood=false;ctx.applyPanelSettings(site,false);
  assert.equal(EDITS.fixture.baseMode,'wfc');assert.equal(EDITS.fixture.heightLevels[1],2);
  settings['ed-custom'].checked=false;ctx.applyPanelSettings(site,false);
@@ -178,4 +178,136 @@ test('the editor includes the complete 42-site Numbers 33 atlas while the game h
  assert.ok(sites.every(s=>ctx.window.MannaLocationSources[s.id]?.sources?.length));
  assert.match(html,/journey-geography\.js/);
  assert.match(html,/itinerary\.map\(s=>LL\(\.\.\.siteGeo\(s\)\.midian\)\)/);
+});
+
+test('both views use the same full-footprint level sampler; paint preserves the sculpted relief',()=>{
+ const data=w.fromGeography(Array.from({length:28},()=>Array(28).fill('D')),42);
+ const x=25,z=3,wx=(x-14+.5)*4,wz=(z-14+.5)*4;
+ assert.equal(w.worldSample(data,wx,wz).level,0);
+ assert.equal(w.sculpt(data,x,z,1),1);
+ assert.equal(w.worldSample(data,wx,wz).relief,1);
+ assert.equal(w.paint(data,x,z,'G'),1);
+ assert.equal(w.worldSample(data,wx,wz).code,'G');
+ assert.equal(w.worldSample(data,wx,wz).level,1);
+ assert.equal(w.heightAt(data,x,z),1.55);
+ assert.equal(w.worldSample(data,56,0),null);
+ assert.equal(w.worldSample(data,-56,-56).x,0);
+ assert.equal(w.paint(data,14,14,'G'),0);
+ const level=w.effectiveLevel(data,x,z);
+ w.sharpen(data,x,z);
+ assert.ok(w.effectiveLevel(data,x,z)>=level);
+ w.smooth(data,x,z);
+ assert.ok(w.effectiveLevel(data,x,z)<2);
+ assert.equal(w.worldSample(data,wx,wz).level,w.effectiveLevel(data,x,z));
+});
+
+
+test('40-cell footprint covers every dry outer corner, edge, and 5x5 grid seam',()=>{
+ const data=w.fromGeography(Array.from({length:40},()=>Array(40).fill('D')),12);
+ assert.equal(w.SIZE,40);assert.equal(data.size,40);
+ const point=(x,z)=>[(x-20+.5)*4,(z-20+.5)*4];
+ for(const [x,z] of [[0,0],[39,39],[0,20],[39,20],[20,0],[20,39],[7,10],[8,10],[15,10],[16,10],[23,10],[24,10],[31,10],[32,10]]){
+  const [wx,wz]=point(x,z);
+  assert.equal(w.worldSample(data,wx,wz).x,x);
+  assert.equal(w.sculpt(data,x,z,1),1);assert.equal(w.sculpt(data,x,z,1),1);
+  assert.equal(w.sharpen(data,x,z),1);
+  assert.equal(w.smooth(data,x,z),1);
+  assert.equal(w.sculpt(data,x,z,1),1);
+  assert.equal(w.sculpt(data,x,z,-1),1);
+ }
+ assert.equal(w.sculpt(data,20,20,1),0);
+ const ray=w.pickWorld({x:95,y:30,z:0},{x:-.8,y:-.6,z:0},()=>20);
+ assert.ok(ray.x>=-80&&ray.x<80);
+ assert.equal(w.worldSample(data,ray.x,ray.z).x,39);
+ assert.equal(w.pickWorld({x:81,y:30,z:0},{x:0,y:-1,z:0},()=>0),null);
+});
+test('legacy 28-cell terrain expands without moving any previous elevations or paint',()=>{
+ const data=w.fromGeography(Array.from({length:28},()=>Array(28).fill('D')),42);
+ w.sculpt(data,0,27,3);w.paint(data,0,27,'G');
+ const expanded=w.extendLegacy(data,Array.from({length:40},()=>Array(40).fill('C')));
+ assert.equal(expanded.size,40);
+ assert.equal(expanded.grid[33][6],'G');
+ assert.equal(expanded.heightLevels[33*40+6],3);
+ assert.equal(expanded.paints[33*40+6],'G');
+ assert.equal(expanded.grid[0][0],'C');
+ assert.equal(expanded.heightLevels[0],null);
+ assert.equal(w.worldSample(expanded,-54,54).level,w.worldSample(data,-54,54).level);
+});
+test('isometric cliff side and exact top edge pick the cell drawn in front',()=>{
+ const noop=()=>{},g=new Proxy({},{get:()=>noop,set:()=>true});
+ const cv={width:1200,height:800,getContext:()=>g,getBoundingClientRect:()=>({left:0,top:0,width:1200,height:800})};
+ const data=w.fromGeography(Array.from({length:40},()=>Array(40).fill('D')),15);
+ w.sculpt(data,39,39,8);
+ for(const rot of [0,1,2,3]){
+  w.draw(cv,data,{rot},false);
+  const hit=cv.__wfcHits.find(h=>h.x===39&&h.z===39);
+  const point=hit.faces[0].reduce((a,p)=>[a[0]+p[0]/4,a[1]+p[1]/4],[0,0]);
+  assert.equal(w.pickTile(cv,...point)?.x,39);
+  assert.equal(w.pickTile(cv,...point)?.z,39);
+  assert.equal(w.pickTile(cv,hit.px,hit.py)?.x,39);
+ }
+});
+test('new terrain generates all 1600 cells and retains the full outer coastline',()=>{
+ const coast=Array.from({length:40},(_,z)=>Array.from({length:40},(_,x)=>x>=35?'S':'D'));
+ const data=w.generate(weights,42,{coast});
+ assert.equal(data.size,40);assert.equal(data.heightLevels.length,1600);assert.equal(data.covers.length,1681);
+ for(let z=0;z<40;z++)for(let x=0;x<40;x++)assert.equal('Ss'.includes(data.grid[z][x]),x>=35);
+});
+
+test('a fast drag crosses all neighbouring tile cells without skipping a seam',()=>{
+ const data=w.fromGeography(Array.from({length:40},()=>Array(40).fill('D')),91);
+ const visited=new Set(),start={x:4,z:10},end={x:36,z:10};
+ w.sculpt(data,start.x,start.z,1,0,visited);
+ const path=w.strokePath(start,end);
+ assert.equal(path.length,32);
+ for(const p of path)w.sculpt(data,p.x,p.z,1,0,visited);
+ for(let x=4;x<=36;x++)assert.equal(w.effectiveLevel(data,x,10),1);
+ assert.deepEqual(JSON.parse(JSON.stringify(w.strokePath(null,end))),[end]);
+ const src=read('locations-3d-v3.js');
+ assert.match(src,/if\(!CURSITE\.wfc\)GR\.add\(gm\)/);
+ assert.match(src,/if\(!CURSITE\.wfc&&Math\.abs\(xc\)<N\/2/);
+ assert.match(src,/if\(!CURSITE\.wfc\)\{const sp=/);
+});
+
+test('foothills transition from open ground through one and two levels to mountains; manual strokes win and export includes generated relief',()=>{
+ const rows=Array.from({length:40},()=>Array(40).fill('D'));
+ rows[10][10]='M';rows[10][9]='O';rows[9][10]='S';rows[10][7]='B';
+ const d=w.profileTerrain(w.fromGeography(rows,7),'unknown');
+ assert.equal(d.grid[10][11],'H');assert.equal(d.grid[10][12],'H');
+ assert.equal(w.effectiveLevel(d,10,10),3);
+ assert.equal(w.effectiveLevel(d,11,10),2);
+ assert.equal(w.effectiveLevel(d,12,10),1);
+ assert.equal(w.effectiveLevel(d,13,10),0);
+ assert.equal(d.grid[10][9],'O');assert.equal(d.grid[9][10],'S');assert.equal(d.grid[10][7],'B');
+ assert.equal(d.heightLevels[10*40+12],null);
+ assert.equal(w.sculpt(d,12,10,1),1);assert.equal(w.effectiveLevel(d,12,10),2);
+ assert.equal(w.paint(d,11,10,'G'),1);
+ const out=w.exportRelief(d);assert.equal(out.paints[10*40+11],'G');assert.equal(out.heightLevels[10*40+12],2);
+ assert.equal(out.paints[10*40+12],'H');assert.equal(out.heightLevels[9*40+10],null);
+});
+test('identified mountain ridges have distinct summits, uncertain mountain names remain generic',()=>{
+ for(const id of ['sinai','hor','nebo','mount-shapher']){
+  const rows=Array.from({length:40},()=>Array(40).fill('D'));
+  for(let z=8;z<13;z++)for(let x=16;x<22;x++)rows[z][x]='M';
+  const d=w.profileTerrain(w.fromGeography(rows,99),id);
+  if(id==='mount-shapher')assert.equal(d.summit,null);
+  else{
+   assert.equal(d.summit.level,w.SUMMITS[id]);
+   assert.equal(w.effectiveLevel(d,d.summit.x,d.summit.z),w.SUMMITS[id]);
+   const x=d.summit.x,z=d.summit.z;assert.equal(w.worldSample(d,(x-20+.5)*4,(z-20+.5)*4).level,d.summit.level);
+  }
+  for(let z=1;z<39;z++)for(let x=1;x<39;x++){
+    if(w.protectedCell(x,z)||w.protectedCell(x+1,z)||w.protectedCell(x,z+1))continue;
+    assert.ok(Math.abs(w.effectiveLevel(d,x,z)-w.effectiveLevel(d,x+1,z))<=1);
+    assert.ok(Math.abs(w.effectiveLevel(d,x,z)-w.effectiveLevel(d,x,z+1))<=1);
+  }
+ }
+});
+test('natural slopes around hand-raised ground keep the authored height and painted neighbouring cell unchanged',()=>{
+ const d=w.fromGeography(Array.from({length:40},()=>Array(40).fill('D')),18);
+ w.sculpt(d,10,10,6);w.paint(d,11,10,'G');
+ const plan=w.reliefPlan(d,'unknown',{manual:true});
+ assert.equal(plan.heights[10*40+10],null);assert.equal(plan.paints[10*40+11],undefined);
+ assert.equal(plan.heights[9*40+10],5);assert.equal(plan.paints[9*40+10],'M');
+ assert.equal(plan.heights[8*40+10],4);
 });

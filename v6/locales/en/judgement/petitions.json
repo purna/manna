@@ -118,5 +118,145 @@
       "The crowd favours a well-known trader. The record and witnesses have not yet been heard."
     ],
     "wrongReason": "Neither sympathy nor social influence establishes what happened."
+  },
+  "battle-exemption-house-valid": {
+    "title": "The undedicated house",
+    "ruling": "Honour the exemption; dismiss the accusation",
+    "alternative": "Require him to fight despite the exemption",
+    "reason": "Deuteronomy 20:5 directs the officers to release a man whose newly built house has not been dedicated. His stated ground is established; leaving under that provision is not an offence.",
+    "examples": [
+      "Considering a future muster in the land, an officer accuses a man of leaving the ranks. He has completed a new house but witnesses confirm he has not yet dedicated it.",
+      "A man reports at the muster and asks to return to his new house. Its dedication is still pending; the officer nonetheless brings a complaint before the elders.",
+      "A builder is accused of failing to join the host. The household confirms that his house is newly built and its dedication has not taken place."
+    ],
+    "wrongReason": "A new house alone is not the issue: the relevant fact is that it has not yet been dedicated. The witnesses establish that condition.",
+    "question": "Does the claimed exemption apply on these facts?",
+    "hint": "Deuteronomy 20:5: the condition is a newly built house whose dedication has not yet occurred. Compare that condition with the testimony."
+  },
+  "battle-exemption-house-invalid": {
+    "title": "The house already dedicated",
+    "ruling": "Deny this exemption on the established facts; refer him to the officers",
+    "alternative": "Grant this exemption despite the evidence",
+    "reason": "The house exemption in Deuteronomy 20:5 concerns a house not yet dedicated. Here that condition is not met. Hear any other lawful grounds separately; the passage does not specify a penalty for this claim.",
+    "examples": [
+      "In a teaching case about a future muster, a man requests the new-house exemption. He and his neighbours agree that he dedicated the house a month ago. He claims no other ground.",
+      "An officer refers a house-builder to the elders. The builder says he should be excused because his house is new, but confirms its dedication has already occurred.",
+      "A man leaves the muster citing his new dwelling. Witnesses confirm that he gave thanks at its completed dedication the previous season. No other exemption is alleged."
+    ],
+    "wrongReason": "The evidence establishes that the dedication has already taken place. A completed dedication cannot be treated as an undedicated house.",
+    "question": "Does the claimed exemption apply on these facts?",
+    "hint": "Deuteronomy 20:5: the condition is a newly built house whose dedication has not yet occurred. Compare that condition with the testimony."
+  },
+  "battle-exemption-vineyard-valid": {
+    "title": "The first fruits of a vineyard",
+    "ruling": "Honour the exemption; dismiss the accusation",
+    "alternative": "Require him to fight despite the exemption",
+    "reason": "Deuteronomy 20:6 releases the man who planted a vineyard but has not yet enjoyed its fruit. The officers should recognise his established exemption.",
+    "examples": [
+      "In a hypothetical hearing for a future muster in the land, a man is accused of asking to leave. He planted a vineyard and its fruit has not yet been enjoyed by him.",
+      "A vineyard planter faces an officer’s complaint. His family confirms he has never yet eaten of the new vineyard’s fruit.",
+      "A man asks to return to his newly planted vineyard before a muster. Witnesses agree the first fruit has not yet been put to use."
+    ],
+    "wrongReason": "The man planted the vineyard and has not yet enjoyed its fruit. That is the stated condition; he need not finish the battle first.",
+    "question": "Does the claimed exemption apply on these facts?",
+    "hint": "Deuteronomy 20:6: the planter may return when he has not yet enjoyed the fruit of his vineyard. Consider whether this is true of the claimant."
+  },
+  "battle-exemption-vineyard-invalid": {
+    "title": "A vineyard whose fruit has been enjoyed",
+    "ruling": "Deny this exemption on the established facts; refer him to the officers",
+    "alternative": "Grant this exemption despite the evidence",
+    "reason": "Deuteronomy 20:6 concerns the planter who has not yet enjoyed the vineyard’s fruit. The established facts do not satisfy that condition. Do not invent a punishment or assume no other exemption exists.",
+    "examples": [
+      "In a teaching hearing, a vineyard owner asks to be released because another harvest is approaching. He admits he has already enjoyed and eaten fruit from the vineyard.",
+      "A man cites the vineyard exemption after the officer calls him to the muster. Witnesses confirm he harvested and ate grapes from it in the previous season.",
+      "A planter says he wants to wait for the next vintage. He confirms he has already used the first harvest and alleges no other exemption."
+    ],
+    "wrongReason": "Waiting for a later harvest is not the same as never having enjoyed the fruit. The claimed condition has already ended.",
+    "question": "Does the claimed exemption apply on these facts?",
+    "hint": "Deuteronomy 20:6: the planter may return when he has not yet enjoyed the fruit of his vineyard. Consider whether this is true of the claimant."
+  },
+  "battle-exemption-betrothal-valid": {
+    "title": "Betrothed before the muster",
+    "ruling": "Honour the exemption; dismiss the accusation",
+    "alternative": "Require him to fight despite the exemption",
+    "reason": "Deuteronomy 20:7 directs officers to release a man who is betrothed but has not yet married. The witnesses establish the betrothal and that the marriage has not taken place.",
+    "examples": [
+      "The elders consider a future muster: a man is accused of leaving the host. His betrothal is confirmed, but the wedding has not taken place.",
+      "An officer disputes a man’s request to return to his betrothed. Both families confirm the formal promise of marriage; they have not yet married.",
+      "A man presents his case after being accused of avoiding the muster. Witnesses establish that he has pledged to marry and that the marriage is still pending."
+    ],
+    "wrongReason": "The passage recognises the betrothal itself before marriage. There is no requirement to marry first in order to claim this exemption.",
+    "question": "Does the claimed exemption apply on these facts?",
+    "hint": "Deuteronomy 20:7: the relevant condition is an established betrothal before marriage, rather than a general intention to marry."
+  },
+  "battle-exemption-betrothal-invalid": {
+    "title": "An intention, not a betrothal",
+    "ruling": "Deny this exemption on the established facts; refer him to the officers",
+    "alternative": "Grant this exemption despite the evidence",
+    "reason": "Deuteronomy 20:7 concerns an actual betrothal before marriage. A hope or intention to marry without a betrothal does not establish this exemption.",
+    "examples": [
+      "In a teaching hearing about the muster, a man asks to be excused because he hopes to marry someday. He confirms that no betrothal has been agreed.",
+      "A man tells the elders he intends to seek a wife after the harvest. Both families confirm there is no promise of marriage yet. He claims the betrothal exemption.",
+      "An officer questions a claim that a man is engaged. The man states that he has merely discussed the possibility of marriage and acknowledges no betrothal exists."
+    ],
+    "wrongReason": "A wish to marry someday is not evidence of a betrothal. The elders should reject this particular claim while hearing any other grounds.",
+    "question": "Does the claimed exemption apply on these facts?",
+    "hint": "Deuteronomy 20:7: the relevant condition is an established betrothal before marriage, rather than a general intention to marry."
+  },
+  "battle-exemption-fear-valid": {
+    "title": "The fearful man at the muster",
+    "ruling": "Honour the exemption; dismiss the accusation",
+    "alternative": "Require him to fight despite the exemption",
+    "reason": "Deuteronomy 20:8 tells the officers to send the fearful or disheartened man home so that others do not lose heart. The law does not make the established fear a ground for punishment.",
+    "examples": [
+      "At a hearing about the officers’ muster instructions, a man admits openly that he is deeply afraid. An officer accuses him of seeking release and his account is not disputed.",
+      "A fellow soldier asks the elders to condemn a man for asking to return home. He has become disheartened and tells the officers he cannot face the battle.",
+      "A man reports his genuine fear to the officers when they ask who is afraid. A neighbour accuses him of wrongdoing solely because he sought the stated release."
+    ],
+    "wrongReason": "Shaming or forcing a man who is genuinely afraid disregards the provision and its purpose of protecting the courage of the others.",
+    "question": "Does the claimed exemption apply on these facts?",
+    "hint": "Deuteronomy 20:8: the officers release the fearful and disheartened to protect the courage of the others. Consider the stated and established facts, not outward appearance."
+  },
+  "battle-exemption-fear-invalid": {
+    "title": "A different reason disguised as fear",
+    "ruling": "Deny this exemption on the established facts; refer him to the officers",
+    "alternative": "Grant this exemption despite the evidence",
+    "reason": "Deuteronomy 20:8 concerns genuine fear or disheartening. In this fictional case the man himself admits the claim is not true. Deny this specific exemption, not other possible grounds; the passage establishes no penalty for the false claim.",
+    "examples": [
+      "In a hypothetical hearing, a man claims fear to leave the muster but then expressly admits he is not afraid and made the claim solely to visit the market. No other ground is offered.",
+      "An officer refers a claim of disheartening to the elders. The man himself withdraws that claim and states he only wanted an afternoon free for a private errand.",
+      "A man says in open hearing that he knowingly invented a fear claim and is not disheartened. He asks for the exemption anyway, citing no other reason."
+    ],
+    "wrongReason": "The court must not infer dishonesty from a man’s outward appearance. Here the claim is expressly withdrawn by the man himself, so this particular ground is not established.",
+    "question": "Does the claimed exemption apply on these facts?",
+    "hint": "Deuteronomy 20:8: the officers release the fearful and disheartened to protect the courage of the others. Consider the stated and established facts, not outward appearance."
+  },
+  "battle-exemption-newlywed-valid": {
+    "title": "A newly married man",
+    "ruling": "Honour the exemption; dismiss the accusation",
+    "alternative": "Require him to fight despite the exemption",
+    "reason": "Deuteronomy 24:5 provides that a newly married man is free at home for a year, exempt from war and public obligations during that period. His marriage falls within the year.",
+    "examples": [
+      "The elders consider a future summons to battle: a man is accused of not fighting. Both families confirm he married three months ago.",
+      "A newly married man asks the officers to excuse him from the host. His marriage took place six months ago; the captain nevertheless brings him before the elders.",
+      "An officer proposes sending a man on campaign duty during the first year of his marriage. Witnesses establish that he married eleven months ago."
+    ],
+    "wrongReason": "The one-year exemption applies to a man already married, distinct from the betrothal exemption before marriage.",
+    "question": "Does the claimed exemption apply on these facts?",
+    "hint": "Deuteronomy 24:5: the newly married man has a year free at home. Compare the established marriage date with the one-year exemption."
+  },
+  "battle-exemption-newlywed-invalid": {
+    "title": "The first year has passed",
+    "ruling": "Deny this exemption on the established facts; refer him to the officers",
+    "alternative": "Grant this exemption despite the evidence",
+    "reason": "Deuteronomy 24:5 grants a particular one-year exemption for the recently married man. This man’s first year has ended. Other lawful grounds must still be considered individually.",
+    "examples": [
+      "In a teaching hearing, an officer brings a man who claims the newlywed exemption. He and his family agree that he married two years ago. He claims no other ground.",
+      "A man asks to remain home because he is married. His marriage began eighteen months ago and he alleges no other exemption.",
+      "A man who has been married for three years says the marriage exemption should continue indefinitely. The dates are agreed and no other legal ground is alleged."
+    ],
+    "wrongReason": "Being married does not make the one-year exemption permanent. No punishment is specified here for an invalid claim; the elders should simply reject that ground.",
+    "question": "Does the claimed exemption apply on these facts?",
+    "hint": "Deuteronomy 24:5: the newly married man has a year free at home. Compare the established marriage date with the one-year exemption."
   }
 }

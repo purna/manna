@@ -303,10 +303,13 @@
       hint:copy.hint,
       rulings, rules:rules.map(rule => ({ ...rule,citations:[reference] }))
     });
-    const petitions = authored.map(meta => ({...meta,...petitionCopy[meta.id]})).map(law => make('torah-' + law.id,law.title,law.reference,law.examples,{
+    const petitions = authored.map(meta => ({...meta,...petitionCopy[meta.id]})).map(law => ({
+      ...make('torah-' + law.id,law.title,law.reference,law.examples,{
       correct:{label:law.ruling,summary:'',harm:0},
       wrong:{label:law.alternative,summary:'',harm:2}
-    },[{ruling:'correct',rationale:law.reason,wrongRationale:law.wrongReason}]));
+    },[{ruling:'correct',question:law.question,rationale:law.reason,wrongRationale:law.wrongReason}]),
+      ...(law.hint ? {hint:law.hint} : {})
+    }));
     const referenceCases = register.flatMap(book => book.laws.map(law => {
       const frame = (law.number - 1) % copy.sourceOpeners.length;
       const variants = law.examples.map(example => ({

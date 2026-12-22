@@ -22,7 +22,7 @@ test('question inventory and both register variants resolve to a unique answer',
  const gen=CG.Generator.create(data);
  const authored=data.templates.filter(x=>x.id.startsWith('torah-'));
  assert.equal(data.lawRegister.length,613);
- assert.equal(authored.length,10);
+ assert.equal(authored.length,20);
  const correctPositions=new Set();
  for(const law of data.lawRegister){
   const state={seen:{}};
@@ -50,7 +50,7 @@ test('question inventory and both register variants resolve to a unique answer',
  }
  const baseFacts=base.templates.reduce((n,x)=>n+gen.combosOf(x).length*x.frames.length,0);
  const genericWordingPatterns=new Set(data.templates.filter(t=>t.id.startsWith('mitzvah-')).flatMap(t=>t.axes[0].options.map(o=>o.text.replaceAll(t.rules[0].citations[0],'[ref]')))).size;
- assert.equal(gen.stats({seen:{}}).totalVariants,baseFacts+613*2+30);
+ assert.equal(gen.stats({seen:{}}).totalVariants,baseFacts+613*2+60);
  console.log('v0.9 inventory:',JSON.stringify({registerEntries:613,proceduralVariantsPerLaw:2,genericWordingPatterns,proceduralPrompts:1226,authoredTopics:authored.length,authoredVariantsPerTopic:3,baseTemplates:base.templates.length,baseFacts,totalVariants:gen.stats({seen:{}}).totalVariants}));
 });
 test('explicit feedback distinguishes first-try correct, incorrect, appeal and timeout',async()=>{
@@ -122,4 +122,23 @@ test('complete the 480-month two-petition City Gate campaign on three seeded pla
   stats.push({scenario:name,rounds:480,petitions:count,distinctSignatures:sigs.size,repeatSignatures:count-sigs.size,correct,misses,timeouts,appeals,reviewCases});
  }
  console.log('v0.9 campaign:',JSON.stringify(stats));
+});
+
+test('five personal exemptions have three valid and three nonqualifying concrete scenarios each',async()=>{
+  const {CG,data}=await load(),gen=CG.Generator.create(data);
+  const refs={house:'Deuteronomy 20:5',vineyard:'Deuteronomy 20:6',betrothal:'Deuteronomy 20:7',fear:'Deuteronomy 20:8',newlywed:'Deuteronomy 24:5'};
+  for(const [subject,ref] of Object.entries(refs))for(const kind of ['valid','invalid']){
+    const id='torah-battle-exemption-'+subject+'-'+kind;
+    const state={seen:{}},rng=CG.RNG.make(id);
+    const seen=new Set(),positions=new Set();
+    for(let i=0;i<3;i++){
+      const c=gen.buildCase({round:479,rng,state,forceTemplateId:id});
+      state.seen[c.sig]=[1,479];seen.add(c.sig);
+      assert.equal(c.citations[0],ref);assert.ok(c.hint.includes(ref));assert.equal(c.question,'Does the claimed exemption apply on these facts?');
+      const correct=c.options.find(o=>o.id===c.correctId);
+      assert.match(correct.label,kind==='valid'?/^Honour the exemption/:/^Deny this exemption on the established facts/);
+      positions.add(c.options.indexOf(correct));assert.ok(c.rationale&&c.wrongRationale);
+    }
+    assert.equal(seen.size,3);
+  }
 });

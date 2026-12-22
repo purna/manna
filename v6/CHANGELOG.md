@@ -2,6 +2,8 @@
 
 ## v0.6.0 — v6 development build
 
+- Added 30 bilingual Judgement scenarios covering the five personal battle exemptions of Deuteronomy 20:5–8 and 24:5 (valid and nonqualifying claims, three fact patterns each). Cases unlock with law restatement, and one is featured in the first eligible new court sitting if the player has not encountered one. Correct/incorrect explanations avoid invented punishments. The original 613-law register and saved hearings are unchanged.
+
 - Recorded actual battle spoils and recovered goods in a separate save-safe daily collection ledger. Individual tribe assignment and dossier panels show today/recorded journey receipts and current silver/flocks; Collection history shows camp/tribal silver, flocks and recovery totals by tribe and selected period. The ledger never re-grants goods or mislabels recoveries as new harvests; prior undocumented battles are not inferred.
 
 - Standardized Share, Facebook, X and Install controls to matching 44×44px touch targets.

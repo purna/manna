@@ -132,15 +132,19 @@
       const rng = CG.RNG.make((o.seed != null ? String(o.seed) : String(Math.random())) + ':' + round);
       const band = getBand();
       const chosen = [], cats = [], cases = [];
+      const preferred = Array.isArray(o.preferredTemplateIds) ? [...new Set(o.preferredTemplateIds)].filter(id=>gen.byId[id]&&(!allowedTemplateIds||allowedTemplateIds.has(id))) : [];
+      const preferredAlreadyShown = preferred.some(id=>Object.keys(state.seen).some(sig=>sig.startsWith(id+'|')));
       for (let i = 0; i < n; i++) {
-        let force = null, avoid = null;
+        let force = null, avoid = null, isReview = false;
         const due = state.reviewQueue.filter((r) => r.due <= round && chosen.indexOf(r.tid) === -1 && (!allowedTemplateIds || allowedTemplateIds.has(r.tid)));
-        if (due.length && rng() < cfg.selection.reviewChance) {
-          const r = due[0]; force = r.tid; avoid = r.comboKey;
+        if (i===0 && preferred.length && !preferredAlreadyShown) {
+          force=rng.pick(preferred);
+        } else if (due.length && rng() < cfg.selection.reviewChance) {
+          const r = due[0]; force = r.tid; avoid = r.comboKey; isReview=true;
           state.reviewQueue = state.reviewQueue.filter((x) => x !== r);
         }
         const c = gen.buildCase({ rng: rng, state: state, round: round, exclude: chosen, sessionCategories: cats, forceTemplateId: force, avoidComboKey: avoid, allowedTemplateIds });
-        c.review = !!force;
+        c.review = isReview;
         // remember what has been shown so it is not repeated
         const e = state.seen[c.sig] || [0, 0]; state.seen[c.sig] = [e[0] + 1, round];
         state.recentTemplates.push(c.templateId);

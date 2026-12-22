@@ -762,7 +762,10 @@ async function openGateCourt(){
       say(t('No applicable law cases are available yet.'));
       closeGateCourt(true); return false;
     }
-    try { gateApi.startSession({ round: courtRound(), ...(state.trial ? {} : {allowedTemplateIds}) }); }
+    try {
+      const preferredTemplateIds=allowedTemplateIds.filter(id=>id.startsWith('torah-battle-exemption-'));
+      gateApi.startSession({ round: courtRound(), ...(state.trial ? {} : {allowedTemplateIds,preferredTemplateIds}) });
+    }
     catch (e){ console.warn('court session failed', e); closeGateCourt(true); return false; }
   }
 }

@@ -31,7 +31,7 @@ test('English and Spanish authored content have identical IDs, fields and varian
     for(const key of Object.keys(en[id])) assert.notDeepEqual(es[id][key],en[id][key]);
   }
 });
-test('all 1,226 register variants and 30 authored disputes localize without changing saved cases',async()=>{
+test('all 1,226 register variants and 60 authored disputes localize without changing saved cases',async()=>{
   const {context,CG,data}=await setup();
   const gen=CG.Generator.create(data);
   const authored=data.templates.filter(t=>t.id.startsWith('torah-'));

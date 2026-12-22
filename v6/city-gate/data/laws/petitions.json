@@ -38,5 +38,45 @@
   {
     "id": "impartiality",
     "reference": "Leviticus 19:15"
+  },
+  {
+    "id": "battle-exemption-house-valid",
+    "reference": "Deuteronomy 20:5"
+  },
+  {
+    "id": "battle-exemption-house-invalid",
+    "reference": "Deuteronomy 20:5"
+  },
+  {
+    "id": "battle-exemption-vineyard-valid",
+    "reference": "Deuteronomy 20:6"
+  },
+  {
+    "id": "battle-exemption-vineyard-invalid",
+    "reference": "Deuteronomy 20:6"
+  },
+  {
+    "id": "battle-exemption-betrothal-valid",
+    "reference": "Deuteronomy 20:7"
+  },
+  {
+    "id": "battle-exemption-betrothal-invalid",
+    "reference": "Deuteronomy 20:7"
+  },
+  {
+    "id": "battle-exemption-fear-valid",
+    "reference": "Deuteronomy 20:8"
+  },
+  {
+    "id": "battle-exemption-fear-invalid",
+    "reference": "Deuteronomy 20:8"
+  },
+  {
+    "id": "battle-exemption-newlywed-valid",
+    "reference": "Deuteronomy 24:5"
+  },
+  {
+    "id": "battle-exemption-newlywed-invalid",
+    "reference": "Deuteronomy 24:5"
   }
 ]

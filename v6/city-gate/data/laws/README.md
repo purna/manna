@@ -6,7 +6,7 @@ The reference index follows [Wikipedia’s canonical ordering](https://en.wikipe
 
 Each entry has two procedural exercises (1,226 total across 613 entries), with six shared question setups. This is not 1,226 individually authored legal disputes. They practise checking the written source or assessing evidence before applying it. The register includes ritual and institutional obligations as well as civil rules, and a verse can anchor more than one entry.
 
-`petitions.json` adds three authored disputes per subject (30 across ten topics), with a ruling, an alternative and a rationale. These fictional hearings use the same court scoring and review system as the existing case bank.
+`petitions.json` adds three authored disputes per subject (60 across twenty claim templates), with a ruling, an alternative and a rationale. These fictional hearings use the same court scoring and review system as the existing case bank. The additional ten battle-exemption claim templates (30 concrete hearings) contrast valid and nonqualifying claims under [Deuteronomy 20:5–8](https://www.bible.com/en-GB/bible/compare/DEU.20.5-8) and [Deuteronomy 24:5](https://www.bible.com/bible/1/DEU.24.5.KJV): undedicated house, vineyard fruit not yet enjoyed, betrothal before marriage, genuine fear, and the first year of marriage. The court does not infer dishonesty from outward appearance or invent a punishment for a nonqualifying claim. These hypothetical hearings supplement the 613-entry enumeration; they do not add or alter commandments. In the campaign they unlock after acknowledgment of `law-restated` (Year 40, day 3348); the first eligible new sitting features one randomly selected exemption case if none has previously been shown. Saved sessions retain their original ordering.
 
 
 ## Bilingual Judgement (v5)
@@ -56,7 +56,7 @@ not presented as a newly translated KJV or as a verified modern Bible edition.
 The live walkthrough follows the MANNA language setting. The standalone
 `judgement-test.html?lang=es` exercises the same Spanish walkthrough.
 English remains the fallback. All 32 original procedural templates (628 variants),
-the 1,226 Torah register prompts and 30 authored disputes now have bilingual
+the 1,226 Torah register prompts and 60 authored disputes now have bilingual
 display content. The generator saves a presentation recipe (slot values, axis
 choices, frame, rule, and selected title/opener/closer), without changing the
 order of random draws, ruling IDs or scoring. The Spanish renderer validates

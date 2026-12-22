@@ -30,7 +30,7 @@ test('the game loads all 613 register entries and generates two variants per ent
     }
   }
   const authored = data.templates.filter(template => template.id.startsWith('torah-'));
-  assert.equal(authored.length,10);
+  assert.equal(authored.length,20);
   assert.ok(authored.every(template => template.frames.length===3));
 });
 

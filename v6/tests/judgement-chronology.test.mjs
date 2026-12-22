@@ -70,3 +70,28 @@ test('pre-Jethro monthly report skips court and continues straight to raid witho
  vm.runInContext(part(code,'function closeReport(){','/* ---- Court at the City Gate')+part(code,'function recordUnheardPetitions','function applyGateResult')+'\ncloseReport();recordUnheardPetitions(2);',ctx);
  assert.equal(court,0);assert.equal(raid,1);assert.equal(state.mode,'siege');assert.equal(state.tribeStats.Dan.unrest,1);assert.equal(neglect,0);
 });
+
+test('all battle exemption claims unlock only after law restatement and one appears in the first eligible court',async()=>{
+  const {at,run,CG,data}=await setup();
+  const preferred=data.templates.filter(t=>t.id.startsWith('torah-battle-exemption-')).map(t=>t.id);
+  assert.equal(preferred.length,10);
+  for(const day of [14,3347,3348]){
+    at(day,false);
+    const allowed=Array.from(run('campaignCourtTemplateIds(templates)'));
+    assert.ok(!preferred.some(id=>allowed.includes(id)));
+    if(allowed.length){
+      const engine=CG.Engine.create(data,{storage:{get:async()=>null,set:async()=>{}}});
+      const session=engine.startSession({round:Math.ceil(day/7),seed:'blocked',allowedTemplateIds:allowed,preferredTemplateIds:preferred});
+      assert.ok(session.cases.every(c=>!preferred.includes(c.templateId)));
+    }
+  }
+  at(3348,true);
+  const allowed=Array.from(run('campaignCourtTemplateIds(templates)'));
+  assert.ok(preferred.every(id=>allowed.includes(id)));
+  const engine=CG.Engine.create(data,{storage:{get:async()=>null,set:async()=>{}}});
+  const session=engine.startSession({round:479,seed:'late-law',allowedTemplateIds:allowed,preferredTemplateIds:preferred});
+  const featured=session.cases.find(c=>preferred.includes(c.templateId));
+  assert.ok(featured);assert.equal(featured.review,false);
+  assert.equal(engine.startSession({round:479,seed:'reload',allowedTemplateIds:allowed,preferredTemplateIds:preferred}),session);
+  assert.equal(session.cases.length,2);
+});

@@ -80,3 +80,17 @@ test('direct clock changes respect an attack briefing, military selection and un
   ctx.musterState=null;state.raidAlarm={source:'tower'};ctx.raiders.push({});step();assert.equal(state.hour,12);
   delete state.raidAlarm;ctx.raiders.length=0;step();assert.equal(state.hour,18);
 });
+
+test('quick raid outcome preserves final real amounts and pauses until Return to camp',()=>{
+  const state={mode:'raid',day:2,hour:21,raidAlarm:null},elements=new Map(),raiders=[];
+  const $=id=>{if(!elements.has(id))elements.set(id,{innerHTML:'',textContent:'',hidden:false,previousElementSibling:{hidden:false},classList:{add(){},remove(){}}});return elements.get(id)};
+  let saved=0;
+  const ctx=vm.createContext({state,raiders,t,$,updateStageMenu(){},updateHud(){},updateCampUI(){},saveGame(){saved++}});
+  vm.runInContext(read('09-gameplay')+"\nrenderRaidLog=()=>{};",ctx);
+  vm.runInContext("renderQuickRaidOutcome({label:'Stationed companies',success:false,stolen:2,silverLost:1,flocksLost:3,recoveredManna:0,recoveredSilver:0,woodSpent:2,healthLost:7,tentsLit:1})",ctx);
+  assert.equal(state.mode,'raid-result');assert.equal(saved,1);assert.equal($('raidRetreat').hidden,false);assert.equal($('raidRetreat').textContent,'Return to camp');
+  assert.match($('raidScout').innerHTML,/Manna lost<\/b>2/);assert.match($('raidScout').innerHTML,/Flocks lost<\/b>3/);
+  assert.match($('raidScout').innerHTML,/Moses’s health lost<\/b>7/);assert.match($('raidScout').innerHTML,/Tents set alight<\/b>1/);
+  vm.runInContext('update(100)',ctx);assert.equal(state.hour,21);
+  vm.runInContext('closeRaidDefense()',ctx);assert.equal(state.mode,'playing');
+});

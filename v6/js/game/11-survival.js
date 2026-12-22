@@ -507,17 +507,97 @@ function closeMap(){
   updateHud(true);
 }
 
-function endGame(win, reason){
+/* Report the actual ending condition and observed evidence, rather than
+   guessing which earlier choices caused a loss from final scores alone. */
+const WELLBEING_LABELS = {
+  campWater:'Empty camp water stores',hunger:'Personal hunger',thirst:'Personal dehydration',
+  cold:'Dangerously low warmth',exhaustion:'Moving while exhausted',night:'Time outside campfire warmth at night',
+  illness:'Illness in the camp',foodShort:'Insufficient food at dusk',waterShort:'Insufficient water at dusk',
+  hoarding:'Spoiled hoarded manna',rebellion:'Tribal rebellion',raid:'Injury during an encounter',discipline:'Cost of camp discipline'
+};
+const FAILURE_TRACK_LABELS={health:'Camp health',food:'Food security',water:'Water security',faith:'Camp faith',order:'Camp order'};
+function journeyFailureReport(snapshot, detail={}){
+  const value=(v)=>Number.isFinite(v)?Math.round(clamp(v,0,100)):null;
+  const pct=(label,v)=>[label,value(v)===null?'—':value(v)+'%'];
+  const vitalRows=[pct('Health',snapshot.health),pct('Hunger',snapshot.hunger),pct('Thirst',snapshot.hydration),pct('Warmth',snapshot.warmth),pct('Energy',snapshot.stamina),pct('Faith',snapshot.faith)];
+  const kind=detail.kind||'unknown';
+  let why='', evidence=[], advice=[], rows=[];
+  if(kind==='wellbeing'){
+    why=t('Moses’s personal health reached zero. The camp may still have supplies or faith, but he can no longer continue.');
+    rows=vitalRows;
+    const totals={};
+    for(const row of normalizeWellbeingHistory(snapshot.wellbeingHistory,snapshot.day)){
+      for(const [cause,n] of Object.entries(row.losses)) totals[cause]=(totals[cause]||0)+n;
+    }
+    const ranked=Object.entries(totals).sort((a,b)=>b[1]-a[1]);
+    if(ranked.length){
+      evidence.push(t('Recorded health losses over the last seven game days, before any recovery:'));
+      for(const [cause,n] of ranked)evidence.push(t('{cause}: {n} health points lost.',{cause:t(WELLBEING_LABELS[cause]),n:n<0.1?'<0.1':Number(n.toFixed(1))}));
+    }else evidence.push(t('No recent health-loss record is available for this save. The final readings below show the condition at failure, not its complete cause.'));
+    const causes=new Set(ranked.map(([cause])=>cause));
+    if(causes.has('campWater')||causes.has('thirst')||causes.has('waterShort')||snapshot.hydration<20||snapshot.campWater<=0)advice.push(t('Assign water crews at morning muster, refill the waterskin and drink before thirst reaches zero.'));
+    if(causes.has('hunger')||causes.has('foodShort')||snapshot.hunger<20)advice.push(t('Check Projected stores, reserve enough food for dusk and eat before hunger reaches zero.'));
+    if(causes.has('cold')||causes.has('night')||snapshot.warmth<20)advice.push(t('Return to the campfire before nightfall and warm up. Staying away from the fire at night steadily drains health.'));
+    if(causes.has('exhaustion')||snapshot.stamina<20)advice.push(t('Rest when energy is low; avoid moving while exhausted.'));
+    if(causes.has('illness')||causes.has('hoarding')||snapshot.sick>0)advice.push(t('Avoid hoarding manna outside Sabbath preparation and keep the camp supplied to reduce illness.'));
+    if(causes.has('raid')||causes.has('rebellion'))advice.push(t('Build protection, assign a watch and resolve tribal grievances before they grow.'));
+    if(!advice.length||causes.has('discipline'))advice.push(t('Keep an eye on Moses’s health and the survival gauges; recover at camp before undertaking another journey.'));
+  }else if(kind==='weekly'){
+    why=t('The camp’s {track} condition reached zero at the weekly resolution, independently of Moses’s personal health.',{track:t(FAILURE_TRACK_LABELS[detail.track]||'Health')});
+    rows=Object.entries(FAILURE_TRACK_LABELS).map(([key,label])=>pct(label,snapshot.weekly?.tracks?.[key]));
+    evidence=(detail.report?.notes||[]).slice();
+    const before=detail.report?.before?.[detail.track],after=detail.report?.after?.[detail.track];
+    if(Number.isFinite(before)&&Number.isFinite(after))evidence.unshift(t('{track} fell from {before}% to {after}% this week.',{track:t(FAILURE_TRACK_LABELS[detail.track]),before,after}));
+    const e=detail.events||{};
+    if(e.daysShort)advice.push(t('Use the morning muster forecast to plan enough food and water for all tribes, including the Sabbath reserve.'));
+    if(e.thirsty||detail.track==='water')advice.push(t('Assign water crews, replenish the camp stores and move to a fresh water source when the local supply runs out.'));
+    if(e.sick||detail.track==='health')advice.push(t('Keep food and water security above critical levels and avoid hoarded manna that spreads illness.'));
+    if(e.tribeRebellions||e.judgementsPoor||detail.track==='order'||detail.track==='faith')advice.push(t('Resolve petitions fairly, address tribal unrest and maintain faith through prayer and reliable supplies.'));
+    if(e.stolen||e.battles>e.battlesWon)advice.push(t('Strengthen the camp watch and defenses to reduce losses during raids.'));
+    if(!advice.length)advice.push(t('Review the weekly condition reports and act before any condition reaches zero.'));
+  }else if(kind==='faith'||kind==='unrest'){
+    why=t(kind==='faith'?'Moses’s faith reached zero, so the journey could not continue.':'The camp’s unrest indicator reached its maximum after persistent low faith.');
+    rows=[pct('Faith',snapshot.faith),pct('Unrest',snapshot.calf)];
+    if(Number.isFinite(snapshot.monthTracking?.daysShort))evidence.push(t('{n} recorded days without sufficient supplies this week.',{n:snapshot.monthTracking.daysShort}));
+    if(snapshot.campWater<=0)evidence.push(t('The camp had no water left.'));
+    if(snapshot.sick>0)evidence.push(t('{n} sick in the camp.',{n:snapshot.sick}));
+    advice.push(t('Resolve petitions fairly, address tribal unrest and maintain faith through prayer and reliable supplies.'));
+    advice.push(t('Use the morning muster forecast to plan enough food and water for all tribes, including the Sabbath reserve.'));
+  }else if(kind==='time'){
+    why=t('The forty-year calendar ended before the final story was completed.');
+    const missing=MannaStory.events.filter(event=>!snapshot.story?.completed?.[event.id]?.acknowledged);
+    evidence.push(t('{n} story events remained unacknowledged.',{n:missing.length}));
+    advice.push(t('Follow the current Journey objective, acknowledge story events and reach the final stage before the calendar ends.'));
+  }else{
+    why=t('The journey could not continue. These were the final survival readings.');
+    rows=vitalRows;
+    advice.push(t('Review the weekly condition reports and act before any condition reaches zero.'));
+  }
+  return {why,rows,evidence,advice};
+}
+function renderJourneyFailure(win,detail){
+  const panel=$('endDetails');
+  panel.hidden=!!win;
+  if(win){panel.innerHTML='';return;}
+  const report=journeyFailureReport(state,detail);
+  const lines=items=>items.map(item=>'<li>'+escapeHtml(item)+'</li>').join('');
+  panel.innerHTML='<p class="end-explanation">'+escapeHtml(report.why)+'</p>'+
+    (report.rows.length?'<div class="end-vitals">'+report.rows.map(([label,v])=>'<div><span>'+escapeHtml(t(label))+'</span><b class="'+(v==='0%'?'end-critical':'')+'">'+escapeHtml(v)+'</b></div>').join('')+'</div>':'')+
+    (report.evidence.length?'<section><h3>'+escapeHtml(t('What contributed'))+'</h3><ul>'+lines(report.evidence)+'</ul></section>':'')+
+    '<section><h3>'+escapeHtml(t('How to improve next time'))+'</h3><ul>'+lines(report.advice)+'</ul></section>';
+}
+function endGame(win, reason, detail={}){
   if (state.mode === 'end') return;
   state.mode = 'end';
   state.endShown = true;
   $('endKicker').textContent = win ? t('story.finalReference') : t('The wilderness');
   $('endTitle').textContent = win ? t('story.promisedLand') : t('The journey ends');
   $('endReason').textContent = t(reason);
+  renderJourneyFailure(win,detail);
   const reached = state.visited.size;
   $('endStats').innerHTML = `
-    <div><b>${yearOfMonth()}</b>${t('Year')}</div>
-    <div><b>${monthOfYear()}/12</b>${t('Month')}</div>
+    <div><b>${yearOfMonth(Math.min(state.day,TOTAL_DAYS))}</b>${t('Year')}</div>
+    <div><b>${monthOfYear(Math.min(state.day,TOTAL_DAYS))}/12</b>${t('Month')}</div>
     <div><b>${reached}/8</b>${t('Stations')}</div>
     <div><b>${Math.round(state.faith)}%</b>${t('Faith')}</div>
     <div><b>${state.score}</b>${t('Renown')}</div>`;

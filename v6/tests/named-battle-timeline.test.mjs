@@ -12,7 +12,7 @@ function fixture(){
   const random=Object.create(Math);let seed=3456;random.random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
   const state={mode:'playing',day:1,story:story.newProgress(),player:{x:50,y:50},foesDefeated:[],tutorialStep:-1};
   const ctx=vm.createContext({state,Math:random,MannaStory:story,CAMP:{x:50,y:50},foeCamps:[],
-    blocked:(x,y)=>blockedCells.all||x<0||y<0||x>100||y>100,totalPopulation:()=>10000,
+    blocked:(x,y)=>blockedCells.all||x<0||y<0||x>100||y>100,totalPopulation:()=>10000,musterPoolTotal:()=>0,
     t:s=>s,say:s=>alerts.push(s),playSfx(){},updateStageMenu(){},saveGame:()=>saves.push(1),
     launchFixture:()=>raids.push(state.day)});
   const foes=boot.slice(boot.indexOf('const FOES = {'),boot.indexOf('const PRACTICE_RAIDER_SITES'));

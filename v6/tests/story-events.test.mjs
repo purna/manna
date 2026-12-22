@@ -407,3 +407,55 @@ test('tradeoff effects report actual clipped values near the health and morale c
   assert.deepEqual(clone(result.effects),{morale:0,health:-2,faith:0});
   assert.equal(s.tribeStats.a.health,98);
 });
+
+test('every selectable and retired story choice explains its simulated consequences in English and Spanish',()=>{
+  const allChoices=story.events.flatMap(event=>[...event.choices.map(c=>c.id),...(event.legacyChoices||[])].map(id=>({event,id})));
+  assert.equal(story.events.reduce((n,event)=>n+event.choices.length,0),147);
+  assert.equal(allChoices.length,181);
+  for (const lang of ['en','es']){
+    const source=json('locales/events/'+lang+'.json');
+    const explanations=[];
+    for(const {event,id} of allChoices){
+      const key='story.'+event.id+'.'+id+'.consequence';
+      const year=String(Math.floor((event.day-1)/84)+1).padStart(2,'0');
+      const text=source[key];
+      assert.ok(text && text.split(/\s+/).length>=18,key);
+      assert.equal(json('locales/events/'+lang+'/year-'+year+'.json')[key],text,key);
+      assert.notEqual(text,source['story.'+event.id+'.'+id],key);
+      explanations.push(text);
+    }
+    assert.equal(new Set(explanations).size,allChoices.length);
+    for(const key of ['story.explanation','story.simulatedEffects','story.waterReliefExplanation'])
+      assert.equal(source[key],json('locales/events/'+lang+'/common.json')[key]);
+  }
+  const en=json('locales/events/en.json'),es=json('locales/events/es.json');
+  for(const {event,id} of allChoices)assert.notEqual(en['story.'+event.id+'.'+id+'.consequence'],es['story.'+event.id+'.'+id+'.consequence']);
+});
+
+test('outcome and Chronicle render the saved choice explanation, keep history separate, and identify independent water relief',()=>{
+  const ui=src('js/game/20-story-events.js'), code=ui.slice(ui.indexOf('function storyChoiceExplanation('),ui.indexOf('function storyEffects('));
+  assert.match(ui,/storyChoiceExplanation\(item,ev,record\)/);
+  assert.match(ui,/storyChoiceExplanation\(details,ev,record\)/);
+  for(const lang of ['en','es']){
+    const copy=json('locales/events/'+lang+'.json'), parent=[];
+    const ctx=vm.createContext({
+      parent, ev:story.byId.get('exodus-passover'),
+      record:{choiceId:'neglect',effects:{morale:-5,health:0,faith:-3}},
+      t:key=>copy[key]||key,
+      storyNode:(tag,text,container,cls)=>{const node={tag,text,cls,children:[]};(Array.isArray(container)?container:container.children).push(node);return node;}
+    });
+    vm.runInContext(code+'\nstoryChoiceExplanation(parent,ev,record)',ctx);
+    assert.equal(parent[0].children[0].text,copy['story.explanation']);
+    assert.equal(parent[0].children[1].text,copy['story.exodus-passover.neglect.consequence']);
+    assert.equal(parent[0].children[2].text,copy['story.simulatedEffects']);
+    ctx.ev=story.byId.get('elim');ctx.record={choiceId:'neglect',effects:{morale:-5,health:-4,faith:-2}};
+    vm.runInContext('storyChoiceExplanation(parent,ev,record)',ctx);
+    assert.equal(parent[1].children[1].text,copy['story.elim.neglect.consequence']);
+    ctx.ev=story.byId.get('rephidim-rock');ctx.record={choiceId:'support',effects:{water:77,hydration:35,morale:0,health:0,faith:0}};
+    vm.runInContext('storyChoiceExplanation(parent,ev,record)',ctx);
+    assert.equal(parent[2].children[2].text,copy['story.waterReliefExplanation']);
+    ctx.record={source:'legacy'};
+    vm.runInContext('storyChoiceExplanation(parent,ev,record)',ctx);
+    assert.equal(parent.length,3,'a recap without a chosen outcome must not fabricate one');
+  }
+});

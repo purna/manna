@@ -302,7 +302,7 @@
       <div id="battleStats" class="raid-scout"></div>
       <p id="battleInquiry" class="raid-intro" tabindex="-1"></p>
       <div id="battleActions" class="raid-specials"></div>
-      <p id="battleHint" class="raid-hint" data-i18n="The army musters one fighting man for every fifty souls. Send Joshua when the odds hold, or hold up the staff of God with the army (Exodus 17) for the Lord's favour — but Moses is wounded if the battle fails.">The army musters one fighting man for every fifty souls. Send Joshua when the odds hold, or hold up the staff of God with the army (Exodus 17) for the Lord's favour — but Moses is wounded if the battle fails.</p>
+      <p id="battleHint" class="raid-hint"></p>
     </div>
     <footer class="panel-footer">
       <button class="ghost" id="battleClose" data-i18n="Withdraw">Withdraw</button>
@@ -321,11 +321,11 @@
       <div id="musterSummary" class="raid-scout"></div>
       <div class="muster-quick" role="group" aria-label="Quick muster" data-i18n-aria="Quick muster">
         <button type="button" id="musterQuickEven" data-i18n="Even share">Even share</button>
-        <button type="button" id="musterQuickAll" data-i18n="All tribes">All tribes</button>
+        <button type="button" id="musterQuickAll" data-i18n="All companies">All companies</button>
         <button type="button" id="musterQuickNone" data-i18n="None">None</button>
       </div>
-      <div class="raid-label" id="musterListLabel" data-i18n="Troops from each tribe">Troops from each tribe</div>
-      <div id="musterRows" class="muster-rows" aria-label="Tribal troops" data-i18n-aria="Tribal troops"></div>
+      <div class="raid-label" id="musterListLabel" data-i18n="Companies from each tribe">Companies from each tribe</div>
+      <div id="musterRows" class="muster-rows" aria-label="Tribal companies" data-i18n-aria="Tribal companies"></div>
     </div>
     <footer class="panel-footer">
       <div class="return-divider" aria-hidden="true"></div>
@@ -858,6 +858,7 @@
     <div class="panel-body">
       <p id="endReason"></p>
       <div id="endStats"></div>
+      <div id="endDetails" hidden></div>
     </div>
     <footer class="panel-footer">
       <div class="return-divider" aria-hidden="true"></div>

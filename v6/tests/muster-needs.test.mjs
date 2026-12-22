@@ -67,7 +67,7 @@ test('tribal materials are conserved and repeated heavy levies stall growth', ()
   assert.equal(run('advanceTribeProjects(state.tribeStats.Reuben)'), false);
   assert.equal(run('state.tribeStats.Reuben.familyProjects.tent'), 1);
   assert.equal(run('state.tribeStats.Reuben.familyMaterials.wood'), 0);
-  assert.equal(run("buildingCapacity('granary',12,5)"), 1);
+  assert.equal(run("buildingCapacity('granary',12,0)"), 2);
   assert.equal(run("buildingCapacity('tent',10,0,0)"), 0);
   assert.equal(run("buildingCapacity('tent',10,0,2)"), 1);
   run("state.wood = 5; state.stone = 6; state.wool = 0;");
@@ -162,7 +162,9 @@ test('rebellion handles translated notices rather than shadowing the translation
   const body=source.slice(source.indexOf('function tribeRebellion('),source.indexOf('function resolveTribeDay('));
   const messages=[];
   const context=createContext({mannaEnabled:()=>true,sabbathMannaEnabled:()=>true,foodLabel:()=>"Manna",foodSentence:(text,other,vars)=>Object.entries(vars||{}).reduce((out,[k,v])=>out.replaceAll("{"+k+"}",v),text),state:{day:4,manna:8,campWater:10,faith:60,health:90,monthTracking:{}},row:{unrest:80},t:s=>s,clamp:(n,min,max)=>Math.min(max,Math.max(min,n)),igniteTents:()=>false,say:s=>messages.push(s),playSfx(){},haptic(){}});
-  runInContext(body+";tribeRebellion({name:'Dan'},row)",context);
+  const healthSource=readFileSync(new URL('../js/game/04-state.js',import.meta.url),'utf8');
+  const health=healthSource.slice(healthSource.indexOf('const WELLBEING_CAUSES'),healthSource.indexOf('function resetState()'));
+  runInContext(health+body+";tribeRebellion({name:'Dan'},row)",context);
   assert.match(messages[0],/Dan rebels!/);
   assert.equal(context.state.monthTracking.tribeRebellions,1);
 });
@@ -233,4 +235,93 @@ test('rations, water and the sixth-day Sabbath reserve are protected',()=>{
   assert.equal(run('previewMusterPriority("manna").status'),'locked');
   run('state.day=1;mannaEnabled=()=>false;');
   assert.equal(run('previewMusterPriority("manna").status'),'locked');
+});
+
+test('stone is only an optional construction limitation and never permits a resource relocation',()=>{
+  const sites=[];
+  const ctx=createContext({mannaEnabled:()=>true,sabbathMannaEnabled:()=>true,foodLabel:()=> 'Manna',
+    foodSentence:(key,alternate,vars)=>Object.entries(vars||{}).reduce((out,[k,v])=>out.replaceAll('{'+k+'}',v),key),
+    t:(s,v={})=>s.replace(/\{(\w+)\}/g,(_,k)=>v[k]??''),window:{},waterNearCamp:()=>true,woodNodes:[],rockNodes:[],
+    state:{day:8,mode:'roles',manna:3,campWater:34,wood:6,stone:6,campSupply:{water:10,wood:10,stone:0,prayed:false}},
+    findCampSite:(...args)=>{sites.push(args);return {x:10,y:10}},marchSite:()=>null,migrateCamp:()=>true,say(){},updateHud(){},saveGame(){}});
+  const run=code=>runInContext(code,ctx);
+  for(const file of ['01-boot-core.js','10-muster.js'])run(readFileSync(new URL('../js/game/'+file,import.meta.url),'utf8'));
+  run('state.tribeStats=seedTribeStats();state.tribeRoles=emptyTribeRoles();renderRoleMuster=()=>{};');
+  const need=id=>run("musterNeeds().find(n=>n.id==='"+id+"')");
+  assert.equal(need('stone').met,true);
+  assert.equal(need('stone').relocate,false);
+  run('state.stone=0;resolveCampWaterChoice("move");');
+  assert.equal(need('stone').met,false);
+  assert.equal(need('stone').urgent,false);
+  assert.equal(need('stone').relocate,false);
+  assert.match(need('stone').note,/limits construction/);
+  assert.deepEqual(sites,[]);
+  run('state.campSupply.wood=0;resolveCampWaterChoice("move");');
+  assert.equal(need('wood').met,true);
+  assert.equal(need('wood').relocate,false);
+  assert.deepEqual(sites,[]);
+  run('state.wood=0;resolveCampWaterChoice("move");');
+  assert.equal(need('wood').relocate,true);
+  assert.equal(need('wood').urgent,false);
+  assert.deepEqual(sites,[[true,true]]);
+  run('state.campSupply.water=0;resolveCampWaterChoice("move");');
+  assert.equal(need('water').relocate,true);
+  assert.equal(need('wood').relocate,false); // one primary relocation reason
+  assert.deepEqual(sites,[[true,true],[true,false]]);
+});
+test('manna collection is renewable six days each week regardless of exhausted construction sources',()=>{
+  const ctx=createContext({mannaEnabled:()=>true,sabbathMannaEnabled:()=>true,window:{},
+    waterNearCamp:()=>true,state:{day:8,campSupply:{water:0,wood:0,stone:0}}});
+  const run=code=>runInContext(code,ctx);
+  run(readFileSync(new URL('../js/game/01-boot-core.js',import.meta.url),'utf8'));
+  const yielded=[];
+  for(let day=8;day<=21;day++){ctx.state.day=day;yielded.push(run('mannaCrewHarvest(3)'));}
+  assert.deepEqual(yielded,[3,3,3,3,3,6,0,3,3,3,3,3,6,0]);
+  assert.equal(run('mannaCrewHarvest(0)'),0);
+});
+test('the legacy automatic migration threshold ignores harvested stone and wood stocks',()=>{
+  const source=readFileSync(new URL('../js/game/03-world.js',import.meta.url),'utf8');
+  const area=source.slice(source.indexOf('function areaExhausted()'),source.indexOf('/* A camp site beside'));
+  const check=source.slice(source.indexOf('function checkMigration()'),source.indexOf('let decorUsed'));
+  const calls=[];
+  const ctx=createContext({state:{trial:true,campWater:20,areaHarvest:9999,wood:0,stone:0},CAMP:{x:1,y:1},
+    waterNearCamp:()=>false,campRelocationReason:()=>null,findCampSite:()=>({x:10,y:10}),
+    marchSite:()=>null,migrateCamp:site=>{calls.push(site);return true},t:s=>s,say(){},playSfx(){}});
+  runInContext(area+check,ctx);
+  assert.equal(runInContext('areaExhausted()',ctx),false);
+  assert.equal(runInContext('checkMigration()',ctx),false);
+  ctx.state.campWater=0;
+  assert.equal(runInContext('checkMigration()',ctx),true);
+  assert.equal(calls.length,1);
+  ctx.state.trial=false;
+  assert.equal(runInContext('checkMigration()',ctx),false);
+});
+
+test('stone is required only for camp defenses; a fresh source never grants inventory',()=>{
+  const notices=[];
+  const ctx=createContext({mannaEnabled:()=>true,sabbathMannaEnabled:()=>true,foodLabel:()=> 'Manna',
+    foodSentence:(key,alternate,vars)=>Object.entries(vars||{}).reduce((out,[k,v])=>out.replaceAll('{'+k+'}',v),key),
+    t:(s,v={})=>s.replace(/\{(\w+)\}/g,(_,k)=>v[k]??''),window:{},waterNearCamp:()=>true,woodNodes:[],rockNodes:[],
+    state:{day:8,mode:'roles',manna:3,campWater:0,wood:6,stone:2,campSupply:{water:0,wood:0,stone:0,prayed:false}},
+    findCampSite:()=>({x:10,y:10}),marchSite:()=>null,migrateCamp:()=>{ctx.state.campSupply={water:30,wood:20,stone:24,prayed:false};return true},
+    say:m=>notices.push(m),updateHud(){},saveGame(){}});
+  const run=code=>runInContext(code,ctx);
+  for(const file of ['01-boot-core.js','10-muster.js'])run(readFileSync(new URL('../js/game/'+file,import.meta.url),'utf8'));
+  run('state.tribeStats=seedTribeStats();state.tribeRoles=emptyTribeRoles();renderRoleMuster=()=>{};');
+  for(const kind of ['tent','pen','granary'])assert.equal(run("costOf('"+kind+"').stone"),0);
+  assert.equal(run("costOf('sentry').stone"),2);
+  assert.equal(run("costOf('tower').stone"),6);
+  run('resolveCampWaterChoice("move");');
+  assert.equal(ctx.state.stone,2);
+  assert.equal(ctx.state.wood,6);
+  assert.equal(run("availableCampResource('stone')"),24);
+  assert.ok(notices.some(text=>text.includes('24 uncollected stone; 2 gathered stone')));
+  const need=run("musterNeeds().find(n=>n.id==='stone')");
+  assert.match(need.note,/24 uncollected stone/);
+  assert.match(need.text,/2 gathered in camp/);
+  assert.deepEqual(Array.from(run('defenseBuildAvailability()')),['sentry']);
+  run('state.tribeStats.Dan.familyMaterials={stone:4};sendReservedStoneToCamp("Dan");sendReservedStoneToCamp("Dan");');
+  assert.equal(ctx.state.stone,6);
+  assert.equal(run('state.tribeStats.Dan.familyMaterials.stone'),0);
+  assert.deepEqual(Array.from(run('defenseBuildAvailability()')),['tower','sentry']);
 });

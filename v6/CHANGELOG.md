@@ -2,6 +2,13 @@
 
 ## v0.6.0 — v6 development build
 
+- Resource-led relocation now prioritizes exhausted water sources; wood is an optional reason only when local and stored timber are exhausted. Stone depletion affects construction, never requires a camp move. The UI distinguishes uncollected local sources from gathered stock and explains renewable manna days. Only watchtowers and sentry posts require stone. New defences spend actual stock only when placed; stored defences redeploy free. Added a clear muster-to-Defend shortcut and transfer of retained tribal stone to camp.
+- Offensive muster is bounded by confirmed Watch/military crew duties, each tribe’s remaining fighting levy and Levi’s exclusion. Zero assigned Watch crews means no voluntary attack. A confirmed voluntary Sabbath attack costs up to 20 morale points per tribe after the Sabbath instruction; canceling, opening a preview, and defensive responses carry no penalty.
+
+- Expanded the story outcome and Chronicle with 181 bilingual explanations covering all 147 current choices and 34 retired choice IDs. The outcome now explains why the selected leadership decision affects morale, health and faith, clearly distinguishes the simulated camp response from the biblical account, and retains actual capped historical effects.
+
+- Centered the Journey Ends message and added a failure debrief with final survival or weekly condition scores, recorded causes of wellbeing damage over the last seven days, and specific prevention advice. Corrected weekly report before/after snapshots and preserved a bounded health-loss history in saves; older saves never invent unrecorded causes. EN/ES and optional read-aloud supported.
+
 - Reworked 13 practical story events with 34 genuinely mixed benefit/cost choices, bilingual forecasts and actual clamped outcome feedback. Kept clear biblical moral decisions and all legacy recorded choices intact. Eight authored civil Judgement topics now distinguish practical camp consequences (energy, health or morale) from the scriptural legal verdict; those effects apply once at adjournment. Camp elder discipline now reports actual faith, health and energy changes.
 
 - Added 30 bilingual Judgement scenarios covering the five personal battle exemptions of Deuteronomy 20:5–8 and 24:5 (valid and nonqualifying claims, three fact patterns each). Cases unlock with law restatement, and one is featured in the first eligible new court sitting if the player has not encountered one. Correct/incorrect explanations avoid invented punishments. The original 613-law register and saved hearings are unchanged.

@@ -15,7 +15,7 @@ function savePayload(){
     camp:{ x:CAMP.x, y:CAMP.y },
     tribeStats:state.tribeStats, events:state.events, story:state.story,
     visited:[...state.visited], routeLog:[...(state.routeLog||[])], player:{ x:state.player.x, y:state.player.y },
-    health:state.health, hunger:state.hunger, hydration:state.hydration,
+    health:state.health, hunger:state.hunger, hydration:state.hydration, wellbeingHistory:normalizeWellbeingHistory(state.wellbeingHistory,state.day),
     warmth:state.warmth, stamina:state.stamina, faith:state.faith,
     manna:state.manna, departureProvisions:state.departureProvisions, waterskin:state.waterskin, campWater:state.campWater,
     silver:state.silver, wood:state.wood, stone:state.stone, wool:state.wool, sick:state.sick, rot:state.rot, calf:state.calf,
@@ -35,7 +35,7 @@ function savePayload(){
     blueprints:state.blueprints, raidLog:state.raidLog, raidSeed:state.raidSeed,
     lastHaltOrder:state.lastHaltOrder || 0, haltSceneId:state.haltScene?.id || null,
     dayLog:state.dayLog,   // daily summaries with attack outcomes — localStorage save
-    tribeRoles:state.tribeRoles, roleDay:state.roleDay, leviBlessDay:state.leviBlessDay,
+    tribeRoles:state.tribeRoles, watchDuty:state.watchDuty, roleDay:state.roleDay, leviBlessDay:state.leviBlessDay,
     judgesYear:state.judgesYear,
     weekly:(state.weekly && window.MannaWeekly) ? MannaWeekly.saveWeekly(state.weekly) : null,
     haptics:state.haptics !== false, sfxOn:state.sfxOn !== false, reducedMotion:!!state.reducedMotion
@@ -223,6 +223,8 @@ function applySaveData(data){
   }
   state.tribeRoles = normalizeTribeRoles(data.tribeRoles);
   state.roleDay = Number(data.roleDay) || 0;
+  const savedDuty=data.watchDuty&&typeof data.watchDuty==='object'?data.watchDuty:null;
+  state.watchDuty=Object.fromEntries(TRIBES.map(tribe=>[tribe.name,tribe.name==='Levi'?0:Math.max(0,Math.min(tribeCrewCap(tribe.name),Math.floor(Number(savedDuty?savedDuty[tribe.name]:state.roleDay>0?state.tribeRoles[tribe.name]?.watch:0)||0)))]));
   state.leviBlessDay = Number(data.leviBlessDay) || 0;
   state.judgesYear = Number(data.judgesYear) || 0;
   state.pendingJudges = false;
@@ -244,6 +246,7 @@ function applySaveData(data){
   // him out to the nearest free tile so he can walk again.
   if (blocked(state.player.x, state.player.y)) placePlayerAtCamp();
   state.health = data.health ?? 100;
+  state.wellbeingHistory = normalizeWellbeingHistory(data.wellbeingHistory,state.day);
   state.hunger = data.hunger ?? 100;
   state.hydration = data.hydration ?? 100;
   state.warmth = data.warmth ?? 100;

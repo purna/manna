@@ -117,6 +117,7 @@
   function resolveWeek(weekly, events, overrides) {
     const options = { ...DEFAULTS, ...(overrides || {}) };
     const w = serialize(weekly);
+    const before = {...w.tracks};
     const e = normalizeWeekEvents(events);
     const deltas = {};
 
@@ -171,7 +172,7 @@
       }
     }
 
-    const report = buildReport(w, e, deltas, options.translate);
+    const report = buildReport(w, e, deltas, options.translate, before);
     w.week = w.week + 1;
 
     // The working state carries the report separately (result.report), so the
@@ -180,7 +181,7 @@
     return { state, report, gameOver };
   }
 
-  function buildReport(w, e, deltas, translate = (key,vars={}) => key.replace(/\{(\w+)\}/g,(m,k)=>vars[k]??m)) {
+  function buildReport(w, e, deltas, translate = (key,vars={}) => key.replace(/\{(\w+)\}/g,(m,k)=>vars[k]??m), before = w.tracks) {
     const notes = [];
     const add = (key, vars) => { if (key) notes.push(translate(key, vars)); };
     if(e.daysShort) add('{n} day(s) without enough food: the camp goes hungry.',{n:e.daysShort}); else add('The camp was fed all week.');
@@ -193,7 +194,7 @@
     if (e.judgementsPoor) add('{n} poor judgement(s) bred resentment.',{n:e.judgementsPoor});
     return {
       week: w.week,
-      before: { ...w.tracks },
+      before: { ...before },
       deltas: { ...deltas },
       after: { ...w.tracks },
       notes,

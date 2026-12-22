@@ -106,15 +106,15 @@ function updateVitals(dt){
   // The camp's shared water is also the player's lifeline.
   if (state.campWater <= 0){
     state.hydration = clamp(state.hydration - 0.45*dt, 0, 100);
-    state.health = clamp(state.health - 0.35*dt, 0, 100);
+    loseWellbeing('campWater',0.35*dt);
     state.faith = clamp(state.faith - 0.05*dt, 0, 100);
   }
 
-  if (state.hunger <= 0) state.health -= TUNE.healthStarve*dt;
-  if (state.hydration <= 0) state.health -= TUNE.healthThirst*dt;
-  if (state.warmth <= 0) state.health -= TUNE.healthCold*dt;
-  if (state.stamina <= 0 && moving) state.health -= 1.1*dt;
-  if (night && !nearFire) state.health -= 0.28*dt;
+  if (state.hunger <= 0) loseWellbeing('hunger',TUNE.healthStarve*dt,false);
+  if (state.hydration <= 0) loseWellbeing('thirst',TUNE.healthThirst*dt,false);
+  if (state.warmth <= 0) loseWellbeing('cold',TUNE.healthCold*dt,false);
+  if (state.stamina <= 0 && moving) loseWellbeing('exhaustion',1.1*dt,false);
+  if (night && !nearFire) loseWellbeing('night',0.28*dt,false);
 
   const critical = state.hunger < 15 || state.hydration < 15 || state.warmth < 15;
   if (critical) state.faith = clamp(state.faith - TUNE.faithCritical*dt, 0, 100);
@@ -124,7 +124,7 @@ function updateVitals(dt){
   const counts = traitCounts();
   const drift = counts.faithful*0.050 - counts.murmurer*0.045 - counts.lazy*0.012 - Math.min(4, totalHoard()*0.035);
   state.faith = clamp(state.faith + drift*dt, 0, 100);
-  if (state.sick > 0) state.health = clamp(state.health - state.sick*0.02*dt, 0, 100);
+  if (state.sick > 0) loseWellbeing('illness',state.sick*0.02*dt);
   if (state.faith >= 75) state.health = clamp(state.health + 0.05*dt, 0, 100);
 
   state.health = clamp(state.health, 0, 100);
@@ -763,9 +763,9 @@ function checkStation(){
 function checkEnd(){
   if (state.mode !== 'playing') return;
   if (state.health <= 0){
-    endGame(false, 'Wellbeing failed. Moses cannot lead the people any further.');
+    endGame(false, 'Wellbeing failed. Moses cannot lead the people any further.', {kind:'wellbeing'});
   } else if (state.faith <= 0){
-    endGame(false, t('story.lowFaith'));
+    endGame(false, 'story.lowFaith', {kind:'faith'});
   }
 }
 
@@ -981,15 +981,14 @@ function renderRaidDefense(){
 
   // The tribal muster: one popup lists every tribe with the men it can
   // send; the committed force is what holds the line.
-  const prevDraft = {};
-  for (const t of TRIBES) prevDraft[t.name] = Math.min(tribeFightingMen(t.name), state.lastMuster?.byTribe?.[t.name] || 0);
+  const prevDraft = musterDraftFor('defend-raid');
   const musterOpt = musterPoolTotal() > 0 ? musteredDefenseOption({ byTribe: prevDraft }) : null;
   const musterPct = musterOpt ? Math.round(musterOpt.chance*100) : null;
   $('raidCards').innerHTML =
     `<button class="raid-card muster-call" data-raid-muster="1" style="--tribe:#e8b84a" ` +
-      `title="${t('Choose how many fighting men each tribe sends to defend the camp')}">` +
-      `<span class="raid-card-name">${t('Troops from each tribe')}</span>` +
-      `<span class="raid-card-epithet">${t('Open the tribal muster — commit men from any tribe, then watch the defense unfold on the field')}</span>` +
+      `title="${t('Choose how many companies each tribe sends to defend the camp')}">` +
+      `<span class="raid-card-name">${t('Companies from each tribe')}</span>` +
+      `<span class="raid-card-epithet">${t('Open the tribal muster — commit companies from any tribe, then watch the defense unfold on the field')}</span>` +
       `<span class="raid-card-stats"><span class="raid-card-chance ${musterPct == null ? '' : chanceClass(musterPct)}">${musterPct == null ? '—' : musterPct + '%'}</span>` +
       `<span class="raid-card-cost">${musterOpt ? t('{m} manna · {w} water', { m: musterOpt.manna, w: musterOpt.water }) : t('no men to muster')}</span></span>` +
       `<span class="raid-card-note">${musterPct == null ? t('Every tribe leans on the watch this moon.') : t('Odds shown for the watch mustered last time.')}</span>` +
@@ -1136,7 +1135,7 @@ function resolveRaidDefense(action, tribeName){
       flocksLost = Math.min(opt.row.livestock || 0, 1 + Math.floor(count/2));
       opt.row.livestock = Math.max(0, (opt.row.livestock || 0) - flocksLost);
     } else if (action === 'moses'){
-      state.health = clamp(state.health - 10, 0, 100);
+      loseWellbeing('raid',10);
       state.stamina = clamp(state.stamina - 25, 0, 100);
       const names = Object.keys(state.tribeStats);
       const name = names[Math.floor(Math.random()*names.length)];

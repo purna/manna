@@ -37,7 +37,7 @@ test('a monthly raid deploys the standing watch and carries placed defenses stra
     CAMP_DEFENSE_RANGE:{ tower:5.5,sentry:5 },
     defenseCondition:st => st.integrity ?? 1,
     totalLivestock:() => 100, totalPopulation:() => 600,
-    siegeSquadCount:() => 4, yearOfMonth:() => 1, monthName:() => 'Nisan', monthOfYear:() => 1,
+    siegeSquadCount:() => 4, musterPoolTotal:()=>12, yearOfMonth:() => 1, monthName:() => 'Nisan', monthOfYear:() => 1,
     musterDraftFor:kind => { assert.equal(kind,'defend'); return { Judah:75 }; },
     musterDraftTotal:row => row.Judah,
     siegeReserveForMen:men => men * 2,
@@ -51,4 +51,32 @@ test('a monthly raid deploys the standing watch and carries placed defenses stra
   assert.equal(battles[0].reserve,150);
   assert.equal(battles[0].layout.find(b => b.t === 'tower').integrity,.5);
   assert.equal(battles[0].layout.find(b => b.t === 'sentry').defenseIndex,0);
+});
+
+test('a new scene defense costs actual wood and stone only on valid placement; stored defenses redeploy without paying again',()=>{
+  const source=readFileSync(new URL('../js/game/09-gameplay.js',import.meta.url),'utf8');
+  const coverage=source.slice(source.indexOf('function coverageSummary()'),source.indexOf('/* Quadrants the current raiders'));
+  const structures=[],messages=[];
+  const ctx=createContext({window:{},t:(s,v={})=>s.replace(/\{(\w+)\}/g,(_,k)=>v[k]??''),state:{mode:'playing',player:{x:72,y:72},wood:10,stone:8,wool:0,defenseStore:{}},
+    structures,campTents:[],pops:[],sinaiG:[],blocked:()=>false,sanctuaryReady:()=>true,
+    closeCamp(){},updateStageMenu(){},updateHud(){},saveGame(){},recordJourneyBuildGoal(){},markRebuild(){},burst(){},playSfx(){},haptic(){},say:m=>messages.push(m),camX:0,camY:0});
+  for(const file of ['01-boot-core.js','10-muster.js'])runInContext(readFileSync(new URL('../js/game/'+file,import.meta.url),'utf8'),ctx);
+  runInContext(coverage+"\nshowBuildBanner=()=>{};updateBuildBar=()=>{};updateCampUI=()=>{};renderDefenseTools=()=>{};defenseDockOpen=()=>true;",ctx);
+  const run=s=>runInContext(s,ctx);
+  run("selectDefenseTool('tower');");assert.equal(ctx.state.wood,10);assert.equal(ctx.state.stone,8);
+  assert.equal(structures.length,0);
+  run('placeStructure(72,72);');assert.equal(structures.length,0);
+  assert.equal(ctx.state.wood,10);assert.equal(ctx.state.stone,8);
+  run('placeStructure(77,67);');assert.equal(structures.length,1);
+  assert.equal(ctx.state.wood,4);assert.equal(ctx.state.stone,2);
+  assert.deepEqual(Array.from(run('coverageSummary().covered')),['NE']);
+  run("selectDefenseTool('sentry');placeStructure(67,77);");
+  assert.equal(structures.length,2);assert.equal(ctx.state.wood,0);assert.equal(ctx.state.stone,0);
+  assert.equal(run('coverageSummary().covered.length'),2);
+  run("selectDefenseTool('tower');placeStructure(77,77);");assert.equal(structures.length,2);
+  ctx.state.defenseStore.tower=1;
+  run("selectDefenseTool('tower');placeStructure(77,77);");
+  assert.equal(structures.length,3);assert.equal(ctx.state.defenseStore.tower,0);
+  assert.equal(ctx.state.wood,0);assert.equal(ctx.state.stone,0);
+  assert.equal(run('coverageSummary().covered.length'),3);
 });

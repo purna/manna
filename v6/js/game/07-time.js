@@ -138,7 +138,7 @@ function duskMeal(){
 
   if (waterShort > 0){
     state.hydration = clamp(state.hydration - waterShort*0.5, 0, 100);
-    state.health = clamp(state.health - waterShort*0.35, 0, 100);
+    loseWellbeing('waterShort',waterShort*0.35);
   }
 
   if (foodShort === 0 && waterShort === 0){
@@ -149,7 +149,8 @@ function duskMeal(){
     const fLoss = (foodShort/quota)*14;
     const wLoss = (waterShort/waterNeed)*10;
     state.faith = clamp(state.faith - fLoss - wLoss, 0, 100);
-    state.health = clamp(state.health - foodShort*0.7 - waterShort*0.22, 0, 100);
+    loseWellbeing('foodShort',foodShort*0.7);
+    loseWellbeing('waterShort',waterShort*0.22);
     const bits = [];
     if (foodShort) bits.push(t('{n} households hungry',{n:foodShort}));
     if (waterShort) bits.push(t('the water is short'));

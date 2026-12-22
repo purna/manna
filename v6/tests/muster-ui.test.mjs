@@ -13,7 +13,7 @@ function setup(){
     const classes=new Set();
     els.set(id,{innerHTML:'',textContent:'',hidden:false,scrollTop:0,classList:{add:c=>classes.add(c),remove:c=>classes.delete(c),contains:c=>classes.has(c)},querySelector:selector=>selector==='.roles-body'?$('roles-body'):null,setAttribute(){},focus(){}});
   }return els.get(id);};
-  const ctx=createContext({tribeCampDisplay:tribe=>tribe.camp,sanctuaryReady:()=>true,priesthoodReady:()=>true,mannaEnabled:()=>true,foodLabel:()=>"Manna",foodSentence:(text,other,vars)=>Object.entries(vars||{}).reduce((out,[k,v])=>out.replaceAll("{"+k+"}",v),text),state,TRIBES,TOTAL_DAYS:3360,DAYS_PER_MONTH:7,MONTHS_PER_YEAR:12,LABOR_ROLES:roles.map(id=>({id,label:id,short:id,icon:'',hint:''})),BUILD_COSTS:{tent:{wood:3,wool:2},pen:{wood:3},granary:{wood:3,stone:2},sentry:{wood:3,stone:3},tower:{wood:6,stone:6}},
+  const ctx=createContext({tribeCampDisplay:tribe=>tribe.camp,sanctuaryReady:()=>true,priesthoodReady:()=>true,mannaEnabled:()=>true,foodLabel:()=>"Manna",foodSentence:(text,other,vars)=>Object.entries(vars||{}).reduce((out,[k,v])=>out.replaceAll("{"+k+"}",v),text),state,TRIBES,TOTAL_DAYS:3360,DAYS_PER_MONTH:7,MONTHS_PER_YEAR:12,LABOR_ROLES:roles.map(id=>({id,label:id,short:id,icon:'',hint:''})),BUILD_COSTS:{tent:{wood:3,wool:2},pen:{wood:3},granary:{wood:3},sentry:{wood:3,stone:3},tower:{wood:6,stone:6}},
     BUILD_LABELS:{tent:'Tent',pen:'Flock pen',granary:'Grain store',sentry:'Sentry post',tower:'Watchtower'},
     $,document:{querySelector:()=>$('roles-body')},SVG:inner=>inner, IK:'#2b1a0c', IC:'#f7e8bf', IG:'#f2cc6b', IW:'#7fc4e8', IO:'#c99a5a', IR:'#e0584a',tribeBadge:()=>'',unrestColor:()=>'',t:(s,vars={})=>s.replace(/\{(\w+)\}/g,(_,k)=>vars[k]??''),emptyTribeRoles,
     tribeCrewCap:name=>name==='Dan'?2:1,roleAllocationTotal:a=>Object.values(a).reduce((s,n)=>s+n,0),canAssignRole:(name,role)=>name!=='Levi'||role!=='watch',
@@ -22,6 +22,8 @@ function setup(){
     dailyQuota:()=>3,dailyWaterNeed:()=>8,musterNeeds:()=>[{id:'manna',met:false,urgent:true,crews:2,label:'Food',text:'3 short'}],
     musterDayInfo:()=>({sabbath:state.day%7===0,sixth:false}),yearOfMonth:d=>Math.floor(((d??state.day)-1)/84)+1,monthOfYear:d=>Math.floor(((d??state.day)-1)/7)%12+1,monthName:()=> 'Nisan',dayOfMonth:d=>((d??state.day)-1)%7+1,totalLivestock:()=>46,
     buildOffenders:()=>[],musterCaseVerdicts:[],clearMusterCaseVerdicts(){},saveGame(){},say(){},playSfx(){},updateHud(){}});
+  const war=read('js/game/19-muster.js');
+  runInContext(war.slice(war.indexOf('function tribeRawLevy'),war.indexOf('/* How much harder')),ctx);
   runInContext(read('js/game/10-muster.js'),ctx);
   ctx.updateCampUI=()=>{};
   return {ctx,state,$};
@@ -171,4 +173,54 @@ test('battle collections accumulate same-day receipts independently of harvests 
   assert.match(html,/Manna recovered/);
   assert.equal((html.match(/<section class="battle-collections-history">/g)||[]).length,1);
   assert.match(read('js/game/12-save.js'),/battleCollectionHistory:state.battleCollectionHistory/);
+});
+
+test('needs show relocation only for explicit survival-resource offers, with prayer only for water',()=>{
+  const {ctx,$}=setup();
+  ctx.localCampSupply=()=>({water:0,wood:0,stone:0,prayed:false});
+  ctx.musterNeeds=()=>[
+    {id:'stone',label:'Stone',text:'0 in store',met:false,urgent:false,crews:0,depleted:true,relocate:false},
+    {id:'wood',label:'Wood',text:'0 in store',met:false,urgent:false,crews:0,depleted:true,relocate:true},
+    {id:'water',label:'Water',text:'Source exhausted',met:false,urgent:true,crews:0,dry:true,relocate:true}
+  ];
+  ctx.openDailyRoles(true);
+  const html=$('roleNeeds').innerHTML;
+  const cards=html.split(/(?=<div class="need-chip )/);
+  const stone=cards.find(c=>c.includes('data-need-card="stone"'));
+  const wood=cards.find(c=>c.includes('data-need-card="wood"'));
+  const water=cards.find(c=>c.includes('data-need-card="water"'));
+  assert.doesNotMatch(stone,/data-water-choice/);
+  assert.match(wood,/data-water-choice="move"/);
+  assert.doesNotMatch(wood,/data-water-choice="pray"/);
+  assert.match(water,/data-water-choice="move"/);
+  assert.match(water,/data-water-choice="pray"/);
+});
+
+
+test('watch duty forecast changes with draft but only confirmed allocations form the attack host',()=>{
+  const {ctx,state,$}=setup();
+  state.watchDuty={};
+  ctx.openDailyRoles(true);
+  ctx.adjustRole('Dan','watch',1);
+  assert.match($('roleSummary').innerHTML,/Projected attack host[^<]*<b>6 companies · 600 men<\/b>/);
+  assert.equal(ctx.musterPoolTotal('attack'),0);
+  ctx.confirmDailyRoles();
+  assert.equal(state.watchDuty.Dan,1);
+  assert.equal(ctx.musterPoolTotal('attack'),600);
+  assert.equal(state.watchDuty.Levi,0);
+});
+
+test('construction forecast offers a deliberate shortcut to Defend without placing or purchasing anything',()=>{
+  const {ctx,state,$}=setup(), stages=[];
+  state.defenseStore={};state.wood=6;state.stone=6;
+  ctx.setStage=stage=>stages.push(stage);
+  ctx.closeCamp=()=>{state.mode='playing'};
+  ctx.openDailyRoles(true);
+  assert.match($('musterSupplies').innerHTML,/data-muster-defend/);
+  assert.match($('musterSupplies').innerHTML,/Begin day and open Defend/);
+  ctx.musterOpenDefend();
+  assert.deepEqual(stages,['raid']);
+  assert.equal(state.wood,6);
+  assert.equal(state.stone,6);
+  assert.equal(state.roleDay,state.day);
 });

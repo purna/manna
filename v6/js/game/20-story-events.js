@@ -88,6 +88,20 @@ function storyPanel(title, kicker, intro, icon = 'scroll'){
   $('eventOverlay').querySelector('.panel-body').scrollTop = 0;
   $('eventTitle').focus({preventScroll:true});
 }
+/* Keep the historical reveal separate from the simulated reason for the
+   choice. Retired choice IDs still describe exactly the past decision. */
+function storyChoiceExplanation(parent, ev, record){
+  if (!record?.choiceId || !record.effects) return;
+  const key = 'story.'+ev.id+'.'+record.choiceId+'.consequence';
+  const explanation = t(key);
+  if (explanation === key) return;
+  const card = storyNode('div',null,parent,'story-choice-consequence');
+  storyNode('h3',t('story.explanation'),card);
+  storyNode('p',explanation,card);
+  if (ev.waterRelief && (Object.hasOwn(record.effects,'water') || Object.hasOwn(record.effects,'hydration')))
+    storyNode('p',t('story.waterReliefExplanation'),card);
+  storyNode('p',t('story.simulatedEffects'),card,'story-muted');
+}
 function storyEffects(parent, record){
   if (!record.effects){
     storyNode('p', t(record.source === 'legacy' ? 'story.legacy' : 'story.recap'), parent);
@@ -117,7 +131,7 @@ function storyRender(error){
     storyNode('h3', t('story.recorded'), item);
     storyNode('p', storyText(ev.id,'reveal'), item);
     storyNode('p', t('story.decision')+': '+storyText(ev.id,record.choiceId), item);
-    if(ev.tradeoff && ev.choices.some(choice=>choice.id===record.choiceId))storyNode('p',storyText(ev.id,record.choiceId+'.tradeoff'),item,'story-choice-consequence');
+    storyChoiceExplanation(item,ev,record);
     storyEffects(item, record);
     storyButton('story.continue','story:continue',actions,'primary');
   } else {
@@ -350,7 +364,7 @@ function storyYearSection(parent, year){
       storyNode('p',storyText(ev.id,'intro'),details);
       storyNode('p',storyText(ev.id,'reveal'),details);
       if (record.choiceId) storyNode('p',t('story.decision')+': '+storyText(ev.id,record.choiceId),details);
-      if(ev.tradeoff && ev.choices.some(choice=>choice.id===record.choiceId))storyNode('p',storyText(ev.id,record.choiceId+'.tradeoff'),details,'story-choice-consequence');
+      storyChoiceExplanation(details,ev,record);
       storyEffects(details,record);
     }
   }

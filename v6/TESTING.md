@@ -124,3 +124,15 @@ In Assign the Tribes → Projected Stores → Collection history, check the empt
 ### Leadership trade-offs and Judgement
 
 The 13 practical story events have 34 non-dominated mixed choices and paired EN/ES benefit/cost explanations. Tests check their actual bounded effects and legacy choice restoration without replay. Eight authored civil topics preserve their scripturally correct verdicts while showing the practical camp consequences of each option; actual impact is settled once at adjournment, including after appeal, and legacy cases with no effects remain unchanged. Camp elder actions report actual clamped effects. The v6 regression suite passes 222 tests.
+
+### Journey failure debrief
+
+The ending checks actual damage from cold, nighttime exposure, food/water shortages, illness, exhaustion, raids, rebellion and discipline, records gross loss for seven game days, and gives relevant prevention advice. The weekly report identifies the condition that reached zero and its actual preceding score. The legacy-save report explicitly distinguishes final statistics from missing earlier damage history. Regression coverage is in journey-ending.test.mjs; production browser checks used English desktop and Spanish 390px mobile at 140% text with the GPU renderer substituted.
+
+### Individual story explanations
+
+All 147 current and 34 retired story choices have unique EN/ES consequence explanations; the flat and per-year catalogues match. Outcome and Chronicle display the selected explanation with recorded effects, clearly distinguishing simulated consequences from Scripture. Browser-tested Passover’s negative choice in English and Spanish at 390px/140% text, including -5 morale, 0 health and -3 faith. No numeric effect or historical save change.
+
+### Resource relocation, defence and Sabbath
+
+Dry water sources are valid reasons for relocation or prayer; exhausted timber permits optional relocation only with no reserve. Local stone is uncollected and never added by a move. Stone is consumed only by tower/post construction or repair; a new tower costs 6 wood and 6 stone, a sentry costs 4 wood and 2 stone. Placement is charged once, invalid positions are free, stored defences redeploy without cost, and coverage is recalculated. Bilingual browser fixture verified successful tower placement and 1 of 4 approaches newly covered. Confirmed daily Watch duties determine the voluntary attack pool per tribe; cancelling a Sabbath attack leaves morale unchanged, confirming reduces each eligible morale reading by up to 20 points. Defensive responses remain available.

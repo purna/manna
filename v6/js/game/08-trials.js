@@ -86,7 +86,7 @@ function startTrial(index){
   state.trial = { def, step:0, snapshot, counsels:0, base:{ raidLog:state.raidLog.length, manna:state.manna, structures:structures.length } };
   state.day = setup.day; state.hour = setup.hour; state.stationIndex = setup.stationIndex;
   state.visited = new Set(STATIONS.slice(0, setup.stationIndex).map((s2,i) => i));
-  state.health = setup.health; state.hunger = setup.hunger; state.hydration = setup.hydration;
+  state.health = setup.health; state.wellbeingHistory = []; state.hunger = setup.hunger; state.hydration = setup.hydration;
   state.warmth = setup.warmth; state.stamina = setup.stamina; state.faith = setup.faith;
   state.manna = setup.manna; state.departureProvisions = 0; state.campWater = setup.campWater; state.wood = setup.wood; state.wool = setup.wool ?? 0; state.silver = setup.silver;
   state.waterskin = 0; state.sick = 0; state.rot = 0; state.calf = 0;
@@ -474,7 +474,7 @@ function disciplineOffender(index, action, fromMuster = false){
     c.trait = 'ordinary';
     c.counselCd = 20;
     state.faith = clamp(state.faith + 1.5, 0, 100);
-    state.health = clamp(state.health - 0.5, 0, 100);
+    loseWellbeing('discipline',0.5);
     state.score += 5;
     result = 'Punished — order restored.';
   } else if (action === 'counsel'){
@@ -814,7 +814,7 @@ function tribeRebellion(tribe, row){
   const waterLost = Math.min(state.campWater, 3 + Math.floor(fury / 30));
   state.campWater = clamp(state.campWater - waterLost, 0, 100);
   state.faith = clamp(state.faith - 4, 0, 100);
-  state.health = clamp(state.health - 2, 0, 100);
+  loseWellbeing('rebellion',2);
   row.unrest = Math.max(0, fury - 28);
   row.lastRebellion = state.day;
   const lit = igniteTents(1, t('A tent is set alight as {tribe} vents its anger.',{tribe:t(tribe.name)}));
@@ -902,7 +902,7 @@ function endDay(){
     state.rot += hoarded;
     sickenCitizens(Math.floor(hoarded/3));
     state.faith = clamp(state.faith - hoarded*0.45, 0, 100);
-    state.health = clamp(state.health - hoarded*0.5, 0, 100);
+    loseWellbeing('hoarding',hoarded*0.5);
     people.forEach(p => { p.hoard = 0; });
     say(t('Hoarded manna bred worms ({n}). Disease spreads through the camp.', { n: hoarded }));
     playSfx('hurt', 0.3);
@@ -924,11 +924,11 @@ function endDay(){
     state.calf = Math.max(0, state.calf - 6);
   }
   if (state.calf >= 100){
-    endGame(false, t('story.unrestFailure'));
+    endGame(false, 'story.unrestFailure', {kind:'unrest'});
     return;
   }
   if (state.sick > 0){
-    state.health = clamp(state.health - state.sick*0.5, 0, 100);
+    loseWellbeing('illness',state.sick*0.5);
     if (Math.random() < 0.4) healSickCitizens(1);
   }
 
@@ -1006,7 +1006,7 @@ function endDay(){
       state.weekly = wres.state;
       if (wres.gameOver){
         const trackName = wres.gameOver.track;
-        endGame(false, t('The week ends in failure because {reason}.',{reason:t(trackName === 'food' ? 'the people starved' : trackName === 'water' ? 'the camp died of thirst' : trackName === 'health' ? 'the people are broken' : trackName === 'faith' ? 'the people lost all faith' : 'the camp fell into open unrest')}));
+        endGame(false, t('The week ends in failure because {reason}.',{reason:t(trackName === 'food' ? 'the people starved' : trackName === 'water' ? 'the camp died of thirst' : trackName === 'health' ? 'the people are broken' : trackName === 'faith' ? 'the people lost all faith' : 'the camp fell into open unrest')}), {kind:'weekly',track:trackName,report:wres.report,events:weekEvents});
         return;
       } else if (daysShort > 0 || wt.tribeRebellions > 0){
         say(wres.report.notes.join(' '));
@@ -1046,7 +1046,7 @@ function endDay(){
   rockNodes.forEach(n => { n.claimedBy = null; });
   people.forEach(p => { p.target = null; p.task = 'idle'; p.t = 0.2 + Math.random(); });
   if (state.day > TOTAL_DAYS){
-    endGame(MannaStory.finished(state.story), t(MannaStory.finished(state.story) ? 'story.won' : 'story.noFinish'));
+    endGame(MannaStory.finished(state.story), MannaStory.finished(state.story) ? 'story.won' : 'story.noFinish', {kind:'time'});
     return;
   }
   saveGame();

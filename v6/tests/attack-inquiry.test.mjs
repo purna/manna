@@ -15,6 +15,7 @@ test('foe councils require Moses’ inquiry before mustering, including after ch
     state:{ mode:'playing', day:3319, story:{completed:{amalek:{acknowledged:true},sihon:{acknowledged:true}}}, faith:60, health:100 },
     MannaStory:{byId:new Map([['amalek',{day:12}],['sihon',{day:3319}]])},
     totalPopulation:() => 10000,
+    musterPoolTotal:()=>200,companyHostLabel:n=>String(n),musterDayInfo:()=>({sabbath:false}),
     TRIBES:[{ name:'Judah' }], TRIBE_MARTIAL:{},
     clamp:(n,min,max) => Math.min(max, Math.max(min,n)),
     updateStageMenu(){}, playSfx(){},
@@ -79,6 +80,7 @@ test('recommended deployment starts the tactical assault with the tribal draft',
     t:(s, v) => v ? Object.entries(v).reduce((acc, [k, val]) => acc.split('{' + k + '}').join(val), s) : s,    camp, FOES:{ amalek:foe }, state:{ mode:'playing',day:12,story:{completed:{amalek:{acknowledged:true}}} },
     MannaStory:{byId:new Map([['amalek',{day:12}]])},
     totalPopulation:() => 10000,
+    musterPoolTotal:()=>200,companyHostLabel:n=>String(n),musterDayInfo:()=>({sabbath:false}),
     musterDraftFor: (kind, target) => {
       assert.equal(kind, 'attack');
       assert.equal(target, foe);

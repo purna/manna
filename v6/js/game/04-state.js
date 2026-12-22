@@ -6,7 +6,7 @@ const APP_VERSION = '0.6.0';
 const state = {
   mode:'menu', day:1, hour:5.25, stationIndex:5, visited:new Set(), routeLog:[],
   player:{ x:CAMP.x, y:CAMP.y, tx:null, ty:null, moving:false },
-  health:100, hunger:100, hydration:100, warmth:100, stamina:100, faith:68,
+  health:100, hunger:100, hydration:100, warmth:100, stamina:100, faith:68, wellbeingHistory:[],
   manna:0, departureProvisions:0, waterskin:0, campWater:34, silver:18,
   score:0, speed:1, muted:false, musicOn:true, sfxOn:true, reducedMotion:false,
   wood:0, stone:0, wool:0, sick:0, rot:0, calf:0, raidSpawned:false, order:'Optimal',
@@ -27,7 +27,7 @@ const state = {
   interaction:null, lastHud:0, started:false, endShown:false,
   focusStation:null,
   worldSeed: DEFAULT_WORLD_SEED, worldN: N0, blueprints:[null,null,null], raidLog:[], raidSeed:1, dayLog:[], dayAttacks:[], lastHaltOrder:0, haltScene:null,
-  tribeRoles: seedTribeRoles(), roleDay: 0, weekly:null,
+  tribeRoles: seedTribeRoles(), watchDuty:{}, roleDay: 0, weekly:null,
   layoutEdit:null, layoutUndo:[], layoutRedo:[], trial:null, haptics:true, sharedJourney:null
 };
 
@@ -225,12 +225,43 @@ function canEnterStation(){
 }
 
 
+/* Gross, actually applied health damage. The journal is bounded to seven
+   game days; recovery is not counted as damage and older saves start empty. */
+const WELLBEING_CAUSES = ['campWater','hunger','thirst','cold','exhaustion','night','illness','foodShort','waterShort','hoarding','rebellion','raid','discipline'];
+function normalizeWellbeingHistory(raw, day){
+  if(!Array.isArray(raw))return [];
+  const grouped=new Map();
+  for(const row of raw.slice(-70)){
+    if(!row||!Number.isInteger(row.day)||row.day<Math.max(1,day-6)||row.day>day)continue;
+    const losses=grouped.get(row.day)||{};
+    for(const cause of WELLBEING_CAUSES){
+      const value=row.losses?.[cause];
+      if(Number.isFinite(value)&&value>0)losses[cause]=Math.min(100000,(losses[cause]||0)+value);
+    }
+    grouped.set(row.day,losses);
+  }
+  return [...grouped].sort((a,b)=>a[0]-b[0]).map(([day,losses])=>({day,losses}));
+}
+function loseWellbeing(cause, amount, bounded=true){
+  if(!Number.isFinite(amount)||amount<=0)return;
+  const damage=Math.min(Math.max(0,state.health),amount);
+  if(damage>0){
+    const history=state.wellbeingHistory||(state.wellbeingHistory=[]);
+    let today=history[history.length-1];
+    if(today?.day!==state.day){
+      state.wellbeingHistory=normalizeWellbeingHistory(history,state.day);
+      today={day:state.day,losses:{}};state.wellbeingHistory.push(today);
+    }
+    today.losses[cause]=(today.losses[cause]||0)+damage;
+  }
+  state.health=bounded?clamp(state.health-amount,0,100):state.health-amount;
+}
 function resetState(){
   state.mode = 'playing'; state.day = 1; state.hour = 5.25; state.stationIndex = 5; state.routeLog = [];
   state.visited = new Set();
   state.player = { x:CAMP.x, y:CAMP.y, tx:null, ty:null, moving:false };
   state.health = 100; state.hunger = 100; state.hydration = 100; state.warmth = 100;
-  state.stamina = 100; state.faith = 68;
+  state.stamina = 100; state.faith = 68; state.wellbeingHistory = [];
   state.manna = DEPARTURE_PROVISIONS; state.departureProvisions = DEPARTURE_PROVISIONS; state.waterskin = 0; state.campWater = 34; state.silver = 18;
   state.wood = BUILD_COSTS.tower.wood; state.stone = BUILD_COSTS.tower.stone; state.wool = 0; state.sick = 0; state.rot = 0; state.calf = 0;
   state.dayTracking = { manna:0, water:0, wood:0, stone:0 };
@@ -250,7 +281,7 @@ function resetState(){
   $('trialPanel').hidden = true;
   state.trial = null; state.layoutEdit = null; state.layoutUndo = []; state.layoutRedo = [];
   state.blueprints = [null, null, null]; state.raidLog = []; state.raidSeed = 1; state.dayLog = []; state.dayAttacks = []; state.lastHaltOrder = 0; state.haltScene = null;
-  state.tribeRoles = seedTribeRoles(); state.roleDay = 0; state.leviBlessDay = 0; state.judgesYear = 0; state.pendingJudges = false;
+  state.tribeRoles = seedTribeRoles(); state.watchDuty={}; state.roleDay = 0; state.leviBlessDay = 0; state.judgesYear = 0; state.pendingJudges = false;
   state.weekly = window.MannaWeekly ? MannaWeekly.createWeeklyState() : null;
   state.worldSeed = state.sharedJourney?.seed || DEFAULT_WORLD_SEED;
   beginMonthTracking(); beginYearTracking();

@@ -760,22 +760,12 @@ function decorateBand(oldN, newN){
 
 /* ---------------------------- migration ------------------------------ */
 
-/* The wilderness is grazed and felled until the ground around the camp can no
-   longer support it; then the whole camp is packed up and pitched again at a
-   fresh site. Wood and stone gathered since the last move count toward the
-   exhaustion of the area. */
-const MIGRATION_BASE = 150;
-
-function migrationThreshold(){
-  return MIGRATION_BASE + yearOfMonth()*18;
-}
-
+/* Exhaustion means an actual survival shortage, not a harvest total.
+   In the campaign, the player chooses whether to relocate for water or wood.
+   Trials retain automatic migration only when drinking water is unavailable. */
 function areaExhausted(){
-  const harvest = state.areaHarvest || 0;
-  if (harvest >= migrationThreshold()) return true;
-  const capacity = woodNodes.reduce((s,n) => s + n.max, 0) + rockNodes.reduce((s,n) => s + n.max, 0);
-  const left = woodNodes.reduce((s,n) => s + n.wood, 0) + rockNodes.reduce((s,n) => s + n.stone, 0);
-  return capacity > 0 && left < capacity*0.18;
+  if (state.trial) return state.campWater <= 0 && !waterNearCamp(CAMP);
+  return campRelocationReason() !== null;
 }
 
 /* A camp site beside a particular station: the pillar leads Israel there,
@@ -803,7 +793,7 @@ function findCampSiteNear(st){
   return best;
 }
 
-function findCampSite(requireWater = false){
+function findCampSite(requireWater = false, requireWood = false){
   let best = null, bestScore = -1;
   for (let i=0;i<420;i++){
     const x = 5 + rnd()*(N-10), y = 5 + rnd()*(N-10);
@@ -812,6 +802,7 @@ function findCampSite(requireWater = false){
     if (STATIONS.some(s => Math.hypot(x-s.x, y-s.y) < 9)) continue;
     if ((state.campSites||[]).some(c => Math.hypot(x-c.x, y-c.y) < 10)) continue;
     if (requireWater && !waterNearCamp({x,y})) continue;
+    if (requireWood && !woodNodes.some(n => n.wood>0 && Math.hypot(n.x-x,n.y-y)<=18)) continue;
     // Open sand scores best; a nearby water source is a small bonus.
     let open = 0, waterNear = 0;
     for (let dx=-6;dx<=6;dx+=2) for (let dy=-6;dy<=6;dy+=2){
@@ -900,13 +891,14 @@ function migrateCamp(site){
   return true;
 }
 
-/* Called at the end of a week: if the ground around the camp is spent, the
-   camp packs up and moves to fresh ground before the new week begins. */
+/* Trial water emergencies may relocate at week's end; campaign decisions
+   remain with the player in the muster panel. */
 function checkMigration(){
-  if (!areaExhausted()) return false;
-  const moved = migrateCamp();
+  if (!state.trial || !areaExhausted()) return false;
+  const site = findCampSite(true) || marchSite();
+  const moved = !!site && migrateCamp(site);
   if (moved){
-    say(t('The ground around the camp is spent — the wood is gone and the flocks have grazed it bare. Israel packs up and pitches the camp on fresh ground. Set the watchtowers and sentry posts again.'));
+    say(t('Drinking water is unavailable here. Israel moves to fresh ground. Set the watchtowers and sentry posts again.'));
     playSfx('day', 0.3);
   }
   return moved;

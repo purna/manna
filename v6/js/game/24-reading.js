@@ -145,7 +145,7 @@ const MannaReading = (() => {
       if(!preview)observer.observe(panel,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['class','hidden','aria-hidden','style']});
     }
   }
-  for(const panelId of ['eventOverlay','stationOverlay','gateOverlay','aboutOverlay','mapOverlay','trialResultOverlay','reportOverlay']){
+  for(const panelId of ['eventOverlay','stationOverlay','gateOverlay','aboutOverlay','mapOverlay','trialResultOverlay','reportOverlay','endOverlay']){
     const panel=byId(panelId), body=panel?.querySelector('.panel-body');
     if(!body)continue;
     const row=document.createElement('div');row.className='read-aloud-row';row.hidden=true;

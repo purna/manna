@@ -283,7 +283,7 @@ const LABOR_ROLES = [
   { id:'wood',  label:'Wood',   short:'Wood',  icon: ROLE_ICONS.wood, color:'#c99a5a', hint:'Cut acacia at midday' },
   { id:'stone', label:'Stone', short:'Stone', icon:ROLE_ICONS.stone, color:'#9aacc1', hint:'Gather stone for building' },
   { id:'camp',  label:'Camp',   short:'Camp',  icon: ROLE_ICONS.camp, color:'#9dbb74', hint:'Keep order and rest' },
-  { id:'watch', label:'Watch',  short:'Watch', icon: ROLE_ICONS.watch, color:'#e0b24a', hint:'Guard the perimeter' }
+  { id:'watch', label:'Watch / military',  short:'Watch', icon: ROLE_ICONS.watch, color:'#e0b24a', hint:'Guard the perimeter and provide the attack host' }
 ];
 
 const HEBREW_NAMES = [
@@ -388,6 +388,16 @@ function musterDayInfo(){
   return { day, sabbath: sabbathMannaEnabled() && day === 0, sixth: sabbathMannaEnabled() && day === 6 };
 }
 
+// Only finite survival resources justify a resource-driven camp move.
+function campRelocationReason(supply = localCampSupply()){
+  if (!supply) return null;
+  if (supply.water === 0) return 'water';
+  // Wood is optional: do not uproot a well-stocked camp just because nearby
+  // trees have been harvested. Stone is for construction, not survival.
+  if (supply.wood === 0 && !(state.wood > 0)) return 'wood';
+  return null;
+}
+
 // What the camp needs this day, translated into crews. Food dominates: on the
 // sixth day the Sabbath table is set from a double gather; on the Sabbath no
 // manna falls at all.
@@ -419,7 +429,9 @@ function musterNeeds(){
     id:'manna', label: sabbath ? t('Sabbath') : (sixth ? t('Sabbath table ×2') : t('Food')),
     text: foodShort > 0 ? foodSentence('{n} manna short of tonight’s table','{n} provisions short of tonight’s table', { n: foodShort })
       : t('the table is set'),
-    note: !mannaEnabled() ? t('The camp lives on finite departure provisions until manna is introduced.') : foodShort > 0 ? foodNote + (sabbath ? ' · '+t('no manna falls today') : '') : '',
+    note: !mannaEnabled() ? t('The camp lives on finite departure provisions until manna is introduced.')
+      : sabbath ? (foodShort > 0 ? foodNote+' · ' : '')+t('no manna falls today')
+      : (foodShort > 0 ? foodNote+' · ' : '')+t('Manna is renewed each gathering day; assign crews to collect it.'),
     crews: mannaCrews,
     met: foodShort === 0,
     urgent: foodShort > 0
@@ -435,7 +447,7 @@ function musterNeeds(){
     crews: waterShort > 0 && !dry && !delivered ? needed(Math.min(waterTarget,source), 1, 1, totals.water) : 0,
     met: waterShort === 0 && !dry,
     urgent: waterShort > 0,
-    dry
+    dry, relocate: dry
   });
   for (const material of BUILD_MATERIALS){
     const stock = state[material] || 0;
@@ -445,13 +457,17 @@ function musterNeeds(){
     const uncommitted = yields[material] - contributions[material];
     const remaining = availableCampResource(material);
     const depleted = remaining === 0;
+    const relocate = material === 'wood' && campRelocationReason() === 'wood';
     const crews = Math.max(0, Math.min(short - uncommitted, remaining - yields[material]));
     needs.push({
       id:material, label:material === 'wood' ? t('Wood') : t('Stone'),
-      text:t('{stock} in store · {proj} by dusk{short}', { stock, proj: projected, short: short ? t(' · {n} short of {target}', { n: short, target }) : '' }),
-      note: (Number.isFinite(remaining) ? t('{n} remaining at this site',{n:remaining}) : '') +
-        (short ? ' · '+(uncommitted ? t('{target} to build · review tribal contributions', { target }) : t('{target} needed to build', { target })) : ''),
-      crews:delivered ? 0 : crews, met:short === 0 && !depleted, urgent:stock === 0 && short > 0, depleted
+      text:t(material==='stone' ? '{stock} gathered in camp · {proj} after collection{short}' : '{stock} in store · {proj} by dusk{short}', { stock, proj: projected, short: short ? t(' · {n} short of {target}', { n: short, target }) : '' }),
+      note: (Number.isFinite(remaining) ? t(material==='stone'?'{n} uncollected stone at this site':'{n} remaining at this site',{n:remaining}) : '') +
+        (short ? ' · '+(uncommitted ? t('{target} to build · review tribal contributions', { target }) : t('{target} needed to build', { target })) : '') +
+        (material === 'stone' ? ' · '+t('Only collected stone in the camp store can build or repair watchtowers and sentry posts.') : '') +
+        (depleted && material === 'stone' ? ' · '+t('No local stone. This limits construction, not the camp’s ability to stay.') : '') +
+        (relocate ? ' · '+t('Wood supplies are exhausted. Moving is optional if more wood is needed.') : ''),
+      crews:delivered ? 0 : crews, met:short === 0, urgent:false, depleted, relocate
     });
   }
   const raidRecent = (state.raidLog || []).some(r => state.day - (r.day || 0) <= 10);
@@ -463,13 +479,20 @@ function musterNeeds(){
     urgent: raidRecent
   });
   const storeT = state.defenseStore?.tower || 0, storeS = state.defenseStore?.sentry || 0;
+  const storedDefenses = storeT + storeS;
+  const readyNow = defenseBuildAvailability(state);
+  const readyAfter = defenseBuildAvailability({wood:(state.wood||0)+contributions.wood,stone:(state.stone||0)+contributions.stone});
+  const names = list => list.map(k=>t(BUILD_LABELS[k])).join(' · ');
   needs.push({
-    id:'defend', label:t('Stored defenses'),
-    text: (storeT || storeS) ? t('{t} and {s} in storage. Set them out from Defend after the muster.', { t: t('{n} watchtowers', { n: storeT }), s: t('{n} sentry posts', { n: storeS }) })
-      : t('nothing waiting in storage'),
-    crews: 0,
-    met: !(storeT || storeS),
-    urgent: !!(storeT || storeS)
+    id:'defend', label:t('Camp defenses'),
+    text: storedDefenses ? t('{t} and {s} in storage. Set them out from Defend after the muster.', { t: t('{n} watchtowers', { n: storeT }), s: t('{n} sentry posts', { n: storeS }) })
+      : readyNow.length ? t('Gathered materials ready: {list}',{list:names(readyNow)})
+      : readyAfter.length ? t('Ready after crew delivery: {list}',{list:names(readyAfter)})
+      : t('Gather wood and stone for camp defenses.'),
+    note: t('Use Defend to select a tool, then place it on the scene. New structures spend materials only when placed; stored defenses are already paid for.'),
+    place: readyAfter.length>0, crews: 0,
+    met: !storedDefenses,
+    urgent: !!storedDefenses
   });
   const avgUnrest = TRIBES.reduce((s,t) => s + Math.round(state.tribeStats?.[t.name]?.unrest || 0), 0) / TRIBES.length;
   const campCrews = avgUnrest >= 35 ? Math.ceil(avgUnrest/18) : 0;
@@ -687,7 +710,7 @@ function pickTribe(){
   return TRIBES[0].name;
 }
 
-const BUILD_COSTS = { tent:{ wood:5, wool:2 }, pen:{ wood:4, stone:1 }, granary:{ wood:6, stone:3 }, sentry:{ wood:4, stone:2 }, tower:{ wood:6, stone:6 }, fell:{ wood:0, stone:0 }, rock:{ wood:0, stone:0 } };
+const BUILD_COSTS = { tent:{ wood:5, wool:2 }, pen:{ wood:4 }, granary:{ wood:6 }, sentry:{ wood:4, stone:2 }, tower:{ wood:6, stone:6 }, fell:{ wood:0, stone:0 }, rock:{ wood:0, stone:0 } };
 const BUILD_LABELS = { tent:'Tent', pen:'Flock pen', granary:'Grain store', sentry:'Sentry post', tower:'Watchtower', fell:'Fell tree', rock:'Collect rocks' };
 const CAMP_RADIUS = 11;
 

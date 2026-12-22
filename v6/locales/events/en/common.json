@@ -66,5 +66,8 @@
   "story.annualNoDailyLog": "No retained diary entries for this year.",
   "story.annualYear": "Year {n}",
   "story.annualLoadError": "The year could not be loaded; close and reopen it to retry.",
-  "story.annualNoScheduledEncounters": "No named tactical encounter scheduled"
+  "story.annualNoScheduledEncounters": "No named tactical encounter scheduled",
+  "story.explanation": "Why your choice mattered",
+  "story.simulatedEffects": "This is a simulated camp response, not a change to the account in Scripture. The figures below show the actual recorded changes; they may be smaller than expected when a condition is near its limit. Tribal health is distinct from Moses’ own health.",
+  "story.waterReliefExplanation": "The water relief at Rephidim is independent of your decision. The recorded replenishment of camp water and Moses’ hydration appears separately below."
 }

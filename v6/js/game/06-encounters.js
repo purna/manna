@@ -1,10 +1,20 @@
 /* ------------------------ army & foe encounters ----------------------- */
 
-/* The army of Israel: one fighting man for every fifty souls (Numbers 31 sent
-   twelve thousand — one thousand from each tribe — out of some six hundred
-   thousand). Casualties are permanent until the population recovers. */
-function armySize(){
-  return Math.max(0, Math.round(totalPopulation()/50) - (state.armyCasualties || 0));
+/* Offensive host is the current duty allocation, not the full levy. */
+function armySize(){ return musterPoolTotal('attack'); }
+function sabbathAttackRestricted(foe){
+  if(state.trial||!musterDayInfo().sabbath)return false;
+  // The story registry already distinguishes hostile encounters where
+  // Israel was attacked. Incoming defense is not a voluntary assault.
+  return !foe||!Object.values(SIEGE_BATTLES).some(b=>b.foe===foe.id&&b.mode==='defend');
+}
+function confirmSabbathAttack(foe){
+  return !sabbathAttackRestricted(foe)||window.confirm(t('This is the Sabbath. If you voluntarily send the host now, every tribe loses up to 20 morale points. Defending against an attack is not penalized. Do you still wish to attack?'));
+}
+function applySabbathAttackPenalty(){
+  for(const row of Object.values(state.tribeStats||{}))row.unrest=clamp((row.unrest||0)+20,0,100);
+  say(t('The host marches on the Sabbath. Up to 20 morale points lost in every tribe.'));
+  saveGame();
 }
 
 function foeReady(foe){
@@ -103,7 +113,7 @@ function renderBattle(){
   $('battleIntro').innerHTML =
     `<b>${foeTargetName(foe)}</b> · ${t(foe.scripture)}`;
   $('battleStats').innerHTML =
-    `<div><b>${t("Army of Israel")}</b>${army.toLocaleString()} ${t("fighting men")}${(state.armyCasualties||0) ? ` · ${(state.armyCasualties||0).toLocaleString()} ${t("fallen")}` : ''}</div>` +
+    `<div><b>${t("Assigned attack host")}</b>${companyHostLabel(army)}${(state.armyCasualties||0) ? ` · ${(state.armyCasualties||0).toLocaleString()} ${t("fallen")}` : ''}</div>` +
     `<div><b>${t("Foe strength")}</b>${ready ? t('matched') : `${foe.required.toLocaleString()} ${t("men needed —")} ${(foe.required-army).toLocaleString()} ${t("short")}`}</div>` +
     `<div><b>${t('If won')}</b>${foe.spoils.livestock} ${t("flocks to the tribes ·")} ${foe.spoils.silver} ${t("silver (half to the camp treasury, half shared among the tribes) · faith +")}${foe.spoils.faith}</div>`;
   // The muster modal decides the size of the host: any fighting men at all
@@ -111,7 +121,10 @@ function renderBattle(){
   $('battleInquiry').textContent = battleInquiryComplete
     ? (foe.practice ? t('Moses finds a hostile raiding party. You may send a small force against this camp.') : t(ATTACK_COUNSEL[foe.id]))
     : t('Ask Moses to inquire before committing troops.');
-  $('battleHint').hidden = !battleInquiryComplete;
+  const advice = army<=0?t('Assign enough Watch crews at morning muster for at least one full company of 100 men.'):'';
+  const warning = sabbathAttackRestricted(foe)?t('A voluntary attack on the Sabbath will severely harm tribal morale (up to 20 points per tribe). Defending the camp remains permitted.'):'';
+  $('battleHint').hidden = !battleInquiryComplete && !advice && !warning;
+  $('battleHint').textContent=[t('The attack host comes from confirmed Watch crews. A tribe assigns a share of its remaining fighting men in proportion to its Watch crews. Moses with the staff aids the fight, but he is wounded if it fails.'),advice,warning].filter(Boolean).join(' ');
   $('battleActions').innerHTML = !battleInquiryComplete
     ? `<button class="primary" data-battle-action="inquire"><b>${t('Inquire')}</b></button>`
     : (
@@ -140,7 +153,7 @@ function resolveBattle(action){
     kind:'attack', foe, withStaff,
     title: withStaff ? 'Muster the host — Moses with the staff' : 'Muster the host',
     goLabel: withStaff ? 'March with the staff' : 'Sound the trumpet',
-    intro:t('How many fighting men does <b>each tribe</b> send against {name}?', { name: foeDisplayName(foe) }) + ' ' +
+    intro:t('How many companies does <b>each tribe</b> send against {name}?', { name: foeDisplayName(foe) }) + ' ' +
       (withStaff ? t('Moses holds up the staff of God while the army fights (Exodus 17) — Moses is wounded if it fails.') : t('Joshua leads them.')) + ' ' +
       t('The host marches with what the tribes commit — no more, no less.'),
     onConfirm: muster => { closeBattle(); startSiegeAssault(foe, withStaff, muster); }
@@ -207,7 +220,7 @@ function applyBattleVictory(foe, fallen){
 function applyBattleFailure(foe, withStaff, fallen){
   fallen=battleSoulsLost(fallen);
   applyCasualties(fallen);
-  state.health = clamp(state.health - (withStaff ? 8 : 14), 0, 100);
+  loseWellbeing('raid',withStaff ? 8 : 14);
   state.faith = clamp(state.faith - 4, 0, 100);
   say(withStaff
     ? `${t("The battle wavers. Moses' arms grow heavy and the staff dips — the people fall back with heavy loss (")}${fallen.toLocaleString()} ${t("men). The foe still holds the field.")}`
@@ -294,11 +307,11 @@ function foeTargetName(foe){ return FOE_CITY_NAME[foe.id] ? t(FOE_CITY_NAME[foe.
 /* Campaign-scale battle maths: the field is squad-grids; the journey army
    is thousands. Each deployed squad stands for menPerSquad fighting men. */
 function siegeSquadCount(scale){
-  return Math.max(5, Math.min(26, Math.round(armySize()/500 * (scale || 1))));
+  return Math.max(5, Math.min(26, Math.round(musterPoolTotal()/500 * (scale || 1))));
 }
 function siegeMenPerSquad(scale){
   const squads = siegeSquadCount(scale);
-  return Math.max(8, Math.min(900, Math.round(armySize() / Math.max(1, squads))));
+  return Math.max(8, Math.min(900, Math.round(musterPoolTotal() / Math.max(1, squads))));
 }
 
 /* Convert the living camp into a tactical battle field: tents, sentries
@@ -374,6 +387,24 @@ function siegeCampaignReport(context,res,muster=siegeCtx?.muster){
   return {kind:context.kind,gained,lost,recovered,silverSplit,soulsLost:battleSoulsLost(fallen)};
 }
 function beginSiege(cfg, onEnd){
+  let sabbathPenalty=false;
+  if(cfg.mode==='attack'&&!state.trial){
+    if(state.mode!=='playing')return false;
+    const muster=normalizeAttackMuster(cfg.muster);
+    if(!muster.total){say(t('Assign enough Watch crews at morning muster for at least one full company of 100 men.'));return false;}
+    const foe=cfg.resultContext?.foe;
+    if(foe&&!namedFoeAvailable(foe.id))return false;
+    sabbathPenalty=sabbathAttackRestricted(foe);
+    if(sabbathPenalty&&!confirmSabbathAttack(foe))return false;
+    cfg.muster=muster;
+    cfg.menPerSquad=Math.min(muster.total,cfg.menPerSquad||siegeMenPerSquad(1));
+    const maxReserve=Math.round(siegeReserveForMen(muster.total,1)*(cfg.bless?1.35:1));
+    cfg.reserve=Math.min(maxReserve,cfg.reserve||maxReserve);
+    if(cfg.resultContext?.kind==='named'){
+      cfg.resultContext={...cfg.resultContext,men:muster.total};
+      if(state.foeCamp&&typeof marchHostTo==='function')marchHostTo(state.foeCamp);
+    }
+  }
   if(cfg.resultContext)cfg.previewResult=res=>siegeCampaignReport(cfg.resultContext,res,cfg.muster);
   if (!cfg.terrain){
     const site = cfg.site || CAMP;
@@ -392,6 +423,8 @@ function beginSiege(cfg, onEnd){
     updateCampUI();
     saveGame();
   });
+  if(sabbathPenalty)applySabbathAttackPenalty();
+  return true;
 }
 
 /* The monthly raid: raiders fall on the camp for grain and flocks and the
@@ -637,6 +670,7 @@ function recoverRaiderCampLoot(camp, res){
 function openRaiderCampRaid(){
   const camp = state.raiderCamp;
   if (state.mode !== 'playing' || !camp) return;
+  if(!armySize()){say(t('Assign enough Watch crews at morning muster for at least one full company of 100 men.'));return;}
   const menPerSquad = siegeMenPerSquad(1);
   Siege.briefing({
     title:'Raid the raider camp',
@@ -649,7 +683,7 @@ function openRaiderCampRaid(){
       kind:'attack',
       title:'Muster the recovery raid',
       goLabel:'March on their camp',
-      intro:t('Choose how many fighting men <b>each tribe</b> carries into the raider camp to recover the {m} manna, {s} silver and {f} flocks.', { m:camp.manna, s:camp.silver||0, f:camp.flocks.toLocaleString() }),
+      intro:t('Choose how many companies <b>each tribe</b> carries into the raider camp to recover the {m} manna, {s} silver and {f} flocks.', { m:camp.manna, s:camp.silver||0, f:camp.flocks.toLocaleString() }),
       onConfirm: muster => {
         beginSiege({
           mode:'attack', title:'Raid on the raider camp', subtitle:'Recover what was stolen', rec:true, resultContext:{kind:'recovery',camp},
@@ -685,7 +719,7 @@ function openRaiderCampRaid(){
 function deployRecommendedHost(camp){
   const foe = FOES[camp?.id];
   if (!foe || !namedFoeAvailable(camp.id) || state.mode !== 'playing' || armySize() <= 0) return;
-  const byTribe = musterDraftFor('attack', foe);
+  const byTribe = musterDraftFor('attack', foe, true);
   const total = musterDraftTotal(byTribe);
   if (total > 0){
     state.foeCamp = camp;
@@ -694,15 +728,17 @@ function deployRecommendedHost(camp){
 }
 
 function startSiegeAssault(foe, withStaff, muster){
-  if (!namedFoeAvailable(foe.id)) return;
+  if (state.mode!=='playing'||!namedFoeAvailable(foe.id)) return;
+  muster=normalizeAttackMuster(muster);
+  if(!muster.total){say(t('Assign enough Watch crews at morning muster for at least one full company of 100 men.'));return;}
   const level = foe.practice ? 0 : FOE_CITY_LEVEL[foe.id] ?? 1;
   const cityName = FOE_CITY_NAME[foe.id];
   const campRaid = !cityName;
   const menPerSquad = siegeMenPerSquad(1);
-  const men = Math.max(0, Math.round(muster?.total || armySize()));
+  const men = muster.total;
   beginSiege({
     mode:'attack', title: cityName ? 'Assault on ' + cityName : 'Battle against ' + t(foe.name), subtitle: t(foe.name) + ' · ' + foe.scripture,
-    level, outpost:campRaid, practice:!!foe.practice, resultContext:{kind:'named',foe,men}, reserve: Math.max(80, Math.round(siegeReserveForMen(men, 1) * (withStaff ? 1.35 : 1))), menPerSquad,
+    level, outpost:campRaid, practice:!!foe.practice, resultContext:{kind:'named',foe,men}, reserve: Math.round(siegeReserveForMen(men, 1)*(withStaff?1.35:1)), menPerSquad,
     site: state.foeCamp || CAMP, cityZone: !campRaid,
     seed: state.raidSeed * 3 + 101, bless: withStaff, muster
   }, res => {

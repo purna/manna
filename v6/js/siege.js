@@ -810,9 +810,10 @@ function act([fx,fy],erase){const x=Math.floor(fx),y=Math.floor(fy),s=G.sim;if(x
  if(n&&!erase){G.sel=n;G.tool=null;ui();return}if(erase){G.sel=null;ui();return}
  if(G.sel&&G.sel.hp>0&&!T[G.tool]){const q=G.sel;q.hx=x+.5;q.hy=y+.5;if(side=="D")q.st="guard";if(side=="A"){q.adv=false;q.ot=[x,y];q.of=fld(s,x,y)}ui();return}
  const c=T[G.tool];if(!c){toast(t("Pick a troop type from the panel to deploy, or click a squad to give it orders."));return}
+ if(side==="A"&&Number.isFinite(opts?.muster?.total)&&((s.hostSent||0)+G.mps>opts.muster.total)){toast(t("All committed fighting men have been deployed."));return}
  if(s.res<c.c){toast(G.mode=="defend"?t("Not enough troop points yet (${a}). Any remaining reserves mobilise once the watch spots raiders.",{a:"$"+Math.floor(s.res)}):t("Not enough army budget (${a} left).",{a:"$"+Math.floor(s.res)}));return}
  if(!okTile(x,y)){toast(G.mode=="attack"?t("Deploy on a clear gold entry tile."):t("Deploy on a clear gold tile near the camp or a defense."));return}
- const q=mkq(side,G.tool,x+.5,y+.5,G.mps);if(side=="A"){q.adv=false;if(q.t=="archer"&&s.fireAll)q.fire=true}s.sq.push(q);s.res-=c.c;ui()}
+ const q=mkq(side,G.tool,x+.5,y+.5,G.mps);if(side=="A"){q.adv=false;if(q.t=="archer"&&s.fireAll)q.fire=true}s.sq.push(q);if(side==="A")s.hostSent=(s.hostSent||0)+G.mps;s.res-=c.c;ui()}
 const okTile=(x,y)=>{
   const s=G.sim;
   if(!s||s.over||!inG(x,y)||!cellOK(x,y)||!reachOK(x,y)||CUR?.occ[x][y]) return false;

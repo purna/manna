@@ -1406,13 +1406,15 @@ function renderMapInfo(){
       `<div class="mi-kicker">${t('War counsel · {ref}', { ref: t(foe.scripture) })}</div>` +
       `<h4>${foeTargetName(foe)}</h4>` +
       `<p>${t(foe.text)}</p>` +
-      `<div class="mi-chips"><span class="mi-chip"><b>${t('Needed')}</b> ${t('{n} men', { n: foe.required.toLocaleString() })}</span>` +
-      `<span class="mi-chip"><b>${t('Army of Israel')}</b> ${army.toLocaleString()}</span>` +
+      `<div class="mi-chips"><span class="mi-chip"><b>${t('Needed')}</b> ${t('{n} men · {c} companies required', { n: foe.required.toLocaleString(),c:Math.ceil(foe.required/100).toLocaleString() })}</span>` +
+      `<span class="mi-chip"><b>${t('Assigned attack host')}</b> ${companyHostLabel(army)}</span>` +
       `<span class="mi-chip"><b>${t('If won')}</b> ${t('{f} flocks · {s} silver', { f: foe.spoils.livestock, s: foe.spoils.silver })}</span></div>` +
       (mapFoeInquiry === c.id
         ? `<p id="mapFoeCounsel" tabindex="-1"><b>${t('Moses’ counsel')}</b> · ${foe.practice ? t('This is a hostile raider outpost. You may send a small host.') : t(ATTACK_COUNSEL[foe.id])}</p>` +
           `<button class="mi-action" id="mapDeploy" ${army > 0 ? '' : 'disabled'}>${t('Deploy recommended host')}</button> <button class="mi-more" id="mapWarCounsel">${t('Custom muster')}</button>`
         : `<button class="mi-action" id="mapInquireFoe">${t('Ask Moses to inquire')}</button>`) +
+      (army<=0?`<p>${t('Assign enough Watch crews at morning muster for at least one full company of 100 men.')}</p>`:'') +
+      (sabbathAttackRestricted(foe)?`<p><b>${t('Sabbath warning')}</b> · ${t('A voluntary attack on the Sabbath will severely harm tribal morale (up to 20 points per tribe). Defending the camp remains permitted.')}</p>`:'') +
       (loreKeyFor(mapSelection) ? `<button class="mi-more" data-lore="${loreKeyFor(mapSelection)}">${t('Read more')}</button>` : '') +
       `<div class="mi-visit">${ready ? (mapFoeInquiry === c.id ? t('The host is ready to deploy.') : t('Seek counsel before mustering.')) : t('{n} fighting men short of the need.', { n: (foe.required-army).toLocaleString() })}</div>`;
     return;
@@ -1538,7 +1540,6 @@ $('mapInfo').addEventListener('click', e => {
   }
   if (mapFoeInquiry !== camp.id) return;
   mapLoreOpen = null;
-  marchHostTo(camp);
   closeMap();
   if (action.id === 'mapDeploy') deployRecommendedHost(camp);
   else openBattle(camp, true);

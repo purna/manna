@@ -303,6 +303,10 @@ function flockWoolYield(){
   return musterDayInfo().sabbath || flocks <= 0 ? 0 : Math.ceil(flocks / 100);
 }
 
+function defenseBuildAvailability(stock=state){
+  return ['tower','sentry'].filter(kind=>
+    (state.defenseStore?.[kind]||0)>0 || !missingMaterials(costOf(kind),stock).length);
+}
 function buildingCapacity(kind,wood,stone,wool = 0){
   const stock = {wood,stone,wool};
   const cost = costOf(kind);
@@ -542,7 +546,9 @@ function musterForecastHTML(needs){
     musterPriorityHTML(labels)+
     '<h3>'+t('Construction options at dusk')+'</h3><div class="forecast-build-grid">'+cards+'</div>'+
     '<p>'+t('Each construction count assumes all available materials are spent on that type alone. Counts cannot be added together.')+'</p>'+
-    '<div class="forecast-actions"><button type="button" data-forecast-tab="tribes">'+t('Adjust crew assignments')+'</button><button type="button" data-forecast-tab="needs">'+t('Review camp needs')+'</button></div>';
+    '<p>'+t('Only collected stone in the camp store can build or repair watchtowers and sentry posts.')+'</p>'+
+    '<div class="forecast-actions"><button type="button" data-forecast-tab="tribes">'+t('Adjust crew assignments')+'</button><button type="button" data-forecast-tab="needs">'+t('Review camp needs')+'</button>'+
+    (defenseBuildAvailability(projected).length ? musterDefendShortcut() : '')+'</div>';
 }
 
 /* One step for every eligible tribe, never moves a crew from another job.
@@ -645,7 +651,8 @@ function renderRoleMuster(){
       sumChip('wood', t('Wood gathered'), `+${yields.wood}`, t('Cut acacia at midday')) +
       sumChip('stone', t('Stone gathered'), `+${yields.stone}`, t('Gather stone for building')) +
       sumChip('camp', t('Faith'), `+${yields.faith.toFixed(1)}`, t('Keep order and rest')) +
-      sumChip('watch', t('Watch'), `${yields.watch}`, t('Guard the perimeter'));
+      sumChip('watch', t('Watch / military'), `${yields.watch}`, t('Guard the perimeter and provide the attack host')) +
+      `<span>${t('Projected attack host')} <b>${companyHostLabel(musterPoolTotal('attack',Object.fromEntries(TRIBES.map(tribe=>[tribe.name,state.tribeRoles?.[tribe.name]?.watch||0]))))}</b></span>`;
     $('roleNeeds').innerHTML = (() => {
       const needCard = (need) => {
         const available = need.crews > 0 ? musterIdleCrews(need.id) : 0;
@@ -657,15 +664,16 @@ function renderRoleMuster(){
           ? `<small>${t('{n} more crews needed — reassign from another job',{n:need.crews-available})}</small><button type="button" data-forecast-tab="tribes">${t('Adjust crew assignments')}</button>`
           : '';
         const supply = typeof localCampSupply === 'function' ? localCampSupply() : null;
-        const resourceActions = (need.dry || need.depleted) && supply
+        const resourceActions = need.relocate && supply
           ? `<div class="muster-resource-actions"><button type="button" data-water-choice="move">${t('Move camp')}</button>` +
               (need.dry ? `<button type="button" data-water-choice="pray" ${supply.prayed?'disabled':''}>${t('Ask God for water')}</button>` : '') +
               `</div>` + (need.dry && supply.prayed ? `<small>${t('Water has already been provided at this halt. Seek fresh ground.')}</small>` : '')
           : '';
+        const defenseAction = need.place ? musterDefendShortcut() : '';
         return `<div class="need-chip ${need.met ? 'met' : need.urgent ? 'short' : 'warn'}" data-need-card="${need.id}" tabindex="-1">` +
           `<div class="need-head"><span class="need-icon" aria-hidden="true">${needIcon(need.id)}</span><b>${need.label}</b><span class="need-state"><span class="need-flag" aria-hidden="true"></span>${need.text}</span></div>` +
           (need.note ? `<small class="need-note">${need.note}</small>` : '') +
-          `${action}${shortfall}${resourceActions}</div>`;
+          `${action}${shortfall}${resourceActions}${defenseAction}</div>`;
       };
       // Shortfalls first as full cards; everything already met folds into a
       // quiet row of compact chips underneath.
@@ -809,6 +817,8 @@ function renderRoleMuster(){
     }).join('');
     const household = `<div class="muster-materials"><h3>${t('Share the harvest')}</h3><p>${t('Choose what goes to the camp. Households use their food and water today and save building materials.')}</p>${contributionControls}` +
       `<p>${t('Tribal reserve: {wood} wood, {stone} stone, {wool} wool · household projects: {tents} tents, {pens} pens · heavy levies this month: {n}.', { wood:owned.wood||0, stone:owned.stone||0, wool:owned.wool||0, tents:projects.tent||0, pens:projects.pen||0, n:row.levyHeavyDays||0 })}</p>` +
+      `<p>${t('Household projects use wood and wool. Send retained stone to the shared store for defenses.')}</p>` +
+      ((owned.stone||0)>0 ? `<button type="button" data-reserve-stone="${tribe.name}">${t('Send {n} reserved stone to camp',{n:owned.stone})}</button>` : '') +
       (materials.heavy ? `<p class="levy-warning">${t('Heavy levy: this raises unrest. Three heavy levies in a month pause population and flock growth.')}</p>`
         : `<p>${t('Materials kept by the tribe fund a tent or pen at month’s end.')}</p>`) + '</div>';
     const showCases = musterTribeTab === 'cases';
@@ -875,6 +885,7 @@ function openDailyRoles(force = false, tribe = null){
 
 function confirmDailyRoles(){
   state.roleDay = state.day;
+  state.watchDuty=Object.fromEntries(TRIBES.map(tribe=>[tribe.name,tribe.name==='Levi'?0:Math.max(0,Math.min(tribeCrewCap(tribe.name),Math.floor(state.tribeRoles?.[tribe.name]?.watch||0)))]));
   deliverDailyCrewHarvest();
   musterCopyFrom = null;
   clearMusterCaseVerdicts();
@@ -888,6 +899,28 @@ function confirmDailyRoles(){
   saveGame();
 }
 
+function musterDefendShortcut(){
+  return '<button type="button" data-muster-defend>'+t(state.crewHarvest?.day===state.day?'Open Defend':'Begin day and open Defend')+'</button>';
+}
+function musterOpenDefend(){
+  if(state.mode!=='roles'||state.trial)return;
+  const forecast=musterStoreProjection();
+  if(!defenseBuildAvailability(forecast.projected).length)return;
+  // Explicitly confirm the day's plan, exactly as Begin Day; no placement or payment.
+  confirmDailyRoles();
+  if(state.mode==='camp')closeCamp();
+  if(state.mode==='playing')setStage('raid');
+}
+function sendReservedStoneToCamp(name){
+  if(state.mode!=='roles'||state.trial||!TRIBES.some(tribe=>tribe.name===name))return;
+  const reserve=state.tribeStats?.[name]?.familyMaterials;
+  const amount=Math.max(0,Math.floor(Number(reserve?.stone)||0));
+  if(!amount)return;
+  reserve.stone-=amount;
+  state.stone=(state.stone||0)+amount;
+  say(t('{n} reserved stone from {tribe} is now in the camp store.',{n:amount,tribe:t(name)}));
+  renderRoleMuster();updateHud(true);saveGame();
+}
 function musterIdleCrews(roleId){
   return TRIBES.reduce((total, tribe) => {
     const alloc = state.tribeRoles[tribe.name];
@@ -906,12 +939,17 @@ function resolveCampWaterChoice(choice){
     supply.water = Math.max(12,dailyWaterNeed()*3);
     say(t('Water is provided: {n} units. Assign water crews to carry it to the camp.',{n:supply.water}));
   }else if (choice === 'move'){
-    if (supply.water>0 && supply.wood>0 && supply.stone>0) return;
-    const site = findCampSite(true) || marchSite();
+    const reason = campRelocationReason(supply);
+    if (!reason) return;
+    // Wood is optional and must never lead the camp away from drinking water.
+    // Water-driven moves may follow the route if no nearby watered site exists.
+    const site = findCampSite(true, reason === 'wood') || (reason === 'water' ? marchSite() : null);
     if (!site || !migrateCamp(site)){
       say(t('No fresh camp site is within reach.'));return;
     }
     say(t('The camp moves to fresh ground. Review the new source before assigning crews.'));
+    const newSource=localCampSupply();
+    if(newSource)say(t('New site: {local} uncollected stone; {stored} gathered stone in the camp store. Moving itself grants no materials.',{local:newSource.stone,stored:state.stone||0}));
   }else return;
   renderRoleMuster();
   updateHud(true);
@@ -1084,9 +1122,9 @@ function updateCampUI(){
     const missing = missingMaterials(cost,state);
     $(button.getAttribute('aria-describedby')).innerHTML = CONSTRUCTION_MATERIALS
       .filter(material => cost[material])
-      .map(material => `<i class="${(state[material] || 0) >= cost[material] ? '' : 'lack'}">${cost[material]} ${material}</i>`)
+      .map(material => `<i class="${(state[material] || 0) >= cost[material] ? '' : 'lack'}">${cost[material]} ${t(material)}</i>`)
       .join('') +
-      (missing.length ? `<i class="lack">need ${missing.join(' and ')}</i>` : '');
+      (missing.length ? `<i class="lack">${t('need')} ${missing.join(' '+t('and')+' ')}</i>` : '');
     button.disabled = !canAfford(kind);
     button.classList.toggle('selected', state.buildMode === kind);
   });
@@ -1233,7 +1271,7 @@ function renderDefenseTools(){
   $('defendSummary').textContent = `${t("Protection covers")} ${cover.covered.length} ${t("of 4 approaches.")} ` +
     (cover.weak[0] === 'none' ? t('All approaches covered.') : `${t("Open approaches:")} ${cover.weak.join(', ')}.`) +
     ` ${t("Deployed:")} ${cover.towers} ${t("watchtowers and")} ${cover.sentries} ${t("sentry posts.")} ` +
-    `${t("In store:")} ${state.wood} ${t('wood')}, ${state.stone} ${t('stone')}, ${state.wool || 0} ${t('wool')}. ${t('Army:')} ${armySize().toLocaleString()} ${t("fighting men.")}`;
+    `${t("In store:")} ${state.wood} ${t('wood')}, ${state.stone} ${t('stone')}, ${state.wool || 0} ${t('wool')}. ${t('Emergency defense:')} ${companyHostLabel(musterPoolTotal())}.`;
   const tools = $('defendTools');
   // Grain stores, pens and tents are the camp's own growth, built from the
   // Camp panel and tribe cards; the battle decides their field spots. Only
@@ -1245,12 +1283,15 @@ function renderDefenseTools(){
     button.disabled = !canAfford(kind);
     const cost = costOf(kind);
     const missing = missingMaterials(cost,state);
-    $(id).textContent = stored ? `${stored} ${t("in storage · free to place")}`
-      : `${costLabel(kind)}${missing.length ? t(' · need {list}', { list: missing.join(' and ') }) : ''}`;
+    $(id).textContent = stored ? t('{n} already paid for · free to redeploy',{n:stored})
+      : costLabel(kind)+(missing.length ? t(' · need {list}', { list: missing.join(' '+t('and')+' ') }) : ' · '+t('Ready; paid only when placed'));
+    $(id).textContent += ' · '+t(kind==='tower'?'Stronger, wider protection':'Local protection');
   }
-  tools.querySelector('[data-defense-tool="repair"]').disabled = !damaged;
+  const repairable=structures.some(st=>CAMP_DEFENSE_RANGE[st.kind]&&defenseCondition(st)<1
+    &&state.stone>=1&&state.wood>=(st.kind==='tower'?1:0));
+  tools.querySelector('[data-defense-tool="repair"]').disabled = !repairable;
   $('defendRepairNote').textContent = damaged
-    ? `${damaged} ${t("damaged · post: 1 stone · tower: 1 wood and 1 stone")}`
+    ? `${damaged} ${t("damaged · post: 1 stone · tower: 1 wood and 1 stone")}${repairable?'':' · '+t('Need collected repair materials')}`
     : t('No damaged defenses');
   const protection = tools.querySelector('[data-defense-tool="protection"]');
   protection.setAttribute('aria-pressed', String(showCampProtection));

@@ -249,3 +249,21 @@ body.menu-open #hud{opacity:0;pointer-events:none}
 #mapStationList .jm-row:hover{background:#3a2818;border-color:#e8b84a88}
 #mapStationList .jm-row[aria-pressed="true"]{background:#4a341b;border-color:#e8b84a}
 #mapStationList .jm-row:focus-visible{outline:2px solid #f2cc6b;outline-offset:1px}
+
+/* End-of-journey debrief: centered headline and concise, scrollable evidence. */
+#endOverlay .sheet{width:min(680px,100%)}
+#endOverlay .panel-body,#endReason{text-align:center}
+#endOverlay .panel-body{padding-inline:8px;scrollbar-gutter:stable both-edges}
+#endReason{font-weight:600;line-height:1.5;margin-inline:auto;max-width:48ch}
+#endDetails{margin:12px auto 16px;max-width:64ch}
+#endDetails .end-explanation{text-align:center;line-height:1.5}
+#endDetails section{margin-top:14px;text-align:left;border:1px solid #e8b84a40;border-radius:10px;padding:12px 16px;background:#e8b84a09}
+#endDetails h3{color:var(--gold);font-size:1.05em;margin:0 0 8px}
+#endDetails ul{margin:0;padding-left:1.2em;line-height:1.45}
+#endDetails li+li{margin-top:5px}
+#endDetails .end-vitals{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-block:12px}
+#endDetails .end-vitals div{flex:0 1 calc((100% - 12px)/3);border:1px solid #e8b84a33;border-radius:8px;padding:6px 4px;text-align:center;min-width:0}
+#endDetails .end-vitals span{display:block;color:var(--dim);overflow-wrap:anywhere}
+#endDetails .end-vitals b{display:block;color:var(--ink)}
+#endDetails .end-vitals .end-critical{color:#ed8a7c}
+@media(max-width:420px){#endDetails .end-vitals div{flex-basis:calc((100% - 6px)/2)}#endDetails section{padding:10px 12px}#endStats{gap:9px}}

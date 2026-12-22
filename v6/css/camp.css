@@ -471,4 +471,7 @@
 /* Practical story choices present their benefit and cost before confirmation. */
 .story-choice-tradeoff{display:block;margin-top:6px;color:#cbb894;font-size:calc(12px * var(--manna-text-scale,1));line-height:1.4;font-weight:400;letter-spacing:0;text-transform:none}
 .story-option.selected .story-choice-tradeoff{color:#f0dfbd}
-.story-choice-consequence{padding:8px 11px;border-left:3px solid #d2aa57;background:#e8b84a0c}
+.story-choice-consequence{margin:12px 0 16px;padding:12px 14px;border-left:3px solid #d2aa57;border-radius:0 8px 8px 0;background:#e8b84a0c;text-align:left;line-height:1.55;overflow-wrap:anywhere}
+#eventOverlay .story-choice-consequence h3{margin:0 0 6px;color:#efc772}
+#eventOverlay .story-choice-consequence p{margin:0 0 8px}
+#eventOverlay .story-choice-consequence p:last-child{margin-bottom:0}

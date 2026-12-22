@@ -66,5 +66,8 @@
   "story.annualNoDailyLog": "No hay entradas del diario conservadas para este año.",
   "story.annualYear": "Año {n}",
   "story.annualLoadError": "No pudo cargarse el año; ciérralo y vuelve a abrirlo para reintentar.",
-  "story.annualNoScheduledEncounters": "No hay encuentros tácticos concretos programados"
+  "story.annualNoScheduledEncounters": "No hay encuentros tácticos concretos programados",
+  "story.explanation": "Por qué importó tu decisión",
+  "story.simulatedEffects": "Esta es una respuesta simulada del campamento, no un cambio en el relato de la Escritura. Las cifras muestran los cambios reales registrados; pueden ser menores de lo esperado cuando una condición está cerca de su límite. La salud tribal es distinta de la salud de Moisés.",
+  "story.waterReliefExplanation": "El alivio del agua en Refidim es independiente de tu decisión. La reposición registrada del agua del campamento y la hidratación de Moisés aparecen por separado abajo."
 }

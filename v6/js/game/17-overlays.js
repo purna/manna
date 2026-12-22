@@ -196,6 +196,9 @@ $('rolesOverlay').addEventListener('click', e => {
     }
     return;
   }
+  if(e.target.closest('[data-muster-defend]')){musterOpenDefend();return;}
+  const reserve=e.target.closest('[data-reserve-stone]');
+  if(reserve){sendReservedStoneToCamp(reserve.dataset.reserveStone);return;}
   const waterChoice = e.target.closest('[data-water-choice]');
   if (waterChoice){ resolveCampWaterChoice(waterChoice.dataset.waterChoice); return; }
   const priority = e.target.closest('[data-crew-priority]');

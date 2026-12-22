@@ -74,6 +74,11 @@ Remaining balance QA: real tactical defense and recovery, then playtest demand. 
 - [x] Show practical consequences alongside eight authored civil Judgement topics and camp elder discipline, while keeping legal correctness distinct.
 - [ ] Use collection-history charts to compare demand, gross deliveries, reserves and shortage trends.
 
+- [x] Explain all 147 current and 34 retired story decisions in outcomes and Chronicle (both languages), with recorded stat changes and biblical account kept distinct.
+- [x] Separate local quarry reserves from gathered stone and restrict stone to defensive building; only water depletion or optional exhausted timber may prompt resource relocation.
+- [x] Tie offensive strength to confirmed military Watch crews; warn before a voluntary Sabbath attack and apply an explicit morale cost only on launch.
+- [x] Explain campaign endings with observed recent losses, the actual failed condition and targeted prevention advice.
+
 Exit: decisions improve measurable outcomes, priorities cannot silently exceed crew capacity, and the player understands why a task is incomplete.
 
 ### 3. Geography, encounters and educational depth

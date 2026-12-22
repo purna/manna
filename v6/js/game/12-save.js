@@ -19,7 +19,7 @@ function savePayload(){
     warmth:state.warmth, stamina:state.stamina, faith:state.faith,
     manna:state.manna, departureProvisions:state.departureProvisions, waterskin:state.waterskin, campWater:state.campWater,
     silver:state.silver, wood:state.wood, stone:state.stone, wool:state.wool, sick:state.sick, rot:state.rot, calf:state.calf,
-    defenseStore:state.defenseStore, areaHarvest:state.areaHarvest, campSupply:state.campSupply, crewHarvest:state.crewHarvest, collectionHistory:state.collectionHistory, campSites:state.campSites,
+    defenseStore:state.defenseStore, areaHarvest:state.areaHarvest, campSupply:state.campSupply, crewHarvest:state.crewHarvest, collectionHistory:state.collectionHistory, battleCollectionHistory:state.battleCollectionHistory, campSites:state.campSites,
     stationVisits:state.stationVisits, journeyDayOutcomes:state.journeyDayOutcomes, journeyBuildGoals:state.journeyBuildGoals, pendingStationDeparture:state.pendingStationDeparture,
     gateBand:state.gateBand, harvestMod:state.harvestMod,
     courtNeglect:state.courtNeglect, courtNeglectDay:state.courtNeglectDay,
@@ -207,6 +207,7 @@ function applySaveData(data){
   else state.day = ((data.day || 1) - 1) * MONTHS_PER_YEAR * DAYS_PER_MONTH + 1;
   state.day = clamp(state.day, 1, TOTAL_DAYS);
   state.collectionHistory = normalizeCollectionHistory(data.collectionHistory,state.day);
+  state.battleCollectionHistory = normalizeBattleCollectionHistory(data.battleCollectionHistory,state.day);
   state.dayTracking = { manna:0, water:0, wood:0, stone:0, ...(data.dayTracking || {}) };
   state.hour = data.hour ?? 6;
   state.tribeStats = data.tribeStats && typeof data.tribeStats === 'object' ? data.tribeStats : seedTribeStats();

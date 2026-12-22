@@ -198,5 +198,13 @@
   "spikes": "estacas",
   "button": "botón",
   "li": "li",
-  "Scouted {name}. Deploy from the glowing border.": "Reconocido {name}. Despliega desde el borde resplandeciente."
+  "Scouted {name}. Deploy from the glowing border.": "Reconocido {name}. Despliega desde el borde resplandeciente.",
+  "Raid supplies gained": "Suministros obtenidos en el ataque",
+  "Supplies recovered": "Suministros recuperados",
+  "Supplies lost": "Suministros perdidos",
+  "Losses of Israel": "Pérdidas de Israel",
+  "Souls lost": "Almas perdidas",
+  "{camp} silver to camp · {tribes} silver to tribes": "{camp} de plata al campamento · {tribes} de plata a las tribus",
+  "These results are applied when you return to camp.": "Estos resultados se aplican al regresar al campamento.",
+  "Campaign results will be settled when you return to camp.": "Los resultados de la campaña se aplicarán al regresar al campamento."
 }

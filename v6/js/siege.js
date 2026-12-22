@@ -42,6 +42,16 @@ let opts = null, onEnd = null, ended = false, running = false, raf = 0;
 #siegeOverlay #pn .sg-victory h3{color:#f2cc6b}
 #siegeOverlay .sg-victory p{margin:0}
 #siegeOverlay .sg-verdict{margin:0 0 6px;font:700 14px Cinzel,Georgia,serif;letter-spacing:.04em}
+#siegeOverlay .sg-outcome-report{display:grid;gap:10px;margin:12px 0}
+#siegeOverlay .sg-outcome-group{border:1px solid #e8b84a44;border-radius:8px;background:#0002;padding:9px 12px;min-width:0}
+#siegeOverlay .sg-outcome-group h4{color:#f2cc6b;font:700 14px Cinzel,Georgia,serif;margin:2px 0 7px}
+#siegeOverlay .sg-outcome-group dl{margin:0}
+#siegeOverlay .sg-outcome-row{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:6px 0;border-bottom:1px solid #e8b84a24}
+#siegeOverlay .sg-outcome-row:last-child{border-bottom:0}
+#siegeOverlay .sg-outcome-row dt{min-width:0;overflow-wrap:anywhere;color:#ead9bc}
+#siegeOverlay .sg-outcome-row dd{margin:0;font-weight:700;white-space:nowrap;color:#c0d994;font-variant-numeric:tabular-nums}
+#siegeOverlay .sg-outcome-loss dd{color:#ffb19e}
+#siegeOverlay .sg-outcome-note{display:block;color:#cbb894;font-size:12px;margin:5px 0 0;overflow-wrap:anywhere}
 #siegeOverlay #pn small{display:block;color:#d9c5a2;margin-top:5px}
 #siegeOverlay #bn,#siegeOverlay #toast{position:absolute;top:12px;left:12px;padding:8px 12px;border:1px solid #8d6b39;border-radius:8px;display:none;color:#fff0ce;background:#382517;z-index:5;max-width:min(460px,65vw);pointer-events:none}
 #siegeOverlay #toast{top:55px}
@@ -76,6 +86,13 @@ let opts = null, onEnd = null, ended = false, running = false, raf = 0;
   #siegeOverlay #wd{left:auto;right:8px;bottom:calc(46% + 8px)}
   #siegeOverlay .sg-roster{grid-template-columns:repeat(3,minmax(0,1fr))}
   #siegeOverlay.panel-closed #cb,#siegeOverlay.panel-closed #wd{bottom:8px}
+  /* Outcome needs more room than the live controls; the field stays visible. */
+  #siegeOverlay.outcome-open #sgStage{inset:0 0 62%}
+  #siegeOverlay.outcome-open #pn{inset:38% 0 0}
+  #siegeOverlay.outcome-open #cb,#siegeOverlay.outcome-open #wd{bottom:calc(62% + 8px)}
+  #siegeOverlay.outcome-open .sg-outcome-report{gap:6px;margin:8px 0}
+  #siegeOverlay.outcome-open .sg-outcome-row{padding:4px 0}
+  #siegeOverlay.outcome-open .sg-outcome-group{padding:7px 10px}
 }
 `;
   document.head.appendChild(css);
@@ -696,6 +713,30 @@ function renderBattleOrders(panel,s){
   if (focus) panel.querySelector(`[data-t="${focus}"],[data-a="${focus}"]`)?.focus({preventScroll:true});
 }
 
+function battleOutcomeHTML(report,res){
+  // Standalone fixtures have no campaign stores; never invent a supply award.
+  if(report?.unavailable)return '<p class="sg-outcome-note">'+t('Campaign results will be settled when you return to camp.')+'</p>';
+  const fmt=n=>Math.max(0,Math.round(Number(n)||0)).toLocaleString(document.documentElement.lang||'en');
+  const row=(label,amount,sign='')=>'<div class="sg-outcome-row"><dt>'+t(label)+'</dt><dd>'+(amount?sign:'')+fmt(amount)+'</dd></div>';
+  const group=(title,values,loss=false,note='')=>'<section class="sg-outcome-group'+(loss?' sg-outcome-loss':'')+'"><h4>'+t(title)+'</h4><dl>'+
+    row('Manna',values.manna,loss?'−':'+')+row('Silver',values.silver,loss?'−':'+')+row('Flocks',values.flocks,loss?'−':'+')+'</dl>'+
+    (note?'<small class="sg-outcome-note">'+note+'</small>':'')+'</section>';
+  let html='<div class="sg-outcome-report">';
+  if(report){
+    if(report.kind==='named'){
+      const split=report.silverSplit;
+      html+=group('Raid supplies gained',report.gained,false,split?t('{camp} silver to camp · {tribes} silver to tribes',{camp:fmt(split.camp),tribes:fmt(split.tribes)}):'');
+    }else if(report.kind==='recovery')html+=group('Supplies recovered',report.recovered);
+    else{
+      html+=group('Supplies lost',report.lost,true);
+      if(report.kind==='perimeter')html+=group('Supplies recovered',report.recovered);
+    }
+  }
+  const fallen=report?.soulsLost??((res.playerSquadsLost||0)*(res.menPerSquad||0));
+  html+='<section class="sg-outcome-group sg-outcome-loss"><h4>'+t('Losses of Israel')+'</h4><dl>'+row('Souls lost',fallen,'−')+'</dl></section>';
+  if(report)html+='<small class="sg-outcome-note">'+t('These results are applied when you return to camp.')+'</small>';
+  return html+'</div>';
+}
 function ui(){
  const p=$("pn"),s=G.sim,tb=(k,l)=>`<button data-t="${k}" class="${G.tool==k?"on":""}">${l}</button>`;
  if (s && !s.over){renderBattleOrders(p,s);return}
@@ -705,7 +746,7 @@ function ui(){
      ? (won ? t('The defense held.') : t('The defense failed.'))
      : (won ? t('The attack succeeded.') : t('The attack failed.'));
    p.innerHTML=`<header class="sg-orders-header"><h3>${won ? t('Victory') : t('Defeat')}</h3></header>
-     <div class="sg-orders-body"><div class="${won ? 'sg-victory' : 'sg-defeat'}" role="alert"><p class="sg-verdict"></p><p class="sg-blurb"></p></div></div>
+     <div class="sg-orders-body"><div class="${won ? 'sg-victory' : 'sg-defeat'}" role="alert"><p class="sg-verdict"></p><p class="sg-blurb"></p></div>${battleOutcomeHTML(s.result?.campaignReport,s.result||{})}</div>
      <small>${t('Watch the field — the battle stays open until you return to camp.')}</small>
      <div class="sg-actions"><button class="go" data-a="done">${t('Return to camp')}</button></div>`;
    p.querySelector('.sg-verdict').textContent = noEmo(verdict);
@@ -1048,6 +1089,11 @@ function endBattle(reason) {
       : reason === 'retreat' ? t('The assault is called off; the host withdraws.')
       : reason === 'time' ? t('The sun sets on the field. The assault fails.') : t(reason);
   }
+  // The host computes a read-only campaign report from the same settlement
+  // formulas. Actual spoils and casualties are still applied once on Return.
+  if(typeof opts?.previewResult==='function'){
+    try{result.campaignReport=opts.previewResult(result);}catch(error){console.warn('Campaign report unavailable',error);result.campaignReport={unavailable:true};}
+  }
   s.txt = result.blurb;
   s.result = result;
 
@@ -1056,6 +1102,7 @@ function endBattle(reason) {
   // window close button), so the result is applied only then.
   const overlay = $("siegeOverlay");
   if (overlay.classList.contains("panel-closed")) $("pt").click();
+  overlay.classList.add("outcome-open");
   $("pt").hidden = true;
   ui();
   $("pn").scrollTop = 0;
@@ -1068,7 +1115,7 @@ function finish(res) {
   const cb = onEnd; onEnd = null;
   running = false;
   if (raf) { cancelAnimationFrame(raf); raf = 0; }
-  document.getElementById('siegeOverlay').classList.remove('open');
+  document.getElementById('siegeOverlay').classList.remove('open','outcome-open');
   document.body.style.overflow = '';
   G.sim = null; opts = null;
   cb(res);
@@ -1133,7 +1180,7 @@ function open(cfg, cb) {
   G.spd = 1; G.pause = false; G.sel = null; G.tool = null; G.showW = false; G.cine = true;
   syncViewToggles();
   const ov = document.getElementById('siegeOverlay');
-  ov.classList.remove('panel-closed');
+  ov.classList.remove('panel-closed','outcome-open');
   ov.classList.add('open');
   $('pt').hidden = false;
   $('pt').textContent = t('Hide orders');

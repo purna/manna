@@ -258,6 +258,7 @@ function renderTribeStats(){
           `<div><span>${t("Goodwill")}</span><b>${st.goodwill || 0}/10</b></div>` +
           `<div><span title="${t('Silver carried out of Egypt, plus this tribe’s share of raid spoils')}">${t("Tribe silver")}</span><b>${(st.silver || 0).toLocaleString()}</b></div>` +
         `</div>` +
+        tribeBattleCollectionsHTML(tribe.name) +
         `<div class="tribe-report-meta"><span>${t("Encampment")} <b>${t(tribeCampDisplay(tribe))}</b></span><span>${t("Share of flocks")} <b>${flockShare.toFixed(1)}%</b></span><span>${t("Today's work")} <b>${roleSummaryForTribe(tribe.name)}</b></span></div>` +
         `<div class="tribe-report-status" style="border-color:${tribeStatus.color}55;color:${tribeStatus.color}">` +
           `<b>${t(tribeStatus.label)}</b><span>${t(tribeStatus.text)}</span>` +

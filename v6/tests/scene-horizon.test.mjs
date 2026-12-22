@@ -44,13 +44,13 @@ test('outer mesh uses absolute geography and heights, inexpensive non-pickable g
  const col=west.geometry.attributes.color.array,normal=west.geometry.attributes.normal.array;
  assert.equal(west.geometry.attributes.position.array[i+1],.25);
  for(let j=0;j<3;j++){assert.ok(Math.abs(col[i+j]-[.2,.3,.4][j])<1e-6);assert.ok(Math.abs(normal[i+j]-[.6,.8,0][j])<1e-6);}
- assert.ok(meshes.every(m=>m.geometry.attributes.position.count===49*49&&m.userData.sceneHorizon));
+ assert.ok(meshes.every(m=>m.geometry.attributes.position.count===49*49&&m.geometry.attributes.uv.count===49*49&&m.userData.sceneHorizon));
  assert.ok(samples.every(([x,z])=>x>=0&&x<432&&z>=0&&z<432));
  const points=meshes.flatMap(m=>Array.from(m.geometry.attributes.position.array).filter((_,i)=>i%3===1));
  assert.ok(points.includes(8));assert.ok(points.some(h=>h<0));
  // Desktop quality also remains substantially smaller than the active mesh.
  meshes.length=0;c.perfActive=false;c.buildSceneHorizon(()=>.25,commonMaterial,rim);
- assert.ok(meshes.every(m=>m.geometry.attributes.position.count===97*97));
+ assert.ok(meshes.every(m=>m.geometry.attributes.position.count===97*97&&m.geometry.attributes.uv.count===97*97));
  assert.doesNotMatch(code,/groundMeshes\.push/);
 });
 
@@ -61,4 +61,30 @@ test('all terrain meshes use the same procedural material and absolute texture o
  assert.match(draw,/new THREE.Vector2\(absTileX\(N\/2\),absTileY\(N\/2\)\)/);
  assert.match(draw,/vWP.xz\+=mannaTerrainOffset/);
  assert.match(draw,/new Set\(\)/);
+});
+
+test('terrain UVs are identical at a shared seam and do not swim when the window recentres',()=>{
+ const c=ctx();
+ Object.assign(c,{absTileX:x=>x+c.windowGX*48,absTileY:z=>z+c.windowGZ*48});
+ vm.runInContext(draw.slice(draw.indexOf('const TERRAIN_TEXTURE_PERIOD'),draw.indexOf('/* The sixteen outer chunks')),c);
+ const uv=(x,z)=>Array.from(c.terrainGroundUVs([x,0,z]));
+ const first=uv(-72,18);
+ c.windowGX++;
+ assert.deepEqual(uv(-120,18),first);
+ assert.equal(first[0],144/8);assert.equal(first[1],234/8);
+ assert.match(draw,/gg.setAttribute\('uv', new THREE.BufferAttribute\(terrainGroundUVs\(pos\), 2\)\)/);
+ assert.match(draw,/map:groundDetailTexture\(\)/);
+});
+test('shared terrain texture is repeatable, non-flat and mipmapped even without custom shader',()=>{
+ const c=vm.createContext({THREE:{DataTexture:class{constructor(data,w,h){this.image={data,width:w,height:h}}},RepeatWrapping:1,LinearFilter:2,LinearMipmapLinearFilter:3,RGBAFormat:4}});
+ vm.runInContext(draw.slice(draw.indexOf('function tileHash2'),draw.indexOf('/* ------------------------------------------------------------------')),c);
+ vm.runInContext(draw.slice(draw.indexOf('const TERRAIN_TEXTURE_PERIOD'),draw.indexOf('/* The sixteen outer chunks')),c);
+ const tex=c.groundDetailTexture(),data=tex.image.data;
+ assert.equal(tex,c.groundDetailTexture());
+ assert.equal(data.length,256*256*4);
+ assert.equal(tex.wrapS,1);assert.equal(tex.wrapT,1);
+ assert.equal(tex.minFilter,3);assert.equal(tex.generateMipmaps,true);
+ const luminance=Array.from(data.filter((_,i)=>i%4===0));
+ assert.ok(Math.max(...luminance)-Math.min(...luminance)>45);
+ assert.ok(data.every((v,i)=>i%4!==3||v===255));
 });

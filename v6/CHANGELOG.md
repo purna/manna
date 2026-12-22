@@ -2,6 +2,13 @@
 
 ## v0.6.0 — v6 development build
 
+- Recorded actual battle spoils and recovered goods in a separate save-safe daily collection ledger. Individual tribe assignment and dossier panels show today/recorded journey receipts and current silver/flocks; Collection history shows camp/tribal silver, flocks and recovery totals by tribe and selected period. The ledger never re-grants goods or mislabels recoveries as new harvests; prior undocumented battles are not inferred.
+
+- Standardized Share, Facebook, X and Install controls to matching 44×44px touch targets.
+- Added bilingual tactical battle reports showing exact manna, silver, flocks gained/recovered/lost, camp/tribal silver split and souls lost before Return to camp. Reports are read-only until settlement. Named loot is apportioned as whole units without rounding away small rewards, and tactical losses never exceed mustered troops. Mobile outcome panels have more room to show the full breakdown.
+
+- Fixed recurring missing horizon textures: all 25 ground regions now carry explicit absolute-world UV coordinates and share one seamless mipmapped repeat texture, with the rock/strata shader retained as additional detail. High-performance mode and terrain streaming use the same cached texture.
+
 - Reworked mobile morning muster: native tribe selector, single-column role assignments, all-tribes +/− applying one crew per eligible tribe without exceeding caps or bypassing story/Levi rules. Projected stores and expanded historical values become stacked resource/period cards; charts fill one column. Desktop tables remain unchanged.
 
 - Added browser-local 100%, 120% and 140% panel text sizing and optional bilingual read-aloud with normal/slow speech and a voice preview. Narration follows displayed story and court content, never starts automatically, stops on panel changes and honors master mute. Device voice availability varies.

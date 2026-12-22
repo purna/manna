@@ -147,35 +147,57 @@ function resolveBattle(action){
   });
 }
 
+/** Actual campaign casualties and rewards, shared by preview and settlement. */
+function battleSoulsLost(fallen){
+  const available=Object.values(state.tribeStats).reduce((sum,row)=>sum+Math.max(0,Math.floor(row.population||0)),0);
+  return Math.min(available,Math.max(0,Math.round(Number(fallen)||0)));
+}
+function tacticalBattleFallen(res,muster=siegeCtx?.muster){
+  const raw=(res.playerSquadsLost||0)*(res.menPerSquad||14);
+  // Squads abstract a number of troops. Never lose more souls than marched.
+  const committed=muster?.total;
+  return battleSoulsLost(Number.isFinite(committed)?Math.min(raw,Math.max(0,committed)):raw);
+}
+function victorySpoils(foe, fallen=0){
+  const living=Object.values(state.tribeStats).reduce((sum,row)=>sum+Math.max(0,Math.floor(row.population||0)),0)>battleSoulsLost(fallen);
+  const allSilver=Math.max(0,Math.round(foe.spoils.silver||0));
+  const tribeShare=Math.round(allSilver*.5);
+  return {manna:0,flocks:living?Math.max(0,Math.round(foe.spoils.livestock||0)):0,
+    silver:allSilver-tribeShare+(living?tribeShare:0),campSilver:allSilver-tribeShare,tribalSilver:living?tribeShare:0};
+}
 /** Victory spoils for a defeated named foe (shared by all battle paths). */
 function applyBattleVictory(foe, fallen){
   const camp = state.foeCamp;
   if (!namedFoeAvailable(foe.id)) return;
+  fallen=battleSoulsLost(fallen);
   applyCasualties(fallen);
   // Spoils: flocks and half the silver spread across the tribes by
   // population share; the other half goes to the camp treasury.
-  const total = totalPopulation();
-  const tribeSpoils = Math.round(foe.spoils.silver * 0.5);
-  for (const t of TRIBES){
-    const row = state.tribeStats[t.name];
-    if (!row) continue;
-    const share = (row.population||0) / Math.max(1, total);
-    row.livestock = Math.max(0, Math.round((row.livestock||0) + foe.spoils.livestock*share));
-    row.silver = Math.round((row.silver||0) + tribeSpoils*share);
-  }
-  state.silver += foe.spoils.silver - tribeSpoils;
+  const spoil=victorySpoils(foe);
+  const recipients=TRIBES.filter(t=>state.tribeStats[t.name]);
+  const rows=recipients.map(t=>state.tribeStats[t.name]);
+  const weights=rows.map(row=>Math.max(0,row.population||0));
+  // Allocate every advertised unit exactly once; small spoils must not vanish
+  // by independently rounding each tribe's fraction to zero.
+  const flocks=apportionRaidUnits(spoil.flocks,weights),silver=apportionRaidUnits(spoil.tribalSilver,weights);
+  rows.forEach((row,i)=>{
+    row.livestock=Math.max(0,Math.round(row.livestock||0)+flocks[i]);
+    row.silver=Math.max(0,Math.round(row.silver||0)+silver[i]);
+  });
+  state.silver += spoil.campSilver;
+  recordBattleCollection({campSilver:spoil.campSilver,tribes:recipients.map((tribe,i)=>[tribe.name,silver[i],flocks[i],0])});
   state.faith = clamp(state.faith + foe.spoils.faith, 0, 100);
   state.score += foe.spoils.score;
   if (state.monthTracking){
     state.monthTracking.battlesWon = (state.monthTracking.battlesWon||0) + 1;
-    state.monthTracking.spoils = (state.monthTracking.spoils||0) + foe.spoils.silver;
+    state.monthTracking.spoils = (state.monthTracking.spoils||0) + spoil.silver;
   }
   state.foesDefeated = [...(state.foesDefeated||[]), foe.id];
   foeCamps = foeCamps.filter(c => c.id !== foe.id);
   state.foeCamp = null;
   updateStageMenu();
   if (camp) burst(camp.x, camp.y, '#e8b84a', 14);
-  say(t('Victory! {name} are defeated: {f} flocks and {s} silver are taken as spoil. {n} men of Israel fell.', { name: foeDisplayName(foe), f: foe.spoils.livestock, s: foe.spoils.silver, n: fallen.toLocaleString() }));
+  say(t('Victory! {name} are defeated: {f} flocks and {s} silver are taken as spoil. {n} men of Israel fell.', { name: foeDisplayName(foe), f: spoil.flocks, s: spoil.silver, n: fallen.toLocaleString() }));
   playSfx('coins', 0.35);
   haptic(25);
   saveGame();
@@ -183,6 +205,7 @@ function applyBattleVictory(foe, fallen){
 
 /** A thrown-back named battle: casualties and wounds, not the field. */
 function applyBattleFailure(foe, withStaff, fallen){
+  fallen=battleSoulsLost(fallen);
   applyCasualties(fallen);
   state.health = clamp(state.health - (withStaff ? 8 : 14), 0, 100);
   state.faith = clamp(state.faith - 4, 0, 100);
@@ -326,7 +349,32 @@ function battleTerrainAt(cx, cy){
   return { ter:t, gtype:g, heights };
 }
 
+function siegeCampaignReport(context,res,muster=siegeCtx?.muster){
+  const zero={manna:0,silver:0,flocks:0};
+  const tacticalFallen=tacticalBattleFallen(res,muster);
+  let fallen=tacticalFallen, gained={...zero},lost={...zero},recovered={...zero},silverSplit=null;
+  if(context.kind==='named'){
+    if(res.win){
+      const spoil=victorySpoils(context.foe,fallen);
+      gained={manna:spoil.manna,silver:spoil.silver,flocks:spoil.flocks};
+      silverSplit={camp:spoil.campSilver,tribes:spoil.tribalSilver};
+    }else fallen=Math.round(context.men*.08);
+  }else if(context.kind==='recovery'){
+    const plan=recoveryLootPlan(context.camp,res);
+    recovered={manna:plan.manna,silver:plan.silver,flocks:plan.flocks};
+  }else if(context.kind==='monthly'||context.kind==='perimeter'){
+    lost=raidPlunderPlan(res.savedPct);
+    if(context.kind==='perimeter'){
+      const carried=raiders.reduce((sum,r)=>sum+(r.loot||0),0);
+      const carriedSilver=raiders.reduce((sum,r)=>sum+(r.lootSilver||0),0);
+      if(res.win)recovered={manna:carried,silver:carriedSilver,flocks:0};
+      else {lost.manna+=carried;lost.silver+=carriedSilver;}
+    }
+  }
+  return {kind:context.kind,gained,lost,recovered,silverSplit,soulsLost:battleSoulsLost(fallen)};
+}
 function beginSiege(cfg, onEnd){
+  if(cfg.resultContext)cfg.previewResult=res=>siegeCampaignReport(cfg.resultContext,res,cfg.muster);
   if (!cfg.terrain){
     const site = cfg.site || CAMP;
     cfg.terrain = battleTerrainAt(site.x, site.y);
@@ -361,7 +409,7 @@ function launchSiegeRaid(){
   const byTribe = musterDraftFor('defend');
   const muster = { byTribe, total:musterDraftTotal(byTribe) };
   beginSiege({
-    mode:'defend', title:'Raid on the camp', subtitle:title, level,
+    mode:'defend', title:'Raid on the camp', subtitle:title, level, resultContext:{kind:'monthly'},
     layout:field.layout, reserve:siegeReserveForMen(muster.total, scale), menPerSquad,
     day:(yearOfMonth()-1)*12+monthOfYear(), site:CAMP, seed:state.raidSeed, muster
   }, res => applyRaidResult(res, field));
@@ -397,14 +445,17 @@ function apportionRaidUnits(amount, weights){
   return shares.map(item => item.whole);
 }
 
-function takeRaidPlunder(savedPct){
+function raidPlunderPlan(savedPct){
   const rate = Number.isFinite(savedPct) ? Math.max(0, Math.min(1, (100-savedPct)/100)) : 0;
+  const herd=Object.values(state.tribeStats).reduce((sum,row)=>sum+Math.max(0,Math.floor(row.livestock||0)),0);
+  return {manna:Math.min(state.manna,Math.round(state.manna*rate)),
+    silver:Math.min(state.silver,Math.round(state.silver*rate)),flocks:Math.round(herd*rate)};
+}
+function takeRaidPlunder(savedPct){
   const rows = Object.values(state.tribeStats);
   const herds = rows.map(row => Math.max(0, Math.floor(row.livestock || 0)));
   const herd = herds.reduce((sum,n) => sum+n,0);
-  const manna = Math.min(state.manna, Math.round(state.manna * rate));
-  const silver = Math.min(state.silver, Math.round(state.silver * rate));
-  const flocks = Math.round(herd * rate);
+  const {manna,silver,flocks}=raidPlunderPlan(savedPct);
   const losses = apportionRaidUnits(flocks, herds);
   if (state.monthTracking){
     if (manna > 0) state.monthTracking.raidFoodBase = Math.max(state.monthTracking.raidFoodBase || 0, state.manna);
@@ -430,7 +481,7 @@ function applyRaidResult(res, field){
   applyRaidDefenseDamage(res.defenses);
   const won = !!res.win;
   const {manna:mannaStolen, silver:silverStolen, flocks:flocksStolen} = takeRaidPlunder(res.savedPct);
-  const fallen = res.playerSquadsLost * (res.menPerSquad||14);
+  const fallen = tacticalBattleFallen(res);
   applyCasualties(fallen);
   const level = Math.min(2, Math.floor((state.trial ? state.stationIndex : state.visited.size)/3));
   recordRaid({ label:'monthly raid', success: won, stolen:mannaStolen, silver:silverStolen, flocks:flocksStolen });
@@ -464,7 +515,7 @@ function launchPerimeterDefense(muster){
   const squads = siegeSquadCount(scale);
   const menPerSquad = Math.max(8, Math.min(900, Math.round(totalPopulation()/Math.max(1,squads))));
   beginSiege({
-    mode:'defend', title:'Raid on the camp', subtitle:'Night raid — hold the line', level:0,
+    mode:'defend', title:'Raid on the camp', subtitle:'Night raid — hold the line', level:0, resultContext:{kind:'perimeter'},
     layout:field.layout, reserve:siegeReserveForMen(muster.total, scale), menPerSquad,
     day:(yearOfMonth()-1)*12+monthOfYear(), site:CAMP, seed:state.raidSeed, muster
   }, applyPerimeterRaidResult);
@@ -485,7 +536,7 @@ function applyPerimeterRaidResult(res){
   applyRaidDefenseDamage(res.defenses);
   const won = !!res.win;
   const {manna:mannaStolen, silver:silverStolen, flocks:flocksStolen} = takeRaidPlunder(res.savedPct);
-  const fallen = res.playerSquadsLost * (res.menPerSquad||14);
+  const fallen = tacticalBattleFallen(res);
   applyCasualties(fallen);
   // Earlier perimeter loot was recorded when it was taken. Record only
   // the additional battle losses, and debit the original theft if recovered.
@@ -504,6 +555,7 @@ function applyPerimeterRaidResult(res){
   if (won){
     state.manna += carried;
     state.silver += carriedSilver;
+    recordBattleCollection({recoveredManna:carried,recoveredSilver:carriedSilver});
     creditRecoveredRaidLoot(carried, carriedSilver);
     state.faith = clamp(state.faith + 1.5, 0, 100);
     state.score += 15*count;
@@ -547,26 +599,34 @@ function tieRaiderCamp(level, mannaLost, flocksLost, silverLost){
 
 // Remove recovered units from a surviving raider camp before the next
 // attempt, pay exactly once, and only credit losses from the current month.
+function recoveryLootPlan(camp,res){
+  const share=Number.isFinite(res.recoveredPct)?Math.max(0,Math.min(1,res.recoveredPct/100)):(res.win?1:0);
+  const recovered=Object.fromEntries(['manna','silver','flocks'].map(key=>[key,Math.round(Math.max(0,Math.round(camp[key]||0))*share)]));
+  return {...recovered,share};
+}
 function recoverRaiderCampLoot(camp, res){
-  const share = Number.isFinite(res.recoveredPct) ? Math.max(0, Math.min(1, res.recoveredPct / 100)) : (res.win ? 1 : 0);
+  const plan=recoveryLootPlan(camp,res),share=plan.share;
   const current = camp.lootMonth === Math.floor((state.day - 1) / DAYS_PER_MONTH);
   const recovered = {};
   const credits = {};
   for (const key of ['manna','silver','flocks']){
     const total = Math.max(0, Math.round(camp[key] || 0));
-    const units = recovered[key] = Math.round(total * share);
+    const units = recovered[key] = plan[key];
     const tagged = Math.min(total, Math.max(0, Math.round(camp.monthLoot?.[key] || 0)));
     const credit = total ? Math.round(units * tagged / total) : 0;
     credits[key] = current ? credit : 0;
     camp[key] = total - units;
     if (camp.monthLoot) camp.monthLoot[key] = tagged - credit;
   }
-  const rows = Object.values(state.tribeStats);
+  const names=Object.keys(state.tribeStats);
+  const rows=names.map(name=>state.tribeStats[name]);
   const populated = rows.some(row => row.population > 0);
   const allocations = apportionRaidUnits(recovered.flocks, rows.map(row => populated ? row.population || 0 : 1));
   rows.forEach((row,i) => { if (allocations[i]) row.livestock = (row.livestock || 0) + allocations[i]; });
   state.manna += recovered.manna;
   state.silver += recovered.silver;
+  recordBattleCollection({recoveredManna:recovered.manna,recoveredSilver:recovered.silver,
+    tribes:names.map((name,i)=>[name,0,0,allocations[i]])});
   if (recovered.manna || recovered.silver || recovered.flocks) state.score += Math.round(60 * share);
   creditRecoveredRaidLoot(credits.manna, credits.silver, credits.flocks);
   return {...recovered, share};
@@ -592,13 +652,13 @@ function openRaiderCampRaid(){
       intro:t('Choose how many fighting men <b>each tribe</b> carries into the raider camp to recover the {m} manna, {s} silver and {f} flocks.', { m:camp.manna, s:camp.silver||0, f:camp.flocks.toLocaleString() }),
       onConfirm: muster => {
         beginSiege({
-          mode:'attack', title:'Raid on the raider camp', subtitle:'Recover what was stolen', rec:true,
+          mode:'attack', title:'Raid on the raider camp', subtitle:'Recover what was stolen', rec:true, resultContext:{kind:'recovery',camp},
           loot: camp.manna + camp.flocks + (camp.silver||0), level: camp.level || 0,
           reserve: siegeReserveForMen(muster.total, 1), menPerSquad, site: camp,
           seed: (state.raidSeed*7 + 13) >>> 0, muster
         }, res => {
           if (!res){ say(t('The raid broke off.')); return; }
-          const fallen = res.playerSquadsLost * (res.menPerSquad||14);
+          const fallen = tacticalBattleFallen(res);
           const {manna:mannaHome, silver:silverHome, flocks:flocksHome, share:recShare} = recoverRaiderCampLoot(camp, res);
           applyCasualties(fallen, muster.byTribe);
           if (res.win || recShare >= 0.6){
@@ -642,12 +702,12 @@ function startSiegeAssault(foe, withStaff, muster){
   const men = Math.max(0, Math.round(muster?.total || armySize()));
   beginSiege({
     mode:'attack', title: cityName ? 'Assault on ' + cityName : 'Battle against ' + t(foe.name), subtitle: t(foe.name) + ' · ' + foe.scripture,
-    level, outpost:campRaid, practice:!!foe.practice, reserve: Math.max(80, Math.round(siegeReserveForMen(men, 1) * (withStaff ? 1.35 : 1))), menPerSquad,
+    level, outpost:campRaid, practice:!!foe.practice, resultContext:{kind:'named',foe,men}, reserve: Math.max(80, Math.round(siegeReserveForMen(men, 1) * (withStaff ? 1.35 : 1))), menPerSquad,
     site: state.foeCamp || CAMP, cityZone: !campRaid,
     seed: state.raidSeed * 3 + 101, bless: withStaff, muster
   }, res => {
     if (!res){ say(t('The battle was called off.')); return; }
-    const fallen = res.playerSquadsLost * (res.menPerSquad||14);
+    const fallen = tacticalBattleFallen(res);
     if (res.win){
       applyBattleVictory(foe, fallen);
     } else {
@@ -673,7 +733,7 @@ function applyCasualties(fallen, byTribe){
   const names = Object.keys(state.tribeStats);
   const rows = names.map(name => state.tribeStats[name]);
   const available = rows.map(row => Math.max(0, Math.floor(row.population || 0)));
-  const target = Math.min(Math.round(fallen), available.reduce((sum,n) => sum+n,0));
+  const target = battleSoulsLost(fallen);
   const dist = byTribe || siegeCtx?.muster?.byTribe;
   const committed = dist ? names.map((name,i) => Math.min(available[i], Math.max(0, Math.floor(dist[name] || 0)))) : available;
   const first = apportionRaidUnits(Math.min(target, committed.reduce((sum,n) => sum+n,0)), committed);

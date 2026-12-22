@@ -178,6 +178,87 @@ function recordCollectionHistory(gathered){
   if (history.some(row=>row[0]===state.day)) return;
   history.push([state.day,...TRIBE_RESOURCES.map(k=>Math.max(0,Math.floor(gathered[k]||0)))]);
 }
+/* Battle receipts: one day entry, actual awarded goods only.
+   {day,campSilver,recoveredManna,recoveredSilver,tribes:[[name,newSilver,newFlocks,recoveredFlocks]]}.
+   The ledger is informational: it never grants inventory or replays a battle. */
+function normalizeBattleCollectionHistory(raw,throughDay,names=TRIBES.map(t=>t.name)){
+  const dayMap=new Map(),allowed=new Set(names);
+  const valid=n=>Number.isSafeInteger(n)&&n>=0;
+  if(!Array.isArray(raw))return [];
+  for(const rec of raw){
+    if(!rec||!Number.isSafeInteger(rec.day)||rec.day<1||rec.day>throughDay||rec.day>TOTAL_DAYS)continue;
+    if(![rec.campSilver,rec.recoveredManna,rec.recoveredSilver].every(valid)||!Array.isArray(rec.tribes))continue;
+    const byTribe=new Map();
+    for(const row of rec.tribes){
+      if(!Array.isArray(row)||row.length!==4||!allowed.has(row[0])||!row.slice(1).every(valid))continue;
+      if(row.slice(1).some(Boolean))byTribe.set(row[0],row.slice());
+    }
+    if(rec.campSilver||rec.recoveredManna||rec.recoveredSilver||byTribe.size)
+      dayMap.set(rec.day,{day:rec.day,campSilver:rec.campSilver,recoveredManna:rec.recoveredManna,recoveredSilver:rec.recoveredSilver,tribes:[...byTribe.values()]});
+  }
+  return [...dayMap.values()].sort((a,b)=>a.day-b.day);
+}
+function recordBattleCollection({campSilver=0,recoveredManna=0,recoveredSilver=0,tribes=[]}={}){
+  if(state.trial||!Number.isSafeInteger(state.day)||state.day<1||state.day>TOTAL_DAYS)return;
+  const event=normalizeBattleCollectionHistory([{day:state.day,campSilver,recoveredManna,recoveredSilver,tribes}],state.day,Object.keys(state.tribeStats||{}))[0];
+  if(!event)return;
+  const history=state.battleCollectionHistory||=[];
+  const prior=history.find(row=>row.day===state.day);
+  if(!prior){history.push(event);return;}
+  for(const key of ['campSilver','recoveredManna','recoveredSilver'])prior[key]+=event[key];
+  for(const row of event.tribes){
+    const current=prior.tribes.find(r=>r[0]===row[0]);
+    if(current)for(let i=1;i<4;i++)current[i]+=row[i];
+    else prior.tribes.push(row);
+  }
+}
+function battleCollectionTotals(start=1,end=state.day,history=state.battleCollectionHistory){
+  const result={days:0,campSilver:0,recoveredManna:0,recoveredSilver:0,silver:0,flocks:0,recoveredFlocks:0,tribes:{}};
+  for(const rec of history||[]){
+    if(rec.day<start||rec.day>end)continue;
+    result.days++;
+    for(const key of ['campSilver','recoveredManna','recoveredSilver'])result[key]+=rec[key];
+    for(const [name,silver,flocks,recoveredFlocks] of rec.tribes){
+      const row=result.tribes[name]||={silver:0,flocks:0,recoveredFlocks:0};
+      row.silver+=silver;row.flocks+=flocks;row.recoveredFlocks+=recoveredFlocks;
+      result.silver+=silver;result.flocks+=flocks;result.recoveredFlocks+=recoveredFlocks;
+    }
+  }
+  return result;
+}
+function tribeBattleCollectionsHTML(name){
+  const today=battleCollectionTotals(state.day,state.day).tribes[name]||{};
+  const journey=battleCollectionTotals(1,state.day).tribes[name]||{};
+  const format=n=>(n||0).toLocaleString(typeof I18N!=='undefined'?I18N.locale:'en');
+  const stock=state.tribeStats?.[name]||{};
+  const items=[['Silver gained','silver'],['Flocks gained','flocks'],['Flocks recovered','recoveredFlocks']];
+  return '<div class="tribe-battle-collections"><h4>'+t('Battle collections')+'</h4>'+
+    '<p>'+t('Collected spoils are included in the tribe treasury and herd. Historical totals are receipts, not current balances.')+'</p>'+
+    '<p class="tribe-battle-stock"><b>'+t('Current tribal silver')+': '+format(stock.silver)+'</b> · <b>'+t('Current tribal flocks')+': '+format(stock.livestock)+'</b></p>'+
+    '<div class="tribe-battle-receipts">'+items.map(([label,key])=>'<div><b>'+t(label)+'</b><span>'+t('Today')+' <strong>'+format(today[key])+'</strong></span><span>'+t('Recorded journey')+' <strong>'+format(journey[key])+'</strong></span></div>').join('')+'</div>'+
+    (!journey.silver&&!journey.flocks&&!journey.recoveredFlocks?'<small>'+t('No battle collections recorded for this tribe yet.')+'</small>':'')+'</div>';
+}
+function battleCollectionsHistoryHTML(buckets,label,format){
+  const start=buckets[0]?.day||state.day,end=state.day, totals=battleCollectionTotals(start,end);
+  const cell=(label,value)=>'<td data-label="'+t(label)+'">'+format(value||0)+'</td>';
+  if(!totals.days)return '<section class="battle-collections-history"><h3>'+t('Battle collections')+'</h3><p>'+t('No battle collections recorded in this period. Older battles are not estimated.')+'</p></section>';
+  // Put tribes that actually received goods first; keep canonical order for ties.
+  const tribeRows=TRIBES.slice().sort((a,b)=>Number(!!totals.tribes[b.name])-Number(!!totals.tribes[a.name])).map(tribe=>{
+    const v=totals.tribes[tribe.name]||{};
+    return '<tr><th scope="row">'+t(tribe.name)+'</th>'+cell('Silver gained',v.silver)+cell('Flocks gained',v.flocks)+cell('Flocks recovered',v.recoveredFlocks)+'</tr>';
+  }).join('');
+  const timeRows=buckets.map((bucket,i)=>{
+    const last=i+1<buckets.length?buckets[i+1].day-1:end;
+    const v=battleCollectionTotals(bucket.day,last);
+    return '<tr><th scope="row">'+label(bucket.day)+'</th>'+cell('Silver gained',v.campSilver+v.silver)+cell('Flocks gained',v.flocks)+cell('Manna recovered',v.recoveredManna)+cell('Silver recovered',v.recoveredSilver)+cell('Flocks recovered',v.recoveredFlocks)+'</tr>';
+  }).join('');
+  const table=(title,first,labels,rows)=>'<details class="collection-details"><summary>'+t(title)+'</summary><div class="forecast-table-wrap"><table class="forecast-table"><thead><tr><th>'+t(first)+'</th>'+labels.map(v=>'<th>'+t(v)+'</th>').join('')+'</tr></thead><tbody>'+rows+'</tbody></table></div></details>';
+  const metrics=[['Silver gained by tribes',totals.silver],['Silver gained by camp',totals.campSilver],['Flocks gained',totals.flocks],['Manna recovered',totals.recoveredManna],['Silver recovered',totals.recoveredSilver],['Flocks recovered',totals.recoveredFlocks]];
+  return '<section class="battle-collections-history"><h3>'+t('Battle collections')+'</h3><p>'+t('Actual new spoils and recovered supplies in the selected period. Recovered goods are counted separately from new spoils and crew harvests.')+'</p>'+
+    '<div class="battle-collection-metrics">'+metrics.map(([name,n])=>'<div><span>'+t(name)+'</span><strong>+'+format(n)+'</strong></div>').join('')+'</div>'+
+    table('View battle collections by tribe','Tribe',['Silver gained','Flocks gained','Flocks recovered'],tribeRows)+
+    table('View battle collections by period','Period',['Silver gained','Flocks gained','Manna recovered','Silver recovered','Flocks recovered'],timeRows)+'</section>';
+}
 function collectionHistoryBuckets(range, day, history){
   const month = DAYS_PER_MONTH, year = month * MONTHS_PER_YEAR;
   const size = range === 'journey' ? year : range === 'year' ? month : 1;
@@ -319,6 +400,7 @@ function collectionHistoryHTML(){
   return '<div class="collection-header"><h3>'+t('Collection history')+'</h3><button type="button" data-stores-view="forecast">'+t('Back to forecast')+'</button></div>'+
     '<p>'+t('Actual tribal crew collections, including supplies kept by households. Each resource has its own scale; these are not remaining stores.')+'</p>'+
     '<div class="collection-controls" role="group" aria-label="'+t('Chart time frame')+'">'+controls+'</div>'+
+    battleCollectionsHistoryHTML(buckets,label,format)+'<h3>'+t('Crew collections')+'</h3>'+
     (recorded?'<p>'+t('{n} game days recorded. Gaps indicate no recorded deliveries; older saves may have incomplete history.',{n:recorded})+'</p><div class="collection-grid">'+cards+'</div>'+table:
       '<p class="collection-empty">'+t('No collections recorded yet. Begin the day to record your first crew delivery. Older saves begin recording from the next delivery.')+'</p>');
 }
@@ -748,7 +830,7 @@ function renderRoleMuster(){
         `<span class="deploy-pct">${Math.round(used/cap*100)}%</span>` +
       `</div>` +
       `<div class="tribe-cells">${cells}</div>` +
-      household + `</section>` +
+      tribeBattleCollectionsHTML(tribe.name) + household + `</section>` +
       `<section class="tribe-cases" id="muster-panel-cases" role="tabpanel" tabindex="0" aria-labelledby="muster-tab-cases" ${showCases ? '' : 'hidden'}>` +
       (() => {
         // Answered cases stay visible with their verdict until tapped away;

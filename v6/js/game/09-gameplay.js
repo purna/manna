@@ -610,6 +610,7 @@ function updateRaiders(dt){
     if (r.hp <= 0){
       state.manna += r.loot;
       state.silver += r.lootSilver || 0;
+      recordBattleCollection({recoveredManna:r.loot||0,recoveredSilver:r.lootSilver||0});
       creditRecoveredRaidLoot(r.loot || 0, r.lootSilver || 0);
       if (state.monthTracking) state.monthTracking.raidersDefeated++;
       state.faith = clamp(state.faith + 1, 0, 100);
@@ -827,6 +828,7 @@ function attackRaider(r){
   if (r.hp <= 0){
     state.manna += r.loot;
     state.silver += r.lootSilver || 0;
+    recordBattleCollection({recoveredManna:r.loot||0,recoveredSilver:r.lootSilver||0});
     creditRecoveredRaidLoot(r.loot || 0, r.lootSilver || 0);
     if (state.monthTracking) state.monthTracking.raidersDefeated++;
     state.faith = clamp(state.faith + 1, 0, 100);
@@ -1104,6 +1106,7 @@ function resolveRaidDefense(action, tribeName){
   if (success){
     state.manna += loot;
     state.silver += lootSilver;
+    recordBattleCollection({recoveredManna:loot,recoveredSilver:lootSilver});
     creditRecoveredRaidLoot(loot, lootSilver);
     if (state.monthTracking){
       state.monthTracking.raidersDefeated = (state.monthTracking.raidersDefeated || 0) + count;

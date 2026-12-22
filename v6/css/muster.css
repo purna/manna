@@ -536,3 +536,18 @@
 #musterDetail .ov-list[data-role="stone"] + .mobile-muster-bulk [data-mobile-role="stone"],
 #musterDetail .ov-list[data-role="camp"] + .mobile-muster-bulk [data-mobile-role="camp"],
 #musterDetail .ov-list[data-role="watch"] + .mobile-muster-bulk [data-mobile-role="watch"]{border-color:#e8b84a;background:#e8b84a19}
+
+/* Battle receipts are separate from ordinary crew deliveries and actual stock. */
+.tribe-battle-collections,.battle-collections-history{margin:12px 0;padding:11px;border:1px solid #e8b84a44;border-radius:9px;background:#0002;text-align:left;min-width:0}
+.tribe-battle-collections h4,.battle-collections-history h3{margin:0 0 6px;color:#f2cc6b;font-family:Cinzel,Georgia,serif;font-size:calc(14px * var(--manna-text-scale,1))}
+.tribe-battle-collections p{font-size:calc(12px * var(--manna-text-scale,1));color:#cbb894;margin:4px 0 8px}
+.tribe-battle-collections small{display:block;margin-top:7px;color:#cbb894}
+.tribe-battle-receipts,.battle-collection-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:7px}
+.tribe-battle-receipts>div,.battle-collection-metrics>div{display:grid;gap:5px;padding:8px;border:1px solid #e8b84a33;border-radius:7px;min-width:0;background:#0002}
+.tribe-battle-receipts b,.battle-collection-metrics span{color:#e8dcc4;font-size:calc(12px * var(--manna-text-scale,1));overflow-wrap:anywhere}
+.tribe-battle-receipts span{display:flex;justify-content:space-between;gap:6px;color:#cbb894;font-size:calc(11px * var(--manna-text-scale,1))}
+.tribe-battle-receipts strong,.battle-collection-metrics strong{color:#f2cc6b;font-variant-numeric:tabular-nums}
+.battle-collection-metrics strong{font-size:calc(18px * var(--manna-text-scale,1))}
+@media(max-width:900px){.tribe-battle-receipts,.battle-collection-metrics{grid-template-columns:minmax(0,1fr)}}
+.tribe-battle-stock{color:#f2cc6b!important}
+@media(max-width:900px){.battle-collection-metrics{grid-template-columns:repeat(auto-fit,minmax(min(100%,124px),1fr))}}

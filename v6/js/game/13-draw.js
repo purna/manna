@@ -82,6 +82,50 @@ function groundTileColour(gt,level,isSinai,hash,k=0,ramp=false){
   }
   return colour;
 }
+/* Material texture is real mipmapped UV data on every terrain mesh, not
+   just fragment noise. Sparse horizon vertices therefore cannot wash out the
+   ripples, and shader variants/performance mode still have ground detail.
+   One small repeat texture is shared over every streamed window. */
+const TERRAIN_TEXTURE_PERIOD = 8;
+let sharedGroundTexture = null;
+function terrainTexturePixels(size=256){
+  const pixels=new Uint8Array(size*size*4);
+  const tau=Math.PI*2;
+  for(let z=0;z<size;z++)for(let x=0;x<size;x++){
+    const u=x/size,v=z/size;
+    // Integer wave counts and wrapping value-noise make all four edges tile.
+    const warp=(valueNoise(x,z,size,5,19)-.5)*3.8 + (valueNoise(x,z,size,11,23)-.5)*.9;
+    const wave=.5+.5*Math.sin(tau*(16*u+10*v)+warp);
+    const fine=.5+.5*Math.sin(tau*(29*u+17*v)+warp*.65);
+    const shade=valueNoise(x,z,size,6,31);
+    const grain=tileHash2(x,z,43);
+    const lum=Math.max(0,Math.min(255,Math.round(255*(.69+.19*Math.pow(wave,1.7)+.045*fine+.06*shade+.025*grain))));
+    const i=(z*size+x)*4;pixels[i]=pixels[i+1]=pixels[i+2]=lum;pixels[i+3]=255;
+  }
+  return pixels;
+}
+function groundDetailTexture(){
+  if(sharedGroundTexture)return sharedGroundTexture;
+  const size=256;
+  const texture=new THREE.DataTexture(terrainTexturePixels(size),size,size,THREE.RGBAFormat);
+  texture.name='Manna seamless terrain detail';
+  texture.wrapS=texture.wrapT=THREE.RepeatWrapping;
+  texture.magFilter=THREE.LinearFilter;
+  texture.minFilter=THREE.LinearMipmapLinearFilter;
+  texture.generateMipmaps=true;
+  texture.anisotropy=Math.min(8,typeof R3!=='undefined' ? R3.capabilities?.getMaxAnisotropy?.()||1 : 1);
+  texture.needsUpdate=true;
+  return sharedGroundTexture=texture;
+}
+function terrainGroundUVs(positions){
+  const uvs=new Float32Array(positions.length/3*2);
+  const originX=absTileX(N/2),originZ=absTileY(N/2);
+  for(let i=0,j=0;i<positions.length;i+=3,j+=2){
+    uvs[j]=(positions[i]+originX)/TERRAIN_TEXTURE_PERIOD;
+    uvs[j+1]=(positions[i+2]+originZ)/TERRAIN_TEXTURE_PERIOD;
+  }
+  return uvs;
+}
 /* The sixteen outer chunks give the viewer's five-by-five vista without
    creating extra simulation entities, pathfinding cells or saved positions.
    They share the world's absolute biome and height lookup, use 2 samples
@@ -142,6 +186,7 @@ function buildSceneHorizon(innerSample,mat,innerRim){
     const geo=new THREE.BufferGeometry();
     geo.setAttribute('position',new THREE.BufferAttribute(pos,3));
     geo.setAttribute('color',new THREE.BufferAttribute(col,3));
+    geo.setAttribute('uv',new THREE.BufferAttribute(terrainGroundUVs(pos),2));
     geo.setIndex(new THREE.BufferAttribute(idx,1));geo.computeVertexNormals();
     // Match normals along the ring boundary too; a different tessellation
     // must not introduce a stripe under the same sunlight or rock shader.
@@ -213,7 +258,7 @@ function rebuildGround(){
   };
   THV = Array.from({length:N_MAX}, () => new Float32Array(N_MAX));
   if (!FD.length || FD.length < N_MAX) FD = Array.from({length:N_MAX}, () => new Float32Array(N_MAX));
-  const gmat = new THREE.MeshStandardMaterial({ vertexColors:true, roughness:.95, flatShading:false });
+  const gmat = new THREE.MeshStandardMaterial({ vertexColors:true, roughness:.95, flatShading:false, map:groundDetailTexture() });
   // fragment detail: sand ripples and grain on flat ground, eroded strata
   // and streaks on the rock faces (all procedural, world space).
   const textureOffset=new THREE.Vector2(absTileX(N/2),absTileY(N/2));
@@ -225,7 +270,7 @@ function rebuildGround(){
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvWP=(modelMatrix*vec4(position,1.0)).xyz;vWP.xz+=mannaTerrainOffset;vWN=normalize(mat3(modelMatrix)*normal);');
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <common>', '#include <common>\nvarying vec3 vWP;varying vec3 vWN;\nfloat h21(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}\nfloat vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(h21(i),h21(i+vec2(1.0,0.0)),f.x),mix(h21(i+vec2(0.0,1.0)),h21(i+vec2(1.0,1.0)),f.x),f.y);}')
-      .replace('#include <color_fragment>', '#include <color_fragment>\nfloat slp=1.0-clamp(normalize(vWN).y,0.0,1.0);float flatW=1.0-smoothstep(0.10,0.38,slp);\nfloat rp=sin((vWP.x*0.85+vWP.z*0.53)*15.0+vn(vWP.xz*1.6)*5.5)*0.5+0.5;\nfloat rip=mix(0.925,1.035,rp*rp)*mix(0.95,1.04,vn(vWP.xz*0.3));\nfloat grain=0.955+0.09*h21(floor(vWP.xz*70.0));\nfloat st=sin(vWP.y*30.0+vn(vec2((vWP.x+vWP.z)*2.5,vWP.y*5.0))*3.0)*0.5+0.5;\nfloat streak=vn(vec2((vWP.x+vWP.z)*6.0,vWP.y*1.5));\nfloat rock=mix(0.80,1.07,st)*mix(0.86,1.04,streak);\ndiffuseColor.rgb*=mix(rock,rip*grain,flatW);');
+      .replace('#include <color_fragment>', '#include <color_fragment>\nfloat slp=1.0-clamp(normalize(vWN).y,0.0,1.0);float flatW=1.0-smoothstep(0.10,0.38,slp);\nfloat rp=sin((vWP.x*0.85+vWP.z*0.53)*15.0+vn(vWP.xz*1.6)*5.5)*0.5+0.5;\nfloat rip=mix(0.975,1.025,rp*rp)*mix(0.97,1.03,vn(vWP.xz*0.3));\nfloat grain=0.985+0.03*h21(floor(vWP.xz*70.0));\nfloat st=sin(vWP.y*30.0+vn(vec2((vWP.x+vWP.z)*2.5,vWP.y*5.0))*3.0)*0.5+0.5;\nfloat streak=vn(vec2((vWP.x+vWP.z)*6.0,vWP.y*1.5));\nfloat rock=mix(0.80,1.07,st)*mix(0.86,1.04,streak);\ndiffuseColor.rgb*=mix(rock,rip*grain,flatW);');
   };
   for (let gzi=0; gzi<WINDOW_GRIDS; gzi++) for (let gxi=0; gxi<WINDOW_GRIDS; gxi++){
     const tx0 = gxi*GSIZE, tz0 = gzi*GSIZE;            // window-local tile range
@@ -275,6 +320,7 @@ function rebuildGround(){
     const gg = new THREE.BufferGeometry();
     gg.setAttribute('position', new THREE.BufferAttribute(pos, 3));
     gg.setAttribute('color', new THREE.BufferAttribute(cols, 3));
+    gg.setAttribute('uv', new THREE.BufferAttribute(terrainGroundUVs(pos), 2));
     gg.setIndex(new THREE.BufferAttribute(idx, 1));
     gg.computeVertexNormals();
     const normals=gg.attributes.normal.array;

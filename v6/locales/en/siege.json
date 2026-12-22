@@ -198,5 +198,13 @@
   "spikes": "spikes",
   "button": "button",
   "li": "li",
-  "Scouted {name}. Deploy from the glowing border.": "Scouted {name}. Deploy from the glowing border."
+  "Scouted {name}. Deploy from the glowing border.": "Scouted {name}. Deploy from the glowing border.",
+  "Raid supplies gained": "Raid supplies gained",
+  "Supplies recovered": "Supplies recovered",
+  "Supplies lost": "Supplies lost",
+  "Losses of Israel": "Losses of Israel",
+  "Souls lost": "Souls lost",
+  "{camp} silver to camp · {tribes} silver to tribes": "{camp} silver to camp · {tribes} silver to tribes",
+  "These results are applied when you return to camp.": "These results are applied when you return to camp.",
+  "Campaign results will be settled when you return to camp.": "Campaign results will be settled when you return to camp."
 }

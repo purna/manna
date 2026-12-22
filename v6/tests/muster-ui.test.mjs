@@ -145,3 +145,30 @@ test('forecast and exact history cells include localized labels for stacked mobi
   assert.match($('musterSupplies').innerHTML,/data-label="Days recorded"/);
   assert.match($('musterSupplies').innerHTML,/data-label="Water"/);
 });
+
+test('battle collections accumulate same-day receipts independently of harvests and survive normalization',()=>{
+  const {ctx,state,$}=setup();state.day=9;state.collectionHistory=[[9,3,4,5,6,7]];
+  ctx.recordBattleCollection({campSilver:2,tribes:[['Dan',1,3,0]]});
+  ctx.recordBattleCollection({recoveredManna:4,recoveredSilver:1,tribes:[['Dan',0,0,2],['Levi',0,0,1]]});
+  assert.equal(state.battleCollectionHistory.length,1);
+  assert.deepEqual(JSON.parse(JSON.stringify(state.collectionHistory)),[[9,3,4,5,6,7]]);
+  const totals=ctx.battleCollectionTotals(9,9);
+  assert.equal(totals.campSilver,2);assert.equal(totals.silver,1);assert.equal(totals.flocks,3);assert.equal(totals.recoveredFlocks,3);
+  assert.equal(totals.tribes.Dan.recoveredFlocks,2);
+  const original=JSON.stringify(state.battleCollectionHistory);
+  state.trial={};ctx.recordBattleCollection({campSilver:900,tribes:[['Dan',1,0,0]]});state.trial=null;
+  assert.equal(JSON.stringify(state.battleCollectionHistory),original);
+  assert.deepEqual(JSON.parse(JSON.stringify(ctx.normalizeBattleCollectionHistory(JSON.parse(original),9))),JSON.parse(original));
+  assert.equal(ctx.normalizeBattleCollectionHistory(undefined,9).length,0);
+  assert.equal(ctx.normalizeBattleCollectionHistory(JSON.parse(original),8).length,0);
+  ctx.openDailyRoles(true,'Dan');
+  assert.match($('musterDetail').innerHTML,/Battle collections/);
+  assert.match($('musterDetail').innerHTML,/Current tribal silver/);
+  ctx.selectMobileMusterTribe('overview');
+  ctx.selectMusterStoresView('history');
+  const html=$('musterSupplies').innerHTML;
+  assert.match(html,/Silver gained by tribes/);assert.match(html,/View battle collections by tribe/);
+  assert.match(html,/Manna recovered/);
+  assert.equal((html.match(/<section class="battle-collections-history">/g)||[]).length,1);
+  assert.match(read('js/game/12-save.js'),/battleCollectionHistory:state.battleCollectionHistory/);
+});

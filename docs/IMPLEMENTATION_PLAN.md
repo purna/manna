@@ -23,7 +23,7 @@ The game calendar has twelve seven-day game months per year (84 game days per ye
 | 6. Watch, raids and recovery | Implemented; balance and real combat QA open | Recruit/allocate defenders, towers and sentries, deploy tactical units, stolen supplies/animals and recovery raids. Exact loss and recovery accounting; playtest this in real combat. |
 | 7. Migration and named battles | Implemented; route expansion open | Eight playable landmark stops, 35 existing simulation halts, story-locked six named opportunities, camp relocation and retained history. Nine canonical itinerary sites remain editor-only. |
 | 8. Interface and onboarding | Implemented; playtesting open | Brown/gold responsive UI, Journey objective panel, bilingual completion feedback, maps, Chronicle, crew forecast, remappable controls. Physical-device and full tactical playtests remain. |
-| 9. Release and regression | Local build verified; release sign-off open | 222 game tests and 19 viewer tests pass. Favourable and mixed campaigns reach Year 40. Build exports directly to dist; owner publishes. Actual deployed revision must be checked. |
+| 9. Release and regression | Local build verified; release sign-off open | 243 game tests and 19 viewer tests pass. Favourable and mixed campaigns reach Year 40. Build exports directly to dist; owner publishes. Actual deployed revision must be checked. |
 
 ## Story, terrain and educational work completed
 
@@ -51,7 +51,7 @@ The game calendar has twelve seven-day game months per year (84 game days per ye
 
 Before this pass, the mixed fixture lost at day 1057 after a minor raid dropped order from 100 to zero. It now wins at day 3360 on both tested seeds. Four successive heavy defeats still cause unrest on day 35. Leaving stores unstaffed causes defeat on day 25. These are controlled game outcomes, not historical estimates.
 
-Latest local regression: 222/222 game tests, 19/19 terrain-editor tests, flat production build and diff check pass. English desktop (1440×900) and Spanish mobile (390×844) isolated browser checks verified 25 region meshes, checklist, completion notification and history, no horizontal overflow or page errors with GPU rendering substituted. Actual WebGL frame rate, physical phones, complete manual combat and public deployment after the latest push remain unverified. The accelerated campaign uses actual clock, economy, court and narrative logic with controlled walking, oasis and tactical results.
+Latest local regression: 243/243 game tests, 19/19 terrain-editor tests, flat production build and diff check pass. English desktop (1440×900) and Spanish mobile (390×844) isolated browser checks verified 25 region meshes, checklist, completion notification and history, no horizontal overflow or page errors with GPU rendering substituted. Actual WebGL frame rate, physical phones, complete manual combat and public deployment after the latest push remain unverified. The accelerated campaign uses actual clock, economy, court and narrative logic with controlled walking, oasis and tactical results.
 
 ## Next implementation stages (priority order)
 
@@ -76,7 +76,7 @@ Remaining balance QA: real tactical defense and recovery, then playtest demand. 
 
 - [x] Explain all 147 current and 34 retired story decisions in outcomes and Chronicle (both languages), with recorded stat changes and biblical account kept distinct.
 - [x] Separate local quarry reserves from gathered stone and restrict stone to defensive building; only water depletion or optional exhausted timber may prompt resource relocation.
-- [x] Tie offensive strength to confirmed military Watch crews; warn before a voluntary Sabbath attack and apply an explicit morale cost only on launch.
+- [x] Tie offensive strength to confirmed military Watch crews; select whole companies of 100 men and preserve exact historical casualties. Warn before voluntary Sabbath attacks or new defence construction; apply actual morale (for attacks), tribal health loss and illness only upon confirmed action.
 - [x] Explain campaign endings with observed recent losses, the actual failed condition and targeted prevention advice.
 
 Exit: decisions improve measurable outcomes, priorities cannot silently exceed crew capacity, and the player understands why a task is incomplete.

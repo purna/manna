@@ -18,7 +18,7 @@ python3 -m http.server 5500 --directory dist
 
 Terrain texture QA: all 9 active and 16 horizon meshes have a common image map and aligned UVs in normal and high-performance modes, including recentering. Isolated WebGL rendering of the full 25-region terrain (production geometry sampled at tile corners) visibly textured every region and the shader-free map probe retained contrast; full hardware/mobile frame rate remains unverified.
 
-Latest local result: **222/222 game tests and 19/19 editor tests passed**, flat Pages production output and diff check passed. Regression families: chronology gates (food, court, route, sanctuary); event scheduler, localization, named battles, land/map, terrain validator/horizon, crew forecast/collection, court rules/register, siege/defense, journey objectives and saved arrival, offline cache, deterministic weekly and save migration.
+Latest local result: **243/243 game tests and 19/19 editor tests passed**, flat Pages production output and diff check passed. Regression families: chronology gates (food, court, route, sanctuary); event scheduler, localization, named battles, land/map, terrain validator/horizon, crew forecast/collection, court rules/register, siege/defense, journey objectives and saved arrival, offline cache, deterministic weekly and save migration.
 
 The accelerated campaign uses the actual game clock, daily crew/consumption, court and story scheduler, but controlled arrival, oasis and battle outcome fixtures. Favourable result: day 3360 victory, all 66 events, 3359 fed musters, 478 courts/956 petitions, 479 outcomes, 8 landmark arrivals and 6 named unlock days. Mixed result (both seeds): victory at day 3360, no shortages, 66 events, 956 petitions (136 wrong), 479 controlled raids (47 losses), order low of 84 and final order 100. Heavy repeated raids: unrest loss at day 35, four defeats. Unstaffed stores: loss at day 25.
 
@@ -123,7 +123,7 @@ In Assign the Tribes → Projected Stores → Collection history, check the empt
 
 ### Leadership trade-offs and Judgement
 
-The 13 practical story events have 34 non-dominated mixed choices and paired EN/ES benefit/cost explanations. Tests check their actual bounded effects and legacy choice restoration without replay. Eight authored civil topics preserve their scripturally correct verdicts while showing the practical camp consequences of each option; actual impact is settled once at adjournment, including after appeal, and legacy cases with no effects remain unchanged. Camp elder actions report actual clamped effects. The v6 regression suite passes 222 tests.
+The 13 practical story events have 34 non-dominated mixed choices and paired EN/ES benefit/cost explanations. Tests check their actual bounded effects and legacy choice restoration without replay. Eight authored civil topics preserve their scripturally correct verdicts while showing the practical camp consequences of each option; actual impact is settled once at adjournment, including after appeal, and legacy cases with no effects remain unchanged. Camp elder actions report actual clamped effects. The v6 regression suite passes 243 tests.
 
 ### Journey failure debrief
 
@@ -136,3 +136,7 @@ All 147 current and 34 retired story choices have unique EN/ES consequence expla
 ### Resource relocation, defence and Sabbath
 
 Dry water sources are valid reasons for relocation or prayer; exhausted timber permits optional relocation only with no reserve. Local stone is uncollected and never added by a move. Stone is consumed only by tower/post construction or repair; a new tower costs 6 wood and 6 stone, a sentry costs 4 wood and 2 stone. Placement is charged once, invalid positions are free, stored defences redeploy without cost, and coverage is recalculated. Bilingual browser fixture verified successful tower placement and 1 of 4 approaches newly covered. Confirmed daily Watch duties determine the voluntary attack pool per tribe; cancelling a Sabbath attack leaves morale unchanged, confirming reduces each eligible morale reading by up to 20 points. Defensive responses remain available.
+
+### Military companies and Sabbath plague
+
+Each campaign company contains 100 fighting men, with eligible capacities rounded down, while individual casualty totals and saved historic headcounts remain unchanged. Confirmed Watch crew allocations determine the offensive company pool; the emergency defense levy is separate. In a browser fixture, one Judah Watch crew supported 3 companies (300 of 373 eligible men) and the standing watch + stepper selected 2 companies (200 men). Declining a valid Sabbath construction left stock, health and sickness unchanged; confirming deducted six wood and six stone, added one tower and increased coverage while reducing tribal health from 80 to 68 and adding four sick citizens. Declining an attack likewise caused no penalty; Spanish confirmation launched 3 companies, reduced morale by 20 points, health by 12 and added four sick citizens. This is a gameplay representation rather than a claim that Scripture specifies those numeric sanctions.

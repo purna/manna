@@ -1151,6 +1151,7 @@ function showBuildBanner(){
   const store = state.defenseStore[kind] || 0;
   const beneficiary = buildForTribe && (kind === 'tent' || kind === 'pen') ? ' '+t('for {tribe}',{tribe:t(buildForTribe)}) : '';
   banner.innerHTML = `${t("Placing")} <b>${t(BUILD_LABELS[kind])}${beneficiary}</b> · ${store ? `${store} ${t("in store (free)")}` : costLabel(kind)} ${t("· click near camp ·")} <b>Esc</b> ${t("to cancel")}`;
+  if(sabbathDefenseBuildRestricted(kind,store>0))banner.innerHTML += ' · '+t('Sabbath warning: new construction brings a plague (up to 12 health points lost per tribe and 4 additional sick citizens).');
 }
 
 /* The floating build & gather bar (Desert Outpost tool row). */
@@ -1264,6 +1265,12 @@ function defenseDockOpen(){
   return $('defendOverlay')?.classList.contains('open');
 }
 
+function sabbathDefenseBuildRestricted(kind,fromStore=(state.defenseStore?.[kind]||0)>0){
+  return !state.trial && state.day%7===0 && musterDayInfo().sabbath && !fromStore && (kind==='tower'||kind==='sentry');
+}
+function confirmSabbathDefenseBuild(kind,fromStore){
+  return !sabbathDefenseBuildRestricted(kind,fromStore) || window.confirm(t('This is the Sabbath. Building a new defense now brings a simulated plague: up to 12 health points lost per tribe and up to 4 additional camp citizens sick. Wait until tomorrow, or build now?'));
+}
 function renderDefenseTools(){
   if (!defenseDockOpen()) return;
   const cover = coverageSummary();
@@ -1286,6 +1293,7 @@ function renderDefenseTools(){
     $(id).textContent = stored ? t('{n} already paid for · free to redeploy',{n:stored})
       : costLabel(kind)+(missing.length ? t(' · need {list}', { list: missing.join(' '+t('and')+' ') }) : ' · '+t('Ready; paid only when placed'));
     $(id).textContent += ' · '+t(kind==='tower'?'Stronger, wider protection':'Local protection');
+    if(sabbathDefenseBuildRestricted(kind,stored>0))$(id).textContent += ' · '+t('Sabbath warning: new construction brings a plague (up to 12 health points lost per tribe and 4 additional sick citizens).');
   }
   const repairable=structures.some(st=>CAMP_DEFENSE_RANGE[st.kind]&&defenseCondition(st)<1
     &&state.stone>=1&&state.wood>=(st.kind==='tower'?1:0));
@@ -1399,6 +1407,14 @@ function placeStructure(x,y){
   if (campTents.some(d => Math.hypot(d.x-x, d.y-y) < 0.9)){ say(t('A tent already stands there.')); return true; }
 
   const fromStore = (state.defenseStore[kind]||0) > 0;
+  const sabbathViolation=sabbathDefenseBuildRestricted(kind,fromStore);
+  // Check only a valid and affordable NEW placement; cancelling must leave
+  // the existing resources, buildings and health untouched.
+  if(!confirmSabbathDefenseBuild(kind,fromStore)){
+    say(t('Building cancelled. No materials spent and no plague caused.'));
+    cancelBuild();
+    return true;
+  }
   if (!payFor(kind)) return true;
   const tribe = kind === 'tent' || kind === 'pen' ? buildForTribe || quarterTribeAt(x,y) : undefined;
   structures.push({ kind, x, y, s: kind === 'tent' ? 1.05 : 1, tribe });
@@ -1410,6 +1426,7 @@ function placeStructure(x,y){
   playSfx('click', 0.3);
   haptic(12);
   say(`${t("Built a")} ${t(BUILD_LABELS[kind])}${tribe ? ' '+t('for {tribe}',{tribe:t(tribe)}) : ''}${fromStore ? t(" — re-pitched from the camp store") : ` (${costLabel(kind)})`}.`);
+  if(sabbathViolation)applySabbathPlague();
   if (!canAfford(kind)) cancelBuild();
   else { showBuildBanner(); updateHud(true); }
   updateCampUI();

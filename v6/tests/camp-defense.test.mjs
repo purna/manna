@@ -80,3 +80,55 @@ test('a new scene defense costs actual wood and stone only on valid placement; s
   assert.equal(ctx.state.wood,0);assert.equal(ctx.state.stone,0);
   assert.equal(run('coverageSummary().covered.length'),3);
 });
+
+test('Sabbath plague is triggered only once by a confirmed valid new defense; cancelling, repair, and redeployment are exempt',()=>{
+  const source=readFileSync(new URL('../js/game/09-gameplay.js',import.meta.url),'utf8');
+  const plague=source.slice(source.indexOf('function sickCount()'),source.indexOf('function healSickCitizens('));
+  const people=[{sick:true},{sick:false},{sick:false},{sick:false}];
+  const structures=[],messages=[],prompts=[],saves=[];
+  let allow=false, revealed=true;
+  const state={mode:'playing',day:14,player:{x:72,y:72},health:95,wood:24,stone:24,wool:0,sick:1,
+    defenseStore:{},tribeStats:{Judah:{health:100},Dan:{health:5},Levi:{health:0},Asher:{} }};
+  const ctx=createContext({window:{confirm:message=>{prompts.push(message);return allow}},
+    sabbathMannaEnabled:()=>revealed,t:(s,v={})=>s.replace(/\{(\w+)\}/g,(_,k)=>v[k]??''),state,people,
+    structures,campTents:[],pops:[],sinaiG:[],blocked:()=>false,sanctuaryReady:()=>true,
+    closeCamp(){},updateStageMenu(){},updateHud(){},saveGame(){saves.push(JSON.parse(JSON.stringify({state,structures})))},recordJourneyBuildGoal(){},markRebuild(){},burst(){},playSfx(){},haptic(){},say:m=>messages.push(m),camX:0,camY:0});
+  for(const file of ['01-boot-core.js','10-muster.js'])runInContext(readFileSync(new URL('../js/game/'+file,import.meta.url),'utf8'),ctx);
+  runInContext(plague+"\nshowBuildBanner=()=>{};updateBuildBar=()=>{};updateCampUI=()=>{};renderDefenseTools=()=>{};defenseDockOpen=()=>true;",ctx);
+  const run=s=>runInContext(s,ctx);
+  run("selectDefenseTool('tower');placeStructure(72,72);");
+  assert.equal(prompts.length,0); assert.equal(saves.length,0);
+  assert.equal(state.wood,24);assert.equal(state.stone,24);assert.equal(state.sick,1);
+  run('placeStructure(77,67);');
+  assert.equal(prompts.length,1);assert.match(prompts[0],/Sabbath.*plague/);
+  assert.equal(structures.length,0);assert.equal(state.tribeStats.Judah.health,100);assert.equal(state.stone,24);assert.equal(saves.length,0);
+  assert.match(messages.at(-1),/cancelled/);
+  allow=true;
+  run("selectDefenseTool('tower');placeStructure(77,67);");
+  assert.equal(prompts.length,2);assert.equal(structures.length,1);
+  assert.equal(state.wood,18);assert.equal(state.stone,18);
+  assert.deepEqual(Object.values(state.tribeStats).map(row=>row.health),[88,0,0,88]);
+  assert.equal(state.health,95);assert.equal(state.sick,4);
+  assert.equal(saves.length,1);assert.equal(saves[0].state.sick,4);
+  assert.equal(saves[0].state.tribeStats.Judah.health,88);
+  assert.match(messages.at(-1),/0–12 health points per tribe; 3 additional camp citizens/);
+  run('placeStructure(77,67);'); // occupied spot: no second penalty or charge
+  assert.equal(prompts.length,2);assert.equal(state.tribeStats.Judah.health,88);assert.equal(saves.length,1);
+  state.defenseStore.sentry=1;
+  run("selectDefenseTool('sentry');placeStructure(67,77);");
+  assert.equal(prompts.length,2);assert.equal(structures.length,2);
+  assert.equal(state.stone,18);assert.equal(state.wood,18);assert.equal(state.defenseStore.sentry,0);
+  assert.equal(state.tribeStats.Judah.health,88);assert.equal(saves.length,2);
+  structures[0].integrity=.5;
+  run("selectDefenseTool('repair');placeStructure(77,67);");
+  assert.equal(prompts.length,2);assert.equal(state.tribeStats.Judah.health,88);assert.equal(state.stone,17);assert.equal(state.wood,17);
+  // Before the Sabbath ordinance is acknowledged, seventh-day placement is ordinary.
+  revealed=false;
+  run("selectDefenseTool('sentry');placeStructure(77,77);");
+  assert.equal(prompts.length,2);assert.equal(state.tribeStats.Judah.health,88);
+  revealed=true;state.trial={};
+  run("selectDefenseTool('sentry');placeStructure(67,67);");
+  assert.equal(prompts.length,2);assert.equal(state.tribeStats.Judah.health,88);
+  state.trial=null;state.day=15;
+  assert.deepEqual(JSON.parse(JSON.stringify(run('applySabbathPlague()'))),{affectedTribes:0,totalHealthLost:0,minLoss:0,maxLoss:0,sickAdded:0});
+});

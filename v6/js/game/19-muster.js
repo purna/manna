@@ -271,7 +271,7 @@ function updateMusterSummary(){
   if(kind==='attack'&&!state.trial){
     chips.push(`<div><b>${t('Assigned Watch crews')}</b>${companyHostLabel(musterPoolTotal('attack'))}</div>`);
     if(!musterPoolTotal('attack'))chips.push(`<div>${t('Assign enough Watch crews at morning muster for at least one full company of 100 men.')}</div>`);
-    if(sabbathAttackRestricted(musterState.foe))chips.push(`<div><b>${t('Sabbath warning')}</b>${t('A voluntary attack on the Sabbath will severely harm tribal morale (up to 20 points per tribe). Defending the camp remains permitted.')}</div>`);
+    if(sabbathAttackRestricted(musterState.foe))chips.push(`<div><b>${t('Sabbath warning')}</b>${t('A voluntary attack on the Sabbath costs up to 20 morale and 12 health points per tribe and causes illness in up to 4 additional camp members. Defending the camp remains permitted.')}</div>`);
   }
   let goDisabled = total <= 0&&kind!=='defend';
   let goText = musterState.goLabel;

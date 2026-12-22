@@ -9,11 +9,12 @@ function sabbathAttackRestricted(foe){
   return !foe||!Object.values(SIEGE_BATTLES).some(b=>b.foe===foe.id&&b.mode==='defend');
 }
 function confirmSabbathAttack(foe){
-  return !sabbathAttackRestricted(foe)||window.confirm(t('This is the Sabbath. If you voluntarily send the host now, every tribe loses up to 20 morale points. Defending against an attack is not penalized. Do you still wish to attack?'));
+  return !sabbathAttackRestricted(foe)||window.confirm(t('This is the Sabbath. A voluntary attack costs up to 20 morale and 12 health points per tribe and causes illness in up to 4 additional camp members. Defending against an attack is not penalized. Do you still wish to attack?'));
 }
 function applySabbathAttackPenalty(){
   for(const row of Object.values(state.tribeStats||{}))row.unrest=clamp((row.unrest||0)+20,0,100);
   say(t('The host marches on the Sabbath. Up to 20 morale points lost in every tribe.'));
+  applySabbathPlague();
   saveGame();
 }
 
@@ -122,7 +123,7 @@ function renderBattle(){
     ? (foe.practice ? t('Moses finds a hostile raiding party. You may send a small force against this camp.') : t(ATTACK_COUNSEL[foe.id]))
     : t('Ask Moses to inquire before committing troops.');
   const advice = army<=0?t('Assign enough Watch crews at morning muster for at least one full company of 100 men.'):'';
-  const warning = sabbathAttackRestricted(foe)?t('A voluntary attack on the Sabbath will severely harm tribal morale (up to 20 points per tribe). Defending the camp remains permitted.'):'';
+  const warning = sabbathAttackRestricted(foe)?t('A voluntary attack on the Sabbath costs up to 20 morale and 12 health points per tribe and causes illness in up to 4 additional camp members. Defending the camp remains permitted.'):'';
   $('battleHint').hidden = !battleInquiryComplete && !advice && !warning;
   $('battleHint').textContent=[t('The attack host comes from confirmed Watch crews. A tribe assigns a share of its remaining fighting men in proportion to its Watch crews. Moses with the staff aids the fight, but he is wounded if it fails.'),advice,warning].filter(Boolean).join(' ');
   $('battleActions').innerHTML = !battleInquiryComplete

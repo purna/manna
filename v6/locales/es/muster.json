@@ -251,5 +251,11 @@
   "Stronger, wider protection": "Protección más fuerte y amplia",
   "Local protection": "Protección local",
   "Need collected repair materials": "Faltan materiales recogidos para reparar",
-  "need": "faltan"
+  "need": "faltan",
+  "{n} health points per tribe": "{n} puntos de salud por tribu",
+  "{min}–{max} health points per tribe": "{min}–{max} puntos de salud por tribu",
+  "Sabbath violation: the game represents divine punishment as a plague. Health loss: {loss}; {n} additional camp citizens fell ill.": "Infracción del sábado: el juego representa el castigo divino mediante una plaga. Pérdida de salud: {loss}; enfermaron {n} habitantes más del campamento.",
+  "This is the Sabbath. Building a new defense now brings a simulated plague: up to 12 health points lost per tribe and up to 4 additional camp citizens sick. Wait until tomorrow, or build now?": "Hoy es sábado. Construir una nueva defensa ahora provocará una plaga simulada: cada tribu perderá hasta 12 puntos de salud y enfermarán hasta 4 habitantes más del campamento. ¿Esperar hasta mañana o construir ahora?",
+  "Sabbath warning: new construction brings a plague (up to 12 health points lost per tribe and 4 additional sick citizens).": "Advertencia del sábado: una nueva construcción provocará una plaga (pérdida de hasta 12 puntos de salud por tribu y 4 habitantes más enfermos).",
+  "Building cancelled. No materials spent and no plague caused.": "Construcción cancelada. No se gastaron materiales ni se provocó ninguna plaga."
 }

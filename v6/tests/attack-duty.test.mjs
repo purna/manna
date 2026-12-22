@@ -6,18 +6,18 @@ const read = file => fs.readFileSync(new URL('../'+file,import.meta.url),'utf8')
 const state = ()=>({mode:'playing',day:14,visited:new Set(),stationIndex:0,tribeStats:{Judah:{population:100000,unrest:5},Gad:{population:50000,unrest:90},Levi:{population:30000,unrest:15}},
   watchDuty:{Judah:1,Gad:1,Levi:9},tribeRoles:{Judah:{watch:2},Gad:{watch:2}},armyCasualties:300,foesDefeated:[],story:{completed:{amalek:{acknowledged:true}}},manna:5,raidSeed:1,monthTracking:{}});
 function fixture(){
- const s=state(), launched=[], messages=[], prompts=[],saved=[], nodes={};let approve=false;
+ const s=state(), launched=[], messages=[], prompts=[],saved=[],plagues=[], nodes={};let approve=false;
  const tribes=[{name:'Judah'},{name:'Gad'},{name:'Levi'}];
  const ctx=vm.createContext({state:s,TRIBES:tribes,TRIBE_MARTIAL:{Judah:1.1,Gad:1,Levi:0},
   FOES:{amalek:{id:'amalek'},practice:{id:'practice',practice:true}},MannaStory:{byId:new Map([['amalek',{day:12}]])},
   tribeCrewCap:n=>n==='Judah'?4:2,clamp:(n,lo,hi)=>Math.max(lo,Math.min(hi,n)),musterDayInfo:()=>({sabbath:s.day%7===0&&s.sabbathReady!==false}),
   document:{getElementById:()=>null,querySelector:()=>null},t:(x,vars={})=>Object.entries(vars).reduce((v,[k,d])=>v.replaceAll('{'+k+'}',d),x),say:m=>messages.push(m),
-  window:{confirm:m=>{prompts.push(m);return approve}},saveGame:()=>saved.push(s.tribeStats.Judah.unrest),CAMP:{x:0,y:0},totalLivestock:()=>0,
+  window:{confirm:m=>{prompts.push(m);return approve}},applySabbathPlague:()=>plagues.push(1),saveGame:()=>saved.push(s.tribeStats.Judah.unrest),CAMP:{x:0,y:0},totalLivestock:()=>0,
   battleTerrainAt:()=>({}),Siege:{open:(cfg,cb)=>launched.push({cfg,cb})},CORE:{nextRaidSeed:n=>n+1},updateHud(){},updateCampUI(){},
   $:id=>nodes[id]??=( {classList:{add(){},remove(){}},focus(){}}),tribeBadge:()=>'',priesthoodReady:()=>true,playSfx(){}});
  vm.runInContext(read('js/game/06-encounters.js'),ctx);
  vm.runInContext(read('js/game/19-muster.js'),ctx);
- return {s,launched,messages,prompts,saved,nodes,run:src=>vm.runInContext(src,ctx),approve:()=>approve=true};
+ return {s,launched,messages,prompts,saved,plagues,nodes,run:src=>vm.runInContext(src,ctx),approve:()=>approve=true};
 }
 test('offensive levy uses confirmed Watch duty, live population, casualties and Levy exclusion',()=>{
  const f=fixture();
@@ -53,26 +53,26 @@ test('Sabbath cancel costs nothing, confirmed attack costs at most 20 once, and 
  const f=fixture();
  const attack="beginSiege({mode:'attack',site:CAMP,terrain:{},resultContext:{kind:'recovery'},muster:{byTribe:{Judah:550,Gad:550,Levi:400}},reserve:99999,menPerSquad:900},()=>{})";
  assert.equal(f.run(attack),false);
- assert.equal(f.prompts.length,1);assert.equal(f.launched.length,0);assert.equal(f.s.tribeStats.Judah.unrest,5);
+ assert.equal(f.prompts.length,1);assert.equal(f.launched.length,0);assert.equal(f.plagues.length,0);assert.match(f.prompts[0],/12 health points/);assert.equal(f.s.tribeStats.Judah.unrest,5);
  f.approve();
  assert.equal(f.run(attack),true);
  assert.equal(f.launched.length,1);assert.equal(f.launched[0].cfg.muster.total,800);
  assert.ok(f.launched[0].cfg.reserve<99999);assert.ok(f.launched[0].cfg.menPerSquad<=800);
  assert.equal(f.s.tribeStats.Judah.unrest,25);assert.equal(f.s.tribeStats.Gad.unrest,100);
- assert.equal(f.s.tribeStats.Levi.unrest,35);assert.equal(f.saved.length,1);
- assert.equal(f.run(attack),false);assert.equal(f.prompts.length,2);assert.equal(f.s.tribeStats.Judah.unrest,25);
+ assert.equal(f.s.tribeStats.Levi.unrest,35);assert.equal(f.saved.length,1);assert.equal(f.plagues.length,1);
+ assert.equal(f.run(attack),false);assert.equal(f.prompts.length,2);assert.equal(f.s.tribeStats.Judah.unrest,25);assert.equal(f.plagues.length,1);
  const empty=fixture();empty.s.watchDuty={};
- assert.equal(empty.run(attack),false);assert.equal(empty.prompts.length,0);assert.equal(empty.s.tribeStats.Judah.unrest,5);
+ assert.equal(empty.run(attack),false);assert.equal(empty.prompts.length,0);assert.equal(empty.plagues.length,0);assert.equal(empty.s.tribeStats.Judah.unrest,5);
 });
 test('pre-introduction, named reactive encounters and incoming defense are not penalized on Sabbath',()=>{
  const attack=foe=>"beginSiege({mode:'attack',site:CAMP,terrain:{},resultContext:{kind:'named',foe:FOES."+foe+"},muster:{byTribe:{Judah:450}},menPerSquad:450},()=>{})";
  const pre=fixture();pre.s.sabbathReady=false;
- assert.equal(pre.run(attack('practice')),true);assert.equal(pre.prompts.length,0);assert.equal(pre.s.tribeStats.Judah.unrest,5);
+ assert.equal(pre.run(attack('practice')),true);assert.equal(pre.prompts.length,0);assert.equal(pre.plagues.length,0);assert.equal(pre.s.tribeStats.Judah.unrest,5);
  const defensive=fixture();
- assert.equal(defensive.run(attack('amalek')),true);assert.equal(defensive.prompts.length,0);assert.equal(defensive.s.tribeStats.Judah.unrest,5);
+ assert.equal(defensive.run(attack('amalek')),true);assert.equal(defensive.prompts.length,0);assert.equal(defensive.plagues.length,0);assert.equal(defensive.s.tribeStats.Judah.unrest,5);
  const incoming=fixture();incoming.s.watchDuty={};
  assert.equal(incoming.run("beginSiege({mode:'defend',site:CAMP,terrain:{},muster:{byTribe:{Judah:180},total:180}},()=>{})"),true);
- assert.equal(incoming.prompts.length,0);assert.equal(incoming.s.tribeStats.Judah.unrest,5);
+ assert.equal(incoming.prompts.length,0);assert.equal(incoming.plagues.length,0);assert.equal(incoming.s.tribeStats.Judah.unrest,5);
 });
 test('siege tactical deployments cannot exceed committed fighting men even with extra reserve',()=>{
  const s=read('js/siege.js');

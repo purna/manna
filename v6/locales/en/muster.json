@@ -242,5 +242,11 @@
   "Stronger, wider protection": "Stronger, wider protection",
   "Local protection": "Local protection",
   "Need collected repair materials": "Need collected repair materials",
-  "need": "need"
+  "need": "need",
+  "{n} health points per tribe": "{n} health points per tribe",
+  "{min}–{max} health points per tribe": "{min}–{max} health points per tribe",
+  "Sabbath violation: the game represents divine punishment as a plague. Health loss: {loss}; {n} additional camp citizens fell ill.": "Sabbath violation: the game represents divine punishment as a plague. Health loss: {loss}; {n} additional camp citizens fell ill.",
+  "This is the Sabbath. Building a new defense now brings a simulated plague: up to 12 health points lost per tribe and up to 4 additional camp citizens sick. Wait until tomorrow, or build now?": "This is the Sabbath. Building a new defense now brings a simulated plague: up to 12 health points lost per tribe and up to 4 additional camp citizens sick. Wait until tomorrow, or build now?",
+  "Sabbath warning: new construction brings a plague (up to 12 health points lost per tribe and 4 additional sick citizens).": "Sabbath warning: new construction brings a plague (up to 12 health points lost per tribe and 4 additional sick citizens).",
+  "Building cancelled. No materials spent and no plague caused.": "Building cancelled. No materials spent and no plague caused."
 }

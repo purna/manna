@@ -403,6 +403,31 @@ function sickenCitizens(n){
   }
   state.sick = sickCount();
 }
+// A gameplay consequence representing divine judgement, not a claim that
+// Scripture specifies this numerical plague penalty for Sabbath violations.
+function applySabbathPlague(){
+  const result={affectedTribes:0,totalHealthLost:0,minLoss:0,maxLoss:0,sickAdded:0};
+  if(state.trial||state.day%7!==0||!musterDayInfo().sabbath)return result;
+  const losses=[];
+  for(const row of Object.values(state.tribeStats||{})){
+    if(!row)continue;
+    const before=Number.isFinite(row.health)?clamp(row.health,0,100):100;
+    row.health=Math.max(0,before-12);
+    losses.push(before-row.health);
+  }
+  result.affectedTribes=losses.filter(loss=>loss>0).length;
+  result.totalHealthLost=losses.reduce((sum,loss)=>sum+loss,0);
+  result.minLoss=losses.length?Math.min(...losses):0;
+  result.maxLoss=losses.length?Math.max(...losses):0;
+  const previouslySick=sickCount();
+  sickenCitizens(4);
+  result.sickAdded=Math.max(0,sickCount()-previouslySick);
+  const loss=result.minLoss===result.maxLoss
+    ? t('{n} health points per tribe',{n:+result.maxLoss.toFixed(1)})
+    : t('{min}–{max} health points per tribe',{min:+result.minLoss.toFixed(1),max:+result.maxLoss.toFixed(1)});
+  say(t('Sabbath violation: the game represents divine punishment as a plague. Health loss: {loss}; {n} additional camp citizens fell ill.',{loss,n:result.sickAdded}));
+  return result;
+}
 function healSickCitizens(n){
   let healed = 0;
   for (const p of people){

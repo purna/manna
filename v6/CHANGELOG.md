@@ -2,6 +2,7 @@
 
 ## v0.6.0 — v6 development build
 
+- Fixed untextured outer terrain: all 25 visible regions share the world-space sand/rock shader, with matched colour and normals where high- and low-detail terrain meet. Textures stay anchored when the map streams.
 - Added shared graduated mountain foothills and source-linked illustrative summits for Sinai/Horeb, Mount Hor and Mount Nebo. Natural slopes also extends manual mountains without erasing hand-edited cells. All default authored terrain exports share the same absolute profile.
 - Fixed terrain edge and cliff-face brush picking across all 25 regions; clipped the editor to a finite cutaway with no sea or ground beyond the editable boundary. Unified the camp height mesh to eliminate internal seams, hid grid guides while sculpting, and filled skipped cells during fast brush drags. Legacy terrain exports remain compatible.
 - Synchronized the isometric and 3D location terrain editors using the same full 40 × 40 elevation/biome grid. Added working 3D sculpt and paint controls, compatible stroke-only imports and a loopback editor with explicit export/apply to the local game.

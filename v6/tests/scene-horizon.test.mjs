@@ -25,24 +25,40 @@ test('five by five visible grid always excludes active 3×3 and respects absolut
 test('outer mesh uses absolute geography and heights, inexpensive non-pickable geometry, and device quality',()=>{
  const c=ctx(),meshes=[],samples=[];
  class Color{constructor(n){this.r=1;this.g=.7;this.b=.2;}lerp(){return this;}}
- class BufferGeometry{attributes={};setAttribute(k,v){this.attributes[k]=v;}setIndex(v){this.index=v;}computeVertexNormals(){}}
- class BufferAttribute{constructor(array,itemSize){this.array=array;this.count=array.length/itemSize;}}
+ class BufferGeometry{attributes={};setAttribute(k,v){this.attributes[k]=v;}setIndex(v){this.index=v;}computeVertexNormals(){const a=new Float32Array(this.attributes.position.array.length);for(let i=0;i<a.length;i+=3)a[i+1]=1;this.attributes.normal=new BufferAttribute(a,3);}}
+ class BufferAttribute{constructor(array,itemSize){this.array=array;this.count=array.length/itemSize;}setXYZ(i,x,y,z){this.array.set([x,y,z],i*3);}}
  const THREE={Color,BufferGeometry,BufferAttribute,MeshStandardMaterial:class{dispose(){}},Mesh:class{userData={};constructor(geometry,material){this.geometry=geometry;this.material=material;}}};
  Object.assign(c,{THREE,perfActive:true,GR3:{add:m=>meshes.push(m)},clamp:(x,a,b)=>Math.max(a,Math.min(b,x)),
   absTileX:x=>x+c.windowGX*48,absTileY:z=>z+c.windowGZ*48,inMap:()=>false,
   geoCharAt:(x,z)=>{samples.push([x,z]);return x<120?'S':'M'},geoIsWater:c=>c==='S',
   tileTerrainLevel:(x,z)=>8,sinaiLevel:()=>0,SINAI:{lvh:.5},GROUND_Y:0,LV:1,
-  smstep:(_,__,d)=>d/2});
- const code=draw.slice(draw.indexOf('function buildSceneHorizon'),draw.indexOf('function rebuildGround'));
+  smstep:(a,b,d)=>{const t=Math.max(0,Math.min(1,(d-a)/(b-a)));return t*t*(3-2*t)},K_TAB:4,K_PEN:5,whash:()=>.4});
+ const code=draw.slice(draw.indexOf('const TERRAIN_TONES'),draw.indexOf('function rebuildGround'));
  vm.runInContext(code,c);
- c.buildSceneHorizon(()=>0);
+ const commonMaterial=new THREE.MeshStandardMaterial();
+ const rim=()=>({colour:[.2,.3,.4],normal:[.6,.8,0]});
+ c.buildSceneHorizon(()=>.25,commonMaterial,rim);
  assert.equal(meshes.length,16);
+ assert.ok(meshes.every(m=>m.material===commonMaterial&&m.receiveShadow&&!m.castShadow));
+ const west=meshes.find(m=>m.userData.region.gx===2&&m.userData.region.gz===3),i=(24*49+48)*3;
+ const col=west.geometry.attributes.color.array,normal=west.geometry.attributes.normal.array;
+ assert.equal(west.geometry.attributes.position.array[i+1],.25);
+ for(let j=0;j<3;j++){assert.ok(Math.abs(col[i+j]-[.2,.3,.4][j])<1e-6);assert.ok(Math.abs(normal[i+j]-[.6,.8,0][j])<1e-6);}
  assert.ok(meshes.every(m=>m.geometry.attributes.position.count===49*49&&m.userData.sceneHorizon));
  assert.ok(samples.every(([x,z])=>x>=0&&x<432&&z>=0&&z<432));
  const points=meshes.flatMap(m=>Array.from(m.geometry.attributes.position.array).filter((_,i)=>i%3===1));
  assert.ok(points.includes(8));assert.ok(points.some(h=>h<0));
  // Desktop quality also remains substantially smaller than the active mesh.
- meshes.length=0;c.perfActive=false;c.buildSceneHorizon(()=>0);
+ meshes.length=0;c.perfActive=false;c.buildSceneHorizon(()=>.25,commonMaterial,rim);
  assert.ok(meshes.every(m=>m.geometry.attributes.position.count===97*97));
  assert.doesNotMatch(code,/groundMeshes\.push/);
+});
+
+test('all terrain meshes use the same procedural material and absolute texture offset after recentering',()=>{
+ assert.match(draw,/const gm = new THREE.Mesh\(gg, gmat\)/);
+ assert.match(draw,/new THREE.Mesh\(geo,mat\)/);
+ assert.match(draw,/buildSceneHorizon\(.*?,gmat,\(x,z\)=>rimVertices/s);
+ assert.match(draw,/new THREE.Vector2\(absTileX\(N\/2\),absTileY\(N\/2\)\)/);
+ assert.match(draw,/vWP.xz\+=mannaTerrainOffset/);
+ assert.match(draw,/new Set\(\)/);
 });

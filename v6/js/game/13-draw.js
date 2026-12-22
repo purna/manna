@@ -69,15 +69,26 @@ const smstep = (a,b,x) => { const u = Math.max(0, Math.min(1, (x-a)/(b-a))); ret
 const _hx = h => [(h>>16&255)/255, (h>>8&255)/255, (h&255)/255];
 const RK_SAND = [0xd2b27a,0xc2975e,0xb88e58,0xa87a4c,0xc9a76e].map(_hx);
 const RK_GRAN = [0xa293a6,0x94849a,0x837389,0x77697d,0x8d7f93].map(_hx);
+const TERRAIN_TONES = [0xe6c590,0xdfbb84,0xe9ca98], TERRAIN_GREENS = [0x8fbf5f,0x84b455], TERRAIN_BLUES = [0x4a9ab8,0x5aa6c2];
+function groundTileColour(gt,level,isSinai,hash,k=0,ramp=false){
+  const colour=new THREE.Color(k===K_TAB?0xf0dcae:k===K_PEN?0xd8c08a:
+    gt===2?TERRAIN_BLUES[hash<.5?0:1]:gt===1?TERRAIN_GREENS[hash<.5?0:1]:TERRAIN_TONES[Math.min(2,Math.floor(hash*3))]);
+  if(gt!==2){
+    if(isSinai){
+      if(level>=3)colour.setHex(0x8d7f93);
+      else colour.lerp(new THREE.Color(0xc9a76e),.6);
+      if(ramp)colour.lerp(new THREE.Color(0xe8d5a8),.3);
+    }else if(level)colour.lerp(new THREE.Color(0xc4a470),Math.min(1,.14*level));
+  }
+  return colour;
+}
 /* The sixteen outer chunks give the viewer's five-by-five vista without
    creating extra simulation entities, pathfinding cells or saved positions.
    They share the world's absolute biome and height lookup, use 2 samples
    per tile (1 on low-performance devices), and never cast expensive shadows. */
-function buildSceneHorizon(innerSample){
+function buildSceneHorizon(innerSample,mat,innerRim){
   const stepSamples = perfActive || (typeof W !== "undefined" && W <= 900) ? 1 : 2, span=GSIZE*stepSamples, side=span+1;
-  const mat = new THREE.MeshStandardMaterial({vertexColors:true, roughness:.95});
   const cached=new Map();
-  const palette={S:0x4a9ab8,s:0x5aa6c2,B:0xe8cf99,D:0xe6c590,K:0xdfbb84,C:0xc7b983,G:0x8fbf5f,O:0x84b455,H:0xc4a470,M:0xb49a78};
   const maxLocal=GRID_N*GSIZE-1;
   function centre(x,z){
     x=clamp(x,-windowGX*GSIZE,maxLocal-windowGX*GSIZE);
@@ -89,14 +100,14 @@ function buildSceneHorizon(innerSample){
     const lv=inMap(x,z)?ter[x][z]:tileTerrainLevel(x,z);
     const isS=sinaiLevel(x,z)>0;
     const h=wet?GROUND_Y-.06:GROUND_Y+lv*(isS?SINAI.lvh:LV);
-    const col=new THREE.Color(palette[ch]||palette.D);
-    if(!wet && lv>0)col.lerp(new THREE.Color(isS?0x8d7f93:0xc4a470),Math.min(1,.12*lv));
+    const gt=wet?2:inMap(x,z)?gtype[x][z]:(ch==="G"||ch==="O"?1:0);
+    const col=groundTileColour(gt,lv,isS,whash(x+3,z+9));
     const value={h,r:col.r,g:col.g,b:col.b};
     cached.set(key,value);return value;
   }
   function sample(x,z){
     const u=x-.5,v=z-.5,a=Math.floor(u),b=Math.floor(v);
-    const fu=u-a,fv=v-b;
+    const fu=smstep(0,1,u-a),fv=smstep(0,1,v-b);
     const out={h:0,r:0,g:0,b:0};
     for(const [i,j,w] of [[a,b,(1-fu)*(1-fv)],[a+1,b,fu*(1-fv)],[a,b+1,(1-fu)*fv],[a+1,b+1,fu*fv]]){
       const q=centre(i,j);
@@ -106,13 +117,15 @@ function buildSceneHorizon(innerSample){
     // blend over two tiles to avoid a sudden ridge at the transition.
     const d=Math.max(0,-x,-z,x-N,z-N);
     if(d<2){
-      const h=innerSample(clamp(x,0,N)-N/2,clamp(z,0,N)-N/2);
-      out.h=h+(out.h-h)*smstep(0,2,d);
+      const bx=clamp(x,0,N),bz=clamp(z,0,N),h=innerSample(bx-N/2,bz-N/2),t=smstep(0,2,d);
+      out.h=h+(out.h-h)*t;
+      const rim=innerRim?.(bx,bz);
+      if(rim)for(const [key,i] of [["r",0],["g",1],["b",2]])out[key]=rim.colour[i]+(out[key]-rim.colour[i])*t;
     }
     return out;
   }
   const regions=sceneOuterRegions();
-  if(!regions.length){mat.dispose();return;}
+  if(!regions.length)return;
   for(const {gx,gz} of regions){
     const x0=(gx-windowGX)*GSIZE,z0=(gz-windowGZ)*GSIZE;
     const pos=new Float32Array(side*side*3),col=new Float32Array(side*side*3);
@@ -130,7 +143,20 @@ function buildSceneHorizon(innerSample){
     geo.setAttribute('position',new THREE.BufferAttribute(pos,3));
     geo.setAttribute('color',new THREE.BufferAttribute(col,3));
     geo.setIndex(new THREE.BufferAttribute(idx,1));geo.computeVertexNormals();
-    const mesh=new THREE.Mesh(geo,mat);mesh.userData.sceneHorizon=true;
+    // Match normals along the ring boundary too; a different tessellation
+    // must not introduce a stripe under the same sunlight or rock shader.
+    if(innerRim){
+      const normals=geo.attributes.normal;
+      for(let iz=0;iz<side;iz++)for(let ix=0;ix<side;ix++){
+        const x=x0+ix/stepSamples,z=z0+iz/stepSamples,d=Math.max(0,-x,-z,x-N,z-N);
+        if(d>=2)continue;
+        const rim=innerRim(clamp(x,0,N),clamp(z,0,N));if(!rim)continue;
+        const i=iz*side+ix,t=smstep(0,2,d),a=normals.array,k=i*3;
+        const nx=rim.normal[0]+(a[k]-rim.normal[0])*t,ny=rim.normal[1]+(a[k+1]-rim.normal[1])*t,nz=rim.normal[2]+(a[k+2]-rim.normal[2])*t,l=Math.hypot(nx,ny,nz)||1;
+        normals.setXYZ(i,nx/l,ny/l,nz/l);
+      }
+    }
+    const mesh=new THREE.Mesh(geo,mat);mesh.receiveShadow=true;mesh.userData.sceneHorizon=true;
     mesh.userData.region={gx,gz};GR3.add(mesh);
     // Intentionally not part of groundMeshes raycasts. Walking reaches the
     // edge of the active window and streams these regions in when allowed.
@@ -146,8 +172,7 @@ function rebuildGround(){
   }
   for (const material of materials) material.dispose();
   groundMeshes.length = 0;
-  const tones = [0xe6c590,0xdfbb84,0xe9ca98], greens = [0x8fbf5f,0x84b455], blues = [0x4a9ab8,0x5aa6c2];
-  const ROCKC = new THREE.Color(0xc4a470), GRANC = new THREE.Color(0x8d7f93), TCo = [];
+  const TCo = [],rimVertices=new Map();
   const courtGround = tabernaclePad(tbRect(), TABERNACLE_FLAT_MARGIN - 1);
   mesaG = Array.from({length:N_MAX}, () => new Uint8Array(N_MAX));
   sinaiG = Array.from({length:N_MAX}, () => new Uint8Array(N_MAX));
@@ -160,19 +185,7 @@ function rebuildGround(){
       TH0V[x][z] = TH[x][z];
       if (ter[x][z] >= 2 && !isS) mesaG[x][z] = 1;
       if (isS) sinaiG[x][z] = 1;
-      TCo[x][z] = new THREE.Color(
-        k === K_TAB ? 0xf0dcae : k === K_PEN ? 0xd8c08a :
-        gt === 2 ? blues[hh < .5 ? 0 : 1] : gt === 1 ? greens[hh < .5 ? 0 : 1] : tones[Math.floor(hh*3)]);
-      if (gt !== 2){
-        if (sinaiG[x][z]){
-          // Sandstone flanks with a worn trail on the ramp; granite purple
-          // only on the top third (levels 3-4).
-          if (ter[x][z] >= 3) TCo[x][z].copy(GRANC);
-          else TCo[x][z].lerp(new THREE.Color(0xc9a76e), .6);
-          if (rampG[x][z]) TCo[x][z].lerp(new THREE.Color(0xe8d5a8), .3);
-        }
-        else if (ter[x][z]) TCo[x][z].lerp(ROCKC, Math.min(1,.14*ter[x][z]));
-      }
+      TCo[x][z]=groundTileColour(gt,ter[x][z],isS,hh,k,rampG[x][z]);
     }
   }
   // blurred masks: a tile's indicator smeared by a sigmoid box, giving
@@ -203,10 +216,13 @@ function rebuildGround(){
   const gmat = new THREE.MeshStandardMaterial({ vertexColors:true, roughness:.95, flatShading:false });
   // fragment detail: sand ripples and grain on flat ground, eroded strata
   // and streaks on the rock faces (all procedural, world space).
+  const textureOffset=new THREE.Vector2(absTileX(N/2),absTileY(N/2));
+  gmat.userData.terrainTextureOffset=textureOffset;
   gmat.onBeforeCompile = sh => {
+    sh.uniforms.mannaTerrainOffset={value:textureOffset};
     sh.vertexShader = sh.vertexShader
-      .replace('#include <common>', '#include <common>\nvarying vec3 vWP;varying vec3 vWN;')
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvWP=(modelMatrix*vec4(position,1.0)).xyz;vWN=normalize(mat3(modelMatrix)*normal);');
+      .replace('#include <common>', '#include <common>\nvarying vec3 vWP;varying vec3 vWN;uniform vec2 mannaTerrainOffset;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvWP=(modelMatrix*vec4(position,1.0)).xyz;vWP.xz+=mannaTerrainOffset;vWN=normalize(mat3(modelMatrix)*normal);');
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <common>', '#include <common>\nvarying vec3 vWP;varying vec3 vWN;\nfloat h21(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}\nfloat vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(h21(i),h21(i+vec2(1.0,0.0)),f.x),mix(h21(i+vec2(0.0,1.0)),h21(i+vec2(1.0,1.0)),f.x),f.y);}')
       .replace('#include <color_fragment>', '#include <color_fragment>\nfloat slp=1.0-clamp(normalize(vWN).y,0.0,1.0);float flatW=1.0-smoothstep(0.10,0.38,slp);\nfloat rp=sin((vWP.x*0.85+vWP.z*0.53)*15.0+vn(vWP.xz*1.6)*5.5)*0.5+0.5;\nfloat rip=mix(0.925,1.035,rp*rp)*mix(0.95,1.04,vn(vWP.xz*0.3));\nfloat grain=0.955+0.09*h21(floor(vWP.xz*70.0));\nfloat st=sin(vWP.y*30.0+vn(vec2((vWP.x+vWP.z)*2.5,vWP.y*5.0))*3.0)*0.5+0.5;\nfloat streak=vn(vec2((vWP.x+vWP.z)*6.0,vWP.y*1.5));\nfloat rock=mix(0.80,1.07,st)*mix(0.86,1.04,streak);\ndiffuseColor.rgb*=mix(rock,rip*grain,flatW);');
@@ -261,6 +277,12 @@ function rebuildGround(){
     gg.setAttribute('color', new THREE.BufferAttribute(cols, 3));
     gg.setIndex(new THREE.BufferAttribute(idx, 1));
     gg.computeVertexNormals();
+    const normals=gg.attributes.normal.array;
+    for(let iz=0;iz<NV;iz++)for(let ix=0;ix<NV;ix++){
+      if(!(gxi===0&&ix===0||gxi===WINDOW_GRIDS-1&&ix===NS6||gzi===0&&iz===0||gzi===WINDOW_GRIDS-1&&iz===NS6))continue;
+      const k=(iz*NV+ix)*3,key=(tx0*S6+ix)+','+(tz0*S6+iz);
+      rimVertices.set(key,{colour:[cols[k],cols[k+1],cols[k+2]],normal:[normals[k],normals[k+1],normals[k+2]]});
+    }
     const gm = new THREE.Mesh(gg, gmat);
     gm.receiveShadow = true; gm.castShadow = true;
     GR3.add(gm);
@@ -285,7 +307,7 @@ function rebuildGround(){
     sgg.computeVertexNormals();
     GR3.add(new THREE.Mesh(sgg, new THREE.MeshStandardMaterial({ vertexColors:true, roughness:1, side:THREE.DoubleSide })));
   }
-  buildSceneHorizon((x,z)=>tileV(x,z)+2*LV*smstep(.36,.64,mesaField(x,z)));
+  buildSceneHorizon((x,z)=>courtGround(x+N/2,z+N/2)?GROUND_Y:tileV(x,z)+2*LV*smstep(.36,.64,mesaField(x,z)),gmat,(x,z)=>rimVertices.get(Math.round(x*S6)+','+Math.round(z*S6)));
 }
 
 

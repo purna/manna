@@ -262,14 +262,15 @@ function initCollectionCharts(root){
         animation:{duration:650,easing:'easeOutQuart'},
         plugins:{
           legend:{display:false},
-          tooltip:{displayColors:false,callbacks:{
+          tooltip:{displayColors:false,backgroundColor:'rgba(26,17,8,.95)',borderColor:'rgba(232,184,74,.55)',borderWidth:1,
+            titleColor:'#f7e8bf',bodyColor:'#e7d5a8',padding:8,cornerRadius:6,callbacks:{
             title:items=>def.label(def.buckets[items[0].dataIndex].day),
             label:ctx=>def.buckets[ctx.dataIndex].recorded?def.format(def.values[ctx.dataIndex]):t('Not recorded')
           }}
         },
         scales:{
           x:{grid:{display:false},border:{color:'rgba(232,184,74,.25)'},ticks:{maxRotation:0,autoSkip:true,maxTicksLimit:8,font:{size:10}}},
-          y:{beginAtZero:true,grid:{color:'rgba(247,232,191,.08)'},border:{display:false},ticks:{font:{size:10},callback:v=>def.format(v)}}
+          y:{beginAtZero:true,grid:{color:'rgba(247,232,191,.08)'},border:{display:false},ticks:{precision:0,font:{size:10},callback:v=>def.format(v)}}
         }
       }
     }));

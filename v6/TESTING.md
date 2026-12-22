@@ -16,7 +16,7 @@ npm run build:pages
 python3 -m http.server 5500 --directory dist
 ```
 
-Latest local result: **190/190 game tests and 19/19 editor tests passed**, flat Pages production output and diff check passed. Regression families: chronology gates (food, court, route, sanctuary); event scheduler, localization, named battles, land/map, terrain validator/horizon, crew forecast/collection, court rules/register, siege/defense, journey objectives and saved arrival, offline cache, deterministic weekly and save migration.
+Latest local result: **208/208 game tests and 19/19 editor tests passed**, flat Pages production output and diff check passed. Regression families: chronology gates (food, court, route, sanctuary); event scheduler, localization, named battles, land/map, terrain validator/horizon, crew forecast/collection, court rules/register, siege/defense, journey objectives and saved arrival, offline cache, deterministic weekly and save migration.
 
 The accelerated campaign uses the actual game clock, daily crew/consumption, court and story scheduler, but controlled arrival, oasis and battle outcome fixtures. Favourable result: day 3360 victory, all 66 events, 3359 fed musters, 478 courts/956 petitions, 479 outcomes, 8 landmark arrivals and 6 named unlock days. Mixed result (both seeds): victory at day 3360, no shortages, 66 events, 956 petitions (136 wrong), 479 controlled raids (47 losses), order low of 84 and final order 100. Heavy repeated raids: unrest loss at day 35, four defeats. Unstaffed stores: loss at day 25.
 

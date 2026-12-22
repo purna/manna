@@ -468,6 +468,7 @@ async function syncScreenWake(){
 
 function setMuted(muted){
   state.muted = muted;
+  if (typeof MannaReading !== 'undefined') MannaReading.refresh();
   applyMusic();
   updateSettingsUI();
   saveAppSettings();

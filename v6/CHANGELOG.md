@@ -2,6 +2,14 @@
 
 ## v0.6.0 — v6 development build
 
+- Reworked mobile morning muster: native tribe selector, single-column role assignments, all-tribes +/− applying one crew per eligible tribe without exceeding caps or bypassing story/Levi rules. Projected stores and expanded historical values become stacked resource/period cards; charts fill one column. Desktop tables remain unchanged.
+
+- Added browser-local 100%, 120% and 140% panel text sizing and optional bilingual read-aloud with normal/slow speech and a voice preview. Narration follows displayed story and court content, never starts automatically, stops on panel changes and honors master mute. Device voice availability varies.
+
+- Added persistent gold mobile scroll cues for overflowing panels and horizontal tabs, with native touch scrolling unchanged.
+- Added real gameplay screenshot share cards (desktop landscape and mobile portrait), canonical search metadata, sitemap, Facebook/X links and an installable offline web app with bundled fonts, icons and complete revisioned game resources.
+- Moved the Egypt, crossing, overview and shared wilderness/camp map artwork into editable layered SVG files in assets/maps; live localized labels and markers are canvas overlays. The build copies edited vectors unchanged.
+- Filled the wilderness, camp/foe and station-route chart panels with continuous geography at every zoom; focused labels stay within the canvas and the scale bar remains accurate. Removed per-frame redraw of the static map.
 - Fixed untextured outer terrain: all 25 visible regions share the world-space sand/rock shader, with matched colour and normals where high- and low-detail terrain meet. Textures stay anchored when the map streams.
 - Added shared graduated mountain foothills and source-linked illustrative summits for Sinai/Horeb, Mount Hor and Mount Nebo. Natural slopes also extends manual mountains without erasing hand-edited cells. All default authored terrain exports share the same absolute profile.
 - Fixed terrain edge and cliff-face brush picking across all 25 regions; clipped the editor to a finite cutaway with no sea or ground beyond the editable boundary. Unified the camp height mesh to eliminate internal seams, hid grid guides while sculpting, and filled skipped cells during fast brush drags. Legacy terrain exports remain compatible.

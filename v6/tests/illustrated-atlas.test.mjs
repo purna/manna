@@ -11,11 +11,11 @@ function part(src,a,b){
   return src.slice(i,j);
 }
 function fixture(){
-  const labels=[],arcs=[];
+  const labels=[],arcs=[],rects=[],images=[];
   const gradient={addColorStop(){}};
   const g=new Proxy({
     fillText(text){labels.push(text)},strokeText(text){labels.push(text)},measureText(text){return {width:String(text).length*5}},
-    arc(x,y,r){arcs.push({x,y,r})},createLinearGradient(){return gradient},createRadialGradient(){return gradient}
+    drawImage(...args){images.push(args)},fillRect(x,y,w,h){rects.push({x,y,w,h,fill:this.fillStyle})},arc(x,y,r){arcs.push({x,y,r})},createLinearGradient(){return gradient},createRadialGradient(){return gradient}
   },{get:(o,k)=>k in o?o[k]:()=>{}});
   const c={id:'mapCanvas',width:720,height:520,getContext:()=>g,getBoundingClientRect:()=>({left:10,top:20,width:600,height:480})};
   const stations=[{id:'first',name:'KNOWN-FIRST',ax:20,ay:20},{id:'later',name:'HIDDEN-LATER',ax:45,ay:55},{id:'third',name:'KNOWN-THIRD',ax:60,ay:60},{id:'next',name:'SECRET-NEXT',ax:80,ay:80}];
@@ -32,11 +32,11 @@ function fixture(){
   });
   vm.runInContext(geography,ctx);
   vm.runInContext(part(hud,'function isoHash(a,b){','function isoVisitText(d){')+
-    part(hud,'function isoLabelPlacer(mg){','/* A site is known only')+
+    part(hud,'function isoLabelPlacer(mg,bounds=null){','/* A site is known only')+
     part(hud,'function mapStationReached(i){','/* Tap a pin:')+
-    part(hud,'function drawAtlas(ctx,w,h){','\nfunction renderMapNavigation')+
+    part(hud,'const MAP_ART_FILES=','\nfunction renderMapNavigation')+
     part(survival,'function renderJourneyMap(','\nfunction closeAbout()'),ctx);
-  return {ctx,state,halts,labels,arcs,c,run:s=>vm.runInContext(s,ctx)};
+  return {ctx,state,halts,labels,arcs,rects,images,c,run:s=>vm.runInContext(s,ctx)};
 }
 test('continuous overview has exactly three circular region hotspots and route choices move crossing and wilderness',()=>{
   const f=fixture();
@@ -72,4 +72,56 @@ test('route map and station list expose only actual visits including dated recor
   const box={innerHTML:''};f.ctx.box=box;f.run('renderJourneyStations(box,true)');
   assert.match(box.innerHTML,/KNOWN-FIRST/);assert.match(box.innerHTML,/KNOWN-THIRD/);
   assert.doesNotMatch(box.innerHTML,/HIDDEN-LATER|SECRET-NEXT/);
+});
+
+test('full canvas geography covers all corners at overview and focused camp/foe zooms',()=>{
+ const f=fixture();
+ function corners(inner,w,h){
+  for(const [x,y] of [[1,1],[w-2,1],[1,h-2],[w-2,h-2],[w/2,2],[w/2,h-2]]){
+   assert.ok(inner.some(r=>x>=r.x&&x<=r.x+r.w&&y>=r.y&&y<=r.y+r.h),`Uncovered geographic pixel at ${x},${y}`);
+  }
+ }
+ for(const mode of ["mapPurpose='journey';mapSelection=null","mapPurpose='journey';mapSelection={kind:'camp',i:-1}","mapPurpose='attack';mapSelection={kind:'foe',i:0}"]){
+  f.rects.length=0;f.run(mode+';drawMap()');
+  corners(f.rects.filter(r=>typeof r.fill==='string'&&r.fill.startsWith('rgb(')),600,480);
+ }
+ // Station route and the wide Journey/camp preview must not paint an
+ // opaque legend strip over the map or leave blank top/bottom bands.
+ f.rects.length=0;f.run("mapRegion='route';drawMap()");
+ corners(f.rects.filter(r=>r.fill==='#e6d3af'),1200,960);
+ assert.ok(!f.rects.some(r=>r.fill==='#c6a571'));
+ f.rects.length=0;f.c.id='aboutMapCanvas';f.c.width=640;f.c.height=330;f.run('renderJourneyMap()');
+ corners(f.rects.filter(r=>r.fill==='#e6d3af'),1280,660);
+ // Actual viewport coverage remains uniform after resizing and nearby world edges.
+ for(const [w,h,legend] of [[600,480,156],[430,740,0],[1200,520,312],[360,260,0]]){
+  const view=f.ctx.fitMapViewport({ax0:390,ax1:435,ay0:0,ay1:30},w,h,legend,432,{ax:415,ay:12});
+  assert.ok(view.x0>=0&&view.y0>=0&&view.x1<=432&&view.y1<=432);
+  assert.ok(Math.abs((view.x1-view.x0)*view.A-w)<1e-7);
+  assert.ok(Math.abs((view.y1-view.y0)*view.A-h)<1e-7);
+  const p=view.pt(415,12);assert.ok(p.x>=0&&p.x<=w&&p.y>=0&&p.y<=h);
+ }
+});
+
+test('editable vector assets are loaded as base art while live overlay pins remain interactive',()=>{
+ const f=fixture();
+ f.ctx.Image=class{constructor(){this.complete=true;this.naturalWidth=this.naturalHeight=2160;}};
+ f.ctx.window.MANNA_LOCATION_MAP={grid:f.ctx.GEO_GRID.map(row=>row.slice())};
+ for(const [region,file] of [['overview','journey-overview.svg'],['egypt','egypt.svg'],['crossing','red-sea-crossing.svg'],['wilderness','wilderness.svg']]){
+  const asset=fs.readFileSync(new URL('../assets/maps/'+file,import.meta.url),'utf8');
+  assert.match(asset,/<svg [^>]*viewBox=/);assert.match(asset,/inkscape:groupmode="layer"/);
+  f.images.length=0;f.run(`mapRegion='${region}';drawMap()`);
+  assert.equal(f.images.length,1);assert.equal(f.images[0][0].src,'assets/maps/'+file);
+  if(region==='overview')assert.equal(f.ctx.mapHotspots.filter(p=>p.region).length,3);
+  if(region==='wilderness'){
+   assert.equal(f.images[0].length,9);
+   assert.equal(f.ctx.mapHotspots.filter(p=>p.kind==='camp').length,2);
+   assert.equal(f.ctx.mapHotspots.filter(p=>p.kind==='station').length,2);
+  }
+ }
+ // An imported biome edit overrides only the changed cell, rather than
+ // painting over every bit of user-authored SVG artwork.
+ f.ctx.GEO_GRID[4][5]='H';f.rects.length=0;f.run("mapRegion='wilderness';drawMap()");
+ assert.ok(f.rects.some(r=>typeof r.fill==='string'&&r.fill.startsWith('rgb(')));
+ const vite=fs.readFileSync(new URL('../vite.config.js',import.meta.url),'utf8');
+ assert.match(vite,/'assets\/maps'/);assert.match(vite,/revision\.update\(file\)/);
 });

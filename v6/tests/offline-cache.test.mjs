@@ -19,13 +19,13 @@ function harness({ network = async () => { throw Error('offline'); } } = {}) {
     ['manna-iso-old', new Map([[asset, 'old asset']])],
     [current, new Map([[asset, 'current asset'], [index, 'current index']])],
   ]);
-  const lookups = [];
+  const lookups = [], installed=[];
   let claimed = false;
   let skipped = false;
   vm.runInNewContext(source, {
     URL, location: { origin }, fetch: network,
     self: {
-      addEventListener: (name, handler) => handlers.set(name, handler),
+      registration:{scope:origin+"/manna/"},addEventListener: (name, handler) => handlers.set(name, handler),
       clients: { claim: async () => { claimed = true; } },
       skipWaiting: () => { skipped = true; },
     },
@@ -41,14 +41,14 @@ function harness({ network = async () => { throw Error('offline'); } } = {}) {
       open: async name => {
         if (!storage.has(name)) storage.set(name, new Map());
         return {
-          addAll: async () => {},
+          addAll: async entries=>installed.push(...entries),
           put: async (key, value) => storage.get(name).set(key.url ?? key, value),
         };
       },
     },
   });
   return {
-    storage, lookups,
+    storage, lookups, installed,
     get claimed() { return claimed; },
     get skipped() { return skipped; },
     async activate() {
@@ -113,4 +113,19 @@ test('new releases still wait for explicit player acceptance', async () => {
   assert.equal(h.skipped, false);
   h.message('SKIP_WAITING');
   assert.equal(h.skipped, true);
+});
+
+test('the offline worker ignores other projects on the same origin',()=>{
+ const h=harness();
+ assert.equal(h.fetch({url:origin+'/holy-week/index.html',mode:'navigate',method:'GET'}),undefined);
+});
+test('new release navigation does not overwrite a self-contained old offline shell',async()=>{
+ const fresh={ok:true,clone:()=>({text:async()=>'<meta name="manna-build" content="123456abcdef">'})};
+ const h=harness({network:async()=>fresh});
+ assert.equal(await h.fetch(request('index.html','navigate')),'current index');
+});
+test('first offline install has the map shell and explicit precache placeholder',async()=>{
+ const h=harness();await h.install();
+ assert.ok(h.installed.includes('./index.html')&&h.installed.includes('./assets/maps/wilderness.svg'));
+ assert.match(source,/const PRECACHE = \[\]/);
 });

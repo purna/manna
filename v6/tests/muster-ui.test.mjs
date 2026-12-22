@@ -108,3 +108,40 @@ test('history survives JSON round trips, skips invalid/future entries and preser
   assert.match(read('js/game/12-save.js'),/normalizeCollectionHistory\(data.collectionHistory,state.day\)/);
   assert.match(read('js/game/04-state.js'),/state.collectionHistory = \[\]/);
 });
+
+test('bulk mobile adjustments apply once per eligible tribe, respect capacity and Levi watch restriction',()=>{
+  const {ctx,state,$}=setup();
+  ctx.openDailyRoles(true);
+  assert.match($('mobileMusterTribe').innerHTML,/value="overview"/);
+  assert.match($('mobileMusterTribe').innerHTML,/value="Dan"/);
+  assert.match($('musterDetail').innerHTML,/data-bulk-role="wood"/);
+  assert.equal(ctx.changeBulkMusterRole('wood',1),2);
+  assert.equal(state.tribeRoles.Dan.wood,1);
+  assert.equal(state.tribeRoles.Levi.wood,1);
+  assert.equal(ctx.changeBulkMusterRole('watch',1),1);
+  assert.equal(state.tribeRoles.Dan.watch,1);
+  assert.equal(state.tribeRoles.Levi.watch,0);
+  assert.equal(ctx.changeBulkMusterRole('water',1),0);
+  assert.equal(ctx.changeBulkMusterRole('wood',-1),2);
+  assert.equal(ctx.changeBulkMusterRole('wood',-1),0);
+  state.day=7;
+  assert.equal(ctx.changeBulkMusterRole('manna',1),0);
+  assert.equal(ctx.changeBulkMusterRole('unknown',1),0);
+  assert.equal(ctx.changeBulkMusterRole('water',4),0);
+  ctx.selectMobileMusterTribe('Dan');
+  assert.match($('musterDetail').innerHTML,/Crews deployed/);
+  assert.equal($('mobileMusterTribe').value,'Dan');
+  ctx.selectMobileMusterTribe('overview');
+  assert.match($('musterDetail').innerHTML,/data-bulk-role="water"/);
+});
+
+test('forecast and exact history cells include localized labels for stacked mobile cards',()=>{
+  const {ctx,state,$}=setup();
+  ctx.openDailyRoles(true);
+  assert.match($('musterSupplies').innerHTML,/data-label="Incoming to camp"/);
+  assert.match($('musterSupplies').innerHTML,/data-label="Daily needs"/);
+  state.collectionHistory=[[1,2,3,4,5,6]];
+  ctx.selectMusterStoresView('history');
+  assert.match($('musterSupplies').innerHTML,/data-label="Days recorded"/);
+  assert.match($('musterSupplies').innerHTML,/data-label="Water"/);
+});

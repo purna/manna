@@ -4,7 +4,7 @@ The v6 Three.js scenes share a lazy glTF model cache in `js/building-models.js`.
 
 ## Current v6 runtime (0.6.0)
 
-The authoritative player entry is `v6/index.html`, with classic scripts in `js/game/00-story-*.js` and `01-boot-core.js` through `21-journey-tasks.js` loaded in dependency order. Vite copies assets and locale catalogues, rewrites classic script revisions, hashes the worker and builds `v6/dist`. The root build script stages the game directly in `dist/index.html`. The earlier module-based implementation notes below are historical.
+The authoritative player entry is `v6/index.html`, with classic scripts in `js/game/00-story-*.js` and `01-boot-core.js` through `24-reading.js` loaded in dependency order. Vite copies assets and locale catalogues, rewrites classic script revisions, hashes the worker and builds `v6/dist`. The root build script stages the game directly in `dist/index.html`. The earlier module-based implementation notes below are historical.
 
 | Responsibility | Current modules |
 |---|---|
@@ -16,6 +16,7 @@ The authoritative player entry is `v6/index.html`, with classic scripts in `js/g
 | Camera, rendering, controls | `02-engine.js`, `13-draw.js`, `14-entities.js`, `15-hud.js`, `16-input.js`, `17-overlays.js`, `18-loop.js` |
 | Geography / authoring | `js/location-map.js`, `js/location-map.json`, `js/journey-geography.js`, `js/terrain-scene.js`, `js/location-terrain-scenes.js`; selected route is cartographic, simulation coordinates remain stable |
 | Bilingual UI | `js/i18n.js`, `locales/locales.json`, EN/ES domain JSON; locale boot finishes before dynamic UI |
+| Reading accessibility | `24-reading.js`, `css/reading.css`, EN/ES `reading.json`; browser-local independent preferences, typography scale only in sheets, on-demand browser speech of visible text |
 | Saves and offline shell | `12-save.js`, existing browser save keys/rolling backup, versioned payload, `sw.js` Manna-owned cache namespace and revision |
 
 ### Game progression and terrain

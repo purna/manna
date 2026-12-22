@@ -686,7 +686,7 @@ function renderBattleOrders(panel,s){
      ${defending ? '' : `<button data-a="fireall">${t('Fire arrows: {x}', { x: s.fireAll ? t('on') : t('off') })}</button>`}${warningButton}` : defending ? warningButton : ''}</div></div>
     <div class="sg-actions">${defending
       ? (s.go ? '' : `<button class="go" data-a="launch">${t('Sound the horn')}</button>`)
-      : s.go ? `<button class="go" data-a="adv">${t('Advance all')}</button>` :
+      : s.go ? '' :
       `<button class="go" data-a="launch" ${deployed ? '' : 'disabled'}>${t('Sound the trumpet')}</button>`}
       ${defending ? '' : `<button data-a="retreat">${s.go ? t('Retreat') : t('Return to camp')}</button>`}</div>`;
   panel.querySelectorAll('[data-t] canvas').forEach(canvas => {

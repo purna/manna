@@ -14,7 +14,8 @@
     "terrain:import": "node scripts/import-terrain-scene.mjs import",
     "terrain:list": "node scripts/import-terrain-scene.mjs list",
     "terrain:remove": "node scripts/import-terrain-scene.mjs remove",
-    "test:viewer": "node --test examples/location/locations-terrain-wfc.test.mjs"
+    "test:viewer": "node --test examples/location/locations-terrain-wfc.test.mjs",
+    "build:chrome": "npm run build && node scripts/build-chrome-extension.mjs"
   },
   "dependencies": {
     "react": "^18.2.0",

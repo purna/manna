@@ -17,6 +17,7 @@ The following current status supersedes counts and baseline descriptions in the 
 | Terrain and scene authoring | Implemented, automated and isolated browser verified | 67 exportable scenes, 42 Numbers 33 sites, full WFC, coast lock, 0–8 heights, paint metadata, 5×5 visible game region window with 3×3 active simulation, importer conflict/anchor protection. Physical WebGL performance and nine editor-only camps remain. |
 | Geography and map | Implemented, tested | Illustrated full-panel maps, actual visits only, circular region navigation, Saudi/Midian default or Traditional Sinai, source-linked site descriptions. These are hypotheses, not proven coordinates. |
 | Localisation and HUD | Implemented, targeted browser verified | Both languages audited, dynamic UI translated, mini clock aligned right, Journey desktop/mobile completion messages confirmed. Continue long-run bilingual checks. |
+| Reading accessibility | Implemented | 100/120/140% panel text; English/Spanish optional read-aloud, normal/slow speed and preview. Browser/OS voices required. |
 | Build and offline | Implemented, local verified | v0.6.0 from v6 into flat dist/, correct Pages URL, scoped offline cache, worker-sensitive revision. Actual latest Pages deployment remains to be verified by owner after push. |
 | Balancing | Open; reproduced issue | Favourable 40-year fixture wins; mixed fixture fails day 1057, order 100→0 after 57 stolen units despite healthy camp. Next: proportional penalties, recovery/growth and strategy tests. |
 

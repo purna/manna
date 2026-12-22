@@ -198,5 +198,14 @@
   "Year {y}": "Año {y}",
   "Month {m}": "Mes {m}",
   "Y{y} M{m} D{d}": "A{y} M{m} D{d}",
-  "{n} game days recorded. Gaps indicate no recorded deliveries; older saves may have incomplete history.[one]": "{n} día de juego registrado. Los huecos indican entregas no registradas; las partidas antiguas pueden tener un historial incompleto."
+  "{n} game days recorded. Gaps indicate no recorded deliveries; older saves may have incomplete history.[one]": "{n} día de juego registrado. Los huecos indican entregas no registradas; las partidas antiguas pueden tener un historial incompleto.",
+  "Choose a tribe": "Elegir una tribu",
+  "All tribes · crew assignments": "Todas las tribus · asignación de cuadrillas",
+  "Each + or − adds or removes one crew per eligible tribe. Full tribes and restricted duties are skipped.": "Cada + o − añade o quita una cuadrilla por tribu elegible. Se omiten las tribus sin cuadrillas libres y las tareas restringidas.",
+  "Added one {role} crew to {n} tribes.": "Se añadió una cuadrilla de {role} a {n} tribus.",
+  "Removed one {role} crew from {n} tribes.": "Se retiró una cuadrilla de {role} de {n} tribus.",
+  "Add one {role} crew to {n} tribes": "Añadir una cuadrilla de {role} a {n} tribus",
+  "Remove one {role} crew from {n} tribes": "Quitar una cuadrilla de {role} de {n} tribus",
+  "Total crews": "Total de cuadrillas",
+  "{add} tribes can add · {remove} can remove": "{add} tribus pueden añadir · {remove} pueden quitar"
 }

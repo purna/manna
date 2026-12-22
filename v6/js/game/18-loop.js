@@ -14,7 +14,8 @@ function frame(ts){
   // Camp life only advances while the field is played: every UI panel
   // (camp, muster, report, pause, map …) freezes the world behind it.
   if (state.mode === 'playing') update(dt);
-  if (state.mode === 'map' && mapRegion === 'wilderness') drawMap();
+  // Map panels freeze the world; selection, hover, opening and resizing
+  // already redraw the static chart. Avoid repainting a full atlas every frame.
   draw(dt);
   requestAnimationFrame(frame);
 }
@@ -89,110 +90,37 @@ function boot(){
   paintTopIcons();
   updateKeycaps();
   requestAnimationFrame(frame);
-  if ('serviceWorker' in navigator && location.protocol !== 'file:'){
-    // Development (Vite serves /@vite/client) must never be controlled by the
-    // production PWA worker: unregister any leftovers and clear its caches,
-    // so hot reload and the dev server work untouched.
-    const isViteDev = !!document.querySelector('script[src="/@vite/client"]');
-    if (isViteDev){
-      navigator.serviceWorker.getRegistrations().then(async (regs) => {
-        if (!regs.length) return;
-        await Promise.all(regs.map(reg => reg.unregister()));
-        const keys = await caches.keys();
-        await Promise.all(keys.filter(k => k.indexOf('manna-iso') === 0).map(k => caches.delete(k)));
+  if('serviceWorker' in navigator&&['http:','https:'].includes(location.protocol)){
+    // Do not unregister or clear the storage of sibling projects sharing
+    // this origin. Dev hot reload may only remove this exact registration.
+    const scope=new URL('./',location.href).href;
+    const dev=!!document.querySelector('script[src="/@vite/client"]');
+    if(dev){
+      navigator.serviceWorker.getRegistration(scope).then(async reg=>{
+        if(!reg||reg.scope!==scope||!reg.active?.scriptURL.endsWith('/sw.js'))return;
+        await reg.unregister();
         location.reload();
-      }).catch(() => {});
-    } else {
-    let swUpdateAccepted = false;
-    // Backstop: if a previous Reload click somehow left a worker waiting,
-    // clear it on boot the same way the banner click does.
-    let swForceAccepted = false;
-    try {
-      const stamped = Number(localStorage.getItem('manna-sw-accept')) || 0;
-      if (stamped && Date.now() - stamped < 120000){
-        localStorage.removeItem('manna-sw-accept');
-        swForceAccepted = true;
-        if (navigator.serviceWorker.getRegistrations){
-          navigator.serviceWorker.getRegistrations()
-            .then((regs) => Promise.all(regs.map(r => r.unregister())))
-            .catch(() => {});
-        }
-      }
-    } catch (_) {}
-    navigator.serviceWorker.register('sw.js').catch(() => {});
-    // Prompt instead of silently restarting: when a waiting worker is
-    // installed, show the banner and skipWaiting only once the player accepts.
-    navigator.serviceWorker.getRegistration().then((reg) => {
-      if (!reg) return;
-      const announce = () => {
-        if (!reg.waiting || !navigator.serviceWorker.controller) return;
-        if (swForceAccepted){
-          try { reg.waiting.postMessage('SKIP_WAITING'); } catch (_) {}
-          setTimeout(() => {
-            navigator.serviceWorker.getRegistration().then((check) => {
-              if (check && check.waiting){
-                Promise.all([
-                  caches.keys().then((keys) => Promise.all(keys.filter(k => k.startsWith('manna-iso')).map(k => caches.delete(k)))),
-                  check.unregister(),
-                ]).catch(() => {}).finally(() => location.reload());
-              }
-            }).catch(() => {});
-          }, 1200);
-          return;
-        }
-        const box = $('swUpdate');
-        if (box) box.hidden = false;
-      };
-      announce();
-      reg.addEventListener('updatefound', () => {
-        const worker = reg.installing;
-        if (!worker) return;
-        worker.addEventListener('statechange', () => { if (worker.state === 'installed') announce(); });
+      }).catch(()=>{});
+    }else{
+      let hadController=!!navigator.serviceWorker.controller,accepted=false,reloading=false;
+      const reload=()=>{if(reloading)return;reloading=true;saveGame();location.reload()};
+      navigator.serviceWorker.addEventListener('controllerchange',()=>{
+        if(hadController||accepted)reload();
+        hadController=true; // first offline install does not interrupt play
       });
-      // The accept handler is bound once, outside of any promise timing, and
-      // always answers the click: hide the banner, tell the waiting worker to
-      // take over, then reload — with a fallback that re-asks the SW in case
-      // the first postMessage missed.
-      window.__acceptSwUpdate = () => {
-        if (swUpdateAccepted) return;
-        swUpdateAccepted = true;
-        const box = $('swUpdate');
-        if (box){ box.hidden = true; box.dataset.reloading = 'true'; }
-        // Decisive escape: drop the waiting worker and the versioned caches,
-        // so the reload is served fresh from the network. The new worker that
-        // registers afterwards installs into an empty slot and can never sit
-        // "waiting", so the banner cannot come back.
-        if (navigator.serviceWorker.getRegistrations){
-          navigator.serviceWorker.getRegistrations()
-            .then((regs) => Promise.all(regs.map(r => r.unregister())))
-            .catch(() => {});
-        } else {
-          navigator.serviceWorker.getRegistration()
-            .then((r) => { if (r) r.unregister(); })
-            .catch(() => {});
-        }
-        if (window.caches && caches.keys){
-          caches.keys()
-            .then((keys) => Promise.all(keys
-              .filter(k => k.indexOf('manna-iso') === 0)
-              .map(k => caches.delete(k))))
-            .catch(() => {});
-        }
-        setTimeout(() => location.reload(), 150);
-      };
-    }).catch(() => {});
-    // Delegated binding: works even if getRegistration() resolves late.
-    $('swUpdate')?.addEventListener('click', (e) => {
-      if (e.target && e.target.id === 'swReload') window.__acceptSwUpdate && window.__acceptSwUpdate();
-    });
-    navigator.serviceWorker.addEventListener('controllerchange', () => {
-      if (swUpdateAccepted) { location.reload(); return; }
-      // Another tab accepted the update and took control: this banner is
-      // stale, so put it away instead of leaving it on screen.
-      const box = $('swUpdate');
-      if (box && !box.hidden){ box.hidden = true; }
-    });
-    } // end production service-worker block
+      navigator.serviceWorker.register('sw.js',{scope:'./'}).then(reg=>{
+        const announce=()=>{if(reg.waiting&&navigator.serviceWorker.controller){const box=$('swUpdate');if(box)box.hidden=false;}};
+        announce();
+        reg.addEventListener('updatefound',()=>{const w=reg.installing;w?.addEventListener('statechange',()=>{if(w.state==='installed')announce()})});
+        window.__acceptSwUpdate=()=>{
+          if(accepted||!reg.waiting)return;accepted=true;
+          const box=$('swUpdate');if(box){box.hidden=true;box.dataset.reloading='true';}
+          reg.waiting.postMessage('SKIP_WAITING');
+          setTimeout(()=>{if(reg.waiting){reg.waiting.postMessage('SKIP_WAITING');accepted=false;announce();}},1800);
+        };
+      }).catch(err=>console.warn('Manna offline installation unavailable',err));
+      $('swUpdate')?.addEventListener('click',e=>{if(e.target?.id==='swReload')window.__acceptSwUpdate?.()});
+    }
   }
 }
 

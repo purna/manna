@@ -13,11 +13,13 @@ MANNA is a single-player, Exodus-inspired wilderness survival, settlement-manage
 
 **Current development build: v6 (game version 0.6.0).** The default Pages build exports the game directly to `dist/`, with no version subdirectory. The promotional landing page (`landing.html`), English and Spanish information pages, and trailer remain available separately. The public site will update only after a successful GitHub Pages deployment. The v5 source remains available for reference.
 
+**Share and install:** the game has landscape and portrait screenshot cards, Facebook/X sharing links, search metadata and a complete offline web-app cache. The normal site, a local unpacked Chrome extension, and a Facebook Instant Games upload candidate are built separately. See [installation and sharing](docs/INSTALL_AND_SHARE.md), [Chrome extension](extensions/chrome/README.md) and [Facebook packaging](docs/FACEBOOK_INSTANT_GAMES.md).
+
 ## Current game status
 
 | System | Current state |
 | --- | --- |
-| Wilderness campaign | A 40-year game calendar (3,360 game days), streamed 3D isometric terrain with a 5×5 visible region window (high-detail playable 3×3 plus a lower-detail outer ring), changing camp sites, high-resolution illustrated route map, Pillar of Cloud and Fire, and wilderness stations. The journey map reveals recorded camps and stations rather than future stops; choose the Saudi / Midian (default) or Traditional Sinai geographic interpretation in Settings. |
+| Wilderness campaign | A 40-year game calendar (3,360 game days), streamed 3D isometric terrain with a 5×5 visible region window (high-detail playable 3×3 plus a lower-detail outer ring), changing camp sites, full-panel editable SVG map artwork with live terrain, route and marker overlays, Pillar of Cloud and Fire, and wilderness stations. The journey map reveals recorded camps and stations rather than future stops; choose the Saudi / Midian (default) or Traditional Sinai geographic interpretation in Settings. |
 | Journey objectives | The Journey button opens a bilingual checklist of the current landmark and daily camp objectives, with live resource requirements, completion feedback, and recent confirmed task history. The system records actual outcomes without additional gameplay rewards or revealing future locations. |
 | Tribal and camp management | Daily crew assignments, finite local resources, provisions carried out of Egypt, manna and Sabbath rules unlocked at their story milestones, water requirements, household contributions, fatigue, morale, health and weekly camp conditions. |
 | Stores and construction | Projected Stores forecasts the next delivery and construction capacity. Five collection-history charts record actual manna, water, wood, stone and wool over the journey. Tents, pens, stores, sentry posts and towers support the camp. |
@@ -26,7 +28,7 @@ MANNA is a single-player, Exodus-inspired wilderness survival, settlement-manage
 | Named tactical encounters | Six encounters follow their story milestones: Rephidim, First Hormah, Arad, Jahaz, Edrei and Midian. First Hormah has its own foe ID; Jahaz and Edrei can both occur in the same month. Ordinary raids remain separate. |
 | Sanctuary and census | The camp begins with an ordinary assembly area. Tabernacle preparations, the complete sanctuary, priestly blessings and the first formal census appear only at their acknowledged narrative milestones. Population estimates are shown before the census. |
 | Localisation and saves | English/Spanish launch options, local browser saves, JSON import/export, rolling backups, retained pre-Chronicle save and compatibility with earlier saves. |
-| Terrain authoring | The [Locations Viewer v3](examples/location/) provides 67 sourced location/encounter cards, full terrain thumbnails, sea-locked 28×28 WFC generation, pan/rotate/zoom, voxel raise/lower brushes, 0–8 height levels, undo, individual JSON and all-scene ZIP export, with Egypt / Red Sea Crossing / Wilderness filters. Imported biome and elevation edits feed the game’s procedural terrain; water and fixed gameplay landmarks are protected. See [Examples and studies](#examples-and-studies) for the other working demos. |
+| Terrain authoring | The [Locations Viewer v3](examples/location/) provides 67 sourced location/encounter cards, full terrain thumbnails, sea-locked 40×40 WFC generation, pan/rotate/zoom, continuous raise/lower/smooth/sharpen and biome painting, graduated foothills and source-linked summits, 0–8 height levels, undo, individual JSON and all-scene ZIP export, with Egypt / Red Sea Crossing / Wilderness filters. Imported biome and elevation edits feed the game’s procedural terrain; water and fixed gameplay landmarks are protected. See [Examples and studies](#examples-and-studies) for the other working demos. |
 
 ## Development and verification
 
@@ -80,7 +82,7 @@ Working studies and authoring tools live in [`examples/`](examples/), each folde
 
 | Folder | What's inside |
 | --- | --- |
-| [Locations of the Journey · v3](examples/location/) | The terrain-authoring viewer: 67 sourced location/encounter cards, WFC terrain generation, voxel raise/lower brushes, pan/rotate/zoom, undo and JSON export for `npm run terrain:import`. Opens directly. |
+| [Locations of the Journey · v3](examples/location/) | The terrain-authoring viewer: 67 sourced location/encounter cards, WFC terrain generation, continuous raise/lower/smooth/sharpen and biome painting, graduated foothills and source-linked summits, pan/rotate/zoom, undo and JSON export for `npm run terrain:import`. Opens directly. |
 | [The Judgements](examples/judgements/) | The City Gate hearing engine and the [Mosaic Law study](examples/judgements/mosaic-law/) (613-commandment catalogue). |
 | [Judges at the City Gate — demo](examples/judgement/) | A standalone courtroom bench: sixteen petitions judged under Mosaic law, with covenant standing and judicial record. Opens directly. |
 | [Pillar of Cloud & Fire](examples/pillar/index.html) | The Exodus 13:21–22 pillar studies — [v3](examples/pillar/pillar_of_cloud_fire_exodus_13_21_22_v3.html) (current), plus v1/v2 and the original [Pillar of Fire](examples/pillar/Pillar%20of%20Fire.html) sketch. |

@@ -189,5 +189,14 @@
   "Year {y}": "Year {y}",
   "Month {m}": "Month {m}",
   "Y{y} M{m} D{d}": "Y{y} M{m} D{d}",
-  "{n} game days recorded. Gaps indicate no recorded deliveries; older saves may have incomplete history.[one]": "{n} game day recorded. Gaps indicate no recorded deliveries; older saves may have incomplete history."
+  "{n} game days recorded. Gaps indicate no recorded deliveries; older saves may have incomplete history.[one]": "{n} game day recorded. Gaps indicate no recorded deliveries; older saves may have incomplete history.",
+  "Choose a tribe": "Choose a tribe",
+  "All tribes · crew assignments": "All tribes · crew assignments",
+  "Each + or − adds or removes one crew per eligible tribe. Full tribes and restricted duties are skipped.": "Each + or − adds or removes one crew per eligible tribe. Full tribes and restricted duties are skipped.",
+  "Added one {role} crew to {n} tribes.": "Added one {role} crew to {n} tribes.",
+  "Removed one {role} crew from {n} tribes.": "Removed one {role} crew from {n} tribes.",
+  "Add one {role} crew to {n} tribes": "Add one {role} crew to {n} tribes",
+  "Remove one {role} crew from {n} tribes": "Remove one {role} crew from {n} tribes",
+  "Total crews": "Total crews",
+  "{add} tribes can add · {remove} can remove": "{add} tribes can add · {remove} can remove"
 }

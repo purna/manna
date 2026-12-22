@@ -1,0 +1,30 @@
+/* Reading accessibility changes typography, not the camera, map scale or HUD. */
+html[data-text-size="120"] .sheet { --manna-text-scale: 1.2; font-size: 1.2rem }
+html[data-text-size="140"] .sheet { --manna-text-scale: 1.4; font-size: 1.4rem }
+html:is([data-text-size="120"],[data-text-size="140"]) .sheet :is(p,h2,h3,h4,button,label,small,.settings-row,.option-title,.option-desc) { overflow-wrap: anywhere; }
+html:is([data-text-size="120"],[data-text-size="140"]) .sheet .settings-row > span { min-width: 0 }
+html:is([data-text-size="120"],[data-text-size="140"]) #eventChoices { max-height: 42dvh; overflow: auto; overscroll-behavior: contain; }
+.read-aloud-row { display:flex; justify-content:center; flex-wrap: wrap; gap:5px; margin:0 0 5px; }
+.read-aloud-row[hidden] { display:none }
+.read-aloud-row button { display:inline-flex; align-items:center; justify-content:center; gap:6px; min-height:34px; padding:4px 12px; font-size:calc(12px * var(--manna-text-scale,1)); }
+.read-aloud-row svg { width:16px;height:16px;flex:none }
+.read-aloud-row button[aria-pressed="true"] { background:#6c4d24; border-color:var(--gold) }
+#speechStatus:empty { display:none }
+#speechSampleRow[hidden], #speechSpeedRow[hidden] { display:none }
+@media(max-width:500px){
+  html:is([data-text-size="120"],[data-text-size="140"]) .sheet .settings-row { flex-wrap:wrap }
+  html:is([data-text-size="120"],[data-text-size="140"]) .sheet .settings-row > span:first-child { flex:1 1 55% }
+}
+@media(max-height:470px){
+  html:is([data-text-size="120"],[data-text-size="140"]) .overlay > .sheet:has(> .panel-body) { overflow:auto }
+  html:is([data-text-size="120"],[data-text-size="140"]) .sheet > .panel-body { flex:1 0 auto; min-height:6rem; max-height:55dvh }
+}
+.read-aloud-row [data-reading-status] { flex: 1 0 100%; color:var(--dim); font-size:calc(11px * var(--manna-text-scale,1)); }
+.read-aloud-row [data-reading-status]:empty { display:none }
+/* Keep the reading area usable on a small phone even at the largest setting. */
+@media(max-width:500px){
+  html:is([data-text-size="120"],[data-text-size="140"]) #gateOverlay .sheet > h2 { font-size:clamp(21px, 6vw, 27px); line-height:1.2 }
+  html:is([data-text-size="120"],[data-text-size="140"]) #gateOverlay .sheet > .kicker { font-size:12px; letter-spacing:.13em }
+  html:is([data-text-size="120"],[data-text-size="140"]) #gateOverlay .cgw-rail span { white-space:normal; overflow-wrap:anywhere; font-size:11px; line-height:1.2 }
+  html:is([data-text-size="120"],[data-text-size="140"]) #gateOverlay .cgw-chip { white-space:normal; overflow-wrap:anywhere; min-width:0; font-size:12px }
+}

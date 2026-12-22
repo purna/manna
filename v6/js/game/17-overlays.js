@@ -184,7 +184,18 @@ $('musterDetail').addEventListener('click', (e) => {
   renderRoleMuster();
   $("muster-panel-cases")?.focus({preventScroll:true});
 });
+$('mobileMusterTribe').addEventListener('change',e=>selectMobileMusterTribe(e.target.value));
 $('rolesOverlay').addEventListener('click', e => {
+  const bulk=e.target.closest('[data-bulk-role]');
+  if(bulk){
+    const {bulkRole:key,bulkDelta:delta}=bulk.dataset;
+    if(!bulk.disabled){
+      changeBulkMusterRole(key,Number(delta));
+      const selector='[data-bulk-role="'+key+'"]:not(:disabled)';
+      ($('musterDetail').querySelector(selector+'[data-bulk-delta="'+delta+'"]')||$('musterDetail').querySelector(selector)||$('mobileMusterTribe')).focus({preventScroll:true});
+    }
+    return;
+  }
   const waterChoice = e.target.closest('[data-water-choice]');
   if (waterChoice){ resolveCampWaterChoice(waterChoice.dataset.waterChoice); return; }
   const priority = e.target.closest('[data-crew-priority]');
@@ -217,6 +228,9 @@ $('rolesOverlay').addEventListener('click', e => {
       const on = chip === roleHead && list?.dataset.role === role;
       chip.classList.toggle('spot', on);
       chip.setAttribute('aria-pressed', String(on));
+    }
+    if(list?.dataset.role && matchMedia('(max-width:900px)').matches){
+      $('musterDetail').querySelector('[data-mobile-role="'+role+'"]')?.scrollIntoView({block:'nearest',behavior:state.reducedMotion?'auto':'smooth'});
     }
     e.stopPropagation();
     return;

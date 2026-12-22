@@ -431,7 +431,39 @@ function drawAtlasLandmark(ctx, region, x, y, scale, detailed=false){
 /* A single borderless geographic-style atlas. The coastline and route are
    schematic interpretations of the map_04 chart, not a surveyed Exodus route.
    Illustrations are painted as inked symbols over continuous land/sea washes. */
-function drawAtlas(ctx,w,h){
+/* Editable SVG base artwork. Keep translation, route progress, combat
+   markers, compass and hit tests on the canvas above it. If an asset is
+   unavailable, the original cartographic generator remains a fallback. */
+const MAP_ART_FILES={overview:'journey-overview.svg',egypt:'egypt.svg',crossing:'red-sea-crossing.svg',wilderness:'wilderness.svg'};
+const MAP_ART_IMAGES=new Map();
+function mapArtwork(region){
+  if(typeof Image==='undefined'||!MAP_ART_FILES[region])return null;
+  if(!MAP_ART_IMAGES.has(region)){
+    const img=new Image();
+    MAP_ART_IMAGES.set(region,img);
+    img.onload=()=>{
+      if(typeof state==='undefined')return;
+      if(state.mode==='map')drawMap();
+      else if(state.mode==='about')renderJourneyMap();
+    };
+    img.src='assets/maps/'+MAP_ART_FILES[region];
+  }
+  const img=MAP_ART_IMAGES.get(region);
+  return img.complete&&img.naturalWidth>0?img:null;
+}
+function drawTerrainArtwork(ctx,view,w,h){
+  const img=mapArtwork('wilderness');if(!img)return false;
+  const world=GEO_CELLS*GEO_CELL;
+  ctx.drawImage(img,view.x0/world*img.naturalWidth,view.y0/world*img.naturalHeight,
+    (view.x1-view.x0)/world*img.naturalWidth,(view.y1-view.y0)/world*img.naturalHeight,0,0,w,h);
+  return true;
+}
+function terrainArtworkChanged(cx,cz){
+  const base=window.MANNA_LOCATION_MAP?.grid;
+  return !base||base[cz]?.[cx]!==GEO_GRID[cz]?.[cx];
+}
+function drawAtlas(ctx,w,h,baseOnly=false){
+  const artwork=!baseOnly&&mapArtwork(mapRegion),paintBase=!artwork;
   const px = x => w*x/100, py = y => h*y/100;
   const unit = Math.max(.74, Math.min(1.6, Math.min(w/650,h/460)));
   function outline(points, fill, stroke='#90795d', width=1){
@@ -447,6 +479,7 @@ function drawAtlas(ctx,w,h){
     ctx.fillStyle=g;ctx.fillRect(-1,-1,2,2);ctx.restore();
   }
   function label(x,y,text,size=12,color='#765c44',italic=false){
+    if(baseOnly)return;
     ctx.font=`${italic?'italic ':''}600 ${size*unit}px Georgia, serif`;
     ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=color;
     ctx.fillText(t(text),px(x),py(y));
@@ -507,10 +540,12 @@ function drawAtlas(ctx,w,h){
   }
   const groups=(points,kind)=>points.forEach(([x,y,z],i)=>glyph(x,y,z,kind,i+1));
   const route=(points)=>{
+    if(baseOnly)return;
     ctx.save();ctx.strokeStyle='rgba(246,232,202,.9)';ctx.lineWidth=5*unit;outline(points,null,ctx.strokeStyle,5);
     ctx.setLineDash([5*unit,4*unit]);outline(points,null,'#a55132',2.4);ctx.restore();
   };
   function dot(x,y,name,region){
+    if(baseOnly)return;
     const r=(region?12:4.5)*unit;
     ctx.beginPath();ctx.arc(px(x),py(y),r+3*unit,0,6.28);ctx.fillStyle='rgba(241,225,183,.68)';ctx.fill();
     ctx.beginPath();ctx.arc(px(x),py(y),r,0,6.28);ctx.fillStyle=region?'#b45230':'#9a6738';ctx.fill();ctx.lineWidth=1.8*unit;ctx.strokeStyle='#fae8c9';ctx.stroke();
@@ -525,8 +560,10 @@ function drawAtlas(ctx,w,h){
   }
 
   ctx.save();
-  ctx.fillStyle='#e9d8b8';ctx.fillRect(0,0,w,h);
+  if(artwork)ctx.drawImage(artwork,0,0,w,h);
+  else{ctx.fillStyle='#e9d8b8';ctx.fillRect(0,0,w,h);}
   if(mapRegion==='overview'){
+    if(paintBase){
     // East Mediterranean, Egyptian delta, the Sinai triangle and both gulfs.
     // Coastline is deliberately generalised to avoid implying a known route.
     outline([[0,0],[100,0],[100,18],[90,19],[84,27],[79,41],[70,48],[63,52],[52,63],[47,78],[40,96],[32,100],[0,100]],'#e9d8b7',null);
@@ -547,6 +584,7 @@ function drawAtlas(ctx,w,h){
     groups([[39,51,8],[51,41,10],[61,57,9],[77,77,10],[93,55,11],[94,88,8]],'dune');
     groups([[53,54,9],[66,43,8],[77,45,9]],'oasis');
     groups([[32,10,11],[47,16,12],[63,17,12],[72,9,11],[47,83,8],[55,90,9],[69,72,6],[70,93,8]],'wave');
+    }
     label(56,13,'Mediterranean Sea',13,'#638582',true);
     label(30,56,'Nile Delta',11);
     label(49,71,'Gulf of Suez',10,'#64847e',true);
@@ -571,6 +609,7 @@ function drawAtlas(ctx,w,h){
     dot(...crossing,MAP_REGIONS.crossing.name,'crossing');
     dot(...wilderness,MAP_REGIONS.wilderness.name,'wilderness');
   } else if(mapRegion==='egypt'){
+    if(paintBase){
     // A larger continuous Nile delta chart with canals, fields and cities.
     outline([[0,0],[100,0],[100,15],[87,22],[72,18],[60,26],[49,19],[34,24],[14,17],[0,23]],'#c0d1cc');
     wash(42,27,31,23,'rgba(119,154,93,.48)');wash(51,57,23,20,'rgba(124,161,93,.32)');
@@ -594,10 +633,12 @@ function drawAtlas(ctx,w,h){
     groups([[83,33,14],[89,49,16],[79,76,14],[93,82,17],[64,91,12]],'dune');
     groups([[91,29,13],[88,59,12],[76,88,12]],'hill');
     groups([[35,10,12],[56,11,12],[74,7,12],[89,12,12]],'wave');
+    }
     label(67,9,'Mediterranean Sea',13,'#638582',true);label(34,30,'Nile Delta',13);
     route([[43,36],[49,45],[57,50],[64,57],[72,63],[82,59],[95,52]]);
     dot(43,36,'Rameses');dot(72,63,'Succoth');
   } else {
+    if(paintBase){
     // A broad coastal chart. Opposite shores, rippled water and an illustrated
     // dry route through it; no exact location is implied by the geometry.
     ctx.fillStyle='#c0d1cc';ctx.fillRect(0,0,w,h);
@@ -615,10 +656,12 @@ function drawAtlas(ctx,w,h){
       const x=48+i*9+(j%2)*1.5,y=9+j*6;glyph(x,y,10,'wave',j*3+i);
       glyph(x,y+61,10,'wave',31+j*3+i);
     }
+    }
     label(55,15,'Red Sea Crossing',13,'#577b79',true);
     route([[28,52],[40,51],[48,50],[57,48],[65,50],[73,51],[89,51]]);
     dot(28,52,'Egyptian shore');dot(57,48,'Dry crossing');dot(89,51,'Far shore');
   }
+  if(baseOnly){ctx.restore();return;}
   // Fine parchment flecks, ink frame and compass keep the chart tactile.
   ctx.fillStyle='rgba(107,77,45,.065)';
   for(let i=0;i<900;i++)ctx.fillRect((isoHash(i,133)*w)|0,(isoHash(i,171)*h)|0,1*unit,1*unit);
@@ -767,27 +810,39 @@ function isoVisitText(d){
 /* Names are laid around their pins so nothing overlaps: each candidate spot
    is measured against the labels and markers already placed, and the first
    clear one wins. block() reserves space for a pin or dot itself. */
-function isoLabelPlacer(mg){
+function isoLabelPlacer(mg,bounds=null){
   const placed = [];
   const hits = (rx, ry, w, h) => placed.some(r => rx < r.x2 && r.x1 < rx+w && ry < r.y2 && r.y1 < ry+h);
   return {
     block(x, y, w, h){ placed.push({ x1:x, y1:y, x2:x+w, y2:y+h }); },
     place(x, y, text, bold){
       mg.font = (bold ? '600 9.5px' : '600 9px') + ' Cinzel, Georgia, serif';
-      const w = mg.measureText(text).width + 4, h = 11;
+      if(bounds&&(x<bounds.left-8||x>bounds.right+8||y<bounds.top-8||y>bounds.bottom+8))return false;
+      const maxWidth=bounds?Math.min(180,Math.max(65,(bounds.right-bounds.left)*.50)):Infinity;
+      let lines=[text];
+      if(mg.measureText(text).width>maxWidth){
+        lines=[];let line='';
+        for(const word of String(text).split(/\s+/)){
+          const next=line?line+' '+word:word;
+          if(line&&mg.measureText(next).width>maxWidth){lines.push(line);line=word;}else line=next;
+        }
+        if(line)lines.push(line);
+      }
+      const w=Math.min(maxWidth,Math.max(...lines.map(line=>mg.measureText(line).width)))+4,h=11*lines.length;
       const tries = [
         { dx:  7, dy: -15, al: 'left'  }, { dx:  7, dy:  1, al: 'left'  },
         { dx: -7, dy: -15, al: 'right' }, { dx: -7, dy:  1, al: 'right' },
         { dx:  0, dy: -23, al: 'center'}, { dx:  0, dy:  7, al: 'center'},
-        { dx:  0, dy: -34, al: 'center'}
+        { dx:  0, dy: -34, al: 'center'}, { dx:0,dy:h+10,al:'center'}, {dx:7,dy:h+8,al:'left'}, {dx:-7,dy:h+8,al:'right'}
       ];
       for (const t of tries){
         const rx = t.al === 'left' ? x+t.dx : t.al === 'right' ? x+t.dx-w : x-w/2;
         const ry = y+t.dy-h+3;
+        if (bounds&&(rx<bounds.left||ry<bounds.top||rx+w>bounds.right||ry+h>bounds.bottom))continue;
         if (hits(rx, ry, w, h)) continue;
         placed.push({ x1:rx, y1:ry, x2:rx+w, y2:ry+h });
         mg.textAlign = t.al;
-        mg.fillText(text, x+t.dx, y+t.dy);
+        lines.forEach((line,i)=>mg.fillText(line,x+t.dx,y+t.dy-(lines.length-1-i)*11,maxWidth));
         return true;
       }
       return false;
@@ -854,6 +909,102 @@ function mapCanvasSize(c){
   const logicalW=Math.max(430,cw), logicalH=logicalW*ch/cw;
   return {logicalW,logicalH, legendSpace: window.matchMedia?.('(max-width:520px)').matches?0:logicalW*.26};
 }
+/* Fit the important pins within an inset safe area, but draw every
+   geographic cell visible through the full canvas. The legend is an overlay,
+   not a blank column of map. Keep one uniform scale and clamp to the world. */
+function fitMapViewport(bounds,w,h,legendSpace,worldSize,focus=null,padX=20,padY=35){
+  const safeLeft=Math.min(w*.48,legendSpace+padX),safeRight=Math.max(safeLeft+1,w-padX);
+  const safeTop=Math.min(h*.36,padY),safeBottom=Math.max(safeTop+1,h-padY);
+  const contentScale=Math.min((safeRight-safeLeft)/Math.max(1,bounds.ax1-bounds.ax0),(safeBottom-safeTop)/Math.max(1,bounds.ay1-bounds.ay0));
+  const coverScale=Math.max(w/worldSize,h/worldSize);
+  const A=Math.max(coverScale,contentScale*(focus?1.65:1));
+  const desiredX=focus?.ax??(bounds.ax0+bounds.ax1)/2,desiredY=focus?.ay??(bounds.ay0+bounds.ay1)/2;
+  const clampOrigin=(n,max)=>Math.max(0,Math.min(Math.max(0,max),n));
+  const x0=clampOrigin(desiredX-(safeLeft+safeRight)/2/A,worldSize-w/A);
+  const y0=clampOrigin(desiredY-(safeTop+safeBottom)/2/A,worldSize-h/A);
+  const pt=(ax,ay)=>({x:(ax-x0)*A,y:(ay-y0)*A});
+  return {A,pt,x0,y0,x1:Math.min(worldSize,x0+w/A),y1:Math.min(worldSize,y0+h/A)};
+}
+function chartVisibleCells(view,cell,n){
+  return {cx0:Math.max(0,Math.floor(view.x0/cell)),cx1:Math.min(n-1,Math.ceil(view.x1/cell)-1),
+    cz0:Math.max(0,Math.floor(view.y0/cell)),cz1:Math.min(n-1,Math.ceil(view.y1/cell)-1)};
+}
+// Geographic ink is a live overlay on every map that uses wilderness.svg.
+// This keeps coastlines and symbols in sync with authored terrain imports.
+function drawGeographyDetail(mg,view,inkScale=1){
+  const {A,pt}=view,{cx0,cx1,cz0,cz1}=chartVisibleCells(view,GEO_CELL,GEO_CELLS);
+  const isWaterCode=c=>c==='S'||c==='s';
+  // The coastline: ink along every land/water edge.
+  mg.strokeStyle = '#8c755d'; mg.lineWidth = 1.25*inkScale; mg.lineCap = 'round'; mg.beginPath();
+  for (let cz = cz0; cz <= cz1; cz++){
+    for (let cx = cx0; cx <= cx1; cx++){
+      const code = GEO_GRID[cz][cx], wet = isWaterCode(code);
+      const a0 = cx*GEO_CELL, b0 = cz*GEO_CELL, s = GEO_CELL*A;
+      const p0 = pt(a0,b0);
+      const nb = (dx,dz) => {
+        const nx = cx+dx, nz = cz+dz;
+        if (nx<0||nz<0||nx>=GEO_CELLS||nz>=GEO_CELLS) return true;
+        return isWaterCode(GEO_GRID[nz][nx]);
+      };
+      const seg = (x1,y1,x2,y2,dx,dz) => {
+        if (wet === nb(dx,dz)) return;
+        mg.moveTo(p0.x+x1, p0.y+y1); mg.lineTo(p0.x+x2, p0.y+y2);
+      };
+      seg(0,0,s,0, 0,-1); seg(s,0,s,s, 1,0); seg(s,s,0,s, 0,1); seg(0,s,0,0, -1,0);
+    }
+  }
+  mg.stroke();
+
+  // Terrain glyphs, kept sparse so the washes carry the geography.
+  for (let cz = cz0; cz <= cz1; cz++){
+    for (let cx = cx0; cx <= cx1; cx++){
+      const code = GEO_GRID[cz][cx], L = GEO.legend[code] || GEO.legend.D;
+      const h = isoHash(cx*3+1, cz*5+2), h2 = isoHash(cx*5+3, cz*2+1);
+      const a0 = cx*GEO_CELL, b0 = cz*GEO_CELL, s = GEO_CELL*A;
+      const mid = pt(a0+GEO_CELL/2, b0+GEO_CELL/2);
+      if (code === 'M' && h < .62){
+        // Mountain: light west face, shadowed east face, snow cap on the heroes.
+        const mw2 = s*(.3+h2*.14), mh2 = s*(.26+h*.2);
+        mg.fillStyle = 'rgba(155,127,100,.85)';
+        mg.beginPath(); mg.moveTo(mid.x, mid.y-mh2); mg.lineTo(mid.x-mw2, mid.y+mh2*.45); mg.lineTo(mid.x, mid.y+mh2*.45); mg.closePath(); mg.fill();
+        mg.fillStyle = 'rgba(110,86,65,.78)';
+        mg.beginPath(); mg.moveTo(mid.x, mid.y-mh2); mg.lineTo(mid.x+mw2, mid.y+mh2*.45); mg.lineTo(mid.x, mid.y+mh2*.45); mg.closePath(); mg.fill();
+        if (h < .3){
+          mg.fillStyle = 'rgba(244,234,217,.9)';
+          mg.beginPath(); mg.moveTo(mid.x, mid.y-mh2); mg.lineTo(mid.x-mw2*.28, mid.y-mh2*.42); mg.lineTo(mid.x+mw2*.28, mid.y-mh2*.42); mg.closePath(); mg.fill();
+        }
+      } else if (code === 'H' && h < .55){
+        mg.strokeStyle = 'rgba(160,132,100,.6)'; mg.lineWidth = 1*inkScale;
+        mg.beginPath(); mg.arc(mid.x, mid.y+s*.1, s*.15, Math.PI*1.08, Math.PI*1.92); mg.stroke();
+      } else if (code === 'K' && h < .7){
+        // Dune ripples: two stacked S-curves of the same hand.
+        mg.strokeStyle = 'rgba(176,139,99,.66)'; mg.lineWidth = 1.1*inkScale; mg.lineCap = 'round';
+        const w = s*.34;
+        mg.beginPath(); mg.moveTo(mid.x-w, mid.y-w*.3); mg.quadraticCurveTo(mid.x-w*.45, mid.y-w*.72, mid.x, mid.y-w*.3); mg.quadraticCurveTo(mid.x+w*.45, mid.y-w*.72+ .0, mid.x+w, mid.y-w*.3);
+        mg.moveTo(mid.x-w*.66, mid.y+w*.28); mg.quadraticCurveTo(mid.x-w*.2, mid.y, mid.x+w*.1, mid.y+w*.28); mg.quadraticCurveTo(mid.x+w*.5, mid.y+w*.5, mid.x+w*.85, mid.y+w*.28);
+        mg.stroke();
+      } else if (code === 'C' && h < .5){
+        mg.fillStyle = 'rgba(101,124,83,.5)';
+        mg.beginPath(); mg.arc(mid.x-s*.13, mid.y+s*.06, s*.06, 0, 6.28); mg.arc(mid.x+s*.12, mid.y-s*.02, s*.05, 0, 6.28); mg.fill();
+      } else if (code === 'O' && h < .8){
+        mg.strokeStyle = 'rgba(58,122,98,.75)'; mg.lineWidth = 1.1*inkScale;
+        mg.fillStyle = 'rgba(58,122,98,.22)';
+        mg.beginPath(); mg.arc(mid.x, mid.y, s*.16, 0, 6.28); mg.fill(); mg.stroke();
+        mg.fillStyle = 'rgba(101,124,83,.8)';
+        mg.beginPath(); mg.arc(mid.x-s*.05, mid.y+s*.02, s*.05, 0, 6.28); mg.arc(mid.x+s*.07, mid.y+s*.06, s*.04, 0, 6.28); mg.fill();
+      } else if (code === 'G' && h < .3){
+        mg.strokeStyle = 'rgba(122,144,86,.5)'; mg.lineWidth = .9*inkScale;
+        mg.beginPath(); mg.moveTo(mid.x-s*.14, mid.y+s*.1); mg.lineTo(mid.x-s*.08, mid.y-s*.06);
+        mg.moveTo(mid.x+s*.1, mid.y+s*.12); mg.lineTo(mid.x+s*.04, mid.y-s*.02); mg.stroke();
+      } else if ((code === 'S' || code === 's') && h > .8){
+        mg.strokeStyle = code === 'S' ? 'rgba(150,172,168,.7)' : 'rgba(90,120,116,.55)'; mg.lineWidth = 1*inkScale;
+        mg.beginPath(); mg.moveTo(mid.x-s*.2, mid.y); mg.quadraticCurveTo(mid.x-s*.1, mid.y-s*.08, mid.x, mid.y);
+        mg.quadraticCurveTo(mid.x+s*.1, mid.y+s*.08, mid.x+s*.2, mid.y); mg.stroke();
+      }
+    }
+  }
+
+}
 function drawMap(){
   const c = $('mapCanvas');
   const mg = c.getContext('2d');
@@ -917,10 +1068,12 @@ function drawMap(){
     ax0 = Math.min(ax0, ax); ax1 = Math.max(ax1, ax);
     ay0 = Math.min(ay0, ay); ay1 = Math.max(ay1, ay);
   }
+  if(mapPurpose==='attack') for(const passage of MAP_PASSAGES){const p=mapPassagePoint(passage);if(p)include(p);}
   const selection = mapSelection;
   const selectedSite = selection?.kind === 'camp' ? state.campSites?.[selection.i]
     : selection?.kind === 'foe' ? foeCamps[selection.i] : null;
   const focus = selection?.kind === 'station' ? STATIONS[selection.i]
+    : selection?.kind === 'halt' ? (window.MANNA_ROUTE?.halts||[])[selection.i]
     : selection?.kind === 'passage' ? mapPassagePoint(MAP_PASSAGES[selection.i])
     : selectedSite ? {ax:absOf(selectedSite.x,windowGX), ay:absOf(selectedSite.y,windowGZ)}
     : selection?.kind === 'camp' ? {ax:campAX,ay:campAY} : null;
@@ -930,21 +1083,17 @@ function drawMap(){
   }
   ax0 -= 26; ax1 += 26; ay0 -= 26; ay1 += 26;
 
-  const zoom = focus ? 1.9 : 1;
-  const A = zoom * Math.min((mw-legendSpace-42)/Math.max(1,(ax1-ax0)), (mh-96)/Math.max(1,(ay1-ay0)));
-  const chartCenterX = (legendSpace + mw)/2;
-  let ox = chartCenterX - (ax1-ax0)*A/2;
-  let oy = (mh - (ay1-ay0)*A)/2;
-  /* Flat cartographic projection, as in the map_04 atlas example: north up,
-     one chart unit per 100 m cell. Markers may still pass an elevation —
-     it is ignored, the chart is ink on parchment, not relief. */
-  const pt = (ax, ay) => ({ x: ox + (ax-ax0)*A, y: oy + (ay-ay0)*A });
-  if (focus){
-    const target = pt(focus.ax, focus.ay);
-    ox += chartCenterX-target.x;
-    oy += mh/2-target.y;
+  const view=fitMapViewport({ax0,ax1,ay0,ay1},mw,mh,legendSpace,GEO_CELLS*GEO_CELL,focus,20,36);
+  const {A,pt}=view;
+  const labelNb=isoLabelPlacer(mg,{left:10,right:mw-10,top:12,bottom:mh-40});
+  // Reserve the actual panel overlay/compass. On mobile the legend sits
+  // below the map, so every part of the canvas can carry labels.
+  if(legendSpace){
+    const mapRect=c.getBoundingClientRect(),legendRect=$('mapLegend')?.getBoundingClientRect?.();
+    const legendHeight=legendRect&&legendRect!==mapRect?Math.min(mh,legendRect.height*mh/Math.max(1,mapRect.height)+12):mh*.82;
+    labelNb.block(0,0,legendSpace,legendHeight);
   }
-  const labelNb = isoLabelPlacer(mg);
+  labelNb.block(mw-77,8,70,80);
   // Moses' dot is known before the labels are laid: reserve its place.
   {
     const mq = pt(mAX, mAY, isoCellElev(mAX, mAY));
@@ -955,16 +1104,16 @@ function drawMap(){
     if (cx<0 || cz<0 || cx>=GEO_CELLS || cz>=GEO_CELLS) return 0;
     return ISO_ELEV[GEO_GRID[cz][cx]] ?? ISO_ELEV.D;
   };
-  const cx0 = Math.max(0, Math.floor(ax0/GEO_CELL)), cx1 = Math.min(GEO_CELLS-1, Math.ceil(ax1/GEO_CELL));
-  const cz0 = Math.max(0, Math.floor(ay0/GEO_CELL)), cz1 = Math.min(GEO_CELLS-1, Math.ceil(ay1/GEO_CELL));
+  const {cx0,cx1,cz0,cz1}=chartVisibleCells(view,GEO_CELL,GEO_CELLS);
 
   // The geography, flat on the parchment: a pale wash per 100 m cell, a
   // bronze coast where land meets water, and sparse hand-cut glyphs — dune
   // ripples, hachured hills, two-face mountain peaks, oasis rings — after
   // the Bronze-Age atlas example.
-  const isWaterCode = c => c === 'S' || c === 's';
+  const terrainArt=drawTerrainArtwork(mg,view,mw,mh);
   for (let cz = cz0; cz <= cz1; cz++){
     for (let cx = cx0; cx <= cx1; cx++){
+      if(terrainArt&&!terrainArtworkChanged(cx,cz))continue;
       const code = GEO_GRID[cz][cx];
       const a0 = cx*GEO_CELL, b0 = cz*GEO_CELL, s = GEO_CELL*A;
       const p0 = pt(a0,b0);
@@ -972,75 +1121,7 @@ function drawMap(){
       mg.fillRect(p0.x, p0.y, s+.6, s+.6);
     }
   }
-  // The coastline: ink along every land/water edge.
-  mg.strokeStyle = '#8c755d'; mg.lineWidth = 1.25; mg.lineCap = 'round'; mg.beginPath();
-  for (let cz = cz0; cz <= cz1; cz++){
-    for (let cx = cx0; cx <= cx1; cx++){
-      const code = GEO_GRID[cz][cx], wet = isWaterCode(code);
-      const a0 = cx*GEO_CELL, b0 = cz*GEO_CELL, s = GEO_CELL*A;
-      const p0 = pt(a0,b0);
-      const nb = (dx,dz) => {
-        const nx = cx+dx, nz = cz+dz;
-        if (nx<0||nz<0||nx>=GEO_CELLS||nz>=GEO_CELLS) return true;
-        return isWaterCode(GEO_GRID[nz][nx]);
-      };
-      const seg = (x1,y1,x2,y2,dx,dz) => {
-        if (wet === nb(dx,dz)) return;
-        mg.moveTo(p0.x+x1, p0.y+y1); mg.lineTo(p0.x+x2, p0.y+y2);
-      };
-      seg(0,0,s,0, 0,-1); seg(s,0,s,s, 1,0); seg(s,s,0,s, 0,1); seg(0,s,0,0, -1,0);
-    }
-  }
-  mg.stroke();
-
-  // Terrain glyphs, kept sparse so the washes carry the geography.
-  for (let cz = cz0; cz <= cz1; cz++){
-    for (let cx = cx0; cx <= cx1; cx++){
-      const code = GEO_GRID[cz][cx], L = GEO.legend[code] || GEO.legend.D;
-      const h = isoHash(cx*3+1, cz*5+2), h2 = isoHash(cx*5+3, cz*2+1);
-      const a0 = cx*GEO_CELL, b0 = cz*GEO_CELL, s = GEO_CELL*A;
-      const mid = pt(a0+GEO_CELL/2, b0+GEO_CELL/2);
-      if (code === 'M' && h < .62){
-        // Mountain: light west face, shadowed east face, snow cap on the heroes.
-        const mw2 = s*(.3+h2*.14), mh2 = s*(.26+h*.2);
-        mg.fillStyle = 'rgba(155,127,100,.85)';
-        mg.beginPath(); mg.moveTo(mid.x, mid.y-mh2); mg.lineTo(mid.x-mw2, mid.y+mh2*.45); mg.lineTo(mid.x, mid.y+mh2*.45); mg.closePath(); mg.fill();
-        mg.fillStyle = 'rgba(110,86,65,.78)';
-        mg.beginPath(); mg.moveTo(mid.x, mid.y-mh2); mg.lineTo(mid.x+mw2, mid.y+mh2*.45); mg.lineTo(mid.x, mid.y+mh2*.45); mg.closePath(); mg.fill();
-        if (h < .3){
-          mg.fillStyle = 'rgba(244,234,217,.9)';
-          mg.beginPath(); mg.moveTo(mid.x, mid.y-mh2); mg.lineTo(mid.x-mw2*.28, mid.y-mh2*.42); mg.lineTo(mid.x+mw2*.28, mid.y-mh2*.42); mg.closePath(); mg.fill();
-        }
-      } else if (code === 'H' && h < .55){
-        mg.strokeStyle = 'rgba(160,132,100,.6)'; mg.lineWidth = 1;
-        mg.beginPath(); mg.arc(mid.x, mid.y+s*.1, s*.15, Math.PI*1.08, Math.PI*1.92); mg.stroke();
-      } else if (code === 'K' && h < .7){
-        // Dune ripples: two stacked S-curves of the same hand.
-        mg.strokeStyle = 'rgba(176,139,99,.66)'; mg.lineWidth = 1.1; mg.lineCap = 'round';
-        const w = s*.34;
-        mg.beginPath(); mg.moveTo(mid.x-w, mid.y-w*.3); mg.quadraticCurveTo(mid.x-w*.45, mid.y-w*.72, mid.x, mid.y-w*.3); mg.quadraticCurveTo(mid.x+w*.45, mid.y-w*.72+ .0, mid.x+w, mid.y-w*.3);
-        mg.moveTo(mid.x-w*.66, mid.y+w*.28); mg.quadraticCurveTo(mid.x-w*.2, mid.y, mid.x+w*.1, mid.y+w*.28); mg.quadraticCurveTo(mid.x+w*.5, mid.y+w*.5, mid.x+w*.85, mid.y+w*.28);
-        mg.stroke();
-      } else if (code === 'C' && h < .5){
-        mg.fillStyle = 'rgba(101,124,83,.5)';
-        mg.beginPath(); mg.arc(mid.x-s*.13, mid.y+s*.06, s*.06, 0, 6.28); mg.arc(mid.x+s*.12, mid.y-s*.02, s*.05, 0, 6.28); mg.fill();
-      } else if (code === 'O' && h < .8){
-        mg.strokeStyle = 'rgba(58,122,98,.75)'; mg.lineWidth = 1.1;
-        mg.fillStyle = 'rgba(58,122,98,.22)';
-        mg.beginPath(); mg.arc(mid.x, mid.y, s*.16, 0, 6.28); mg.fill(); mg.stroke();
-        mg.fillStyle = 'rgba(101,124,83,.8)';
-        mg.beginPath(); mg.arc(mid.x-s*.05, mid.y+s*.02, s*.05, 0, 6.28); mg.arc(mid.x+s*.07, mid.y+s*.06, s*.04, 0, 6.28); mg.fill();
-      } else if (code === 'G' && h < .3){
-        mg.strokeStyle = 'rgba(122,144,86,.5)'; mg.lineWidth = .9;
-        mg.beginPath(); mg.moveTo(mid.x-s*.14, mid.y+s*.1); mg.lineTo(mid.x-s*.08, mid.y-s*.06);
-        mg.moveTo(mid.x+s*.1, mid.y+s*.12); mg.lineTo(mid.x+s*.04, mid.y-s*.02); mg.stroke();
-      } else if ((code === 'S' || code === 's') && h > .8){
-        mg.strokeStyle = code === 'S' ? 'rgba(150,172,168,.7)' : 'rgba(90,120,116,.55)'; mg.lineWidth = 1;
-        mg.beginPath(); mg.moveTo(mid.x-s*.2, mid.y); mg.quadraticCurveTo(mid.x-s*.1, mid.y-s*.08, mid.x, mid.y);
-        mg.quadraticCurveTo(mid.x+s*.1, mid.y+s*.08, mid.x+s*.2, mid.y); mg.stroke();
-      }
-    }
-  }
+  drawGeographyDetail(mg,view);
 
   // The lands the journey has touched keep a faint candle of gold; the rest
   // of the chart fades into shadow — what Israel has not walked, it does not
@@ -1240,15 +1321,20 @@ function drawMap(){
   mg.font = '700 10px Cinzel, Georgia, serif'; mg.textAlign = 'center'; mg.fillStyle = 'rgba(122,100,80,.95)';
   mg.fillText(t('N'), crx, cry-crr-5);
 
-  // True scale, bottom-left: one chart cell is a hundred metres.
-  const barPx = 40*A;   // 1000 m / 25 m per tile
+  // Match the continuous Egypt chart: subtle ink frame over the geography.
+  mg.strokeStyle='rgba(119,84,49,.56)';mg.lineWidth=1.3;mg.strokeRect(5,5,mw-10,mh-10);
+  mg.strokeStyle='rgba(119,84,49,.25)';mg.lineWidth=.8;mg.strokeRect(9,9,mw-18,mh-18);
+  // Choose a true scale bar that fits even on close camp selections.
+  const metres=[1000,500,250,100,50,25].find(m=>m/25*A<=mw*.34)||25;
+  const barPx=metres/25*A;
+  const scaleLabel=metres===1000?t('1 km · one cell = 100 m'):t('1 km · one cell = 100 m').replace('1 km',metres+' m');
   mg.fillStyle = 'rgba(42,26,16,.8)';
   mg.fillRect(16, mh-24, barPx, 4);
   mg.fillStyle = 'rgba(42,26,16,.85)';
   mg.font = '10px Cinzel, Georgia, serif'; mg.textAlign = 'left';
-  mg.fillText(t('1 km · one cell = 100 m'), 16, mh-30);
+  mg.fillText(scaleLabel, 16, mh-30);
   mg.textAlign = 'right';
-  if (!focus) mg.fillText(t('the charted lands run {x} by {y}',{x:fmtDist(ax1-ax0),y:fmtDist(ay1-ay0)}), mw-52, mh-16);
+  if (!focus) mg.fillText(t('the charted lands run {x} by {y}',{x:fmtDist(view.x1-view.x0),y:fmtDist(view.y1-view.y0)}), mw-52, mh-16);
 }
 
 /* Tap a pin: the card beneath the chart retells that place's story. */

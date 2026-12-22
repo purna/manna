@@ -230,13 +230,12 @@ function renderJourneyMap(c = $('aboutMapCanvas'), inset = 0, selected = null){
   const include = st => { minX = Math.min(minX, st.ax); maxX = Math.max(maxX, st.ax); minY = Math.min(minY, st.ay); maxY = Math.max(maxY, st.ay); };
   STATIONS.forEach((st,i)=>{ if(mapStationReached(i)) include(st); });
   mapRecordedPoints().forEach(include);
-  minX-=18;maxX+=18;minY-=18;maxY+=18;
-  const padX = 78*u, padY = 46*u;
-  const scale = Math.min((mw - inset - padX*2) / Math.max(1, maxX - minX), (mh - padY*2) / Math.max(1, maxY - minY));
-  const startX = inset + (mw-inset-(maxX-minX)*scale)/2;
-  const startY = (mh-(maxY-minY)*scale)/2;
-  const mx = ax => startX + (ax-minX)*scale;
-  const my = ay => startY + (ay-minY)*scale;
+  minX-=26;maxX+=26;minY-=26;maxY+=26;
+  // The route and camp panel share the wilderness chart camera. Inset is
+  // only for marker placement: terrain continues beneath the legend.
+  const worldSize=GEO_CELLS*GEO_CELL || Math.max(maxX,maxY,N,1);
+  const view=fitMapViewport({ax0:minX,ax1:maxX,ay0:minY,ay1:maxY},mw,mh,inset,worldSize,null,30*u,32*u);
+  const scale=view.A,mx=ax=>view.pt(ax,0).x,my=ay=>view.pt(0,ay).y;
 
   // Parchment ground: warm light in the middle, age darkening to the edges.
   const bg = mg.createLinearGradient(0,0,0,mh);
@@ -248,16 +247,20 @@ function renderJourneyMap(c = $('aboutMapCanvas'), inset = 0, selected = null){
 
   // Geography, if the location map is loaded: faint land colouring under the route.
   if (GEO_GRID.length){
-    mg.globalAlpha = .5;
+    const terrainArt=drawTerrainArtwork(mg,view,mw,mh);
+    mg.globalAlpha=terrainArt?1:.5;
     const cellPx = GEO_CELL*scale;
-    for (let cz=0;cz<GEO_CELLS;cz++) for (let cx=0;cx<GEO_CELLS;cx++){
+    const {cx0,cx1,cz0,cz1}=chartVisibleCells(view,GEO_CELL,GEO_CELLS);
+    for(let cz=cz0;cz<=cz1;cz++)for(let cx=cx0;cx<=cx1;cx++){
+      if(terrainArt&&!terrainArtworkChanged(cx,cz))continue;
       const code = GEO_GRID[cz][cx], L = GEO.legend[code] || GEO.legend.D;
-      mg.fillStyle = L.color;
+      mg.fillStyle = CARTO_WASH[code] || L.color;
       mg.fillRect(mx(cx*GEO_CELL), my(cz*GEO_CELL), cellPx+.6, cellPx+.6);
     }
     mg.globalAlpha = 1;
     // wash the colours back into the parchment so they read as ink, not tiles
     mg.fillStyle = 'rgba(211,174,119,.22)'; mg.fillRect(0,0,mw,mh);
+    drawGeographyDetail(mg,view,u);
   }
 
   // Speckle and fibre, then the aged vignette.
@@ -273,12 +276,7 @@ function renderJourneyMap(c = $('aboutMapCanvas'), inset = 0, selected = null){
   vig.addColorStop(0,'rgba(70,44,20,0)'); vig.addColorStop(1,'rgba(70,44,20,.30)');
   mg.fillStyle = vig; mg.fillRect(0,0,mw,mh);
 
-  if (inset){
-    mg.fillStyle = '#c6a571';
-    mg.fillRect(0,0,inset,mh);
-    mg.strokeStyle = 'rgba(90,60,30,.4)'; mg.lineWidth = 1;
-    mg.beginPath(); mg.moveTo(inset,0); mg.lineTo(inset,mh); mg.stroke();
-  }
+
 
   // Decorative ink frame with corner ticks.
   mg.strokeStyle = 'rgba(90,60,30,.55)'; mg.lineWidth = 1.6*u;

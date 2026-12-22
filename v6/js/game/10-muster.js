@@ -7,6 +7,7 @@ let musterStoresView = 'forecast';
 let musterHistoryRange = 'days';
 let musterPriority = '';
 let musterPriorityNotice = '';
+let mobileMusterNotice = '';
 
 /* ---- Duotone icons for the camp-needs panel: a translucent base shape
    (the resource at a glance) under a full-strength gold accent. Same hue as
@@ -313,7 +314,7 @@ function collectionHistoryHTML(){
   }).join('');
   const table='<details class="collection-details"><summary>'+t('View exact values')+'</summary><div class="forecast-table-wrap"><table class="forecast-table"><thead><tr><th>'+t('Period')+'</th><th>'+t('Days recorded')+'</th>'+
     labels.map(n=>'<th>'+n+'</th>').join('')+'</tr></thead><tbody>'+
-    buckets.map(b=>'<tr><th scope="row">'+label(b.day)+'</th><td>'+b.recorded+'</td>'+b.totals.map(n=>'<td>'+(b.recorded?format(n):'—')+'</td>').join('')+'</tr>').join('')+
+    buckets.map(b=>'<tr><th scope="row">'+label(b.day)+'</th><td data-label="'+t('Days recorded')+'">'+b.recorded+'</td>'+b.totals.map((n,i)=>'<td data-label="'+labels[i]+'">'+(b.recorded?format(n):'—')+'</td>').join('')+'</tr>').join('')+
     '</tbody></table></div></details>';
   return '<div class="collection-header"><h3>'+t('Collection history')+'</h3><button type="button" data-stores-view="forecast">'+t('Back to forecast')+'</button></div>'+
     '<p>'+t('Actual tribal crew collections, including supplies kept by households. Each resource has its own scale; these are not remaining stores.')+'</p>'+
@@ -445,7 +446,7 @@ function musterForecastHTML(needs){
     const status=target!==null
       ? (short ? t('{n} short of {target}',{n:short,target}) : t('Target {target} met',{target})) + (household ? ' · '+t('{n} kept by households',{n:household}) : '')
       : need?.note || (need && !need.met ? need.text : t('Available for building'));
-    return '<tr><th scope="row">'+labels[kind]+'</th><td>'+now[kind]+'</td><td class="forecast-incoming">+'+incoming[kind]+'</td><td><b>'+projected[kind]+'</b></td><td class="'+((short>0||need?.met===false)?'forecast-short':'forecast-status')+'">'+status+'</td></tr>';
+    return '<tr><th scope="row">'+labels[kind]+'</th><td data-label="'+t('Now')+'">'+now[kind]+'</td><td data-label="'+t('Incoming to camp')+'" class="forecast-incoming">+'+incoming[kind]+'</td><td data-label="'+t('At dusk')+'"><b>'+projected[kind]+'</b></td><td data-label="'+t('Daily needs')+'" class="'+((short>0||need?.met===false)?'forecast-short':'forecast-status')+'">'+status+'</td></tr>';
   }).join('');
   const cards=CAMP_BUILDINGS.map(kind=>{
     const stored=state.defenseStore?.[kind]||0;
@@ -462,6 +463,46 @@ function musterForecastHTML(needs){
     '<div class="forecast-actions"><button type="button" data-forecast-tab="tribes">'+t('Adjust crew assignments')+'</button><button type="button" data-forecast-tab="needs">'+t('Review camp needs')+'</button></div>';
 }
 
+/* One step for every eligible tribe, never moves a crew from another job.
+   The same predicate is used by single-tribe and bulk actions. */
+function canAdjustMusterRole(name,key,delta){
+  const alloc=state.tribeRoles?.[name];
+  if(!alloc || !LABOR_ROLES.some(r=>r.id===key) || ![-1,1].includes(delta))return false;
+  if(delta<0)return (alloc[key]||0)>0;
+  return canAssignRole(name,key) && !(key==='manna' && mannaCrewLocked()) &&
+    roleAllocationTotal(alloc)<tribeCrewCap(name);
+}
+function bulkMusterTargets(key,delta){
+  return TRIBES.filter(tribe=>canAdjustMusterRole(tribe.name,key,delta)).map(tribe=>tribe.name);
+}
+function changeBulkMusterRole(key,delta){
+  const targets=bulkMusterTargets(key,delta);
+  if(!targets.length)return 0;
+  for(const name of targets)state.tribeRoles[name][key]=(state.tribeRoles[name][key]||0)+delta;
+  mobileMusterNotice=t(delta>0?'Added one {role} crew to {n} tribes.':'Removed one {role} crew from {n} tribes.',{role:musterRoleLabel(LABOR_ROLES.find(r=>r.id===key)),n:targets.length});
+  renderRoleMuster();playSfx('click',.15);
+  return targets.length;
+}
+function mobileMusterBulkHTML(totals){
+  return '<section class="mobile-muster-bulk" aria-label="'+t('All tribes')+'">'+
+    '<h3>'+t('All tribes · crew assignments')+'</h3>'+
+    '<p>'+t('Each + or − adds or removes one crew per eligible tribe. Full tribes and restricted duties are skipped.')+'</p>'+
+    LABOR_ROLES.map(role=>{
+      const minus=bulkMusterTargets(role.id,-1).length,plus=bulkMusterTargets(role.id,1).length;
+      const button=(delta,n)=>'<button type="button" class="muster-stepper bulk-stepper" data-bulk-role="'+role.id+'" data-bulk-delta="'+delta+'" '+(n?'':'disabled')+
+        ' aria-label="'+t(delta>0?'Add one {role} crew to {n} tribes':'Remove one {role} crew from {n} tribes',{role:musterRoleLabel(role),n})+'">'+(delta>0?'+':'−')+'</button>';
+      return '<div class="mobile-role-row" data-mobile-role="'+role.id+'"><div class="mobile-role-heading">'+role.icon+'<div><b>'+musterRoleLabel(role)+'</b><small>'+musterRoleHint(role)+'</small></div></div>'+
+        '<div class="mobile-role-controls">'+button(-1,minus)+'<output aria-label="'+t('Total crews')+'">'+totals[role.id]+'</output>'+button(1,plus)+'</div>'+
+        '<small class="mobile-role-availability">'+t('{add} tribes can add · {remove} can remove',{add:plus,remove:minus})+'</small></div>';
+    }).join('')+'<p class="mobile-muster-status" role="status" aria-live="polite">'+mobileMusterNotice+'</p></section>';
+}
+function selectMobileMusterTribe(value){
+  if(value!=='overview' && !TRIBES.some(tribe=>tribe.name===value))return;
+  musterView=value;musterOverviewTab='tribes';musterTribeTab='work';mobileMusterNotice='';
+  renderRoleMuster();
+  $('rolesOverlay').querySelector('.roles-body').scrollTop=0;
+  $('mobileMusterTribe').focus({preventScroll:true});
+}
 function renderRoleMuster(){
   const totals = laborTotals();
   const yields = laborYields(totals);
@@ -556,6 +597,10 @@ function renderRoleMuster(){
   }
 
   const view = musterView || 'overview';
+  const picker=$('mobileMusterTribe');
+  picker.innerHTML='<option value="overview">'+t('All tribes')+' ('+assigned+'/'+totalCap+')</option>'+
+    TRIBES.map(tribe=>'<option value="'+tribe.name+'">'+t(tribe.name)+' ('+roleAllocationTotal(state.tribeRoles[tribe.name])+'/'+tribeCrewCap(tribe.name)+')</option>').join('');
+  picker.value=view;
   const idle = totalCap - assigned;
   /* Tribes with cases before the judges are flagged in the summary. */
   const caseOffenders = buildOffenders(9999);
@@ -628,7 +673,7 @@ function renderRoleMuster(){
     $('musterDetail').innerHTML =
       `<div class="ov-list"${spotRole ? ` data-role="${spotRole}"` : ''}>` +
         `<div class="ov-col">${head}${rows.join('')}</div>` +
-      `</div>`;
+      `</div>` + mobileMusterBulkHTML(totals);
     $('roleHint').textContent = musterCopyFrom
       ? `${t("Tap Paste on a tribe to stamp")} ${musterCopyFrom}${t("'s plan onto it, or paste onto all idle tribes at once.")}`
       : `${t("Use + and − to assign crews directly. Select a tribe for detailed assignments, contributions and cases.")}`;
@@ -651,6 +696,7 @@ function renderRoleMuster(){
       if (!canAssignRole(tribe.name, role.id)){
         return `<div class="unit-cell locked" title="${t(priesthoodReady() ? 'Levi is set apart for service at the tabernacle and was excluded from the military census (Numbers 1:47-49). Its crews do not stand guard.' : 'Levi’s crews do not stand guard in this campaign.')}">` +
           `<span class="u-ico">${role.icon}</span>` +
+          `<span class="mobile-locked-role">${musterRoleShort(role)}</span>` +
           `<span class="u-lock" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="#a8916a" stroke-width="2.4" stroke-linecap="round"/></svg></span>` +
           `<small>${t(priesthoodReady() ? 'set apart' : 'not assigned')}</small></div>`;
       }
@@ -727,6 +773,7 @@ function openDailyRoles(force = false, tribe = null){
   if (!state.tribeRoles || !Object.keys(state.tribeRoles).length) state.tribeRoles = emptyTribeRoles();
   if (!mannaEnabled()) for (const alloc of Object.values(state.tribeRoles)) alloc.manna=0;
   musterCopyFrom = null;
+  mobileMusterNotice = '';
   state.rolesReturn = state.mode === 'camp' ? 'camp' : 'playing';
   state.raidDefense = null;
   musterView = TRIBES.some(t => t.name === tribe) ? tribe : 'overview';
@@ -825,13 +872,10 @@ function assignMusterNeed(roleId){
 }
 
 function adjustRole(tribeName, roleKey, delta){
-  const alloc = state.tribeRoles[tribeName];
-  if (!alloc) return;
-  if (delta > 0 && (!canAssignRole(tribeName, roleKey) || (roleKey === 'manna' && mannaCrewLocked()))) return;
-  const cap = tribeCrewCap(tribeName);
-  const used = roleAllocationTotal(alloc);
-  if (delta > 0 && used >= cap) return;
-  alloc[roleKey] = Math.max(0, (alloc[roleKey] || 0) + delta);
+  if(!canAdjustMusterRole(tribeName,roleKey,delta))return;
+  const alloc=state.tribeRoles[tribeName];
+  alloc[roleKey]=(alloc[roleKey]||0)+delta;
+  mobileMusterNotice='';
   renderRoleMuster();
   playSfx('click', 0.15);
 }

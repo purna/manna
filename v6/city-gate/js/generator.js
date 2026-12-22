@@ -199,7 +199,7 @@
       const ids = [correctId].concat(pickDistractors(tpl, rule, correctId, rng, ctx));
       const options = rng.shuffle(ids).map((id) => {
         const r = tpl.rulings[id];
-        return { id: id, label: render(r.label, ctx), summary: render(r.summary, ctx), trap: r.trap || null };
+        return { id: id, label: render(r.label, ctx), summary: render(r.summary, ctx), trap: r.trap || null, ...(r.campEffects ? {campEffects:{...r.campEffects}} : {}) };
       });
       const penalties = {};
       ids.forEach((id) => {
@@ -305,8 +305,8 @@
     });
     const petitions = authored.map(meta => ({...meta,...petitionCopy[meta.id]})).map(law => ({
       ...make('torah-' + law.id,law.title,law.reference,law.examples,{
-      correct:{label:law.ruling,summary:'',harm:0},
-      wrong:{label:law.alternative,summary:'',harm:2}
+      correct:{label:law.ruling,summary:law.rulingSummary||'',harm:0,campEffects:law.campEffects?.correct},
+      wrong:{label:law.alternative,summary:law.alternativeSummary||'',harm:2,campEffects:law.campEffects?.wrong}
     },[{ruling:'correct',question:law.question,rationale:law.reason,wrongRationale:law.wrongReason}]),
       ...(law.hint ? {hint:law.hint} : {})
     }));

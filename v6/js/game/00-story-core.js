@@ -11,7 +11,7 @@ const MannaStory = (() => {
     for (const event of events){
       const record = saved?.completed?.[event.id];
       if (record && ['choice','recap','legacy'].includes(record.source)){
-        if (record.source !== 'choice' || event.choices.some(c => c.id === record.choiceId)){
+        if (record.source !== 'choice' || (event.choices.some(c => c.id === record.choiceId) || event.legacyChoices?.includes(record.choiceId))){
           result.completed[event.id] = {...record, acknowledged: record.acknowledged !== false};
           continue;
         }

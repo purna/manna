@@ -9,7 +9,9 @@
       "A shepherd brings a stray sheep into her pen. Its ear mark identifies a neighbour.",
       "Two children bring a loose goat to the elders. Its owner is named on the herd tally."
     ],
-    "wrongReason": "Safeguarding is for when the owner cannot be found. Here, the owner is known."
+    "wrongReason": "Safeguarding is for when the owner cannot be found. Here, the owner is known.",
+    "rulingSummary": "Returning it builds trust; arranging the return takes the elders’ time and energy.",
+    "alternativeSummary": "Allowing the finder to keep it settles the matter quickly, but undermines neighbours’ trust."
   },
   "unknown-owner": {
     "title": "Property without a known owner",
@@ -21,7 +23,9 @@
       "A traveller finds a cloak on the road. Nobody at the nearest camp recognises it.",
       "A labourer picks up a lost tool after the market. No one can identify the owner."
     ],
-    "wrongReason": "Not knowing the owner is a reason to safeguard the property, not to award it to the finder."
+    "wrongReason": "Not knowing the owner is a reason to safeguard the property, not to award it to the finder.",
+    "rulingSummary": "Safekeeping protects confidence in the elders, but recording and guarding the item takes effort.",
+    "alternativeSummary": "Handing the item to the finder avoids that work, but makes others worry about their lost property."
   },
   "wages": {
     "title": "A day’s wages",
@@ -33,7 +37,9 @@
       "A resident foreigner finishes a day carrying water. The employer wants to hold the agreed wage overnight.",
       "A worker finishes unloading grain. The employer proposes keeping the day’s pay until the market opens."
     ],
-    "wrongReason": "The worker depends on that day’s wage. The next market does not replace the stated deadline."
+    "wrongReason": "The worker depends on that day’s wage. The next market does not replace the stated deadline.",
+    "rulingSummary": "Same-day payment protects the worker’s household; following up the payment costs time and effort.",
+    "alternativeSummary": "Putting off payment avoids that immediate work, but leaves the vulnerable household without its wage tonight."
   },
   "gleanings": {
     "title": "What remains after harvest",
@@ -45,7 +51,9 @@
       "A vineyard owner wants the crew to gather fallen grapes for sale.",
       "The crew has cut the main field. Only the outer strip is left uncut."
     ],
-    "wrongReason": "The instruction is to leave these portions rather than gather them for the owner."
+    "wrongReason": "The instruction is to leave these portions rather than gather them for the owner.",
+    "rulingSummary": "Leaving gleanings supports vulnerable households; ensuring the field is left as required takes effort.",
+    "alternativeSummary": "Allowing another collection avoids supervision now, but leaves the poor with less food."
   },
   "weights": {
     "title": "The trader’s measure",
@@ -57,7 +65,9 @@
       "A trader’s marked weight is found to be lighter than the camp standard.",
       "An inspector tests two jars sold as the same measure. The jar a merchant uses for sales holds less."
     ],
-    "wrongReason": "The court has evidence of an inaccurate measure; its stamp is not a substitute for checking it."
+    "wrongReason": "The court has evidence of an inaccurate measure; its stamp is not a substitute for checking it.",
+    "rulingSummary": "Checking the measure restores trust in trade, but inspections take the elders’ time.",
+    "alternativeSummary": "Allowing the marked measure saves an immediate inspection, but confidence in the market falls."
   },
   "bribe": {
     "title": "A gift before the hearing",
@@ -81,7 +91,9 @@
       "A lender asks to keep a poor neighbour’s sleeping garment overnight to secure payment.",
       "A borrower comes to the court before dusk. The garment held by the lender is the borrower’s only covering for the night."
     ],
-    "wrongReason": "The next morning is too late under the passage. The garment is needed that night."
+    "wrongReason": "The next morning is too late under the passage. The garment is needed that night.",
+    "rulingSummary": "Returning the garment protects the borrower overnight; arranging its return takes effort.",
+    "alternativeSummary": "Holding the pledge saves that effort for now, but the borrower loses their covering."
   },
   "parapet": {
     "title": "An unguarded roof",
@@ -93,7 +105,9 @@
       "A household wants to receive guests on a new roof before adding the parapet.",
       "An owner says no one has fallen from the new roof, so the edge can stay unguarded."
     ],
-    "wrongReason": "The passage does not wait for someone to fall before requiring a barrier."
+    "wrongReason": "The passage does not wait for someone to fall before requiring a barrier.",
+    "rulingSummary": "Requiring the barrier protects people from injury, but checking that the work is done costs effort.",
+    "alternativeSummary": "Ignoring the hazard avoids follow-up work, but leaves people exposed to preventable injury."
   },
   "witnesses": {
     "title": "A disputed accusation",
@@ -105,7 +119,9 @@
       "A traveller reports an offence, which the other party disputes. No one else has testified.",
       "A claimant supplies a single witness and asks for a finding without further testimony."
     ],
-    "wrongReason": "One account is not the same as the witness threshold specified in the passage."
+    "wrongReason": "One account is not the same as the witness threshold specified in the passage.",
+    "rulingSummary": "More careful investigation builds trust, but takes time and effort while the dispute remains unresolved.",
+    "alternativeSummary": "A quick decision closes the hearing sooner, but an unproven accusation damages confidence in justice."
   },
   "impartiality": {
     "title": "A claim before the elders",

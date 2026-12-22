@@ -247,6 +247,10 @@ function dismissMusterCaseVerdict(index){
 function clearMusterCaseVerdicts(){
   musterCaseVerdicts = [];
 }
+function campDisciplineEffectsHTML(effects){
+  if(!effects)return '';
+  return '<div class="trial-effects">'+Object.entries(effects).map(([key,delta])=>'<span class="'+(delta>0?'story-up':delta<0?'story-down':'')+'">'+t(key==='stamina'?'Energy':key==='faith'?'Faith':'Health')+' '+(delta>0?'+':'')+delta+'</span>').join('')+'</div>';
+}
 /* The settled case as a verdict card: same face as the question, but the
    response buttons give way to what Moses decided. */
 function trialVerdictHTML(v){
@@ -256,6 +260,7 @@ function trialVerdictHTML(v){
         `<span class="trial-where">${t('The camp of {tribe} · morning', { tribe: v.tribe })}</span></div>` +
       `<div class="trial-person">${tribeBadge(v.tribe, 20)}<span><b style="color:${color}">${v.name}</b> ${t('— verdict')}</span></div>` +
       `<div class="trial-verdict-line">${t(v.result)}</div>` +
+      campDisciplineEffectsHTML(v.effects) +
       `<div class="trial-dismiss-hint">${t('Tap to put the matter away')}</div>` +
     `</div>`;
 }
@@ -269,10 +274,10 @@ function trialEventHTML(o){
       `<blockquote class="trial-quote">${trialLine(o)}</blockquote>` +
       `<div class="trial-ask">${t('How will you respond?')}</div>` +
       `<div class="trial-responses">` +
-        `<button class="trial-resp punish" data-offender="${o.index}" data-action="punish" title="${t('Punish: restores order, costs a little health')}"><b>${t('Punish')}</b><i>${t('Restore order through discipline.')}</i><em>${t('May harden resentment')}</em></button>` +
-        `<button class="trial-resp counsel" data-offender="${o.index}" data-action="counsel" title="${t('Counsel: may reform them, may fail')}"><b>${t('Counsel')}</b><i>${t('Hear the complaint and offer guidance.')}</i><em>${t('May restore faith')}</em></button>` +
-        `<button class="trial-resp assign" data-offender="${o.index}" data-action="assign" title="${t('Assign: puts a laggard to work')}"><b>${t('Assign')}</b><i>${t('Give the tribe additional responsibilities.')}</i><em>${t('May resolve the practical problem')}</em></button>` +
-        `<button class="trial-resp forgive" data-offender="${o.index}" data-action="forgive" title="${t('Forgive: mercy, but the offence may return')}"><b>${t('Forgive')}</b><i>${t('Show mercy and restore harmony.')}</i><em>${t('May soften unrest')}</em></button>` +
+        `<button class="trial-resp punish" data-offender="${o.index}" data-action="punish" title="${t('Punish: restores order, costs a little health')}"><b>${t('Punish')}</b><i>${t('Restore order through discipline.')}</i><em>${t('Faith rises; Moses loses a little health')}</em></button>` +
+        `<button class="trial-resp counsel" data-offender="${o.index}" data-action="counsel" title="${t('Counsel: may reform them, may fail')}"><b>${t('Counsel')}</b><i>${t('Hear the complaint and offer guidance.')}</i><em>${t('Costs energy; may restore faith or be refused')}</em></button>` +
+        `<button class="trial-resp assign" data-offender="${o.index}" data-action="assign" title="${t('Assign: puts a laggard to work')}"><b>${t('Assign')}</b><i>${t('Give the tribe additional responsibilities.')}</i><em>${t('Resolves the immediate problem; costs energy')}</em></button>` +
+        `<button class="trial-resp forgive" data-offender="${o.index}" data-action="forgive" title="${t('Forgive: mercy, but the offence may return')}"><b>${t('Forgive')}</b><i>${t('Show mercy and restore harmony.')}</i><em>${t('Health recovers slightly; faith may fall and the matter may return')}</em></button>` +
       `</div></div>`;
 }
 function buildOffenders(limit){
@@ -399,7 +404,7 @@ function renderReportOffenders(report){
     const why = o.hoard > 0 ? t('hoarded {n} manna', { n: o.hoard }) : o.trait === 'murmurer' ? t('murmuring against Moses') : t('refusing work');
     const head = `<span>${tribeBadge(o.tribe, 18)} <b style="color:${trait.color}">${o.name}</b> ${t('of {tribe}', { tribe: o.tribe })}<br><em>${why}</em></span>`;
     if (o.resolved){
-      return `<div class="report-offender">${head}<span class="report-result">${t(o.result)}</span></div>`;
+      return `<div class="report-offender">${head}<span class="report-result">${t(o.result)}${campDisciplineEffectsHTML(o.effects)}</span></div>`;
     }
     const second = o.trait === 'lazy'
       ? `<button class="calm" data-offender="${o.index}" data-action="assign" title="${t('Assign to work')}">${t('Assign')}</button>`
@@ -461,6 +466,8 @@ function disciplineOffender(index, action, fromMuster = false){
   const o = (fromMuster || !reportCases ? buildOffenders(Infinity) : reportCases)
     .find(x => x.index === index);
   if (!o || o.resolved) return;
+  if(!['punish','counsel','assign','forgive'].includes(action))return;
+  const before={faith:state.faith,health:state.health,stamina:state.stamina};
   let result = '';
   if (action === 'punish'){
     c.hoard = 0;
@@ -471,6 +478,7 @@ function disciplineOffender(index, action, fromMuster = false){
     state.score += 5;
     result = 'Punished — order restored.';
   } else if (action === 'counsel'){
+    if(Number.isFinite(state.stamina))state.stamina=clamp(state.stamina-2,0,100);
     c.counselCd = 20;
     if (Math.random() < 0.65){
       c.hoard = 0;
@@ -483,6 +491,7 @@ function disciplineOffender(index, action, fromMuster = false){
       result = 'Counsel refused — they remain defiant.';
     }
   } else if (action === 'assign'){
+    if(Number.isFinite(state.stamina))state.stamina=clamp(state.stamina-1,0,100);
     c.hoard = 0;
     c.trait = 'ordinary';
     c.gatheredMonth = 0;
@@ -496,16 +505,18 @@ function disciplineOffender(index, action, fromMuster = false){
     state.faith = clamp(state.faith - 0.4, 0, 100);
     result = 'Forgiven — mercy shown.';
   }
+  const effects=Object.fromEntries(Object.keys(before).filter(k=>Number.isFinite(before[k])&&Number.isFinite(state[k])).map(k=>[k,Math.round((state[k]-before[k])*10)/10]));
   o.resolved = action;
   o.result = result;
+  o.effects = effects;
   if (fromMuster){
     const reported = reportCases?.find(entry => !entry.resolved && entry.index === index &&
       entry.name === o.name && entry.tribe === o.tribe && entry.trait === o.trait && entry.hoard === o.hoard);
-    if (reported) Object.assign(reported, { resolved:action, result });
+    if (reported) Object.assign(reported, { resolved:action, result, effects });
     // Keep the verdict on screen: the answered case becomes a verdict card
     // in the tribe's panel until the player taps it away.
     musterCaseVerdicts = musterCaseVerdicts.filter(v => v.index !== index);
-    musterCaseVerdicts.push({ index, name: o.name, tribe: o.tribe, trait: o.trait, hoard: o.hoard, result });
+    musterCaseVerdicts.push({ index, name: o.name, tribe: o.tribe, trait: o.trait, hoard: o.hoard, result, effects });
     renderRoleMuster();
   }
   say(`${c.name || c.tribe} ${t("of {tribe}",{tribe:c.tribe})}: ${t(result)}`);
@@ -665,6 +676,16 @@ function recordUnheardPetitions(count){
   } else say(t('Unheard petitions raise unrest. Leave petitions unheard on another day and a tribe may rebel.'));
 }
 
+function applyCourtPracticalEffects(effects){
+  if(!effects||typeof effects!=='object')return;
+  const safe=key=>Number.isFinite(effects[key])?clamp(effects[key],-3,3):0;
+  if(Number.isFinite(state.stamina))state.stamina=clamp(state.stamina+safe('stamina'),0,100);
+  for(const tribe of TRIBES){
+    const row=state.tribeStats?.[tribe.name];if(!row)continue;
+    if(safe('morale'))row.unrest=clamp((row.unrest||0)-safe('morale'),0,100);
+    if(safe('health'))row.health=clamp((row.health??state.health??100)+safe('health'),0,100);
+  }
+}
 function applyGateResult(r){
   const missed = (r.cases || []).filter(c => c.timedOut).length;
   if (missed) recordUnheardPetitions(missed);
@@ -693,6 +714,7 @@ function applyGateResult(r){
       if (!row) continue;
       row.unrest = clamp((row.unrest || 0) + (c.correct ? -5 : 6), 0, 100);
     }
+    applyCourtPracticalEffects(c.campEffects);
   }
   /* Righteous and flawed rulings feed the weekly campaign resolver: fair
      judgement supports order; unjust judgement breeds unrest (SOT §8). */

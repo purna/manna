@@ -117,6 +117,7 @@ function storyRender(error){
     storyNode('h3', t('story.recorded'), item);
     storyNode('p', storyText(ev.id,'reveal'), item);
     storyNode('p', t('story.decision')+': '+storyText(ev.id,record.choiceId), item);
+    if(ev.tradeoff && ev.choices.some(choice=>choice.id===record.choiceId))storyNode('p',storyText(ev.id,record.choiceId+'.tradeoff'),item,'story-choice-consequence');
     storyEffects(item, record);
     storyButton('story.continue','story:continue',actions,'primary');
   } else {
@@ -125,6 +126,7 @@ function storyRender(error){
     const choices = storyNode('div',null,item,'story-choice-grid');
     for (const choice of ev.choices){
       const btn = storyButton('story.'+ev.id+'.'+choice.id,'story:select:'+choice.id,choices,'story-option');
+      if(ev.tradeoff)storyNode('small',storyText(ev.id,choice.id+'.tradeoff'),btn,'story-choice-tradeoff');
       btn.setAttribute('aria-pressed', String(choice.id === storyChoice));
       btn.classList.toggle('selected',choice.id === storyChoice);
     }
@@ -348,6 +350,7 @@ function storyYearSection(parent, year){
       storyNode('p',storyText(ev.id,'intro'),details);
       storyNode('p',storyText(ev.id,'reveal'),details);
       if (record.choiceId) storyNode('p',t('story.decision')+': '+storyText(ev.id,record.choiceId),details);
+      if(ev.tradeoff && ev.choices.some(choice=>choice.id===record.choiceId))storyNode('p',storyText(ev.id,record.choiceId+'.tradeoff'),details,'story-choice-consequence');
       storyEffects(details,record);
     }
   }

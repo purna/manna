@@ -551,3 +551,6 @@
 @media(max-width:900px){.tribe-battle-receipts,.battle-collection-metrics{grid-template-columns:minmax(0,1fr)}}
 .tribe-battle-stock{color:#f2cc6b!important}
 @media(max-width:900px){.battle-collection-metrics{grid-template-columns:repeat(auto-fit,minmax(min(100%,124px),1fr))}}
+.trial-effects{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.trial-effects span{padding:4px 8px;border:1px solid #e8b84a44;border-radius:6px;font-size:calc(12px * var(--manna-text-scale,1));color:#e8dcc4}
+.trial-effects span.story-up{color:#b7d08c}.trial-effects span.story-down{color:#ffb09c}

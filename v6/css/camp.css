@@ -467,3 +467,8 @@
 #eventOverlay summary:focus-visible{outline:2px solid #f3ce7e;outline-offset:3px}
 #eventOverlay summary .story-icon{margin:0 6px}
 @media(max-width:500px){#eventOverlay .sheet{width:100%;padding-inline:14px}#eventOverlay .story-option{padding:11px}#eventOverlay .event-list h3{font-size:calc(1rem * var(--manna-text-scale, 1))}#eventOverlay .story-effects{gap:5px}/* effect pills each fill their own row */#eventOverlay .story-effect{width:100%}}
+
+/* Practical story choices present their benefit and cost before confirmation. */
+.story-choice-tradeoff{display:block;margin-top:6px;color:#cbb894;font-size:calc(12px * var(--manna-text-scale,1));line-height:1.4;font-weight:400;letter-spacing:0;text-transform:none}
+.story-option.selected .story-choice-tradeoff{color:#f0dfbd}
+.story-choice-consequence{padding:8px 11px;border-left:3px solid #d2aa57;background:#e8b84a0c}

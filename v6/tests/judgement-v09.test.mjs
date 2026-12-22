@@ -142,3 +142,27 @@ test('five personal exemptions have three valid and three nonqualifying concrete
     assert.equal(seen.size,3);
   }
 });
+
+test('practical civil outcomes remain separate from legal correctness and survive the hearing save',async()=>{
+  const {CG,data}=await load();
+  for(const correct of [true,false]){
+    let saved=null;
+    const storage={get:async()=>saved&&clone(saved),set:async(_,value)=>{saved=clone(value);}};
+    const e=CG.Engine.create(data,{storage});
+    e.startSession({round:479,seed:'practical',cases:1,allowedTemplateIds:['torah-wages']});
+    const c=e.currentCase();
+    assert.equal(c.correctId,'correct');
+    assert.deepEqual(clone(c.options.find(o=>o.id==='correct').campEffects),{stamina:-2,health:1});
+    assert.deepEqual(clone(c.options.find(o=>o.id==='wrong').campEffects),{stamina:1,health:-1});
+    const reloaded=CG.Engine.create(data,{storage});
+    await reloaded.load();
+    assert.equal(reloaded.startSession({allowedTemplateIds:['torah-wages']}).cases[0].sig,c.sig);
+    let answer=reloaded.submit(correct?'correct':'wrong');
+    const verdict=answer.status==='appealOffer'?reloaded.declineAppeal():answer.verdict;
+    assert.equal(verdict.rawCorrect,correct);
+    assert.equal(Math.sign(verdict.standingDelta),correct?1:-1);
+    assert.deepEqual(clone(verdict.campEffects),correct?{stamina:-2,health:1}:{stamina:1,health:-1});
+    const result=reloaded.next().result;
+    assert.deepEqual(clone(result.cases[0].campEffects),clone(verdict.campEffects));
+  }
+});

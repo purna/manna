@@ -95,3 +95,15 @@ test('all battle exemption claims unlock only after law restatement and one appe
   assert.equal(engine.startSession({round:479,seed:'reload',allowedTemplateIds:allowed,preferredTemplateIds:preferred}),session);
   assert.equal(session.cases.length,2);
 });
+
+test('practical court settlement adjusts real camp statistics, safely clamps them and ignores old verdicts without effects',()=>{
+  const code=read('js/game/08-trials.js');
+  const state={stamina:50,health:80,tribeStats:{Dan:{unrest:50,health:60},Judah:{unrest:20,health:100}}};
+  const ctx=vm.createContext({state,TRIBES:[{name:'Dan'},{name:'Judah'}],clamp:(n,a,b)=>Math.max(a,Math.min(b,n))});
+  vm.runInContext(part(code,'function applyCourtPracticalEffects','function applyGateResult'),ctx);
+  vm.runInContext('applyCourtPracticalEffects({stamina:-2,health:1})',ctx);
+  assert.equal(state.stamina,48);assert.equal(state.tribeStats.Dan.health,61);assert.equal(state.tribeStats.Judah.health,100);
+  vm.runInContext('applyCourtPracticalEffects({stamina:1,morale:-1})',ctx);
+  assert.equal(state.stamina,49);assert.equal(state.tribeStats.Dan.unrest,51);
+  const before=JSON.stringify(state);vm.runInContext('applyCourtPracticalEffects(undefined)',ctx);assert.equal(JSON.stringify(state),before);
+});

@@ -226,5 +226,9 @@
   "Current tribal silver": "Plata actual de la tribu",
   "Current tribal flocks": "Rebaños actuales de la tribu",
   "Crew collections": "Recolecciones de las cuadrillas",
-  "Today": "Hoy"
+  "Today": "Hoy",
+  "Faith rises; Moses loses a little health": "La fe aumenta; Moisés pierde un poco de salud",
+  "Costs energy; may restore faith or be refused": "Cuesta energía; puede restaurar la fe o ser rechazado",
+  "Resolves the immediate problem; costs energy": "Resuelve el problema inmediato; cuesta energía",
+  "Health recovers slightly; faith may fall and the matter may return": "La salud mejora un poco; la fe puede disminuir y el asunto puede volver"
 }

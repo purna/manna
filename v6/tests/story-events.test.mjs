@@ -349,3 +349,61 @@ test('original legacy save is retained verbatim, and never overwritten by subseq
   assert.match(code,/retainPreStorySave\(localStorage.getItem\(sourceKey\)\)/);
   assert.match(code,/retainPreStorySave\(text\)/);
 });
+
+test('practical leadership dilemmas have competing benefits and costs in both languages',()=>{
+  const selected=story.events.filter(e=>e.tradeoff);
+  assert.equal(selected.length,13);
+  assert.equal(selected.reduce((sum,e)=>sum+e.choices.length,0),34);
+  const en=json('locales/events/en.json'),es=json('locales/events/es.json');
+  for(const event of selected){
+    assert.ok(event.legacyChoices.length>=2);
+    assert.ok(event.choices.every(c=>!event.legacyChoices.includes(c.id)));
+    for(const oldId of event.legacyChoices)assert.ok(en['story.'+event.id+'.'+oldId]&&es['story.'+event.id+'.'+oldId]);
+    for(const choice of event.choices){
+      const vector=[choice.morale,choice.health,choice.faith];
+      assert.ok(vector.some(n=>n>0)&&vector.some(n=>n<0),event.id+'/'+choice.id);
+      for(const other of event.choices.filter(x=>x!==choice)){
+        assert.ok(['morale','health','faith'].some(k=>choice[k]>other[k]),'Dominated choice: '+event.id+'/'+choice.id);
+      }
+      const key='story.'+event.id+'.'+choice.id+'.tradeoff';
+      assert.ok(en[key]&&es[key]&&en[key]!==es[key],key);
+      const state=campaign(event.day);state.story=story.hydrate(null,state.day);
+      state.tribeStats={a:{population:1000,unrest:50,health:50},b:{population:200,unrest:50,health:50}};
+      state.faith=50;story.begin(state.story,state.day);
+      const result=story.choose(state,event.id,choice.id);
+      assert.deepEqual(clone(result.effects),{morale:choice.morale,health:choice.health,faith:choice.faith});
+      assert.ok(story.acknowledge(state.story,event.id));
+    }
+  }
+  assert.equal(story.byId.get('golden-calf').tradeoff,undefined);
+  assert.equal(story.byId.get('commandments').tradeoff,undefined);
+  assert.equal(story.byId.get('sabbath-manna').tradeoff,undefined);
+});
+test('retired Elim answers preserve completed and pending outcomes without replaying or relabelling',()=>{
+  const saved=campaign(30);saved.story=story.hydrate(null,30);
+  const old={source:'choice',choiceId:'neglect',day:4,effects:{morale:-5,health:-4,faith:-2},acknowledged:true};
+  saved.story.completed.elim=old;
+  const resumed=story.hydrate(clone(saved.story),30);
+  assert.deepEqual(clone(resumed.completed.elim),old);
+  assert.equal(story.next(resumed,30),null);
+  const interrupted=campaign(4);interrupted.story=story.hydrate(null,4);
+  interrupted.story.completed.elim={...old,acknowledged:false};
+  interrupted.story.pendingId='elim';interrupted.story.phase='outcome';
+  interrupted.story=story.hydrate(clone(interrupted.story),4);
+  assert.equal(interrupted.story.phase,'outcome');
+  assert.equal(interrupted.story.completed.elim.choiceId,'neglect');
+  const before=clone(interrupted.tribeStats);
+  assert.equal(story.choose(interrupted,'elim','neglect'),null);
+  assert.ok(story.acknowledge(interrupted.story,'elim'));
+  assert.deepEqual(clone(interrupted.tribeStats),before);
+  const fresh=campaign(4);fresh.story=story.hydrate(null,4);story.begin(fresh.story,4);
+  assert.equal(story.choose(fresh,'elim','neglect'),null,'retired ID must not be a selectable option');
+  assert.equal(json('locales/events/en.json')['story.elim.neglect'],'Let each household fend for itself');
+});
+test('tradeoff effects report actual clipped values near the health and morale caps',()=>{
+  const s=campaign(4);s.story=story.hydrate(null,4);
+  s.tribeStats={a:{population:100,unrest:0,health:100}};s.faith=100;
+  story.begin(s.story,4);const result=story.choose(s,'elim','equal-share');
+  assert.deepEqual(clone(result.effects),{morale:0,health:-2,faith:0});
+  assert.equal(s.tribeStats.a.health,98);
+});

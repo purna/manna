@@ -93,6 +93,9 @@
   font-size:calc(13.5px * var(--manna-text-scale, 1));letter-spacing:0;font-weight:400;line-height:1.35;text-transform:none}
 .cgw-opt > span:last-child{font-weight:700}
 .cgw-opt .cgw-letter{font-family:Cinzel,serif;color:var(--cgw-gold);flex:0 0 auto}
+.cgw-practical-effects,.cgw-practical-report{color:var(--cgw-gold,#e8b84a)}
+.cgw-practical-report{margin:9px 0;padding:8px;border:1px solid #e8b84a44;border-radius:7px;background:#e8b84a0d}
+.cgw-practical-report p{margin:5px 0}
 .cgw-opt small{display:block;color:var(--cgw-dim);font-size:calc(12.5px * var(--manna-text-scale, 1));font-weight:400}
 .cgw-root .cgw-opt:hover:not(:disabled):not(.is-selected){border-color:var(--cgw-gold);background:rgba(232,184,74,.07)}
 .cgw-opt.is-selected{border-color:var(--cgw-gold);background:rgba(232,184,74,.12)}
@@ -470,6 +473,12 @@
           hp.innerHTML = html; hp.classList.remove('is-hidden');
         } else hp.classList.add('is-hidden');
       }
+      function campEffectLine(effects){
+        if(!effects)return '';
+        const labels={stamina:'Energy',morale:'Tribal morale',health:'Tribal health'};
+        return Object.entries(labels).filter(([key])=>Number.isFinite(effects[key])&&effects[key]!==0)
+          .map(([key,label])=>'<span>'+esc(translate(label))+'</span> '+esc(sign(effects[key]))).join(' · ');
+      }
       function renderOptions(c, u) {
         const list = $('p-options'), v = u.verdict;
         list.innerHTML = c.options.map((o, i) => {
@@ -479,7 +488,7 @@
           else { if (removed) k += ' is-removed'; if (selected === o.id) k += ' is-selected'; }
           const tag = c.pressure && c.pressure.optionId === o.id && !u.done ? `<small class="cgw-temptation" style="color:var(--cgw-amber,#e8a04a)">${esc(c.pressure.tag)}</small>` : '';
           return `<button type="button" class="${k}" data-opt="${esc(o.id)}" aria-pressed="${selected === o.id}" ${u.done || removed || u.pendingWrong ? 'disabled' : ''}>` +
-            `<span class="cgw-letter">${String.fromCharCode(65 + i)}</span><span><span>${esc(o.label)}</span>${o.summary ? '<small>'+esc(o.summary)+'</small>' : ''}${tag}</span></button>`;
+            `<span class="cgw-letter">${String.fromCharCode(65 + i)}</span><span><span>${esc(o.label)}</span>${o.summary ? '<small>'+esc(o.summary)+'</small>' : ''}${o.campEffects ? '<small class="cgw-practical-effects">'+'<span>'+esc(translate('Practical effects at adjournment:'))+'</span> '+campEffectLine(o.campEffects)+'</small>' : ''}${tag}</span></button>`;
         }).join('');
         list.querySelectorAll('[data-opt]').forEach((b) => b.onclick = () => { selected = b.getAttribute('data-opt'); renderStep2(); list.querySelector('[aria-pressed="true"]')?.focus({preventScroll:true}); });
       }
@@ -582,6 +591,7 @@
           `</div>` +
           (feedback.detail ? '<p>'+esc(feedback.detail)+'</p>' : '') +
           (feedback.rationale ? '<blockquote class="cgw-v-quote">'+esc(caseReading(current, feedback.rationale))+'</blockquote>' : '') +
+          (v.campEffects?'<div class="cgw-practical-report"><strong>'+esc(translate('Practical effects at adjournment:'))+'</strong><p>'+esc(caseReading(current,v.campExplanation||''))+'</p><p>'+campEffectLine(v.campEffects)+'</p><small>'+esc(translate('Game trade-offs are separate from the legal ruling; stat limits apply.'))+'</small></div>':'') +
           (current.citations?.length ? '<p class="cgw-small">'+esc(translate('Source:'))+' '+esc(current.citations.map(x => caseReading(current, x)).join(' · '))+'</p>' : '') +
           (v.breakdown && v.breakdown.length ? `<p class="cgw-v-weigh">${v.breakdown.map((b) => `<em>${esc(b)}</em>`).join('')}</p>` : '');
         const more = s.index < s.cases.length - 1;

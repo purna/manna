@@ -9,7 +9,9 @@
       "Una pastora lleva una oveja extraviada a su corral. La marca de la oreja identifica a un vecino.",
       "Dos niños llevan una cabra suelta ante los ancianos. Su dueño figura en el registro del rebaño."
     ],
-    "wrongReason": "Se custodia el animal cuando no se encuentra a su dueño. En este caso, se conoce al dueño."
+    "wrongReason": "Se custodia el animal cuando no se encuentra a su dueño. En este caso, se conoce al dueño.",
+    "rulingSummary": "Devolverlo fortalece la confianza; organizar su devolución requiere tiempo y energía de los ancianos.",
+    "alternativeSummary": "Dejar que se lo quede quien lo encontró resuelve pronto el asunto, pero debilita la confianza vecinal."
   },
   "unknown-owner": {
     "title": "Propiedad de dueño desconocido",
@@ -21,7 +23,9 @@
       "Un viajero encuentra un manto en el camino. Nadie en el campamento más cercano lo reconoce.",
       "Un jornalero recoge una herramienta perdida después del mercado. Nadie puede identificar al dueño."
     ],
-    "wrongReason": "Desconocer al dueño es motivo para custodiar la propiedad, no para adjudicársela a quien la encontró."
+    "wrongReason": "Desconocer al dueño es motivo para custodiar la propiedad, no para adjudicársela a quien la encontró.",
+    "rulingSummary": "Custodiarlo protege la confianza en los ancianos, pero registrar y guardar el objeto requiere esfuerzo.",
+    "alternativeSummary": "Entregarlo a quien lo encontró evita ese trabajo, pero preocupa a otros por sus bienes perdidos."
   },
   "wages": {
     "title": "El salario de un día",
@@ -33,7 +37,9 @@
       "Un extranjero residente termina una jornada acarreando agua. El patrón quiere retener el salario acordado durante la noche.",
       "Un trabajador termina de descargar grano. El patrón propone retener el pago de ese día hasta que abra el mercado."
     ],
-    "wrongReason": "El trabajador depende del salario de ese día. El próximo mercado no sustituye el plazo establecido."
+    "wrongReason": "El trabajador depende del salario de ese día. El próximo mercado no sustituye el plazo establecido.",
+    "rulingSummary": "Pagar el mismo día protege a la familia del trabajador; comprobar el pago requiere tiempo y esfuerzo.",
+    "alternativeSummary": "Aplazar el pago evita ese trabajo inmediato, pero deja a la familia vulnerable sin su salario esta noche."
   },
   "gleanings": {
     "title": "Lo que queda después de la cosecha",
@@ -45,7 +51,9 @@
       "El dueño de una viña quiere que la cuadrilla recoja las uvas caídas para venderlas.",
       "La cuadrilla ha segado la parte principal del campo. Solo queda sin segar la franja exterior."
     ],
-    "wrongReason": "La instrucción es dejar esas porciones, no recogerlas para el dueño."
+    "wrongReason": "La instrucción es dejar esas porciones, no recogerlas para el dueño.",
+    "rulingSummary": "Dejar las espigas y frutos restantes ayuda a las familias vulnerables; vigilar que se respeten los límites exige esfuerzo.",
+    "alternativeSummary": "Permitir otra recolección evita supervisión ahora, pero deja a los pobres con menos alimento."
   },
   "weights": {
     "title": "La medida del comerciante",
@@ -57,7 +65,9 @@
       "Se descubre que una pesa marcada de un comerciante es más ligera que el patrón del campamento.",
       "Un inspector comprueba dos vasijas que se venden como si tuvieran la misma capacidad. La que el comerciante usa para vender contiene menos."
     ],
-    "wrongReason": "El tribunal tiene pruebas de que la medida es inexacta; la marca no sustituye su comprobación."
+    "wrongReason": "El tribunal tiene pruebas de que la medida es inexacta; la marca no sustituye su comprobación.",
+    "rulingSummary": "Comprobar la medida restablece la confianza comercial, pero las inspecciones consumen tiempo de los ancianos.",
+    "alternativeSummary": "Permitir la medida marcada evita una inspección inmediata, pero disminuye la confianza en el mercado."
   },
   "bribe": {
     "title": "Un regalo antes de la audiencia",
@@ -81,7 +91,9 @@
       "Un prestamista pide conservar durante la noche el manto de un vecino pobre para garantizar el pago.",
       "Un prestatario acude al tribunal antes del anochecer. La prenda que retiene el prestamista es su única protección durante la noche."
     ],
-    "wrongReason": "La mañana siguiente es demasiado tarde según el pasaje. La prenda se necesita esa misma noche."
+    "wrongReason": "La mañana siguiente es demasiado tarde según el pasaje. La prenda se necesita esa misma noche.",
+    "rulingSummary": "Devolver la prenda protege al prestatario durante la noche; organizar su devolución exige esfuerzo.",
+    "alternativeSummary": "Retener la prenda evita por ahora ese esfuerzo, pero el prestatario se queda sin su abrigo."
   },
   "parapet": {
     "title": "Una azotea sin protección",
@@ -93,7 +105,9 @@
       "Una familia quiere recibir invitados en una azotea nueva antes de añadir el pretil.",
       "Un propietario afirma que nadie se ha caído de la azotea nueva, así que puede dejar el borde sin protección."
     ],
-    "wrongReason": "El pasaje no exige que alguien se caiga antes de construir la barrera."
+    "wrongReason": "El pasaje no exige que alguien se caiga antes de construir la barrera.",
+    "rulingSummary": "Exigir la protección evita lesiones, pero comprobar que se realice el trabajo exige esfuerzo.",
+    "alternativeSummary": "Ignorar el peligro evita el trabajo de seguimiento, pero deja a la gente expuesta a lesiones evitables."
   },
   "witnesses": {
     "title": "Una acusación disputada",
@@ -105,7 +119,9 @@
       "Un viajero denuncia una infracción que la otra parte niega. Nadie más ha declarado.",
       "Un demandante presenta un solo testigo y solicita una resolución sin más declaraciones."
     ],
-    "wrongReason": "Una sola declaración no equivale al número de testigos que exige el pasaje."
+    "wrongReason": "Una sola declaración no equivale al número de testigos que exige el pasaje.",
+    "rulingSummary": "Una investigación más cuidadosa genera confianza, pero exige tiempo y esfuerzo mientras la disputa sigue pendiente.",
+    "alternativeSummary": "Una decisión rápida termina antes la audiencia, pero una acusación no probada daña la confianza en la justicia."
   },
   "impartiality": {
     "title": "Una reclamación ante los ancianos",

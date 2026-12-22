@@ -330,6 +330,7 @@
         hintStage: u.freeHint ? 'scroll' : stage, standingDelta: standingDelta, renown: renown, streak: state.streak, standing: state.standing,
         breakdown: lines, earned: earned, newBadges: newBadges, bribed: bribed, resisted: resisted,
         trap: (!correct && choiceId && c.penalties[choiceId].trap) || null,
+        ...(chosenOpt?.campEffects ? {campEffects:{...chosenOpt.campEffects},campExplanation:chosenOpt.summary} : {}),
         harm: choiceId ? c.penalties[choiceId].harm : null
       };
       s.results.push(verdict); u.done = true; u.verdict = verdict;
@@ -379,7 +380,7 @@
         round: s.round, calendar: s.calendar, total: s.results.length,
         correctCount: s.results.filter((r) => r.accurate).length,
         cases: s.results.map((r) => ({ title: r.title, category: r.category, tier: r.tier, correct: r.accurate, standingDelta: r.standingDelta, renown: r.renown,
-                                      wager: r.wager, hintStage: r.hintStage, appealed: r.appealed, timedOut: r.timedOut, trap: r.trap })),
+                                      wager: r.wager, hintStage: r.hintStage, appealed: r.appealed, timedOut: r.timedOut, trap: r.trap, ...(r.campEffects?{campEffects:{...r.campEffects}}:{}) })),
         flawless: flawless, standingBefore: standingBefore, standingAfterCases: afterCases, drift: drift, standingAfter: state.standing,
         standingDelta: state.standing - standingBefore, renownGained: renownGained, streak: state.streak, rank: rank,
         band: { id: band.id, label: band.label, modifiers: band.modifiers }, newBadges: [].concat.apply([], s.results.map((r) => r.newBadges)),

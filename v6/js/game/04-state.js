@@ -11,7 +11,7 @@ const state = {
   score:0, speed:1, muted:false, musicOn:true, sfxOn:true, reducedMotion:false,
   wood:0, stone:0, wool:0, sick:0, rot:0, calf:0, raidSpawned:false, order:'Optimal',
   campFed:false, lastFoodShort:0, lastWaterShort:0, stationWarnCd:0,
-  defenseStore:{ sentry:0, tower:0 }, areaHarvest:0, campSupply:null, crewHarvest:null, collectionHistory:[], battleCollectionHistory:[], campSites:[], armyCasualties:0, foeCamp:null, foesDefeated:[],
+  defenseStore:{ sentry:0, tower:0 }, defenseStoreLevels:{ sentry:[], tower:[] }, areaHarvest:0, campSupply:null, crewHarvest:null, collectionHistory:[], battleCollectionHistory:[], campSites:[], armyCasualties:0, foeCamp:null, foesDefeated:[],
   stationVisits:{}, journeyDayOutcomes:[], journeyBuildGoals:{}, pendingStationDeparture:null,
   raiderCamp:null, pendingSiegeRaid:false,
   lastMuster:null,   // the last tribal muster the player drafted { byTribe }
@@ -21,7 +21,7 @@ const state = {
   monthTracking:null, yearTracking:null, dayTracking:null, lastReport:null,
   events:{ rock:false, law:false, calf:false, jordan:false }, story:MannaStory.newProgress(),
   tutorialStep:-1, tutorialDone:false, tutorialCampSeen:false,
-  buildMode:null, clickMode:'walk', mouseWorld:null, raidDefense:null,
+  buildMode:null, clickMode:'walk', mouseWorld:null, raidDefense:null, raidAlarm:null, activeDefenseBattle:null, perimeterDeployment:null,
   keys:{}, log:[], explored:new Set(), exploreTimer:0,
   duskDone:false, nightDone:false, mannaSpawned:false,
   interaction:null, lastHud:0, started:false, endShown:false,
@@ -263,10 +263,10 @@ function resetState(){
   state.health = 100; state.hunger = 100; state.hydration = 100; state.warmth = 100;
   state.stamina = 100; state.faith = 68; state.wellbeingHistory = [];
   state.manna = DEPARTURE_PROVISIONS; state.departureProvisions = DEPARTURE_PROVISIONS; state.waterskin = 0; state.campWater = 34; state.silver = 18;
-  state.wood = BUILD_COSTS.tower.wood; state.stone = BUILD_COSTS.tower.stone; state.wool = 0; state.sick = 0; state.rot = 0; state.calf = 0;
+  state.wood = BUILD_COSTS.tower.wood; state.stone = 0; state.wool = 0; state.sick = 0; state.rot = 0; state.calf = 0;
   state.dayTracking = { manna:0, water:0, wood:0, stone:0 };
   felled = new Set();
-  state.defenseStore = { sentry:0, tower:0 }; state.areaHarvest = 0; state.campSupply = null; state.crewHarvest = null; state.collectionHistory = []; state.battleCollectionHistory = []; state.campSites = [];
+  state.defenseStore = { sentry:0, tower:0 }; state.defenseStoreLevels={sentry:[],tower:[]}; state.areaHarvest = 0; state.campSupply = null; state.crewHarvest = null; state.collectionHistory = []; state.battleCollectionHistory = []; state.campSites = [];
   state.stationVisits = {}; state.journeyDayOutcomes = []; state.journeyBuildGoals = {}; state.pendingStationDeparture = null;
   state.armyCasualties = 0; state.foeCamp = null; state.foesDefeated = [];
   state.raiderCamp = null; state.pendingSiegeRaid = false; state.lastMuster = null; state.watchOrder = null;
@@ -290,7 +290,7 @@ function resetState(){
   state.score = 0; state.speed = 1; state.keys = {}; state.log = [];
   state.explored = new Set(); state.exploreTimer = 0;
   state.duskDone = false; state.nightDone = false; state.mannaSpawned = false;
-  state.interaction = null; state.endShown = false; state.raidDefense = null;
+  state.interaction = null; state.endShown = false; state.raidDefense = null; state.raidAlarm=null;state.activeDefenseBattle=null;state.perimeterDeployment=null;
   $('buildBanner').hidden = true;
   $('raidBanner').hidden = true;
   $('raidIndicator').hidden = true;

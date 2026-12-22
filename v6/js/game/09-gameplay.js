@@ -1,8 +1,11 @@
 /* ----------------------------- gameplay ------------------------------ */
 
 function update(dt){
-  if (state.mode !== 'playing') return;
+  if (state.mode !== 'playing'||(typeof musterState!=='undefined'&&musterState)) return;
+  if (checkRaidAlarm()) return;
+  if(state.raidAlarm&&raiders.length){openRaidDefense(raiders[0],state.raidAlarm);return;}
   if (maybeOpenStory()) return;
+  if(state.pendingSiegeRaid&&(!state.trial)&&(state.tutorialDone||state.tutorialStep<0)){maybeSiegeMonth();if(state.mode!=='playing')return;}
   if (tentFires.length){
     const now = performance.now()/1000;
     tentFires = tentFires.filter(f => f.until > now);
@@ -23,11 +26,14 @@ function update(dt){
     return;
   }
   const gameDt = dt * state.speed;
+  // Advance approaches first. An alarm raised by movement takes ownership of
+  // this frame before time, dusk/day transitions, vitals or work can advance.
+  updateRaiders(gameDt);
+  if (state.mode !== 'playing') return;
   addGameTime(gameDt * 24 / DAY_LENGTH);
   if (state.mode !== 'playing') return;
   updatePlayer(gameDt);
   updatePeople(gameDt);
-  updateRaiders(gameDt);
   updateVitals(gameDt);
   updateManna(gameDt);
   updateFx(gameDt);
@@ -615,6 +621,68 @@ function updatePeople(dt){
   }
 }
 
+/* Night approaches only become an alarm when a staffed post, Moses, or
+   the camp perimeter actually spots them. Detection uses the level's range
+   and integrity rather than the number of decorative buildings. */
+function raidAlarmFor(raider){
+  if (!raider || raider.state !== 'raid') return null;
+  const distance = Math.hypot(raider.x-CAMP.x, raider.y-CAMP.y);
+  const staffing = campDefenseStaffing();
+  const posts = structures.filter(st => {
+    const profile=defenseProfile(st);
+    return profile && (staffing.get(st)||0)>0 && defenseCondition(st)>0
+      && Math.hypot(st.x-raider.x,st.y-raider.y)<=profile.range*defenseCondition(st);
+  }).sort((a,b)=>Math.hypot(b.x-CAMP.x,b.y-CAMP.y)-Math.hypot(a.x-CAMP.x,a.y-CAMP.y));
+  if(posts.length){
+    const st=posts[0],profile=defenseProfile(st);
+    return { source:profile.kind, level:profile.level, distance, staffed:staffing.get(st)||0 };
+  }
+  if(Math.hypot(state.player.x-raider.x,state.player.y-raider.y)<=4) return {source:'moses',distance,staffed:0};
+  if(distance<=8) return {source:'perimeter',distance,staffed:0};
+  return null;
+}
+function checkRaidAlarm(){
+  if(state.mode!=='playing'||!raiders.length) return false;
+  for(const r of raiders){
+    const alarm=raidAlarmFor(r);
+    if(alarm){openRaidDefense(r,alarm);return true;}
+  }
+  return false;
+}
+/* Protection measures the actual incoming approach: a staffed defense whose
+   circle crosses the raider's path can intercept, whereas a post behind the
+   camp or an unstaffed tower cannot. Farther placements buy more warning. */
+function raidEncounterProtection(){
+  const staff=campDefenseStaffing();
+  const incoming=raiders.filter(r=>r.state==='raid');
+  if(!incoming.length)return {strength:0,towers:0,posts:0,companies:0,bonus:0,pillageFactor:1};
+  const used=new Set();let total=0;
+  for(const r of incoming){
+    const dx=r.x-CAMP.x,dy=r.y-CAMP.y,len2=dx*dx+dy*dy;
+    let strength=0;
+    for(const st of structures){
+      const p=defenseProfile(st),men=staff.get(st)||0;
+      if(!p||!men||defenseCondition(st)<=0)continue;
+      const sx=st.x-CAMP.x,sy=st.y-CAMP.y;
+      const along=len2?clamp((sx*dx+sy*dy)/len2,0,1):0;
+      if(Math.hypot(sx-dx*along,sy-dy*along)>p.range*defenseCondition(st))continue;
+      used.add(st);
+      strength+=effectiveDefenseStrength(st,men)*(0.65+0.35*along);
+    }
+    total+=strength;
+  }
+  const strength=total/incoming.length;
+  return {strength,posts:used.size,towers:[...used].filter(s=>s.kind==='tower').length,
+    companies:[...used].reduce((n,s)=>n+(staff.get(s)||0),0)/100,
+    bonus:Math.min(.38,strength/110),pillageFactor:1-Math.min(.75,strength/90)};
+}
+function raidAlarmSource(alarm=state.raidAlarm){
+  if(!alarm)return t('The camp perimeter');
+  if(alarm.source==='tower'||alarm.source==='sentry')
+    return t('{name} · level {n}',{name:t(alarm.source==='tower'?'Watchtower':'Sentry post'),n:alarm.level});
+  return t(alarm.source==='moses'?'Moses':'The camp perimeter');
+}
+
 function updateRaiders(dt){
   if (!raiders.length){
     if (!(state.hour >= 20 || state.hour < 5.5)) state.raidSpawned = false;
@@ -622,15 +690,16 @@ function updateRaiders(dt){
   }
   const night = state.hour >= 20 || state.hour < 5.5;
   if (!night){ clearRaiders('The raiders withdraw at dawn.'); return; }
-  const towers = structures.filter(s => s.kind === 'tower');
-  const sentries = structures.filter(s => s.kind === 'sentry');
+  if(checkRaidAlarm())return;
+  const staffing=campDefenseStaffing();
   for (let i = raiders.length - 1; i >= 0; i--){
     const r = raiders[i];
-    for (const t of towers){
-      if (Math.hypot(t.x-r.x, t.y-r.y) < CAMP_DEFENSE_RANGE.tower) r.hp -= 30*defenseCondition(t)*dt;
-    }
-    for (const s of sentries){
-      if (Math.hypot(s.x-r.x, s.y-r.y) < CAMP_DEFENSE_RANGE.sentry) r.hp -= 12*defenseCondition(s)*dt;
+    // Staffed posts only. A detected approach opens the defense council
+    // before theft; returning/fleeing legacy raiders can still be intercepted.
+    for(const st of structures){
+      const p=defenseProfile(st),men=staffing.get(st)||0;
+      if(p&&men&&Math.hypot(st.x-r.x,st.y-r.y)<p.range)
+        r.hp-=effectiveDefenseStrength(st,men)*dt;
     }
     if (r.hp <= 0){
       state.manna += r.loot;
@@ -653,10 +722,10 @@ function updateRaiders(dt){
         if (!blocked(nx,ny)){ r.x = nx; r.y = ny; }
         r.stuck = 0;
       }
+      if(checkRaidAlarm())return;
       if (d < 2.4){
-        // Watchtowers and sentry posts thin the raiders' hands: every
-        // structure raised cuts what they can carry off.
-        const factor = Math.max(0.3, 1 - sentries.length*0.07 - towers.length*0.05);
+        // Defensive interception is resolved before thieves reach the stores.
+        const factor=raidEncounterProtection().pillageFactor;
         const steal = Math.max(1, Math.round(3*factor));
         const got = Math.min(steal, state.manna);
         const wantSilver = Math.max(0, Math.round(2*factor));
@@ -671,7 +740,7 @@ function updateRaiders(dt){
         }
         r.state = 'flee';
         state.faith = clamp(state.faith - 1.3, 0, 100);
-        say(t('A raider steals {m} manna{silver} and flees{watch}.', { m: got, silver: gotSilver ? t(' and {n} silver', { n: gotSilver }) : '', watch: (towers.length || sentries.length) ? t(' past the watch') : '' }));
+        say(t('A raider steals {m} manna{silver} and flees{watch}.', { m: got, silver: gotSilver ? t(' and {n} silver', { n: gotSilver }) : '', watch: staffing.size ? t(' past the watch') : '' }));
         igniteTents(1);
         playSfx('hurt', 0.2);
       }
@@ -707,17 +776,9 @@ function spawnRaid(){
     state.monthTracking.raids += raiders.length;
   }
   if (raiders.length){
-    const lead = raiders[0];
-    const cardinal = cardinalOf(lead.x - state.player.x, lead.y - state.player.y);
-    const label = `${raiders.length} ${foe ? foe.name : 'raider' + (raiders.length > 1 ? 's' : '')}`;
-    say(`${label.charAt(0).toUpperCase()+label.slice(1)} ${t('approach from the {x}! Move toward them and press E to choose defenders, or let the towers fire.', { x: t(cardinal) })}`);
-    const banner = $('raidBanner');
-    banner.textContent = t('{n} at the perimeter — {x}!', { n: foe ? foe.name.charAt(0).toUpperCase()+foe.name.slice(1) : t('Raiders'), x: t(cardinal) });
-    banner.hidden = false;
-    setTimeout(() => { banner.hidden = true; }, 4200);
-    playSfx('hurt', 0.3);
-    haptic(35);
-    updateRaidIndicator();
+    // The raiders start outside camp. An occupied outer tower can identify
+    // them immediately; otherwise the ordinary perimeter alarm is later.
+    checkRaidAlarm();
     updateStageMenu();
   }
 }
@@ -725,7 +786,7 @@ function spawnRaid(){
 function updateRaidIndicator(){
   const el = $('raidIndicator');
   if (!el) return;
-  if (!raiders.length || state.mode === 'menu' || state.mode === 'end' || state.mode === 'raid'){
+  if (!raiders.length || !state.raidAlarm || state.mode === 'menu' || state.mode === 'end' || state.mode === 'raid'){
     el.hidden = true;
     return;
   }
@@ -760,6 +821,7 @@ function updateRaidIndicator(){
 function clearRaiders(msg){
   const el = $('raidIndicator');
   if (el) el.hidden = true;
+  state.raidAlarm=null; state.raidDefense=null;
   if (!raiders.length){ state.raidSpawned = false; return; }
   raiders = [];
   state.raidSpawned = false;
@@ -883,11 +945,10 @@ function tribeDefenseOption(t){
   const row = state.tribeStats[t.name] || { population:0, livestock:0 };
   const martial = TRIBE_MARTIAL[t.name] ?? 0.85;
   const share = (row.population || 0) / Math.max(1, totalPopulation());
-  const towers = structures.filter(s => s.kind === 'tower').length;
-  const sentries = structures.filter(s => s.kind === 'sentry').length;
+  const protection=raidEncounterProtection();
   const { pressure } = raidPressure();
   const faithMod = (state.faith - 50) / 320;
-  const defenseMod = towers*0.07 + sentries*0.028 + Math.min(0.10, laborTotals().watch * 0.012);
+  const defenseMod = protection.bonus;
   const chance = clamp(0.30 + martial*0.28 + Math.min(0.12, share*1.1) + faithMod + defenseMod - pressure, 0.18, 0.94);
   const manna = 1 + Math.round(martial*1.6);
   const water = martial >= 1.05 ? 2 : 1;
@@ -896,13 +957,18 @@ function tribeDefenseOption(t){
 
 function mosesDefenseChance(){
   const { pressure } = raidPressure();
-  return clamp(0.16 + state.health*0.0016 + state.stamina*0.0014 + state.faith*0.001 + Math.min(0.08, laborTotals().watch * 0.009) - pressure, 0.12, 0.78);
+  return clamp(0.16 + state.health*0.0016 + state.stamina*0.0014 + state.faith*0.001 + raidEncounterProtection().bonus*.4 - pressure, 0.12, 0.78);
 }
 
 function towerDefenseChance(){
-  const towers = structures.filter(s => s.kind === 'tower').length;
+  const protection=raidEncounterProtection();
   const { pressure } = raidPressure();
-  return clamp(0.60 + towers*0.08 + (state.faith-50)/500 + Math.min(0.06, laborTotals().watch * 0.007) - pressure, 0.30, 0.95);
+  return clamp(0.45 + protection.bonus + (state.faith-50)/500 - pressure, 0.15, 0.95);
+}
+
+function watchDefenseChance(){
+  const p=raidEncounterProtection(),{pressure}=raidPressure();
+  return clamp(.32+p.bonus*1.45+(state.faith-50)/500-pressure,.1,.9);
 }
 
 function chanceClass(pct){
@@ -910,25 +976,32 @@ function chanceClass(pct){
 }
 
 function coverageSummary(){
-  const towers = structures.filter(s => s.kind === 'tower');
-  const sentries = structures.filter(s => s.kind === 'sentry');
-  const quadrants = { NE:0, NW:0, SE:0, SW:0 };
-  for (const st of [...towers, ...sentries]){
-    const dx = st.x - CAMP.x, dy = st.y - CAMP.y;
-    const key = (dx >= 0 ? 'E' : 'W');
-    const key2 = (dy >= 0 ? 'S' : 'N');
-    const q = key2 + key;
-    quadrants[q] = (quadrants[q] || 0) + 1;
+  const towers=structures.filter(s=>s.kind==='tower'),sentries=structures.filter(s=>s.kind==='sentry');
+  const staffing=campDefenseStaffing(), coveredSet=new Set();
+  let capacity=0,staffed=0,staffedTowers=0,staffedSentries=0,bonus=0;
+  for(const st of [...towers,...sentries]){
+    const p=defenseProfile(st);if(!p)continue;
+    capacity+=p.capacity;
+    const men=staffing.get(st)||0,integrity=defenseCondition(st);
+    staffed+=men;
+    if(!men||integrity<=0)continue;
+    if(st.kind==='tower')staffedTowers++;else staffedSentries++;
+    bonus+=effectiveDefenseStrength(st,men)*.24;
+    const dx=st.x-CAMP.x,dy=st.y-CAMP.y;
+    // A post guards its quadrant and any adjacent approach reached by the
+    // staffed, integrity-adjusted coverage circle on the outer ring.
+    for(const [name,signX,signY] of [['NE',1,-1],['NW',-1,-1],['SE',1,1],['SW',-1,1]]){
+      for(const angle of [Math.PI/12,Math.PI/6,Math.PI/4,Math.PI/3,5*Math.PI/12]){
+        const x=signX*Math.cos(angle),y=signY*Math.sin(angle);
+        const along=clamp(dx*x+dy*y,6,19);
+        if(Math.hypot(dx-x*along,dy-y*along)<=p.range*integrity){coveredSet.add(name);break;}
+      }
+    }
   }
-  const covered = Object.entries(quadrants).filter(([,n]) => n > 0).map(([q]) => q);
-  const weak = Object.entries(quadrants).filter(([,n]) => n === 0).map(([q]) => q);
-  return {
-    towers: towers.length,
-    sentries: sentries.length,
-    covered,
-    weak: weak.length ? weak : ['none'],
-    bonus: towers.length*7 + sentries.length*2.8
-  };
+  const covered=['NE','NW','SE','SW'].filter(name=>coveredSet.has(name));
+  const weak=['NE','NW','SE','SW'].filter(name=>!coveredSet.has(name));
+  return {towers:towers.length,sentries:sentries.length,covered,weak:weak.length?weak:['none'],
+    bonus:Math.min(45,bonus),staffed,capacity,staffedTowers,staffedSentries};
 }
 
 /* Quadrants the current raiders are approaching from, relative to the camp. */
@@ -946,20 +1019,18 @@ function raidersApproach(){
    A failed Moses/tower defense costs 1 flock plus wounds. */
 function expectedRaidLoss(){
   const count = Math.max(1, raiders.length);
-  const towers = structures.filter(s => s.kind === 'tower').length;
-  const sentries = structures.filter(s => s.kind === 'sentry').length;
-  const pillageMod = Math.max(0.4, 1 - sentries*0.05 - towers*0.06);
+  const pillageMod=raidEncounterProtection().pillageFactor;
   return {
-    manna: Math.min(state.manna, Math.max(1, Math.round((2 + count)*pillageMod))),
-    silver: Math.min(state.silver, Math.max(1, Math.round((1 + Math.floor(count/2))*pillageMod))),
-    flocks: 1 + Math.floor(count/2)
+    manna: Math.min(state.manna, Math.round((2 + count)*pillageMod)),
+    silver: Math.min(state.silver, Math.round((1 + Math.floor(count/2))*pillageMod)),
+    flocks: Math.round((1 + Math.floor(count/2))*pillageMod)
   };
 }
 
 /* Compact one-line coverage state for the always-visible HUD chip. */
 function coverageStatus(){
   const c = coverageSummary();
-  if (!c.towers && !c.sentries) return { text:t('no cover'), color:'#e0584a' };
+  if (!c.staffed) return { text:t('no staffed cover'), color:'#e0584a' };
   const weak = c.weak.filter(q => q !== 'none');
   if (!weak.length) return { text:t('all sides'), color:'#9dbb74' };
   return { text:t('{n}/4 sides',{n:c.covered.length}), color: c.covered.length >= 2 ? '#d6c04a' : '#e0584a' };
@@ -989,17 +1060,25 @@ function renderRaidLog(){
 function renderRaidDefense(){
   updateStageMenu();
   const { count, foe } = raidPressure();
-  const towers = structures.filter(s => s.kind === 'tower').length;
+  const protection=raidEncounterProtection();
+  const towers=protection.towers;
   const loss = expectedRaidLoss();
-  const who = foe ? `<b>${t('{n} of {name}',{n:count,name:foeDisplayName(foe)})}</b> (${t(foe.scripture)})` : `<b>${t('{n} raiders', { n: count })}</b>`;
+  const who = foe ? `<b>${t('{n} of {name}',{n:count,name:foeDisplayName(foe)})}</b> (${t(foe.scripture)})` : `<b>${t(count===1?'{n} raider':'{n} raiders', { n: count })}</b>`;
+  const flocksText=t(loss.flocks===1?'{n} flock':'{n} flocks',{n:loss.flocks});
   $('raidIntro').innerHTML =
-    `${t('{who} are at the perimeter.', { who })} ` +
+    `<b>${t('Camp clock paused — choose a defense before the raiders advance.')}</b><br>` +
+    `${t('{source} raised the alarm at about {n} metres from camp.',{source:raidAlarmSource(),n:Math.round((state.raidAlarm?.distance||0)*10)})} ` +
+    `${t(protection.companies===1?'{n} stationed company protects this approach.':'{n} stationed companies protect this approach.',{n:protection.companies})} ` +
+    `${t(count===1?'{who} is approaching camp.':'{who} are approaching camp.', { who })} ` +
     `${t('Muster troops from the tribes, go yourself, use the watchtower, or buy them off.')} ` +
-    `${t('A failed defense costs roughly <b>{m} manna</b>, <b>{s} silver</b> and <b>{f} flocks</b>, or wounds to Moses.', { m: loss.manna, s: loss.silver, f: loss.flocks })}` +
+    `${t('A failed defense costs roughly <b>{m} manna</b>, <b>{s} silver</b> and <b>{f}</b>, or wounds to Moses.', { m: loss.manna, s: loss.silver, f: flocksText })}` +
     (foe ? ` <br><span style="color:#a8916a">${t(foe.text)}</span>` : '');
   const mosesPct = Math.round(mosesDefenseChance()*100);
   const towerPct = Math.round(towerDefenseChance()*100);
+  $('raidRetreat').hidden=true;
+  if($('raidCards').previousElementSibling)$('raidCards').previousElementSibling.hidden=false;
   $('raidSpecials').innerHTML =
+    `<button data-raid-action="watch" ${protection.companies>0?'':'disabled'}><b>${t('Stationed companies')}</b><span>${t('Free · {p}%', {p:Math.round(watchDefenseChance()*100)})}</span></button>` +
     `<button data-raid-action="moses"><b>${t('Moses')}</b><span>${t('Free · {p}%', { p: mosesPct })}</span></button>` +
     `<button data-raid-action="tower" ${towers && state.wood >= 2 ? '' : 'disabled'}><b>${t('Volley')}</b><span>${towers ? t('2 wood · {p}%', { p: towerPct }) : t('No tower')}</span></button>` +
     `<button data-raid-action="tribute" ${state.silver >= 6 ? '' : 'disabled'}><b>${t('Tribute')}</b><span>${t('6 silver')}</span></button>`;
@@ -1031,7 +1110,7 @@ function renderRaidDefense(){
       `<div><b>${t('{n} watchtowers', { n: cover.towers })}</b>${t('{n} sentry posts', { n: cover.sentries })} · ${t('+{p}% defense', { p: Math.round(cover.bonus) })}</div>` +
       `<div><b>${t('Covered approaches')}</b>${cover.covered.length ? cover.covered.map(q=>t(q)).join(', ') : t('none')}</div>` +
       `<div><b>${t('Weak approaches')}</b>${cover.weak.map(q=>t(q)).join(', ')}</div>` +
-      `<div><b>${t('If the defense fails')}</b>~${t('{m} manna · {s} silver stolen · {f} flocks lost', { m: loss.manna, s: loss.silver, f: loss.flocks })}</div>` +
+      `<div><b>${t('If the defense fails')}</b>~${t('{m} manna · {s} silver stolen · {f} lost', { m: loss.manna, s: loss.silver, f: flocksText })}</div>` +
       `<div><b>${t('Camp stores')}</b>${t('{m} manna · {s} silver · {w} water · {wo} wood · {st} stone', { m: state.manna, s: state.silver, w: Math.round(state.campWater), wo: state.wood, st: state.stone })}</div>`;
   }
   $('raidHint').innerHTML =
@@ -1053,45 +1132,82 @@ function openRaidMuster(){
   });
 }
 
-function openRaidDefense(lead){
+function openRaidDefense(lead,alarm=null){
   if (state.mode !== 'playing' || !raiders.length) return;
+  const r=lead||raiders[0];
+  state.raidAlarm=alarm||state.raidAlarm||raidAlarmFor(r)||{source:'moses',distance:Math.hypot(r.x-CAMP.x,r.y-CAMP.y),staffed:0};
   state.mode = 'raid';
-  state.raidDefense = { lead: lead || raiders[0] };
+  state.raidDefense = { lead:r };
+  state.player.moving=false; state.keys={};
   renderRaidDefense();
   $('raidOverlay').classList.add('open');
+  updateRaidIndicator();
+  saveGame();
   playSfx('hurt', 0.2);
+  haptic(35);
 }
 
-function closeRaidDefense(){
+function closeRaidDefense(force=false){
+  // Dismissing an unresolved alarm cannot unpause the camp. Only battle
+  // transition or an actual outcome may release this screen.
+  if(force!==true&&state.raidAlarm&&raiders.length)return false;
   $('raidOverlay').classList.remove('open');
-  if (state.mode === 'raid') state.mode = 'playing';
+  if (state.mode === 'raid'||state.mode==='raid-result') state.mode = 'playing';
   state.raidDefense = null;
   updateStageMenu();
 }
 
 function finishRaid(){
   raiders = [];
-  state.raidSpawned = false;
+  state.raidAlarm=null;
+  state.raidSpawned = true;
   const ind = $('raidIndicator');
   if (ind) ind.hidden = true;
   updateStageMenu();
 }
 
+/* Quick choices still settle real resources immediately, but the campaign
+   stays paused while a player reads the actual result. */
+function renderQuickRaidOutcome(result){
+  state.mode='raid-result';
+  $('raidIntro').innerHTML='<b>'+t(result.tribute?'Tribute paid':result.success?'Raid held':'The camp was breached')+'</b><br>'+
+    t('Defense: {name}',{name:t(result.label)})+' · '+t('Review the results before returning to camp.');
+  $('raidSpecials').innerHTML='';
+  $('raidCards').innerHTML='';
+  if($('raidCards').previousElementSibling)$('raidCards').previousElementSibling.hidden=true;
+  const row=(name,n)=>'<div><b>'+t(name)+'</b>'+Number(n||0).toLocaleString()+'</div>';
+  $('raidScout').innerHTML=
+    row('Manna lost',result.stolen)+row('Silver stolen',result.silverLost)+row('Flocks lost',result.flocksLost)+
+    row('Manna recovered',result.recoveredManna)+row('Silver recovered',result.recoveredSilver)+
+    row('Manna spent on defense',result.mannaSpent)+row('Water spent on defense',result.waterSpent)+row('Wood spent on defense',result.woodSpent)+
+    row('Tribute paid in silver',result.tribute)+row('Moses’s health lost',result.healthLost)+row('Tents set alight',result.tentsLit)+row('Men lost',0);
+  $('raidHint').textContent=t('These are the actual campaign changes. The clock resumes when you return to camp.');
+  $('raidRetreat').hidden=false;$('raidRetreat').textContent=t('Return to camp');
+  $('raidOverlay').classList.add('open');
+  renderRaidLog();updateStageMenu();updateHud(true);updateCampUI();saveGame();
+}
+
 function resolveRaidDefense(action, tribeName){
   if (state.mode !== 'raid' || !raiders.length) return;
   const count = raiders.length;
+  const healthBefore=state.health;
+  let mannaSpent=0,waterSpent=0,woodSpent=0,tentsLit=0;
   let chance = 1, label = '', opt = null;
 
   if (action === 'muster'){
     // tribeName carries the mustered tribal host { byTribe, total }.
     opt = musteredDefenseOption(tribeName);
     if (!opt || !opt.affordable) return;
+    // Save the unresolved alarm before provision costs. Reloading a running
+    // defense restarts the same alarm rather than charging supplies again.
+    saveGame();
+    state.perimeterDeployment={manna:opt.manna,water:opt.water};
     state.manna -= opt.manna;
     state.campWater = clamp(state.campWater - opt.water, 0, 100);
     // The mustered host fights the raid on the field: the same tactical
     // defend battle as the monthly raid, so the player watches the camp's
     // defenders hold the line instead of a dice roll.
-    closeRaidDefense();
+    closeRaidDefense(true);
     launchPerimeterDefense(tribeName);
     return;
   } else if (action === 'tribe'){
@@ -1100,24 +1216,31 @@ function resolveRaidDefense(action, tribeName){
     if (!opt || !opt.affordable) return;
     state.manna -= opt.manna;
     state.campWater = clamp(state.campWater - opt.water, 0, 100);
+    mannaSpent=opt.manna;waterSpent=opt.water;
     chance = opt.chance;
     label = opt.t.name;
   } else if (action === 'moses'){
     chance = mosesDefenseChance();
     label = 'Moses';
+  } else if (action === 'watch'){
+    if(!raidEncounterProtection().companies)return;
+    chance=watchDefenseChance();
+    label='Stationed companies';
   } else if (action === 'tower'){
-    if (!structures.some(s => s.kind === 'tower') || state.wood < 2) return;
-    state.wood -= 2;
+    if (!raidEncounterProtection().towers || state.wood < 2) return;
+    state.wood -= 2;woodSpent=2;
     chance = towerDefenseChance();
     label = 'The watchtower';
   } else if (action === 'tribute'){
     if (state.silver < 6) return;
     state.silver -= 6;
     state.faith = clamp(state.faith - 0.5, 0, 100);
+    const carried=raiders.reduce((n,r)=>n+(r.loot||0),0),carriedSilver=raiders.reduce((n,r)=>n+(r.lootSilver||0),0);
+    if(carried||carriedSilver)tieRaiderCamp(0,carried,0,carriedSilver);
     finishRaid();
-    closeRaidDefense();
     say(t('You pay the raiders tribute. They withdraw without taking the camp.'));
-    updateHud(true);
+    recordRaid({label:'Tribute',success:true,stolen:carried,silver:carriedSilver+6,flocks:0});
+    renderQuickRaidOutcome({label:'Tribute',success:true,tribute:6,stolen:carried,silverLost:carriedSilver});
     return;
   } else return;
 
@@ -1147,30 +1270,29 @@ function resolveRaidDefense(action, tribeName){
   } else {
     // Watchtowers and sentry posts blunt the raiders' hands: what they can
     // carry off shrinks with every structure raised.
-    const towers = structures.filter(s => s.kind === 'tower').length;
-    const sentries = structures.filter(s => s.kind === 'sentry').length;
-    const pillageMod = Math.max(0.4, 1 - sentries*0.05 - towers*0.06);
-    const steal = Math.min(state.manna, Math.max(1, Math.round((2 + count)*pillageMod)));
+    const pillageMod=raidEncounterProtection().pillageFactor;
+    const loss=expectedRaidLoss();
+    const steal=loss.manna;
     stolen = steal;
     state.manna -= steal;
-    const silverSteal = Math.min(state.silver, Math.max(1, Math.round((1 + Math.floor(count/2))*pillageMod)));
+    const silverSteal=loss.silver;
     state.silver -= silverSteal;
     silverLost = silverSteal;
     if (opt){
-      flocksLost = Math.min(opt.row.livestock || 0, 1 + Math.floor(count/2));
+      flocksLost = Math.min(opt.row.livestock || 0, loss.flocks);
       opt.row.livestock = Math.max(0, (opt.row.livestock || 0) - flocksLost);
     } else if (action === 'moses'){
       loseWellbeing('raid',10);
       state.stamina = clamp(state.stamina - 25, 0, 100);
       const names = Object.keys(state.tribeStats);
       const name = names[Math.floor(Math.random()*names.length)];
-      flocksLost = Math.min(state.tribeStats[name].livestock || 0, 1);
-      state.tribeStats[name].livestock = Math.max(0, (state.tribeStats[name].livestock || 0) - 1);
+      flocksLost = Math.min(state.tribeStats[name].livestock || 0, loss.flocks);
+      state.tribeStats[name].livestock = Math.max(0, (state.tribeStats[name].livestock || 0) - flocksLost);
     } else {
       const names = Object.keys(state.tribeStats);
       const name = names[Math.floor(Math.random()*names.length)];
-      flocksLost = Math.min(state.tribeStats[name].livestock || 0, 1);
-      state.tribeStats[name].livestock = Math.max(0, (state.tribeStats[name].livestock || 0) - 1);
+      flocksLost = Math.min(state.tribeStats[name].livestock || 0, loss.flocks);
+      state.tribeStats[name].livestock = Math.max(0, (state.tribeStats[name].livestock || 0) - flocksLost);
     }
     if (state.monthTracking){
       state.monthTracking.defenseLosses = (state.monthTracking.defenseLosses || 0) + 1;
@@ -1180,15 +1302,17 @@ function resolveRaidDefense(action, tribeName){
     }
     state.faith = clamp(state.faith - 2, 0, 100);
     finishRaid();
-    igniteTents(1 + Math.floor(count / 2));
+    const damage=Math.round((1 + Math.floor(count/2))*pillageMod);
+    if(damage>0)tentsLit=igniteTents(damage);
+    tieRaiderCamp(0,stolen+loot,flocksLost,silverLost+lootSilver);
     say(t('{label} {fate}; raiders take {m} manna, {s} silver and {f} flock{p}.', { label, fate: t(action === 'moses' ? 'is driven back' : 'is overwhelmed'), m: steal, s: silverSteal, f: flocksLost, p: flocksLost === 1 ? '' : 's' }));
     playSfx('hurt', 0.35);
     haptic([20, 40, 20]);
   }
-  recordRaid({ label, success, stolen, silver:silverLost, flocks:flocksLost });
-  closeRaidDefense();
-  updateHud(true);
-  updateCampUI();
+  recordRaid({label,success,stolen:stolen+(success?0:loot),silver:silverLost+(success?0:lootSilver),flocks:flocksLost});
+  renderQuickRaidOutcome({label,success,stolen:stolen+(success?0:loot),silverLost:silverLost+(success?0:lootSilver),flocksLost,
+    recoveredManna:success?loot:0,recoveredSilver:success?lootSilver:0,mannaSpent,waterSpent,woodSpent,tentsLit,
+    healthLost:Math.max(0,healthBefore-state.health)});
 }
 
 function gatherWood(node){

@@ -37,7 +37,10 @@ function musterUnitSize(name,kind='defend',duty=state.watchDuty){
   return state.trial&&kind!=='attack'&&raw>0&&raw<COMPANY_SIZE?raw:COMPANY_SIZE;
 }
 function musterCompanyCap(name,kind='defend',duty=state.watchDuty){
-  return Math.floor(tribeFightingMen(name,kind,duty)/musterUnitSize(name,kind,duty));
+  // A guard already stationed at a post cannot also stand in the mobile
+  // emergency reserve in the same raid. Separate attacks use the confirmed duty pool.
+  const stationed=kind!=='attack'&&typeof campDefenseGarrison==='function'?(campDefenseGarrison(duty).byTribe[name]||0):0;
+  return Math.max(0,Math.floor((tribeFightingMen(name,kind,duty)-stationed)/musterUnitSize(name,kind,duty)));
 }
 function musterCompanyMen(name,kind='defend',duty=state.watchDuty){
   return musterCompanyCap(name,kind,duty)*musterUnitSize(name,kind,duty);
@@ -268,6 +271,7 @@ function updateMusterSummary(){
   }
   const chips = [];
   chips.push(`<div><b>${t("Committed")}</b>${companyHostLabel(total)}</div>`);
+  if(kind!=='attack'&&typeof campDefenseGarrison==='function')chips.push(`<div><b>${t('Already stationed at camp posts')}</b>${companyHostLabel(campDefenseGarrison().total)}</div>`);
   if(kind==='attack'&&!state.trial){
     chips.push(`<div><b>${t('Assigned Watch crews')}</b>${companyHostLabel(musterPoolTotal('attack'))}</div>`);
     if(!musterPoolTotal('attack'))chips.push(`<div>${t('Assign enough Watch crews at morning muster for at least one full company of 100 men.')}</div>`);
@@ -334,12 +338,11 @@ function musteredDefenseOption(muster){
   if (!men) return null;
   const martial = temperSun / men;
   const share = men / Math.max(1, musterPoolTotal());
-  const towers = structures.filter(s => s.kind === 'tower').length;
-  const sentries = structures.filter(s => s.kind === 'sentry').length;
   const { pressure } = raidPressure();
+  const protection=typeof raidEncounterProtection==='function'?raidEncounterProtection().bonus:0;
   const chance = clamp(
     0.30 + martial*0.28 + Math.min(0.12, share*1.1) + (state.faith-50)/320 +
-    towers*0.07 + sentries*0.028 + Math.min(0.10, laborTotals().watch * 0.012) - pressure,
+    protection - pressure,
     0.18, 0.94);
   const manna = 1 + Math.round(martial*1.6);
   const water = martial >= 1.05 ? 2 : 1;

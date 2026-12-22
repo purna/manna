@@ -9,14 +9,17 @@ function phaseName(h){
 }
 
 function addGameTime(hours){
+  if(state.mode==='raid'||state.mode==='raid-result'||state.mode==='battle'||state.mode==='battle-briefing'||state.mode==='siege'||(typeof musterState!=='undefined'&&musterState)||(state.raidAlarm&&typeof raiders!=='undefined'&&raiders.length))return;
   let remaining = hours;
   while (remaining > 0.0001){
     const step = Math.min(remaining, 0.5);
     const prev = state.hour;
+    const hadRaid=typeof raiders!=='undefined'&&raiders.length>0;
     let next = prev + step;
     if (next >= 24){
       state.hour = next - 24;
       crossPhases(prev, 24);
+      if(state.mode!=='playing')return;
       endDay();
       if (state.mode !== 'playing' || maybeOpenStory()) return;
       crossPhases(0, state.hour);
@@ -25,6 +28,7 @@ function addGameTime(hours){
       crossPhases(prev, state.hour);
     }
     if (state.mode !== 'playing') return;
+    if(!hadRaid&&typeof raiders!=='undefined'&&raiders.length)return;
     remaining -= step;
   }
 }

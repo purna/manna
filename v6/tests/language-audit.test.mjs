@@ -42,9 +42,9 @@ function localize(key,vars={}){
 test('actual tactical order panel translates commands, unit labels and descriptions with stable control IDs',()=>{
   const siege=read('js/siege.js');
   const data=siege.slice(siege.indexOf('const T={'),siege.indexOf('const DN='));
-  const renderer=siege.slice(siege.indexOf('function renderBattleOrders('),siege.indexOf('function ui(){'));
+  const renderer=siege.slice(siege.indexOf('function raidFieldStats('),siege.indexOf('function ui(){'));
   const panel={innerHTML:'',contains:()=>false,querySelector:()=>({scrollTop:0}),querySelectorAll:()=>[]};
-  const ctx=vm.createContext({t:localize,document:{activeElement:null},opts:{title:'Battle',rec:true},NAMES:[],G:{tool:'sword',showW:true,sel:{hp:1,t:'archer',fire:true}},isAllied:()=>true,panel,s:{mode:'attack',go:true,res:120,sq:[{hp:1,side:'A'}],fireAll:true}});
+  const ctx=vm.createContext({t:localize,document:{activeElement:null},opts:{title:'Battle',rec:true},NAMES:[],G:{tool:'sword',showW:true,sel:{hp:1,t:'archer',fire:true}},isAllied:()=>true,panel,s:{mode:'attack',go:true,res:120,bl:[],sq:[{hp:1,side:'A'}],fireAll:true}});
   vm.runInContext(data+'\n'+renderer+'\nrenderBattleOrders(panel,s)',ctx);
   for(const key of ['Hold','Charge','Squad fire arrows: {x}','Spearmen','Swordsmen','Archers','Battering ram','Ladder team','Siege tower']){
     const value=localize(key,{x:localize('on')});

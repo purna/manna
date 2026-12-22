@@ -162,13 +162,16 @@
 .sm-minimise-button:hover,.sm-ui-toggle:hover{border-color:#f6d27b;color:#fff2c5}
 .sm-minimise-button{flex:none;white-space:nowrap;font-size:11px;padding:5px 7px}
 .ed-head h4{margin:0 0 8px}
-.sm-ui-toggle{position:absolute;right:44px;top:34px;z-index:5;display:flex;align-items:center;gap:6px;box-shadow:0 6px 18px #0005}
+.sm-top-nav{position:absolute;right:44px;top:34px;z-index:5;display:flex;align-items:center;gap:8px}
+.sm-ui-toggle{display:flex;align-items:center;gap:6px;box-shadow:0 6px 18px #0005}
+.sm-nav-arrow{padding:7px 8px}
+.sm-nav-arrow svg{width:16px;height:16px}
 .sm-ui-toggle svg{width:16px;height:16px}
-.sm-hint{right:165px;top:42px}
+.sm-hint{right:250px;top:42px}
 #sceneModal.clean-view .sm-plate,#sceneModal.clean-view .sm-chips,#sceneModal.clean-view #sm-edit,#sceneModal.clean-view .sm-hint,#sceneModal.clean-view .sm-controls{display:none!important}
 #sceneModal.clean-view .sm-ui-toggle{background:rgba(24,16,8,.75)}
 #sm-details[hidden],#sm-edit[hidden]{display:none!important}
-@media(max-width:600px){.sm-ui-toggle{right:12px;top:26px;font-size:11px;padding:6px 8px}.sm-minimise-button{font-size:10px}.sm-plate{max-width:calc(100% - 118px)}}
+@media(max-width:600px){.sm-top-nav{right:12px;top:26px}.sm-ui-toggle{font-size:11px;padding:6px 8px}.sm-minimise-button{font-size:10px}.sm-plate{max-width:calc(100% - 118px)}}
 #sceneModal #sceneHost canvas{inset:0;border:0;width:100%!important;height:100%!important;box-shadow:none;border-radius:0}
 @media(max-width:600px){#sm-edit{left:12px;width:min(280px,calc(100vw - 82px));bottom:64px;max-height:calc(100vh - 180px)}.sm-controls{right:12px;bottom:35px;gap:4px}.sm-controls button{width:34px;height:34px}.sm-plate{top:26px;left:28px}.sm-hint{display:none}}
 @media(max-width:600px){.sm-plate{top:68px;left:28px;max-width:calc(100% - 76px)}}
@@ -855,7 +858,11 @@ function ensureSceneModal(){
   m.innerHTML =
     '<div class="sm-plate"><div class="sm-title-row"><div><b id="sm-kind"></b><span id="sm-name"></span></div><button class="sm-minimise-button" id="sm-details-toggle" data-sm="toggle-details" aria-expanded="true" aria-controls="sm-details">Minimise</button></div><div id="sm-details"><i id="sm-scr"></i><div id="sm-date" hidden></div><div id="sm-sea"></div><div id="sm-description"></div><div class="sm-view-tabs"><button data-sm="terrain" aria-pressed="true">Terrain overview</button><button data-sm="3d" aria-pressed="false">3D scene</button></div></div></div>' +
     '<div id="sceneHost"><canvas id="sceneBig"></canvas></div>' +
-    '<button type="button" class="sm-ui-toggle" id="sm-ui-toggle" data-sm="toggle-ui" aria-pressed="false" title="Hide or show all overlay panels (H)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4H4v4m12-4h4v4M4 16v4h4m12-4v4h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Hide panels</span></button>' +
+    '<div class="sm-top-nav">' +
+      '<button type="button" class="sm-ui-toggle sm-nav-arrow" data-sm="prev-site" aria-label="Previous location" title="Previous location"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>' +
+      '<button type="button" class="sm-ui-toggle" id="sm-ui-toggle" data-sm="toggle-ui" aria-pressed="false" title="Hide or show all overlay panels (H)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4H4v4m12-4h4v4M4 16v4h4m12-4v4h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Hide panels</span></button>' +
+      '<button type="button" class="sm-ui-toggle sm-nav-arrow" data-sm="next-site" aria-label="Next location" title="Next location"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>' +
+    '</div>' +
     '<div class="sm-chips" id="sm-chips"></div>' +
     '<div class="sm-controls">' +
       '<button data-sm="in" aria-label="Zoom in">+</button>' +
@@ -863,10 +870,6 @@ function ensureSceneModal(){
       '<button data-sm="pan" aria-label="Pan tool" aria-pressed="true" title="Pan tool"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>' +
       '<button data-sm="left" aria-label="Orbit left">&#8634;&#8592;</button>' +
       '<button data-sm="right" aria-label="Orbit right">&#8594;&#8634;</button>' +
-      '<button data-sm="panup" aria-label="Pan up">&uarr;</button>' +
-      '<button data-sm="pandown" aria-label="Pan down">&darr;</button>' +
-      '<button data-sm="panleft" aria-label="Pan left">&larr;</button>' +
-      '<button data-sm="panright" aria-label="Pan right">&rarr;</button>' +
       '<button data-sm="reset" aria-label="Reset view">&#8634;</button>' +
       '<button data-sm="edit" aria-label="Edit scene" aria-controls="sm-edit" aria-expanded="false">&#9998;</button>' +
       '<button data-sm="close" aria-label="Close">&times;</button>' +
@@ -928,10 +931,8 @@ function ensureSceneModal(){
       }
       if(db==='terrain'||db==='3d'){m.__terrainOnly=db==='terrain';m.__pan3d=false;reopenScene(cv.__site);setTool(SCULPT_TOOL);return;}
       if(db==='pan'){if(eng){m.__pan3d=SCULPT_TOOL!=='pan'||!m.__pan3d;setTool('pan');eng.setPanMode?.(m.__pan3d);b.setAttribute('aria-pressed',String(m.__pan3d));}else setTool('pan');return;}
-      if (db === 'panup'){ eng ? eng.pan(0, -4) : pan2d(cv, 0, -46); return; }
-      if (db === 'pandown'){ eng ? eng.pan(0, 4) : pan2d(cv, 0, 46); return; }
-      if (db === 'panleft'){ eng ? eng.pan(-4, 0) : pan2d(cv, -46, 0); return; }
-      if (db === 'panright'){ eng ? eng.pan(4, 0) : pan2d(cv, 46, 0); return; }
+      if(db==='prev-site'){gotoScene(-1);return;}
+      if(db==='next-site'){gotoScene(1);return;}
       if (db === 'in'){ eng ? eng.zoom(1.3) : zoomScene(cv, cv.__site, 1.3); }
       else if (db === 'out'){ eng ? eng.zoom(1/1.3) : zoomScene(cv, cv.__site, 1/1.3); }
       else if (db === 'left' || db === 'right'){
@@ -1179,6 +1180,10 @@ function openScene(site){
   m.__terrainOnly=true;m.__pan3d=false;setTool('pan');
   m.hidden=false;document.body.style.overflow='hidden';
   reopenScene(site);
+  setSceneHeader(site);
+}
+function setSceneHeader(site){
+  const cv = document.getElementById('sceneBig');
   const kind = KIND(site);
   document.getElementById('sm-kind').textContent = kind === 'camp' ? (site.atlasOrder ? 'Numbers 33 · Camp '+site.atlasOrder : 'Supplementary terrain camp') : kind;
   document.getElementById('sm-name').textContent = site.name;
@@ -1202,6 +1207,19 @@ function openScene(site){
     '<span class="badge"><i style="background:' + LEGEND[site.biome].color + '"></i>' + site.biomeName + '</span>' +
     (cv.__engine ? '' : '<span class="badge">ax ' + site.ax + '</span><span class="badge">ay ' + site.ay + '</span>') + chips;
   renderScene(cv, site, cv.__cam, cv.__geo);
+}
+// step to the neighbouring location in the canonical atlas order, keeping the current view mode
+function gotoScene(dir){
+  const cv=document.getElementById('sceneBig'),m=document.getElementById('sceneModal');
+  if(!cv||!cv.__site)return;
+  const order=MannaLocationRegions.list(SITES,'all','all');
+  const i=order.findIndex(s=>s.id===cv.__site.id),next=order[(i+dir+order.length)%order.length];
+  if(!next||next.id===cv.__site.id)return;
+  cv.__site=next;cv.__geo={COLS:8,ROWS:8,TW:120,TH:60,STEP:17};
+  document.getElementById('sm-edit').hidden=true;delete document.getElementById('sm-edit').dataset.site;
+  document.querySelector('[data-sm="edit"]').setAttribute('aria-expanded','false');
+  reopenScene(next);
+  setSceneHeader(next);
 }
 function closeScene(){
   const m = document.getElementById('sceneModal');

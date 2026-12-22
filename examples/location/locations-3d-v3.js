@@ -715,7 +715,13 @@ function buildWorld(){while(WRG.children.length)WRG.remove(WRG.children[0]);whil
     const s=sands[Math.floor(hash(ix>>2,iz>>2)*2.99)],gW=bio('grass',x,z)*(.4+.6*sst(.4,.7,vn2(x*.1+4,z*.1+2))),gx=(hAtN(ix+1,iz)-hAtN(ix-1,iz))*WS/2,gz=(hAtN(ix,iz+1)-hAtN(ix,iz-1))*WS/2,
       slope=1-1/Math.sqrt(1+gx*gx+gz*gz),rm=Math.max(sst(.12,.45,slope),bio('rock',x,z)*.4*sst(.3,.7,vn2(x*.2,z*.2)),sst(4,7,h-G)*.5),
       sm2=sst(.2,2.5,sinH(x,z)),ao=(hAtN(ix+1,iz)+hAtN(ix-1,iz)+hAtN(ix,iz+1)+hAtN(ix,iz-1))/4-h,sh=Math.min(1.05,1-Math.max(0,Math.min(.3,ao*10))+Math.max(0,Math.min(.07,-ao*8))),pk=PK[k];
-    const wt2=bio('water',x,z);for(let c=0;c<3;c++){let v=wt2>.05?[.16,.42,.53][c]:(s[c]+(gr[c]-s[c])*gW);if(wt2<=.05){v+=(rk[c]-v)*rm;v+=(sc[c]-v)*sm2*.8;v=(v+(pc[c]-v)*pk)}col[k*3+c]=Math.min(1,v*sh)}}
+    // sea tint only where the ground is actually at/below the waterline: bio() blends water between
+    // grid centres, so a binary threshold painted the shore blend band (and the beach foot of coastal
+    // slopes) solid teal. Gate on both the blended water value and the vertex height vs sea level.
+    const wt2=bio('water',x,z),wq=sst(.3,.8,wt2)*sst(G+.005,G-.05,h);
+    for(let c=0;c<3;c++){let v=s[c]+(gr[c]-s[c])*gW;v+=(rk[c]-v)*rm;v+=(sc[c]-v)*sm2*.8;v=v+(pc[c]-v)*pk;
+      if(wq>0){const dk=sst(.7,1,wt2),tc=[.2,.48,.57][c]+([.16,.42,.53][c]-[.2,.48,.57][c])*dk;v=v+(tc-v)*wq}
+      col[k*3+c]=Math.min(1,v*sh)}}
   const idx=[];for(let iz=0;iz<WN*WS;iz++)for(let ix=0;ix<WN*WS;ix++){const xc=(ix+.5)/WS-WHALF,zc=(iz+.5)/WS-WHALF;if(!CURSITE.wfc&&Math.abs(xc)<N/2&&Math.abs(zc)<N/2)continue;const a=iz*WNV+ix,b=a+1,c=a+WNV,d=c+1;idx.push(a,c,b,b,c,d)}
   const gg=new THREE.BufferGeometry();gg.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));gg.setAttribute('color',new THREE.Float32BufferAttribute(col,3));gg.setIndex(idx);gg.computeVertexNormals();
   const gm=new THREE.Mesh(gg,gmatG);gm.receiveShadow=true;gm.castShadow=!!CURSITE.wfc;gm.name="Shared editable terrain surface";WRG.add(gm);

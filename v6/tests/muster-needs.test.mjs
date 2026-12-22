@@ -76,7 +76,8 @@ test('tribal materials are conserved and repeated heavy levies stall growth', ()
   run("state.wool = 2;");
   assert.equal(run("payFor('tent')"), true);
   assert.equal(run("state.wood + state.wool"), 0);
-  assert.equal(run("canAfford('sentry') || canAfford('tower')"), false);
+  assert.equal(run("canAfford('sentry')"), true);
+  assert.equal(run("canAfford('tower')"), false);
   run("state.day = 1;");
   assert.ok(run("flockWoolYield()") > 0);
   run("state.day = 7;");
@@ -251,7 +252,7 @@ test('stone is only an optional construction limitation and never permits a reso
   assert.equal(need('stone').met,true);
   assert.equal(need('stone').relocate,false);
   run('state.stone=0;resolveCampWaterChoice("move");');
-  assert.equal(need('stone').met,false);
+  assert.equal(need('stone').met,true); // no current paid stone upgrade
   assert.equal(need('stone').urgent,false);
   assert.equal(need('stone').relocate,false);
   assert.match(need('stone').note,/limits construction/);
@@ -309,8 +310,10 @@ test('stone is required only for camp defenses; a fresh source never grants inve
   for(const file of ['01-boot-core.js','10-muster.js'])run(readFileSync(new URL('../js/game/'+file,import.meta.url),'utf8'));
   run('state.tribeStats=seedTribeStats();state.tribeRoles=emptyTribeRoles();renderRoleMuster=()=>{};');
   for(const kind of ['tent','pen','granary'])assert.equal(run("costOf('"+kind+"').stone"),0);
-  assert.equal(run("costOf('sentry').stone"),2);
-  assert.equal(run("costOf('tower').stone"),6);
+  assert.equal(run("costOf('sentry').stone"),0);
+  assert.equal(run("defenseProfile('sentry',3).cost.stone"),2);
+  assert.equal(run("costOf('tower').stone"),0);
+  assert.equal(run("defenseProfile('tower',3).cost.stone"),4);
   run('resolveCampWaterChoice("move");');
   assert.equal(ctx.state.stone,2);
   assert.equal(ctx.state.wood,6);
@@ -319,7 +322,7 @@ test('stone is required only for camp defenses; a fresh source never grants inve
   const need=run("musterNeeds().find(n=>n.id==='stone')");
   assert.match(need.note,/24 uncollected stone/);
   assert.match(need.text,/2 gathered in camp/);
-  assert.deepEqual(Array.from(run('defenseBuildAvailability()')),['sentry']);
+  assert.deepEqual(Array.from(run('defenseBuildAvailability()')),['tower','sentry']);
   run('state.tribeStats.Dan.familyMaterials={stone:4};sendReservedStoneToCamp("Dan");sendReservedStoneToCamp("Dan");');
   assert.equal(ctx.state.stone,6);
   assert.equal(run('state.tribeStats.Dan.familyMaterials.stone'),0);

@@ -8,6 +8,32 @@ function setSaveStatus(text, kind){
   if (mirror){ mirror.textContent = t(text || ''); mirror.className = cls; }
 }
 
+/* Preserve an unresolved night alarm, including encounter coordinates and
+   already-carried loot. Older saves simply have no pending night encounter. */
+function raidSaveSnapshot(){
+  return {day:state.day,spawned:!!state.raidSpawned,nightDone:!!state.nightDone,
+    alarm:state.raidAlarm?{...state.raidAlarm}:null,
+    units:raiders.map(r=>({x:r.x,y:r.y,hp:r.hp,maxHp:r.maxHp,loot:r.loot||0,
+      lootSilver:r.lootSilver||0,state:r.state,phase:r.phase||0,foe:r.foe}))};
+}
+function normalizeRaidSnapshot(raw,day,N){
+  const empty={spawned:false,nightDone:false,alarm:null,units:[]};
+  if(!raw||raw.day!==day||!Array.isArray(raw.units))return empty;
+  const units=raw.units.slice(0,8).filter(r=>r&&Number.isFinite(r.x)&&Number.isFinite(r.y)&&
+    r.x>=0&&r.y>=0&&r.x<N&&r.y<N&&Number.isFinite(r.hp)&&r.hp>0&&Number.isFinite(r.maxHp)&&r.maxHp>0)
+    .map(r=>({x:r.x,y:r.y,hp:Math.min(r.hp,r.maxHp,500),maxHp:Math.min(r.maxHp,500),
+      loot:Math.max(0,Math.min(10000,Number(r.loot)||0)),lootSilver:Math.max(0,Math.min(10000,Number(r.lootSilver)||0)),
+      phase:Number.isFinite(r.phase)?r.phase:0,state:r.state==='flee'?'flee':'raid',
+      ...(typeof r.foe==='string'&&FOES[r.foe]?{foe:r.foe}:{})}));
+  let alarm=null;
+  if(raw.alarm&&units.length){
+    const d=Number(raw.alarm.distance),source=['tower','sentry','moses','perimeter'].includes(raw.alarm.source)?raw.alarm.source:'perimeter';
+    alarm={source,distance:Number.isFinite(d)?clamp(d,0,100):0,level:Math.max(1,Math.min(4,Math.floor(Number(raw.alarm.level)||1))),
+      staffed:Math.max(0,Math.min(400,Math.floor(Number(raw.alarm.staffed)||0)))};
+  }
+  return {units,alarm,spawned:!!raw.spawned||units.length>0,nightDone:!!raw.nightDone};
+}
+
 function savePayload(){
   return {
     v:4, grid9:true, geo2:true, chronologicalStations:true, gridSeen:[...(state.gridSeen||[])],
@@ -19,12 +45,12 @@ function savePayload(){
     warmth:state.warmth, stamina:state.stamina, faith:state.faith,
     manna:state.manna, departureProvisions:state.departureProvisions, waterskin:state.waterskin, campWater:state.campWater,
     silver:state.silver, wood:state.wood, stone:state.stone, wool:state.wool, sick:state.sick, rot:state.rot, calf:state.calf,
-    defenseStore:state.defenseStore, areaHarvest:state.areaHarvest, campSupply:state.campSupply, crewHarvest:state.crewHarvest, collectionHistory:state.collectionHistory, battleCollectionHistory:state.battleCollectionHistory, campSites:state.campSites,
+    defenseStore:state.defenseStore, defenseStoreLevels:state.defenseStoreLevels, areaHarvest:state.areaHarvest, campSupply:state.campSupply, crewHarvest:state.crewHarvest, collectionHistory:state.collectionHistory, battleCollectionHistory:state.battleCollectionHistory, campSites:state.campSites,
     stationVisits:state.stationVisits, journeyDayOutcomes:state.journeyDayOutcomes, journeyBuildGoals:state.journeyBuildGoals, pendingStationDeparture:state.pendingStationDeparture,
     gateBand:state.gateBand, harvestMod:state.harvestMod,
     courtNeglect:state.courtNeglect, courtNeglectDay:state.courtNeglectDay,
     armyCasualties:state.armyCasualties, foeCamp:state.foeCamp, foeCamps, foesDefeated:state.foesDefeated,
-    raiderCamp:state.raiderCamp, pendingSiegeRaid:!!state.pendingSiegeRaid,
+    raiderCamp:state.raiderCamp, pendingSiegeRaid:!!state.pendingSiegeRaid, raidSnapshot:raidSaveSnapshot(),
     lastMuster:state.lastMuster || null,
     watchOrder:state.watchOrder || null,
     structures:structures, score:state.score, speed:state.speed,
@@ -85,7 +111,15 @@ function writeSaveData(data){
 
 function saveGame(){
   if (state.mode === 'menu' || state.mode === 'end' || state.trial) return false;
+  // Tactical defense is a transaction: keep its pre-deployment save until
+  // the real outcome is settled. A reload must reopen the same raid.
+  if(state.mode==='siege'&&state.activeDefenseBattle)return false;
   const data = savePayload();
+  if(state.raidAlarm||state.pendingSiegeRaid){
+    // The storage lock may resolve asynchronously; encounter counters must
+    // not leak changes from the subsequent tactical frame into the checkpoint.
+    data.monthTracking=data.monthTracking?{...data.monthTracking}:null;
+  }
   if (navigator.locks && typeof navigator.locks.request === 'function'){
     navigator.locks.request('manna-iso-save', { ifAvailable:true }, (lock) => {
       if (!lock){ setSaveStatus('Another tab is saving; this write was skipped.', 'bad'); return; }
@@ -266,6 +300,7 @@ function applySaveData(data){
   state.defenseStore = data.defenseStore && typeof data.defenseStore === 'object'
     ? { sentry: Math.max(0, Math.floor(Number(data.defenseStore.sentry)||0)), tower: Math.max(0, Math.floor(Number(data.defenseStore.tower)||0)) }
     : { sentry:0, tower:0 };
+  state.defenseStoreLevels=normalizeDefenseStoreLevels(state.defenseStore,data.defenseStoreLevels);
   state.areaHarvest = Math.max(0, Number(data.areaHarvest) || 0);
   const supply = data.campSupply;
   state.campSupply = supply && ['water','wood','stone'].every(k=>Number.isFinite(supply[k]) && supply[k]>=0)
@@ -329,16 +364,18 @@ function applySaveData(data){
   people.forEach(p => { p.sick = false; });
   if (state.sick > 0) sickenCitizens(state.sick);
   structures = Array.isArray(data.structures)
-    ? data.structures.map(s => s.kind === 'wall' ? { ...s, kind:'sentry' } : s)
+    ? data.structures.map(normalizeDefenseStructure)
     : [];
   felled = new Set(Array.isArray(data.felled) ? data.felled.filter(k => typeof k === 'string') : []);
-  raiders = [];
+  const restoredRaid=normalizeRaidSnapshot(data.raidSnapshot,state.day,N);
+  raiders=restoredRaid.units; state.raidAlarm=restoredRaid.alarm; state.raidDefense=null;
+  state.activeDefenseBattle=null;state.perimeterDeployment=null;
   state.buildMode = null; state.clickMode = 'walk'; state.layoutEdit = null; state.layoutUndo = [];
-  state.raidSpawned = false;
+  state.raidSpawned = restoredRaid.spawned;
   state.score = data.score ?? 0;
   state.speed = data.speed ?? 1;
   state.explored = new Set((data.explored || []).map(k => Number(k)|0).filter(k => k >= 0 && k < 1000*1000));
-  state.log = []; state.keys = {}; state.duskDone = false; state.nightDone = false;
+  state.log = []; state.keys = {}; state.duskDone = false; state.nightDone = restoredRaid.nightDone;
   state.campFed=false;state.lastFoodShort=0;state.lastWaterShort=0;
   const meal=journeyDayOutcome();
   if(meal){
@@ -381,6 +418,7 @@ function applySaveData(data){
   $('menuOverlay').classList.remove('open');
   document.body.classList.remove('menu-open');
   if (restorePendingStationDeparture()){ updateHud(true); return; }
+  if (state.raidAlarm&&raiders.length){openRaidDefense(raiders[0],state.raidAlarm);updateHud(true);return;}
   updateHud(true);
   if (!maybeOpenStory()){
     syncNamedEncounterCamps();
@@ -519,7 +557,7 @@ function applySharedToNewGame(p){
   state.stationIndex = clamp(p.station, 0, STATIONS.length - 1);
   state.visited = new Set((p.visited || []).map(id => STATIONS.findIndex(st => st.id === id)).filter(i => i >= 0));
   syncJourneyStation();
-  state.structures = p.layout.map(s => ({ kind:s.kind, x:s.x, y:s.y, s:1, tribe:TRIBES.some(t => t.name === s.tribe) ? s.tribe : undefined }));
+  state.structures = p.layout.map(s => normalizeDefenseStructure({ kind:s.kind, x:s.x, y:s.y, s:1, level:s.level, tribe:TRIBES.some(t => t.name === s.tribe) ? s.tribe : undefined }));
   structures = state.structures;
   state.blueprints = p.blueprints || [null,null,null];
   state.player = { x:CAMP.x, y:CAMP.y, tx:null, ty:null, moving:false };

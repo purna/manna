@@ -169,7 +169,7 @@ function battleSoulsLost(fallen){
 function tacticalBattleFallen(res,muster=siegeCtx?.muster){
   const raw=(res.playerSquadsLost||0)*(res.menPerSquad||14);
   // Squads abstract a number of troops. Never lose more souls than marched.
-  const committed=muster?.total;
+  const committed=muster?.mobileTotal??muster?.total;
   return battleSoulsLost(Number.isFinite(committed)?Math.min(raw,Math.max(0,committed)):raw);
 }
 function victorySpoils(foe, fallen=0){
@@ -322,12 +322,21 @@ function campaignBattleField(){
   const lay = [];
   const cs = CAMP;
   lay.push({ t:'palace', x:cs.x, y:cs.y });
+  const staff=campDefenseStaffing(), tents=new Set();
+  const addTent=st=>{
+    const x=Math.round(st.x),y=Math.round(st.y),key=x+','+y;
+    if(tents.has(key)||(x===Math.round(cs.x)&&y===Math.round(cs.y)))return;
+    tents.add(key);lay.push({t:'tent',x,y,lv:1});
+  };
+  if(typeof campTents!=='undefined')campTents.forEach(addTent);
   (structures || []).forEach((st, defenseIndex) => {
-    if (st.kind === 'tent') lay.push({ t:'tent', x:Math.round(st.x), y:Math.round(st.y), lv:1 });
-    else if (CAMP_DEFENSE_RANGE[st.kind]) lay.push({
-      t:st.kind, x:Math.round(st.x), y:Math.round(st.y),
-      defenseIndex, integrity:defenseCondition(st)
-    });
+    if (st.kind === 'tent') addTent(st);
+    else {
+      const p=defenseProfile(st);
+      if(p)lay.push({t:st.kind,x:Math.round(st.x),y:Math.round(st.y),defenseIndex,
+        integrity:defenseCondition(st),lv:p.level,range:p.range,strength:p.strength,height:p.height,
+        capacity:p.capacity,staffed:staff.get(st)||0});
+    }
   });
   // The nation's grain and flocks: four stores around the centre.
   const mannaStore = Math.max(30, Math.round(state.manna));
@@ -338,7 +347,17 @@ function campaignBattleField(){
     const share = amount/locations.length;
     for (const st of locations) lay.push({t:kind,x:st.x,y:st.y,loot:share,lootMax:share});
   }
-  return { layout: lay, mannaStore, flockStore };
+  return { layout: lay, mannaStore, flockStore, garrison:campDefenseGarrison() };
+}
+
+/* The active garrison occupies the existing posts. Only the distinct mobile
+   companies may be deployed from reserve, and mobile losses stay with those
+   tribes. The total host includes both without duplicating manpower. */
+function defenseBattleMuster(mobile,garrison){
+  const mobileByTribe=Object.fromEntries(TRIBES.map(t=>[t.name,quantizeMusterMen(t.name,mobile?.byTribe?.[t.name],'defend')]));
+  const mobileTotal=musterDraftTotal(mobileByTribe);
+  const byTribe=Object.fromEntries(TRIBES.map(t=>[t.name,mobileByTribe[t.name]+(garrison.byTribe[t.name]||0)]));
+  return {byTribe,total:mobileTotal+garrison.total,mobileByTribe,mobileTotal,garrisonMen:garrison.total};
 }
 
 /* Battle totals carried to the end handler of the running battle. */
@@ -418,7 +437,8 @@ function beginSiege(cfg, onEnd){
   state.mode = 'siege';
   Siege.open(cfg, res => {
     if (state.mode === 'siege') state.mode = 'playing';
-    state.raidSeed = CORE.nextRaidSeed(state.raidSeed);
+    if(res||!state.activeDefenseBattle)state.raidSeed=CORE.nextRaidSeed(state.raidSeed);
+    else if(state.monthTracking)state.monthTracking.battles=Math.max(0,(state.monthTracking.battles||0)-1);
     onEnd(res);
     updateHud(true);
     updateCampUI();
@@ -433,7 +453,11 @@ function beginSiege(cfg, onEnd){
    of the stores; what they carry off waits in their camp for a raid back. */
 function launchSiegeRaid(){
   if (state.mode !== 'playing') { state.pendingSiegeRaid = true; return; }
-  state.pendingSiegeRaid = false;
+  // Keep the mandatory raid as a checkpoint until the outcome is settled.
+  // Reloading a live tactical defense restarts the same encounter rather
+  // than skipping it or counting its costs twice.
+  state.pendingSiegeRaid=true; saveGame();
+  state.pendingSiegeRaid=false;
   const field = campaignBattleField();
   const scale = 1 + (state.trial ? state.stationIndex : state.visited.size)*0.12 + (state.raiderCamp ? 0.1 : 0);
   const squads = siegeSquadCount(scale);
@@ -441,12 +465,14 @@ function launchSiegeRaid(){
   const menPerSquad = Math.max(8, Math.min(900, Math.round(totalPopulation()/Math.max(1,squads))));
   const title = t('Year {y} · {m} — raid on the camp', { y: yearOfMonth(), m: monthName() });
   const byTribe = musterDraftFor('defend');
-  const muster = { byTribe, total:musterDraftTotal(byTribe) };
+  const muster=defenseBattleMuster({byTribe},field.garrison);
+  state.activeDefenseBattle='monthly';
   beginSiege({
     mode:'defend', title:'Raid on the camp', subtitle:title, level, resultContext:{kind:'monthly'},
-    layout:field.layout, reserve:siegeReserveForMen(muster.total, scale), menPerSquad,
+    layout:field.layout, garrisonMen:field.garrison.total,reserve:siegeReserveForMen(muster.mobileTotal, scale),
+    menPerSquad:Math.min(menPerSquad,muster.mobileTotal||100),
     day:(yearOfMonth()-1)*12+monthOfYear(), site:CAMP, seed:state.raidSeed, muster
-  }, res => applyRaidResult(res, field));
+  }, res => {state.activeDefenseBattle=null;applyRaidResult(res, field);});
 }
 
 function applyRaidDefenseDamage(results){
@@ -511,7 +537,7 @@ function creditRecoveredRaidLoot(manna, silver, flocks = 0){
 
 /* Resolve what the raiders actually stole from the campaign stores. */
 function applyRaidResult(res, field){
-  if (!res){ say(t('The raid was cut short by other matters.')); recordRaid({ label:'raid', success:false, stolen:0, flocks:0 }); state.pendingSiegeRaid = true; return; }
+  if (!res){ say(t('The raid is unresolved. The camp waits for your defense.')); state.pendingSiegeRaid = true; return; }
   applyRaidDefenseDamage(res.defenses);
   const won = !!res.win;
   const {manna:mannaStolen, silver:silverStolen, flocks:flocksStolen} = takeRaidPlunder(res.savedPct);
@@ -548,11 +574,14 @@ function launchPerimeterDefense(muster){
   const scale = siegeRaidScale();
   const squads = siegeSquadCount(scale);
   const menPerSquad = Math.max(8, Math.min(900, Math.round(totalPopulation()/Math.max(1,squads))));
+  const host=defenseBattleMuster(muster,field.garrison);
+  state.activeDefenseBattle='perimeter';
   beginSiege({
     mode:'defend', title:'Raid on the camp', subtitle:'Night raid — hold the line', level:0, resultContext:{kind:'perimeter'},
-    layout:field.layout, reserve:siegeReserveForMen(muster.total, scale), menPerSquad,
-    day:(yearOfMonth()-1)*12+monthOfYear(), site:CAMP, seed:state.raidSeed, muster
-  }, applyPerimeterRaidResult);
+    layout:field.layout, garrisonMen:field.garrison.total, alarm:state.raidAlarm,
+    reserve:siegeReserveForMen(host.mobileTotal,scale), menPerSquad:Math.min(menPerSquad,host.mobileTotal||100),
+    day:(yearOfMonth()-1)*12+monthOfYear(), site:CAMP, seed:state.raidSeed, muster:host
+  }, res=>{state.activeDefenseBattle=null;applyPerimeterRaidResult(res);});
 }
 
 /* Resolve a perimeter defense fought on the field: the battle's saved stores
@@ -563,10 +592,16 @@ function applyPerimeterRaidResult(res){
   const carriedSilver = raiders.reduce((s,r) => s + (r.lootSilver||0), 0);
   const count = raiders.length;
   if (!res){
-    clearRaiders('The raid broke off — the raiders melt into the dark.');
-    recordRaid({ label:'night raid', success:false, stolen:carried, silver:carriedSilver, flocks:0 });
+    // A cancelled field does not settle the still-approaching raiders.
+    if(state.perimeterDeployment){
+      state.manna+=state.perimeterDeployment.manna;
+      state.campWater=clamp(state.campWater+state.perimeterDeployment.water,0,100);
+    }
+    state.perimeterDeployment=null;
+    if(raiders.length)openRaidDefense(raiders[0],state.raidAlarm);
     return;
   }
+  state.perimeterDeployment=null;
   applyRaidDefenseDamage(res.defenses);
   const won = !!res.win;
   const {manna:mannaStolen, silver:silverStolen, flocks:flocksStolen} = takeRaidPlunder(res.savedPct);
@@ -673,12 +708,14 @@ function openRaiderCampRaid(){
   if (state.mode !== 'playing' || !camp) return;
   if(!armySize()){say(t('Assign enough Watch crews at morning muster for at least one full company of 100 men.'));return;}
   const menPerSquad = siegeMenPerSquad(1);
+  state.mode='battle-briefing';
   Siege.briefing({
     title:'Raid the raider camp',
     subtitle:'Recover the plunder',
     body:t('Their camp holds {m} manna, {s} silver and {f} flocks carried off from the camp of Israel. Choose the tribes that march, storm their encampment, scatter their watch, and burn their hall tent before the sun sets on the field.', {m:camp.manna,s:camp.silver||0,f:camp.flocks.toLocaleString()}),
     goLabel:'Muster the tribes'
   }, go => {
+    if(state.mode==='battle-briefing')state.mode='playing';
     if (!go){ say(t('You hold the war council short. The raider camp waits.')); return; }
     openMusterModal({
       kind:'attack',
@@ -771,7 +808,7 @@ function applyCasualties(fallen, byTribe){
   const rows = names.map(name => state.tribeStats[name]);
   const available = rows.map(row => Math.max(0, Math.floor(row.population || 0)));
   const target = battleSoulsLost(fallen);
-  const dist = byTribe || siegeCtx?.muster?.byTribe;
+  const dist = byTribe || siegeCtx?.muster?.mobileByTribe || siegeCtx?.muster?.byTribe;
   const committed = dist ? names.map((name,i) => Math.min(available[i], Math.max(0, Math.floor(dist[name] || 0)))) : available;
   const first = apportionRaidUnits(Math.min(target, committed.reduce((sum,n) => sum+n,0)), committed);
   const spare = available.map((n,i) => n-first[i]);

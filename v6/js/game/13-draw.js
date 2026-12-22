@@ -387,7 +387,7 @@ function syncGrid(){
   for (const st of structures){
     const k = campKinds[st.kind];
     if (!k) continue;
-    const cell = claim(st.x, st.y, k, st.kind === 'tower' ? 2 : 1);
+    const cell = claim(st.x, st.y, k, defenseProfile(st)?.level||1);
     if (cell && st.tribe) tentTribe.set(cell[0]+','+cell[1], st.tribe);
   }
   for (const t of campTents){
@@ -804,6 +804,25 @@ function build(){
   };
   for (const nd of nodes.filter(q => q.t === 'wall')){
     cur = nd.s||1;
+    // Level 1 is a simple marked watch position; level 2 gains timber
+    // shelter and a palisade. Stonework only appears with the paid third level.
+    if(cur<3){
+      const cx=WT(nd.x),cz=WT(nd.z);
+      if(cur===1){
+        box(gB,.75,.025,.75,0xaa946a,cx,GROUND_Y+.0125,cz);
+        box(gB,.045,.95,.045,WOOD,cx,GROUND_Y+.475,cz);
+        box(gB,.32,.2,.03,0xa8322a,cx+.16,GROUND_Y+.79,cz);
+        box(gB,.2,.13,.16,0xb8996a,cx+.22,GROUND_Y+.065,cz+.23);
+      }else{
+        for(const a of [-.27,.27])for(const b of [-.27,.27])box(gB,.075,.88,.075,WOOD,cx+a,GROUND_Y+.44,cz+b);
+        box(gB,.77,.09,.77,0x8a6a40,cx,GROUND_Y+.88,cz);
+        box(gB,.64,.045,.64,0xb8996a,cx,GROUND_Y+.025,cz);
+        for(const a of [-.3,.3])box(gB,.07,.42,.72,WOOD,cx+a,GROUND_Y+.21,cz);
+        box(gB,.055,.4,.055,WOOD,cx,GROUND_Y+1.08,cz);
+        box(gB,.28,.18,.03,0xa8322a,cx+.14,GROUND_Y+1.22,cz);
+      }
+      continue;
+    }
     const x = nd.x, z = nd.z, cx = WT(x), cz = WT(z),
       m = D4.map(([a,b]) => { const k = K(x+a,z+b); return (k === K_SENTRY || k === K_TOWER) ? 1 : 0; }),
       n = m[0]+m[1]+m[2]+m[3];
@@ -877,6 +896,29 @@ function build(){
   }
   scache = new Map([...sl].map(([k,s]) => [k, s.v]));
   for (const nd of nodes.filter(q => q.t === 'tower')){
+    // The first two tiers are visibly timber platforms, not unpurchased
+    // stone fortifications. Each paid level adds a distinct floor.
+    if(nd.n<=2){
+      const n=nd.n,cx=WT(nd.x),cz=WT(nd.z),h=n*TL;
+      for(const a of [-.34,.34])for(const b of [-.34,.34])box(gB,.10,h+.26,.10,WOOD,cx+a,GROUND_Y+(h+.26)/2,cz+b);
+      for(let level=1;level<=n;level++){
+        const y=GROUND_Y+level*TL;
+        box(gB,.90,.10,.90,0xb8996a,cx,y,cz);
+        for(const d of [-1,1]){
+          box(gB,.08,.08,.85,WOOD2,cx+d*.43,y+.25,cz);
+          box(gB,.85,.08,.08,WOOD2,cx,y+.25,cz+d*.43);
+        }
+      }
+      for(const a of [-.14,.14])box(gB,.055,h+.14,.055,WOOD,cx+a,GROUND_Y+(h+.14)/2,cz+.49);
+      for(let k=0;k<n*3;k++)box(gB,.32,.045,.045,WOOD2,cx,GROUND_Y+.18+k*TL/3,cz+.49);
+      if(n===2){
+        for(const a of [-.34,.34])for(const b of [-.34,.34])box(gB,.065,.55,.065,WOOD,cx+a,GROUND_Y+h+.28,cz+b);
+        box(gP,1.08,.44,1.08,0xa9894f,cx,GROUND_Y+h+.65,cz,PI/4);
+      }
+      box(gB,.05,.5,.05,WOOD,cx+.35,GROUND_Y+h+.28,cz+.35);
+      box(gB,.26,.17,.03,0xa8322a,cx+.48,GROUND_Y+h+.44,cz+.35);
+      continue;
+    }
     const towerStart = T3.children.length;
     const x = nd.x, z = nd.z, n = nd.n, cx = WT(x), cz = WT(z),
       tv = Math.floor(whash(x+13,z+29)*3), t2 = Math.floor(whash(x+31,z+17)*4),

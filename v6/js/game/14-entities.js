@@ -813,18 +813,21 @@ function updateGhost(){
   // coverage discs
   const want = new Set();
   if (COV3.visible){
+    const staffing=campDefenseStaffing();
     for (const st of structures){
       if (st.kind !== 'tower' && st.kind !== 'sentry') continue;
       want.add(st);
       let disc = covPool.get(st);
       if (!disc){
-        disc = new THREE.Mesh(new THREE.CircleGeometry(CAMP_DEFENSE_RANGE[st.kind], 36), new THREE.MeshBasicMaterial({ color: st.kind === 'tower' ? 0x7fc4e8 : 0xe8b84a, transparent:true, opacity:.1, side:THREE.DoubleSide, depthWrite:false }));
+        disc = new THREE.Mesh(new THREE.CircleGeometry(1, 36), new THREE.MeshBasicMaterial({ color: st.kind === 'tower' ? 0x7fc4e8 : 0xe8b84a, transparent:true, opacity:.1, side:THREE.DoubleSide, depthWrite:false }));
         disc.rotation.x = -Math.PI/2;
         COV3.add(disc);
         covPool.set(st, disc);
       }
-      disc.material.opacity = showCampProtection ? .26 : .12;
-      disc.material.color.set(defenseCondition(st) < 1 ? 0xe07859 : st.kind === 'tower' ? 0x7fc4e8 : 0xe8b84a);
+      const p=defenseProfile(st), staffed=(staffing.get(st)||0)>0;
+      disc.scale.set(p.range,p.range,1);
+      disc.material.opacity = staffed?(showCampProtection ? .26 : .12):.055;
+      disc.material.color.set(!staffed?0x9e9e9e:defenseCondition(st) < 1 ? 0xe07859 : st.kind === 'tower' ? 0x7fc4e8 : 0xe8b84a);
       disc.position.set(WT(st.x), gyAt(st.x,st.y)+.06, WT(st.y));
     }
   }
@@ -857,12 +860,16 @@ function updateGhost(){
       gx = Math.floor(x); gz = Math.floor(y);   // snap to the palm's tile
     } else if (state.buildMode === 'rock'){
       invalid = !rockAt(x,y);
+    } else if (state.buildMode === 'upgrade'){
+      const defense=defenseAt(x,y), p=defenseProfile(defense);
+      invalid=!p||p.level>=p.maxLevel||!!missingMaterials(defenseProfile(p.kind,p.level+1).cost,state).length;
+      if(defense){gx=defense.x;gz=defense.y;}
     } else if (state.buildMode === 'repair'){
       const defense = damagedDefenseAt(x,y);
       invalid = !defense;
       if (defense){ gx = defense.x; gz = defense.y; }
     } else {
-      invalid = blocked(x,y) || Math.hypot(x-CAMP.x,y-CAMP.y) > CAMP_RADIUS;
+      invalid = blocked(x,y) || Math.hypot(x-CAMP.x,y-CAMP.y) > CAMP_RADIUS || !!defensePlacementIssue(x,y,state.buildMode);
     }
     ghostTile.visible = true;
     ghostTile.material.color.set(invalid ? 0xe0584a : 0xf2cc6b);

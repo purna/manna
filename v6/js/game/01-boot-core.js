@@ -451,7 +451,7 @@ function musterNeeds(){
   });
   for (const material of BUILD_MATERIALS){
     const stock = state[material] || 0;
-    const target = Math.max(...CAMP_BUILDINGS.map(kind => costOf(kind)[material]));
+    const target = Math.max(...CAMP_BUILDINGS.map(kind => costOf(kind)[material]), nextDefenseMaterialNeed(material));
     const projected = stock + contributions[material];
     const short = Math.max(0, target - projected);
     const uncommitted = yields[material] - contributions[material];
@@ -464,7 +464,7 @@ function musterNeeds(){
       text:t(material==='stone' ? '{stock} gathered in camp · {proj} after collection{short}' : '{stock} in store · {proj} by dusk{short}', { stock, proj: projected, short: short ? t(' · {n} short of {target}', { n: short, target }) : '' }),
       note: (Number.isFinite(remaining) ? t(material==='stone'?'{n} uncollected stone at this site':'{n} remaining at this site',{n:remaining}) : '') +
         (short ? ' · '+(uncommitted ? t('{target} to build · review tribal contributions', { target }) : t('{target} needed to build', { target })) : '') +
-        (material === 'stone' ? ' · '+t('Only collected stone in the camp store can build or repair watchtowers and sentry posts.') : '') +
+        (material === 'stone' ? ' · '+t('Stone is for defense upgrades and repairs. Holding spare stone is optional.') : '') +
         (depleted && material === 'stone' ? ' · '+t('No local stone. This limits construction, not the camp’s ability to stay.') : '') +
         (relocate ? ' · '+t('Wood supplies are exhausted. Moving is optional if more wood is needed.') : ''),
       crews:delivered ? 0 : crews, met:short === 0, urgent:false, depleted, relocate
@@ -710,7 +710,7 @@ function pickTribe(){
   return TRIBES[0].name;
 }
 
-const BUILD_COSTS = { tent:{ wood:5, wool:2 }, pen:{ wood:4 }, granary:{ wood:6 }, sentry:{ wood:4, stone:2 }, tower:{ wood:6, stone:6 }, fell:{ wood:0, stone:0 }, rock:{ wood:0, stone:0 } };
+const BUILD_COSTS = { tent:{ wood:5, wool:2 }, pen:{ wood:4 }, granary:{ wood:6 }, sentry:{}, tower:{ wood:6 }, fell:{ wood:0, stone:0 }, rock:{ wood:0, stone:0 } };
 const BUILD_LABELS = { tent:'Tent', pen:'Flock pen', granary:'Grain store', sentry:'Sentry post', tower:'Watchtower', fell:'Fell tree', rock:'Collect rocks' };
 const CAMP_RADIUS = 11;
 

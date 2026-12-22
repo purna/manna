@@ -6,7 +6,7 @@ function frame(ts){
   const dt = Math.min(0.05, (ts - last) / 1000 || 0);
   last = ts;
   perfFrame(dt);
-  if (state.mode === 'playing' && ts - lastGridCheck > 700){
+  if (state.mode === 'playing' && !musterState && ts - lastGridCheck > 700){
     lastGridCheck = ts;
     const pg = playerGridAbs();
     if (pg.gx !== windowGX+1 || pg.gz !== windowGZ+1) recenterWindow(pg);

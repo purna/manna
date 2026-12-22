@@ -305,13 +305,14 @@ function flockWoolYield(){
 
 function defenseBuildAvailability(stock=state){
   return ['tower','sentry'].filter(kind=>
-    (state.defenseStore?.[kind]||0)>0 || !missingMaterials(costOf(kind),stock).length);
+    (state.defenseStore?.[kind]||0)>0 || (remainingDefenseSlots()>0&&!missingMaterials(costOf(kind),stock).length));
 }
 function buildingCapacity(kind,wood,stone,wool = 0){
   const stock = {wood,stone,wool};
   const cost = costOf(kind);
-  return Math.min(...CONSTRUCTION_MATERIALS.filter(material => cost[material])
-    .map(material => Math.floor(stock[material]/cost[material]))) + (state.defenseStore?.[kind] || 0);
+  const maxByMaterials=Math.min(...CONSTRUCTION_MATERIALS.filter(material => cost[material])
+    .map(material => Math.floor(stock[material]/cost[material])));
+  return (defenseProfile(kind)?Math.min(remainingDefenseSlots(),maxByMaterials):maxByMaterials) + (state.defenseStore?.[kind] || 0);
 }
 
 function stepperButton(type,tribe,key,delta,enabled,label){
@@ -538,15 +539,16 @@ function musterForecastHTML(needs){
     const stored=state.defenseStore?.[kind]||0;
     const count=Math.max(0,buildingCapacity(kind,projected.wood,projected.stone,projected.wool)-stored);
     const cost=costOf(kind);
-    const costText=CONSTRUCTION_MATERIALS.filter(k=>cost[k]).map(k=>cost[k]+' '+labels[k]).join(' · ');
-    return '<div class="forecast-build"><b>'+t(BUILD_LABELS[kind])+'</b><strong>'+count+'</strong><span>'+t('Could build')+'</span><small>'+costText+'</small>'+(stored?'<small>'+t('{n} already in storage',{n:stored})+'</small>':'')+'</div>';
+    const costText=CONSTRUCTION_MATERIALS.filter(k=>cost[k]).map(k=>cost[k]+' '+labels[k]).join(' · ')||t('free');
+    const upgrades=defenseProfile(kind)?DEFENSE_LEVELS[kind].slice(1).map((row,i)=>t('Level {n}: {cost}',{n:i+2,cost:materialCostLabel(row.cost)})).join(' · '):'';
+    return '<div class="forecast-build"><b>'+t(BUILD_LABELS[kind])+'</b><strong>'+count+'</strong><span>'+t('Could build')+'</span><small>'+costText+'</small>'+(upgrades?'<small>'+t('Upgrade costs: {list}',{list:upgrades})+'</small>':'')+(stored?'<small>'+t('{n} already in storage',{n:stored})+'</small>':'')+'</div>';
   }).join('');
   return '<div class="collection-header"><h3>'+t('Camp supplies forecast')+'</h3><button type="button" data-stores-view="history">'+t('Collection history')+'</button></div><p>'+t('Based on the current crew plan, before tonight’s consumption.')+'</p>'+
     '<div class="forecast-table-wrap"><table class="forecast-table"><thead><tr><th>'+t('Resource')+'</th><th>'+t('Now')+'</th><th>'+t('Incoming to camp')+'</th><th>'+t('At dusk')+'</th><th>'+t('Daily needs')+'</th></tr></thead><tbody>'+rows+'</tbody></table></div>'+
     musterPriorityHTML(labels)+
     '<h3>'+t('Construction options at dusk')+'</h3><div class="forecast-build-grid">'+cards+'</div>'+
     '<p>'+t('Each construction count assumes all available materials are spent on that type alone. Counts cannot be added together.')+'</p>'+
-    '<p>'+t('Only collected stone in the camp store can build or repair watchtowers and sentry posts.')+'</p>'+
+    '<p>'+t('Stone is for defense upgrades and repairs. Holding spare stone is optional.')+'</p>'+
     '<div class="forecast-actions"><button type="button" data-forecast-tab="tribes">'+t('Adjust crew assignments')+'</button><button type="button" data-forecast-tab="needs">'+t('Review camp needs')+'</button>'+
     (defenseBuildAvailability(projected).length ? musterDefendShortcut() : '')+'</div>';
 }
@@ -1148,6 +1150,10 @@ function showBuildBanner(){
     banner.innerHTML = `${t("Collecting · click a boulder ·")} <b>${t("+3 stone")}</b> · <b>Esc</b> ${t('to stop')}`;
     return;
   }
+  if(kind==='upgrade'){
+    banner.textContent=t('Upgrade · click an existing defense to inspect and confirm the next level. Esc to cancel.');
+    return;
+  }
   const store = state.defenseStore[kind] || 0;
   const beneficiary = buildForTribe && (kind === 'tent' || kind === 'pen') ? ' '+t('for {tribe}',{tribe:t(buildForTribe)}) : '';
   banner.innerHTML = `${t("Placing")} <b>${t(BUILD_LABELS[kind])}${beneficiary}</b> · ${store ? `${store} ${t("in store (free)")}` : costLabel(kind)} ${t("· click near camp ·")} <b>Esc</b> ${t("to cancel")}`;
@@ -1197,11 +1203,11 @@ function fellTree(i,j){
   updateHud(true);
 }
 
-function costLabel(kind){
-  const cost = costOf(kind);
+function materialCostLabel(cost){
   return CONSTRUCTION_MATERIALS.filter(material => cost[material])
     .map(material => `${cost[material]} ${t(material)}`).join(' · ') || t('free');
 }
+function costLabel(kind){return materialCostLabel(costOf(kind));}
 
 function missingMaterials(cost,stock){
   return CONSTRUCTION_MATERIALS.filter(material => (stock[material] || 0) < cost[material])
@@ -1215,12 +1221,15 @@ function spendMaterials(cost,stock){
 }
 
 function canAfford(kind){
-  return (state.defenseStore?.[kind] || 0) > 0 || !missingMaterials(costOf(kind),state).length;
+  return (state.defenseStore?.[kind] || 0) > 0 || (!defenseProfile(kind)||remainingDefenseSlots()>0) && !missingMaterials(costOf(kind),state).length;
 }
 
 function payFor(kind){
   if (!canAfford(kind)) return false;
-  if ((state.defenseStore?.[kind] || 0) > 0) state.defenseStore[kind]--;
+  if ((state.defenseStore?.[kind] || 0) > 0){
+    state.defenseStore[kind]--;
+    state.defenseStoreLevels?.[kind]?.shift();
+  }
   else spendMaterials(costOf(kind),state);
   return true;
 }
@@ -1232,7 +1241,110 @@ function quarterTribeAt(x,y){
   return Math.abs(dx) >= Math.abs(dy) ? (dx >= 0 ? 'Judah' : 'Joseph') : (dy >= 0 ? 'Reuben' : 'Dan');
 }
 
-const CAMP_DEFENSE_RANGE = {tower:5.5, sentry:5};
+// Incremental camp upgrade costs, capacity in whole 100-man companies.
+const DEFENSE_LEVELS={
+  sentry:[
+    {range:3.5,capacity:100,strength:8,height:1,cost:{}},
+    {range:4.2,capacity:200,strength:10,height:1.12,cost:{wood:4}},
+    {range:5,capacity:300,strength:12,height:1.25,cost:{stone:2}}
+  ],
+  tower:[
+    {range:4.5,capacity:100,strength:20,height:1,cost:{wood:6}},
+    {range:5.5,capacity:200,strength:30,height:1.3,cost:{wood:4}},
+    {range:7,capacity:300,strength:35,height:1.65,cost:{stone:4}},
+    {range:8.5,capacity:400,strength:42,height:2,cost:{wood:4,stone:4}}
+  ]
+};
+const LEGACY_DEFENSE_LEVEL={sentry:3,tower:2};
+const CAMP_DEFENSE_RANGE = {tower:5.5, sentry:5}; // compatibility only
+const CAMP_DEFENSE_LIMIT=12, CAMP_DEFENSE_SPACING=2.5;
+function defenseProfile(structureOrKind,level){
+  const kind=typeof structureOrKind==='string'?structureOrKind:structureOrKind?.kind;
+  const rows=DEFENSE_LEVELS[kind];
+  if(!rows)return null;
+  const supplied=level??(typeof structureOrKind==='object'?(structureOrKind.level??LEGACY_DEFENSE_LEVEL[kind]):1);
+  const current=Math.max(1,Math.min(rows.length,Number.isInteger(supplied)?supplied:1));
+  return {...rows[current-1],cost:{wood:0,stone:0,wool:0,...rows[current-1].cost},kind,level:current,maxLevel:rows.length};
+}
+function normalizeDefenseStructure(s){
+  const kind=s?.kind==='wall'?'sentry':s?.kind;
+  const def=defenseProfile({...s,kind});
+  return def?{...s,kind,level:def.level}:s;
+}
+function normalizeDefenseStoreLevels(counts,raw){
+  const out={sentry:[],tower:[]};
+  for(const kind of Object.keys(out)){
+    const count=Math.max(0,Math.floor(Number(counts?.[kind])||0));
+    const list=Array.isArray(raw?.[kind])?raw[kind].slice(0,count):[];
+    out[kind]=Array.from({length:count},(_,i)=>{
+      const item=list[i];
+      return {level:defenseProfile({kind,level:item?.level}).level,integrity:Number.isFinite(item?.integrity)?clamp(item.integrity,0,1):1};
+    });
+  }
+  return out;
+}
+function storedDefenseInfo(kind){
+  if(!(state.defenseStore?.[kind]>0))return null;
+  const item=state.defenseStoreLevels?.[kind]?.[0];
+  return {level:defenseProfile({kind,level:item?.level}).level,integrity:Number.isFinite(item?.integrity)?clamp(item.integrity,0,1):1};
+}
+function packCampDefense(st){
+  const profile=defenseProfile(st);if(!profile)return false;
+  state.defenseStore||={sentry:0,tower:0};
+  state.defenseStoreLevels=normalizeDefenseStoreLevels(state.defenseStore,state.defenseStoreLevels);
+  state.defenseStore[st.kind]=(state.defenseStore[st.kind]||0)+1;
+  state.defenseStoreLevels[st.kind].push({level:profile.level,integrity:defenseCondition(st)});
+  return true;
+}
+function remainingDefenseSlots(){
+  const inField=typeof structures==='undefined'?0:structures.filter(st=>defenseProfile(st)).length;
+  return Math.max(0,CAMP_DEFENSE_LIMIT-inField-(state.defenseStore?.tower||0)-(state.defenseStore?.sentry||0));
+}
+function campDefenseStaffing(duty=state.watchDuty){
+  const posts=(typeof structures==='undefined'?[]:structures).filter(st=>defenseProfile(st)&&defenseCondition(st)>0);
+  const map=new Map(posts.map(st=>[st,0]));
+  if(typeof tribeFightingMen!=='function')return map;
+  let available=TRIBES.reduce((sum,tribe)=>sum+Math.floor(tribeFightingMen(tribe.name,'attack',duty)/100)*100,0);
+  while(available>=100){
+    let used=false;
+    for(const st of posts){
+      if(available<100)break;
+      if(map.get(st)+100<=defenseProfile(st).capacity){map.set(st,map.get(st)+100);available-=100;used=true;}
+    }
+    if(!used)break;
+  }
+  return map;
+}
+function campDefenseGarrison(duty=state.watchDuty){
+  const total=[...campDefenseStaffing(duty).values()].reduce((a,b)=>a+b,0);
+  let left=total;
+  const byTribe=Object.fromEntries(TRIBES.map(tribe=>{
+    const available=typeof tribeFightingMen==='function'?Math.floor(tribeFightingMen(tribe.name,'attack',duty)/100)*100:0;
+    const men=Math.min(left,available);left-=men;return [tribe.name,men];
+  }));
+  return {byTribe,total};
+}
+function nextDefenseMaterialNeed(material){
+  const next=(typeof structures==='undefined'?[]:structures).map(st=>defenseProfile(st)).filter(p=>p&&p.level<p.maxLevel)
+    .map(p=>defenseProfile(p.kind,p.level+1).cost[material]||0);
+  const repairs=(typeof structures==='undefined'?[]:structures).filter(st=>defenseProfile(st)&&defenseCondition(st)<1)
+    .map(st=>defenseRepairCost(st)[material]||0);
+  return Math.max(0,...next,...repairs);
+}
+function defenseCompanyLabel(men){
+  return typeof companyHostLabel==='function'?companyHostLabel(men):t('{n} companies · {m} men',{n:men/100,m:men});
+}
+function effectiveDefenseStrength(st,men){
+  const profile=defenseProfile(st);
+  if(!profile||!(men>0))return 0;
+  return profile.strength*(.65+.35*clamp(men/profile.capacity,0,1))*defenseCondition(st);
+}
+function defensePlacementIssue(x,y,kind,ignoreIndex=-1){
+  if(!defenseProfile(kind))return '';
+  if(Math.hypot(x-CAMP.x,y-CAMP.y)<6)return 'Place defenses near the camp perimeter.';
+  if(structures.some((st,i)=>i!==ignoreIndex&&defenseProfile(st)&&Math.hypot(st.x-x,st.y-y)<CAMP_DEFENSE_SPACING))return 'Leave at least 2.5 tiles between defenses.';
+  return '';
+}
 let showCampProtection = false;
 
 function defenseCondition(structure){
@@ -1243,15 +1355,16 @@ function damagedDefenseAt(x,y){
   return structures.find(st => CAMP_DEFENSE_RANGE[st.kind] && defenseCondition(st) < 1 && dist(st,{x,y}) < 1.15);
 }
 
+function defenseRepairCost(st){
+  const p=defenseProfile(st);if(!p)return {wood:0,stone:0,wool:0};
+  return {wood:p.kind==='tower'||p.level===2?1:0,stone:p.level>=3?1:0,wool:0};
+}
 function repairCampDefense(x,y){
   const st = damagedDefenseAt(x,y);
   if (!st){ say(t('Select a damaged sentry post or watchtower.')); return; }
-  const wood = st.kind === 'tower' ? 1 : 0;
-  if (state.stone < 1 || state.wood < wood){
-    say(t(st.kind === 'tower' ? 'Repair needs 1 wood and 1 stone.' : 'Repair needs 1 stone.'));
-    return;
-  }
-  state.wood -= wood; state.stone--;
+  const cost=defenseRepairCost(st);
+  if(missingMaterials(cost,state).length){say(t('Repair needs {cost}.',{cost:materialCostLabel(cost)}));return;}
+  spendMaterials(cost,state);
   delete st.integrity;
   say(`${t(BUILD_LABELS[st.kind])} ${t("repaired.")}`);
   playSfx('click', .18);
@@ -1261,6 +1374,31 @@ function repairCampDefense(x,y){
   saveGame();
 }
 
+function defenseAt(x,y){
+  return structures.find(st=>defenseProfile(st)&&Math.hypot(st.x-x,st.y-y)<1.15);
+}
+function upgradeCampDefense(x,y){
+  const st=defenseAt(x,y);
+  if(!st){say(t('Select an existing watchtower or sentry post to upgrade.'));return false;}
+  const from=defenseProfile(st);
+  if(from.level>=from.maxLevel){say(t('This defense is already at its highest level.'));return false;}
+  const to=defenseProfile(st.kind,from.level+1);
+  const missing=missingMaterials(to.cost,state);
+  if(missing.length){say(t('Upgrade needs {list}.',{list:missing.join(' '+t('and')+' ')}));return false;}
+  const sabbathViolation=sabbathDefenseBuildRestricted(st.kind,false);
+  const message=t('Upgrade {name} from level {from} to {to}? Cost: {cost}. Capacity: {companies}; detection range {range} tiles. Confirm upgrade?',{name:t(BUILD_LABELS[st.kind]),from:from.level,to:to.level,cost:materialCostLabel(to.cost),companies:defenseCompanyLabel(to.capacity),range:to.range})+
+    ' '+t('Currently staffed: {staffed} / capacity {capacity}.',{staffed:defenseCompanyLabel(campDefenseStaffing().get(st)||0),capacity:defenseCompanyLabel(from.capacity)})+
+    (sabbathViolation?' '+t('Sabbath warning: new construction brings a plague (up to 12 health points lost per tribe and 4 additional sick citizens).'):'');
+  if(!window.confirm(message)){say(t('Upgrade cancelled; no materials spent.'));return false;}
+  spendMaterials(to.cost,state);
+  st.level=to.level; // do not heal damaged structures for free
+  markRebuild();
+  say(t('{name} upgraded to level {n}. Capacity: {companies}; range: {range} tiles.',{name:t(BUILD_LABELS[st.kind]),n:to.level,companies:defenseCompanyLabel(to.capacity),range:to.range}));
+  if(sabbathViolation)applySabbathPlague();
+  playSfx('click',.25);
+  updateHud(true);renderDefenseTools();saveGame();
+  return true;
+}
 function defenseDockOpen(){
   return $('defendOverlay')?.classList.contains('open');
 }
@@ -1279,6 +1417,7 @@ function renderDefenseTools(){
     (cover.weak[0] === 'none' ? t('All approaches covered.') : `${t("Open approaches:")} ${cover.weak.join(', ')}.`) +
     ` ${t("Deployed:")} ${cover.towers} ${t("watchtowers and")} ${cover.sentries} ${t("sentry posts.")} ` +
     `${t("In store:")} ${state.wood} ${t('wood')}, ${state.stone} ${t('stone')}, ${state.wool || 0} ${t('wool')}. ${t('Emergency defense:')} ${companyHostLabel(musterPoolTotal())}.`;
+  $('defendSummary').textContent+=' '+t('Staffed: {staffed} / capacity {capacity} from Watch duty. Unstaffed defenses provide no active protection.',{staffed:defenseCompanyLabel(cover.staffed||0),capacity:defenseCompanyLabel(cover.capacity||0)})+' '+t('{n} new defenses fit within the camp limit.',{n:remainingDefenseSlots()})+' '+t('Watch companies staff each post in placement order, one company each before adding another. Gray rings indicate unstaffed defenses.');
   const tools = $('defendTools');
   // Grain stores, pens and tents are the camp's own growth, built from the
   // Camp panel and tribe cards; the battle decides their field spots. Only
@@ -1290,16 +1429,20 @@ function renderDefenseTools(){
     button.disabled = !canAfford(kind);
     const cost = costOf(kind);
     const missing = missingMaterials(cost,state);
+    const p=defenseProfile(kind,storedDefenseInfo(kind)?.level||1);
     $(id).textContent = stored ? t('{n} already paid for · free to redeploy',{n:stored})
-      : costLabel(kind)+(missing.length ? t(' · need {list}', { list: missing.join(' '+t('and')+' ') }) : ' · '+t('Ready; paid only when placed'));
-    $(id).textContent += ' · '+t(kind==='tower'?'Stronger, wider protection':'Local protection');
+      : costLabel(kind)+(remainingDefenseSlots()===0?' · '+t('Camp defense limit reached'):missing.length ? t(' · need {list}', { list: missing.join(' '+t('and')+' ') }) : ' · '+t('Ready; paid only when placed'));
+    $(id).textContent += ' · '+t('Level {n}, {companies}, range {range} tiles',{n:p.level,companies:defenseCompanyLabel(p.capacity),range:p.range});
     if(sabbathDefenseBuildRestricted(kind,stored>0))$(id).textContent += ' · '+t('Sabbath warning: new construction brings a plague (up to 12 health points lost per tribe and 4 additional sick citizens).');
   }
-  const repairable=structures.some(st=>CAMP_DEFENSE_RANGE[st.kind]&&defenseCondition(st)<1
-    &&state.stone>=1&&state.wood>=(st.kind==='tower'?1:0));
+  const upgradable=structures.filter(st=>{const p=defenseProfile(st);return p&&p.level<p.maxLevel});
+  tools.querySelector('[data-defense-tool="upgrade"]').disabled=!upgradable.length;
+  $('defendUpgradeNote').textContent=upgradable.length
+    ? t('{n} defenses can upgrade. Click one to see the exact cost and capacity.',{n:upgradable.length}) : t('No defenses can upgrade');
+  const repairable=structures.some(st=>defenseProfile(st)&&defenseCondition(st)<1&&!missingMaterials(defenseRepairCost(st),state).length);
   tools.querySelector('[data-defense-tool="repair"]').disabled = !repairable;
   $('defendRepairNote').textContent = damaged
-    ? `${damaged} ${t("damaged · post: 1 stone · tower: 1 wood and 1 stone")}${repairable?'':' · '+t('Need collected repair materials')}`
+    ? t('{n} damaged; repair cost depends on level.',{n:damaged})+(repairable?'':' · '+t('Need collected repair materials'))
     : t('No damaged defenses');
   const protection = tools.querySelector('[data-defense-tool="protection"]');
   protection.setAttribute('aria-pressed', String(showCampProtection));
@@ -1333,11 +1476,11 @@ function selectDefenseTool(tool){
   if (tool === 'watch'){ openSetWatch(); return; }
   if (tool === 'protection'){
     showCampProtection = !showCampProtection;
-    if (showCampProtection) say(t('Protection ranges: blue for watchtowers, gold for sentry posts, orange for damaged defenses.'));
+    if (showCampProtection) say(t('Protection ranges: blue for staffed watchtowers, gold for staffed sentry posts, orange for damaged defenses and gray for unstaffed defenses.'));
     else if (state.clickMode === 'pan' && !state.buildMode) state.clickMode = 'walk';
   }
-  if (tool === 'repair'){
-    state.buildMode = 'repair';
+  if (tool === 'repair'||tool==='upgrade'){
+    state.buildMode = tool;
     state.clickMode = 'build';
     showBuildBanner();
   }
@@ -1356,6 +1499,8 @@ function startBuild(kind, tribe = null){
   if (state.layoutEdit) closeLayoutEditor();
   if (!BUILD_COSTS[kind]) return;
   if (!canAfford(kind)){
+    if(state.buildMode)cancelBuild(); // never leave the previous tool armed after an unavailable selection
+    if(defenseProfile(kind)&&remainingDefenseSlots()===0){say(t('The camp has reached its defense limit. Upgrade or redeploy existing defenses.'));return;}
     say(`${t(BUILD_LABELS[kind])} ${t("needs")} ${missingMaterials(costOf(kind),state).join(' '+t('and')+' ')}.`);
     return;
   }
@@ -1381,6 +1526,7 @@ function placeStructure(x,y){
   const kind = state.buildMode;
   if (!kind) return false;
   if (kind === 'repair'){ repairCampDefense(x,y); return true; }
+  if (kind === 'upgrade'){ upgradeCampDefense(x,y); return true; }
   if (kind === 'fell'){
     const i = Math.floor(x), j = Math.floor(y);
     if (!inMap(i,j) || !palm[i][j] || felled.has(i+","+j)){ say(t('Click a standing palm to fell it.')); return true; }
@@ -1401,12 +1547,15 @@ function placeStructure(x,y){
   }
   if (Math.hypot(x-CAMP.x, y-CAMP.y) > CAMP_RADIUS){ say(t('Build closer to the camp.')); return true; }
   if (Math.hypot(x-CAMP.x, y-CAMP.y) < TABERNACLE_RADIUS + 0.8){ say(t(sanctuaryReady() ? 'The Tabernacle court is sacred ground — build no shelter there.' : 'Keep the central assembly site clear — build no shelter there.')); return true; }
+  const defenseIssue=defensePlacementIssue(x,y,kind);
+  if(defenseIssue){say(t(defenseIssue));return true;}
   if (blocked(x,y)){ say(t('You cannot build on rock or water.')); return true; }
   if (sinaiG[Math.floor(x)]?.[Math.floor(y)]){ say(t('The mountain of God is sacred ground — build no shelter there.')); return true; }
   if (structures.some(s => Math.hypot(s.x-x, s.y-y) < 1.0)){ say(t('Something already stands there.')); return true; }
   if (campTents.some(d => Math.hypot(d.x-x, d.y-y) < 0.9)){ say(t('A tent already stands there.')); return true; }
 
-  const fromStore = (state.defenseStore[kind]||0) > 0;
+  const storedInfo=storedDefenseInfo(kind);
+  const fromStore=!!storedInfo;
   const sabbathViolation=sabbathDefenseBuildRestricted(kind,fromStore);
   // Check only a valid and affordable NEW placement; cancelling must leave
   // the existing resources, buildings and health untouched.
@@ -1417,7 +1566,9 @@ function placeStructure(x,y){
   }
   if (!payFor(kind)) return true;
   const tribe = kind === 'tent' || kind === 'pen' ? buildForTribe || quarterTribeAt(x,y) : undefined;
-  structures.push({ kind, x, y, s: kind === 'tent' ? 1.05 : 1, tribe });
+  const profile=defenseProfile(kind,storedInfo?.level||1);
+  structures.push({ kind, x, y, s: kind === 'tent' ? 1.05 : 1, tribe,
+    ...(profile?{level:profile.level,integrity:storedInfo?.integrity??1}:{}) });
   recordJourneyBuildGoal(kind,fromStore);
   markRebuild();
   if (kind === 'tent') state.faith = clamp(state.faith + 1, 0, 100);
@@ -1444,10 +1595,12 @@ function structureAt(x,y){
   return -1;
 }
 
-function layoutSpotOk(x,y,ignore){
+function layoutSpotOk(x,y,ignore,kind=structures[ignore]?.kind){
   if (Math.hypot(x-CAMP.x,y-CAMP.y) > CAMP_RADIUS) return 'Build closer to the camp.';
   if (Math.hypot(x-CAMP.x,y-CAMP.y) < TABERNACLE_RADIUS + 0.8) return sanctuaryReady() ? 'The Tabernacle court is sacred ground.' : 'The central assembly site is reserved.';
   if (blocked(x,y)) return 'You cannot build on rock or water.';
+  const defenseIssue=defensePlacementIssue(x,y,kind,ignore);
+  if(defenseIssue)return defenseIssue;
   for (let i=0;i<structures.length;i++){
     if (i === ignore) continue;
     if (Math.hypot(structures[i].x-x, structures[i].y-y) < 1.0) return 'Too close to another structure.';
@@ -1559,7 +1712,7 @@ function redoLayoutMove(){
 }
 
 function snapshotStructures(){
-  return structures.map(s => ({ kind:s.kind, x:s.x, y:s.y, s:s.s, tribe:s.tribe, integrity:s.integrity }));
+  return structures.map(s => ({ kind:s.kind, x:s.x, y:s.y, s:s.s, tribe:s.tribe, integrity:s.integrity, level:s.level }));
 }
 
 function saveBlueprint(slot){
@@ -1588,7 +1741,7 @@ function restoreBlueprint(slot){
   structures = [];
   let reason = '';
   for (const s of restored){
-    reason = layoutSpotOk(s.x, s.y, -1);
+    reason = layoutSpotOk(s.x, s.y, -1,s.kind);
     if (reason) break;
     structures.push(s);
   }

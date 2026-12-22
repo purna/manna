@@ -66,7 +66,7 @@ function setStage(stage){
    walks; the camp stage glows while the camp panel is open; attack and
    defend stand ready always and burn urgent when their moment comes. */
 function currentStage(){
-  if (defenseDockOpen() || state.mode === 'raid') return 'raid';
+  if (defenseDockOpen() || state.mode === 'raid'||state.mode==='raid-result') return 'raid';
   if (state.mode === 'map') return mapPurpose === 'attack' ? 'battle' : 'walk';
   if (state.mode === 'camp') return 'camp';
   if (state.mode === 'gate') return 'judge';
@@ -234,7 +234,7 @@ document.addEventListener('keydown', e => {
     // The tribal muster panel floats above whatever opened it: Esc closes
     // just the popup, and the underlying panel keeps its state.
     if ($('musterOverlay')?.classList.contains('open')){ closeMusterModal(); return; }
-    if (state.mode === 'raid'){ closeRaidDefense(); return; }
+    if (state.mode === 'raid'||state.mode==='raid-result'){ closeRaidDefense(); return; }
     if (defenseDockOpen()){
       if (state.buildMode) cancelBuild();
       else closeDefendMenu();

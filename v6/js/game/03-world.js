@@ -825,7 +825,7 @@ function migrateCamp(site){
   if (!target) return false;
   // Pack defences for the player to re-set at the new camp.
   for (const st of structures){
-    if (st.kind === 'sentry' || st.kind === 'tower') state.defenseStore[st.kind] = (state.defenseStore[st.kind]||0) + 1;
+    if (st.kind === 'sentry' || st.kind === 'tower') packCampDefense(st);
   }
   const playerBuildings = structures.filter(s => ['tent','pen','granary'].includes(s.kind));
   structures = playerBuildings.map(s => ({ ...s }));
@@ -882,7 +882,7 @@ function migrateCamp(site){
   revealAround(CAMP.x, CAMP.y, 6);
   manna = []; state.mannaSpawned = false;
   tentFires = [];
-  raiders = []; state.raidSpawned = false; updateRaidIndicator();
+  raiders = []; state.raidSpawned = false;state.raidAlarm=null;state.raidDefense=null; updateRaidIndicator();
   state.areaHarvest = 0;
   state.campSupply = null; // Initialise against the new site on the next forecast.
   if (state.monthTracking) state.monthTracking.migrations = (state.monthTracking.migrations||0) + 1;

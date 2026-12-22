@@ -41,7 +41,7 @@
         ? payload.layout
             .filter((s) => s && STRUCTURE_KINDS.has(s.kind))
             .slice(0, 200)
-            .map((s) => [s.kind, Math.max(0, Math.floor(s.x || 0)), Math.max(0, Math.floor(s.y || 0)), ...(s.tribe ? [s.tribe] : [])])
+            .map((s) => [s.kind, Math.max(0, Math.floor(s.x || 0)), Math.max(0, Math.floor(s.y || 0)), ...(Number.isInteger(s.level)&&(s.kind==='tower'||s.kind==='sentry')?[s.tribe||null,clampInt(s.level,1,s.kind==='tower'?4:3)]:s.tribe?[s.tribe]:[])])
         : [],
       b: Array.isArray(payload.blueprints)
         ? payload.blueprints.slice(0, 3).map((slot) =>
@@ -49,7 +49,7 @@
               ? slot
                   .filter((s) => s && STRUCTURE_KINDS.has(s.kind))
                   .slice(0, 200)
-                  .map((s) => [s.kind, Math.max(0, Math.floor(s.x || 0)), Math.max(0, Math.floor(s.y || 0)), ...(s.tribe ? [s.tribe] : [])])
+                  .map((s) => [s.kind, Math.max(0, Math.floor(s.x || 0)), Math.max(0, Math.floor(s.y || 0)), ...(Number.isInteger(s.level)&&(s.kind==='tower'||s.kind==='sentry')?[s.tribe||null,clampInt(s.level,1,s.kind==='tower'?4:3)]:s.tribe?[s.tribe]:[])])
               : null,
           )
         : [null, null, null],
@@ -69,14 +69,14 @@
       if (day < 1 || day > TOTAL_DAYS || station < 0 || station > 8) return null;
       const layout = (Array.isArray(raw.l) ? raw.l : [])
         .filter((row) => Array.isArray(row) && STRUCTURE_KINDS.has(row[0]))
-        .map((row) => ({ kind: row[0], x: clampInt(row[1], 1, MAP_SIZE - 2), y: clampInt(row[2], 1, MAP_SIZE - 2), ...(typeof row[3] === 'string' ? {tribe:row[3]} : {}) }));
+        .map((row) => ({ kind: row[0], x: clampInt(row[1], 1, MAP_SIZE - 2), y: clampInt(row[2], 1, MAP_SIZE - 2), ...(typeof row[3] === 'string' ? {tribe:row[3]} : {}), ...(Number.isInteger(row[4])&&(row[0]==='tower'||row[0]==='sentry')?{level:clampInt(row[4],1,row[0]==='tower'?4:3)}:{}) }));
       if (layout.length > 200) return null;
       const blueprints = [0, 1, 2].map((i) => {
         const slot = Array.isArray(raw.b) ? raw.b[i] : null;
         if (!Array.isArray(slot)) return null;
         return slot
           .filter((row) => Array.isArray(row) && STRUCTURE_KINDS.has(row[0]))
-          .map((row) => ({ kind: row[0], x: clampInt(row[1], 1, MAP_SIZE - 2), y: clampInt(row[2], 1, MAP_SIZE - 2), ...(typeof row[3] === 'string' ? {tribe:row[3]} : {}) }))
+          .map((row) => ({ kind: row[0], x: clampInt(row[1], 1, MAP_SIZE - 2), y: clampInt(row[2], 1, MAP_SIZE - 2), ...(typeof row[3] === 'string' ? {tribe:row[3]} : {}), ...(Number.isInteger(row[4])&&(row[0]==='tower'||row[0]==='sentry')?{level:clampInt(row[4],1,row[0]==='tower'?4:3)}:{}) }))
           .slice(0, 200);
       });
       return { seed, day, station, layout, blueprints, ...(Array.isArray(raw.vis) ? {visited:[...new Set(raw.vis.filter(id=>typeof id==="string"))].slice(0,8)} : {}) };

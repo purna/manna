@@ -1,5 +1,7 @@
 # MANNA — Testing guide
 
+- Promotional trailer revisions: all four 28-second cuts decoded at 1280 × 720, 24 fps, with 44.1 kHz soundtrack and zero clipped PCM samples. Reviewed frames during text reveals and at full hold, including Hebrew and Arabic right-to-left layout.
+
 - Gallery: actual v7 browser screenshots (real Three.js software rendering) of demo gameplay, management, court, maps, story and tactical battles. Localized gallery controls tested at desktop and phone viewport sizes, including touch and RTL. Four active PWA manifests verified with Chrome DevTools; Arabic cold offline launch passed.
 
 - Default language landing: isolated Chromium checked all six root/alias/localized Pages entry pages at 1440, 390, 320 and landscape 844px widths. Hebrew online launch and Arabic offline launch reached the game; the PWA precached 579 URLs and Chrome reported no installability errors (renderer substituted).

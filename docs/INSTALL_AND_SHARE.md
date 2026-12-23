@@ -4,7 +4,7 @@ The canonical public language landing is **https://purna.github.io/manna/** and 
 
 ## Gameplay gallery
 
-The landing and language information pages include eleven actual v7 screenshots in `v7/assets/social/gallery/`. Each language page shows its own real in-game screenshots, with localized captions and gallery controls. Each 24-second trailer shows that same language and has a clean MANNA end card without a fixed URL or unclickable button. Use `node scripts/build-landing-gallery.mjs` to regenerate the shared gallery markup. No autoplay, and the images can be opened full-size.
+The landing and language information pages include eleven actual v7 screenshots in `v7/assets/social/gallery/`. Each language page shows its own real in-game screenshots, with localized captions and gallery controls. Each 28-second trailer shows that same language and uses animated gameplay explanations and has a clean MANNA end card without a fixed URL or unclickable button. Use `node scripts/build-landing-gallery.mjs` to regenerate the shared gallery markup. No autoplay, and the images can be opened full-size.
 
 ## Share cards
 

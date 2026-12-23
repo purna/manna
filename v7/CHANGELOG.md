@@ -1,5 +1,7 @@
 # MANNA — Changelog
 
+- Expanded the four promotional trailers to 28 seconds with staggered animated feature headlines, readable subtitles, and side callouts explaining survival, daily duties, the journey, decisions, Torah cases and defence. End cards remain free of URLs and mock install controls.
+
 - Completed Spanish, Hebrew and Arabic trailers and screenshot galleries using real localized v7 game captures. All four trailers have clean title cards without hard-coded URLs or simulated install buttons. Corrected the Arabic raid and sanctuary preparation strings and localized tactical encounter title construction.
 
 - Recut the English promotional trailer to 24 seconds using eight genuine v7 gameplay and UI screenshots, the current logo, concise feature captions, and the original synthesized music motif. Reusable scene data and renderer prepared for Spanish, Hebrew and Arabic trailers.

@@ -1,0 +1,17 @@
+{
+  "Collection priority": "Prioridad de recolección",
+  "Choose a resource": "Elige un recurso",
+  "Household food": "Comida de las familias",
+  "Household water": "Agua de las familias",
+  "{tribe}: assign one idle crew to {to}.": "{tribe}: asigna una cuadrilla libre a {to}.",
+  "{tribe}: move one crew from {from} to {to}.": "{tribe}: cambia una cuadrilla de {from} a {to}.",
+  "Change in projected stores": "Cambio en las reservas previstas",
+  "Apply crew change": "Aplicar cambio de cuadrilla",
+  "Cancel preview": "Cancelar vista previa",
+  "Cover food and water first, including the Sabbath reserve on the sixth day.": "Cubre primero la comida y el agua, incluida la reserva sabática del sexto día.",
+  "This resource cannot be gathered today.": "Hoy no se puede recolectar este recurso.",
+  "No crew move would increase this resource without putting food or water at risk. Check the local supply and tribe contributions.": "No puedes aumentar este recurso cambiando cuadrillas sin poner en riesgo la comida o el agua. Revisa las fuentes locales y los aportes de las tribus.",
+  "Today’s crew deliveries are complete. Choose a priority at the next morning muster.": "Ya se han completado las entregas de hoy. Elige una prioridad en la próxima reunión matutina.",
+  "Preview one crew change at a time. Camp and watch crews stay in place.": "Previsualiza un cambio de cuadrilla cada vez. Las cuadrillas de campamento y vigilancia se mantienen.",
+  "Crew change applied. Begin the day to use this plan.": "Cambio de cuadrilla aplicado. Empieza el día para usar este plan."
+}

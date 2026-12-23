@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
-const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..'),game=path.join(root,'v6'),dir=path.join(game,'assets/maps');
+const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..'),game=path.join(root,JSON.parse(fs.readFileSync(path.join(root,'scripts/game-version.json'),'utf8')).version),dir=path.join(game,'assets/maps');
 const src=fs.readFileSync(path.join(game,'js/game/15-hud.js'),'utf8');
 const part=(a,b)=>{const i=src.indexOf(a),j=src.indexOf(b,i);if(i<0||j<0)throw Error('Map renderer changed: '+a);return src.slice(i,j);};
 const filenames=['journey-overview.svg','egypt.svg','red-sea-crossing.svg','wilderness.svg'];

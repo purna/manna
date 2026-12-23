@@ -1,12 +1,12 @@
 # MANNA — local installation, sharing and release
 
-The canonical public game is **https://purna.github.io/manna/** and the source is **v6 (game version 0.6.0)**. The production build goes directly into `dist/`; the normal website, Chrome extension and Facebook Instant Games package all derive from that release.
+The canonical public game is **https://purna.github.io/manna/** and the source is **v7 (game version 0.7.0)**. The production build goes directly into `dist/`; the normal website, Chrome extension and Facebook Instant Games package all derive from that release.
 
 ## Share cards
 
 The screenshot cards use the captured gameplay image `promo/source/shot2.png` (from the December 16 game capture), with the original camp, Tabernacle, tents and Pillar of Cloud visible.
 
-| Source asset (edit in v6) | Size | Purpose |
+| Source asset (edit in v7) | Size | Purpose |
 | --- | --- | --- |
 | `assets/social/manna-landscape.jpg` | 1200 × 630 | Normal desktop/social Open Graph and X large-image card |
 | `assets/social/manna-portrait.jpg` | 1080 × 1350 | Portrait mobile sharing and downloadable social image |

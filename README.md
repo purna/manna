@@ -11,9 +11,13 @@ MANNA is a single-player, Exodus-inspired wilderness survival, settlement-manage
 
 [![MANNA promotional video poster](promo/manna-promo-poster.jpg)](promo/manna-promo.mp4)
 
-**Current development build: v6 (game version 0.6.0).** The default Pages build exports the game directly to `dist/`, with no version subdirectory. The promotional landing page (`landing.html`), English and Spanish information pages, and trailer remain available separately. The public site will update only after a successful GitHub Pages deployment. The v5 source remains available for reference.
+**Current development build: v7 (game version 0.7.0).** The default Pages build exports the game directly to `dist/`, with no version subdirectory. The promotional landing page (`landing.html`), English and Spanish information pages, and trailer remain available separately. The public site will update only after a successful GitHub Pages deployment. Versions v1–v6 remain historical; all new development targets v7.
 
 **Share and install:** the game has landscape and portrait screenshot cards, Facebook/X sharing links, search metadata and a complete offline web-app cache. The normal site, a local unpacked Chrome extension, and a Facebook Instant Games upload candidate are built separately. See [installation and sharing](docs/INSTALL_AND_SHARE.md), [Chrome extension](extensions/chrome/README.md) and [Facebook packaging](docs/FACEBOOK_INSTANT_GAMES.md).
+
+## Release roadmap
+
+[Final roadmap: 0.7 → 0.8 → 0.9 → 1.0 Beta](docs/MANNA_BETA_ROADMAP.md) — gameplay and Scripture audit, music and brand, physical-device testing, promotional assets and release gates.
 
 ## Current game status
 
@@ -36,11 +40,11 @@ From the repository root:
 
 ```bash
 npm install
-npm run dev          # develop v6 with Vite
-npm test             # v6 game regression tests
+npm run dev          # develop v7 with Vite
+npm test             # v7 game regression tests
 npm run test:viewer  # WFC viewer, coast lock and voxel tests
 npm run test:campaign
-npm run build:pages  # v6 production build → dist/
+npm run build:pages  # v7 production build → dist/
 python3 -m http.server 5500 --directory dist
 ```
 
@@ -60,7 +64,7 @@ Both night and monthly raids pause the campaign and open a defense council. The 
 
 ### Terrain and timeline authoring
 
-Open the [Locations Viewer v3](examples/location/), edit a site and export terrain JSON. Preview or apply the export against the **v6** registry:
+Open the [Locations Viewer v3](examples/location/), edit a site and export terrain JSON. Preview or apply the export against the **v7** registry:
 
 ```bash
 npm run terrain:import -- ~/Downloads/manna-terrain-yam-suf.json --dry-run
@@ -69,7 +73,7 @@ npm run terrain:list
 npm run build
 ```
 
-Import changes only the tracked v6 terrain override registry; conflicting overlapping edits are rejected. The authored geography remains intact. See the [terrain import guide](docs/patches/MANNA_TERRAIN_SCENE_IMPORT.md).
+Import changes only the tracked v7 terrain override registry; conflicting overlapping edits are rejected. The authored geography remains intact. See the [terrain import guide](docs/patches/MANNA_TERRAIN_SCENE_IMPORT.md).
 
 After editing source story translations or location dossiers, update the current source with:
 
@@ -79,6 +83,10 @@ python3 scripts/build-locations-route.py
 ```
 
 Then rebuild normally rather than editing generated files in `dist/`.
+
+## Dialogue review
+
+Open [Dialogue review & timeline](examples/dialogue-review.html) directly in a browser. Browse the v7 dialogue catalogue by gameplay group, read every generated court variant and story choice, reveal feedback in English or Spanish, and examine exact repetitions in one controlled 40-year mixed-strategy sample. Conditional encounters are distinguished from authored dates. Review notes stay local and can be exported. Refresh with `npm run review:dialogues` and validate with `npm run test:dialogues`.
 
 ## Examples and studies
 
@@ -104,12 +112,12 @@ Open these pages over HTTP (e.g. `npm run dev`'s server or `python3 -m http.serv
 - Complete real graphical tactical battles, full keyboard/touch and physical mobile playtesting, and longer mixed-strategy campaigns.
 - Review educational content and disputed biblical geographical identifications. Candidate map links are not proof of exact historical locations.
 - Author more varied law-specific hearing scenarios and continue checking English/Spanish content coverage.
-- Verify GitHub Pages deployment and the live site after publishing the v6 build.
+- Verify GitHub Pages deployment and the live site after publishing the v7 build.
 
 ## Project structure
 
-- [v6 source](v6/) · [feature tracker](v6/FEATURES.md) · [architecture](v6/ARCHITECTURE.md) · [testing guide](v6/TESTING.md)
+- [v7 source](v7/) · [feature tracker](v7/FEATURES.md) · [architecture](v7/ARCHITECTURE.md) · [testing guide](v7/TESTING.md)
 - [Story events implementation plan](docs/patches/MANNA_STORY_EVENTS_IMPLEMENTATION_PLAN.md)
 - [Mosaic Law study](examples/judgements/mosaic-law/)
 - [Earlier project direction](docs/SOURCE_OF_TRUTH.md) and [campaign plan](docs/IMPLEMENTATION_PLAN.md)
-- `v1/` → `v5/`: historical development versions retained; v6 is the default source for new work.
+- `v1/` → `v6/`: historical development versions retained; v7 is the default source for new work.

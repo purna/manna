@@ -9,7 +9,7 @@ if (!/^v\d+$/.test(version)) throw new Error('Invalid project version');
 const game = path.join(root, version);
 const vite = path.join(root, 'node_modules', '.bin', process.platform === 'win32' ? 'vite.cmd' : 'vite');
 
-// Publish v6 itself at the site root; no duplicated version directories.
+// Publish the selected game version at the site root; no duplicated version directories.
 execFileSync(vite, ['build'], { cwd: game, stdio: 'inherit' });
 
 const source = path.join(game, 'dist');

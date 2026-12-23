@@ -1,0 +1,17 @@
+{
+  "Collection priority": "Collection priority",
+  "Choose a resource": "Choose a resource",
+  "Household food": "Household food",
+  "Household water": "Household water",
+  "{tribe}: assign one idle crew to {to}.": "{tribe}: assign one idle crew to {to}.",
+  "{tribe}: move one crew from {from} to {to}.": "{tribe}: move one crew from {from} to {to}.",
+  "Change in projected stores": "Change in projected stores",
+  "Apply crew change": "Apply crew change",
+  "Cancel preview": "Cancel preview",
+  "Cover food and water first, including the Sabbath reserve on the sixth day.": "Cover food and water first, including the Sabbath reserve on the sixth day.",
+  "This resource cannot be gathered today.": "This resource cannot be gathered today.",
+  "No crew move would increase this resource without putting food or water at risk. Check the local supply and tribe contributions.": "No crew move would increase this resource without putting food or water at risk. Check the local supply and tribe contributions.",
+  "Today’s crew deliveries are complete. Choose a priority at the next morning muster.": "Today’s crew deliveries are complete. Choose a priority at the next morning muster.",
+  "Preview one crew change at a time. Camp and watch crews stay in place.": "Preview one crew change at a time. Camp and watch crews stay in place.",
+  "Crew change applied. Begin the day to use this plan.": "Crew change applied. Begin the day to use this plan."
+}

@@ -1,15 +1,16 @@
 # MANNA — Documentation
 
-Current source: `v6/`, game version **0.6.0**. Updated 21 December 2026.
+Current source: `v7/`, game version **0.7.0**. Updated 22 December 2026.
 
 - [Play MANNA](https://purna.github.io/manna/)
 - [GitHub repository](https://github.com/purna/manna)
 - [Current game status and local build](../README.md)
+- [Final roadmap to 1.0 Beta](MANNA_BETA_ROADMAP.md)
 - [Implementation plan and next priorities](IMPLEMENTATION_PLAN.md) · [Word copy](IMPLEMENTATION_PLAN.docx)
 - [Source of Truth](SOURCE_OF_TRUTH.md)
 - [Story events implementation plan](MANNA_STORY_EVENTS_IMPLEMENTATION_PLAN.md) · [Detailed prior implementation and QA record](patches/MANNA_STORY_EVENTS_IMPLEMENTATION_PLAN.md)
 - [Terrain viewer and scene import workflow](patches/MANNA_TERRAIN_SCENE_IMPORT.md)
-- [Current feature tracker](../v6/FEATURES.md) · [Architecture](../v6/ARCHITECTURE.md) · [Testing](../v6/TESTING.md) · [Improvements](../v6/IMPROVEMENTS.md) · [Changelog](../v6/CHANGELOG.md)
+- [Current feature tracker](../v7/FEATURES.md) · [Architecture](../v7/ARCHITECTURE.md) · [Testing](../v7/TESTING.md) · [Improvements](../v7/IMPROVEMENTS.md) · [Changelog](../v7/CHANGELOG.md)
 
 The 40-year campaign has 66 chronological milestones, bilingual decisions, 40 annual Chronicle summaries, story-gated gameplay, daily tribal assignments, judgement, camp construction, tactical raids and recovery, and a 5×5 visible streamed terrain window. The current game uses a compressed calendar of twelve seven-day months per year. The prior four-week-per-month design is historical, not the live calendar.
 
@@ -30,10 +31,10 @@ npm run build:pages
 python3 -m http.server 5500 --directory dist
 ```
 
-The root build copies the v6 game directly into `dist/`; no v6 version folder is published. The repository owner pushes to GitHub. The latest local tests do not prove the public deployed revision.
+The root build copies the v7 game directly into `dist/`; no v7 version folder is published. The repository owner pushes to GitHub. The latest local tests do not prove the public deployed revision.
 
 ## Historical material
 
-- `archive/` and `docs/v4/` retain prior plans and design records. Their version numbers, counts, URLs and architecture describe earlier versions, not current v6.
-- `patches/*.patch` are historical v5 implementation inputs. Do not reapply them over v6.
+- `archive/` and `docs/v4/` retain prior plans and design records. Their version numbers, counts, URLs and architecture describe earlier versions, not current v7.
+- `patches/*.patch` are historical v5 implementation inputs. Do not reapply them over v7.
 - `MANNA_UNITY_PITCH.md` describes the proposed future Unity redevelopment, not the web build's implementation.

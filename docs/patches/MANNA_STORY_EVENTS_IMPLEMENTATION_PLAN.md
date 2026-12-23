@@ -7,9 +7,9 @@
 **Source:** `/Users/nigelmorris/Projects/__Mana/v5`
 **Scope:** Extend the existing game, not a separate game mode or a redesign of the map.
 
-## Current v6 implementation record — 21 December 2026
+## Current v7 implementation record — 21 December 2026
 
-This original V5 design and QA record is retained for provenance. **The active implementation is v6, game version 0.6.0; the root build publishes directly to dist/.** The standalone historical V5 patch must not be reapplied to v6.
+This original V5 design and QA record is retained for provenance. **The active implementation is v7, game version 0.7.0; the root build publishes directly to dist/.** The standalone historical V5 patch must not be reapplied to v6.
 
 - All 66 event IDs, 147 choices, ordered narrative sequence and English/Spanish introductions are implemented, with 40 yearly summaries, separate translated event files, actual effects and one-time acknowledgement, deferred modal scheduling, legacy recap and original-save recovery.
 - The story controls the chronological gameplay gates: provision-only opening; manna D8, Sabbath D9, Jethro's court D14, progressively introduced law after D16, sanctuary preparation D36, completed Tabernacle D85, priesthood D86 and census D92. D1 no longer directs the player to Sinai; Sinai is available on D15 after the relevant acknowledgement. The Jordan epilogue on D3360 determines the terminal win.

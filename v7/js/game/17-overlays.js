@@ -1,0 +1,435 @@
+/* ------------------------------ overlays ----------------------------- */
+
+$('menuBegin').addEventListener('click', startGame);
+$('menuContinue').addEventListener('click', loadGame);
+$('pauseTrials').addEventListener('click', openTrials);
+$('trialsClose').addEventListener('click', closeTrials);
+$('trialList').addEventListener('click', e => {
+  const btn = e.target.closest('[data-trial]');
+  if (btn) startTrial(Number(btn.dataset.trial));
+});
+$('trialLeave').addEventListener('click', () => leaveTrial(false));
+$('trialResultClose').addEventListener('click', () => $('trialResultOverlay').classList.remove('open'));
+$('pauseTrials').addEventListener('click', openTrials);
+$('pauseShare').addEventListener('click', openShare);
+$('saveImport').addEventListener('change', e => {
+  const file = e.target.files && e.target.files[0];
+  e.target.value = '';
+  if (file) importSaveFile(file);
+});
+$('shareCopy').addEventListener('click', copyShareLink);
+$('shareLoad').addEventListener('click', () => {
+  const text = $('shareCode').value.trim();
+  const code = /[#&]journey=([^&\s]+)/.exec(text)?.[1] || text;
+  if (loadShareCode(code)) closeShare();
+});
+$('shareClose').addEventListener('click', closeShare);
+$('stationContinue').addEventListener('click', closeStation);
+$('btnPause').addEventListener('click', openPause);
+$('btnMute').addEventListener('click', () => setMuted(!state.muted));
+$('btnMap').addEventListener('click', () => state.mode === 'playing' && openMap());
+$('btnAbout').addEventListener('click', openAbout);
+$('aboutPanel-journey').addEventListener('click', e=>{
+  const button=e.target.closest('[data-journey-action]');
+  if(!button||button.hidden||state.mode!=='about')return;
+  closeAbout();
+  const action=button.dataset.journeyAction;
+  if(action==='muster')openDailyRoles(true);
+  else if(action==='forecast'){
+    openDailyRoles(true);
+    if(state.mode==='roles')selectMusterOverviewTab('stores',true);
+  }
+  else if(action==='build'){openCamp();if(state.mode==='camp')selectCampTab($('campBuildTab'));}
+  else if(action==='map')openMap();
+  else if(action==='chronicle')openStoryChronicle();
+  else focusPlayer();
+});
+$('btnSettings').addEventListener('click', openSettings);
+$('aboutPanel-all').addEventListener('click', e => {
+  const row = e.target.closest('[data-all-tribe]');
+  if (!row) return;
+  const i = TRIBES.findIndex(t => t.name === row.dataset.allTribe);
+  if (i >= 0) selectAboutTab('tribe-' + i);
+});
+$('aboutPanel-all').addEventListener('keydown', e => {
+  const row = e.target.closest('[data-all-tribe]');
+  if (row && (e.key === 'Enter' || e.key === ' ')){
+    e.preventDefault();
+    const i = TRIBES.findIndex(t => t.name === row.dataset.allTribe);
+    if (i >= 0) selectAboutTab('tribe-' + i);
+  }
+});
+$('aboutTribePanels').addEventListener('click', e => {
+  const btn = e.target.closest('[data-tribe-aid]');
+  if (btn && !btn.disabled) { aidTribe(btn.dataset.tribeAid, btn.dataset.aid); return; }
+  const recall = e.target.closest('[data-rep-recall]');
+  if (recall && !recall.disabled) { recallRepresentative(recall.dataset.repRecall, recall.dataset.repName); return; }
+  const summon = e.target.closest('[data-rep-summon]');
+  if (summon && !summon.disabled) summonRepresentative(summon.dataset.repSummon);
+});
+$('aboutClose').addEventListener('click', closeAbout);
+$('creditsClose').addEventListener('click', closeCredits);
+const toggleMusic = () => {
+  state.musicOn = !state.musicOn;
+  applyMusic();
+  updateMusicToggle();
+  saveAppSettings();
+};
+$('musicToggle').addEventListener('click', toggleMusic);
+$('creditsMusicToggle').addEventListener('click', toggleMusic);
+/* Language picker: switches the whole wilderness between English and Spanish. */
+$('setLang').value = I18N.locale;
+$('setLang').addEventListener('change', async e => { await I18N.setLocale(e.target.value); saveAppSettings(); });
+I18N.onChange(lang => {
+  $('setLang').value = lang;
+  updateMusicToggle(); updateSettingsUI(); renderKeymapUI();
+  state.log = []; renderLog(); // old transient notices were generated in the previous language
+  updateHud(true);
+  if (state.mode === 'about'){ renderTribeStats(); renderJourneyTasks(); renderJourneyStations(); }
+});
+$('setRouteMode').value = mapRouteMode;
+$('setRouteMode').addEventListener('change', e => setMapRouteMode(e.target.value));
+I18N.onChange(() => { $('setRouteMode').value = mapRouteMode; });
+$('settingsClose').addEventListener('click', closeSettings);
+$('setMusic').addEventListener('click', () => {
+  state.musicOn = !state.musicOn;
+  applyMusic(); updateMusicToggle(); saveAppSettings();
+});
+$('setSfx').addEventListener('click', () => {
+  state.sfxOn = state.sfxOn === false;
+  updateSettingsUI(); saveAppSettings();
+  if (state.sfxOn) playSfx('click', 0.2);
+});
+$('setHaptics').addEventListener('click', () => {
+  state.haptics = !state.haptics;
+  updateSettingsUI(); saveAppSettings();
+  if (state.haptics) haptic(12);
+});
+$('setMotion').addEventListener('click', () => {
+  cycleMotionMode();
+  if (state.sfxOn) playSfx('click', 0.2);
+});
+$('setPerf').addEventListener('click', () => {
+  cyclePerfMode();
+  if (state.sfxOn) playSfx('click', 0.2);
+});
+$('setFullscreen').addEventListener('click', async () => {
+  try {
+    if (document.fullscreenElement) await document.exitFullscreen();
+    else await document.documentElement.requestFullscreen();
+  } catch (_) {}
+  updateSettingsUI();
+});
+$('settingsTabs').addEventListener('click', (e) => {
+  const tab = e.target.closest('[data-settings-tab]');
+  if (tab) selectSettingsTab(tab.dataset.settingsTab);
+});
+$('pauseControls').addEventListener('click', openControls);
+$('pauseTutorial').addEventListener('click', () => {
+  closePause();
+  if (!state.started) startGame();
+  beginTutorial();
+});
+$('controlsClose').addEventListener('click', closeControls);
+$('setExport').addEventListener('click', exportSave);
+$('setExportStoryBackup').addEventListener('click',exportOriginalStorySave);
+$('setImport').addEventListener('click', () => $('saveImport').click());
+$('campTribeRail').addEventListener('click', (e) => {
+  const tab = e.target.closest('[data-camp-tribe]');
+  if (tab){
+    state.campTribeSel = tab.dataset.campTribe;
+    updateCampUI();
+    $('campTribeRail').querySelector('[aria-pressed="true"]')?.focus({ preventScroll:true });
+    playSfx('click', 0.12);
+    if (tab.dataset.campTribe === '__all'){   // All tribes: clear the focused card
+      $('campAllTribes')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      return;
+    }
+    const card = document.querySelector(`[data-camp-card="${tab.dataset.campTribe}"]`);
+    if (card) card.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }
+});
+$('campAllTribes').addEventListener('click', e => {
+  const button = e.target.closest('button[data-camp-action]');
+  const tribe = button?.closest('[data-camp-card]')?.dataset.campCard;
+  if (state.mode !== 'camp' || !button || button.disabled || !tribe) return;
+  state.campTribeSel = tribe;
+  if (button.dataset.campAction === 'work'){
+    openDailyRoles(true, tribe);
+    return;
+  }
+  $('campBuildTribe').value = tribe;
+  selectCampTab($('campBuildTab'));
+  $('campBuildTribe').focus();
+});
+$('campRoles').addEventListener('click', () => openDailyRoles(true));
+$('campOverviewWork')?.addEventListener('click', () => openDailyRoles(true));
+$('campDefend').addEventListener('click', () => setStage('raid'));
+wireTablist($('musterOverviewTabs'), 'overviewTab', ['tribes','needs','stores'], (tab,focus) => selectMusterOverviewTab(tab,focus));
+wireTablist($('musterDetail'), 'musterTab', ['work','cases'], tab => selectMusterTribeTab(tab,true));
+$('musterDetail').addEventListener('click', (e) => {
+  // An answered case stays as a verdict card; tapping it puts it away.
+  const verdict = e.target.closest('[data-verdict]');
+  if (verdict){
+    dismissMusterCaseVerdict(Number(verdict.dataset.verdict));
+    playSfx('click', 0.12);
+    renderRoleMuster();
+    return;
+  }
+  // The narrative event cards use .trial-resp; match any offender action button.
+  const btn = e.target.closest('button[data-offender]');
+  if (!btn) return;
+  disciplineOffender(Number(btn.dataset.offender), btn.dataset.action, true);
+  playSfx('click', 0.12);
+  renderRoleMuster();
+  $("muster-panel-cases")?.focus({preventScroll:true});
+});
+$('mobileMusterTribe').addEventListener('change',e=>selectMobileMusterTribe(e.target.value));
+$('rolesOverlay').addEventListener('click', e => {
+  const bulk=e.target.closest('[data-bulk-role]');
+  if(bulk){
+    const {bulkRole:key,bulkDelta:delta}=bulk.dataset;
+    if(!bulk.disabled){
+      changeBulkMusterRole(key,Number(delta));
+      const selector='[data-bulk-role="'+key+'"]:not(:disabled)';
+      ($('musterDetail').querySelector(selector+'[data-bulk-delta="'+delta+'"]')||$('musterDetail').querySelector(selector)||$('mobileMusterTribe')).focus({preventScroll:true});
+    }
+    return;
+  }
+  if(e.target.closest('[data-muster-defend]')){musterOpenDefend();return;}
+  const reserve=e.target.closest('[data-reserve-stone]');
+  if(reserve){sendReservedStoneToCamp(reserve.dataset.reserveStone);return;}
+  const waterChoice = e.target.closest('[data-water-choice]');
+  if (waterChoice){ resolveCampWaterChoice(waterChoice.dataset.waterChoice); return; }
+  const priority = e.target.closest('[data-crew-priority]');
+  if (priority){ changeMusterPriority('select',priority.dataset.crewPriority); return; }
+  if (e.target.closest('[data-apply-crew-priority]')){ changeMusterPriority('apply'); return; }
+  if (e.target.closest('[data-cancel-crew-priority]')){ changeMusterPriority('cancel'); return; }
+  const storesView = e.target.closest('[data-stores-view]');
+  if (storesView){ selectMusterStoresView(storesView.dataset.storesView); return; }
+  const historyRange = e.target.closest('[data-history-range]');
+  if (historyRange){ selectMusterStoresView('history', historyRange.dataset.historyRange); return; }
+  const forecastTab = e.target.closest('[data-forecast-tab]');
+  if (forecastTab){ selectMusterOverviewTab(forecastTab.dataset.forecastTab, true); return; }
+  const need = e.target.closest('[data-muster-need]');
+  if (need){
+    assignMusterNeed(need.dataset.musterNeed);
+    return;
+  }
+  // Left-hand rail and overview rows navigate between the tribes.
+  const roleHead = e.target.closest('[data-role-head]');
+  if (roleHead){
+    // Spotlight the role's column across both halves of the overview table.
+    const list = $('musterDetail')?.querySelector('.ov-list');
+    const role = roleHead.dataset.roleHead;
+    if (list){
+      if (list.dataset.role === role) delete list.dataset.role;
+      else list.dataset.role = role;
+    }
+    // Summary chips mirror the spotlight in their own styling.
+    for (const chip of document.querySelectorAll('#roleSummary .sum-chip')){
+      const on = chip === roleHead && list?.dataset.role === role;
+      chip.classList.toggle('spot', on);
+      chip.setAttribute('aria-pressed', String(on));
+    }
+    if(list?.dataset.role && matchMedia('(max-width:900px)').matches){
+      $('musterDetail').querySelector('[data-mobile-role="'+role+'"]')?.scrollIntoView({block:'nearest',behavior:state.reducedMotion?'auto':'smooth'});
+    }
+    e.stopPropagation();
+    return;
+  }
+  const nav = e.target.closest('[data-muster-nav]');
+  if (nav && !e.target.closest('[data-role-tribe],[data-copy-tribe],[data-paste-tribe],[data-paste-idle],[data-copy-cancel]')){
+    if (musterView !== nav.dataset.musterNav) musterTribeTab = 'work';
+    musterView = nav.dataset.musterNav;
+    renderRoleMuster();
+    // Landing on a tribe should show its window, not leave the reader at the
+    // list they tapped: bring the detail panel to the top of the sheet.
+    if (musterView !== 'overview'){
+      requestAnimationFrame(() => {
+        $('musterDetail')?.scrollIntoView({ block: 'start', behavior: 'smooth' });
+      });
+    } else {
+      document.querySelector('#rolesOverlay .roles-body')?.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    playSfx('click', 0.1);
+    return;
+  }
+  const levy = e.target.closest('button[data-levy-kind]');
+  if (levy){
+    const { levyTribe:tribe, levyKind:kind, levyDelta:delta } = levy.dataset;
+    const row = state.tribeStats[tribe];
+    if (!row || !TRIBE_RESOURCES.includes(kind) || levy.disabled) return;
+    const plan = tribeMaterialPlan(tribe);
+    (row.materialLevy ||= {})[kind] = clamp(plan.camp[kind] + Number(delta),0,plan.gathered[kind]);
+    renderRoleMuster();
+    const selector = `[data-levy-kind="${kind}"]:not(:disabled)`;
+    ($('musterDetail').querySelector(`${selector}[data-levy-delta="${delta}"]`) ||
+      $('musterDetail').querySelector(selector))?.focus({preventScroll:true});
+    playSfx('click',0.12);
+    return;
+  }
+  const btn = e.target.closest('[data-role-tribe]');
+  if (btn && !btn.disabled){
+    const { roleTribe:tribe,roleKey:key,roleDelta:delta } = btn.dataset;
+    adjustRole(tribe,key,Number(delta));
+    const selector = `[data-role-tribe="${tribe}"][data-role-key="${key}"]:not(:disabled)`;
+    ($('musterDetail').querySelector(`${selector}[data-role-delta="${delta}"]`) ||
+      $('musterDetail').querySelector(selector))?.focus({preventScroll:true});
+    return;
+  }
+  const copyBtn = e.target.closest('[data-copy-tribe]');
+  if (copyBtn){
+    musterCopyFrom = copyBtn.dataset.copyTribe;
+    renderRoleMuster();
+    playSfx('click', 0.15);
+    return;
+  }
+  const pasteBtn = e.target.closest('[data-paste-tribe]');
+  if (pasteBtn && musterCopyFrom){
+    pasteMusterPlan(pasteBtn.dataset.pasteTribe);
+    musterCopyFrom = null;
+    renderRoleMuster();
+    return;
+  }
+  if (e.target.closest('[data-paste-idle]') && musterCopyFrom){
+    for (const t of TRIBES){
+      if (t.name !== musterCopyFrom && !roleAllocationTotal(state.tribeRoles[t.name])){
+        pasteMusterPlan(t.name);
+      }
+    }
+    musterCopyFrom = null;
+    renderRoleMuster();
+    return;
+  }
+  if (e.target.closest('[data-copy-cancel]')){
+    musterCopyFrom = null;
+    renderRoleMuster();
+  }
+});
+$('rolesOverlay').addEventListener('input', e => {
+  const slider = e.target.closest('[data-deploy-tribe]');
+  if (!slider) return;
+  const cap = tribeCrewCap(slider.dataset.deployTribe);
+  const pct = slider.parentElement.querySelector('.deploy-pct');
+  if (pct) pct.textContent = `${Math.round(slider.value/cap*100)}%`;
+});
+$('rolesConfirm').addEventListener('click', confirmDailyRoles);
+$('mapClose').addEventListener('click', closeMap);
+$('campClose').addEventListener('click', closeCamp);
+$('campTabs').addEventListener('click', event => {
+  const tab = event.target.closest('[role="tab"]');
+  if (tab) selectCampTab(tab);
+});
+$('campTabs').addEventListener('keydown', event => {
+  const tabs = [...event.currentTarget.querySelectorAll('[role="tab"]')];
+  const current = tabs.indexOf(event.target);
+  if (current < 0) return;
+  const next = {
+    ArrowLeft: (current + tabs.length - 1) % tabs.length,
+    ArrowRight: (current + 1) % tabs.length,
+    Home: 0,
+    End: tabs.length - 1
+  }[event.key];
+  if (next === undefined) return;
+  event.preventDefault();
+  selectCampTab(tabs[next]);
+  tabs[next].focus();
+});
+
+$('reportContinue').addEventListener('click', closeReport);
+$('gateClose').addEventListener('click', closeGateCourt);
+$('tutorialNext').addEventListener('click', advanceTutorial);
+$('tutorialSkip').addEventListener('click', hideTutorial);
+$('eventOverlay').addEventListener('click', e => {
+  const btn = e.target.closest('button[data-event-action]');
+  if (btn && !btn.disabled) void handleEventAction(btn.dataset.eventAction);
+});
+$('reportOffenders').addEventListener('click', e => {
+  const btn = e.target.closest('button[data-offender]');
+  if (btn) disciplineOffender(Number(btn.dataset.offender), btn.dataset.action);
+});
+$('raidCards').addEventListener('click', e => {
+  const musterBtn = e.target.closest('[data-raid-muster]');
+  if (musterBtn){ openRaidMuster(); return; }
+  const btn = e.target.closest('button[data-raid-tribe]');
+  if (btn && !btn.disabled) resolveRaidDefense('tribe', btn.dataset.raidTribe);
+});
+$('raidSpecials').addEventListener('click', e => {
+  const btn = e.target.closest('button[data-raid-action]');
+  if (btn && !btn.disabled) resolveRaidDefense(btn.dataset.raidAction);
+});
+$('defendClose').addEventListener('click', closeDefendMenu);
+$('defendTools').addEventListener('click', e => {
+  const button = e.target.closest('button[data-defense-tool]');
+  if (button && !button.disabled) selectDefenseTool(button.dataset.defenseTool);
+});
+$('raidRetreat').addEventListener('click', closeRaidDefense);
+// The floating raider marker is the always-visible "the camp is being
+// raided" button: clicking it (or pressing Enter on it) opens the defense
+// council. Opening it pauses the world, so the player can decide calmly.
+const openRaidPanel = () => {
+  if (!raiders.length || (state.mode !== 'playing' && state.mode !== 'raid')) return;
+  if (state.mode !== 'raid') openRaidDefense(raiders[0]);
+  else { $('raidOverlay').classList.add('open'); }
+};
+$('raidIndicator').addEventListener('click', openRaidPanel);
+$('raidIndicator').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); openRaidPanel(); } });
+$('battleActions').addEventListener('click', e => {
+  const btn = e.target.closest('button[data-battle-action]');
+  if (btn && !btn.disabled) resolveBattle(btn.dataset.battleAction);
+});
+$('battleClose').addEventListener('click', closeBattle);
+wireTablist($('reportOverlay').querySelector('.report-tabs'), 'reportTab', REPORT_TABS, selectReportTab);
+const aboutRail = $('aboutOverlay').querySelector('.about-rail');
+wireTablist(aboutRail, 'aboutTab', ABOUT_TABS, selectAboutTab);
+// The guide rail is a vertical column on desktop and a horizontal strip on
+// narrow screens; keep the ARIA orientation in step with the layout.
+const aboutRailMQ = window.matchMedia('(max-width: 720px)');
+const syncAboutOrientation = () => aboutRail.setAttribute('aria-orientation', aboutRailMQ.matches ? 'horizontal' : 'vertical');
+syncAboutOrientation();
+if (aboutRailMQ.addEventListener) aboutRailMQ.addEventListener('change', syncAboutOrientation);
+document.querySelectorAll('[data-camp-gather]').forEach(button => {
+  button.addEventListener('click', () => {
+    const tool = button.dataset.campGather;
+    if (state.buildMode !== tool) toggleBuildTool(tool);
+    closeCamp();
+  });
+});
+document.querySelectorAll('#buildButtons button[data-build]').forEach(btn => {
+  btn.addEventListener('click', () => startBuild(btn.dataset.build, $('campBuildTribe').value));
+});
+$('pauseResume').addEventListener('click', closePause);
+$('pauseSave').addEventListener('click', () => { saveGame(); $('saveHint').textContent = t('Journey saved.'); closePause(); });
+$('pauseRestart').addEventListener('click', () => {
+  $('pauseOverlay').classList.remove('open');
+  try { localStorage.removeItem(SAVE_KEY); localStorage.removeItem(SAVE_BACKUP_KEY); } catch (_) {}
+  state.sharedJourney = null;
+  startGame();
+});
+$('endRestart').addEventListener('click', () => { $('endOverlay').classList.remove('open'); startGame(); });
+
+$('mSell').addEventListener('click', () => {
+  if (state.manna < 5) return;
+  state.manna -= 5; state.silver += 10; state.score += 5;
+  say(t('You sell five measures of manna at the market.'));
+  playSfx('coins', 0.3); updateMarket(); updateHud(true);
+});
+$('mWater').addEventListener('click', () => {
+  if (state.silver < 8) return;
+  state.silver -= 8; state.campWater = clamp(state.campWater + 30, 0, 100);
+  say(t('You buy water for the camp.'));
+  playSfx('water', 0.3); updateMarket(); updateHud(true);
+});
+$('mTithe').addEventListener('click', () => {
+  if (state.silver < 10) return;
+  state.silver -= 10; state.faith = clamp(state.faith + 8, 0, 100);
+  say(t('You tithe silver to the Lord. Faith strengthens.'));
+  playSfx('coins', 0.3); updateMarket(); updateHud(true);
+});
+$('mClose').addEventListener('click', closeMarket);
+
+/* Raider-camp chip: raid the raiders and bring the plunder home. */
+const raidCampChip = $('rRaidCamp');
+if (raidCampChip) raidCampChip.addEventListener('click', () => openRaiderCampRaid());
+

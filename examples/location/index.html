@@ -106,7 +106,7 @@
 #sm-edit button.ed-apply{background:var(--gold);color:#241708;font-weight:700}
 #sm-edit .ed-hint{margin-top:8px;color:var(--dim);font-size:11px;line-height:1.4}
 #sceneModal canvas:active{cursor:grabbing}
-.sm-plate{position:absolute;top:34px;left:44px;z-index:2;background:rgba(24,16,8,.88);border:1px solid var(--line);
+.sm-plate{position:absolute;top:34px;left:44px;z-index:4;background:rgba(24,16,8,.88);border:1px solid var(--line);
   border-radius:12px;padding:10px 18px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
 .sm-plate b{display:block;font-family:Cinzel,serif;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--gold)}
 .sm-plate span{font-family:Cinzel,serif;font-size:22px;color:var(--ink);letter-spacing:.04em}
@@ -117,7 +117,7 @@
 .sm-controls button{width:44px;height:44px;border-radius:50%;font-size:19px;line-height:1;color:var(--ink);cursor:pointer;
   background:rgba(24,16,8,.9);border:1px solid var(--line);box-shadow:0 6px 18px rgba(0,0,0,.5)}
 .sm-controls button:hover{border-color:var(--gold);color:var(--gold)}
-.sm-hint{position:absolute;top:38px;right:44px;z-index:2;font-size:10.5px;color:rgba(203,184,148,.75);letter-spacing:.08em}
+.sm-hint{position:absolute;top:38px;right:44px;z-index:1;font-size:10.5px;color:rgba(203,184,148,.75);letter-spacing:.08em;pointer-events:none}
   .card.open .story.more{display:block}
   .foot{text-align:center;color:rgba(203,184,148,.5);font-size:11px;margin:26px 0 6px}
   @media (max-width:900px){ .layout{flex-direction:column} .mapwrap{position:static;align-self:center} }
@@ -220,9 +220,9 @@
 <script src="locations-terrain-wfc.js"></script>
 <script src="locations-terrain-export.js"></script>
 <script src="locations-regions.js"></script>
-<script src="../../v6/js/journey-geography.js"></script>
-<script src="../../v6/js/location-terrain-scenes.js"></script>
-<script src="../../v6/js/terrain-scene.js"></script>
+<script src="../../v7/js/journey-geography.js"></script>
+<script src="../../v7/js/location-terrain-scenes.js"></script>
+<script src="../../v7/js/terrain-scene.js"></script>
 <script src="locations-viewer-sources.js"></script>
 <script>
 const LEGEND = {"S":{"name":"Sea","color":"#2e7d96","water":true,"walkable":false,"note":"Deep water — the Great Sea the camp crossed. Impassable in play."},"s":{"name":"Shallows","color":"#5fb0c4","water":true,"walkable":false,"note":"Reed flats and shallows along coasts and rivers."},"B":{"name":"Shore sand","color":"#e8d8a8","water":false,"walkable":true,"note":"The beach where the chariots sank."},"D":{"name":"Open desert","color":"#d9c08a","water":false,"walkable":true,"note":"Gravel plain and hammada — most of the journey."},"K":{"name":"Dune field","color":"#eed6a0","water":false,"walkable":true,"note":"Rolling sand hills; slow, heavy walking."},"C":{"name":"Scrubland","color":"#b5a26a","water":false,"walkable":true,"note":"Dry acacia scrub; wood for the camp fires."},"H":{"name":"Hills","color":"#b08a5e","water":false,"walkable":true,"note":"Low rocky hills with stone for building."},"M":{"name":"Mountains","color":"#8a6f85","water":false,"walkable":false,"note":"Sheer massifs — impassable except where a ramp is carved (Sinai)."},"O":{"name":"Oasis","color":"#7fae62","water":false,"walkable":true,"note":"Palms and a spring; water and rest."},"G":{"name":"Grassy plain","color":"#93b462","water":false,"walkable":true,"note":"The green plains of Moab, beside the Jordan."}};

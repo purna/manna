@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "MANNA — Forty Years in the Wilderness",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "description": "Lead the twelve tribes through the Exodus in a fully bundled, single-player biblical strategy and survival game.",
   "icons": {
     "16": "icons/icon-16.png",
@@ -18,6 +18,10 @@
       "128": "icons/icon-128.png"
     }
   },
-  "background": {"service_worker": "launch.js"},
-  "content_security_policy": {"extension_pages": "script-src 'self'; object-src 'self'; base-uri 'self'"}
+  "background": {
+    "service_worker": "launch.js"
+  },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'self'; base-uri 'self'"
+  }
 }

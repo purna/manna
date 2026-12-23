@@ -9,6 +9,8 @@ import {execFile} from 'node:child_process';
 import {promisify} from 'node:util';
 import {changeRegistry} from './import-terrain-scene.mjs';
 const root=path.dirname(path.dirname(fileURLToPath(import.meta.url)));
+const gameVersion=JSON.parse(await readFile(path.join(root,'scripts/game-version.json'),'utf8')).version;
+if(!/^v\d+$/.test(gameVersion))throw Error('Invalid game version');
 const port=Number(process.env.MANNA_EDITOR_PORT||5516);
 const origin='http://127.0.0.1:'+port,token=randomBytes(32).toString('hex');
 const run=promisify(execFile);
@@ -37,7 +39,7 @@ const server=http.createServer(async(req,res)=>{
  if(req.method!=='GET')return reply(res,405,{error:'Method not allowed'});
  const relative=url.pathname==='/'?'examples/location/index.html':decodeURIComponent(url.pathname.slice(1));
  // Serve only the location viewer and its known local dependencies.
- if(!/^examples\/location\/[a-zA-Z0-9_.-]+\.(html|js|json|css)$/.test(relative)&&!['v4/plugins/three.min.js','v6/js/journey-geography.js','v6/js/location-terrain-scenes.js','v6/js/terrain-scene.js'].includes(relative))return reply(res,404,{error:'Not found'});
+ if(!/^examples\/location\/[a-zA-Z0-9_.-]+\.(html|js|json|css)$/.test(relative)&&!['v4/plugins/three.min.js',`${gameVersion}/js/journey-geography.js`,`${gameVersion}/js/location-terrain-scenes.js`,`${gameVersion}/js/terrain-scene.js`].includes(relative))return reply(res,404,{error:'Not found'});
  try{
   let file=await readFile(path.join(root,relative));
   if(relative==='examples/location/index.html'){

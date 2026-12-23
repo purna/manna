@@ -1,0 +1,1070 @@
+{
+  "book": "Numbers",
+  "enumeration": "Maimonides, canonical-order reference index",
+  "laws": [
+    {
+      "id": "mitzvah-355",
+      "number": 355,
+      "reference": "Numbers 5:2",
+      "reading": "Numbers 5:2",
+      "examples": [
+        {
+          "id": "instruction",
+          "question": "A household asks where it can read the instruction cited by a messenger. The law register points to Numbers 5:2. What should the scribe or elder consult for the wording?",
+          "answer": "source"
+        },
+        {
+          "id": "application",
+          "question": "A claimant presents the citation, but the accused disputes what happened. The petition cites Numbers 5:2. How should the elders proceed?",
+          "answer": "hear"
+        }
+      ],
+      "excerpt": "Command the children of Israel, that they put out of the camp every leper, and every one that hath an issue, and whosoever is defiled by the dead:"
+    },
+    {
+      "id": "mitzvah-356",
+      "number": 356,
+      "reference": "Numbers 5:3",
+      "reading": "Numbers 5:3",
+      "examples": [
+        {
+          "id": "instruction",
+          "question": "A teacher wants to check a rule before recording it for the next generation. The law register points to Numbers 5:3. What should the scribe or elder consult for the wording?",
+          "answer": "source"
+        },
+        {
+          "id": "application",
+          "question": "The council has heard an accusation citing this law. A witness who could clarify the facts has yet to be heard. The petition cites Numbers 5:3. How should the elders proceed?",
+          "answer": "hear"
+        }
+      ],
+      "excerpt": "Both male and female shall ye put out, without the camp shall ye put them; that they defile not their camps, in the midst whereof I dwell."
+    },
+    {
+      "id": "mitzvah-357",
+      "number": 357,
+      "reference": "Numbers 5:7",
+      "reading": "Numbers 5:7",
+      "examples": [
+        {
+          "id": "instruction",
+          "question": "A camp scribe is preparing a teaching for the next assembly. The law register points to Numbers 5:7. What should the scribe or elder consult for the wording?",
+          "answer": "source"
+        },
+        {
+          "id": "application",
+          "question": "Two elders agree on the cited passage but dispute whose account of the incident is reliable. The petition cites Numbers 5:7. How should the elders proceed?",
+          "answer": "hear"
+        }
+      ],
+      "excerpt": "Then they shall confess their sin which they have done: and he shall recompense his trespass with the principal thereof, and add unto it the fifth part thereof, and give it unto him against whom he hath trespassed."
+    },
+    {
+      "id": "mitzvah-358",
+      "number": 358,
+      "reference": "Numbers 5:15",
+      "reading": "Numbers 5:15",
+      "examples": [
+        {
+          "id": "instruction",
+          "question": "A household asks where it can read the instruction cited by a messenger. The law register points to Numbers 5:15. What should the scribe or elder consult for the wording?",
+          "answer": "source"
+        },
+        {
+          "id": "application",
+          "question": "A claimant presents the citation, but the accused disputes what happened. The petition cites Numbers 5:15. How should the elders proceed?",
+          "answer": "hear"
+        }
+      ],
+      "excerpt": "Then shall the man bring his wife unto the priest, and he shall bring her offering for her, the tenth part of an ephah of barley meal; he shall pour no oil upon it, nor put frankincense thereon; for it is an offering of jealousy, an offering of memorial, bringing iniquity to remembrance."
+    },
+    {
+      "id": "mitzvah-359",
+      "number": 359,
+      "reference": "Numbers 5:15",
+      "reading": "Numbers 5:15",
+      "examples": [
+        {
+          "id": "instruction",
+          "question": "A teacher wants to check a rule before recording it for the next generation. The law register points to Numbers 5:15. What should the scribe or elder consult for the wording?",
+          "answer": "source"
+        },
+        {
+          "id": "application",
+          "question": "The council has heard an accusation citing this law. A witness who could clarify the facts has yet to be heard. The petition cites Numbers 5:15. How should the elders proceed?",
+          "answer": "hear"
+        }
+      ],
+      "excerpt": "Then shall the man bring his wife unto the priest, and he shall bring her offering for her, the tenth part of an ephah of barley meal; he shall pour no oil upon it, nor put frankincense thereon; for it is an offering of jealousy, an offering of memorial, bringing iniquity to remembrance."
+    },
+    {
+      "id": "mitzvah-360",
+      "number": 360,
+      "reference": "Numbers 5:30",
+      "reading": "Numbers 5:30",
+      "examples": [
+        {
+          "id": "instruction",
+          "question": "A camp scribe is preparing a teaching for the next assembly. The law register points to Numbers 5:30. What should the scribe or elder consult for the wording?",
+          "answer": "source"
+        },
+        {
+          "id": "application",
+          "question": "Two elders agree on the cited passage but dispute whose account of the incident is reliable. The petition cites Numbers 5:30. How should the elders proceed?",
+          "answer": "hear"
+        }
+      ],
+      "excerpt": "Or when the spirit of jealousy cometh upon him, and he be jealous over his wife, and shall set the woman before the LORD , and the priest shall execute upon her all this law."
+    },
+    {
+      "id": "mitzvah-361",
+      "number": 361,
+      "reference": "Numbers 6:3",
+      "reading": "Numbers 6:3",
+      "examples": [
+        {
+          "id": "instruction",
+          "question": "A household asks where it can read the instruction cited by a messenger. The law register points to Numbers 6:3. What should the scribe or elder consult for the wording?",
+          "answer": "source"
+        },
+        {
+          "id": "application",
+          "question": "A claimant presents the citation, but the accused disputes what happened. The petition cites Numbers 6:3. How should the elders proceed?",
+          "answer": "hear"
+        }
+      ],
+      "excerpt": "He shall separate himself from wine and strong drink, and shall drink no vinegar of wine, or vinegar of strong drink, neither shall he drink any liquor of grapes, nor eat moist grapes, or dried."
+    },
+    {
+      "id": "mitzvah-362",
+      "number": 362,
+      "reference": "Numbers 6:3",
+      "reading": "Numbers 6:3",
+      "examples": [
+        {
+          "id": "instruction",
+          "question": "A teacher wants to check a rule before recording it for the next generation. The law register points to Numbers 6:3. What should the scribe or elder consult for the wording?",
+          "answer": "source"
+        },
+        {
+          "id": "application",
+          "question": "The council has heard an accusation citing this law. A witness who could clarify the facts has yet to be heard. The petition cites Numbers 6:3. How should the elders proceed?",
+          "answer": "hear"
+        }
+      ],
+      "excerpt": "He shall separate himself from wine and strong drink, and shall drink no vinegar of wine, or vinegar of strong drink, neither shall he drink any liquor of grapes, nor eat moist grapes, or dried."
+    },
+    {
+      "id": "mitzvah-363",
+      "number": 363,
+      "reference": "Numbers 6:3",
+      "reading": "Numbers 6:3",
+      "examples": [
+        {
+          "id": "instruction",
+          "question": "A camp scribe is preparing a teaching for the next assembly. The law register points to Numbers 6:3. What should the scribe or elder consult for the wording?",
+          "answer": "source"
+        },
+        {
+          "id": "application",
+          "question": "Two elders agree on the cited passage but dispute whose account of the incident is reliable. The petition cites Numbers 6:3. How should the elders proceed?",
+          "answer": "hear"
+        }
+      ],
+      "excerpt": "He shall separate himself from wine and strong drink, and shall drink no vinegar of wine, or vinegar of strong drink, neither shall he drink any liquor of grapes, nor eat moist grapes, or dried."
+    },
+    {
+      "id": "mitzvah-364",
+      "number": 364,
+      "reference": "Numbers 6:4",
+      "reading": "Numbers 6:4",
+      "examples": [
+        {
+          "id": "instruction",
+          "question": "A household asks where it can read the instruction cited by a messenger. The law register points to Numbers 6:4. What should the scribe or elder consult for the wording?",
+          "answer": "source"
+        },
+        {
+          "id": "application",
+          "question": "A claimant presents the citation, but the accused disputes what happened. The petition cites Numbers 6:4. How should the elders proceed?",
+          "answer": "hear"
+        }
+      ],
+      "excerpt": "All the days of his separation shall he eat nothing that is made of the vine tree, from the kernels even to the husk."
+    },
+    {
+      "id": "mitzvah-365",
+      "number": 365,
+      "reference": "Numbers 6:4",
+      "reading": "Numbers 6:4",
+      "examples": [
+        {
+          "id": "instruction",
+          "question": "A teacher wants to check a rule before recording it for the next generation. The law register points to Numbers 6:4. What should the scribe or elder consult for the wording?",
+          "answer": "source"
+        },
+        {
+          "id": "application",
+          "question": "The council has heard an accusation citing this law. A witness who could clarify the facts has yet to be heard. The petition cites Numbers 6:4. How should the elders proceed?",
+          "answer": "hear"
+        }
+      ],
+      "excerpt": "All the days of his separation shall he eat nothing that is made of the vine tree, from the kernels even to the husk."
+    },
+    {
+      "id": "mitzvah-366",
+      "number": 366,
+      "reference": "Numbers 6:5",
+      "reading": "Numbers 6:5",
+      "examples": [
+        {
+          "id": "instruction",
+          "question": "A camp scribe is preparing a teaching for the next assembly. The law register points to Numbers 6:5. What should the scribe or elder consult for the wording?",
+          "answer": "source"
+        },
+        {
+          "id": "application",
+          "question": "Two elders agree on the cited passage but dispute whose account of the incident is reliable. The petition cites Numbers 6:5. How should the elders proceed?",
+          "answer": "hear"
+        }
+      ],
+      "excerpt": "All the days of the vow of his separation there shall no razor come upon his head: until the days be fulfilled, in the which he separateth himself unto the LORD , he shall be holy, and shall let the locks of the hair of his head grow."
+    },
+    {
+      "id": "mitzvah-367",
+      "number": 367,
+      "reference": "Numbers 6:5",
+      "reading": "Numbers 6:5",
+      "examples": [
+        {
+          "id": "instruction",
+          "question": "A household asks where it can read the instruction cited by a messenger. The law register points to Numbers 6:5. What should the scribe or elder consult for the wording?",
+          "answer": "source"
+        },
+        {
+          "id": "application",
+          "question": "A claimant presents the citation, but the accused disputes what happened. The petition cites Numbers 6:5. How should the elders proceed?",
+          "answer": "hear"
+        }
+      ],
+      "excerpt": "All the days of the vow of his separation there shall no razor come upon his head: until the days be fulfilled, in the which he separateth himself unto the LORD , he shall be holy, and shall let the locks of the hair of his head grow."
+    },
+    {
+      "id": "mitzvah-368",
+      "number": 368,
+      "reference": "Numbers 6:7",
+      "reading": "Numbers 6:7",
+      "examples": [
+        {
+          "id": "instruction",
+          "question": "A teacher wants to check a rule before recording it for the next generation. The law register points to Numbers 6:7. What should the scribe or elder consult for the wording?",
+          "answer": "source"
+        },
+        {
+          "id": "application",
+          "question": "The council has heard an accusation citing this law. A witness who could clarify the facts has yet to be heard. The petition cites Numbers 6:7. How should the elders proceed?",
+          "answer": "hear"
+        }
+      ],
+      "excerpt": "He shall not make himself unclean for his father, or for his mother, for his brother, or for his sister, when they die: because the consecration of his God is upon his head."
+    },
+    {
+      "id": "mitzvah-369",
+      "number": 369,
+      "reference": "Numbers 6:6",
+      "reading": "Numbers 6:6",
+      "examples": [
+        {
+          "id": "instruction",
+          "question": "A camp scribe is preparing a teaching for the next assembly. The law register points to Numbers 6:6. What should the scribe or elder consult for the wording?",
+          "answer": "source"
+        },
+        {
+          "id": "application",
+          "question": "Two elders agree on the cited passage but dispute whose account of the incident is reliable. The petition cites Numbers 6:6. How should the elders proceed?",
+          "answer": "hear"
+        }
+      ],
+      "excerpt": "All the days that he separateth himself unto the LORD he shall come at no dead body."
+    },
+    {
+      "id": "mitzvah-370",
+      "number": 370,
+      "reference": "Numbers 6:9",
+      "reading": "Numbers 6:9",
+      "examples": [
+        {
+          "id": "instruction",
+          "question": "A household asks where it can read the instruction cited by a messenger. The law register points to Numbers 6:9. What should the scribe or elder consult for the wording?",
+          "answer": "source"
+        },
+        {
+          "id": "application",
+          "question": "A claimant presents the citation, but the accused disputes what happened. The petition cites Numbers 6:9. How should the elders proceed?",
+          "answer": "hear"
+        }
+      ],
+      "excerpt": "And if any man die very suddenly by him, and he hath defiled the head of his consecration; then he shall shave his head in the day of his cleansing, on the seventh day shall he shave it."
+    },
+    {
+      "id": "mitzvah-371",
+      "number": 371,
+      "reference": "Numbers 6:23",
+      "reading": "Numbers 6:23",
+      "examples": [
+        {
+          "id": "instruction",
+          "question": "A teacher wants to check a rule before recording it for the next generation. The law register points to Numbers 6:23. What should the scribe or elder consult for the wording?",
+          "answer": "source"
+        },
+        {
+          "id": "application",
+          "question": "The council has heard an accusation citing this law. A witness who could clarify the facts has yet to be heard. The petition cites Numbers 6:23. How should the elders proceed?",
+          "answer": "hear"
+        }
+      ],
+      "excerpt": "Speak unto Aaron and unto his sons, saying, On this wise ye shall bless the children of Israel, saying unto them,"
+    },
+    {
+      "id": "mitzvah-372",
+      "number": 372,
+      "reference": "Numbers 7:9",
+      "reading": "Numbers 7:9",
+      "examples": [
+        {
+          "id": "instruction",
+          "question": "A camp scribe is preparing a teaching for the next assembly. The law register points to Numbers 7:9. What should the scribe or elder consult for the wording?",
+          "answer": "source"
+        },
+        {
+          "id": "application",
+          "question": "Two elders agree on the cited passage but dispute whose account of the incident is reliable. The petition cites Numbers 7:9. How should the elders proceed?",
+          "answer": "hear"
+        }
+      ],
+      "excerpt": "But unto the sons of Kohath he gave none: because the service of the sanctuary belonging unto them was that they should bear upon their shoulders."
+    },
+    {
+      "id": "mitzvah-373",
+      "number": 373,
+      "reference": "Numbers 9:11",
+      "reading": "Numbers 9:11",
+      "examples": [
+        {
+          "id": "instruction",
+          "question": "A household asks where it can read the instruction cited by a messenger. The law register points to Numbers 9:11. What should the scribe or elder consult for the wording?",
+          "answer": "source"
+        },
+        {
+          "id": "application",
+          "question": "A claimant presents the citation, but the accused disputes what happened. The petition cites Numbers 9:11. How should the elders proceed?",
+          "answer": "hear"
+        }
+      ],
+      "excerpt": "The fourteenth day of the second month at even they shall keep it, and eat it with unleavened bread and bitter herbs ."
+    },
+    {
+      "id": "mitzvah-374",
+      "number": 374,
+      "reference": "Numbers 9:11",
+      "reading": "Numbers 9:11",
+      "examples": [
+        {
+          "id": "instruction",
+          "question": "A teacher wants to check a rule before recording it for the next generation. The law register points to Numbers 9:11. What should the scribe or elder consult for the wording?",
+          "answer": "source"
+        },
+        {
+          "id": "application",
+          "question": "The council has heard an accusation citing this law. A witness who could clarify the facts has yet to be heard. The petition cites Numbers 9:11. How should the elders proceed?",
+          "answer": "hear"
+        }
+      ],
+      "excerpt": "The fourteenth day of the second month at even they shall keep it, and eat it with unleavened bread and bitter herbs ."
+    },
+    {
+      "id": "mitzvah-375",
+      "number": 375,
+      "reference": "Numbers 9:12",
+      "reading": "Numbers 9:12",
+      "examples": [
+        {
+          "id": "instruction",
+          "question": "A camp scribe is preparing a teaching for the next assembly. The law register points to Numbers 9:12. What should the scribe or elder consult for the wording?",
+          "answer": "source"
+        },
+        {
+          "id": "application",
+          "question": "Two elders agree on the cited passage but dispute whose account of the incident is reliable. The petition cites Numbers 9:12. How should the elders proceed?",
+          "answer": "hear"
+        }
+      ],
+      "excerpt": "They shall leave none of it unto the morning, nor break any bone of it: according to all the ordinances of the passover they shall keep it."
+    },
+    {
+      "id": "mitzvah-376",
+      "number": 376,
+      "reference": "Numbers 9:12",
+      "reading": "Numbers 9:12",
+      "examples": [
+        {
+          "id": "instruction",
+          "question": "A household asks where it can read the instruction cited by a messenger. The law register points to Numbers 9:12. What should the scribe or elder consult for the wording?",
+          "answer": "source"
+        },
+        {
+          "id": "application",
+          "question": "A claimant presents the citation, but the accused disputes what happened. The petition cites Numbers 9:12. How should the elders proceed?",
+          "answer": "hear"
+        }
+      ],
+      "excerpt": "They shall leave none of it unto the morning, nor break any bone of it: according to all the ordinances of the passover they shall keep it."
+    },
+    {
+      "id": "mitzvah-377",
+      "number": 377,
+      "reference": "Numbers 10:9",
+      "reading": "Numbers 10:9",
+      "examples": [
+        {
+          "id": "instruction",
+          "question": "A teacher wants to check a rule before recording it for the next generation. The law register points to Numbers 10:9. What should the scribe or elder consult for the wording?",
+          "answer": "source"
+        },
+        {
+          "id": "application",
+          "question": "The council has heard an accusation citing this law. A witness who could clarify the facts has yet to be heard. The petition cites Numbers 10:9. How should the elders proceed?",
+          "answer": "hear"
+        }
+      ],
+      "excerpt": "And if ye go to war in your land against the enemy that oppresseth you, then ye shall blow an alarm with the trumpets; and ye shall be remembered before the LORD your God, and ye shall be saved from your enemies."
+    },
+    {
+      "id": "mitzvah-378",
+      "number": 378,
+      "reference": "Numbers 15:20",
+      "reading": "Numbers 15:20",
+      "examples": [
+        {
+          "id": "instruction",
+          "question": "A camp scribe is preparing a teaching for the next assembly. The law register points to Numbers 15:20. What should the scribe or elder consult for the wording?",
+          "answer": "source"
+        },
+        {
+          "id": "application",
+          "question": "Two elders agree on the cited passage but dispute whose account of the incident is reliable. The petition cites Numbers 15:20. How should the elders proceed?",
+          "answer": "hear"
+        }
+      ],
+      "excerpt": "Ye shall offer up a cake of the first of your dough for an heave offering: as ye do the heave offering of the threshingfloor, so shall ye heave it."
+    },
+    {
+      "id": "mitzvah-379",
+      "number": 379,
+      "reference": "Numbers 15:38",
+      "reading": "Numbers 15:38",
+      "examples": [
+        {
+          "id": "instruction",
+          "question": "A household asks where it can read the instruction cited by a messenger. The law register points to Numbers 15:38. What should the scribe or elder consult for the wording?",
+          "answer": "source"
+        },
+        {
+          "id": "application",
+          "question": "A claimant presents the citation, but the accused disputes what happened. The petition cites Numbers 15:38. How should the elders proceed?",
+          "answer": "hear"
+        }
+      ],
+      "excerpt": "Speak unto the children of Israel, and bid them that they make them fringes in the borders of their garments throughout their generations, and that they put upon the fringe of the borders a ribband of blue:"
+    },
+    {
+      "id": "mitzvah-380",
+      "number": 380,
+      "reference": "Numbers 15:39",
+      "reading": "Numbers 15:39",
+      "examples": [
+        {
+          "id": "instruction",
+          "question": "A teacher wants to check a rule before recording it for the next generation. The law register points to Numbers 15:39. What should the scribe or elder consult for the wording?",
+          "answer": "source"
+        },
+        {
+          "id": "application",
+          "question": "The council has heard an accusation citing this law. A witness who could clarify the facts has yet to be heard. The petition cites Numbers 15:39. How should the elders proceed?",
+          "answer": "hear"
+        }
+      ],
+      "excerpt": "And it shall be unto you for a fringe, that ye may look upon it, and remember all the commandments of the LORD , and do them; and that ye seek not after your own heart and your own eyes, after which ye use to go a whoring:"
+    },
+    {
+      "id": "mitzvah-381",
+      "number": 381,
+      "reference": "Numbers 18:2",
+      "reading": "Numbers 18:2",
+      "examples": [
+        {
+          "id": "instruction",
+          "question": "A camp scribe is preparing a teaching for the next assembly. The law register points to Numbers 18:2. What should the scribe or elder consult for the wording?",
+          "answer": "source"
+        },
+        {
+          "id": "application",
+          "question": "Two elders agree on the cited passage but dispute whose account of the incident is reliable. The petition cites Numbers 18:2. How should the elders proceed?",
+          "answer": "hear"
+        }
+      ],
+      "excerpt": "And thy brethren also of the tribe of Levi, the tribe of thy father, bring thou with thee, that they may be joined unto thee, and minister unto thee: but thou and thy sons with thee shall minister before the tabernacle of witness."
+    },
+    {
+      "id": "mitzvah-382",
+      "number": 382,
+      "reference": "Numbers 18:3",
+      "reading": "Numbers 18:3",
+      "examples": [
+        {
+          "id": "instruction",
+          "question": "A household asks where it can read the instruction cited by a messenger. The law register points to Numbers 18:3. What should the scribe or elder consult for the wording?",
+          "answer": "source"
+        },
+        {
+          "id": "application",
+          "question": "A claimant presents the citation, but the accused disputes what happened. The petition cites Numbers 18:3. How should the elders proceed?",
+          "answer": "hear"
+        }
+      ],
+      "excerpt": "And they shall keep thy charge, and the charge of all the tabernacle: only they shall not come nigh the vessels of the sanctuary and the altar, that neither they, nor ye also, die."
+    },
+    {
+      "id": "mitzvah-383",
+      "number": 383,
+      "reference": "Numbers 18:4",
+      "reading": "Numbers 18:4",
+      "examples": [
+        {
+          "id": "instruction",
+          "question": "A teacher wants to check a rule before recording it for the next generation. The law register points to Numbers 18:4. What should the scribe or elder consult for the wording?",
+          "answer": "source"
+        },
+        {
+          "id": "application",
+          "question": "The council has heard an accusation citing this law. A witness who could clarify the facts has yet to be heard. The petition cites Numbers 18:4. How should the elders proceed?",
+          "answer": "hear"
+        }
+      ],
+      "excerpt": "And they shall be joined unto thee, and keep the charge of the tabernacle of the congregation, for all the service of the tabernacle: and a stranger shall not come nigh unto you."
+    },
+    {
+      "id": "mitzvah-384",
+      "number": 384,
+      "reference": "Numbers 18:5",
+      "reading": "Numbers 18:5",
+      "examples": [
+        {
+          "id": "instruction",
+          "question": "A camp scribe is preparing a teaching for the next assembly. The law register points to Numbers 18:5. What should the scribe or elder consult for the wording?",
+          "answer": "source"
+        },
+        {
+          "id": "application",
+          "question": "Two elders agree on the cited passage but dispute whose account of the incident is reliable. The petition cites Numbers 18:5. How should the elders proceed?",
+          "answer": "hear"
+        }
+      ],
+      "excerpt": "And ye shall keep the charge of the sanctuary, and the charge of the altar: that there be no wrath any more upon the children of Israel."
+    },
+    {
+      "id": "mitzvah-385",
+      "number": 385,
+      "reference": "Numbers 18:15",
+      "reading": "Numbers 18:15",
+      "examples": [
+        {
+          "id": "instruction",
+          "question": "A household asks where it can read the instruction cited by a messenger. The law register points to Numbers 18:15. What should the scribe or elder consult for the wording?",
+          "answer": "source"
+        },
+        {
+          "id": "application",
+          "question": "A claimant presents the citation, but the accused disputes what happened. The petition cites Numbers 18:15. How should the elders proceed?",
+          "answer": "hear"
+        }
+      ],
+      "excerpt": "Every thing that openeth the matrix in all flesh, which they bring unto the LORD , whether it be of men or beasts, shall be thine: nevertheless the firstborn of man shalt thou surely redeem, and the firstling of unclean beasts shalt thou redeem."
+    },
+    {
+      "id": "mitzvah-386",
+      "number": 386,
+      "reference": "Numbers 18:17",
+      "reading": "Numbers 18:17",
+      "examples": [
+        {
+          "id": "instruction",
+          "question": "A teacher wants to check a rule before recording it for the next generation. The law register points to Numbers 18:17. What should the scribe or elder consult for the wording?",
+          "answer": "source"
+        },
+        {
+          "id": "application",
+          "question": "The council has heard an accusation citing this law. A witness who could clarify the facts has yet to be heard. The petition cites Numbers 18:17. How should the elders proceed?",
+          "answer": "hear"
+        }
+      ],
+      "excerpt": "But the firstling of a cow, or the firstling of a sheep, or the firstling of a goat, thou shalt not redeem; they are holy: thou shalt sprinkle their blood upon the altar, and shalt burn their fat for an offering made by fire, for a sweet savour unto the LORD ."
+    },
+    {
+      "id": "mitzvah-387",
+      "number": 387,
+      "reference": "Numbers 18:23",
+      "reading": "Numbers 18:23",
+      "examples": [
+        {
+          "id": "instruction",
+          "question": "A camp scribe is preparing a teaching for the next assembly. The law register points to Numbers 18:23. What should the scribe or elder consult for the wording?",
+          "answer": "source"
+        },
+        {
+          "id": "application",
+          "question": "Two elders agree on the cited passage but dispute whose account of the incident is reliable. The petition cites Numbers 18:23. How should the elders proceed?",
+          "answer": "hear"
+        }
+      ],
+      "excerpt": "But the Levites shall do the service of the tabernacle of the congregation, and they shall bear their iniquity: it shall be a statute for ever throughout your generations, that among the children of Israel they have no inheritance."
+    },
+    {
+      "id": "mitzvah-388",
+      "number": 388,
+      "reference": "Numbers 18:24",
+      "reading": "Numbers 18:24",
+      "examples": [
+        {
+          "id": "instruction",
+          "question": "A household asks where it can read the instruction cited by a messenger. The law register points to Numbers 18:24. What should the scribe or elder consult for the wording?",
+          "answer": "source"
+        },
+        {
+          "id": "application",
+          "question": "A claimant presents the citation, but the accused disputes what happened. The petition cites Numbers 18:24. How should the elders proceed?",
+          "answer": "hear"
+        }
+      ],
+      "excerpt": "But the tithes of the children of Israel, which they offer as an heave offering unto the LORD , I have given to the Levites to inherit: therefore I have said unto them, Among the children of Israel they shall have no inheritance."
+    },
+    {
+      "id": "mitzvah-389",
+      "number": 389,
+      "reference": "Numbers 18:26",
+      "reading": "Numbers 18:26",
+      "examples": [
+        {
+          "id": "instruction",
+          "question": "A teacher wants to check a rule before recording it for the next generation. The law register points to Numbers 18:26. What should the scribe or elder consult for the wording?",
+          "answer": "source"
+        },
+        {
+          "id": "application",
+          "question": "The council has heard an accusation citing this law. A witness who could clarify the facts has yet to be heard. The petition cites Numbers 18:26. How should the elders proceed?",
+          "answer": "hear"
+        }
+      ],
+      "excerpt": "Thus speak unto the Levites, and say unto them, When ye take of the children of Israel the tithes which I have given you from them for your inheritance, then ye shall offer up an heave offering of it for the LORD , even a tenth part of the tithe."
+    },
+    {
+      "id": "mitzvah-390",
+      "number": 390,
+      "reference": "Numbers 19:2",
+      "reading": "Numbers 19:2",
+      "examples": [
+        {
+          "id": "instruction",
+          "question": "A camp scribe is preparing a teaching for the next assembly. The law register points to Numbers 19:2. What should the scribe or elder consult for the wording?",
+          "answer": "source"
+        },
+        {
+          "id": "application",
+          "question": "Two elders agree on the cited passage but dispute whose account of the incident is reliable. The petition cites Numbers 19:2. How should the elders proceed?",
+          "answer": "hear"
+        }
+      ],
+      "excerpt": "This is the ordinance of the law which the LORD hath commanded, saying, Speak unto the children of Israel, that they bring thee a red heifer without spot, wherein is no blemish, and upon which never came yoke:"
+    },
+    {
+      "id": "mitzvah-391",
+      "number": 391,
+      "reference": "Numbers 19:14",
+      "reading": "Numbers 19:14",
+      "examples": [
+        {
+          "id": "instruction",
+          "question": "A household asks where it can read the instruction cited by a messenger. The law register points to Numbers 19:14. What should the scribe or elder consult for the wording?",
+          "answer": "source"
+        },
+        {
+          "id": "application",
+          "question": "A claimant presents the citation, but the accused disputes what happened. The petition cites Numbers 19:14. How should the elders proceed?",
+          "answer": "hear"
+        }
+      ],
+      "excerpt": "This is the law, when a man dieth in a tent: all that come into the tent, and all that is in the tent, shall be unclean seven days."
+    },
+    {
+      "id": "mitzvah-392",
+      "number": 392,
+      "reference": "Numbers 19:21",
+      "reading": "Numbers 19:21",
+      "examples": [
+        {
+          "id": "instruction",
+          "question": "A teacher wants to check a rule before recording it for the next generation. The law register points to Numbers 19:21. What should the scribe or elder consult for the wording?",
+          "answer": "source"
+        },
+        {
+          "id": "application",
+          "question": "The council has heard an accusation citing this law. A witness who could clarify the facts has yet to be heard. The petition cites Numbers 19:21. How should the elders proceed?",
+          "answer": "hear"
+        }
+      ],
+      "excerpt": "And it shall be a perpetual statute unto them, that he that sprinkleth the water of separation shall wash his clothes; and he that toucheth the water of separation shall be unclean until even."
+    },
+    {
+      "id": "mitzvah-393",
+      "number": 393,
+      "reference": "Numbers 27:8",
+      "reading": "Numbers 27:8",
+      "examples": [
+        {
+          "id": "instruction",
+          "question": "A camp scribe is preparing a teaching for the next assembly. The law register points to Numbers 27:8. What should the scribe or elder consult for the wording?",
+          "answer": "source"
+        },
+        {
+          "id": "application",
+          "question": "Two elders agree on the cited passage but dispute whose account of the incident is reliable. The petition cites Numbers 27:8. How should the elders proceed?",
+          "answer": "hear"
+        }
+      ],
+      "excerpt": "And thou shalt speak unto the children of Israel, saying, If a man die, and have no son, then ye shall cause his inheritance to pass unto his daughter."
+    },
+    {
+      "id": "mitzvah-394",
+      "number": 394,
+      "reference": "Numbers 28:3",
+      "reading": "Numbers 28:3",
+      "examples": [
+        {
+          "id": "instruction",
+          "question": "A household asks where it can read the instruction cited by a messenger. The law register points to Numbers 28:3. What should the scribe or elder consult for the wording?",
+          "answer": "source"
+        },
+        {
+          "id": "application",
+          "question": "A claimant presents the citation, but the accused disputes what happened. The petition cites Numbers 28:3. How should the elders proceed?",
+          "answer": "hear"
+        }
+      ],
+      "excerpt": "And thou shalt say unto them, This is the offering made by fire which ye shall offer unto the LORD ; two lambs of the first year without spot day by day, for a continual burnt offering."
+    },
+    {
+      "id": "mitzvah-395",
+      "number": 395,
+      "reference": "Numbers 28:9",
+      "reading": "Numbers 28:9",
+      "examples": [
+        {
+          "id": "instruction",
+          "question": "A teacher wants to check a rule before recording it for the next generation. The law register points to Numbers 28:9. What should the scribe or elder consult for the wording?",
+          "answer": "source"
+        },
+        {
+          "id": "application",
+          "question": "The council has heard an accusation citing this law. A witness who could clarify the facts has yet to be heard. The petition cites Numbers 28:9. How should the elders proceed?",
+          "answer": "hear"
+        }
+      ],
+      "excerpt": "And on the sabbath day two lambs of the first year without spot, and two tenth deals of flour for a meat offering, mingled with oil, and the drink offering thereof:"
+    },
+    {
+      "id": "mitzvah-396",
+      "number": 396,
+      "reference": "Numbers 28:11",
+      "reading": "Numbers 28:11",
+      "examples": [
+        {
+          "id": "instruction",
+          "question": "A camp scribe is preparing a teaching for the next assembly. The law register points to Numbers 28:11. What should the scribe or elder consult for the wording?",
+          "answer": "source"
+        },
+        {
+          "id": "application",
+          "question": "Two elders agree on the cited passage but dispute whose account of the incident is reliable. The petition cites Numbers 28:11. How should the elders proceed?",
+          "answer": "hear"
+        }
+      ],
+      "excerpt": "And in the beginnings of your months ye shall offer a burnt offering unto the LORD ; two young bullocks, and one ram, seven lambs of the first year without spot;"
+    },
+    {
+      "id": "mitzvah-397",
+      "number": 397,
+      "reference": "Numbers 28:19",
+      "reading": "Numbers 28:19",
+      "examples": [
+        {
+          "id": "instruction",
+          "question": "A household asks where it can read the instruction cited by a messenger. The law register points to Numbers 28:19. What should the scribe or elder consult for the wording?",
+          "answer": "source"
+        },
+        {
+          "id": "application",
+          "question": "A claimant presents the citation, but the accused disputes what happened. The petition cites Numbers 28:19. How should the elders proceed?",
+          "answer": "hear"
+        }
+      ],
+      "excerpt": "But ye shall offer a sacrifice made by fire for a burnt offering unto the LORD ; two young bullocks, and one ram, and seven lambs of the first year: they shall be unto you without blemish:"
+    },
+    {
+      "id": "mitzvah-398",
+      "number": 398,
+      "reference": "Numbers 28:26",
+      "reading": "Numbers 28:26",
+      "examples": [
+        {
+          "id": "instruction",
+          "question": "A teacher wants to check a rule before recording it for the next generation. The law register points to Numbers 28:26. What should the scribe or elder consult for the wording?",
+          "answer": "source"
+        },
+        {
+          "id": "application",
+          "question": "The council has heard an accusation citing this law. A witness who could clarify the facts has yet to be heard. The petition cites Numbers 28:26. How should the elders proceed?",
+          "answer": "hear"
+        }
+      ],
+      "excerpt": "Also in the day of the firstfruits, when ye bring a new meat offering unto the LORD , after your weeks be out , ye shall have an holy convocation; ye shall do no servile work:"
+    },
+    {
+      "id": "mitzvah-399",
+      "number": 399,
+      "reference": "Numbers 29:1",
+      "reading": "Numbers 29:1",
+      "examples": [
+        {
+          "id": "instruction",
+          "question": "A camp scribe is preparing a teaching for the next assembly. The law register points to Numbers 29:1. What should the scribe or elder consult for the wording?",
+          "answer": "source"
+        },
+        {
+          "id": "application",
+          "question": "Two elders agree on the cited passage but dispute whose account of the incident is reliable. The petition cites Numbers 29:1. How should the elders proceed?",
+          "answer": "hear"
+        }
+      ],
+      "excerpt": "And in the seventh month, on the first day of the month, ye shall have an holy convocation; ye shall do no servile work: it is a day of blowing the trumpets unto you."
+    },
+    {
+      "id": "mitzvah-400",
+      "number": 400,
+      "reference": "Numbers 29:2",
+      "reading": "Numbers 29:2",
+      "examples": [
+        {
+          "id": "instruction",
+          "question": "A household asks where it can read the instruction cited by a messenger. The law register points to Numbers 29:2. What should the scribe or elder consult for the wording?",
+          "answer": "source"
+        },
+        {
+          "id": "application",
+          "question": "A claimant presents the citation, but the accused disputes what happened. The petition cites Numbers 29:2. How should the elders proceed?",
+          "answer": "hear"
+        }
+      ],
+      "excerpt": "And ye shall offer a burnt offering for a sweet savour unto the LORD ; one young bullock, one ram, and seven lambs of the first year without blemish:"
+    },
+    {
+      "id": "mitzvah-401",
+      "number": 401,
+      "reference": "Numbers 29:8",
+      "reading": "Numbers 29:8",
+      "examples": [
+        {
+          "id": "instruction",
+          "question": "A teacher wants to check a rule before recording it for the next generation. The law register points to Numbers 29:8. What should the scribe or elder consult for the wording?",
+          "answer": "source"
+        },
+        {
+          "id": "application",
+          "question": "The council has heard an accusation citing this law. A witness who could clarify the facts has yet to be heard. The petition cites Numbers 29:8. How should the elders proceed?",
+          "answer": "hear"
+        }
+      ],
+      "excerpt": "But ye shall offer a burnt offering unto the LORD for a sweet savour; one young bullock, one ram, and seven lambs of the first year; they shall be unto you without blemish:"
+    },
+    {
+      "id": "mitzvah-402",
+      "number": 402,
+      "reference": "Numbers 29:13",
+      "reading": "Numbers 29:13",
+      "examples": [
+        {
+          "id": "instruction",
+          "question": "A camp scribe is preparing a teaching for the next assembly. The law register points to Numbers 29:13. What should the scribe or elder consult for the wording?",
+          "answer": "source"
+        },
+        {
+          "id": "application",
+          "question": "Two elders agree on the cited passage but dispute whose account of the incident is reliable. The petition cites Numbers 29:13. How should the elders proceed?",
+          "answer": "hear"
+        }
+      ],
+      "excerpt": "And ye shall offer a burnt offering, a sacrifice made by fire, of a sweet savour unto the LORD ; thirteen young bullocks, two rams, and fourteen lambs of the first year; they shall be without blemish:"
+    },
+    {
+      "id": "mitzvah-403",
+      "number": 403,
+      "reference": "Numbers 29:35",
+      "reading": "Numbers 29:35",
+      "examples": [
+        {
+          "id": "instruction",
+          "question": "A household asks where it can read the instruction cited by a messenger. The law register points to Numbers 29:35. What should the scribe or elder consult for the wording?",
+          "answer": "source"
+        },
+        {
+          "id": "application",
+          "question": "A claimant presents the citation, but the accused disputes what happened. The petition cites Numbers 29:35. How should the elders proceed?",
+          "answer": "hear"
+        }
+      ],
+      "excerpt": "On the eighth day ye shall have a solemn assembly: ye shall do no servile work therein:"
+    },
+    {
+      "id": "mitzvah-404",
+      "number": 404,
+      "reference": "Numbers 30:3",
+      "reading": "Numbers 30:2",
+      "examples": [
+        {
+          "id": "instruction",
+          "question": "A teacher wants to check a rule before recording it for the next generation. The law register points to Numbers 30:2. What should the scribe or elder consult for the wording?",
+          "answer": "source"
+        },
+        {
+          "id": "application",
+          "question": "The council has heard an accusation citing this law. A witness who could clarify the facts has yet to be heard. The petition cites Numbers 30:2. How should the elders proceed?",
+          "answer": "hear"
+        }
+      ],
+      "excerpt": "If a man vow a vow unto the LORD, or swear an oath to bind his soul with a bond; he shall not break his word, he shall do according to all that proceedeth out of his mouth."
+    },
+    {
+      "id": "mitzvah-405",
+      "number": 405,
+      "reference": "Numbers 30:3",
+      "reading": "Numbers 30:2",
+      "examples": [
+        {
+          "id": "instruction",
+          "question": "A camp scribe is preparing a teaching for the next assembly. The law register points to Numbers 30:2. What should the scribe or elder consult for the wording?",
+          "answer": "source"
+        },
+        {
+          "id": "application",
+          "question": "Two elders agree on the cited passage but dispute whose account of the incident is reliable. The petition cites Numbers 30:2. How should the elders proceed?",
+          "answer": "hear"
+        }
+      ],
+      "excerpt": "If a man vow a vow unto the LORD, or swear an oath to bind his soul with a bond; he shall not break his word, he shall do according to all that proceedeth out of his mouth."
+    },
+    {
+      "id": "mitzvah-406",
+      "number": 406,
+      "reference": "Numbers 35:2",
+      "reading": "Numbers 35:2",
+      "examples": [
+        {
+          "id": "instruction",
+          "question": "A household asks where it can read the instruction cited by a messenger. The law register points to Numbers 35:2. What should the scribe or elder consult for the wording?",
+          "answer": "source"
+        },
+        {
+          "id": "application",
+          "question": "A claimant presents the citation, but the accused disputes what happened. The petition cites Numbers 35:2. How should the elders proceed?",
+          "answer": "hear"
+        }
+      ],
+      "excerpt": "Command the children of Israel, that they give unto the Levites of the inheritance of their possession cities to dwell in; and ye shall give also unto the Levites suburbs for the cities round about them."
+    },
+    {
+      "id": "mitzvah-407",
+      "number": 407,
+      "reference": "Numbers 35:12",
+      "reading": "Numbers 35:12",
+      "examples": [
+        {
+          "id": "instruction",
+          "question": "A teacher wants to check a rule before recording it for the next generation. The law register points to Numbers 35:12. What should the scribe or elder consult for the wording?",
+          "answer": "source"
+        },
+        {
+          "id": "application",
+          "question": "The council has heard an accusation citing this law. A witness who could clarify the facts has yet to be heard. The petition cites Numbers 35:12. How should the elders proceed?",
+          "answer": "hear"
+        }
+      ],
+      "excerpt": "And they shall be unto you cities for refuge from the avenger; that the manslayer die not, until he stand before the congregation in judgment."
+    },
+    {
+      "id": "mitzvah-408",
+      "number": 408,
+      "reference": "Numbers 35:25",
+      "reading": "Numbers 35:25",
+      "examples": [
+        {
+          "id": "instruction",
+          "question": "A camp scribe is preparing a teaching for the next assembly. The law register points to Numbers 35:25. What should the scribe or elder consult for the wording?",
+          "answer": "source"
+        },
+        {
+          "id": "application",
+          "question": "Two elders agree on the cited passage but dispute whose account of the incident is reliable. The petition cites Numbers 35:25. How should the elders proceed?",
+          "answer": "hear"
+        }
+      ],
+      "excerpt": "And the congregation shall deliver the slayer out of the hand of the revenger of blood, and the congregation shall restore him to the city of his refuge, whither he was fled: and he shall abide in it unto the death of the high priest, which was anointed with the holy oil."
+    },
+    {
+      "id": "mitzvah-409",
+      "number": 409,
+      "reference": "Numbers 35:31",
+      "reading": "Numbers 35:31",
+      "examples": [
+        {
+          "id": "instruction",
+          "question": "A household asks where it can read the instruction cited by a messenger. The law register points to Numbers 35:31. What should the scribe or elder consult for the wording?",
+          "answer": "source"
+        },
+        {
+          "id": "application",
+          "question": "A claimant presents the citation, but the accused disputes what happened. The petition cites Numbers 35:31. How should the elders proceed?",
+          "answer": "hear"
+        }
+      ],
+      "excerpt": "Moreover ye shall take no satisfaction for the life of a murderer, which is guilty of death: but he shall be surely put to death."
+    },
+    {
+      "id": "mitzvah-410",
+      "number": 410,
+      "reference": "Numbers 35:32",
+      "reading": "Numbers 35:32",
+      "examples": [
+        {
+          "id": "instruction",
+          "question": "A teacher wants to check a rule before recording it for the next generation. The law register points to Numbers 35:32. What should the scribe or elder consult for the wording?",
+          "answer": "source"
+        },
+        {
+          "id": "application",
+          "question": "The council has heard an accusation citing this law. A witness who could clarify the facts has yet to be heard. The petition cites Numbers 35:32. How should the elders proceed?",
+          "answer": "hear"
+        }
+      ],
+      "excerpt": "And ye shall take no satisfaction for him that is fled to the city of his refuge, that he should come again to dwell in the land, until the death of the priest."
+    }
+  ]
+}

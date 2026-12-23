@@ -1,10 +1,10 @@
 # MANNA — desktop Chrome extension (Manifest V3)
 
-This packages the **full v6 game**, not a shortcut to the website. The source of truth is the ordinary web distribution; the extension launcher opens its own bundled copy of index.html in a full browser tab. Maps, English and Spanish content, game logic, audio, models and the Judgement module are included. The extension has **no access permissions for websites or browsing data**. Its toolbar action only opens the local game.
+This packages the **full v7 game**, not a shortcut to the website. The source of truth is the ordinary web distribution; the extension launcher opens its own bundled copy of index.html in a full browser tab. Maps, English and Spanish content, game logic, audio, models and the Judgement module are included. The extension has **no access permissions for websites or browsing data**. Its toolbar action only opens the local game.
 
 ## Build and install locally
 
-1. In the project's root folder run `npm run build:chrome`. This builds the current v6 web distribution and copies it into `extensions/chrome/dist/` with the MV3 manifest and launcher. If the web distribution was just rebuilt, `node scripts/build-chrome-extension.mjs` packages it without repeating the build.
+1. In the project's root folder run `npm run build:chrome`. This builds the current v7 web distribution and copies it into `extensions/chrome/dist/` with the MV3 manifest and launcher. If the web distribution was just rebuilt, `node scripts/build-chrome-extension.mjs` packages it without repeating the build.
 2. On desktop Chrome, go to `chrome://extensions`.
 3. Enable **Developer mode**, then choose **Load unpacked**.
 4. Select the folder `extensions/chrome/dist` (not the parent folder). Click the MANNA icon in Extensions or pin it to your toolbar to launch the game.

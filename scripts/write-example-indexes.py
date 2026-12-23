@@ -98,7 +98,8 @@ page(ROOT / 'map', 'Maps of the Journey', 'MANNA examples · cartographic atlas'
 
 page(ROOT, 'Examples &amp; Studies', 'Examples',
      'Working studies and authoring tools behind the game. Each folder holds its own index.',
-     [entry('location/', 'Locations of the Journey · v3',
+     [entry('dialogue-review.html', 'Dialogue review & timeline', 'Review all narrative decisions, court variants, camp choices and repeated appearances across 40 years.'),
+      entry('location/', 'Locations of the Journey · v3',
             'Terrain authoring viewer \u2014 location cards, WFC terrain, voxel brushes, JSON export.'),
       entry('judgements/', 'The Judgements — City Gate &amp; Mosaic Law',
             'The City Gate hearing engine and the 613-commandment Mosaic Law study.'),

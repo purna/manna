@@ -1,0 +1,150 @@
+# MANNA — Testing guide
+
+## Current regression and release checks (v0.7.0, 22 December 2026)
+
+Run from the repository root:
+
+```sh
+npm test
+npm run test:viewer
+npm run test:campaign
+npm run test:campaign -- --mixed
+npm run test:campaign -- --mixed --seed=4102
+npm run test:campaign -- --severe
+npm run test:campaign -- --neglect
+npm run build:pages
+python3 -m http.server 5500 --directory dist
+```
+
+Terrain texture QA: all 9 active and 16 horizon meshes have a common image map and aligned UVs in normal and high-performance modes, including recentering. Isolated WebGL rendering of the full 25-region terrain (production geometry sampled at tile corners) visibly textured every region and the shader-free map probe retained contrast; full hardware/mobile frame rate remains unverified.
+
+Latest local result: **258/258 game tests and 19/19 editor tests passed**, flat Pages production output and diff check passed. Regression families: chronology gates (food, court, route, sanctuary); event scheduler, localization, named battles, land/map, terrain validator/horizon, crew forecast/collection, court rules/register, siege/defense, journey objectives and saved arrival, offline cache, deterministic weekly and save migration.
+
+The accelerated campaign uses the actual game clock, daily crew/consumption, court and story scheduler, but controlled arrival, oasis and battle outcome fixtures. Favourable result: day 3360 victory, all 66 events, 3359 fed musters, 478 courts/956 petitions, 479 outcomes, 8 landmark arrivals and 6 named unlock days. Mixed result (both seeds): victory at day 3360, no shortages, 66 events, 956 petitions (136 wrong), 479 controlled raids (47 losses), order low of 84 and final order 100. Heavy repeated raids: unrest loss at day 35, four defeats. Unstaffed stores: loss at day 25.
+
+### Current hands-on QA checklist
+
+- Location editor: camp and battle adapters passed isolated browser input checks with an actual shared terrain mesh and substituted WebGL renderer: isometric raise, 3D raise/lower and paint, return to overview and export. Both exported patches were merged together into an isolated registry; the game resolver loaded their exact explicit paint and height values. Actual GPU rendering remains a hands-on check.
+
+- Journey guidance: verify projected readiness and recommended shortcut, seven completed days (no inferred legacy days), new construction goals (not re-pitched structures), shortage toast and recent shortage review. Actual built UI shortcut and warning checks passed at EN desktop and ES mobile widths, with the 3D renderer substituted.
+
+- Projected Stores: choose a Collection priority, review the crew source and stock changes, then cancel or apply. Verify protected rations, sixth-day reserves, depleted sources and no second delivery. The built UI passed isolated Chrome checks in English desktop and Spanish mobile widths with the 3D renderer substituted.
+
+- Fresh Day 1 in both languages: departure provisions and camp assembly, no Mount Sinai spoiler or manna; choose first event, assign crews, review Projected Stores and daily forecast; correct success toast/history after a fully supplied dusk.
+- Landmarks unlock with relevant day + story acknowledgement; arrive, receive blessing once, reload before Continue, verify recorded arrival and migration without duplicate gain. Map shows visited places only; choose both geographical hypotheses.
+- Check Days 8/9 food/Sabbath, Day 14 court, Days 36/85/86 sanctuary/priesthood and Day 92 census. Test the six named battles at their authored dates, plus monthly raid and recovery flow.
+- Use pan and zoom across the 5×5 window, walk toward edges and observe streaming. Ensure ground, collision, camp layout, protected anchors, mobile performance mode. Test an individual imported scene after dry-run; confirm conflicting overlap refusal.
+- Verify Spanish text and keyboard/touch controls at desktop and phone widths, fixed panel footers, HUD clock and real task feedback. Isolated Chromium tested 1440×900 EN and 390×844 ES with renderer substituted, zero horizontal overflow or page errors. Full graphical and physical-phone QA is still open.
+- Test new, legacy, corrupt-primary backup and imported saves; reload in story, court, station and raid flows; verify no duplicate resource or outcome effects. Check offline cache and acceptance of updates without removing sibling-project data.
+- After owner push, identify exact deployed SHA, visit public root and both language paths, verify Day 1 and the latest Journey UI in a fresh browser. Do not identify a new build by semantic version alone.
+
+### Next balance acceptance checks
+
+Play real defense and recovery battles. Check inventory, tribe totals, monthly report and Chronicle agree. Compare crew pressure against calendar-based quotas before making demand population-dependent.
+
+## Earlier test documentation — historical reference
+
+## Automated checks (historical)
+
+```bash
+npm run build
+npm test
+```
+
+`npm test` runs `node --test tests/*.test.mjs`:
+
+- `tests/survival.test.mjs` — food reservation, market, hydration/weather, collisions, 30/60 fps movement, tile grounding.
+- `tests/migration.test.mjs` — particle lifecycle, scenery/collider creation, local references, forecast cycle, weather particles, Stats import.
+- `tests/journey.test.mjs` — journey start/guidance, station blessing/advance, eight-station victory, pillar cloud/fire and movement, survival tuning.
+- `tests/terrain.test.mjs` — 1 km section streaming, deterministic heights, wadis/massifs, vegetation, Wadi Rum projection and player-driven tile loading.
+- `tests/map.test.mjs` — explored-section records, real-DEM updates, map reset and JSON section round-trip.
+- `tests/v2-core.test.mjs` — share-code encode/decode, save migration and validation rules.
+- `tests/determinism.test.mjs` — identical terrain heights across fresh sessions, save/load JSON round-trip plus migration idempotence, and raid-roll determinism through `MannaCore.rollRaid`.
+
+Expected result for the current story release: 123 passing tests. The Vite build should complete with no errors (the existing chunk-size warning is expected).
+
+## Static checks
+
+```bash
+python3 -m json.tool js/tribes.json >/dev/null
+python3 - <<'PY'
+import re, pathlib
+html = pathlib.Path('index.html').read_text()
+ids = set(re.findall(r'id="([^"]+)"', html))
+for f in pathlib.Path('js').glob('*.js'):
+    for ref in re.findall(r"getElementById\('([^']+)'\)", f.read_text()):
+        if ref not in ids and ref != 'narrativeToasts':
+            print('missing', f.name, ref)
+PY
+```
+
+`narrativeToasts` is created dynamically and is expected to be absent from the HTML.
+
+## Manual browser smoke test
+
+1. `npm run dev`, open `http://localhost:5173/`.
+2. Confirm the MANNA menu, then **Begin the Exodus**; close the prologue with **Take up the staff**.
+3. Confirm the journey HUD shows Year 1, **The Red Sea Shore**, distance/cardinal and a rotating compass arrow.
+4. Walk/steer (`WASD`/arrows), sprint (`Shift`), collect manna, eat (`F`), drink (`R`), fill the waterskin at the Oasis/Split Rock (`E`). Check the journey HUD terrain badge: `Wadi Rum · SRTM DEM` or `Wadi Rum · generated`.
+5. Walk toward a new 1 km section and confirm terrain/plants keep streaming in.
+6. Follow the pillar; verify the cloud glows by day and becomes fire at night, and that reaching the station opens the story/blessing modal.
+7. Press **Continue the journey**; confirm the pillar moves on and the HUD updates.
+8. Let the day timer end; verify food reservation, market, evening choices and the next year.
+9. Pause/save, reload, continue; verify vitals and journey position restore.
+10. Open the map (`M`); confirm explored sections show the real Esri satellite basemap, unknown sections stay dark, and drag/wheel/pinch pan and zoom work. Closing the map persists exploration automatically.
+11. Check the About panel, credits, audio toggle and the faith/camp panel. In the HUD resources row confirm the always-visible **Cover** chip updates as you build watchtowers/sentry posts in Camp.
+12. Gather manna or wood and watch the resource flight arc to the camp stores; in Camp → Move structures, confirm moves snap to the half-tile grid, the dashed footprint shows blocking reasons, and Undo/Redo replay moves.
+13. After publishing an updated build, reload the site once: the update banner should appear while the new worker waits, and clicking **Reload** swaps to the new shell.
+14. On a phone (or DevTools device mode), export the journey from Pause → export: the share sheet should offer the save file where Web Share is available.
+15. Narrow the viewport to phone width; verify vitals, compass, survival buttons and on-screen arrows remain reachable.
+
+## Known limitations
+
+- External DEM requests are blocked in this environment; the game is verified with the deterministic Wadi Rum provider. The Terrarium/SRTM adapter is built but needs a browser/CORS check.
+- Browser preview automation in this environment timed out; the overhaul is verified by build + 26 Node tests and static reference checks, not a recorded browser session.
+- Runtime GLB loading is still not wired; all world visuals are procedural.
+- Balance has not been playtested across a full 40-year run.
+
+- `tests/story-events.test.mjs` — 66 unique dates, paired English/Spanish keys,
+  complete 3,360-day scheduler simulation, strict ordering, bounded effects,
+  legacy migration, reload before/after decision, one-time water relief and
+  classic-script integration. Browser playthrough remains a separate check.
+
+The root repository's npm test now runs the real V5 test suite. Story-event acceptance evidence and limits are in [the implementation plan](../docs/patches/MANNA_STORY_EVENTS_IMPLEMENTATION_PLAN.md#browser-qa-record--21-december-2026).
+
+### Accelerated full-campaign logic test
+
+Run `npm run test:campaign` from the repository root for the favourable 40-year baseline, and `npm run test:campaign -- --mixed` for a deterministic mixed-decisions stress case. The harness executes the live clock, resource, tribe, weekly, court and story code without rendering; world movement and battle outcomes are controlled fixtures, not tactical AI or terrain verification. See the [campaign QA record](../docs/patches/MANNA_STORY_EVENTS_IMPLEMENTATION_PLAN.md#accelerated-campaign-qa--21-december-2026) for results and balance findings.
+
+
+### Collection history
+
+In Assign the Tribes → Projected Stores → Collection history, check the empty state before the first delivery. Begin the day, reopen the sheet and confirm the actual gross harvest is recorded once. Compare last seven days, this year by month and the whole journey by year; View exact values lists every period including days recorded. Reload the save and confirm totals do not change, and load an older save to verify that unrecorded data is not shown as zero. EN/ES controls must remain legible at phone widths. `node --test v7/tests/muster*.test.mjs` covers collection, persistence normalization, aggregation and history rendering.
+
+### Leadership trade-offs and Judgement
+
+The 13 practical story events have 34 non-dominated mixed choices and paired EN/ES benefit/cost explanations. Tests check their actual bounded effects and legacy choice restoration without replay. Eight authored civil topics preserve their scripturally correct verdicts while showing the practical camp consequences of each option; actual impact is settled once at adjournment, including after appeal, and legacy cases with no effects remain unchanged. Camp elder actions report actual clamped effects. The v7 regression suite passes 258 tests.
+
+### Journey failure debrief
+
+The ending checks actual damage from cold, nighttime exposure, food/water shortages, illness, exhaustion, raids, rebellion and discipline, records gross loss for seven game days, and gives relevant prevention advice. The weekly report identifies the condition that reached zero and its actual preceding score. The legacy-save report explicitly distinguishes final statistics from missing earlier damage history. Regression coverage is in journey-ending.test.mjs; production browser checks used English desktop and Spanish 390px mobile at 140% text with the GPU renderer substituted.
+
+### Individual story explanations
+
+All 147 current and 34 retired story choices have unique EN/ES consequence explanations; the flat and per-year catalogues match. Outcome and Chronicle display the selected explanation with recorded effects, clearly distinguishing simulated consequences from Scripture. Browser-tested Passover’s negative choice in English and Spanish at 390px/140% text, including -5 morale, 0 health and -3 faith. No numeric effect or historical save change.
+
+### Resource relocation, defence and Sabbath
+
+Dry water sources are valid reasons for relocation or prayer; exhausted timber permits optional relocation only with no reserve. Local stone is uncollected and never added by a move. Stone is consumed only by tower/post construction or repair; a new tower costs 6 wood and 6 stone, a sentry costs 4 wood and 2 stone. Placement is charged once, invalid positions are free, stored defences redeploy without cost, and coverage is recalculated. Bilingual browser fixture verified successful tower placement and 1 of 4 approaches newly covered. Confirmed daily Watch duties determine the voluntary attack pool per tribe; cancelling a Sabbath attack leaves morale unchanged, confirming reduces each eligible morale reading by up to 20 points. Defensive responses remain available.
+
+### Military companies and Sabbath plague
+
+Each campaign company contains 100 fighting men, with eligible capacities rounded down, while individual casualty totals and saved historic headcounts remain unchanged. Confirmed Watch crew allocations determine the offensive company pool; the emergency defense levy is separate. In a browser fixture, one Judah Watch crew supported 3 companies (300 of 373 eligible men) and the standing watch + stepper selected 2 companies (200 men). Declining a valid Sabbath construction left stock, health and sickness unchanged; confirming deducted six wood and six stone, added one tower and increased coverage while reducing tribal health from 80 to 68 and adding four sick citizens. Declining an attack likewise caused no penalty; Spanish confirmation launched 3 companies, reduced morale by 20 points, health by 12 and added four sick citizens. This is a gameplay representation rather than a claim that Scripture specifies those numeric sanctions.
+
+## Playable raid alarms and camp defense
+
+Regression tests cover empty versus stationed posts, upgrade charges and capacities, alarm clock freeze, late theft without duplicate save loss, approach positions, reserve limits, stock exposure, destroyed structures, and recovery of escaped rather than burned goods. A local integrated browser run (graphics substituted) confirmed a late alarm took six flocks and froze the clock at 22:00, zero Watch companies allowed no reserves, a real tactical defeat returned its exact losses and six destroyed tribal tents were removed from the camp and listed in the save; the clock remained unchanged through the result. The monthly council also opened with the clock stopped and Spanish mobile copy rendered. A separate real WebGL tactical fixture with staffed upgraded posts and committed defenders repelled both raider squads before contact with every store secured; the final screenshot was interrupted by a Mac display-link error, but the engine outcome was recorded. Full manual campaign and physical-device playtests remain open.
+
+## Dialogue review audit
+
+Run `npm run review:dialogues` to regenerate the offline examples reviewer using the current version and controlled mixed seed 123456. The generator enumerates the actual court generator signatures, maps story choices to both locale files, inventories literal text and captures sampled appearances from the campaign test. Run `npm run test:dialogues` to check coverage, correct answer IDs and timeline references. The sample contains 956 court appearances, 705 distinct signatures and 210 signatures encountered more than once. Optional/night encounters and citizen behaviour are not modelled by the accelerated fixture. Browser checks verified grouped filtering, revealing correct/incorrect feedback, timeline jumps, Spanish and no horizontal mobile overflow.

@@ -1,0 +1,203 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { createContext, runInContext } from 'node:vm';
+
+test('raid damage carries back to defenses and repairs charge only for a damaged target', () => {
+  const tower = { kind:'tower', x:4, y:4 };
+  const post = { kind:'sentry', x:8, y:4 };
+  const tent = { kind:'tent', x:10, y:4 };
+  const context = createContext({
+    t:(s, v) => v ? Object.entries(v).reduce((acc, [k, val]) => acc.split('{' + k + '}').join(val), s) : s,    $:() => null,
+    SVG:inner=>inner, IK:'#2b1a0c', IC:'#f7e8bf', IG:'#f2cc6b', IW:'#7fc4e8', IO:'#c99a5a', IR:'#e0584a',
+    structures:[tower, post, tent],
+    state:{ wood:1, stone:1 },
+    BUILD_LABELS:{ tower:'Watchtower', sentry:'Sentry post' },
+    dist:(a,b) => Math.hypot(a.x-b.x,a.y-b.y),
+    clamp:(v,min,max) => Math.max(min,Math.min(max,v)),
+    markRebuild(){}, playSfx(){}, say(){}, saveGame(){}
+  });
+  for (const file of ['06-encounters.js','10-muster.js']){
+    runInContext(readFileSync(new URL('../js/game/' + file, import.meta.url), 'utf8'), context);
+  }
+  runInContext('cancelBuild = () => {}; applyRaidDefenseDamage([{index:0,integrity:.5},{index:1,integrity:0}]);', context);
+  assert.equal(tower.integrity, .5);
+  assert.deepEqual([...context.structures], [tower,tent]);
+  runInContext('repairCampDefense(4,4); repairCampDefense(4,4);', context);
+  assert.equal(runInContext('defenseCondition(structures[0])', context), 1);
+  assert.deepEqual(context.state, { wood:0, stone:1 });
+});
+
+test('a monthly raid deploys the standing watch and carries placed defenses straight into the battlefield', () => {
+  const battles = [], tower={kind:'tower',x:12,y:14,integrity:.5}, sentry={kind:'sentry',x:16,y:14};
+  const context = createContext({
+    t:(s, v) => v ? Object.entries(v).reduce((acc, [k, val]) => acc.split('{' + k + '}').join(val), s) : s,    state:{ mode:'playing', stationIndex:0, visited:new Set(), raidSeed:42, manna:30, pendingSiegeRaid:true },
+    CAMP:{ x:14,y:14 },
+    structures:[sentry,tower],
+    saveGame(){},campDefenseStaffing:()=>new Map([[tower,100]]),campDefenseGarrison:()=>({byTribe:{Judah:100},total:100}),
+    defenseProfile:st=>st.kind==='tower'?{level:2,range:5.5,strength:30,height:1.3,capacity:200}:st.kind==='sentry'?{level:3,range:5,strength:12,height:1,capacity:300}:null,
+    TRIBES:[{name:'Judah'}],quantizeMusterMen:(name,value)=>value||0,
+    CAMP_DEFENSE_RANGE:{ tower:5.5,sentry:5 },
+    defenseCondition:st => st.integrity ?? 1,
+    totalLivestock:() => 100, totalPopulation:() => 600,
+    siegeSquadCount:() => 4, musterPoolTotal:()=>12, yearOfMonth:() => 1, monthName:() => 'Nisan', monthOfYear:() => 1,
+    musterDraftFor:kind => { assert.equal(kind,'defend'); return { Judah:75 }; },
+    musterDraftTotal:row => row.Judah,
+    siegeReserveForMen:men => men * 2,
+    startBattle:cfg => battles.push(cfg)
+  });
+  runInContext(readFileSync(new URL('../js/game/06-encounters.js', import.meta.url), 'utf8'), context);
+  runInContext('beginSiege = startBattle; launchSiegeRaid();', context);
+  assert.equal(battles.length,1);
+  assert.equal(context.state.pendingSiegeRaid,false);
+  assert.equal(battles[0].mode,'defend');
+  assert.equal(battles[0].reserve,150);
+  assert.equal(battles[0].muster.total,175);
+  assert.equal(battles[0].layout.find(b => b.t === 'tower').integrity,.5);
+  assert.equal(battles[0].layout.find(b => b.t === 'sentry').defenseIndex,0);
+});
+
+test('a new scene defense costs actual wood and stone only on valid placement; stored defenses redeploy without paying again',()=>{
+  const source=readFileSync(new URL('../js/game/09-gameplay.js',import.meta.url),'utf8');
+  const coverage=source.slice(source.indexOf('function coverageSummary()'),source.indexOf('/* Quadrants the current raiders'));
+  const structures=[],messages=[];
+  const ctx=createContext({window:{},t:(s,v={})=>s.replace(/\{(\w+)\}/g,(_,k)=>v[k]??''),state:{mode:'playing',player:{x:72,y:72},wood:10,stone:8,wool:0,defenseStore:{}},tribeFightingMen:()=>1000,
+    structures,campTents:[],pops:[],sinaiG:[],blocked:()=>false,sanctuaryReady:()=>true,
+    closeCamp(){},updateStageMenu(){},updateHud(){},saveGame(){},recordJourneyBuildGoal(){},markRebuild(){},burst(){},playSfx(){},haptic(){},say:m=>messages.push(m),camX:0,camY:0});
+  for(const file of ['01-boot-core.js','10-muster.js'])runInContext(readFileSync(new URL('../js/game/'+file,import.meta.url),'utf8'),ctx);
+  runInContext(coverage+"\nshowBuildBanner=()=>{};updateBuildBar=()=>{};updateCampUI=()=>{};renderDefenseTools=()=>{};defenseDockOpen=()=>true;",ctx);
+  const run=s=>runInContext(s,ctx);
+  run("selectDefenseTool('tower');");assert.equal(ctx.state.wood,10);assert.equal(ctx.state.stone,8);
+  assert.equal(structures.length,0);
+  run('placeStructure(72,72);');assert.equal(structures.length,0);
+  assert.equal(ctx.state.wood,10);assert.equal(ctx.state.stone,8);
+  run('placeStructure(77,67);');assert.equal(structures.length,1);
+  assert.equal(ctx.state.wood,4);assert.equal(ctx.state.stone,8);
+  assert.deepEqual(Array.from(run('coverageSummary().covered')),['NE']);
+  run("selectDefenseTool('sentry');placeStructure(67,77);");
+  assert.equal(structures.length,2);assert.equal(ctx.state.wood,4);assert.equal(ctx.state.stone,8);assert.equal(structures[1].level,1);
+  assert.ok(run('coverageSummary().covered.length')>=2);
+  run("selectDefenseTool('tower');placeStructure(77,77);");assert.equal(structures.length,2);
+  ctx.state.defenseStore.tower=1;
+  run("selectDefenseTool('tower');placeStructure(77,77);");
+  assert.equal(structures.length,3);assert.equal(ctx.state.defenseStore.tower,0);
+  assert.equal(ctx.state.wood,4);assert.equal(ctx.state.stone,8);assert.equal(structures[2].level,2);
+  assert.ok(run('coverageSummary().covered.length')>=3);
+});
+
+test('Sabbath plague is triggered only once by a confirmed valid new defense; cancelling, repair, and redeployment are exempt',()=>{
+  const source=readFileSync(new URL('../js/game/09-gameplay.js',import.meta.url),'utf8');
+  const plague=source.slice(source.indexOf('function sickCount()'),source.indexOf('function healSickCitizens('));
+  const people=[{sick:true},{sick:false},{sick:false},{sick:false}];
+  const structures=[],messages=[],prompts=[],saves=[];
+  let allow=false, revealed=true;
+  const state={mode:'playing',day:14,player:{x:72,y:72},health:95,wood:24,stone:24,wool:0,sick:1,
+    defenseStore:{},tribeStats:{Judah:{health:100},Dan:{health:5},Levi:{health:0},Asher:{} }};
+  const ctx=createContext({window:{confirm:message=>{prompts.push(message);return allow}},
+    sabbathMannaEnabled:()=>revealed,t:(s,v={})=>s.replace(/\{(\w+)\}/g,(_,k)=>v[k]??''),state,people,
+    structures,campTents:[],pops:[],sinaiG:[],blocked:()=>false,sanctuaryReady:()=>true,
+    closeCamp(){},updateStageMenu(){},updateHud(){},saveGame(){saves.push(JSON.parse(JSON.stringify({state,structures})))},recordJourneyBuildGoal(){},markRebuild(){},burst(){},playSfx(){},haptic(){},say:m=>messages.push(m),camX:0,camY:0});
+  for(const file of ['01-boot-core.js','10-muster.js'])runInContext(readFileSync(new URL('../js/game/'+file,import.meta.url),'utf8'),ctx);
+  runInContext(plague+"\nshowBuildBanner=()=>{};updateBuildBar=()=>{};updateCampUI=()=>{};renderDefenseTools=()=>{};defenseDockOpen=()=>true;",ctx);
+  const run=s=>runInContext(s,ctx);
+  run("selectDefenseTool('tower');placeStructure(72,72);");
+  assert.equal(prompts.length,0); assert.equal(saves.length,0);
+  assert.equal(state.wood,24);assert.equal(state.stone,24);assert.equal(state.sick,1);
+  run('placeStructure(77,67);');
+  assert.equal(prompts.length,1);assert.match(prompts[0],/Sabbath.*plague/);
+  assert.equal(structures.length,0);assert.equal(state.tribeStats.Judah.health,100);assert.equal(state.stone,24);assert.equal(saves.length,0);
+  assert.match(messages.at(-1),/cancelled/);
+  allow=true;
+  run("selectDefenseTool('tower');placeStructure(77,67);");
+  assert.equal(prompts.length,2);assert.equal(structures.length,1);
+  assert.equal(state.wood,18);assert.equal(state.stone,24);
+  assert.deepEqual(Object.values(state.tribeStats).map(row=>row.health),[88,0,0,88]);
+  assert.equal(state.health,95);assert.equal(state.sick,4);
+  assert.equal(saves.length,1);assert.equal(saves[0].state.sick,4);
+  assert.equal(saves[0].state.tribeStats.Judah.health,88);
+  assert.match(messages.at(-1),/0–12 health points per tribe; 3 additional camp citizens/);
+  run('placeStructure(77,67);'); // occupied spot: no second penalty or charge
+  assert.equal(prompts.length,2);assert.equal(state.tribeStats.Judah.health,88);assert.equal(saves.length,1);
+  state.defenseStore.sentry=1;
+  run("selectDefenseTool('sentry');placeStructure(67,77);");
+  assert.equal(prompts.length,2);assert.equal(structures.length,2);
+  assert.equal(state.stone,24);assert.equal(state.wood,18);assert.equal(state.defenseStore.sentry,0);
+  assert.equal(state.tribeStats.Judah.health,88);assert.equal(saves.length,2);
+  structures[0].integrity=.5;
+  run("selectDefenseTool('repair');placeStructure(77,67);");
+  assert.equal(prompts.length,2);assert.equal(state.tribeStats.Judah.health,88);assert.equal(state.stone,24);assert.equal(state.wood,17);
+  // Before the Sabbath ordinance is acknowledged, seventh-day placement is ordinary.
+  revealed=false;
+  run("selectDefenseTool('sentry');placeStructure(77,77);");
+  assert.equal(prompts.length,2);assert.equal(state.tribeStats.Judah.health,88);
+  revealed=true;state.trial={};
+  run("selectDefenseTool('sentry');placeStructure(67,67);");
+  assert.equal(prompts.length,2);assert.equal(state.tribeStats.Judah.health,88);
+  state.trial=null;state.day=15;
+  assert.deepEqual(JSON.parse(JSON.stringify(run('applySabbathPlague()'))),{affectedTribes:0,totalHealthLost:0,minLoss:0,maxLoss:0,sickAdded:0});
+});
+
+test('defense levels, confirmed company staffing, exact upgrades, migration storage and perimeter limits are coherent',()=>{
+  const structures=[],prompts=[],messages=[],saves=[];
+  let allow=false,revealed=true;
+  const state={mode:'playing',day:15,wood:20,stone:10,player:{x:72,y:72},defenseStore:{sentry:0,tower:0},defenseStoreLevels:{sentry:[],tower:[]},watchDuty:{Judah:1},health:90,tribeStats:{Judah:{health:100}},sick:0};
+  const ctx=createContext({window:{confirm:message=>{prompts.push(message);return allow}},t:(s,v={})=>s.replace(/\{(\w+)\}/g,(_,k)=>v[k]??''),state,
+    tribeFightingMen:(name,kind,duty)=>name==='Judah'?(duty.Judah||0)*100:0,
+    sabbathMannaEnabled:()=>revealed,people:[{sick:false},{sick:false}],structures,campTents:[],pops:[],sinaiG:[],blocked:()=>false,sanctuaryReady:()=>true,
+    closeCamp(){},updateStageMenu(){},updateHud(){},saveGame(){saves.push(JSON.parse(JSON.stringify({state,structures})))},recordJourneyBuildGoal(){},markRebuild(){},burst(){},playSfx(){},haptic(){},say:m=>messages.push(m),camX:0,camY:0});
+  for(const file of ['01-boot-core.js','10-muster.js'])runInContext(readFileSync(new URL('../js/game/'+file,import.meta.url),'utf8'),ctx);
+  const gameplay=readFileSync(new URL('../js/game/09-gameplay.js',import.meta.url),'utf8');
+  runInContext(gameplay.slice(gameplay.indexOf('function sickCount()'),gameplay.indexOf('function healSickCitizens('))+"\nshowBuildBanner=()=>{};updateBuildBar=()=>{};updateCampUI=()=>{};renderDefenseTools=()=>{};defenseDockOpen=()=>true;",ctx);
+  const run=s=>runInContext(s,ctx);
+  assert.equal(run("defenseProfile({kind:'sentry'}).level"),3);
+  assert.equal(run("defenseProfile({kind:'tower'}).level"),2);
+  assert.equal(run("buildingCapacity('sentry',0,0)"),12);
+  run("selectDefenseTool('sentry');placeStructure(77,67);");
+  assert.equal(structures[0].level,1);assert.equal(state.wood,20);assert.equal(state.stone,10);
+  run('placeStructure(78,67);');assert.equal(structures.length,1);assert.match(messages.at(-1),/2.5 tiles/);
+  run("selectDefenseTool('tower');placeStructure(67,77);");
+  assert.equal(structures[1].level,1);assert.equal(state.wood,14);assert.equal(state.stone,10);
+  assert.deepEqual(Array.from(run('[...campDefenseStaffing().values()]')),[100,0]);
+  assert.deepEqual(Array.from(run('[...campDefenseStaffing({Judah:3}).values()]')),[100,100]);
+  assert.equal(run('campDefenseGarrison().total'),100);
+  assert.equal(run('effectiveDefenseStrength(structures[1],0)'),0);
+  const baseStrength=run('effectiveDefenseStrength(structures[0],100)');
+  run("selectDefenseTool('upgrade');placeStructure(77,67);");
+  assert.equal(prompts.length,1);assert.equal(structures[0].level,1);assert.equal(state.wood,14);
+  allow=true;
+  run('placeStructure(77,67);');
+  assert.equal(structures[0].level,2);assert.equal(state.wood,10);assert.equal(state.stone,10);
+  assert.ok(run('effectiveDefenseStrength(structures[0],100)')>baseStrength);
+  assert.equal(run("nextDefenseMaterialNeed('stone')"),2);
+  state.day=21;
+  run('placeStructure(77,67);');
+  assert.equal(structures[0].level,3);assert.equal(state.stone,8);assert.equal(state.tribeStats.Judah.health,88);assert.equal(state.health,90);
+  assert.match(prompts.at(-1),/Sabbath warning/);assert.equal(saves.at(-1).structures[0].level,3);
+  run('packCampDefense(structures[0]);structures.splice(0,1);');
+  assert.equal(state.defenseStoreLevels.sentry[0].level,3);assert.equal(state.defenseStore.sentry,1);
+  const stone=state.stone,wood=state.wood,health=state.tribeStats.Judah.health;
+  run("selectDefenseTool('sentry');placeStructure(77,67);");
+  assert.equal(structures.at(-1).level,3);assert.equal(state.stone,stone);assert.equal(state.wood,wood);
+  assert.equal(state.tribeStats.Judah.health,health);assert.equal(state.defenseStore.sentry,0);
+  assert.equal(state.defenseStoreLevels.sentry.length,0);
+  assert.equal(run('normalizeDefenseStoreLevels({tower:1},null).tower[0].level'),2);
+  assert.equal(run('normalizeDefenseStructure({kind:"tower",level:4}).level'),4);
+  run("state.defenseStore.tower=10;");assert.equal(run('remainingDefenseSlots()'),0);
+  assert.equal(run("canAfford('sentry')"),false);
+});
+
+test('ruined placed flock pens and tents are removed alongside ruined defenses without shifting indices',()=>{
+ const ctx=createContext({structures:[{kind:'tower'},{kind:'pen'},{kind:'tent'},{kind:'granary'}],
+   CAMP_DEFENSE_RANGE:{tower:8},clamp:(n,a,b)=>Math.max(a,Math.min(b,n)),markRebuild(){}});
+ runInContext(readFileSync(new URL('../js/game/06-encounters.js',import.meta.url),'utf8'),ctx);
+ runInContext('applyRaidDefenseDamage([{index:0,integrity:0}],[{index:1,destroyed:true},{index:2,destroyed:true},{index:3,destroyed:false}]);',ctx);
+ assert.deepEqual(Array.from(ctx.structures,s=>s.kind),['granary']);
+});
+
+test('ruined tribal tents remain removed from the active camp and have a stable saved key',()=>{
+ const ctx=createContext({state:{ruinedCampTents:[]},structures:[],campTents:[{x:4,y:5},{x:7,y:9}],CAMP_DEFENSE_RANGE:{},markRebuild(){}});
+ runInContext(readFileSync(new URL('../js/game/06-encounters.js',import.meta.url),'utf8'),ctx);
+ runInContext('applyRaidDefenseDamage([],[],["4,5"]);',ctx);
+ assert.deepEqual(Array.from(ctx.campTents,t=>[t.x,t.y]),[[7,9]]);
+ assert.deepEqual(Array.from(ctx.state.ruinedCampTents),['4,5']);
+});

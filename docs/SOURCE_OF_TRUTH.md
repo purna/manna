@@ -1,13 +1,13 @@
 # MANNA — Source of Truth
 
-Updated: 21 December 2026
+Updated: 22 December 2026
 Live game: https://purna.github.io/manna/
 Repository: https://github.com/purna/manna
-Active implementation: `v6/` (game version 0.6.0; Pages builds into flat `dist/`).
+Active implementation: `v7/` (game version 0.7.0; Pages builds into flat `dist/`).
 
-> This document defines the current product direction. `v6/FEATURES.md` is the current implementation inventory; [Implementation plan](IMPLEMENTATION_PLAN.md) records progress, evidence and remaining priorities. A feature marked Planned here is not shipped merely because an older prototype or experiment exists. This replaces the previous daily, solo-wanderer game loop as the active design.
+> This document defines the current product direction. `v7/FEATURES.md` is the current implementation inventory; [Implementation plan](IMPLEMENTATION_PLAN.md) records progress, evidence and remaining priorities. A feature marked Planned here is not shipped merely because an older prototype or experiment exists. This replaces the previous daily, solo-wanderer game loop as the active design.
 
-## Current v6 design decisions — 21 December 2026
+## Current v7 design decisions — 21 December 2026
 
 The biblical sequence is fixed; player leadership responses and camp consequences vary. Sixty-six story decisions are scheduled across the compressed 40 years. Release of landmarks, named battles, manna, Sabbath, judges and law, sanctuary, priesthood and census requires the relevant story acknowledgement. The narrative epilogue, not early station arrival, determines final victory.
 
@@ -102,7 +102,7 @@ The weekly report must make cause and effect clear. Do not hide population loss,
 - **Year end:** show an annual report for population, flocks, resources, faith, order, battles and journey progress. Apply year-level story and campaign milestones.
 - **Forty-year campaign:** preserve the existing year-40 deadline and eight-station Exodus journey unless a later explicit design decision changes them.
 
-**Calendar in v6:** twelve seven-day months per year, 84 days/year, 3,360 days total. The older four-week-per-month validation default in the weekly core is not the live calendar. Do not change the narrative day schedule without an explicit pacing decision. Existing weekly watch setup should be integrated into the weekly cycle rather than duplicated.
+**Calendar in v7:** twelve seven-day months per year, 84 days/year, 3,360 days total. The older four-week-per-month validation default in the weekly core is not the live calendar. Do not change the narrative day schedule without an explicit pacing decision. Existing weekly watch setup should be integrated into the weekly cycle rather than duplicated.
 
 ## 4. Camp condition and game-over rules
 
@@ -232,7 +232,7 @@ Preserve and integrate:
 
 ## 12. Original v4 baseline versus target design (historical)
 
-The following table records the earlier design baseline, not v6 status. See the [current implementation plan](IMPLEMENTATION_PLAN.md) for the verified phase-by-phase inventory.
+The following table records the earlier design baseline, not v7 status. See the [current implementation plan](IMPLEMENTATION_PLAN.md) for the verified phase-by-phase inventory.
 
 | Area | Current v4 baseline | Target direction |
 |---|---|---|
@@ -246,7 +246,7 @@ The following table records the earlier design baseline, not v6 status. See the 
 | Raids/battles | Tactical raids, recovery and named battles exist | Make results depend on shared population, flocks, faith, supplies and defences |
 | Destination | Eight stations and year-40 campaign ending exist | Make final victory explicitly mean taking possession of the Holy Land |
 
-Do not mark a target feature as implemented until code and tests demonstrate it. `v6/FEATURES.md` is the detailed status tracker.
+Do not mark a target feature as implemented until code and tests demonstrate it. `v7/FEATURES.md` is the detailed status tracker.
 
 ## 13. Technical and data principles
 

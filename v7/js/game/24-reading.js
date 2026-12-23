@@ -52,8 +52,7 @@ const MannaReading = (() => {
       const view=[...panel.querySelectorAll('[data-cg="view"]')].find(visible);
       return clean([heading,readText(view)]);
     }
-    return clean([heading,readText(panel.querySelector('.panel-body')),
-      panel.id==='eventOverlay'?readText(byId('eventChoices')):'']);
+    return clean([heading,readText(panel.querySelector('.panel-body'))]);
   }
   function setLabel(button,label,pressed){
     const span=button.querySelector('[data-reading-label]');

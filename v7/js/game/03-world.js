@@ -567,6 +567,7 @@ function buildTerrain(translateStations = true){
   refreshShoreAndPalms();
   placeDunes(r);
   placeDuneDrifts(r);
+  if(!state.trial){for(const p of pens)for(let i=0;i<3;i++)for(let j=0;j<2;j++)kind[p.x0+i][p.z0+j]=0;pens=[];}
   markGridsSeen();
   rebuildGround();
 }
@@ -827,7 +828,7 @@ function migrateCamp(site){
   for (const st of structures){
     if (st.kind === 'sentry' || st.kind === 'tower') packCampDefense(st);
   }
-  const playerBuildings = structures.filter(s => ['tent','pen','granary'].includes(s.kind));
+  const playerBuildings = structures.filter(s => !s.tribalAuto && ['tent','pen','granary'].includes(s.kind));
   structures = playerBuildings.map(s => ({ ...s }));
 
   state.campSites.push({ x:CAMP.x, y:CAMP.y, d:state.day });
@@ -854,7 +855,7 @@ function migrateCamp(site){
   pens = [];
   // Restore civic structures after rebuilding the surrounding scenery.
   structures = playerBuildings;
-  placePens(srand((seed ^ Math.floor(CAMP.x*7 + CAMP.y*13))|0));
+  if(state.trial)placePens(srand((seed ^ Math.floor(CAMP.x*7 + CAMP.y*13))|0));
   // Re-home the same Israelites around the new camp; their traits and hoards
   // travel with them.
   for (const p of people){
@@ -877,6 +878,7 @@ function migrateCamp(site){
     st.x = x; st.y = y;
   }
 
+  syncTribalCampBuildings();
   placePlayerAtCamp();
   camX = 0; camY = 0;
   revealAround(CAMP.x, CAMP.y, 6);
@@ -923,25 +925,87 @@ function planStartingTents(isOpen){
   const quarters = new Map();
   // Pitch Levi nearest the sanctuary, then spread the other tribes across their quarters.
   const tribes = [...TRIBES].sort((a,b) => Number(b.name === 'Levi') - Number(a.name === 'Levi'));
-  for (const tribe of tribes){
-    const [dx, dy] = QUARTER_DIRS[tribe.camp] || [0,1];
-    const index = quarters.get(tribe.camp) || 0;
-    quarters.set(tribe.camp, index + 1);
-    const offset = (index - 1) * 4;
-    const tx = CAMP.x + dx*8 - dy*offset, ty = CAMP.y + dy*8 + dx*offset;
-    const score = p => tribe.name === 'Levi' ? p.distance : Math.hypot(p.x-tx,p.y-ty);
-    const selected = candidates.filter(p => !taken.has(p)).sort((a,b) => score(a)-score(b)).slice(0,10);
-    for (const cell of selected){
-      taken.add(cell);
-      pitches.push({ x:cell.x, y:cell.y, tribe:tribe.name });
-    }
+  const preferred=tribes.map(tribe=>{
+    const [dx,dy]=QUARTER_DIRS[tribe.camp]||[0,1];
+    const index=quarters.get(tribe.camp)||0;
+    quarters.set(tribe.camp,index+1);
+    const offset=(index-1)*4;
+    const tx=CAMP.x+dx*8-dy*offset,ty=CAMP.y+dy*8+dx*offset;
+    const score=p=>tribe.name==='Levi'?p.distance:Math.hypot(p.x-tx,p.y-ty);
+    return {tribe,ordered:[...candidates].sort((a,b)=>score(a)-score(b)),next:0};
+  });
+  // On narrow or rocky sites, share the available pitches fairly before
+  // adding another row. Never leave the later tribes without any shelter.
+  for(let round=0;round<10;round++)for(const entry of preferred){
+    while(entry.next<entry.ordered.length&&taken.has(entry.ordered[entry.next]))entry.next++;
+    if(entry.next>=entry.ordered.length)continue;
+    const cell=entry.ordered[entry.next++];taken.add(cell);
+    pitches.push({x:cell.x,y:cell.y,tribe:entry.tribe.name});
   }
   return pitches;
+}
+
+/* The base tent rows are a symbolic representation of the nation. Extra
+   pitches and pens are tribal civic buildings, not player purchases. The
+   bounded counts keep a late-game camp within the streamed scene. */
+function tribeCampBuildingTargets(tribe,row){
+  const population=Math.max(0,Number(row?.population)||0);
+  const livestock=Math.max(0,Number(row?.livestock)||0);
+  return {
+    tent:population>0?Math.min(16,Math.max(1,Math.ceil(10*population/Math.max(1,tribe.population))+(row.familyProjects?.tent||0))):0,
+    pen:livestock>0?Math.min(4,Math.ceil(livestock/25)):0
+  };
+}
+function syncTribalCampBuildings({pensOnly=false,rows=state.tribeStats}={}){
+  if(state.trial)return false;
+  const onPad=tabernaclePad(), occupied=()=>[...campTents,...structures,...decor,...woodNodes,...rockNodes];
+  let changed=false;
+  for(const tribe of TRIBES){
+    const row=rows?.[tribe.name];
+    if(!row)continue;
+    const targets=tribeCampBuildingTargets(tribe,row);
+    for(const type of pensOnly?['pen']:['tent','pen']){
+      const matches=structures.filter(s=>s.kind===type&&s.tribe===tribe.name);
+      const base=type==='tent'?campTents.filter(t=>t.tribe===tribe.name).length:0;
+      const automatic=matches.filter(s=>s.tribalAuto);
+      const needed=Math.max(0,targets[type]-base-(matches.length-automatic.length));
+      if(automatic.length>needed){
+        const remove=new Set(automatic.slice(needed));
+        structures=structures.filter(s=>!remove.has(s));changed=true;
+      }
+      let left=needed-Math.min(needed,automatic.length);
+      if(left<=0)continue;
+      const [dx,dy]=QUARTER_DIRS[tribe.camp]||[0,1];
+      const angle=(TRIBES.indexOf(tribe)/TRIBES.length)*Math.PI*2;
+      const ux=dx||dy?dx:Math.cos(angle),uy=dx||dy?dy:Math.sin(angle);
+      const tx=CAMP.x+ux*(type==='pen'?9:7),ty=CAMP.y+uy*(type==='pen'?9:7);
+      const taken=occupied(), candidates=[];
+      const radius=CAMP_RADIUS+3.9;
+      for(let x=Math.max(1,Math.floor(CAMP.x-radius));x<=Math.min(N-2,Math.ceil(CAMP.x+radius));x++)
+        for(let y=Math.max(1,Math.floor(CAMP.y-radius));y<=Math.min(N-2,Math.ceil(CAMP.y+radius));y++){
+          const d=Math.hypot(x-CAMP.x,y-CAMP.y);
+          if(d<5||d>radius||onPad(x,y)||ter[x][y]!==0||gtype[x][y]===2||sinaiG[x]?.[y]||dune[x][y]>=0)continue;
+          if(STATIONS.some(s=>Math.hypot(s.x-x,s.y-y)<2.4))continue;
+          if(taken.some(s=>Math.hypot(s.x-x,s.y-y)<1)||kind[x][y]===K_PEN)continue;
+          candidates.push({x,y,score:Math.hypot(x-tx,y-ty)});
+        }
+      candidates.sort((a,b)=>a.score-b.score||a.x-b.x||a.y-b.y);
+      for(const spot of candidates.slice(0,left)){
+        structures.push({kind:type,x:spot.x,y:spot.y,s:1,tribe:tribe.name,tribalAuto:true});changed=true;
+      }
+    }
+  }
+  if(changed)markRebuild();
+  return changed;
 }
 
 function buildDecor(){
   people = []; woodNodes = []; rockNodes = []; structures = []; raiders = [];
   campTents = [];
+  // Discard dynamic occupancy left over from the prior journey/site.
+  for(let x=0;x<N;x++)for(let y=0;y<N;y++){
+    if([K_TENT,K_SENTRY,K_TOWER,K_BUILD_PEN,K_GRANARY].includes(kind[x][y])){kind[x][y]=0;lvl[x][y]=0;}
+  }
   const used = decorUsed = new Set();
   const onPad = tabernaclePad();
   const key = (x,y) => Math.floor(x) + ',' + Math.floor(y);
@@ -963,6 +1027,10 @@ function buildDecor(){
     return false;
   }
 
+  // Reserve pens before the dense tent rows use every flat pitch.
+  decor=[];
+  syncTribalCampBuildings({pensOnly:true,rows:seedTribeStats()});
+  for(const st of structures)used.add(key(st.x,st.y));
   campTents = planStartingTents((x,y) => free(x,y,0) && dune[x][y] < 0);
   for (const tent of campTents) used.add(key(tent.x,tent.y));
 

@@ -19,7 +19,7 @@
   "Do not murder.": "אל תרצח.",
   "Do not steal.": "אל תגנוב.",
   "Do not take the name of the Lord in vain.": "אל תישא את שם האל לשווא.",
-  "Draw / warm / gather / counsel": "הבא מים / להתחמם / לאסוף / להציע ייעוץ",
+  "Draw / warm / gather / counsel": "פעולה / ייעוץ",
   "Drink": "שתה.",
   "Eat": "תאכל.",
   "Every station of the wilderness lies behind you. The pillar stands still on the Plains of Moab, and the Promised Land lies open before the people.": "הגעתם לתחנה האחרונה, ישראל חנתה בערבות מואב, מעבר לנהר הירדן,",
@@ -90,5 +90,6 @@
   "Renown": "מוניטין",
   "Year {y}, Month {m} ({d}/12) begins. The pillar leads to {next}.": "שנה {y}, חודש {m} ({d}/12) מתחיל. העמוד מוביל אל {next}.",
   "Year 1, Month {m} ({d}/12). The pillar of cloud stands over the Red Sea Shore.": "שנה 1, חודש {m} ({d}/12). עמוד הענן ניצב מעל חוף ים סוף.",
-  "Year {y}, Month {m} ({d}/12). The journey continues.": "שנה {y}, חודש {m} ({d}/12). המסע נמשך."
+  "Year {y}, Month {m} ({d}/12). The journey continues.": "שנה {y}, חודש {m} ({d}/12). המסע נמשך.",
+  "Not enough manna in the basket. Assign manna crews at morning muster.": "אין מספיק מן בסל. הקצו צוותים לאיסוף מן באספת הבוקר."
 }

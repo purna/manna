@@ -1,6 +1,6 @@
 function eat(){
-  if (state.mode !== 'playing') return;
-  if (state.manna < 2){ say(foodSentence('Not enough manna in the basket. Gather more first.','Not enough provisions in the basket.')); return; }
+  if (state.mode !== 'playing' || (typeof campPlanningPaused==='function'&&campPlanningPaused())) return;
+  if (state.manna < 2){ say(foodSentence(state.trial ? 'Not enough manna in the basket. Gather more first.' : 'Not enough manna in the basket. Assign manna crews at morning muster.','Not enough provisions in the basket.')); return; }
   state.manna -= 2;
   state.hunger = clamp(state.hunger + 38, 0, 100);
   state.health = clamp(state.health + 6, 0, 100);
@@ -11,7 +11,7 @@ function eat(){
 }
 
 function drink(){
-  if (state.mode !== 'playing') return;
+  if (state.mode !== 'playing' || (typeof campPlanningPaused==='function'&&campPlanningPaused())) return;
   if (state.waterskin <= 0){ say(t('The waterskin is empty. Draw water at a spring with E.')); return; }
   state.waterskin--;
   state.hydration = clamp(state.hydration + 40, 0, 100);
@@ -22,7 +22,7 @@ function drink(){
 }
 
 function interact(){
-  if (state.mode !== 'playing') return;
+  if (state.mode !== 'playing' || (typeof campPlanningPaused==='function'&&campPlanningPaused())) return;
   const it = state.interaction;
   if (it?.type === 'raider'){ openRaidDefense(it.raider); return; }
   if (it?.type === 'wood'){ gatherWood(it.node); return; }
@@ -61,7 +61,7 @@ function interact(){
 }
 
 function waitHour(){
-  if (state.mode !== 'playing') return;
+  if (state.mode !== 'playing' || (typeof campPlanningPaused==='function'&&campPlanningPaused())) return;
   addGameTime(1);
   state.hunger = clamp(state.hunger - 2.5, 0, 100);
   state.hydration = clamp(state.hydration - 3, 0, 100);

@@ -1,6 +1,6 @@
 {
   "(+10 silver)": "(+10 فضة)",
-  ". The Pillar of Cloud goes before the people by day; by night it becomes a Pillar of Fire. Follow it through the wilderness, gather manna, find water, keep the camp alive, and guard the faith of Israel.": ". يقود عمود السحاب الشعب نهارًا، وعمود النار ينير طريقه ليلًا. اتبع العمود في البرية، واجمع الطعام والماء، واحمِ المحلّة وحافظ على إيمان بني إسرائيل.",
+  ". The Pillar of Cloud goes before the people by day; by night it becomes a Pillar of Fire. Follow it through the wilderness, gather manna, find water, keep the camp alive, and guard the faith of Israel.": ". يقود عمود السحاب الشعب نهارًا ويضيء عمود النار طريقه ليلًا. اتبعه عبر البرية. كلّف فرق الأسباط بجمع المؤن، واحمِ المحلّة وحافظ على إيمان إسرائيل.",
   "/ arrows — walk": "/ الأسهم — الحركة",
   "A journey code carries the terrain seed, the date, the next station and the camp layout. It is not a full save: supplies and tribe details stay private.": "رمز الرحلة يحتوي على بذرة التضاريس، تاريخ المحطة القادمة و تصميم المعسكر. لا يحتوي على كامل ما توفره أو إمداداتك أو تفاصيل القبيلة.",
   "A new build of the wilderness is ready.": "نسخة جديدة من \"المنّ\" جاهزة",
@@ -271,7 +271,7 @@
   "— camp": "- مخيم",
   "— camp & build": "— المحلّة والبناء",
   "— confirm station & muster": "- تأكيد المحطة واعادة التعبئة",
-  "— draw / warm / gather / counsel": "— استقِ / تدفأ / اجمع / اطلب المشورة",
+  "— draw / warm / gather / counsel": "— التفاعل / الإرشاد",
   "— drink": "— اشرب",
   "— eat": "— تناول الطعام",
   "— judge at the gate": "— القضاء عند الباب",

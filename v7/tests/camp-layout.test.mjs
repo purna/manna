@@ -38,6 +38,13 @@ test('every tribe receives ten distinct dry tent pitches away from the court', (
   for (const name of result.expected) assert.equal(result.result.filter(tent => tent.tribe === name).length, 10, name);
 });
 
+test('limited flat ground is distributed across all twelve tribes rather than leaving a tribe without tents',()=>{
+ const result=vm.runInContext(`planStartingTents((x,y)=>!tabernaclePad()(x,y)&&x>=20&&x<=23&&y>=25&&y<=31)`,sandbox);
+ const counts=new Map();for(const st of result)counts.set(st.tribe,(counts.get(st.tribe)||0)+1);
+ assert.equal(counts.size,12);
+ assert.ok(Math.max(...counts.values())-Math.min(...counts.values())<=1);
+});
+
 test('the courtyard and margin are flat, and moving the court releases old cells', () => {
   const result = vm.runInContext(`
     prepareTabernacleGround();

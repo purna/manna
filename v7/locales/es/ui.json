@@ -1,6 +1,6 @@
 {
   "(+10 silver)": "(+10 de plata)",
-  ". The Pillar of Cloud goes before the people by day; by night it becomes a Pillar of Fire. Follow it through the wilderness, gather manna, find water, keep the camp alive, and guard the faith of Israel.": ". La columna de nube guía al pueblo de día y la columna de fuego ilumina su camino por la noche. Síguela por el desierto. Recoge comida y agua, protege el campamento y mantén la fe de Israel.",
+  ". The Pillar of Cloud goes before the people by day; by night it becomes a Pillar of Fire. Follow it through the wilderness, gather manna, find water, keep the camp alive, and guard the faith of Israel.": ". La columna de nube guía al pueblo de día y la columna de fuego ilumina su camino de noche. Síguela por el desierto. Asigna cuadrillas de las tribus para recoger suministros, proteger el campamento y mantener la fe de Israel.",
   "/ arrows — walk": "/ flechas — caminar",
   "A journey code carries the terrain seed, the date, the next station and the camp layout. It is not a full save: supplies and tribe details stay private.": "Un código de viaje contiene la semilla del terreno, la fecha, la próxima etapa y la distribución del campamento. No contiene tu partida completa, tus provisiones ni los datos de las tribus.",
   "A new build of the wilderness is ready.": "Hay una nueva versión de MANNA disponible.",
@@ -271,7 +271,7 @@
   "— camp": "— campamento",
   "— camp & build": "— campamento y construcción",
   "— confirm station & muster": "— confirmar llegada y asignar tareas",
-  "— draw / warm / gather / counsel": "— sacar agua / calentarse / recoger / aconsejar",
+  "— draw / warm / gather / counsel": "— interactuar / aconsejar",
   "— drink": "— beber",
   "— eat": "— comer",
   "— judge at the gate": "— juzgar a la puerta",

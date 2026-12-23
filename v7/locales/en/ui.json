@@ -1,6 +1,6 @@
 {
   "(+10 silver)": "(+10 silver)",
-  ". The Pillar of Cloud goes before the people by day; by night it becomes a Pillar of Fire. Follow it through the wilderness, gather manna, find water, keep the camp alive, and guard the faith of Israel.": ". The pillar of cloud leads the people by day, and the pillar of fire lights their way at night. Follow it through the wilderness. Gather food and water, protect the camp and maintain Israel's faith.",
+  ". The Pillar of Cloud goes before the people by day; by night it becomes a Pillar of Fire. Follow it through the wilderness, gather manna, find water, keep the camp alive, and guard the faith of Israel.": ". The pillar of cloud leads the people by day, and the pillar of fire lights their way at night. Follow it through the wilderness. Assign crews from the tribes to collect supplies, protect the camp and maintain Israel’s faith.",
   "/ arrows — walk": "/ arrows — walk",
   "A journey code carries the terrain seed, the date, the next station and the camp layout. It is not a full save: supplies and tribe details stay private.": "A journey code contains the terrain seed, date, next station and camp layout. It does not contain your full save, supplies or tribe details.",
   "A new build of the wilderness is ready.": "A new version of MANNA is ready.",
@@ -271,7 +271,7 @@
   "— camp": "— camp",
   "— camp & build": "— camp & build",
   "— confirm station & muster": "— confirm station & muster",
-  "— draw / warm / gather / counsel": "— draw / warm / gather / counsel",
+  "— draw / warm / gather / counsel": "— interact / counsel",
   "— drink": "— drink",
   "— eat": "— eat",
   "— judge at the gate": "— judge at the gate",

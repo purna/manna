@@ -46,6 +46,12 @@ const FORECAST_ICONS={
   tent:SVG('<path d="M12 3 2 20h20z" fill="#d3a55e" opacity=".5"/><path d="m12 8-6 12h12z" fill="#e8b84a"/><path d="M12 4v16" stroke="#2b1d12" stroke-width="1.4"/>'),
   pen:SVG('<g fill="#d3a55e" opacity=".38"><path d="M3 8 12 4l9 4v12H3z"/></g><g fill="none" stroke="#e8b84a" stroke-width="1.8"><path d="M3 8v12m6-14v14m6-14v14m6-12v12M3 12h18M3 17h18"/></g>'),
   granary:SVG('<path d="M3 9 12 3l9 6v12H3z" fill="#d3a55e" opacity=".45"/><path d="M2 9 12 2l10 7H2zM9 12h6v9H9z" fill="#e8b84a"/>'),
+  now:SVG('<path d="M3 8h18v12H3z" fill="#d3a55e" opacity=".42"/><path d="M2 5h20v4H2zM9 12h6v3H9z" fill="#e8b84a"/>'),
+  incoming:SVG('<path d="M3 15h18v6H3z" fill="#b9ce94" opacity=".4"/><path d="M12 2v12m-5-5 5 5 5-5M3 15v5h18v-5" stroke="#b9ce94" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'),
+  dusk:SVG('<path d="M5 14a7 7 0 0 1 14 0z" fill="#e8b84a" opacity=".44"/><g stroke="#e8b84a" stroke-width="1.7" stroke-linecap="round"><path d="M2 15h20M5 19h14M12 2v3M3 6l3 3m15-3-3 3"/></g>'),
+  forecast:SVG('<path d="M4 4h16v17H4z" fill="#d3a55e" opacity=".38"/><path d="M7 16l4-5 4 2 4-6m-4 0h4v4M3 21h18" stroke="#e8b84a" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'),
+  build:SVG('<path d="m3 19 12-12 3 3L6 22z" fill="#d3a55e" opacity=".5"/><path d="m12 5 3-3 7 7-3 3z" fill="#e8b84a"/><path d="M3 19 6 22" stroke="#e8b84a" stroke-width="1.5"/>'),
+  priority:SVG('<path d="M5 3h14v18H5z" fill="#d3a55e" opacity=".38"/><path d="m8 8 2 2 4-4M8 15h8M8 18h5" stroke="#e8b84a" stroke-width="1.8" fill="none" stroke-linecap="round"/>'),
   sentry:NEED_ICONS.defend,tower:NEED_ICONS.watch
 };
 const forecastIcon=id=>'<span class="forecast-icon" aria-hidden="true">'+(FORECAST_ICONS[id]||needIcon(id))+'</span>';
@@ -413,7 +419,7 @@ function collectionHistoryHTML(){
     labels.map(n=>'<th>'+n+'</th>').join('')+'</tr></thead><tbody>'+
     buckets.map(b=>'<tr><th scope="row">'+label(b.day)+'</th><td data-label="'+t('Days recorded')+'">'+b.recorded+'</td>'+b.totals.map((n,i)=>'<td data-label="'+labels[i]+'">'+(b.recorded?format(n):'—')+'</td>').join('')+'</tr>').join('')+
     '</tbody></table></div></details>';
-  return '<div class="collection-header"><h3>'+t('Collection history')+'</h3><button type="button" data-stores-view="forecast">'+t('Back to forecast')+'</button></div>'+
+  return '<div class="collection-header"><h3 class="forecast-heading">'+forecastIcon('history')+t('Collection history')+'</h3><button type="button" data-stores-view="forecast">'+t('Back to forecast')+'</button></div>'+
     '<p>'+t('Actual tribal crew collections, including supplies kept by households. Each resource has its own scale; these are not remaining stores.')+'</p>'+
     '<div class="collection-controls" role="group" aria-label="'+t('Chart time frame')+'">'+controls+'</div>'+
     battleCollectionsHistoryHTML(buckets,label,format)+'<h3>'+t('Crew collections')+'</h3>'+
@@ -510,7 +516,7 @@ function musterPriorityHTML(labels){
       proposal='<p>'+t(p.status==='short'?'Cover food and water first, including the Sabbath reserve on the sixth day.':p.status==='locked'?'This resource cannot be gathered today.':'No crew move would increase this resource without putting food or water at risk. Check the local supply and tribe contributions.')+'</p>';
     }
   }
-  return '<section class="muster-priority" aria-labelledby="musterPriorityTitle"><h3 id="musterPriorityTitle">'+t('Collection priority')+'</h3>'+
+  return '<section class="muster-priority" aria-labelledby="musterPriorityTitle"><h3 class="forecast-heading" id="musterPriorityTitle">'+forecastIcon('priority')+t('Collection priority')+'</h3>'+
     '<p>'+t(delivered?'Today’s crew deliveries are complete. Choose a priority at the next morning muster.':'Preview one crew change at a time. Camp and watch crews stay in place.')+'</p>'+
     '<div class="forecast-actions" role="group" aria-label="'+t('Choose a resource')+'">'+buttons+'</div>'+
     '<div aria-live="polite">'+proposal+(musterPriorityNotice?'<p class="priority-applied">'+musterPriorityNotice+'</p>':'')+'</div></section>';
@@ -546,27 +552,28 @@ function musterForecastHTML(needs){
       : need?.note || (need && !need.met ? need.text : t('Available for building'));
     const level=short>0?'short':need?.met===false?'warn':'met';
     const format=n=>Number(n).toLocaleString(typeof I18N!=='undefined'?I18N.locale:'en');
-    const metric=(label,value,cls='')=>'<div class="'+cls+'"><dt>'+t(label)+'</dt><dd>'+value+'</dd></div>';
+    const metric=(label,value,icon,cls='')=>'<div class="'+cls+'"><dt>'+forecastIcon(icon)+t(label)+'</dt><dd>'+value+'</dd></div>';
     const note=target!==null&&need?.met===false&&!short&&need.text ? '<small class="forecast-card-note">'+need.text+'</small>':'';
     const statusLabel=target!==null?t('Daily needs'):null;
     return '<article class="forecast-resource forecast-resource-'+kind+' '+level+'" data-forecast-resource="'+kind+'">'+
       '<h4>'+forecastIcon(kind)+'<span>'+labels[kind]+'</span></h4>'+
-      '<dl class="forecast-metrics">'+metric('Now',format(now[kind]))+metric('Incoming to camp','+'+format(incoming[kind]),'forecast-incoming')+metric('At dusk',format(projected[kind]),'forecast-dusk')+'</dl>'+
+      '<dl class="forecast-metrics">'+metric('Now',format(now[kind]),'now')+metric('Incoming to camp','+'+format(incoming[kind]),'incoming','forecast-incoming')+metric('At dusk',format(projected[kind]),'dusk','forecast-dusk')+'</dl>'+
       '<div class="forecast-card-status"><span class="need-flag" aria-hidden="true"></span><div>'+(statusLabel?'<small>'+statusLabel+'</small>':'')+'<strong>'+status+'</strong>'+note+'</div></div></article>';
 
   }).join('');
-  const cards=CAMP_BUILDINGS.map(kind=>{
+  const cards=CAMP_BUILDINGS.filter(kind=>state.trial||!["tent","pen"].includes(kind)).map(kind=>{
     const stored=state.defenseStore?.[kind]||0;
     const count=Math.max(0,buildingCapacity(kind,projected.wood,projected.stone,projected.wool)-stored);
     const cost=costOf(kind);
-    const costText=CONSTRUCTION_MATERIALS.filter(k=>cost[k]).map(k=>cost[k]+' '+labels[k]).join(' · ')||t('free');
+    const costText=CONSTRUCTION_MATERIALS.filter(k=>cost[k]).map(k=>'<span class="forecast-cost-chip">'+forecastIcon(k)+cost[k]+' '+labels[k]+'</span>').join('')||t('free');
     const upgrades=defenseProfile(kind)?DEFENSE_LEVELS[kind].slice(1).map((row,i)=>t('Level {n}: {cost}',{n:i+2,cost:materialCostLabel(row.cost)})).join(' · '):'';
-    return '<div class="forecast-build"><b>'+forecastIcon(kind)+t(BUILD_LABELS[kind])+'</b><strong>'+count+'</strong><span>'+t('Could build')+'</span><small>'+costText+'</small>'+(upgrades?'<small>'+t('Upgrade costs: {list}',{list:upgrades})+'</small>':'')+(stored?'<small>'+t('{n} already in storage',{n:stored})+'</small>':'')+'</div>';
+    return '<div class="forecast-build" data-forecast-build="'+kind+'"><b>'+forecastIcon(kind)+t(BUILD_LABELS[kind])+'</b><strong>'+count+'</strong><span>'+t('Could build')+'</span><small class="forecast-costs">'+costText+'</small>'+(upgrades?'<small>'+t('Upgrade costs: {list}',{list:upgrades})+'</small>':'')+(stored?'<small>'+t('{n} already in storage',{n:stored})+'</small>':'')+'</div>';
   }).join('');
-  return '<div class="collection-header"><h3>'+t('Camp supplies forecast')+'</h3><button type="button" data-stores-view="history">'+forecastIcon('history')+t('Collection history')+'</button></div><p>'+t('Based on the current crew plan, before tonight’s consumption.')+'</p>'+
+  return '<div class="collection-header"><h3 class="forecast-heading">'+forecastIcon('forecast')+t('Camp supplies forecast')+'</h3><button type="button" data-stores-view="history">'+forecastIcon('history')+t('Collection history')+'</button></div><p>'+t('Based on the current crew plan, before tonight’s consumption.')+'</p>'+
      '<div class="forecast-resource-grid">'+rows+'</div>'+
     musterPriorityHTML(labels)+
-    '<h3>'+t('Construction options at dusk')+'</h3><div class="forecast-build-grid">'+cards+'</div>'+
+    '<h3 class="forecast-heading">'+forecastIcon('build')+t('Construction options at dusk')+'</h3><div class="forecast-build-grid">'+cards+'</div>'+
+    (!state.trial?'<div class="forecast-auto-note">'+forecastIcon('tent')+forecastIcon('pen')+'<span>'+t('Tribes organise tents and flock pens automatically.')+'</span></div>':'')+
     '<p>'+t('Each construction count assumes all available materials are spent on that type alone. Counts cannot be added together.')+'</p>'+
     '<p>'+t('Stone is for defense upgrades and repairs. Holding spare stone is optional.')+'</p>'+
     '<div class="forecast-actions"><button type="button" data-forecast-tab="tribes">'+t('Adjust crew assignments')+'</button><button type="button" data-forecast-tab="needs">'+t('Review camp needs')+'</button>'+
@@ -674,7 +681,9 @@ function renderRoleMuster(){
   $('musterOverviewNeeds').hidden = !overview || musterOverviewTab !== 'needs';
   $('musterOverviewStores').hidden = !overview || musterOverviewTab !== 'stores';
   const needsCount = needs.filter(need => !need.met).length;
-  $('musterOverviewTab-needs').textContent = needsCount ? t('Camp needs ({n})', { n: needsCount }) : t('Camp needs');
+  $('musterOverviewTab-needs').innerHTML = forecastIcon('priority')+'<span>'+(needsCount ? t('Camp needs ({n})', { n: needsCount }) : t('Camp needs'))+'</span>';
+  $('musterOverviewTab-tribes').innerHTML=forecastIcon('tent')+'<span>'+t('Tribes')+'</span>';
+  $('musterOverviewTab-stores').innerHTML=forecastIcon('forecast')+'<span>'+t('Projected stores')+'</span>';
   document.querySelector('.roles-body')?.setAttribute('data-muster-view', overview ? 'overview' : 'tribe');
   for (const id of ['tribes','needs','stores']){
     const button = $('musterOverviewTab-' + id);
@@ -710,18 +719,18 @@ function renderRoleMuster(){
           : '';
         const defenseAction = need.place ? musterDefendShortcut() : '';
         return `<div class="need-chip ${need.met ? 'met' : need.urgent ? 'short' : 'warn'}" data-need-card="${need.id}" tabindex="-1">` +
-          `<div class="need-head"><span class="need-icon" aria-hidden="true">${needIcon(need.id)}</span><b>${need.label}</b><span class="need-state"><span class="need-flag" aria-hidden="true"></span><span class="need-copy">${need.text}</span></span></div>` +
+          `<div class="need-main"><div class="need-head"><span class="need-icon" aria-hidden="true">${needIcon(need.id)}</span><b>${need.label}</b><span class="need-state"><span class="need-flag" aria-hidden="true"></span><span class="need-copy">${need.text}</span></span></div>` +
           (need.note ? `<small class="need-note">${need.note}</small>` : '') +
-          `${action}${shortfall}${resourceActions}${defenseAction}</div>`;
+          `</div>` + (action||shortfall||resourceActions||defenseAction?`<div class="need-actions">${action}${shortfall}${resourceActions}${defenseAction}</div>`:'') + '</div>';
       };
       // Shortfalls first as full cards; everything already met folds into a
       // quiet row of compact chips underneath.
       const active = needs.filter(n => !n.met).map(needCard).join('');
-      const calm = needs.filter(n => n.met);
+      const calm = needs.filter(n => n.met).sort((a,b)=>Number(a.id==="defend")-Number(b.id==="defend"));
       return (active
-        ? `<div class="need-chips">${active}</div>`
+        ? `<h3 class="need-group-title">${forecastIcon("priority")}${t("Needs attention")}</h3><div class="need-chips">${active}</div>`
         : `<p class="needs-none">${t('Every need is met — the camp is ready.')}</p>`) +
-        (calm.length ? `<div class="need-chips calm">${calm.map(needCard).join('')}</div>` : '');
+        (calm.length ? `<h3 class="need-group-title">${forecastIcon("defend")}${t("Needs met")}</h3><div class="need-chips calm">${calm.map(needCard).join('')}</div>` : '');
     })();
   }
 
@@ -1122,17 +1131,19 @@ function updateCampUI(){
       `</button>`;
     }).join('') +
     `<div class="camp-rail-totals">${t('Souls of Israel')} <b>${totalSouls.toLocaleString()}</b><br>${t('Flocks')} <b>${totalLivestock().toLocaleString()}</b></div>`;
-  /* The All Tribes section: a detail card for every tribe, each with its own
-     People and Stores & Health columns. */
+  /* A selected tribe has one detail card; the All tribes view exposes all
+     cards in the same outer scroll area. No second list scrollbar. */
   const tentsPerTribe = {};
   for (const s of structures) if (s.kind === 'tent') tentsPerTribe[s.tribe || '—'] = (tentsPerTribe[s.tribe || '—']||0) + 1;
+  for (const d of campTents) tentsPerTribe[d.tribe || '—'] = (tentsPerTribe[d.tribe || '—']||0) + 1;
   for (const d of decor) if (d.kind === 'tent') tentsPerTribe[d.tribe || '—'] = (tentsPerTribe[d.tribe || '—']||0) + 1;
   $('campAllTribes').innerHTML =
-    TRIBES.map(tribe => {
+    TRIBES.filter(tribe => showAll || tribe.name === campSel).map(tribe => {
       const name = tribe.name;
       const r = byTribe[name];
       const st = state.tribeStats[name] || { population:tribe.population, livestock:0 };
       const tents = tentsPerTribe[name] || 0;
+      const pens = structures.filter(s=>s.kind==='pen'&&s.tribe===name).length;
       const unrest = Math.round(st.unrest || 0);
       const traitsHtml = Object.entries(TRAITS).map(([id, tr]) =>
         `<div class="camp-trait"><i style="background:${tr.color}"></i>${t(tr.label)}<b>${r.traits[id] || 0}</b></div>`).join('');
@@ -1142,6 +1153,7 @@ function updateCampUI(){
         `<div class="camp-store"><i style="background:#e0a24a"></i>${foodSentence('Hoarded manna','Hoarded provisions')}<b>${r.hoard}</b></div>` +
         `<div class="camp-store"><i style="background:#e0584a"></i>${t('Sick')}<b>${r.sick}</b></div>` +
         `<div class="camp-store"><i style="background:#c99a5a"></i>${t('Tents')}<b>${tents}</b></div>` +
+        `<div class="camp-store"><i style="background:#b9a073"></i>${t('Flock pens')}<b>${pens}</b></div>` +
         `<div class="camp-store"><i style="background:${unrestColor(unrest)}"></i>${t('story.morale')}<b style="color:${unrestColor(unrest)}">${100-unrest}%</b></div>` +
         `<div class="camp-store"><i style="background:#b9ce94"></i>${t('story.health')}<b>${Math.round(st.health ?? 100)}%</b></div>`;
       return `<div class="camp-tribe-card${name === campSel ? ' sel' : ''}" id="campCard-${name}" data-camp-card="${name}">` +
@@ -1149,7 +1161,7 @@ function updateCampUI(){
         `<div class="camp-tribe-line">${t('Represented')} <b>${r.rep}</b> · ${t('Work')} <b>${roleSummaryForTribe(name)}</b></div>` +
         `<div class="camp-tribe-actions" role="group" aria-label="${t('Manage {tribe}',{tribe:t(name)})}">` +
           `<button type="button" data-camp-action="work" ${state.trial ? 'disabled' : ''}>${t('Assign crews')}</button>` +
-          `<button type="button" data-camp-action="build">${t("Build shelter or pen")}</button>` +
+          (state.trial?`<button type="button" data-camp-action="build">${t("Build shelter or pen")}</button>`:"") +
         `</div>` +
         `<div class="camp-columns camp-card-cols">` +
           `<div class="camp-block"><h4>${t('People')}</h4><div class="camp-trait-list">${traitsHtml}</div></div>` +
@@ -1159,6 +1171,11 @@ function updateCampUI(){
     }).join('');
   $('campMaterials').innerHTML = `<span>${t('Wood')} <b>${state.wood}</b></span><span>${t('Stone')} <b>${state.stone}</b></span><span>${t('Wool')} <b>${state.wool || 0}</b></span>`;
   $('campBuildNote').textContent = t('Pick a structure, then click clear ground near the camp. Tribes cut wood and gather stone by plan; the flocks give wool at dusk on workdays.');
+  if(!state.trial)$('campBuildNote').textContent=t('Tribes pitch their own tents and flock pens. Assign crews and let the households keep materials for their projects; place defenses yourself.');
+  $('campAutoBuildings').hidden=!!state.trial;
+  $('campAutoBuildings').textContent=t('Camp layout: {tents} tents and {pens} flock pens. These represent the population and flocks of each tribe and are organised automatically on workdays.',{tents:Object.values(tentsPerTribe).reduce((a,b)=>a+b,0),pens:structures.filter(s=>s.kind==='pen').length});
+  $('campTrialBuildTribe').hidden=!state.trial;
+  $('buildButtons').querySelectorAll('[data-trial-build]').forEach(card=>card.hidden=!state.trial);
   $('campRoles').disabled = !!state.trial;
   const tribePicker = $('campBuildTribe');
   if (!tribePicker.options.length) tribePicker.replaceChildren(new Option(t('Nearest quarter'),''), ...TRIBES.map(tr => new Option(t(tr.name),tr.name)));
@@ -1201,6 +1218,7 @@ function showBuildBanner(){
   const store = state.defenseStore[kind] || 0;
   const beneficiary = buildForTribe && (kind === 'tent' || kind === 'pen') ? ' '+t('for {tribe}',{tribe:t(buildForTribe)}) : '';
   banner.innerHTML = `${t("Placing")} <b>${t(BUILD_LABELS[kind])}${beneficiary}</b> · ${store ? `${store} ${t("in store (free)")}` : costLabel(kind)} ${t("· click near camp ·")} <b>Esc</b> ${t("to cancel")}`;
+  if(campPlanningPaused())banner.innerHTML+=' · '+t('Clock paused while planning defenses');
   if(sabbathDefenseBuildRestricted(kind,store>0))banner.innerHTML += ' · '+t('Sabbath warning: new construction brings a plague (up to 12 health points lost per tribe and 4 additional sick citizens).');
 }
 
@@ -1232,6 +1250,7 @@ function rockAt(x,y){
 
 /* Fell a standing palm: +3 wood, the tree leaves a stump until it regrows. */
 function fellTree(i,j){
+  if (!state.trial){say(t("Assign wood crews at muster."));return false;}
   felled.add(i+","+j);
   state.wood += 3;
   state.areaHarvest = (state.areaHarvest || 0) + 3;
@@ -1443,6 +1462,13 @@ function upgradeCampDefense(x,y){
   updateHud(true);renderDefenseTools();saveGame();
   return true;
 }
+function campPlanningPaused(){
+  return !!(state.layoutEdit || ['tower','sentry','repair','upgrade'].includes(state.buildMode) || defenseDockOpen());
+}
+function haltForCampPlanning(){
+  state.keys={};
+  state.player.tx=null;state.player.ty=null;state.player.moving=false;
+}
 function defenseDockOpen(){
   return $('defendOverlay')?.classList.contains('open');
 }
@@ -1463,9 +1489,7 @@ function renderDefenseTools(){
     `${t("In store:")} ${state.wood} ${t('wood')}, ${state.stone} ${t('stone')}, ${state.wool || 0} ${t('wool')}. ${t('Emergency defense:')} ${companyHostLabel(musterPoolTotal())}.`;
   $('defendSummary').textContent+=' '+t('Staffed: {staffed} / capacity {capacity} from Watch duty. Unstaffed defenses provide no active protection.',{staffed:defenseCompanyLabel(cover.staffed||0),capacity:defenseCompanyLabel(cover.capacity||0)})+' '+t('{n} new defenses fit within the camp limit.',{n:remainingDefenseSlots()})+' '+t('Watch companies staff each post in placement order, one company each before adding another. Gray rings indicate unstaffed defenses.');
   const tools = $('defendTools');
-  // Grain stores, pens and tents are the camp's own growth, built from the
-  // Camp panel and tribe cards; the battle decides their field spots. Only
-  // the defenses the player must think about live here.
+  // Tents and flock pens are managed by the tribes. The player plans defenses here.
   for (const [kind,id] of [['tower','defendTowerNote'],['sentry','defendSentryNote']]){
     const stored = state.defenseStore[kind] || 0;
     const button = tools.querySelector(`[data-defense-tool="${kind}"]`);
@@ -1502,6 +1526,9 @@ function openDefendMenu(){
   if (state.layoutEdit) closeLayoutEditor();
   cancelBuild();
   $('defendOverlay').classList.add('open');
+  haltForCampPlanning();
+  state.clickMode='pan';
+  updateHud(true);
   camX = CAMP.x-state.player.x;
   camY = CAMP.y-state.player.y;
   renderDefenseTools();
@@ -1513,6 +1540,7 @@ function closeDefendMenu(){
   $('defendOverlay').classList.remove('open');
   if (state.buildMode || state.clickMode === 'pan') cancelBuild();
   else updateStageMenu();
+  updateHud(true);
 }
 
 function selectDefenseTool(tool){
@@ -1540,6 +1568,13 @@ function selectDefenseTool(tool){
 let buildForTribe = null;
 
 function startBuild(kind, tribe = null){
+  if(!state.trial && ['tent','pen'].includes(kind)){
+    say(t('Tribes organise tents and flock pens automatically.'));return;
+  }
+  if (!state.trial && (kind === "fell" || kind === "rock")) {
+    say(t(kind === "fell" ? "Assign wood crews at muster." : "Assign stone crews at muster."));
+    return;
+  }
   if (state.layoutEdit) closeLayoutEditor();
   if (!BUILD_COSTS[kind]) return;
   if (!canAfford(kind)){
@@ -1551,6 +1586,7 @@ function startBuild(kind, tribe = null){
   buildForTribe = TRIBES.some(t => t.name === tribe) ? tribe : null;
   state.buildMode = kind;
   state.clickMode = 'build';
+  if(campPlanningPaused())haltForCampPlanning();
   closeCamp();
   showBuildBanner();
   updateBuildBar();
@@ -1559,7 +1595,7 @@ function startBuild(kind, tribe = null){
 
 function cancelBuild(){
   state.buildMode = null;
-  state.clickMode = 'walk';
+  state.clickMode = defenseDockOpen()?'pan':'walk';
   state.mouseWorld = null;
   showBuildBanner();
   updateBuildBar();
@@ -1569,6 +1605,11 @@ function cancelBuild(){
 function placeStructure(x,y){
   const kind = state.buildMode;
   if (!kind) return false;
+  if(!state.trial&&['tent','pen'].includes(kind)){say(t('Tribes organise tents and flock pens automatically.'));cancelBuild();return true;}
+  if (!state.trial && (kind === "fell" || kind === "rock")){
+    say(t(kind === "fell" ? "Assign wood crews at muster." : "Assign stone crews at muster."));
+    cancelBuild();return true;
+  }
   if (kind === 'repair'){ repairCampDefense(x,y); return true; }
   if (kind === 'upgrade'){ upgradeCampDefense(x,y); return true; }
   if (kind === 'fell'){
@@ -1635,7 +1676,7 @@ function placeStructure(x,y){
 function structureAt(x,y){
   for (let i=structures.length-1;i>=0;i--){
     const s = structures[i];
-    if (Math.hypot(s.x-x, s.y-y) < 1.15) return i;
+    if ((!s.tribalAuto || state.trial) && Math.hypot(s.x-x, s.y-y) < 1.15) return i;
   }
   return -1;
 }
@@ -1696,7 +1737,7 @@ function closeLayoutEditor(){
 
 function moveStructure(index,x,y){
   const s = structures[index];
-  if (!s) return false;
+  if (!s || (s.tribalAuto&&!state.trial)) return false;
   const spot = snapStructureSpot(x,y);
   const reason = layoutSpotOk(spot.x,spot.y,index);
   if (reason){ say(reason); return false; }
@@ -1757,12 +1798,12 @@ function redoLayoutMove(){
 }
 
 function snapshotStructures(){
-  return structures.map(s => ({ kind:s.kind, x:s.x, y:s.y, s:s.s, tribe:s.tribe, integrity:s.integrity, level:s.level }));
+  return structures.map(s => ({ kind:s.kind, x:s.x, y:s.y, s:s.s, tribe:s.tribe, integrity:s.integrity, level:s.level, tribalAuto:s.tribalAuto }));
 }
 
 function saveBlueprint(slot){
   if (slot < 0 || slot > 2) return;
-  state.blueprints[slot] = snapshotStructures();
+  state.blueprints[slot] = snapshotStructures().filter(s=>!s.tribalAuto);
   playSfx('coins', 0.2);
   say(`${t("Blueprint")} ${slot+1} ${t("saved (")}${state.blueprints[slot].length} ${t("structures).")}`);
   updateCampUI(); saveGame();
@@ -1776,16 +1817,17 @@ function restoreBlueprint(slot){
   const restored = [];
   for (const spot of blueprint){
     const kind = spot.kind === 'wall' ? 'sentry' : spot.kind;
-    const index = unused.findIndex(piece => piece.kind === kind);
+    const index = unused.findIndex(piece => piece.kind === kind && !piece.tribalAuto);
     if (index < 0){ say(t('Build the missing {name} before restoring blueprint {slot}.', { name: t(BUILD_LABELS[kind]).toLowerCase(), slot: slot+1 })); return; }
     const [piece] = unused.splice(index,1);
     restored.push({ ...piece, x:spot.x,y:spot.y });
   }
   restored.push(...unused);
   const previous = structures;
-  structures = [];
+  structures = restored.filter(s=>s.tribalAuto);
   let reason = '';
   for (const s of restored){
+    if(s.tribalAuto)continue;
     reason = layoutSpotOk(s.x, s.y, -1,s.kind);
     if (reason) break;
     structures.push(s);

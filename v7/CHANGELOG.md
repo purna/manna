@@ -1,5 +1,7 @@
 # MANNA — Changelog
 
+- Camp and general campaign sheets use a single content scrollbar. Selecting a tribe shows its own card; All tribes still exposes the complete list. Map legend and reports flow with their content, mobile tribe selectors avoid sideways scrolling, and story choices stay with the narrative. Removed manual wood/stone gathering controls and shortcuts from the campaign; assigned crews gather supplies instead.
+
 - Expanded the four promotional trailers to 28 seconds with staggered animated feature headlines, readable subtitles, and side callouts explaining survival, daily duties, the journey, decisions, Torah cases and defence. End cards remain free of URLs and mock install controls.
 
 - Completed Spanish, Hebrew and Arabic trailers and screenshot galleries using real localized v7 game captures. All four trailers have clean title cards without hard-coded URLs or simulated install buttons. Corrected the Arabic raid and sanctuary preparation strings and localized tactical encounter title construction.
@@ -632,3 +634,5 @@ v5 uses authored camp tents, market stalls, towers and Tabernacle assets. Raider
 - Added Modern Standard Arabic draft game/court and 40-year narrative catalogues, preserving IDs and save compatibility.
 - Added 613 Van Dyck Arabic Scripture readings and matching reference records (public domain).
 - Added independent Arabic text QA at `examples/text-qa-ar.html`; native-speaker review remains required.
+
+- Defense planning pauses simulation and the camp clock until Done or cancellation; camera and placement remain available. Tribal tents and pens are organised automatically using population, herd size and completed family projects, with manual placement retained only for standalone trials.

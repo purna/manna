@@ -156,7 +156,11 @@ test('bulk mobile adjustments apply once per eligible tribe, respect capacity an
 test('forecast cards and exact history cells include localized visible labels for mobile',()=>{
   const {ctx,state,$}=setup();
   ctx.openDailyRoles(true);
-  assert.match($('musterSupplies').innerHTML,/<dt>Incoming to camp<\/dt>/);
+  assert.match($('musterSupplies').innerHTML,/<dt><span class="forecast-icon" aria-hidden="true">[\s\S]*?<\/span>Incoming to camp<\/dt>/);
+  assert.doesNotMatch($('musterSupplies').innerHTML,/data-forecast-build="(?:tent|pen)"/);
+  assert.match($('musterSupplies').innerHTML,/forecast-auto-note/);
+  assert.match($('roleNeeds').innerHTML,/class="need-icon" aria-hidden="true"/);
+  assert.match($('roleNeeds').innerHTML,/need-group-title/);
   assert.match($('musterSupplies').innerHTML,/<small>Daily needs<\/small>/);
   assert.equal(($('musterSupplies').innerHTML.match(/data-forecast-resource=/g)||[]).length,5);
   assert.match($('musterSupplies').innerHTML,/forecast-resource-manna short/);

@@ -266,7 +266,7 @@ document.addEventListener('keydown', e => {
   if (state.mode === 'map' && (key === 'm' || key === 'Escape')) { closeMap(); return; }
   if (state.mode !== 'playing') return;
 
-  if (['w','a','s','d','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Shift'].includes(key)){
+  if (!campPlanningPaused() && ['w','a','s','d','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Shift'].includes(key)){
     state.keys[key] = true;
   }
   if (key === KEYS.eat) eat();
@@ -277,7 +277,7 @@ document.addEventListener('keydown', e => {
   else if (key === KEYS.judge || key === 'j') setStage('judge');
   else if (key === KEYS.rotL) rotateView(-1);
   else if (key === KEYS.rotR) rotateView(1);
-  else if (state.mode === 'playing' && '45678'.includes(key)) toggleBuildTool({ 4:'tent', 5:'sentry', 6:'tower', 7:'fell', 8:'rock' }[key]);
+  else if (state.mode === 'playing' && (state.trial ? '45678' : '56').includes(key)) toggleBuildTool({ 4:'tent', 5:'sentry', 6:'tower', 7:'fell', 8:'rock' }[key]);
   else if (key === '1') setSpeed(1);
   else if (key === '2') setSpeed(2);
   else if (key === '3') setSpeed(4);
@@ -356,6 +356,7 @@ function endPointer(e){
     if (state.buildMode) placeStructure(w.x, w.y);
     return;
   }
+  if(campPlanningPaused())return;
   // A raider is an interactive marker: clicking one opens the defense
   // council (which pauses the camp) instead of walking into the dark.
   const raiderHit = raiders.find(r => Math.hypot(r.x - w.x, r.y - w.y) < 1.6);

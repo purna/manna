@@ -296,5 +296,12 @@
   "Assign {n} crews[one]": "تعيين {n} طواقم [واحد]",
   "Assign {n} idle crews to {role}[one]": "تعيين {n} طواقم عاطلة إلى {role}[واحد]",
   "{n} watchtowers[one]": "{n} مُراقبة [واحد]",
-  "{n} sentry posts[one]": "نقاط حراسة {n} [واحد]"
+  "{n} sentry posts[one]": "نقاط حراسة {n} [واحد]",
+  "Clock paused while planning defenses": "تتوقف الساعة أثناء تخطيط دفاعات المخيم",
+  "Flock pens": "حظائر القطعان",
+  "Tribes organise tents and flock pens automatically.": "تنظّم الأسباط خيامها وحظائر قطعانها تلقائيًا.",
+  "Tribes pitch their own tents and flock pens. Assign crews and let the households keep materials for their projects; place defenses yourself.": "تقيم الأسباط خيامها وحظائر قطعانها بنفسها. عيّن الفرق واترك للأسر مواد لمشاريعها، وتولَّ أنت وضع الدفاعات.",
+  "Camp layout: {tents} tents and {pens} flock pens. These represent the population and flocks of each tribe and are organised automatically on workdays.": "تخطيط المخيم: {tents} خيمة و{pens} حظيرة للقطعان. تمثّل أعداد السكان والقطعان في كل سبط وتُنظّم تلقائيًا في أيام العمل.",
+  "Needs attention": "تحتاج إلى اهتمام",
+  "Needs met": "الاحتياجات الملبّاة"
 }

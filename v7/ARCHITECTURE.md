@@ -33,7 +33,7 @@ The current suite has 172 passing game tests and 10 editor tests. Controlled fav
 
 ## Runtime (historical)
 
-Campaign sheets use a shared scroll body and fixed action footer, with titles and navigation outside the scroll area.
+Campaign sheets use one shared scroll body and fixed action footer, with titles and navigation outside the scroll area. The camp rail and tribe cards share that body; selected tribes show one card, while All tribes shows the full list. On very short screens with large text, the sheet itself scrolls instead of nesting a scrollable body. Story choices and the narrative share one body.
 
 The build uses a content revision for classic script URLs and the service worker cache, keeping HTML and its event handlers in sync during updates.
 
@@ -152,3 +152,5 @@ reward or penalty is replayed.
 The locale registry adds `he` with direction `rtl`. `js/i18n.js` sets both HTML language and direction on startup/switch; `css/hebrew.css` supplies the bundled Noto Sans Hebrew font and handles directional controls. Geographic canvas coordinates, compass directions and key assignments are not mirrored. The City Gate display adapter keeps independent per-locale dictionaries and reconstructed case text, leaving saved decisions, IDs and scoring unchanged. Hebrew Bible references may use different verse numbering; the locale keeps a per-law reference map for displayed Hebrew excerpts.
 
 Arabic (`ar`) reuses the RTL layout and has a bundled Noto Sans Arabic font. The court adapter initializes independent locale dictionaries, including the Arabic Bible excerpt/reference records. Language changes affect rendered text and reading direction only, not campaign state, game controls or map coordinates.
+
+- Campaign civic buildings: base tents remain representative, capped extra pitches and flock pens reconcile on workday dawn, fresh camp and legacy loads. Automatic pieces are tagged in saves, excluded from paid growth bonuses and share blueprints, and participate in tactical raid losses. Defense planning is a UI freeze independent of the playing renderer.

@@ -187,7 +187,7 @@ function renderJourneyExtra(objectives){
   const next=journeyNextAction(objectives.station,objectives.camp);
   const week=journeyWeekProgress();
   const label={forecast:'Review Projected Stores',resume:'Continue journey',map:'Open journey map'};
-  const goals=Object.entries(JOURNEY_BUILD_GOALS).map(([key,goal])=>{
+  const goals=Object.entries(JOURNEY_BUILD_GOALS).filter(([key])=>key==='watch'||state.journeyBuildGoals?.[key]).map(([key,goal])=>{
     const day=state.journeyBuildGoals?.[key];
     return '<li class="journey-goal-row'+(day?' done':'')+'"><span aria-hidden="true">'+(day?'✓':'○')+'</span><div><b>'+escapeHtml(t(goal.title))+'</b><small>'+escapeHtml(day?t('Completed on {date}',{date:journeyDate(day)}):t(goal.detail))+'</small></div></li>';
   }).join('');

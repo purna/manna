@@ -296,5 +296,12 @@
   "Copying the plan for {tribe}. Select Paste on another tribe.": "Copiando el plan de {tribe}. Selecciona Pegar en otra tribu.",
   "Select Paste to copy the plan for {tribe}, or apply it to all tribes with idle crews.": "Selecciona Pegar para copiar el plan de {tribe}, o aplícalo a todas las tribus con cuadrillas sin asignar.",
   "Placed from storage: {structure}.": "Colocación desde el almacén: {structure}.",
-  "Construction completed: {structure} ({cost}).": "Construcción completada: {structure} ({cost})."
+  "Construction completed: {structure} ({cost}).": "Construcción completada: {structure} ({cost}).",
+  "Clock paused while planning defenses": "Reloj en pausa mientras se planifican las defensas",
+  "Flock pens": "Rediles",
+  "Tribes organise tents and flock pens automatically.": "Las tribus organizan automáticamente sus tiendas y rediles.",
+  "Tribes pitch their own tents and flock pens. Assign crews and let the households keep materials for their projects; place defenses yourself.": "Las tribus montan sus propias tiendas y rediles. Asigna cuadrillas y deja materiales a las familias para sus proyectos; coloca tú las defensas.",
+  "Camp layout: {tents} tents and {pens} flock pens. These represent the population and flocks of each tribe and are organised automatically on workdays.": "Campamento: {tents} tiendas y {pens} rediles. Representan la población y los rebaños de cada tribu y se organizan automáticamente en los días de trabajo.",
+  "Needs attention": "Requieren atención",
+  "Needs met": "Necesidades cubiertas"
 }

@@ -54,7 +54,7 @@ function savePayload(){
     raiderCamp:state.raiderCamp, pendingSiegeRaid:!!state.pendingSiegeRaid, raidSnapshot:raidSaveSnapshot(),
     lastMuster:state.lastMuster || null,
     watchOrder:state.watchOrder || null,
-    structures:structures, ruinedCampTents:[...(state.ruinedCampTents||[])], score:state.score, speed:state.speed,
+    structures:structures, autoCampLayout:true, ruinedCampTents:[...(state.ruinedCampTents||[])], score:state.score, speed:state.speed,
     felled:[...felled],
     explored:[...state.explored],
     monthTracking:state.monthTracking, yearTracking:state.yearTracking, dayTracking:state.dayTracking,
@@ -370,6 +370,7 @@ function applySaveData(data){
   state.ruinedCampTents=Array.isArray(data.ruinedCampTents)?data.ruinedCampTents.filter(k=>typeof k==='string'&&/^\d+,\d+$/.test(k)).slice(0,240):[];
   if(state.ruinedCampTents.length){const ruined=new Set(state.ruinedCampTents);campTents=campTents.filter(st=>!ruined.has(Math.round(st.x)+','+Math.round(st.y)));}
   felled = new Set(Array.isArray(data.felled) ? data.felled.filter(k => typeof k === 'string') : []);
+  if(!data.autoCampLayout&&!state.trial)syncTribalCampBuildings({pensOnly:true});
   const restoredRaid=normalizeRaidSnapshot(data.raidSnapshot,state.day,N);
   raiders=restoredRaid.units; state.raidAlarm=restoredRaid.alarm; state.raidDefense=null;
   state.activeDefenseBattle=null;state.perimeterDeployment=null;
@@ -496,7 +497,7 @@ function sharePayload(){
     day: state.day,
     station: state.stationIndex,
     visited: [...state.visited].map(i => STATIONS[i]?.id).filter(Boolean),
-    layout: structures,
+    layout: structures.filter(s=>!s.tribalAuto),
     blueprints: state.blueprints
   };
 }
@@ -582,11 +583,13 @@ function startGame(){
   const shared = state.sharedJourney;
   if (state.trial) leaveTrial(true);
   resetState();
-  if (builtWorldSeed !== state.worldSeed){ buildTerrain(); buildDecor(); markRebuild(); }
+  if (builtWorldSeed !== state.worldSeed)buildTerrain();
+  buildDecor(); markRebuild();
   if (shared){
     applySharedToNewGame(shared);
     state.sharedJourney = null;
   }
+  syncTribalCampBuildings();
   document.body.classList.remove('menu-open');
   $('menuOverlay').classList.remove('open');
   $('endOverlay').classList.remove('open');

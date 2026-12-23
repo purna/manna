@@ -704,7 +704,7 @@ function weeklyRaidLossShare(tracking){
 function tribeGrowthRates(tribe, row, healthy, struggling){
   if (struggling) return { population:-.003, livestock:-.03 };
   if (tribeGrowthStrained(row)) return { population:0, livestock:0 };
-  const planned = structures.filter(st => st.tribe === tribe.name);
+  const planned = structures.filter(st => !st.tribalAuto && st.tribe === tribe.name);
   const tents = (row.familyProjects?.tent || 0) + planned.filter(st => st.kind === 'tent').length;
   const pens = (row.familyProjects?.pen || 0) + planned.filter(st => st.kind === 'pen').length;
   const goodwill = Math.max(0, Math.min(10, row.goodwill || 0));

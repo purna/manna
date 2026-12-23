@@ -1,7 +1,7 @@
 /* ----------------------------- gameplay ------------------------------ */
 
 function update(dt){
-  if (state.mode !== 'playing'||(typeof musterState!=='undefined'&&musterState)) return;
+  if (state.mode !== 'playing'||(typeof campPlanningPaused==='function'&&campPlanningPaused())||(typeof musterState!=='undefined'&&musterState)) return;
   if (checkRaidAlarm()) return;
   if(state.raidAlarm&&raiders.length){openRaidDefense(raiders[0],state.raidAlarm);return;}
   if (maybeOpenStory()) return;
@@ -476,7 +476,7 @@ function nearestManna(p){
 
 function nearestWoodNode(p){
   let best = null, bd = 1e9;
-  for (const n of woodNodes){
+  for (const n of state.trial ? woodNodes : []){
     if (n.wood <= 0) continue;
     const d = Math.hypot(n.x-p.x, n.y-p.y);
     if (d < bd){ bd = d; best = n; }
@@ -872,12 +872,12 @@ function updateInteraction(){
     const d = Math.hypot(r.x-p.x, r.y-p.y);
     if (d < 2.0 && d < best){ best = d; nearest = { type:'raider', raider:r }; }
   }
-  for (const n of woodNodes){
+  for (const n of state.trial ? woodNodes : []){
     if (n.wood <= 0) continue;
     const d = Math.hypot(n.x-p.x, n.y-p.y);
     if (d < 2.0 && d < best){ best = d; nearest = { type:'wood', node:n }; }
   }
-  for (const n of rockNodes){
+  for (const n of state.trial ? rockNodes : []){
     if (n.stone <= 0) continue;
     const d = Math.hypot(n.x-p.x, n.y-p.y);
     if (d < 2.0 && d < best){ best = d; nearest = { type:'rock', node:n }; }

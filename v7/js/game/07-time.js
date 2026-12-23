@@ -9,7 +9,7 @@ function phaseName(h){
 }
 
 function addGameTime(hours){
-  if(state.mode==='raid'||state.mode==='raid-result'||state.mode==='battle'||state.mode==='battle-briefing'||state.mode==='siege'||(typeof musterState!=='undefined'&&musterState)||(state.raidAlarm&&typeof raiders!=='undefined'&&raiders.length))return;
+  if((typeof campPlanningPaused==='function'&&campPlanningPaused())||state.mode==='raid'||state.mode==='raid-result'||state.mode==='battle'||state.mode==='battle-briefing'||state.mode==='siege'||(typeof musterState!=='undefined'&&musterState)||(state.raidAlarm&&typeof raiders!=='undefined'&&raiders.length))return;
   let remaining = hours;
   while (remaining > 0.0001){
     const step = Math.min(remaining, 0.5);
@@ -63,6 +63,7 @@ function dawn(){
     openDailyRoles();
     return;
   }
+  if(typeof syncTribalCampBuildings==='function')syncTribalCampBuildings();
   spawnManna();
   openDailyRoles();
   if (campaignCourtAvailable() && !state.trial && state.judgesYear !== yearOfMonth()) state.pendingJudges = true;

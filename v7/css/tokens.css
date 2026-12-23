@@ -162,8 +162,8 @@ button kbd{font-family:inherit;font-size:calc(10px * var(--manna-text-scale, 1))
 #mapCanvas{width:100%;height:clamp(320px,calc(100dvh - 235px),720px);display:block;border-radius:10px;border:1px solid #e8b84a44;background:#cdb07a;cursor:pointer}
 /* The story card beside the relief chart: whatever pin the reader taps. */
 .map-info{width:100%;min-height:58px;text-align:start;border:1px solid rgba(232,184,74,.4);border-radius:10px;background:rgba(0,0,0,.26);padding:10px 14px;box-sizing:border-box}
-.map-body .map-info{margin:0;max-height:min(40dvh,340px);overflow:auto;overscroll-behavior:contain}
-.map-sidebar{display:flex;flex-direction:column;min-height:0;max-height:calc(100dvh - 210px);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#e8b84a55 transparent}
+.map-body .map-info{margin:0;max-height:none;overflow:visible}
+.map-sidebar{display:flex;flex-direction:column;min-height:0;min-width:0;max-height:none;overflow:visible}
 .map-info .mi-hint{font-size:calc(12.5px * var(--manna-text-scale, 1));color:#cbb894;font-style:italic}
 .map-info .mi-kicker{font-family:Cinzel,serif;font-size:calc(10px * var(--manna-text-scale, 1));letter-spacing:.14em;text-transform:uppercase;color:#a8916a}
 .map-info h4{font-family:Cinzel,serif;color:#f2cc6b;font-size:calc(17px * var(--manna-text-scale, 1));margin:3px 0 0;letter-spacing:.04em}
@@ -175,23 +175,24 @@ button kbd{font-family:inherit;font-size:calc(10px * var(--manna-text-scale, 1))
 .map-info .mi-chip b{color:#f2cc6b;font-family:Cinzel,serif}
 .map-info .mi-visit{font-family:Cinzel,serif;font-size:calc(9.5px * var(--manna-text-scale, 1));letter-spacing:.1em;text-transform:uppercase;color:#9dbb74;margin-top:9px}
 #mapLegend{
-  position:absolute;top:2%;left:2%;width:22%;max-height:86%;overflow:auto;
-  overscroll-behavior:contain;scrollbar-width:thin;
+  position:relative;width:100%;max-height:none;overflow:visible;margin-top:6px;
+  display:flex;flex-wrap:wrap;gap:4px 10px;
   padding:6px;border:1px solid #e8b84a66;border-radius:7px;background:#2b1d12ed;
   color:#f6e9d0;text-align:start;font-size:calc(11px * var(--manna-text-scale, 1));line-height:1.2
 }
 #mapLegend:focus-visible{outline:2px solid #f2cc6b;outline-offset:2px}
-#mapLegend ul{margin:0;padding:0;list-style:none}
+#mapLegend ul{display:flex;flex-wrap:wrap;gap:4px 8px;margin:0;padding:0;list-style:none}
+#mapLegend ul[hidden]{display:none}
 #mapLegend li{display:flex;align-items:baseline;gap:5px}
 #mapLegend li[hidden]{display:none}
-#mapLegend li + li{margin-top:3px}
-#mapLegend ul:not([hidden]) + ul:not([hidden]){margin-top:5px;padding-top:5px;border-top:1px solid #e8b84a44}
+#mapLegend li + li{margin-top:0}
+#mapLegend ul:not([hidden]) + ul:not([hidden]){margin-top:0;padding-top:0;border-top:0}
 #mapRegions{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px}
 #mapRegions button{margin:0;padding:8px 6px;font-size:calc(12px * var(--manna-text-scale, 1))}
 #mapRegions button[aria-pressed="true"]{border-color:#e8b84a;color:#f2cc6b;background:#62441e}
 #mapRegions button:focus-visible,#mapStopList .map-stop:focus-visible{outline:2px solid #f2cc6b;outline-offset:2px}
 #mapStopsLabel:not([hidden]){display:grid;gap:5px;margin-bottom:10px;color:#e8dcc4;font-size:calc(12px * var(--manna-text-scale, 1));text-align:start}
-#mapStopList{display:flex;flex-direction:column;gap:3px;max-height:min(30dvh,250px);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#e8b84a55 transparent}
+#mapStopList{display:flex;flex-direction:column;gap:3px;max-height:none;overflow:visible}
 .map-stop{display:flex;align-items:baseline;gap:8px;width:100%;text-align:start;padding:5px 9px;border-radius:7px;
   background:rgba(38,29,16,.7);border:1px solid rgba(224,173,79,.28);color:#e8dcc4;font:inherit;font-size:calc(12.5px * var(--manna-text-scale, 1));cursor:pointer}
 .map-stop b{font-family:Cinzel,serif;font-size:calc(12.5px * var(--manna-text-scale, 1));color:#f2cc6b;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

@@ -80,18 +80,7 @@ html[dir="rtl"] .cgw-v-row>*{min-width:0;overflow-wrap:anywhere}
   html[dir="rtl"] .mr-step input{flex:1;min-width:0;max-width:140px;min-height:44px}
 }
 
-@media(max-width:900px){
-  html[dir="rtl"] .about-all-head{display:none}
-  html[dir="rtl"] #aboutAllRows .about-all-row{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:10px}
-  html[dir="rtl"] #aboutAllRows .about-all-row>span{min-width:0;overflow-wrap:anywhere}
-  html[dir="rtl"] #aboutAllRows .about-all-row>span:first-child{grid-column:1;grid-row:1;justify-self:start}
-  html[dir="rtl"] #aboutAllRows .about-all-row>.all-name{grid-column:1/-1;grid-row:1;padding-inline-start:27px;white-space:normal;overflow:visible}
-  html[dir="rtl"] #aboutAllRows .about-all-row>.all-name i{margin-left:0;margin-inline-start:4px}
-  html[dir="rtl"] .about-all-mobile-label{display:block;font-size:.85em;color:#cbb894;font-weight:400;margin-bottom:2px}
-  html[dir="rtl"] .about-all-row .all-unrest{display:block}
-  html[dir="rtl"] .about-all-row .all-unrest .unrest-bar{display:none}
-  html[dir="rtl"] .about-all-row .ov-cases{margin:0}
-}
+
 
 /* Keep the mobile scroll indicator in its own gutter and mirror navigation arrows, not compass directions. */
 html[dir="rtl"] :is([data-w="p-next"],[data-w="v-continue"],#gateClose,[data-w="continue"])::before{transform:scaleX(-1);margin-right:0;margin-inline-end:.42em}

@@ -1,6 +1,6 @@
 {
   "(+10 silver)": "(+10 כסף)",
-  ". The Pillar of Cloud goes before the people by day; by night it becomes a Pillar of Fire. Follow it through the wilderness, gather manna, find water, keep the camp alive, and guard the faith of Israel.": ". עמוד הענן מוביל את העם ביום, ועמוד האש מאיר את דרכו בלילה. עקבו אחר העמוד במדבר, אספו מזון ומים, הגנו על המחנה ושמרו על אמונת בני ישראל.",
+  ". The Pillar of Cloud goes before the people by day; by night it becomes a Pillar of Fire. Follow it through the wilderness, gather manna, find water, keep the camp alive, and guard the faith of Israel.": ". עמוד הענן מנחה את העם ביום ועמוד האש מאיר את דרכו בלילה. עקבו אחריו במדבר. הקצו צוותים מהשבטים לאיסוף אספקה, הגנו על המחנה ושמרו על אמונת ישראל.",
   "/ arrows — walk": "/ חצים — הליכה",
   "A journey code carries the terrain seed, the date, the next station and the camp layout. It is not a full save: supplies and tribe details stay private.": "קוד מסע מכיל את זרעי השטח, התאריך, פריסת התחנה הבאה והמחנה.",
   "A new build of the wilderness is ready.": "גרסה חדשה של MANNA מוכנה.",
@@ -270,7 +270,7 @@
   "— camp": "- מחנה",
   "— camp & build": "— מחנה ובנייה",
   "— confirm station & muster": "- אשר & רכז תחנה",
-  "— draw / warm / gather / counsel": "— שאיבת מים / התחממות / איסוף / ייעוץ",
+  "— draw / warm / gather / counsel": "— פעולה / ייעוץ",
   "— drink": "— שתייה",
   "— eat": "— אכילה",
   "— judge at the gate": "— משפט בשער",

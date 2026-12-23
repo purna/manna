@@ -287,5 +287,12 @@
   "Copying the plan for {tribe}. Select Paste on another tribe.": "Copying the plan for {tribe}. Select Paste on another tribe.",
   "Select Paste to copy the plan for {tribe}, or apply it to all tribes with idle crews.": "Select Paste to copy the plan for {tribe}, or apply it to all tribes with idle crews.",
   "Placed from storage: {structure}.": "Placed from storage: {structure}.",
-  "Construction completed: {structure} ({cost}).": "Construction completed: {structure} ({cost})."
+  "Construction completed: {structure} ({cost}).": "Construction completed: {structure} ({cost}).",
+  "Clock paused while planning defenses": "Clock paused while planning defenses",
+  "Flock pens": "Flock pens",
+  "Tribes organise tents and flock pens automatically.": "Tribes organise tents and flock pens automatically.",
+  "Tribes pitch their own tents and flock pens. Assign crews and let the households keep materials for their projects; place defenses yourself.": "Tribes pitch their own tents and flock pens. Assign crews and let the households keep materials for their projects; place defenses yourself.",
+  "Camp layout: {tents} tents and {pens} flock pens. These represent the population and flocks of each tribe and are organised automatically on workdays.": "Camp layout: {tents} tents and {pens} flock pens. These represent the population and flocks of each tribe and are organised automatically on workdays.",
+  "Needs attention": "Needs attention",
+  "Needs met": "Needs met"
 }

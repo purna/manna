@@ -1251,7 +1251,7 @@ function draw(dt = 0){
   if (gridDirty || builtSanctuaryStage !== sanctuaryVisualStage()){
     gridDirty = false; syncGrid(); build();
   }
-  updateEntities(state.mode === 'playing' ? dt : 0);
+  updateEntities(state.mode === 'playing' && !campPlanningPaused() ? dt : 0);
   cam3(dt);
   R3.render(S3, CAM);
   g.setTransform(DPR,0,0,DPR,0,0);

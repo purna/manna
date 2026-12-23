@@ -36,7 +36,8 @@ function updateHud(force){
   $('hudYear').textContent = yearOfMonth();
   $('hudMonth').textContent = monthOfYear();
   $('hudDay').textContent = dayOfMonth();
-  $('hudClock').textContent = remaining + 's ' + t('to dusk');   // screen-reader only
+  const planningPaused=campPlanningPaused();
+  $('hudClock').textContent = planningPaused?t('Clock paused while planning defenses'):remaining + 's ' + t('to dusk');   // screen-reader only
   // Two half-day wipes on the dial: through the daylight hours a dark fill
   // grows toward nightfall; through the night a light fill grows toward dawn.
   // Each fill empties at the turn and completes twelve hours later.
@@ -55,7 +56,7 @@ function updateHud(force){
   if (hand) hand.setAttribute('transform', `rotate(${(state.hour / 24 * 360).toFixed(1)} 12 12)`);
   const clockWrap = $('hudClockWrap');
   if (clockWrap){
-    clockWrap.title = t(sixth ? 'Time to dusk — double manna falls tonight' : 'Time to dusk — the day of gathering is ending');
+    clockWrap.title = planningPaused?t('Clock paused while planning defenses'):t(sixth ? 'Time to dusk — double manna falls tonight' : 'Time to dusk — the day of gathering is ending');
     if (remaining <= 15) clockWrap.setAttribute('data-urgent','');
     else clockWrap.removeAttribute('data-urgent');
   }
@@ -727,8 +728,7 @@ function renderMapNavigation(){
       `<b>${t(it.name)}</b><small>${t(it.tag)}</small>` +
       (loreKeyFor(stopSelection(it.key)) ? `<i class="map-stop-more">${t('Read more')}</i>` : '') +
     `</button>`).join('') || `<p class="mi-hint">${t('Nothing marked here yet.')}</p>`;
-  const sel = list.querySelector('.map-stop.sel');
-  if (sel) sel.scrollIntoView({block:'nearest'});
+  // The list is part of the map body, not a separate scroll container.
 }
 
 function selectMapRegion(region, sound=true, selection=null){
@@ -760,6 +760,7 @@ $('mapStopList').addEventListener('click', event => {
   const btn = event.target.closest('.map-stop');
   if (!btn) return;
   selectMapRegion('wilderness', true, stopSelection(btn.dataset.stop));
+  $('mapInfo').scrollIntoView({block:'nearest'});
 });
 /* Hovering a list item rings its marker on the chart; hovering a marker
    lights the list item. */
@@ -907,7 +908,7 @@ function mapCanvasSize(c){
   const bw = Math.round(cw*dpi), bh = Math.round(ch*dpi);
   if(c.width!==bw || c.height!==bh){c.width=bw;c.height=bh;}
   const logicalW=Math.max(430,cw), logicalH=logicalW*ch/cw;
-  return {logicalW,logicalH, legendSpace: window.matchMedia?.('(max-width:520px)').matches?0:logicalW*.26};
+  return {logicalW,logicalH, legendSpace: 0};
 }
 /* Fit the important pins within an inset safe area, but draw every
    geographic cell visible through the full canvas. The legend is an overlay,

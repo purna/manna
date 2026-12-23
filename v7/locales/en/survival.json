@@ -19,7 +19,7 @@
   "Do not murder.": "Do not murder.",
   "Do not steal.": "Do not steal.",
   "Do not take the name of the Lord in vain.": "Do not take the name of the Lord in vain.",
-  "Draw / warm / gather / counsel": "Draw water / warm up / gather / offer counsel",
+  "Draw / warm / gather / counsel": "Interact / counsel",
   "Drink": "Drink",
   "Eat": "Eat",
   "Every station of the wilderness lies behind you. The pillar stands still on the Plains of Moab, and the Promised Land lies open before the people.": "You have reached the last station. Israel is camped on the Plains of Moab, across the Jordan River from the Promised Land.",
@@ -90,5 +90,6 @@
   "Renown": "Renown",
   "Year {y}, Month {m} ({d}/12) begins. The pillar leads to {next}.": "Year {y}, Month {m} ({d}/12) begins. The pillar leads to {next}.",
   "Year {y}, Month {m} ({d}/12). The journey continues.": "Year {y}, Month {m} ({d}/12). The journey continues.",
-  "Year 1, Month {m} ({d}/12). The pillar of cloud stands over the Red Sea Shore.": "Year 1, Month {m} ({d}/12). The pillar of cloud stands over the Red Sea Shore."
+  "Year 1, Month {m} ({d}/12). The pillar of cloud stands over the Red Sea Shore.": "Year 1, Month {m} ({d}/12). The pillar of cloud stands over the Red Sea Shore.",
+  "Not enough manna in the basket. Assign manna crews at morning muster.": "Not enough manna in the basket. Assign manna crews at morning muster."
 }

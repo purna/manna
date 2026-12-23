@@ -19,7 +19,7 @@
   "Do not murder.": "لا تقتل",
   "Do not steal.": "لا تسرقي",
   "Do not take the name of the Lord in vain.": "لا تأخذ اسم الرب عبثاً",
-  "Draw / warm / gather / counsel": "ارسم ماء / اسخن / اجمع / اقدّم المشورة",
+  "Draw / warm / gather / counsel": "التفاعل / الإرشاد",
   "Drink": "اشرب",
   "Eat": "كُل",
   "Every station of the wilderness lies behind you. The pillar stands still on the Plains of Moab, and the Promised Land lies open before the people.": "لقد وصلتم إلى المحطة الأخيرة، إسرائيل تخيم على سهول موآب عبر نهر الأردن من أرض الموعد.",
@@ -90,5 +90,6 @@
   "Renown": "السمعة",
   "Year {y}, Month {m} ({d}/12) begins. The pillar leads to {next}.": "يبدأ عام {y}، الشهر {m} ({d}/12) ويقود العمود إلى {next}.",
   "Year {y}, Month {m} ({d}/12). The journey continues.": "سنة {y}، شهر {m} ({d}/12) الرحلة مستمرة.",
-  "Year 1, Month {m} ({d}/12). The pillar of cloud stands over the Red Sea Shore.": "السنة 1، الشهر {m} ({d}/12) عمود السحابة يقف فوق شاطئ البحر الأحمر."
+  "Year 1, Month {m} ({d}/12). The pillar of cloud stands over the Red Sea Shore.": "السنة 1، الشهر {m} ({d}/12) عمود السحابة يقف فوق شاطئ البحر الأحمر.",
+  "Not enough manna in the basket. Assign manna crews at morning muster.": "لا يوجد منّ كافٍ في السلّة. كلّف فرق جمع المنّ في اجتماع الصباح."
 }

@@ -145,19 +145,16 @@ $('setImport').addEventListener('click', () => $('saveImport').click());
 function selectCampTribe(name,focusRail=false){
   if(name!=='__all'&&!TRIBES.some(tr=>tr.name===name))return;
   state.campTribeSel=name;
-  const rail=$('campTribeRail'), previousScroll=rail.scrollTop;
-  updateCampUI();rail.scrollTop=previousScroll;
-  if(focusRail)rail.querySelector('[aria-pressed="true"]')?.focus({preventScroll:true});
-  playSfx('click',.12);
-  // Only the list of detail cards scrolls when selecting a tribe. Keep the
-  // overview and navigation in place instead of moving the entire dialog.
-  const list=$('campAllTribes');
-  if(name==='__all'){list.scrollTop=0;return;}
-  const card=list.querySelector('[data-camp-card="'+name+'"]');
-  if(card){
-    const top=card.getBoundingClientRect().top-list.getBoundingClientRect().top+list.scrollTop;
-    list.scrollTop=Math.max(0,top);
+  const body=$('campOverlay').querySelector('.camp-scroll');
+  updateCampUI();
+  // Selection changes the displayed card; the single panel body owns scrolling.
+  body.scrollTop=0;
+  if(focusRail){
+    const card=$('campAllTribes').querySelector('[data-camp-card="'+name+'"]');
+    if(card){card.tabIndex=-1;card.focus({preventScroll:true});}
+    else $('campTribeRail').querySelector('[aria-pressed="true"]')?.focus({preventScroll:true});
   }
+  playSfx('click',.12);
 }
 $('campTribeRail').addEventListener('click',e=>{
   const tab=e.target.closest('[data-camp-tribe]');
@@ -390,13 +387,6 @@ const aboutRailMQ = window.matchMedia('(max-width: 720px)');
 const syncAboutOrientation = () => aboutRail.setAttribute('aria-orientation', aboutRailMQ.matches ? 'horizontal' : 'vertical');
 syncAboutOrientation();
 if (aboutRailMQ.addEventListener) aboutRailMQ.addEventListener('change', syncAboutOrientation);
-document.querySelectorAll('[data-camp-gather]').forEach(button => {
-  button.addEventListener('click', () => {
-    const tool = button.dataset.campGather;
-    if (state.buildMode !== tool) toggleBuildTool(tool);
-    closeCamp();
-  });
-});
 document.querySelectorAll('#buildButtons button[data-build]').forEach(btn => {
   btn.addEventListener('click', () => startBuild(btn.dataset.build, $('campBuildTribe').value));
 });

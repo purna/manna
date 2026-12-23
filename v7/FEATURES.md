@@ -123,3 +123,5 @@ council; save round-trip of raiderCamp/pendingSiegeRaid.
 - Hebrew localization is available as a review draft with RTL menus, offline font, individual court locales and an offline Hebrew text QA page. Native-speaker review remains a release requirement.
 
 - Arabic localization preview: RTL interface, Arabic narrative/court and UI catalogues, sourced Arabic Bible excerpts and separate Arabic text QA.
+
+- Camp needs and projected stores use duotone headings, resource/status/metric icons and construction cards; ordinary campaign tents and flock pens are managed by the tribes.

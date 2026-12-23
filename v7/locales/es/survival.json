@@ -19,7 +19,7 @@
   "Do not murder.": "No matarás.",
   "Do not steal.": "No hurtarás.",
   "Do not take the name of the Lord in vain.": "No tomarás el nombre del Señor en vano.",
-  "Draw / warm / gather / counsel": "Sacar agua / calentarse / recoger / aconsejar",
+  "Draw / warm / gather / counsel": "Interactuar / aconsejar",
   "Drink": "Beber",
   "Eat": "Comer",
   "Every station of the wilderness lies behind you. The pillar stands still on the Plains of Moab, and the Promised Land lies open before the people.": "Has llegado a la última etapa. Israel acampa en las llanuras de Moab, al otro lado del Jordán, frente a la Tierra Prometida.",
@@ -90,5 +90,6 @@
   "Renown": "Renombre",
   "Year {y}, Month {m} ({d}/12) begins. The pillar leads to {next}.": "Empieza el Año {y}, Mes {m} ({d}/12). La columna guía hacia {next}.",
   "Year {y}, Month {m} ({d}/12). The journey continues.": "Año {y}, Mes {m} ({d}/12). El viaje continúa.",
-  "Year 1, Month {m} ({d}/12). The pillar of cloud stands over the Red Sea Shore.": "Año 1, Mes {m} ({d}/12). La columna de nube se cierne sobre la Orilla del Mar Rojo."
+  "Year 1, Month {m} ({d}/12). The pillar of cloud stands over the Red Sea Shore.": "Año 1, Mes {m} ({d}/12). La columna de nube se cierne sobre la Orilla del Mar Rojo.",
+  "Not enough manna in the basket. Assign manna crews at morning muster.": "No hay suficiente maná en la cesta. Asigna cuadrillas de maná en la reunión matutina."
 }

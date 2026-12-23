@@ -196,11 +196,11 @@
     <h1>MANNA</h1>
     <div class="panel-body">
       <p class="tagline" data-i18n="Forty Years in the Wilderness">Forty Years in the Wilderness</p>
-      <p><span data-i18n="You are">You are</span> <b data-i18n="Moses">Moses</b><span data-i18n=". The Pillar of Cloud goes before the people by day; by night it becomes a Pillar of Fire. Follow it through the wilderness, gather manna, find water, keep the camp alive, and guard the faith of Israel.">. The Pillar of Cloud goes before the people by day; by night it becomes a Pillar of Fire. Follow it through the wilderness, gather manna, find water, keep the camp alive, and guard the faith of Israel.</span></p>
+      <p><span data-i18n="You are">You are</span> <b data-i18n="Moses">Moses</b><span data-i18n=". The Pillar of Cloud goes before the people by day; by night it becomes a Pillar of Fire. Follow it through the wilderness, gather manna, find water, keep the camp alive, and guard the faith of Israel.">. The Pillar of Cloud goes before the people by day; by night it becomes a Pillar of Fire. Follow it through the wilderness, assign the tribes to gather supplies, keep the camp alive, and guard the faith of Israel.</span></p>
       <p class="center" style="color:var(--dim);font-size:calc(13px * var(--manna-text-scale, 1))" data-i18n="Each month is a turn; twelve months make a year. Reach all eight stations before the fortieth year ends.">Each month is a turn; twelve months make a year. Reach all eight stations before the fortieth year ends.</p>
       <div class="keys">
         <span><b data-i18n="WASD">WASD</b> <span data-i18n="/ arrows — walk">/ arrows — walk</span></span><span><b>F</b> <span data-i18n="— eat">— eat</span></span><span><b>R</b> <span data-i18n="— drink">— drink</span></span>
-        <span><b>E</b> <span data-i18n="— draw / warm / gather / counsel">— draw / warm / gather / counsel</span></span><span><b>C</b> <span data-i18n="— camp &amp; build">— camp &amp; build</span></span><span><b>J</b> <span data-i18n="— judge at the gate">— judge at the gate</span></span><span><b>M</b> <span data-i18n="— map">— map</span></span><span><b data-i18n="Esc">Esc</b> <span data-i18n="— pause">— pause</span></span>
+        <span><b>E</b> <span data-i18n="— draw / warm / gather / counsel">— interact / counsel</span></span><span><b>C</b> <span data-i18n="— camp &amp; build">— camp &amp; build</span></span><span><b>J</b> <span data-i18n="— judge at the gate">— judge at the gate</span></span><span><b>M</b> <span data-i18n="— map">— map</span></span><span><b data-i18n="Esc">Esc</b> <span data-i18n="— pause">— pause</span></span>
       </div>
     </div>
     <footer class="panel-footer">
@@ -248,10 +248,8 @@
     <div class="panel-body">
       <p id="eventText"></p>
       <ol id="eventList" class="event-list"></ol>
-    </div>
-    <footer class="panel-footer">
       <div id="eventChoices" class="event-choices"></div>
-    </footer>
+    </div>
   </div>
 </div>
 
@@ -261,6 +259,7 @@
     <div class="kicker" data-i18n="The camp of Israel">The camp of Israel</div>
     <h2 id="defendTitle" data-i18n="Camp defenses">Camp defenses</h2>
     <div class="panel-body">
+      <p class="defend-placement" data-i18n="Clock paused while planning defenses">Clock paused while planning defenses</p>
       <p id="defendSummary"></p>
       <p class="defend-placement" data-i18n="Choose a tool, then click the perimeter to build, or an existing defense to upgrade or repair it. Assign Watch crews at morning muster to staff defenses.">Choose a tool, then click the perimeter to build, or an existing defense to upgrade or repair it. Assign Watch crews at morning muster to staff defenses.</p>
       <div class="defend-tools" id="defendTools">
@@ -541,15 +540,16 @@
         <div id="campMaterials" class="camp-materials"></div>
       </div>
       <p id="campBuildNote"></p>
-      <label class="camp-build-tribe"><span data-i18n="Shelter and pens for">Shelter and pens for</span> <select id="campBuildTribe"></select></label>
+      <p id="campAutoBuildings"></p>
+      <label class="camp-build-tribe" id="campTrialBuildTribe" hidden><span data-i18n="Shelter and pens for">Shelter and pens for</span> <select id="campBuildTribe"></select></label>
       <div class="build-buttons" id="buildButtons">
-        <div class="camp-build-card">
+        <div class="camp-build-card" data-trial-build hidden>
           <div class="camp-build-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3.5 2.5 20.5h7L12 14l2.5 6.5h7z" fill="#e8b84a" fill-opacity=".3"/><path d="M12 3.5 2.5 20.5h7L12 14l2.5 6.5h7z" fill="none" stroke="#e8b84a" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 14v6.5" stroke="#f7e8bf" stroke-width="1.2"/></svg></div>
           <h4 data-i18n="Tent">Tent</h4><p data-i18n="Shelters a tribe.">Shelters a tribe.</p>
           <p id="campCostTent" class="camp-build-cost"></p>
           <button data-build="tent" aria-describedby="campCostTent" data-i18n="Place tent">Place tent</button>
         </div>
-        <div class="camp-build-card">
+        <div class="camp-build-card" data-trial-build hidden>
           <div class="camp-build-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4.5 8.5v12M9.5 7v13.5M14.5 7v13.5M19.5 8.5v12" fill="none" stroke="#e8b84a" stroke-width="1.9" stroke-linecap="round"/><path d="M3 12.5h18M3 17h18" fill="none" stroke="#f7e8bf" stroke-width="1.3" stroke-linecap="round"/></svg></div>
           <h4 data-i18n="Flock pen">Flock pen</h4><p data-i18n="Shelters a tribe’s flocks and helps them grow.">Shelters a tribe’s flocks and helps them grow.</p>
           <p id="campCostPen" class="camp-build-cost"></p>
@@ -568,9 +568,7 @@
           <button type="button" id="campDefend" data-i18n="Open Defend">Open Defend</button>
         </div>
       </div>
-      <div class="camp-supply-actions" aria-label="Gather materials and assign work" data-i18n-aria="Gather materials and assign work">
-        <button data-camp-gather="fell" data-i18n="Gather wood">Gather wood</button>
-        <button data-camp-gather="rock" data-i18n="Gather stone">Gather stone</button>
+      <div class="camp-supply-actions" aria-label="Assign work" data-i18n-aria="Assign work">
         <button id="campRoles" data-i18n="Assign work">Assign work</button>
       </div>
     </section>
@@ -722,7 +720,7 @@
           <span><b data-i18n="Shift">Shift</b> <span data-i18n="— sprint">— sprint</span></span>
           <span><b>F</b> <span data-i18n="— eat">— eat</span></span>
           <span><b>R</b> <span data-i18n="— drink">— drink</span></span>
-          <span><b>E</b> <span data-i18n="— draw / warm / gather / counsel">— draw / warm / gather / counsel</span></span>
+          <span><b>E</b> <span data-i18n="— draw / warm / gather / counsel">— interact / counsel</span></span>
           <span><b>C</b> <span data-i18n="or">or</span> <b>B</b> <span data-i18n="— camp">— camp</span></span>
           <span><b>M</b> <span data-i18n="— map">— map</span></span>
           <span><b>1 / 2 / 3</b> <span data-i18n="— pace ×1 / ×2 / ×4">— pace ×1 / ×2 / ×4</span></span>
@@ -771,7 +769,7 @@
         <span><b data-i18n="Shift">Shift</b> <span data-i18n="— sprint">— sprint</span></span>
         <span><b>F</b> <span data-i18n="— eat">— eat</span></span>
         <span><b>R</b> <span data-i18n="— drink">— drink</span></span>
-        <span><b>E</b> <span data-i18n="— draw / warm / gather / counsel">— draw / warm / gather / counsel</span></span>
+        <span><b>E</b> <span data-i18n="— draw / warm / gather / counsel">— interact / counsel</span></span>
         <span><b>C</b> <span data-i18n="or">or</span> <b>B</b> <span data-i18n="— camp">— camp</span></span>
         <span><b>M</b> <span data-i18n="— map">— map</span></span>
         <span><b>1 / 2 / 3</b> <span data-i18n="— pace ×1 / ×2 / ×4">— pace ×1 / ×2 / ×4</span></span>

@@ -602,6 +602,16 @@ function build(){
         for (const dz of [-.4,.4]) box(gB,.06,.32,.06,0x57402d,cx+offset,base+.16,cz+dz);
       }
       box(gB,.22,.09,.13,0xcbb18a,cx,base+.06,cz+.18);
+      // A handful of animals represents the tribe's much larger herd.
+      if(name && (state.tribeStats[name]?.livestock||0)>0){
+        for(let i=0;i<3;i++){
+          const animal=makeAnimal(i===2,r);
+          animal.scale.setScalar(.68);
+          animal.position.set(cx+(i-1)*.23,base,cz+(i===1?.12:-.14));
+          animal.rotation.y=r()*Math.PI*2;
+          T3.add(animal);
+        }
+      }
     } else {
       box(gB,.72,.49,.64,0x9a7852,cx,base+.245,cz);
       box(gB,.84,.08,.75,0xc3a477,cx,base+.54,cz);

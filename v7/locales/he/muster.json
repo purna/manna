@@ -296,5 +296,12 @@
   "Assign {n} crews[one]": "הקצאה {n} צוותים",
   "Assign {n} idle crews to {role}[one]": "הקצאה {n} צוותים בטלים אל {role}[אחד]",
   "{n} watchtowers[one]": "{n} מגדלי שמירה [אחד]",
-  "{n} sentry posts[one]": "{n} הודעות שומר [אחד]"
+  "{n} sentry posts[one]": "{n} הודעות שומר [אחד]",
+  "Clock paused while planning defenses": "השעון מושהה בזמן תכנון ההגנות",
+  "Flock pens": "מכלאות לצאן",
+  "Tribes organise tents and flock pens automatically.": "השבטים מארגנים אוטומטית את האוהלים ואת מכלאות הצאן.",
+  "Tribes pitch their own tents and flock pens. Assign crews and let the households keep materials for their projects; place defenses yourself.": "השבטים מקימים את האוהלים ואת מכלאות הצאן שלהם. הקצה צוותים והשאר למשפחות חומרים למיזמים שלהן; את ההגנות מקם בעצמך.",
+  "Camp layout: {tents} tents and {pens} flock pens. These represent the population and flocks of each tribe and are organised automatically on workdays.": "סידור המחנה: {tents} אוהלים ו־{pens} מכלאות צאן. הם מייצגים את אוכלוסייתו ואת צאנו של כל שבט ומסודרים אוטומטית בימי העבודה.",
+  "Needs attention": "דורש תשומת לב",
+  "Needs met": "צרכים שסופקו"
 }

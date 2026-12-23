@@ -319,7 +319,7 @@ button.jm-row:hover{border-color:rgba(232,184,74,.45)}
   font-size:calc(9.5px * var(--manna-text-scale, 1));letter-spacing:.08em;color:#a8916a
 }
 @media (max-width:720px){
-  .about-layout{grid-template-columns:1fr;gap:10px}
+  .about-layout{grid-template-columns:minmax(0,1fr);gap:10px}
   .about-rail{
     flex-direction:row;align-items:center;max-height:none;min-width:0;max-width:100%;overflow-x:auto;overflow-y:hidden;
     border-right:0;border-bottom:1px solid rgba(232,184,74,.22);padding:0 0 8px;gap:5px;
@@ -431,7 +431,7 @@ button.jm-row:hover{border-color:rgba(232,184,74,.45)}
 #aboutOverlay .aid-list{grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr))}
 #aboutOverlay .aid-list button{min-width:0;overflow-wrap:anywhere}
 #aboutOverlay .aid-list .rep-note{border:1px solid #a8916a55;border-radius:8px;padding:8px;margin:0;align-self:stretch}
-.tribe-action-review{margin:6px 0;padding:10px 12px;border:1px solid #e8b84a91;border-radius:10px;background:#312416;color:#eadbc0;text-align:start;max-height:38dvh;overflow:auto;overscroll-behavior:contain}
+.tribe-action-review{margin:6px 0;padding:10px 12px;border:1px solid #e8b84a91;border-radius:10px;background:#312416;color:#eadbc0;text-align:start;max-height:none;overflow:visible}
 .tribe-action-review h3{font-family:Cinzel,serif;font-size:calc(13px * var(--manna-text-scale,1));color:#f2cc6b;margin:0 0 4px}
 .tribe-action-review p{font-size:calc(12px * var(--manna-text-scale,1));margin:0 0 6px;line-height:1.35}
 .tribe-action-changes{display:flex;flex-wrap:wrap;gap:5px}
@@ -439,9 +439,32 @@ button.jm-row:hover{border-color:rgba(232,184,74,.45)}
 .tribe-action-changes b{color:#f2cc6b}
 .tribe-action-buttons{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:7px;margin-top:6px}
 .tribe-action-buttons button{padding:6px 10px;min-height:36px}
-@media(max-width:560px){#aboutOverlay .aid-list{grid-template-columns:1fr}.tribe-action-changes div{flex:1 1 100%}.tribe-action-review{max-height:38dvh}.tribe-action-buttons button{flex:1}}
+@media(max-width:560px){#aboutOverlay .aid-list{grid-template-columns:1fr}.tribe-action-changes div{flex:1 1 100%}.tribe-action-review{max-height:none}.tribe-action-buttons button{flex:1}}
 
 /* Hidden on the desktop; RTL mobile uses a native guide/tribe picker. */
 .about-mobile-picker{display:none}
 
 .about-all-mobile-label{display:none}
+
+/* The guide/tribe selector replaces the horizontal tab strip on phones. */
+@media(max-width:720px){
+  #aboutOverlay .about-rail{display:none}
+  #aboutOverlay .about-mobile-picker{display:grid;gap:5px;min-width:0;color:#f2cc6b;font-size:calc(12px * var(--manna-text-scale,1))}
+  #aboutOverlay .about-mobile-picker select{width:100%;min-width:0;min-height:44px;color:#f6e9d0;background:#382719;border:1px solid #9a7736;border-radius:7px;padding:8px 10px;font:inherit}
+  #aboutOverlay .about-content{padding-inline-end:0}
+}
+
+
+/* Labelled all-tribes cards avoid a wide table in every phone language. */
+@media(max-width:900px){
+  #aboutOverlay .about-all-head{display:none}
+  #aboutAllRows .about-all-row{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:10px}
+  #aboutAllRows .about-all-row>span{min-width:0;overflow-wrap:anywhere}
+  #aboutAllRows .about-all-row>span:first-child{grid-column:1;grid-row:1;justify-self:start}
+  #aboutAllRows .about-all-row>.all-name{grid-column:1/-1;grid-row:1;padding-inline-start:27px;white-space:normal;overflow:visible}
+  #aboutAllRows .about-all-row>.all-name i{margin-left:0;margin-inline-start:4px}
+  .about-all-mobile-label{display:block;font-size:.85em;color:#cbb894;font-weight:400;margin-bottom:2px}
+  .about-all-row .all-unrest{display:block}
+  .about-all-row .all-unrest .unrest-bar{display:none}
+  .about-all-row .ov-cases{margin:0}
+}

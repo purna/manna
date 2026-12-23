@@ -54,7 +54,7 @@ function zoomView(factor){
 /* Walk mode keeps Moses centred: the camera target is exactly him, any
    drag-pan offset glides back to zero, and dragging does not pan. */
 function walkCentred(){
-  return state.mode === 'playing' && state.clickMode === 'walk' && !state.buildMode;
+  return state.mode === 'playing' && state.clickMode === 'walk' && !state.buildMode && !campPlanningPaused();
 }
 /* Selecting Walk refocuses the camera on Moses, like the player-following
    camera of the previous version: drop any drag-pan offset and glide in

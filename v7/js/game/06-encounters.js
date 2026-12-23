@@ -100,6 +100,18 @@ function closeBattle(){
   updateStageMenu();
 }
 
+function councilIcon(kind){
+  const art=kind==='army'
+    ? SVG('<g fill="#e8b84a" opacity=".38"><path d="M3 3l4 .8 12 12-2 2L5 5z"/><path d="M21 3l-.8 4-12 12-2-2L19 4z"/></g><g fill="#e8b84a"><path d="m3 13 8 8 1.5-1.5-8-8zM13 3l-1 2L19 12l2-1z"/><path d="M5.4 18.6l-2 2 1.5 1.5 2-2zM18.6 18.6l2 2-1.5 1.5-2-2z"/></g>')
+    : kind==='foe'
+    ? SVG('<path d="M12 2.5l8 3v6.4c0 5-3.3 8.5-8 10-4.7-1.5-8-5-8-10V5.5z" fill="#e0584a" opacity=".38"/><path d="M12 2.5l8 3v6.4c0 5-3.3 8.5-8 10-4.7-1.5-8-5-8-10V5.5zM7 9l10 6M17 9 7 15" fill="none" stroke="#e99b85" stroke-width="1.7" stroke-linecap="round"/>')
+    : kind==='staff'
+    ? SVG('<path d="M7 21 16 4c1.1-2 4.4-.7 3.2 1.5l-2 3.1" stroke="#e8b84a" stroke-width="3.2" fill="none" stroke-linecap="round" opacity=".4"/><path d="M7 21 16 4c1.1-2 4.4-.7 3.2 1.5l-2 3.1" stroke="#f2cc6b" stroke-width="1.4" fill="none" stroke-linecap="round"/><path d="M10 15l2 1M12 11l2 1" stroke="#f7e8bf" stroke-width="1.3"/>')
+    : kind==='inquire'
+    ? SVG('<path d="M3.5 5.5h7c1.1 0 1.5.9 1.5 2v13c-1.4-1.8-5.9-2-8.5-2zm17 0h-7c-1.1 0-1.5.9-1.5 2v13c1.4-1.8 5.9-2 8.5-2z" fill="#e8b84a" opacity=".4"/><path d="M12 7.5v13M5.5 8.5h4M5.5 11.5h4M14.5 8.5h4M14.5 11.5h4" stroke="#f2cc6b" stroke-width="1.6" fill="none" stroke-linecap="round"/>')
+    : dsIcon(kind);
+  return '<i class="council-icon" aria-hidden="true">'+art+'</i>';
+}
 function renderBattle(){
   updateStageMenu();
   const camp = state.foeCamp;
@@ -113,10 +125,15 @@ function renderBattle(){
   // Only what decides the charge: whose ground, how many men, what is won.
   $('battleIntro').innerHTML =
     `<b>${foeTargetName(foe)}</b> · ${t(foe.scripture)}`;
+  const number=n=>Number(n).toLocaleString(typeof I18N!=='undefined'?I18N.locale:'en');
+  const metric=(icon,label,value)=>'<span class="council-reward">'+councilIcon(icon)+'<span><small>'+t(label)+'</small><strong>'+value+'</strong></span></span>';
   $('battleStats').innerHTML =
-    `<div><b>${t("Assigned attack host")}</b>${companyHostLabel(army)}${(state.armyCasualties||0) ? ` · ${(state.armyCasualties||0).toLocaleString()} ${t("fallen")}` : ''}</div>` +
-    `<div><b>${t("Foe strength")}</b>${ready ? t('matched') : `${foe.required.toLocaleString()} ${t("men needed —")} ${(foe.required-army).toLocaleString()} ${t("short")}`}</div>` +
-    `<div><b>${t('If won')}</b>${foe.spoils.livestock} ${t("flocks to the tribes ·")} ${foe.spoils.silver} ${t("silver (half to the camp treasury, half shared among the tribes) · faith +")}${foe.spoils.faith}</div>`;
+    '<section class="council-stat '+(army?'ready':'short')+'"><h3>'+councilIcon('army')+t('Assigned attack host')+'</h3><strong>'+companyHostLabel(army)+'</strong>'+
+    ((state.armyCasualties||0)?'<small>'+number(state.armyCasualties)+' '+t('fallen')+'</small>':'')+'</section>'+
+    '<section class="council-stat '+(ready?'ready':'short')+'"><h3>'+councilIcon('foe')+t('Foe strength')+'</h3><strong>'+number(foe.required)+' '+t('men needed')+'</strong><small class="council-status">'+(ready?t('matched'):number(Math.max(0,foe.required-army))+' '+t('short'))+'</small></section>'+
+    '<section class="council-stat council-spoils"><h3>'+councilIcon('silverGained')+t('If won')+'</h3><div class="council-rewards">'+
+    metric('flocks','Flocks','+'+number(foe.spoils.livestock))+metric('silver','Silver','+'+number(foe.spoils.silver))+metric('faith','Faith','+'+number(foe.spoils.faith))+
+    '</div><small>'+t('Flocks go to the tribes. Silver is split between the camp treasury and the tribes.')+'</small></section>';
   // The muster modal decides the size of the host: any fighting men at all
   // can march, and the muster shows the odds for exactly what is committed.
   $('battleInquiry').textContent = battleInquiryComplete
@@ -125,22 +142,23 @@ function renderBattle(){
   const advice = army<=0?t('Assign enough Watch crews at morning muster for at least one full company of 100 men.'):'';
   const warning = sabbathAttackRestricted(foe)?t('A voluntary attack on the Sabbath costs up to 20 morale and 12 health points per tribe and causes illness in up to 4 additional camp members. Defending the camp remains permitted.'):'';
   $('battleHint').hidden = !battleInquiryComplete && !advice && !warning;
-  $('battleHint').textContent=[t('The attack host comes from confirmed Watch crews. A tribe assigns a share of its remaining fighting men in proportion to its Watch crews. Moses with the staff aids the fight, but he is wounded if it fails.'),advice,warning].filter(Boolean).join(' ');
+  $('battleHint').innerHTML='<span class="council-guidance">'+councilIcon('army')+'<span>'+t('The attack host comes from confirmed Watch crews. A tribe assigns a share of its remaining fighting men in proportion to its Watch crews. Moses with the staff aids the fight, but he is wounded if it fails.')+'</span></span>'+
+    (advice?'<span class="council-guidance attention">'+councilIcon('army')+'<span>'+advice+'</span></span>':'')+
+    (warning?'<span class="council-guidance danger">'+councilIcon('unrest')+'<span>'+warning+'</span></span>':'');
   $('battleActions').innerHTML = !battleInquiryComplete
-    ? `<button class="primary" data-battle-action="inquire"><b>${t('Inquire')}</b></button>`
+    ? `<button class="primary" data-battle-action="inquire"><b>${councilIcon('inquire')}${t('Inquire')}</b></button>`
     : (
-    `<button class="primary" data-battle-action="attack" ${army > 0 ? '' : 'disabled'}><b>${t('Muster')}</b><span>${t('Joshua')} · ${chanceA}%</span></button>` +
-    `<button data-battle-action="staff" ${army > 0 ? '' : 'disabled'}><b>${t('Staff')}</b><span>${t('Prayer')} · ${chanceS}${t("% · wounds Moses")}</span></button>` +
-    `<button class="ghost" data-battle-action="withdraw"><b>${t("Withdraw")}</b></button>`);
+    `<button class="primary" data-battle-action="attack" ${army > 0 ? '' : 'disabled'}><b>${councilIcon('army')}${t('Muster')}</b><span>${t('Joshua')} · ${chanceA}%</span></button>` +
+    `<button data-battle-action="staff" ${army > 0 ? '' : 'disabled'}><b>${councilIcon('staff')}${t('Staff')}</b><span>${t('Prayer')} · ${chanceS}${t("% · wounds Moses")}</span></button>`);
 }
 
 function resolveBattle(action){
   if (state.mode !== 'battle') return;
+  if (action === 'withdraw'){ closeBattle(); say(t('The army withdraws. The foe waits in their camp.')); return; }
   const camp = state.foeCamp;
   if (!camp) return;
   const foe = FOES[camp.id];
   if (!foe || !namedFoeAvailable(camp.id)) return;
-  if (action === 'withdraw'){ closeBattle(); say(t('The army withdraws. The foe waits in their camp.')); return; }
   if (action === 'inquire'){
     battleInquiryComplete = true;
     renderBattle();

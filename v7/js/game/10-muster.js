@@ -593,7 +593,36 @@ function changeBulkMusterRole(key,delta){
   renderRoleMuster();playSfx('click',.15);
   return targets.length;
 }
-function mobileMusterBulkHTML(totals){
+function musterRoleReadings(yields){
+  return {
+    manna:{label:foodLabel(),value:mannaCrewLocked()?'—':'+'+(yields.manna||0)},
+    water:{label:t('Water'),value:'+'+(yields.water||0)},
+    wood:{label:t('Wood gathered'),value:'+'+(yields.wood||0)},
+    stone:{label:t('Stone gathered'),value:'+'+(yields.stone||0)},
+    camp:{label:t('Faith'),value:'+'+(yields.faith||0).toFixed(1)},
+    watch:{label:t('Watch / military'),value:String(yields.watch||0)}
+  };
+}
+function musterRoleFocusHTML(roleId,totals=laborTotals(),readings=musterRoleReadings(laborYields(totals))){
+  const role=LABOR_ROLES.find(r=>r.id===roleId);
+  if(!role)return '<span>'+t('Select a role heading to see its purpose and planned yield.')+'</span>';
+  const data=readings[role.id];
+  const hint=role.id==='manna'&&mannaEnabled()&&musterDayInfo().sabbath?t('No manna falls on the Sabbath'):musterRoleHint(role);
+  return '<i class="muster-focus-icon" aria-hidden="true">'+role.icon+'</i><span><b>'+musterRoleLabel(role)+'</b> · '+t('Crews')+' <strong>'+totals[role.id]+'</strong> · '+data.label+' <strong>'+data.value+'</strong><small>'+hint+'</small></span>';
+}
+function selectMusterRoleColumn(roleId){
+  const list=$('musterDetail').querySelector('.ov-list');
+  if(!list||!LABOR_ROLES.some(r=>r.id===roleId))return;
+  const selected=list.dataset.role===roleId?'':roleId;
+  if(selected)list.dataset.role=selected;else delete list.dataset.role;
+  list.querySelectorAll('button[data-role-head]').forEach(button=>{
+    const on=selected===button.dataset.roleHead;
+    button.setAttribute('aria-pressed',String(on));
+  });
+  const info=$('musterRoleFocus');
+  if(info)info.innerHTML=musterRoleFocusHTML(selected);
+}
+function mobileMusterBulkHTML(totals,readings=musterRoleReadings(laborYields(totals))){
   return '<section class="mobile-muster-bulk" aria-label="'+t('All tribes')+'">'+
     '<h3>'+t('All tribes · crew assignments')+'</h3>'+
     '<p>'+t('Each + or − adds or removes one crew per eligible tribe. Full tribes and restricted duties are skipped.')+'</p>'+
@@ -603,7 +632,7 @@ function mobileMusterBulkHTML(totals){
         ' aria-label="'+t(delta>0?'Add one {role} crew to {n} tribes':'Remove one {role} crew from {n} tribes',{role:musterRoleLabel(role),n})+'">'+(delta>0?'+':'−')+'</button>';
       return '<div class="mobile-role-row" data-mobile-role="'+role.id+'"><div class="mobile-role-heading">'+role.icon+'<div><b>'+musterRoleLabel(role)+'</b><small>'+musterRoleHint(role)+'</small></div></div>'+
         '<div class="mobile-role-controls">'+button(-1,minus)+'<output aria-label="'+t('Total crews')+'">'+totals[role.id]+'</output>'+button(1,plus)+'</div>'+
-        '<small class="mobile-role-availability">'+t('{add} tribes can add · {remove} can remove',{add:plus,remove:minus})+'</small></div>';
+        '<small class="mobile-role-availability">'+t('{add} tribes can add · {remove} can remove',{add:plus,remove:minus})+' · <b>'+readings[role.id].label+' '+readings[role.id].value+'</b></small></div>';
     }).join('')+'<p class="mobile-muster-status" role="status" aria-live="polite">'+mobileMusterNotice+'</p></section>';
 }
 function selectMobileMusterTribe(value){
@@ -616,6 +645,7 @@ function selectMobileMusterTribe(value){
 function renderRoleMuster(){
   const totals = laborTotals();
   const yields = laborYields(totals);
+  const readings=musterRoleReadings(yields);
   const { sabbath, sixth } = musterDayInfo();
   const totalCap = TRIBES.reduce((sum, t) => sum + tribeCrewCap(t.name), 0);
   const assigned = LABOR_ROLES.reduce((sum, role) => sum + totals[role.id], 0);
@@ -657,24 +687,11 @@ function renderRoleMuster(){
     destroyCollectionCharts();
     $('musterSupplies').innerHTML = musterForecastHTML(needs);
     if(musterStoresView==='history')initCollectionCharts($('musterSupplies'));
-    // The summary chips double as column keys: each carries its role's icon
-    // and clicking one spotlights that column in the tribe table below
-    // (the same toggle as the table's own header icons).
-    const sumChip = (roleId, label, value, hint) => {
-      const role = LABOR_ROLES.find(r => r.id === roleId);
-      return `<span class="sum-chip${spotRole === roleId ? ' spot' : ''}" data-role-head="${roleId}" role="button" tabindex="0" ` +
-        `title="${t('{label} — click to highlight the {label2} column', { label: musterRoleLabel(role), label2: musterRoleLabel(role) })}" aria-pressed="${spotRole === roleId}" aria-label="${t('{label}: {value}. {hint}', { label, value, hint })}">` +
-        `<i class="sum-icon" aria-hidden="true">${role.icon}</i>${label} <b>${value}</b></span>`;
-    };
+    // Only the attack host is a cross-role summary. The six role outputs
+    // belong in their column headers (and in the mobile assignment cards).
     $('roleSummary').innerHTML =
-      `<span>${t('Crews')} <b>${assigned}/${totalCap}</b></span>` +
-      sumChip('manna', foodLabel(), mannaCrewLocked() ? '—' : `+${yields.manna}`, mannaEnabled()?t('Gather flakes at dawn'):t('No manna yet — use the departure provisions')) +
-      sumChip('water', t('Water'), `+${yields.water}`, t('Draw from springs')) +
-      sumChip('wood', t('Wood gathered'), `+${yields.wood}`, t('Cut acacia at midday')) +
-      sumChip('stone', t('Stone gathered'), `+${yields.stone}`, t('Gather stone for building')) +
-      sumChip('camp', t('Faith'), `+${yields.faith.toFixed(1)}`, t('Keep order and rest')) +
-      sumChip('watch', t('Watch / military'), `${yields.watch}`, t('Guard the perimeter and provide the attack host')) +
-      `<span>${t('Projected attack host')} <b>${companyHostLabel(musterPoolTotal('attack',Object.fromEntries(TRIBES.map(tribe=>[tribe.name,state.tribeRoles?.[tribe.name]?.watch||0]))))}</b></span>`;
+      '<span class="muster-attack-host"><i class="sum-icon" aria-hidden="true">'+(LABOR_ROLES.find(r=>r.id==='watch')?.icon||'')+'</i>'+t('Projected attack host')+' <b>'+
+      companyHostLabel(musterPoolTotal('attack',Object.fromEntries(TRIBES.map(tribe=>[tribe.name,state.tribeRoles?.[tribe.name]?.watch||0]))))+'</b></span>';
     $('roleNeeds').innerHTML = (() => {
       const needCard = (need) => {
         const available = need.crews > 0 ? musterIdleCrews(need.id) : 0;
@@ -750,9 +767,9 @@ function renderRoleMuster(){
   if (view === 'overview'){
     const head = `<div class="ov-row ov-head">` +
       `<div class="ov-who"><span class="head-tribe">${t('Tribe')}</span></div>` +
-      `<div class="ov-crews"><span class="head-tribe">${t('Crews')}</span></div>` +
+      `<div class="ov-crews ov-total-crews"><span class="head-tribe">${t('Crews')}</span><b>${assigned}/${totalCap}</b></div>` +
       `<div class="ov-roles">${LABOR_ROLES.map(role =>
-        `<span class="mini-head" data-role-head="${role.id}" title="${musterRoleLabel(role)} — ${musterRoleHint(role)}">${role.icon}<small>${musterRoleShort(role)}</small></span>`).join('')}</div>` +
+        `<button type="button" class="mini-head role-column-button" data-role-head="${role.id}" aria-pressed="${spotRole===role.id}" aria-controls="musterRoleFocus" aria-label="${musterRoleLabel(role)} · ${readings[role.id].label} ${readings[role.id].value}"><i aria-hidden="true">${role.icon}</i><small>${musterRoleShort(role)}</small><b>${role.id==='camp'?t('Faith')+' ':''}${readings[role.id].value}</b></button>`).join('')}</div>` +
       `<div class="ov-act"><span class="head-tribe">${t('Plan')}</span></div>` +
     `</div>`;
     const rows = TRIBES.map(tribe => {
@@ -784,8 +801,8 @@ function renderRoleMuster(){
     });
     $('musterDetail').innerHTML =
       `<div class="ov-list"${spotRole ? ` data-role="${spotRole}"` : ''}>` +
-        `<div class="ov-col">${head}${rows.join('')}</div>` +
-      `</div>` + mobileMusterBulkHTML(totals);
+        `<div class="ov-col">${head}<div id="musterRoleFocus" class="muster-role-focus" role="status" aria-live="polite">${musterRoleFocusHTML(spotRole,totals,readings)}</div>${rows.join('')}</div>` +
+      `</div>` + mobileMusterBulkHTML(totals,readings);
     $('roleHint').textContent = musterCopyFrom
       ? `${t("Tap Paste on a tribe to stamp")} ${musterCopyFrom}${t("'s plan onto it, or paste onto all idle tribes at once.")}`
       : `${t("Use + and − to assign crews directly. Select a tribe for detailed assignments, contributions and cases.")}`;
@@ -1452,7 +1469,7 @@ function renderDefenseTools(){
   for (const [kind,id] of [['tower','defendTowerNote'],['sentry','defendSentryNote']]){
     const stored = state.defenseStore[kind] || 0;
     const button = tools.querySelector(`[data-defense-tool="${kind}"]`);
-    button.querySelector('b').textContent = `${stored ? t('Set out') : t('Place')} ${t(BUILD_LABELS[kind]).toLowerCase()}`;
+    button.querySelector('.defend-tool-head > span').textContent = `${stored ? t('Set out') : t('Place')} ${t(BUILD_LABELS[kind]).toLowerCase()}`;
     button.disabled = !canAfford(kind);
     const cost = costOf(kind);
     const missing = missingMaterials(cost,state);
@@ -1473,8 +1490,8 @@ function renderDefenseTools(){
     : t('No damaged defenses');
   const protection = tools.querySelector('[data-defense-tool="protection"]');
   protection.setAttribute('aria-pressed', String(showCampProtection));
-  protection.querySelector('b').textContent = showCampProtection ? t('Dim protection') : t('Highlight protection');
-  protection.querySelector('span').textContent = t('Coverage rings are always shown here; highlight them to read each reach.');
+  protection.querySelector('.defend-tool-head > span').textContent = showCampProtection ? t('Dim protection') : t('Highlight protection');
+  protection.querySelector(':scope > span').textContent = t('Coverage rings are always shown here; highlight them to read each reach.');
   for (const button of tools.querySelectorAll('button[data-defense-tool]:not([data-defense-tool="watch"]):not([data-defense-tool="protection"])')){
     button.setAttribute('aria-pressed', String(button.dataset.defenseTool === state.buildMode));
   }

@@ -536,3 +536,48 @@
   #campOverview .camp-card-cols{grid-template-columns:minmax(0,1fr)}
 }
 @media(min-width:761px) and (max-width:1020px){#campOverview #campSummary{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* War council shares the raid receipt visual language, while keeping the
+   two force comparisons and conditional rewards distinct. */
+#battleStats{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;align-items:stretch}
+#battleStats .council-stat{min-width:0;border:1px solid #c8a56a55;border-radius:9px;background:linear-gradient(155deg,#38291b,#21170f);padding:10px 12px}
+#battleStats .council-stat h3{display:flex;align-items:center;gap:7px;color:#f2cc6b;font-size:calc(13px * var(--manna-text-scale,1));font-family:Cinzel,serif;margin:0 0 5px;line-height:1.3;min-width:0;overflow-wrap:break-word}
+.council-icon{display:inline-flex;width:26px;height:26px;flex:none;align-items:center;justify-content:center;vertical-align:middle}
+.council-icon svg{width:100%;height:100%;display:block}
+#battleStats .council-stat>strong{display:block;color:#f7e8bf;font-size:calc(18px * var(--manna-text-scale,1));line-height:1.3;font-variant-numeric:tabular-nums;overflow-wrap:break-word}
+#battleStats .council-stat>small{display:block;color:#cbb894;font-size:calc(11px * var(--manna-text-scale,1));line-height:1.4;margin-top:4px}
+#battleStats .council-stat.short{border-color:#cc746566}
+#battleStats .council-stat.short .council-status{color:#ffab9e;font-weight:700}
+#battleStats .council-stat.ready .council-status{color:#b9d18f;font-weight:700}
+#battleStats .council-stat.council-spoils{grid-column:1/-1}
+#battleStats .council-rewards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;border:0;padding:0}
+.council-reward{display:flex;min-width:0;gap:6px;align-items:center;padding:6px;border:1px solid #e8b84a33;background:#120c0755;border-radius:7px;overflow-wrap:break-word}
+.council-reward>span{min-width:0}
+.council-reward small{display:block;color:#cbb894;font-size:calc(10.5px * var(--manna-text-scale,1))}
+.council-reward strong{display:block;color:#b9d18f;font-size:calc(18px * var(--manna-text-scale,1));font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#battleActions{max-width:none;width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#battleActions button{max-width:none;min-width:0;width:100%;min-height:48px;align-items:center;justify-content:center}
+#battleActions button:only-of-type{grid-column:1/-1;max-width:280px;justify-self:center}
+#battleActions button b{display:flex;align-items:center;justify-content:center;gap:6px;min-width:0}
+#battleActions button.primary .council-icon{filter:brightness(.65)}
+#battleHint{display:grid;gap:6px;margin-top:10px}
+#battleHint[hidden]{display:none}
+.council-guidance{display:flex;align-items:flex-start;gap:7px;text-align:left;padding:8px 10px;border:1px solid #c8a56a44;border-radius:7px;line-height:1.4;color:#d8c8ab;background:#120c0733;font-size:calc(12px * var(--manna-text-scale,1))}
+.council-guidance.attention{border-color:#e8b84a88;color:#ffe097;background:#4a351c66}
+.council-guidance.danger{border-color:#e0584a88;color:#ffb7a7;background:#4c251d88}
+@media(max-width:560px){#battleStats{grid-template-columns:minmax(0,1fr)}#battleStats .council-stat{padding:8px 10px}#battleActions{grid-template-columns:minmax(0,1fr)}.council-reward{flex-direction:column;align-items:flex-start;gap:3px}}
+
+/* Tool artwork stays in the DOM when changing languages; localized title
+   text is a separate span, so each icon survives dynamic note updates. */
+.defend-dock .defend-tools button{min-width:0;gap:6px;padding:7px;align-content:start}
+.defend-dock .defend-tool-head{display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0;line-height:1.2;text-align:center}
+.defend-dock .defend-tool-head>span{font-family:Cinzel,serif;color:#f2cc6b;font-size:calc(11px * var(--manna-text-scale,1));line-height:1.25;overflow-wrap:break-word;white-space:normal}
+.defend-dock .defend-tool-icon{display:flex;align-items:center;justify-content:center;width:34px;height:34px;background:#130d08aa;border:1px solid #e8b84a44;border-radius:7px;flex:none}
+.defend-dock .defend-tool-icon svg{display:block;width:26px;height:26px}
+.defend-dock .defend-tools button[data-defense-tool="tower"] .defend-tool-icon,.defend-dock .defend-tools button[data-defense-tool="sentry"] .defend-tool-icon{width:40px;height:40px;background:#e8b84a0d}
+.defend-dock .defend-tools button[data-defense-tool="tower"] .defend-tool-icon svg,.defend-dock .defend-tools button[data-defense-tool="sentry"] .defend-tool-icon svg{width:31px;height:31px}
+.defend-dock .defend-tools button[aria-pressed="true"] .defend-tool-icon{border-color:#ffe197;background:#e8b84a22}
+.defend-dock .defend-tools button:disabled .defend-tool-icon{opacity:.55}
+.defend-dock .defend-tools button>span{white-space:normal;overflow-wrap:break-word}
+.defend-dock .defend-tools button:focus-visible{outline:2px solid #ffe197;outline-offset:-2px}
+@media(max-width:760px){html:is([data-text-size="120"],[data-text-size="140"]) .defend-dock .defend-tools{grid-template-columns:minmax(0,1fr)}}

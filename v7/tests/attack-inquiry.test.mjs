@@ -18,7 +18,7 @@ test('foe councils require Moses’ inquiry before mustering, including after ch
     musterPoolTotal:()=>200,companyHostLabel:n=>String(n),musterDayInfo:()=>({sabbath:false}),
     TRIBES:[{ name:'Judah' }], TRIBE_MARTIAL:{},
     clamp:(n,min,max) => Math.min(max, Math.max(min,n)),
-    updateStageMenu(){}, playSfx(){},
+    updateStageMenu(){}, playSfx(){}, SVG:()=>'<svg></svg>', dsIcon:()=>'<svg></svg>', say(){},
     openMusterModal:request => requests.push(request),
     $:id => {
       if (!nodes.has(id)) nodes.set(id, { classList:{ add(){}, remove(){} }, focus(){} });
@@ -29,7 +29,9 @@ test('foe councils require Moses’ inquiry before mustering, including after ch
   runInContext(source, context);
   runInContext("openBattle({id:'amalek'}); resolveBattle('attack');", context);
   assert.equal(requests.length, 0);
-  assert.ok(nodes.get('battleActions').innerHTML.includes('data-battle-action="inquire"><b>Inquire</b>'));
+  assert.match(nodes.get('battleActions').innerHTML,/data-battle-action="inquire"><b>[\s\S]*?Inquire<\/b>/);
+  assert.match(nodes.get('battleStats').innerHTML,/council-spoils/);
+  assert.equal((nodes.get('battleStats').innerHTML.match(/class="council-reward"/g)||[]).length,3);
 
   runInContext("resolveBattle('inquire'); resolveBattle('attack');", context);
   assert.equal(requests.length, 1);
@@ -42,6 +44,9 @@ test('foe councils require Moses’ inquiry before mustering, including after ch
   assert.equal(requests.length, 2);
   assert.equal(requests[1].foe.id, 'sihon');
   assert.equal(requests[1].withStaff, true);
+  assert.doesNotMatch(nodes.get('battleActions').innerHTML,/data-battle-action="withdraw"/);
+  runInContext("resolveBattle('withdraw')",context);
+  assert.equal(context.state.mode,'playing');
 });
 
 test('practice camps populate the current and nearby visited stops without respawning defeated targets', () => {

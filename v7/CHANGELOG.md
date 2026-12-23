@@ -25,6 +25,12 @@
 
 - Camp overview starts the tribe menu directly below its tabs, with the compact icon-based population/condition dashboard and Assign Work control alongside it. Mobile uses a native tribe selector rather than squeezing thirteen menu items; selecting a tribe scrolls its card list without moving the whole panel.
 
+- Consolidated desktop muster role totals into the six selectable column headers. One selected column receives a gold highlight and an inline explanation of crew count, forecast/faith and purpose. Mobile role cards retain bulk controls and now include each output; the projected attack host remains visible without duplicate selector chips.
+
+- War council presents the assigned host and required enemy strength in separate icon cards, conditional flock/silver/faith rewards in a dedicated strip, and no-army/Sabbath advice in distinct callouts. Inquire, Muster and Staff use duotone icons; a single Withdraw footer retains its original action.
+
+- The Defend tool dock now has individual duotone SVG artwork for tower, sentry, upgrade, repair, coverage and watch, with the two placeable structures visually distinguished and icons preserved across language changes.
+
 ## v0.6.0 — v6 development build
 
 

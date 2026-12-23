@@ -162,3 +162,10 @@ Verified actual Spanish tribute settlement in the built browser with the world r
 ### Camp overview navigation
 
 The tribe rail starts alongside the eight compact icon/condition cards immediately below the tabs. Browser fixture at 1440×1000 verified the two top edges align and Benjamin selection scrolls only the detail list (outer body stays at zero); at 390px and 320px/140% text, the native tribe selector selects the intended detail, no horizontal overflow, and EN/ES labels switch. All 262 tests and flat build passed.
+
+### Consolidated muster and war/defence controls
+
+- Desktop muster: exactly six role buttons, no duplicate selector row; column headers include the live planned output and allocated crew total. Selected role explanation and highlight persist after an actual crew adjustment, toggle by mouse or keyboard, and only one header is pressed. Mobile bulk assignment still works and shows yields with no sideways overflow. Projected attack host remains visible.
+- Spanish war council: zero assigned companies disable Muster/Staff, inquiry and ready-host muster work, conditional rewards show three icon metrics, one Withdraw action remains. Desktop and 390/320px browser widths, including enlarged text, no overflow.
+- Defend dock: six distinct SVG tools preserved on opening, dynamic label refresh and EN/ES change. Tower and sentry selection armed correctly with no resource debit before placement. Browser fixtures used a substituted world renderer; three responsive widths passed without horizontal overflow or page errors.
+- Full game test suite: **263/263 passed**, flat production build succeeded.

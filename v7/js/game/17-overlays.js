@@ -92,6 +92,7 @@ I18N.onChange(lang => {
   state.log = []; renderLog(); // old transient notices were generated in the previous language
   updateHud(true);
   if (state.mode === 'about'){ clearTribeAction(); renderTribeStats(); renderJourneyTasks(); renderJourneyStations(); }
+  if (defenseDockOpen()) renderDefenseTools();
 });
 $('setRouteMode').value = mapRouteMode;
 $('setRouteMode').addEventListener('change', e => setMapRouteMode(e.target.value));
@@ -230,24 +231,9 @@ $('rolesOverlay').addEventListener('click', e => {
     return;
   }
   // Left-hand rail and overview rows navigate between the tribes.
-  const roleHead = e.target.closest('[data-role-head]');
+  const roleHead = e.target.closest('button[data-role-head]');
   if (roleHead){
-    // Spotlight the role's column across both halves of the overview table.
-    const list = $('musterDetail')?.querySelector('.ov-list');
-    const role = roleHead.dataset.roleHead;
-    if (list){
-      if (list.dataset.role === role) delete list.dataset.role;
-      else list.dataset.role = role;
-    }
-    // Summary chips mirror the spotlight in their own styling.
-    for (const chip of document.querySelectorAll('#roleSummary .sum-chip')){
-      const on = chip === roleHead && list?.dataset.role === role;
-      chip.classList.toggle('spot', on);
-      chip.setAttribute('aria-pressed', String(on));
-    }
-    if(list?.dataset.role && matchMedia('(max-width:900px)').matches){
-      $('musterDetail').querySelector('[data-mobile-role="'+role+'"]')?.scrollIntoView({block:'nearest',behavior:state.reducedMotion?'auto':'smooth'});
-    }
+    selectMusterRoleColumn(roleHead.dataset.roleHead);
     e.stopPropagation();
     return;
   }
@@ -392,7 +378,7 @@ $('battleActions').addEventListener('click', e => {
   const btn = e.target.closest('button[data-battle-action]');
   if (btn && !btn.disabled) resolveBattle(btn.dataset.battleAction);
 });
-$('battleClose').addEventListener('click', closeBattle);
+$('battleClose').addEventListener('click',()=>resolveBattle('withdraw'));
 wireTablist($('reportOverlay').querySelector('.report-tabs'), 'reportTab', REPORT_TABS, selectReportTab);
 const aboutRail = $('aboutOverlay').querySelector('.about-rail');
 wireTablist(aboutRail, 'aboutTab', ABOUT_TABS, selectAboutTab);

@@ -171,7 +171,7 @@
 .ov-list[data-role="stone"] .ov-cell[data-role-cell="stone"],
 .ov-list[data-role="camp"] .ov-cell[data-role-cell="camp"],
 .ov-list[data-role="watch"] .ov-cell[data-role-cell="watch"]{opacity:1;filter:none;background:rgba(232,184,74,.22);box-shadow:0 0 0 1px #e8b84a66}
-.ov-list[data-role] .ov-row.ov-head .mini-head[data-role-head]{background:rgba(232,184,74,.22);box-shadow:0 0 0 1px #e8b84a66}
+.ov-row.ov-head .mini-head[aria-pressed="true"]{background:rgba(232,184,74,.22);box-shadow:0 0 0 1px #e8b84a66}
 .ov-act{width:34px;flex:none;display:flex;justify-content:flex-end}
 /* Tribe census strip and discipline cases inside the muster detail. */
 .tribe-census{display:flex;flex-wrap:wrap;gap:14px;align-items:center;padding:5px 10px;border:1px solid rgba(232,184,74,.14);border-radius:9px;background:rgba(0,0,0,.16);font-size:calc(11.5px * var(--manna-text-scale, 1));color:#cbb894}
@@ -596,3 +596,24 @@
 #musterSupplies button:focus-visible,.muster-overview-tabs button:focus-visible{outline:2px solid #ffe097;outline-offset:2px}
 @media(max-width:900px){.forecast-resource-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.forecast-resource,.forecast-resource-manna,.forecast-resource-water{grid-column:span 1}}
 @media(max-width:650px){.forecast-resource-grid{grid-template-columns:minmax(0,1fr)}.forecast-resource{padding:10px}.forecast-resource h4{font-size:calc(14px * var(--manna-text-scale,1))}.forecast-metrics>div{padding:5px}}
+
+/* One role control per column. Scope and output occupy the actual header;
+   selection displays a readable shared explanation below the heading row. */
+#roleSummary{margin:3px 0 7px;justify-content:flex-end}
+#roleSummary .muster-attack-host{display:inline-flex;align-items:center;gap:5px;flex-wrap:wrap;max-width:100%;font-size:calc(10.5px * var(--manna-text-scale,1));background:#e8b84a0b}
+#musterDetail .ov-row.ov-head .role-column-button{flex-direction:column;gap:3px;padding:5px 3px;white-space:normal;line-height:1.15;border:1px solid #e8b84a35;background:#2b1d1266;min-height:53px}
+#musterDetail .role-column-button>i{display:flex;align-items:center;justify-content:center}
+#musterDetail .role-column-button i svg{width:17px;height:17px}
+#musterDetail .role-column-button small{color:#d3bc96;font-size:calc(9px * var(--manna-text-scale,1));white-space:normal;text-align:center;overflow-wrap:break-word}
+#musterDetail .role-column-button b{color:#f2cc6b;text-transform:none;font-size:calc(12px * var(--manna-text-scale,1));font-variant-numeric:tabular-nums;line-height:1.1}
+#musterDetail .ov-row.ov-head .role-column-button[aria-pressed="true"]{border-color:#f2cc6b;background:linear-gradient(#614728,#392818);box-shadow:0 0 0 1px #e8b84a55}
+#musterDetail .role-column-button:focus-visible{outline:2px solid #ffe097;outline-offset:-2px}
+#musterDetail .ov-total-crews{display:flex;flex-direction:column;gap:2px}
+#musterDetail .ov-total-crews b{font-size:calc(12px * var(--manna-text-scale,1));color:#f2cc6b}
+.muster-role-focus{display:flex;align-items:center;gap:7px;min-width:0;border:1px solid #e8b84a38;background:#120c0750;border-radius:7px;color:#d8c8aa;text-align:left;padding:6px 9px;font-size:calc(11px * var(--manna-text-scale,1));line-height:1.35}
+.muster-role-focus b,.muster-role-focus strong{color:#f2cc6b}
+.muster-role-focus small{display:block;color:#cbb894;font-size:calc(10.5px * var(--manna-text-scale,1));margin-top:2px}
+.muster-focus-icon{display:inline-flex;flex:none;width:26px;height:26px}
+.muster-focus-icon svg{width:100%;height:100%;display:block}
+.mobile-role-availability b{color:#f2cc6b}
+@media(max-width:900px){#roleSummary{justify-content:flex-start}}

@@ -57,6 +57,22 @@ test('overview exposes all role steppers and updates the selected tribe only',()
   ctx.adjustRole('Dan','manna',1);
   assert.equal(state.tribeRoles.Dan.manna,0);
 });
+test('desktop column headings display one set of role controls and current outputs',()=>{
+  const {ctx,state,$}=setup();
+  ctx.openDailyRoles(true);
+  const detail=$('musterDetail').innerHTML,summary=$('roleSummary').innerHTML;
+  assert.equal((detail.match(/button[^>]+data-role-head=/g)||[]).length,6);
+  assert.match(detail,/aria-controls="musterRoleFocus"/);
+  assert.match(detail,/Select a role heading to see its purpose and planned yield/);
+  assert.match(summary,/Projected attack host/);
+  assert.doesNotMatch(summary,/data-role-head=/);
+  assert.match(detail,/ov-total-crews[^>]*><span class="head-tribe">Crews<\/span><b>0\/3/);
+  ctx.adjustRole('Dan','water',1);
+  const updated=$('musterDetail').innerHTML;
+  assert.match(updated,/data-role-head="water"[^>]*>[\s\S]*?<b>\+1<\/b>/);
+  assert.match(ctx.musterRoleFocusHTML('water'),/Crews <strong>1<\/strong>/);
+  assert.match(updated,/data-mobile-role="water"[\s\S]*?Water \+1/);
+});
 test('forecast includes current and projected stores, shortfalls and stored defense separately',()=>{
   const {ctx,$}=setup();
   ctx.openDailyRoles(true);

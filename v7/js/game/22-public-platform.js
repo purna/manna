@@ -24,7 +24,8 @@
   function syncManifest(lang,updateUrl=false){
     const link=all('link[rel="manifest"]')[0];
     if(!link||!Object.hasOwn(copy,lang)||!['http:','https:'].includes(location.protocol))return;
-    const next='manifest-'+lang+'.webmanifest';
+    const current=link.getAttribute('href')||'manifest.webmanifest';
+    const next=current.replace(/manifest(?:-[a-z]+)?\.webmanifest(?:[?#].*)?$/,'manifest-'+lang+'.webmanifest');
     if(link.getAttribute('href')!==next){
       link.setAttribute('href',next);
       deferredInstall=null; // never reuse a prompt captured for another language
@@ -35,6 +36,7 @@
     }
   }
   function initialLanguage(){
+    if(typeof I18N==='undefined')return language();
     try{
       const selected=new URLSearchParams(location.search).get('lang')||localStorage.getItem('manna-locale');
       if(Object.hasOwn(copy,selected))return selected;

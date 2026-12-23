@@ -1,0 +1,120 @@
+{
+  "language": "es",
+  "title": "Cuarenta años en el desierto",
+  "kicker": "Un juego de supervivencia y estrategia inspirado en el Éxodo",
+  "scenes": [
+    {
+      "image": "wilderness",
+      "seconds": 3.5,
+      "title": "Guía a Israel durante cuarenta años",
+      "subtitle": "Conduce a las doce tribus como Moisés hacia la Tierra Prometida.",
+      "lead": [
+        "40",
+        "AÑOS"
+      ],
+      "trail": [
+        "12",
+        "TRIBUS"
+      ]
+    },
+    {
+      "image": "camp",
+      "seconds": 3,
+      "title": "Mantén el campamento con vida",
+      "subtitle": "Cuida la salud, la moral, los rebaños, la fe y el orden.",
+      "lead": [
+        "SALUD",
+        "Y MORAL"
+      ],
+      "trail": [
+        "FE",
+        "Y ORDEN"
+      ]
+    },
+    {
+      "image": "duties",
+      "seconds": 3,
+      "title": "Asigna las tareas diarias",
+      "subtitle": "Recoge maná, agua, leña y piedra. Organiza la guardia.",
+      "lead": [
+        "COMIDA",
+        "Y AGUA"
+      ],
+      "trail": [
+        "LEÑA",
+        "Y PIEDRA"
+      ]
+    },
+    {
+      "image": "map",
+      "seconds": 2.75,
+      "title": "Sigue la columna",
+      "subtitle": "Recorre las etapas bíblicas desde Egipto hacia el Jordán.",
+      "lead": [
+        "8",
+        "HITOS"
+      ],
+      "trail": [
+        "MAPA",
+        "Y RUTA"
+      ]
+    },
+    {
+      "image": "story",
+      "seconds": 2.75,
+      "title": "Toma decisiones importantes",
+      "subtitle": "Tus decisiones influyen en la moral, la fe y la salud de las tribus.",
+      "lead": [
+        "DECISIONES",
+        "Y EFECTOS"
+      ],
+      "trail": [
+        "FE",
+        "Y SALUD"
+      ]
+    },
+    {
+      "image": "judgement",
+      "seconds": 3,
+      "title": "Juzga a las puertas de la ciudad",
+      "subtitle": "Escucha las disputas, valora las pruebas y aplica la ley de Moisés.",
+      "lead": [
+        "PRUEBAS",
+        "Y LEY"
+      ],
+      "trail": [
+        "613",
+        "LEYES"
+      ]
+    },
+    {
+      "image": "attack",
+      "seconds": 3,
+      "title": "Reúne las compañías",
+      "subtitle": "Asigna las cuadrillas de vigilancia a los combates tácticos.",
+      "lead": [
+        "100",
+        "HOMBRES / CÍA."
+      ],
+      "trail": [
+        "CUADRILLAS",
+        "DE GUARDIA"
+      ]
+    },
+    {
+      "image": "defend",
+      "seconds": 3,
+      "title": "Protege el campamento",
+      "subtitle": "Construye, dota y mejora las defensas contra los saqueadores.",
+      "lead": [
+        "PUESTOS",
+        "DE GUARDIA"
+      ],
+      "trail": [
+        "TORRES",
+        "DE VIGILANCIA"
+      ]
+    }
+  ],
+  "endSeconds": 4
+}

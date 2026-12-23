@@ -1,5 +1,11 @@
 # MANNA — Changelog
 
+- Completed Spanish, Hebrew and Arabic trailers and screenshot galleries using real localized v7 game captures. All four trailers have clean title cards without hard-coded URLs or simulated install buttons. Corrected the Arabic raid and sanctuary preparation strings and localized tactical encounter title construction.
+
+- Recut the English promotional trailer to 24 seconds using eight genuine v7 gameplay and UI screenshots, the current logo, concise feature captions, and the original synthesized music motif. Reusable scene data and renderer prepared for Spanish, Hebrew and Arabic trailers.
+
+- Added eleven authentic v7 screenshot previews with swipe, arrow, keyboard and dot navigation, plus language-specific PWA manifests for English, Spanish, Hebrew and Arabic. Installed game URLs explicitly select the language, skipping the landing page.
+
 - Illustrated root landing with the original MANNA logo, gameplay screenshot, and four localized pages; web releases launch the game at `game.html`. Title-screen language selector removed (Settings remains available). Existing direct-play links, shared journeys, offline installation and packaged versions remain supported.
 
 ## v0.7.0 — v7 development build (22 December 2026)

@@ -827,7 +827,7 @@ function startSiegeAssault(foe, withStaff, muster){
   const menPerSquad = siegeMenPerSquad(1);
   const men = muster.total;
   beginSiege({
-    mode:'attack', title: cityName ? 'Assault on ' + cityName : 'Battle against ' + t(foe.name), subtitle: t(foe.name) + ' · ' + foe.scripture,
+    mode:'attack', title: cityName ? t('Assault on {name}',{name:t(cityName)}) : t('Battle against {name}',{name:t(foe.name)}), subtitle: t(foe.name) + ' · ' + foe.scripture,
     level, outpost:campRaid, practice:!!foe.practice, resultContext:{kind:'named',foe,men}, reserve: Math.round(siegeReserveForMen(men, 1)*(withStaff?1.35:1)), menPerSquad,
     site: state.foeCamp || CAMP, cityZone: !campRaid,
     seed: state.raidSeed * 3 + 101, bless: withStaff, muster

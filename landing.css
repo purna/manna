@@ -148,7 +148,7 @@ html[lang=he] h1{line-height:1.25}
 .gallery-heading{font-size:17px;letter-spacing:.04em;margin:0 4px 8px}
 .gallery-viewport{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-inline:contain;min-width:0;border-radius:9px;touch-action:pan-x pan-y}
 .gallery-viewport::-webkit-scrollbar{display:none}
-.gallery-slide{flex:0 0 100%;min-width:0;scroll-snap-align:start;scroll-snap-stop:always;margin:0;background:#21160e}
+.gallery-slide{flex:0 0 100%;min-width:0;scroll-snap-align:start;margin:0;background:#21160e}
 .gallery-slide a{display:block;cursor:zoom-in}
 .gallery-slide img{aspect-ratio:8 / 5;object-fit:contain;width:100%;height:auto;border-radius:7px 7px 0 0}
 .gallery-slide figcaption{min-height:42px;padding:8px 10px;text-align:center;color:var(--gold);font-size:18px;font-weight:600;display:grid;place-items:center}

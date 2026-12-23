@@ -1,0 +1,120 @@
+{
+  "language": "en",
+  "title": "Forty Years in the Wilderness",
+  "kicker": "An Exodus-inspired survival and strategy game",
+  "scenes": [
+    {
+      "image": "wilderness",
+      "seconds": 3.5,
+      "title": "Lead Israel for forty years",
+      "subtitle": "As Moses, guide the twelve tribes towards the Promised Land.",
+      "lead": [
+        "40",
+        "YEARS"
+      ],
+      "trail": [
+        "12",
+        "TRIBES"
+      ]
+    },
+    {
+      "image": "camp",
+      "seconds": 3,
+      "title": "Keep the camp alive",
+      "subtitle": "Manage health, morale, livestock, faith and camp order.",
+      "lead": [
+        "HEALTH",
+        "& MORALE"
+      ],
+      "trail": [
+        "FAITH",
+        "& ORDER"
+      ]
+    },
+    {
+      "image": "duties",
+      "seconds": 3,
+      "title": "Assign the daily work",
+      "subtitle": "Gather manna, water, wood and stone. Set the watch.",
+      "lead": [
+        "FOOD",
+        "& WATER"
+      ],
+      "trail": [
+        "WOOD",
+        "& STONE"
+      ]
+    },
+    {
+      "image": "map",
+      "seconds": 2.75,
+      "title": "Follow the Pillar",
+      "subtitle": "Travel between biblical stations, from Egypt towards the Jordan.",
+      "lead": [
+        "8",
+        "LANDMARKS"
+      ],
+      "trail": [
+        "MAP",
+        "& ROUTE"
+      ]
+    },
+    {
+      "image": "story",
+      "seconds": 2.75,
+      "title": "Make decisions that matter",
+      "subtitle": "Your choices affect tribal morale, faith and health.",
+      "lead": [
+        "CHOICES",
+        "MATTER"
+      ],
+      "trail": [
+        "FAITH",
+        "& HEALTH"
+      ]
+    },
+    {
+      "image": "judgement",
+      "seconds": 3,
+      "title": "Judge at the city gate",
+      "subtitle": "Hear disputes, weigh the evidence and apply the law of Moses.",
+      "lead": [
+        "EVIDENCE",
+        "& LAW"
+      ],
+      "trail": [
+        "613",
+        "LAWS"
+      ]
+    },
+    {
+      "image": "attack",
+      "seconds": 3,
+      "title": "Muster the companies",
+      "subtitle": "Commit Watch crews to playable tactical battles.",
+      "lead": [
+        "100",
+        "MEN / COMPANY"
+      ],
+      "trail": [
+        "WATCH",
+        "CREWS"
+      ]
+    },
+    {
+      "image": "defend",
+      "seconds": 3,
+      "title": "Protect the camp",
+      "subtitle": "Build, staff and upgrade defences to repel raiders.",
+      "lead": [
+        "SENTRY",
+        "POSTS"
+      ],
+      "trail": [
+        "WATCH",
+        "TOWERS"
+      ]
+    }
+  ],
+  "endSeconds": 4
+}

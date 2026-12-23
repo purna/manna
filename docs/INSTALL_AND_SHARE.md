@@ -2,6 +2,10 @@
 
 The canonical public language landing is **https://purna.github.io/manna/** and the source is **v7 (game version 0.7.0)**. The production build goes directly into `dist/`; the normal website, Chrome extension and Facebook Instant Games package all derive from that release.
 
+## Gameplay gallery
+
+The landing and language information pages include eleven actual v7 screenshots in `v7/assets/social/gallery/`. Each language page shows its own real in-game screenshots, with localized captions and gallery controls. Each 24-second trailer shows that same language and has a clean MANNA end card without a fixed URL or unclickable button. Use `node scripts/build-landing-gallery.mjs` to regenerate the shared gallery markup. No autoplay, and the images can be opened full-size.
+
 ## Share cards
 
 The screenshot cards use the captured gameplay image `promo/source/shot2.png` (from the December 16 game capture), with the original camp, Tabernacle, tents and Pillar of Cloud visible.

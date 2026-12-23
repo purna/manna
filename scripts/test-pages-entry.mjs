@@ -24,6 +24,15 @@ assert.ok(worker.includes("const GAME_SHELL = './game.html'"));
 for(const lang of ['en','es','he','ar']){
   assert.ok(landing.includes('href="'+lang+'.html"'));
   assert.ok(read(lang+'.html').includes('href="game.html?lang='+lang+'"'));
+  assert.ok(read(lang+'.html').includes('href="manifest-'+lang+'.webmanifest"'));
+  const suffix=lang==='en'?'':'-'+lang;
+  const localizedPage=read(lang+'.html');
+  assert.ok(localizedPage.includes('src="promo/manna-promo'+suffix+'.mp4"'));
+  assert.ok(localizedPage.includes('poster="promo/manna-promo'+suffix+'-poster.jpg"'));
+  assert.ok(existsSync(path.join(root,'dist','promo/manna-promo'+suffix+'.mp4')));
+  assert.ok(localizedPage.includes('src="assets/social/gallery/'+lang+'-wilderness.jpg"'));
+  assert.ok(cache.includes('./promo/manna-promo'+suffix+'-poster.jpg'));
+  assert.ok(!cache.includes('./promo/manna-promo'+suffix+'.mp4'));
   assert.ok(read('share-portrait'+(lang==='en'?'':'-'+lang)+'.html').includes('href="game.html?lang='+lang+'"'));
   assert.ok(cache.includes('./'+lang+'.html'));
   const localized=JSON.parse(read('manifest-'+lang+'.webmanifest'));
@@ -31,6 +40,7 @@ for(const lang of ['en','es','he','ar']){
   assert.ok(existsSync(path.join(root,'v7',lang+'.html')));
 }
 for(const file of ['index.html','game.html','landing.html','landing.css','landing-gallery.js','assets/graphics/ui/logo.svg','assets/social/gameplay-screenshot.jpg'])assert.ok(cache.includes('./'+file),file);
+for(const img of landing.matchAll(/src="(assets\/social\/gallery\/[^"]+)">?/g))assert.ok(cache.includes('./'+img[1]),img[1]);
 for(const file of cache)assert.ok(existsSync(path.join(root,'dist',file.split('?')[0])),file);
 assert.ok(existsSync(path.join(root,'v7','landing.html')));
 console.log('PASS: illustrated default entry, four language routes, legacy links, game shell, offline cache and versioned source previews.');

@@ -23,7 +23,7 @@
    index=(index+slides.length)%slides.length;
    const r=track.getBoundingClientRect(),s=slides[index].getBoundingClientRect();
    const dx=rtl()?s.right-r.right:s.left-r.left;
-   track.scrollBy({left:dx,behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+   track.scrollTo({left:track.scrollLeft+dx,behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
    mark(index);
   }
   gallery.querySelector('.gallery-prev').addEventListener('click',()=>show(active-1));

@@ -42,7 +42,10 @@ for (const file of pages) {
 cpSync(path.join(target,'index.html'),path.join(target,'landing.html')); // legacy promo URL
 writeFileSync(path.join(target,'landing.css'),localPaths(sourceHtml('landing.css')));
 cpSync(path.join(root,'landing-gallery.js'),path.join(target,'landing-gallery.js'));
-for (const file of ['promo/manna-promo.mp4','promo/manna-promo-poster.jpg']) {
+const trailerLocales=['','-es','-he','-ar'];
+const trailerPosters=trailerLocales.map(suffix=>'promo/manna-promo'+suffix+'-poster.jpg');
+const trailerVideos=trailerLocales.map(suffix=>'promo/manna-promo'+suffix+'.mp4');
+for (const file of [...trailerVideos,...trailerPosters]) {
   const destination = path.join(target,file);
   mkdirSync(path.dirname(destination), { recursive: true });
   cpSync(path.join(root,file),destination);
@@ -69,7 +72,7 @@ const workerPath=path.join(target,'sw.js');
 let worker=readFileSync(workerPath,'utf8');
 const oldRevision=worker.match(/const CACHE = 'manna-iso-([a-f0-9]+)'/)?.[1];
 if(!oldRevision)throw Error('Missing game cache revision');
-const extras=[...pages,'landing.html','landing.css','landing-gallery.js','promo/manna-promo-poster.jpg','game.html'];
+const extras=[...pages,'landing.html','landing.css','landing-gallery.js',...trailerPosters,'game.html'];
 const hash=createHash('sha256').update(oldRevision);
 for(const file of [...extras,'manifest.webmanifest',...localizedManifests,'share-portrait.html','share-portrait-es.html','share-portrait-he.html','share-portrait-ar.html'])hash.update(file).update(readFileSync(path.join(target,file)));
 const revision=hash.digest('hex').slice(0,12);

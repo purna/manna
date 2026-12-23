@@ -11,13 +11,14 @@ const labels={
 };
 const esc=s=>s.replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;');
 for(const file of ['index','en','es','he','ar']){
- const l=labels[file==='index'?'en':file];
+ const lang=file==='index'?'en':file;
+ const l=labels[lang],width=lang==='en'?1440:1280,height=lang==='en'?900:800;
  const html=`<!-- gameplay-gallery:start -->
     <section class="hero-shot gameplay-gallery" aria-label="${esc(l.title)}" data-gameplay-gallery>
       <h2 class="gallery-heading">${l.title}</h2>
       <div class="gallery-viewport" tabindex="0" aria-label="${esc(l.title)}">
         ${photos.map((name,i)=>`<figure class="gallery-slide" aria-label="${i+1} / ${photos.length}: ${esc(l.names[i])}">
-          <a href="v7/assets/social/gallery/en-${name}.jpg" target="_blank" rel="noopener" aria-label="${esc(l.names[i])}"><img src="v7/assets/social/gallery/en-${name}.jpg" width="1440" height="900" alt="${esc(l.names[i])}" ${i?'loading="lazy"':'fetchpriority="high"'}></a>
+          <a href="v7/assets/social/gallery/${lang}-${name}.jpg" target="_blank" rel="noopener" aria-label="${esc(l.names[i])}"><img src="v7/assets/social/gallery/${lang}-${name}.jpg" width="${width}" height="${height}" alt="${esc(l.names[i])}" ${i?'loading="lazy"':'fetchpriority="high"'}></a>
           <figcaption>${l.names[i]}</figcaption>
         </figure>`).join('\n        ')}
       </div>
@@ -28,7 +29,7 @@ for(const file of ['index','en','es','he','ar']){
         </div>
         <button type="button" class="gallery-arrow gallery-next" aria-label="${l.next}" title="${l.next}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       </div>
-      <p class="gallery-hint">${l.hint}${file==='index'||file==='en'?'':' '+l.sample}</p>
+      <p class="gallery-hint">${l.hint}</p>
     </section>
     <!-- gameplay-gallery:end -->`;
  const p=root+file+'.html';let source=readFileSync(p,'utf8');

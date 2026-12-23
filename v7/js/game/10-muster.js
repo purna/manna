@@ -364,6 +364,14 @@ function defenseBuildAvailability(stock=state,duty=state.watchDuty){
   return ['tower','sentry'].filter(kind=>
     storedDefenseRedeployCount(kind,duty)>0 || (remainingNewDefenseSlots(kind,duty)>0&&!missingMaterials(costOf(kind),stock).length));
 }
+// Stored sentries can be redeployed only with their required Watch crews.
+function musterStoredDefensePlan(duty=projectedWatchDuty()){
+  const tower=state.defenseStore?.tower||0,sentry=state.defenseStore?.sentry||0;
+  const levels=normalizeDefenseStoreLevels(state.defenseStore,state.defenseStoreLevels).sentry;
+  const required=deployedDefenseCrewCost()+levels.reduce((n,row)=>n+defenseCrewRequirement({kind:'sentry',level:row.level}),0);
+  return {stored:tower+sentry,ready:storedDefenseRedeployCount('tower',duty)+storedDefenseRedeployCount('sentry',duty),
+    watchShort:sentry&&!state.trial?Math.max(0,required-sentryPostLimit(duty)):0};
+}
 function buildingCapacity(kind,wood,stone,wool = 0){
   const stock = {wood,stone,wool};
   const cost = costOf(kind);
@@ -866,7 +874,7 @@ function renderRoleMuster(){
               (need.dry ? `<button type="button" data-water-choice="pray" ${supply.prayed?'disabled':''}>${t('Ask God for water')}</button>` : '') +
               `</div>` + (need.dry && supply.prayed ? `<small>${t('Water has already been provided at this halt. Seek fresh ground.')}</small>` : '')
           : '';
-        const defenseAction = need.place ? musterDefendShortcut() : '';
+        const defenseAction = (need.place ? musterDefendShortcut(!!need.stored) : '') + (need.watchShort ? '<button type="button" data-muster-watch>'+t('Assign Watch crews')+'</button>' : '');
         return `<div class="need-chip ${need.met ? 'met' : need.urgent ? 'short' : 'warn'}" data-need-card="${need.id}" tabindex="-1">` +
           `<div class="need-main"><div class="need-head"><span class="need-icon" aria-hidden="true">${needIcon(need.id)}</span><b>${need.label}</b><span class="need-state"><span class="need-flag" aria-hidden="true"></span><span class="need-copy">${need.text}</span></span></div>` +
           (need.note ? `<small class="need-note">${need.note}</small>` : '') +
@@ -1097,17 +1105,39 @@ function confirmDailyRoles(){
   saveGame();
 }
 
-function musterDefendShortcut(){
-  return '<button type="button" data-muster-defend>'+t(state.crewHarvest?.day===state.day?'Open Defend':'Begin day and open Defend')+'</button>';
+function musterDefendShortcut(stored=false){
+  const delivered=state.crewHarvest?.day===state.day;
+  const label=stored?(delivered?'Redeploy stored defenses':'Begin day and redeploy defenses'):(delivered?'Open Defend':'Begin day and open Defend');
+  return '<button type="button" data-muster-defend="'+(stored?'stored':'all')+'">'+t(label)+'</button>';
 }
-function musterOpenDefend(){
+function musterOpenDefend(stored=false){
   if(state.mode!=='roles'||state.trial)return;
-  const forecast=musterStoreProjection();
-  if(!defenseBuildAvailability(forecast.projected,projectedWatchDuty()).length)return;
+  const forecast=musterStoreProjection(),duty=projectedWatchDuty();
+  if(stored?!musterStoredDefensePlan(duty).ready:!defenseBuildAvailability(forecast.projected,duty).length)return;
   // Explicitly confirm the day's plan, exactly as Begin Day; no placement or payment.
   confirmDailyRoles();
   if(state.mode==='camp')closeCamp();
-  if(state.mode==='playing')setStage('raid');
+  if(state.mode==='playing'){
+    // Stage navigation normally toggles an existing dock closed. Reopen the
+    // Add tab directly if the player came here from that dock.
+    if(defenseDockOpen()&&!(typeof raiders!=='undefined'&&raiders.length))openDefendMenu();
+    else setStage('raid');
+  }
+}
+function musterOpenWatchAssignments(){
+  if(state.mode!=='roles'||state.trial)return;
+  musterView='overview';musterOverviewTab='tribes';musterTribeTab='work';
+  renderRoleMuster();
+  $('rolesOverlay').querySelector('.roles-body').scrollTop=0;
+  const detail=$('musterDetail');
+  const row=detail.querySelector('[data-mobile-role="watch"]');
+  if(row?.getClientRects().length){
+    row.scrollIntoView({block:'center'});row.tabIndex=-1;row.focus({preventScroll:true});
+  }else{
+    const list=detail.querySelector('.ov-list');
+    if(list?.dataset.role!=='watch')selectMusterRoleColumn('watch');
+    detail.querySelector('[data-role-head="watch"]')?.focus({preventScroll:true});
+  }
 }
 function sendReservedStoneToCamp(name){
   if(state.mode!=='roles'||state.trial||!TRIBES.some(tribe=>tribe.name===name))return;
@@ -1863,6 +1893,7 @@ function renderDefenseTools(){
     : t('No damaged defenses');
   const protection = tools.querySelector('[data-defense-tool="protection"]');
   protection.setAttribute('aria-pressed', String(showCampProtection));
+  $('defenseCoverageLegend').hidden=!showCampProtection;
   protection.querySelector('.defend-tool-head > span').textContent = showCampProtection ? t('Dim protection') : t('Highlight protection');
   protection.querySelector(':scope > span').textContent = t('Coverage rings are always shown here; highlight them to read each reach.');
   for (const button of tools.querySelectorAll('button[data-defense-tool]:not([data-defense-tool="watch"]):not([data-defense-tool="protection"])')){

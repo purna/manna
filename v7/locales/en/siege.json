@@ -255,5 +255,14 @@
   "Place {unit} here.": "Place {unit} here.",
   "Choose a marked gold tile.": "Choose a marked gold tile.",
   "Choose a unit, then place it on a marked gold tile. Green confirms placement; red means unavailable. Deploy at least one squad, then sound the trumpet to attack the {x}.": "Choose a unit, then place it on a marked gold tile. Green confirms placement; red means unavailable. Deploy at least one squad, then sound the trumpet to attack the {x}.",
-  "Stationed clans": "Stationed clans"
+  "Stationed clans": "Stationed clans",
+  "Battle replay": "Battle replay",
+  "Replay only — the battle result is unchanged.": "Replay only — the battle result is unchanged.",
+  "Replay timeline": "Replay timeline",
+  "Restart replay": "Restart replay",
+  "Focus action": "Focus action",
+  "Return to results": "Return to results",
+  "Replay battle": "Replay battle",
+  "Pause replay": "Pause replay",
+  "Resume replay": "Resume replay"
 }

@@ -674,3 +674,7 @@ v5 uses authored camp tents, market stalls, towers and Tabernacle assets. Raider
 - Population growth now expands the symbolic settlement radius, tent count, crew capacity and defense capacity. Sentries support levels 1–4; each level requires one assigned Watch crew, and excess staffed clans muster into tactical field squads. Campaign raids are seeded for intermittent nights instead of mandatory post-report daytime attacks.
 
 - Mobile defense planning uses a short, collapsible dock with Add defenses, Controls and Overview tabs. Selecting a placement/upgrade/repair tool clears the dock from the field until confirmation or touch cancellation. The survival chevron also collapses Gathered today.
+
+- Stored-defense warnings link to the Add defenses tab after confirming the crew plan; if sentry redeployment lacks Watch crews, they show the exact shortage and jump to Watch assignments without ending the muster.
+
+- Highlight protection draws terrain-projected, fixed-pixel contrasting coverage outlines, dashed inactive ranges, center markers and readable distance tags with a compact legend.

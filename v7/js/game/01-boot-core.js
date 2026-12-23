@@ -554,6 +554,7 @@ function musterNeeds(){
   });
   const storeT = state.defenseStore?.tower || 0, storeS = state.defenseStore?.sentry || 0;
   const storedDefenses = storeT + storeS;
+  const storePlan=musterStoredDefensePlan();
   const readyNow = defenseBuildAvailability(state);
   const readyAfter = defenseBuildAvailability({wood:(state.wood||0)+contributions.wood,stone:(state.stone||0)+contributions.stone},typeof projectedWatchDuty==='function'?projectedWatchDuty():state.watchDuty);
   const names = list => list.map(k=>t(BUILD_LABELS[k])).join(' · ');
@@ -563,8 +564,9 @@ function musterNeeds(){
       : readyNow.length ? t('Gathered materials ready: {list}',{list:names(readyNow)})
       : readyAfter.length ? t('Ready after crew delivery: {list}',{list:names(readyAfter)})
       : t('Gather wood and stone for camp defenses.'),
-    note: t('Use Defend to select a tool, then place it on the scene. New structures spend materials only when placed; stored defenses are already paid for.'),
-    place: readyAfter.length>0, crews: 0,
+    note: t('Use Defend to select a tool, then place it on the scene. New structures spend materials only when placed; stored defenses are already paid for.')+
+      (storePlan.watchShort?' '+t('Assign {n} more Watch crews to redeploy all stored sentry posts.',{n:storePlan.watchShort}):''),
+    place: storedDefenses?storePlan.ready>0:readyAfter.length>0, stored:storedDefenses,watchShort:storePlan.watchShort, crews: 0,
     met: !storedDefenses,
     urgent: !!storedDefenses
   });

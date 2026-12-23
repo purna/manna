@@ -342,5 +342,12 @@
   "{n} more Watch crews": "{n} cuadrillas de vigilancia más",
   "Watch crews required at this level: {n}": "Cuadrillas de vigilancia necesarias en este nivel: {n}",
   "Sentry posts: {n} · defense crews needed: {used}/{limit}": "Puestos de centinela: {n} · cuadrillas de defensa necesarias: {used}/{limit}",
-  "of {n} approaches.": "de {n} accesos."
+  "of {n} approaches.": "de {n} accesos.",
+  "Assign Watch crews": "Asignar cuadrillas de guardia",
+  "Redeploy stored defenses": "Desplegar defensas almacenadas",
+  "Begin day and redeploy defenses": "Comenzar el día y desplegar defensas",
+  "Assign {n} more Watch crews to redeploy all stored sentry posts.": "Asigna {n} cuadrillas de guardia más para desplegar todos los puestos de centinela almacenados.",
+  "Protection ranges": "Alcances de protección",
+  "Damaged": "Dañada",
+  "Unstaffed": "Sin guardia"
 }

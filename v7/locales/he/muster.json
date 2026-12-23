@@ -342,5 +342,12 @@
   "{n} more Watch crews": "עוד {n} צוותי שמירה",
   "Watch crews required at this level: {n}": "צוותי שמירה נדרשים בדרגה זו: {n}",
   "Sentry posts: {n} · defense crews needed: {used}/{limit}": "עמדות שמירה: {n} · צוותים דרושים: {used}/{limit}",
-  "of {n} approaches.": "מתוך {n} כיווני גישה."
+  "of {n} approaches.": "מתוך {n} כיווני גישה.",
+  "Assign Watch crews": "הקצאת צוותי שמירה",
+  "Redeploy stored defenses": "פריסת הגנות מאוחסנות",
+  "Begin day and redeploy defenses": "התחלת היום ופריסת הגנות",
+  "Assign {n} more Watch crews to redeploy all stored sentry posts.": "הקצו עוד {n} צוותי שמירה כדי לפרוס את כל עמדות השמירה המאוחסנות.",
+  "Protection ranges": "טווחי הגנה",
+  "Damaged": "פגוע",
+  "Unstaffed": "ללא צוות"
 }

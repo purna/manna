@@ -248,3 +248,31 @@ test('construction forecast offers a deliberate shortcut to Defend without placi
   assert.equal(state.stone,6);
   assert.equal(state.roleDay,state.day);
 });
+
+test('stored defenses link only to deployable pieces and expose the missing Watch requirement',()=>{
+  const {ctx,state,$}=setup(),stages=[];
+  state.defenseStore={tower:0,sentry:2};
+  state.defenseStoreLevels={tower:[],sentry:[{level:1},{level:2}]};
+  state.wood=20;state.stone=20;
+  ctx.setStage=stage=>stages.push(stage);
+  ctx.closeCamp=()=>{state.mode='playing'};
+  ctx.musterNeeds=()=>{const plan=ctx.musterStoredDefensePlan();return [{id:'defend',label:'Camp defenses',text:'Stored defenses',met:false,urgent:true,crews:0,place:plan.ready>0,stored:plan.stored,watchShort:plan.watchShort}]};
+  ctx.openDailyRoles(true);
+  assert.equal(ctx.musterStoredDefensePlan().ready,0);
+  assert.equal(ctx.musterStoredDefensePlan().watchShort,3);
+  assert.match($('roleNeeds').innerHTML,/data-muster-watch/);
+  assert.doesNotMatch($('roleNeeds').innerHTML,/data-muster-defend/);
+  ctx.musterOpenDefend(true);
+  assert.equal(state.mode,'roles');
+  assert.deepEqual(stages,[]);
+  ctx.adjustRole('Dan','watch',1);
+  assert.equal(ctx.musterStoredDefensePlan().ready,1);
+  assert.equal(ctx.musterStoredDefensePlan().watchShort,2);
+  assert.match($('roleNeeds').innerHTML,/data-muster-defend="stored"/);
+  assert.match($('roleNeeds').innerHTML,/Begin day and redeploy defenses/);
+  assert.match($('roleNeeds').innerHTML,/data-muster-watch/);
+  ctx.musterOpenDefend(true);
+  assert.deepEqual(stages,['raid']);
+  assert.equal(state.defenseStore.sentry,2);
+  assert.equal(state.wood,20);
+});

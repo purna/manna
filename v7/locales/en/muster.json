@@ -333,5 +333,12 @@
   "{n} more Watch crews": "{n} more Watch crews",
   "Watch crews required at this level: {n}": "Watch crews required at this level: {n}",
   "Sentry posts: {n} · defense crews needed: {used}/{limit}": "Sentry posts: {n} · defense crews needed: {used}/{limit}",
-  "of {n} approaches.": "of {n} approaches."
+  "of {n} approaches.": "of {n} approaches.",
+  "Assign Watch crews": "Assign Watch crews",
+  "Redeploy stored defenses": "Redeploy stored defenses",
+  "Begin day and redeploy defenses": "Begin day and redeploy defenses",
+  "Assign {n} more Watch crews to redeploy all stored sentry posts.": "Assign {n} more Watch crews to redeploy all stored sentry posts.",
+  "Protection ranges": "Protection ranges",
+  "Damaged": "Damaged",
+  "Unstaffed": "Unstaffed"
 }

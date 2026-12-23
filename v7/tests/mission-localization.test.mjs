@@ -158,3 +158,36 @@ test('map article renderer shows clear bilingual biblical summaries and route en
     assert.equal(halt.summary,article.summary,halt.id);
   }
 });
+
+
+test('the completed pre-game stations provide detailed accounts and locale-appropriate Bible links',async()=>{
+  const {ctx}=await setup(),loc=json('js/lore/locations.json');
+  ctx.LORE={intro:loc.intro,byId:Object.fromEntries(loc.locations.map(row=>['loc:'+row.id,row]))};
+  vm.runInContext(part('15-hud','function loreArticleHTML','function renderMapInfo'),ctx);
+  const refs=[['Exodus 1:11','Exodus 12:31-39','Numbers 33:3-5'],['Exodus 12:37-39','Exodus 13:20','Numbers 33:5-6'],['Exodus 13:17-22','Numbers 33:6-7'],['Exodus 14:1-31','Numbers 33:7-8']];
+  const versions={en:'KJV',es:'RVA',ar:'AVD'};
+  for(const lang of ['en','es','he','ar']){
+    await vm.runInContext("I18N.setLocale('"+lang+"')",ctx);
+    for(const [index,row] of loc.locations.slice(0,4).entries()){
+      const html=vm.runInContext("loreArticleHTML('loc:"+row.id+"',false)",ctx);
+      const links=[...html.matchAll(/href="([^"]+)" target="_blank" rel="noopener noreferrer"/g)].map(m=>new URL(m[1].replace(/&amp;/g,'&')));
+      assert.equal(links.length,refs[index].length,row.id+' / '+lang);
+      links.forEach((link,i)=>{
+        if(lang==='he'){
+          assert.equal(link.hostname,'www.sefaria.org');
+          assert.equal(link.pathname,'/'+refs[index][i].replace(' ','.').replace(':','.'));
+          assert.equal(link.searchParams.get('lang'),'he');
+        }else{
+          assert.equal(link.hostname,'www.biblegateway.com');
+          assert.equal(link.searchParams.get('search'),refs[index][i]);
+          assert.equal(link.searchParams.get('version'),versions[lang]);
+        }
+      });
+      const history=vm.runInContext('t('+JSON.stringify(row.history)+')',ctx);
+      assert.ok(html.includes(history)&&history.length>100,row.id+' / '+lang);
+      if(lang!=='en')assert.notEqual(history,row.history);
+      assert.doesNotMatch(html,/data-lore-back/);
+      assert.match(html,/mi-scripture-links/);
+    }
+  }
+});

@@ -316,3 +316,30 @@ html[dir=rtl] .map-tooltip{direction:rtl}
 
 /* A little more height for geographic labels on narrow phones. */
 @media(max-width:560px){#mapWrap[data-region="route"] #mapCanvas{aspect-ratio:6/5}}
+
+/* Keep the journey sheet a single vertical scroller. The stop-list grid
+   must be allowed to shrink below the min-content width of its labels. */
+.map-sheet .map-body{overflow-x:hidden}
+#mapStopsLabel:not([hidden]){grid-template-columns:minmax(0,1fr);min-width:0}
+#mapStopList,.map-stop,.map-info,.map-chart,.map-sidebar{min-width:0;max-width:100%}
+#mapRegions{grid-template-columns:repeat(2,minmax(0,1fr))}
+#mapRegions button,#mapRegions button span,.map-info .mi-chip,.map-info button{min-width:0;max-width:100%;overflow-wrap:anywhere}
+.map-info{overflow-wrap:anywhere}
+#mapLegend ul,#mapLegend li,#mapLegend li span{min-width:0;max-width:100%;overflow-wrap:anywhere}
+@media(max-width:860px){
+  .map-body{grid-template-columns:minmax(0,1fr)}
+  #mapStopList .map-stop{flex-wrap:wrap;gap:3px 8px}
+  #mapStopList .map-stop b{flex:1 1 100%;white-space:normal;overflow-wrap:anywhere}
+  #mapStopList .map-stop small,#mapStopList .map-stop .map-stop-more{max-width:100%;min-width:0;overflow-wrap:anywhere}
+}
+/* The alternate large-text layout scrolls the sheet instead of the body. */
+html:is([data-text-size="120"],[data-text-size="140"]) .map-sheet{overflow-x:hidden}
+
+/* Completed pre-game stations use a compact tick rather than a long badge;
+   their purple numbered marker continues to distinguish recorded history. */
+.jm-row .jm-historical-check{display:inline-flex;align-items:center;justify-content:center;flex:none;margin-inline-start:auto;width:26px;height:26px;border-radius:50%;color:#c8df96;background:#9dbb7418;border:1px solid #9dbb7455;align-self:center}
+.jm-historical-check svg{width:17px;height:17px}
+.lore-article .mi-scripture-links{margin-top:12px}
+.mi-scripture-links>div:last-child{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.mi-scripture-links a{display:inline-flex;align-items:center;min-width:0;max-width:100%;padding:6px 9px;border-radius:7px;border:1px solid #9dbb7455;background:#9dbb7415;color:#d4e8b3;font-size:calc(12px * var(--manna-text-scale,1));line-height:1.35;overflow-wrap:anywhere;text-decoration:underline;touch-action:manipulation}
+.mi-scripture-links a:hover,.mi-scripture-links a:focus-visible{background:#9dbb742e;color:#f6e9d0;outline:2px solid #9dbb74;outline-offset:-2px}

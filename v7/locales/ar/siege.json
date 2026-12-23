@@ -255,5 +255,14 @@
   "Place {unit} here.": "ضع {unit} هنا.",
   "Choose a marked gold tile.": "اختر مربعًا ذهبيًا محددًا.",
   "Choose a unit, then place it on a marked gold tile. Green confirms placement; red means unavailable. Deploy at least one squad, then sound the trumpet to attack the {x}.": "اختر وحدة وضعها على مربع ذهبي محدد. الأخضر يعني أن النشر ممكن، والأحمر يعني أنه غير متاح. انشر فرقة واحدة على الأقل، ثم انفخ في البوق لمهاجمة {x}.",
-  "Stationed clans": "العشائر المتمركزة"
+  "Stationed clans": "العشائر المتمركزة",
+  "Battle replay": "إعادة عرض المعركة",
+  "Replay only — the battle result is unchanged.": "عرض فقط — لا تتغير نتيجة المعركة.",
+  "Replay timeline": "الخط الزمني للإعادة",
+  "Restart replay": "إعادة العرض من البداية",
+  "Focus action": "التركيز على الحدث",
+  "Return to results": "العودة إلى النتائج",
+  "Replay battle": "إعادة عرض المعركة",
+  "Pause replay": "إيقاف الإعادة مؤقتًا",
+  "Resume replay": "متابعة الإعادة"
 }

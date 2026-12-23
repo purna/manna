@@ -255,5 +255,14 @@
   "Place {unit} here.": "Coloca {unit} aquí.",
   "Choose a marked gold tile.": "Elige una casilla dorada marcada.",
   "Choose a unit, then place it on a marked gold tile. Green confirms placement; red means unavailable. Deploy at least one squad, then sound the trumpet to attack the {x}.": "Elige una unidad y colócala en una casilla dorada marcada. El verde confirma la colocación; el rojo indica que no está disponible. Despliega al menos una escuadra y toca la trompeta para atacar {x}.",
-  "Stationed clans": "Clanes destacados"
+  "Stationed clans": "Clanes destacados",
+  "Battle replay": "Repetición de la batalla",
+  "Replay only — the battle result is unchanged.": "Solo repetición: el resultado de la batalla no cambia.",
+  "Replay timeline": "Línea de tiempo de la repetición",
+  "Restart replay": "Reiniciar repetición",
+  "Focus action": "Centrar la acción",
+  "Return to results": "Volver a los resultados",
+  "Replay battle": "Repetir batalla",
+  "Pause replay": "Pausar repetición",
+  "Resume replay": "Reanudar repetición"
 }

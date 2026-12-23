@@ -77,7 +77,7 @@ test('geographic route reveals only the current story timeline without falsely c
   assert.ok(pins.every((p,i)=>pins.slice(0,i).every(q=>Math.hypot(p.x-q.x,p.y-q.y)>p.r+q.r-2)));
   const box={innerHTML:''};f.ctx.box=box;f.run('renderJourneyStations(box,true)');
   assert.equal((box.innerHTML.match(/data-route-station=/g)||[]).length,12);
-  assert.match(box.innerHTML,/Rameses/);assert.equal((box.innerHTML.match(/Before the game/g)||[]).length,4);assert.ok(pins.slice(0,4).every(p=>p.row.historical&&!p.row.reached&&!p.row.next));assert.doesNotMatch(box.innerHTML,/Plains of Moab/);
+  assert.match(box.innerHTML,/Rameses/);assert.equal((box.innerHTML.match(/class="jm-historical-check"/g)||[]).length,4);assert.doesNotMatch(box.innerHTML,/Before the game/);assert.ok(pins.slice(0,4).every(p=>p.row.historical&&!p.row.reached&&!p.row.next));assert.doesNotMatch(box.innerHTML,/Plains of Moab/);
   assert.equal((box.innerHTML.match(/is-visited/g)||[]).length,1);
   f.run("mapRouteMode='traditional'");
   const alt=f.run('renderJourneyMap()');

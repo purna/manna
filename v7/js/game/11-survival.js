@@ -376,7 +376,10 @@ function renderJourneyStations(box = $('journeyStations'), interactive = false, 
     const cls=row.historical?'is-historical':row.reached?'is-visited':row.next?'is-next':'is-ahead';
     const tag=interactive?'button':'div';
     const action=interactive?` type="button" data-route-station="${row.atlasOrder-1}" aria-pressed="${selected===row.atlasOrder-1}"`:'';
-    return `<${tag} class="jm-row ${cls}"${action}><b><span class="jm-number">${row.atlasOrder}</span> ${t(row.name)}</b><span class="jm-status">${t(journeyAtlasStatus(row))}</span></${tag}>`;
+    const status=row.historical
+      ? `<span class="jm-historical-check" role="img" aria-label="${t('Historical journey completed')}" title="${t('Historical journey completed')}"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5 12 5 5 9-10" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>`
+      : `<span class="jm-status">${t(journeyAtlasStatus(row))}</span>`;
+    return `<${tag} class="jm-row ${cls}"${action}><b><span class="jm-number">${row.atlasOrder}</span> ${t(row.name)}</b>${status}</${tag}>`;
   }).join('');
 }
 

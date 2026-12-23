@@ -342,5 +342,12 @@
   "{n} more Watch crews": "{n} فرق حراسة إضافية",
   "Watch crews required at this level: {n}": "فرق الحراسة المطلوبة لهذا المستوى: {n}",
   "Sentry posts: {n} · defense crews needed: {used}/{limit}": "نقاط الحراسة: {n} · فرق الدفاع المطلوبة: {used}/{limit}",
-  "of {n} approaches.": "من أصل {n} مداخل."
+  "of {n} approaches.": "من أصل {n} مداخل.",
+  "Assign Watch crews": "تعيين فرق الحراسة",
+  "Redeploy stored defenses": "إعادة نشر الدفاعات المخزّنة",
+  "Begin day and redeploy defenses": "بدء اليوم وإعادة نشر الدفاعات",
+  "Assign {n} more Watch crews to redeploy all stored sentry posts.": "عيّن {n} فرق حراسة إضافية لإعادة نشر جميع نقاط الحراسة المخزّنة.",
+  "Protection ranges": "نطاقات الحماية",
+  "Damaged": "متضرّرة",
+  "Unstaffed": "بلا حراسة"
 }

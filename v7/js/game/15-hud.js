@@ -1443,12 +1443,27 @@ function drawMap(){
 }
 
 /* Tap a pin: the card beneath the chart retells that place's story. */
-function loreArticleHTML(key){
+function loreArticleHTML(key, showBack=true){
   const art = key === 'halts'
     ? { name:'The halts of Israel', scripture:'Numbers 33:1-49',
         summary:LORE.intro, history:'The roll of the journeys is the plainest record in the Bible: station after station, forty years measured in place names. The places you have reached gather their own accounts here as the pillar leads the camp through them.' }
     : LORE.byId[key] || null;
   if (!art) return '';
+  // These four stops happened before playable wilderness travel. Their
+  // references are separate links, not a new mission or a claim of a visit.
+  const historical=['loc:rameses','loc:succoth','loc:etham','loc:pihahirot'].includes(key);
+  const locale=typeof I18N==='undefined'?'en':I18N.locale;
+  let book='';
+  const passages=historical?art.scripture.split(';').map(part=>{
+    const match=part.trim().match(/^(?:(Exodus|Numbers) )?(\d+:\d+(?:-\d+)?)$/);
+    if(!match)return '';
+    if(match[1])book=match[1];
+    if(!book)return '';
+    const ref=book+' '+match[2],label=t(book)+' '+match[2];
+    const href=locale==='he'?'https://www.sefaria.org/'+book+'.'+match[2].replace(':','.')+'?lang=he':
+      'https://www.biblegateway.com/passage/?search='+encodeURIComponent(ref)+'&amp;version='+({es:'RVA',ar:'AVD'}[locale]||'KJV');
+    return `<a href="${href}" target="_blank" rel="noopener noreferrer"><bdi>${label}</bdi></a>`;
+  }).filter(Boolean).join(''):'';
   return `<div class="lore-article">` +
     `<div class="mi-kicker">${t(art.scripture || 'The wilderness')}</div>` +
     `<h4>${t(art.name)}</h4>` +
@@ -1456,7 +1471,8 @@ function loreArticleHTML(key){
     `<div class="mi-title">${t('Bible summary (not a direct quotation)')}</div>` +
     (art.summary ? `<p><b>${t(art.summary)}</b></p>` : '') +
     `<p>${t(art.history || '')}</p>` +
-    `<button class="mi-back" data-lore-back="1">${t('Back')}</button>` +
+    (passages?`<div class="mi-scripture-links"><div class="mi-title">${t('Read the Bible passages')}</div><div>${passages}</div></div>`:'') +
+    (showBack?`<button class="mi-back" data-lore-back="1">${t('Back')}</button>`:'') +
   `</div>`;
 }
 function renderMapInfo(){
@@ -1482,8 +1498,7 @@ function renderMapInfo(){
     }
     if(row.historical){
       const key='loc:'+row.historyId, article=LORE.byId[key];
-      box.innerHTML=`<div class="mi-kicker">${t(article?.scripture||'Numbers 33:1-49')} · ${row.atlasOrder}/42</div><h4>${t(row.name)}</h4><div class="mi-title">${t('Before the game')}</div><p>${t(article?.summary||row.halt?.summary||'')}</p>`+
-        (article?`<button class="mi-more" data-lore="${key}">${t('Read more')}</button>`:'')+
+      box.innerHTML=(article?loreArticleHTML(key,false):`<h4>${t(row.name)}</h4><p>${t(row.halt?.summary||'')}</p>`)+
         `<div class="mi-visit">${t('Historical prologue — no game task or reward.')}</div>`;
       return;
     }

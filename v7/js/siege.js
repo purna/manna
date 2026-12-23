@@ -9,6 +9,7 @@
 if (typeof document === 'undefined' || typeof window === 'undefined') return;
 if (!window.THREE) { console.error('siege: three.js must load first'); return; }
 let opts = null, onEnd = null, ended = false, running = false, raf = 0;
+let battleFrames=[],battleIds=new WeakMap(),nextBattleId=1,replay=null;
 (function ensureDom() {
   if (document.getElementById('siegeOverlay')) return;
   const css = document.createElement('style');
@@ -79,7 +80,24 @@ let opts = null, onEnd = null, ended = false, running = false, raf = 0;
 #siegeOverlay #sgTopTools #mt{width:34px;height:34px;padding:6px;display:grid;place-items:center;background:#382517;border:1px solid #8d6b39;border-radius:8px;color:#f2cc6b;cursor:pointer}
 #siegeOverlay #sgTopTools #mt:hover{border-color:#e8b84a;background:#513719}
 #siegeOverlay #sgTopTools #mt svg{width:19px;height:19px}
-#siegeOverlay #cb{right:auto;left:12px;bottom:14px;z-index:3}
+#siegeOverlay #cb{right:auto;left:12px;bottom:14px;z-index:3;--sg-circle:40px}
+#siegeOverlay #cb .sg-view-control{width:var(--sg-circle);height:var(--sg-circle);min-width:var(--sg-circle);min-height:var(--sg-circle);max-width:var(--sg-circle);max-height:var(--sg-circle);flex:0 0 var(--sg-circle);aspect-ratio:1;border-radius:50%;padding:0}
+#siegeOverlay #cb .sg-view-control svg{width:19px;height:19px}
+#sgReplay{position:absolute;top:10px;left:10px;right:10px;z-index:6;max-width:590px;margin-inline:auto;padding:9px 12px;background:#251910f4;border:1px solid #b88d47;border-radius:10px;box-shadow:0 5px 14px #0007}
+#sgReplay[hidden]{display:none}
+#sgReplay header{display:flex;justify-content:space-between;align-items:center;gap:8px;font:700 15px Cinzel,Georgia,serif;color:#ffe3a0}
+#sgReplay small{display:block;color:#d9c5a2;font-size:12px;margin:3px 0}
+#sgReplayTime{font-family:Georgia,serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+#sgReplaySeek{width:100%;height:24px;accent-color:#e8b84a;touch-action:pan-x;display:block;margin:4px 0}
+#sgReplay .sg-replay-actions{display:flex;flex-wrap:wrap;gap:5px}
+#sgReplay .sg-replay-actions button{flex:1 1 auto;min-height:40px;padding:5px 8px;font-size:13px}
+#siegeOverlay.replay-open #sgTopTools{display:none}
+#siegeOverlay.replay-open #sgStage{inset:0}
+#siegeOverlay.replay-open #pn{display:none}
+#siegeOverlay.replay-open #cb{bottom:10px}
+#siegeOverlay.replay-open #sgHud{bottom:14px}
+#siegeOverlay.outcome-open .sg-actions button{flex:1 1 128px}
+
 #siegeOverlay .sg-view-control[aria-pressed="false"]{background:linear-gradient(135deg,#ddc694,#b59560);color:#624927}
 #siegeOverlay #sgTopTools #mt[aria-pressed="false"]{color:#bfa888;background:#2d2016}
 #mt[aria-pressed="true"] .sg-muted,#mt[aria-pressed="false"] .sg-audible{display:none}
@@ -110,17 +128,22 @@ let opts = null, onEnd = null, ended = false, running = false, raf = 0;
 @media(max-width:740px),(max-height:500px) and (orientation:portrait){
   #sgStage{inset:0 0 46%}
   #sgHud{left:8px;right:8px;bottom:88px;font-size:12px}
-  #siegeOverlay.attack-view #sgHud{bottom:48px}
+  #siegeOverlay.attack-view #sgHud{bottom:56px}
+  #siegeOverlay.replay-open #sgHud{bottom:104px}
+  #siegeOverlay.replay-open.attack-view #sgHud{bottom:56px}
   #sgLog li:nth-child(n+4){display:none}
   #siegeOverlay #pn{inset:54% 0 0;width:auto;border-left:0;border-top:1px solid #9e783d}
   #siegeOverlay #sgTopTools{right:8px;top:8px}
-  #siegeOverlay #cb{bottom:calc(46% + 8px);left:8px;flex-direction:row;flex-wrap:wrap;max-width:75vw}
+  #siegeOverlay #cb{bottom:calc(46% + 8px);left:8px;flex-direction:row;flex-wrap:wrap;gap:4px;max-width:calc(100vw - 16px);--sg-circle:44px}
+  #siegeOverlay #sgReplay{top:8px;left:8px;right:8px;padding:7px 9px}
+  #sgReplay .sg-replay-actions button{min-height:44px;font-size:12px}
   #siegeOverlay .sg-roster{grid-template-columns:repeat(3,minmax(0,1fr))}
   #siegeOverlay.panel-closed #cb{bottom:8px}
   /* Outcome needs more room than the live controls; the field stays visible. */
   #siegeOverlay.outcome-open #sgStage{inset:0 0 62%}
   #siegeOverlay.outcome-open #pn{inset:38% 0 0}
   #siegeOverlay.outcome-open #cb{bottom:calc(62% + 8px)}
+  #siegeOverlay.replay-open #cb{bottom:8px}
   #siegeOverlay.outcome-open .sg-outcome-report{gap:6px;margin:8px 0}
   #siegeOverlay.outcome-open .sg-outcome-row{padding:4px 0}
   #siegeOverlay.outcome-open .sg-outcome-group{padding:7px 10px}
@@ -146,6 +169,17 @@ let opts = null, onEnd = null, ended = false, running = false, raf = 0;
   </div>
 </div>
 <div id="pn"></div>
+<section id="sgReplay" hidden aria-label="${t('Battle replay')}" data-i18n-aria="Battle replay">
+  <header><span data-i18n="Battle replay">${t('Battle replay')}</span><span id="sgReplayTime" dir="ltr"></span></header>
+  <small data-i18n="Replay only — the battle result is unchanged.">${t('Replay only — the battle result is unchanged.')}</small>
+  <input type="range" id="sgReplaySeek" min="0" max="0" step=".05" value="0" aria-label="${t('Replay timeline')}" data-i18n-aria="Replay timeline">
+  <div class="sg-replay-actions">
+    <button type="button" id="sgReplayPlay">${t('Pause')}</button>
+    <button type="button" id="sgReplayRestart" data-i18n="Restart replay">${t('Restart replay')}</button>
+    <button type="button" id="sgReplayFocus" data-i18n="Focus action">${t('Focus action')}</button>
+    <button type="button" id="sgReplayReturn" class="go" data-i18n="Return to results">${t('Return to results')}</button>
+  </div>
+</section>
 <div id="toast"></div>
 <div id="bn"></div>
 
@@ -205,7 +239,26 @@ let WA=.4,WS=1;function newWind(){WA=Math.random()*PI*2;WS=.6+Math.random()*1.1;
 let snd=()=>{},ev=()=>{};
 const tentSum=(s,A)=>s.bl.reduce((a,b)=>a+(b.t=="tent"&&b.hp>0?A[b.lv]:0),0);
 function rg(s){s.g=[];s.fb=[];s.lad=[];s.bl.forEach(b=>{if(b.hp>0&&S[b.t].blk&&!(b.sentry&&b.lv===1)&&!(b.ladder>0))s.g[b.x+b.y*N]=b;if(b.ladder>0&&b.hp>0)s.lad[b.x+b.y*N]=b.bridge?2:1;if(b.t=="firebreak"&&!b.dead)s.fb[b.x+b.y*N]=1})}
-function newSim(bl,sq,mode,res){G.sim={bl,sq,arr:[],dust:[],t:0,go:mode=="defend",paused:false,over:false,mode,res,log:[],waves:[],dirty:1,np:0,alert:0,txt:"",warn:null,stolen:0,contact:0,ai:0,k:0,total:bl.reduce((a,b)=>a+(b.loot||0),0)};rg(G.sim);G.sel=null;
+/* Snapshot only visual scalar state (never path fields, cargo pointers or
+   campaign objects). Replay is a recording of the original battle, not a rerun. */
+function replayId(o){if(!battleIds.has(o))battleIds.set(o,nextBattleId++);return battleIds.get(o)}
+function replayFields(o){
+ const copy={};for(const [key,value] of Object.entries(o)){
+  if(value==null||['number','boolean','string'].includes(typeof value))copy[key]=value;
+  else if(Array.isArray(value)&&value.length<=4&&value.every(v=>typeof v==='number'))copy[key]=value.slice();
+ }return copy;
+}
+function captureBattleFrame(s,force=false){
+ if(!s||replay||(!s.go&&!force))return;
+ const last=battleFrames[battleFrames.length-1];
+ if(!force&&last&&s.t-last.t<.2-1e-5)return;
+ const frame={t:s.t,bl:s.bl.map(b=>({id:replayId(b),...replayFields(b)})),sq:s.sq.map(q=>({id:replayId(q),...replayFields(q)})),
+  arr:s.arr.slice(0,90).map(replayFields),dust:s.dust.slice(0,45).map(replayFields),log:s.log.slice(0,5),
+  storm:!!s.storm,warn:s.warn,wind:[WA,WS],res:s.res};
+ if(last&&Math.abs(last.t-s.t)<1e-6)battleFrames[battleFrames.length-1]=frame;
+ else battleFrames.push(frame);
+}
+function newSim(bl,sq,mode,res){battleFrames=[];battleIds=new WeakMap();nextBattleId=1;G.sim={bl,sq,arr:[],dust:[],t:0,go:mode=="defend",paused:false,over:false,mode,res,log:[],waves:[],dirty:1,np:0,alert:0,txt:"",warn:null,stolen:0,contact:0,ai:0,k:0,total:bl.reduce((a,b)=>a+(b.loot||0),0)};rg(G.sim);G.sel=null;
  if(mode==="attack"){
   const objective=bl.find(b=>b.t==="palace");
   G.sim.pf=fld(G.sim,objective?.x??C,objective?.y??C);
@@ -246,7 +299,7 @@ function march(s,q,dt){if(q.docked)return 2;const D=q.ot?q.of:(q.adv?s.pf:null);
  const bd=s.g[bi];if(bd&&bi!=x+y*N){q.fa=Math.atan2(bd.x+.5-q.x,bd.y+.5-q.y);if(q.t=="siege"&&bd.t=="wall"){q.fa=Math.atan2(bd.x+.5-q.x,bd.y+.5-q.y);q.pl=(q.pl||0)+dt;if(q.pl>=3){q.docked=1;bd.ladder=30;bd.bridge=1;bd.bq=q;bd.ld=[q.x-bd.x-.5,q.y-bd.y-.5];s.dirty=1;
   const dx=bd.x+.5-q.x,dy=bd.y+.5-q.y,sx=Math.abs(dx)>=Math.abs(dy)?[Math.sign(dx),0]:[0,Math.sign(dy)],tr=mkq("A","sword",bd.x+sx[0]+.5,bd.y+sx[1]+.5);tr.hp=tr.max=SQ*30*.85;tr.adv=true;s.sq.push(tr);s.dockN=(s.dockN||0)+1;say(t("🏰 A siege tower docks, troops pour over the wall!"))}return 2}
  if(q.t=="ladder"&&bd.t=="wall"){q.pl=(q.pl||0)+dt;if(q.pl>=2){q.pl=0;bd.ladder=14;bd.ld=[q.x-bd.x-.5,q.y-bd.y-.5];s.dirty=1;say(t("🪜 Ladders are up against the wall!"))}return 2}bd.hp-=nn(q)*T[q.t].d*BM[q.t]*dt;if(bd.t=="tent"&&!(bd.fire>0)&&q.side=="A"&&Math.random()<.8*dt){bd.fire=12;say(t("🔥 Raiders torch a tent!"))}return 2}q.pathTile=bi;q.pathField=D;return mv(s,q,bi%N+.5,(bi/N|0)+.5,dt,.05)}
-function step(dt){const s=G.sim;if(!s||s.over||!s.go||s.paused)return;s.t+=dt;s.alert=Math.max(0,s.alert-dt);rg(s);WA+=(Math.random()-.5)*.5*dt;WS=Math.max(.4,Math.min(1.8,WS+(Math.random()-.5)*.3*dt));WINDV[0]=Math.cos(WA);WINDV[1]=Math.sin(WA);
+function step(dt){const s=G.sim;if(!s||replay||s.over||!s.go||s.paused)return;captureBattleFrame(s);s.t+=dt;s.alert=Math.max(0,s.alert-dt);rg(s);WA+=(Math.random()-.5)*.5*dt;WS=Math.max(.4,Math.min(1.8,WS+(Math.random()-.5)*.3*dt));WINDV[0]=Math.cos(WA);WINDV[1]=Math.sin(WA);
  const pal=s.bl.find(b=>b.t=="palace");
  if(s.dirty){s.pf=fld(s,pal?.x ?? C,pal?.y ?? C);s.dirty=0;s.sq.forEach(q=>{if(q.ot)q.of=fld(s,q.ot[0],q.ot[1])})}
  while(s.waves.length&&s.waves[0].t<=s.t){const w=s.waves.shift();w.u.forEach((t,k)=>{const[ee,u]=pickSpawn(w.e,Math.max(3,Math.min(N-3,w.p+(k-1)*1.5))),p=[[u,-6],[-6,u],[N+6,u],[u,N+6]][ee];const pos=w.positions?.[k]||p;const q=mkq("A",t,pos[0],pos[1],(opts&&opts.raidMenPerSquad)||((opts&&opts.menPerSquad)||SQ));if(G.lv>=1&&k==0&&w.t>0)q.role="decoy";else if(Math.random()<[.15,.3,.45][G.lv])q.role="arson";s.sq.push(q)})}
@@ -874,7 +927,7 @@ function ui(){
    p.innerHTML=`<header class="sg-orders-header"><h3>${won ? t('Victory') : t('Defeat')}</h3></header>
      <div class="sg-orders-body"><div class="${won ? 'sg-victory' : 'sg-defeat'}" role="alert"><p class="sg-verdict"></p><p class="sg-blurb"></p></div>${battleOutcomeHTML(s.result?.campaignReport,s.result||{})}</div>
      <small>${t('Watch the field — the battle stays open until you return to camp.')}</small>
-     <div class="sg-actions"><button class="go" data-a="done">${t('Return to camp')}</button></div>`;
+     <div class="sg-actions">${battleFrames.length>1?'<button type="button" data-a="replay">'+t('Replay battle')+'</button>':''}<button class="go" data-a="done">${t('Return to camp')}</button></div>`;
    p.querySelector('.sg-verdict').textContent = noEmo(verdict);
    p.querySelector('.sg-blurb').textContent = noEmo(s.txt || (won ? t('The field is yours.') : t('Your forces were defeated.')));
    return;
@@ -886,15 +939,17 @@ function ui(){
   <small>${t('<b>Goal:</b> your camp is just tents, sentry posts, watch towers, grain stores and flock pens. Stop raiders stealing flocks and grain. The wind arrow (top right) shows today’s wind: fire spreads downwind, so leave a gap between tents and fill it with a firebreak, and bring water carriers. tents come in three sizes and house your troops (bigger tents = faster muster and a bigger reserve). With the tower tool: gold ring = early-warning radius, red ring = arrow range. Troops only muster once a tower spots raiders, so earlier warning means more troops at contact, and more keep arriving the longer the fight lasts.')}</small>`}
  p.innerHTML=`<div class="sg-orders-body">${h}</div>`;}
 $("pn").onclick=e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset,s=G.sim;
+ if(d.a==="replay"){startBattleReplay();return}
+ if(replay)return;
  if(d.t){G.tool=d.t;G.sel=null}
  if(d.s2&&G.sel){const q=G.sel;if(q.side=="D"){q.st=d.s2;if(d.s2=="back"){q.hx=C+.5+(Math.random()-.5)*3;q.hy=C+1.5+Math.random()*2}if(d.s2=="hold"){q.hx=q.x;q.hy=q.y}}else if(d.s2=="fire")q.fire=!q.fire;else{q.adv=d.s2=="charge";q.ot=null}}if(d.l)G.tl=+d.l;if(d.ts)G.ts=+d.ts;
  if(d.a=="raid")runHostRaid();
    if(d.a=="done"){finish(s.result);return}if(d.a=="retreat"){if(!s.go&&s.mode==="attack")finish(null);else if(!s.over)endBattle("retreat");return}
    if(d.a==="launch"&&s.mode==="defend"){s.go=true;say(t("The horn sounds. Hold the camp."));}
    if(d.a=="launch"&&s.mode==="attack"&&s.sq.some(q=>q.side==="A"&&q.hp>0)){s.go=true;s.sq.forEach(q=>{if(q.side==="A"){q.adv=true;q.ot=null}})}if(d.a=="fireall"){const on=!s.fireAll;s.fireAll=on;s.sq.forEach(q=>{if(q.side=="A"&&q.t=="archer")q.fire=on})}if(d.a=="adv"){s.go=true;s.sq.forEach(q=>{if(q.side=="A"){q.adv=true;q.ot=null}})}if(d.a=="pause"){s.paused=!s.paused;if(!s.paused)s.contactPaused=false}if(d.a=="speed")G.spd=G.spd%3+1;if(d.a=="showw")G.showW=!G.showW;if(d.a=="auto")G.pause=!G.pause;ui()};
-$("rl").onclick=()=>yawT-=PI/4;$("rr").onclick=()=>yawT+=PI/4;$("zi").onclick=()=>{zoom=Math.min(2.2,zoom*1.2);proj()};$("zo").onclick=()=>{zoom=Math.max(.45,zoom/1.2);proj()};
+$("rl").onclick=()=>yawT-=PI/4;$("rr").onclick=()=>yawT+=PI/4;$("zi").onclick=()=>{zoom=Math.min(4,zoom*1.2);proj()};$("zo").onclick=()=>{zoom=Math.max(.45,zoom/1.2);proj()};
 addEventListener("keydown",e=>{if(!running||e.target.closest?.("button,input,select"))return;if(e.key=="q")yawT-=PI/4;if(e.key=="e")yawT+=PI/4;if(e.key==" "&&G.sim&&G.sim.go&&!G.sim.over){G.sim.paused=!G.sim.paused;if(!G.sim.paused)G.sim.contactPaused=false;ui();e.preventDefault()}});
-R.domElement.addEventListener("wheel",e=>{zoom=Math.max(.45,Math.min(2.2,zoom*(e.deltaY<0?1.1:.9)));proj();e.preventDefault()},{passive:false});
+R.domElement.addEventListener("wheel",e=>{zoom=Math.max(.45,Math.min(4,zoom*(e.deltaY<0?1.1:.9)));proj();e.preventDefault()},{passive:false});
 const ray=new THREE.Raycaster(),pl=new THREE.Plane(new THREE.Vector3(0,1,0),0),v3=new THREE.Vector3();
 function ground(e){const st=document.getElementById("sgStage"),rc=st?st.getBoundingClientRect():{},w=rc.width||innerWidth,h=rc.height||innerHeight;ray.setFromCamera(new THREE.Vector2((e.clientX-(rc.left||0))/w*2-1,-((e.clientY-(rc.top||0))/h)*2+1),CAM);const hp=terrainHit(ray.ray);return hp?[hp.x+N/2,hp.z+N/2]:null}
 let dn=null,pz0=0;const ptr=new Map(),pd=()=>{const a=[...ptr.values()];return Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)},clearPtr=()=>{ptr.clear();dn=null;pz0=0};
@@ -903,9 +958,9 @@ R.domElement.addEventListener("pointerdown",e=>{ac();if(AC&&AC.state=="suspended
  const now=performance.now();ptr.forEach((v,k)=>{if(now-v.t>4000)ptr.delete(k)});ptr.set(e.pointerId,{x:e.clientX,y:e.clientY,t:now});
  if(ptr.size==1)dn={x:e.clientX,y:e.clientY,lx:e.clientX,ly:e.clientY,mv:0,b:0,tp:1};else{if(dn)dn.mv=1;pz0=pd()}});
 addEventListener("pointermove",e=>{if(!running)return;G.hov=e.target===R.domElement?ground(e):null;if(e.pointerType!="mouse"&&ptr.has(e.pointerId))ptr.set(e.pointerId,{x:e.clientX,y:e.clientY,t:performance.now()});
- if(ptr.size>=2){const d=pd();if(pz0>0){zoom=Math.max(.45,Math.min(2.2,zoom*d/pz0));proj()}pz0=d;return}
+ if(ptr.size>=2){const d=pd();if(pz0>0){zoom=Math.max(.45,Math.min(4,zoom*d/pz0));proj()}pz0=d;return}
  if(!dn)return;if(Math.hypot(e.clientX-dn.x,e.clientY-dn.y)>(dn.tp?14:6))dn.mv=1;
- if(dn.mv){userMoved=6;const sc=2*CAM.top/document.getElementById("sgStage").clientHeight,dx=e.clientX-dn.lx,dy=e.clientY-dn.ly,rx=Math.sin(yaw),rz=-Math.cos(yaw),fx=-Math.cos(yaw),fz=-Math.sin(yaw);tgt.x+=-dx*rx*sc+dy*fx*sc*1.22;tgt.z+=-dx*rz*sc+dy*fz*sc*1.22}dn.lx=e.clientX;dn.ly=e.clientY});
+ if(dn.mv){if(replay)replay.follow=false;userMoved=6;const sc=2*CAM.top/document.getElementById("sgStage").clientHeight,dx=e.clientX-dn.lx,dy=e.clientY-dn.ly,rx=Math.sin(yaw),rz=-Math.cos(yaw),fx=-Math.cos(yaw),fz=-Math.sin(yaw);tgt.x+=-dx*rx*sc+dy*fx*sc*1.22;tgt.z+=-dx*rz*sc+dy*fz*sc*1.22}dn.lx=e.clientX;dn.ly=e.clientY});
 const pu=e=>{const mouse=e.pointerType=="mouse",was=ptr.size;if(!mouse)ptr.delete(e.pointerId);
  if(dn&&!dn.mv&&dn.b!=1&&(mouse||was==1)&&e.type=="pointerup"&&e.target===R.domElement){const g=ground(e);if(g)act(g,dn.b==2)}
  if(mouse||!ptr.size)dn=null;pz0=0};
@@ -917,14 +972,14 @@ function syncViewToggles(){
 }
 $("sv").onclick=()=>{G.noHaze=!G.noHaze;syncViewToggles()};
 $("cn").onclick=()=>{G.cine=!G.cine;syncViewToggles()};
-$("sgRecenter").onclick=()=>{tgt.x=tgt.z=0;zoom=1;yawT=PI/4;focus=null;userMoved=4;proj()};
+$("sgRecenter").onclick=()=>{if(replay){replay.follow=false;}tgt.x=tgt.z=0;zoom=1;yawT=PI/4;focus=null;userMoved=4;proj()};
 $("mt").onclick=()=>{mute=!mute;ac();syncViewToggles()};
 $("pt").onclick=()=>{const hidden=$("siegeOverlay").classList.toggle("panel-closed");$("pt").textContent=hidden?t("Show orders"):t("Hide orders");proj()};
 R.domElement.addEventListener("pointerleave",()=>{G.hov=null;});
 R.domElement.addEventListener("contextmenu",e=>e.preventDefault());
 let toastT=0;function toast(m){const t=$("toast");t.textContent=m;t.style.display="block";toastT=2.8;positionDeploymentNotices()}
 function whyBuild(x,y){if(!CUR)return"";if(CUR.gtype[x][y]==2)return"You can’t build on water.";if(CUR.occ[x][y])return"A tree or rock is in the way.";if(CUR.FD[x][y]>=.55)return"The ground is too steep here.";return"Can’t build there."}
-function act([fx,fy],erase){const x=Math.floor(fx),y=Math.floor(fy),s=G.sim;if(x<0||y<0||x>=N||y>=N)return;
+function act([fx,fy],erase){if(replay)return;const x=Math.floor(fx),y=Math.floor(fy),s=G.sim;if(x<0||y<0||x>=N||y>=N)return;
  if(!s){let o=G.mine.find(b=>b.x==x&&b.y==y);if(o&&o.dead){G.mine.splice(G.mine.indexOf(o),1);o=null;toast(t("Ruins cleared."));if(erase||G.tool=="erase"){ui();return}}
   if(erase||G.tool=="erase"){if(o&&o.t!="palace")G.mine.splice(G.mine.indexOf(o),1);else if(o)toast(t("The chief’s tent can’t be removed."));else toast(t("Nothing to erase here."))}
   else if((G.tool=="tower"||G.tool=="tent")&&o&&o.t==G.tool){const lv=G.tool=="tower"?G.tl:G.ts,C0=G.tool=="tower"?TCOST:TENTC;
@@ -995,7 +1050,8 @@ function updateBattleHud(sim){
   const status = $("sgStat"), feed = $("sgLog"), reserve = $("sgReserve");
   const dash=$("sgRaidDash");if(dash&&sim?.mode==='defend'){const html=raidDashboardHTML(sim);if(dash.dataset.html!==html){dash.dataset.html=html;dash.innerHTML=html}}
   let summary = "";
-  if (sim?.over) summary = t(sim.result?.win ? "Battle won" : "Battle lost");
+  if(replay)summary=t("Battle replay")+" · "+replayClock(replay.time);
+  else if (sim?.over) summary = t(sim.result?.win ? "Battle won" : "Battle lost");
   else if (sim){
     const friendly = sim.sq.filter(q => q.hp > 0 && isAllied(q.side)).length;
     const enemy = sim.sq.filter(q => q.hp > 0 && !isAllied(q.side)).length;
@@ -1035,8 +1091,96 @@ function conformRangeRing(mesh,x,z,r){
   for(let i=0;i<pos.count;i++)pos.setY(i,H(x+pos.getX(i)*r,z+pos.getZ(i)*r)-base);
   pos.needsUpdate=true;geometry.computeBoundingSphere();
 }
+function clearReplayVisuals(){
+ qents.forEach(e=>gm.remove(e.g));qents.clear();
+ ents.forEach(e=>e.g.parent?.remove(e.g));ents.clear();
+ DYING.forEach(d=>gm.remove(d.g));DYING.length=0;
+ WRK.forEach(w=>WG.remove(w.g));WRK.length=0;WSIM=null;EM.length=0;
+ CBP.forEach(m=>{m.visible=false;m.userData.u=0});
+ for(const pool of [SMK,EMB,TRL])for(const item of pool.a){item.l=0;item.s.visible=false;}
+ DB.forEach(item=>{item.l=0;item.m.visible=false});
+ shake=0;slow=1;slowT=0;
+}
+const replayClock=seconds=>Math.floor(seconds/60)+':'+String(Math.floor(seconds%60)).padStart(2,'0');
+function syncReplayControls(){
+ if(!replay)return;const duration=battleFrames[battleFrames.length-1].t;
+ $('sgReplaySeek').max=String(duration);$('sgReplaySeek').value=String(replay.time);
+ $('sgReplayTime').textContent=replayClock(replay.time)+' / '+replayClock(duration);
+ $('sgReplayPlay').textContent=t(replay.playing?'Pause':'Resume');
+ $('sgReplayPlay').setAttribute('aria-label',t(replay.playing?'Pause replay':'Resume replay'));
+}
+function replayFocusPoint(s){
+ const friendly=s.sq.filter(q=>q.hp>0&&isAllied(q.side)),enemy=s.sq.filter(q=>q.hp>0&&!isAllied(q.side));
+ let pair=null,dist=Infinity;
+ for(const a of friendly)for(const b of enemy){const d=Math.hypot(a.x-b.x,a.y-b.y);if(d<dist){dist=d;pair=[a,b]}}
+ if(pair){const [a,b]=pair;return {x:Wc(a.x+(b.x-a.x)*.5),z:Wc(a.y+(b.y-a.y)*.5)}}
+ const q=(friendly.length?friendly:enemy).find(q=>q.busy)||(friendly.length?friendly:enemy)[0];
+ return q?{x:Wc(q.x),z:Wc(q.y)}:{x:0,z:0};
+}
+function focusBattleReplay(){
+ if(!replay)return;replay.follow=true;zoom=2.7;focus=null;userMoved=0;
+ const p=replayFocusPoint(G.sim);tgt.x=p.x;tgt.z=p.z;proj();
+}
+function applyReplayFrame(time,reset=false){
+ if(!replay)return;
+ if(reset){clearReplayVisuals();replay.buildings.clear();replay.squads.clear();G.sim.fl=[];replay.index=0;}
+ const frames=battleFrames;
+ while(replay.index+1<frames.length&&frames[replay.index+1].t<=time)replay.index++;
+ while(replay.index>0&&frames[replay.index].t>time)replay.index--;
+ const a=frames[replay.index],b=frames[Math.min(frames.length-1,replay.index+1)];
+ const frac=b.t>a.t?Math.max(0,Math.min(1,(time-a.t)/(b.t-a.t))):0;
+ const copy=(entries,map,nextEntries,interpolate)=>{
+  const next=new Map(nextEntries.map(row=>[row.id,row])),present=new Set(entries.map(row=>row.id));
+  for(const [id,obj] of map)if(!present.has(id)){obj.hp=0;map.delete(id);}
+  return entries.map(row=>{let obj=map.get(row.id);if(!obj){obj={};map.set(row.id,obj)}Object.assign(obj,row);
+   if(interpolate){const n=next.get(row.id);if(n)for(const key of ['x','y','hp'])obj[key]=row[key]+(n[key]-row[key])*frac;}
+   return obj;});
+ };
+ const scene=G.sim;
+ scene.bl=copy(a.bl,replay.buildings,b.bl,false);scene.sq=copy(a.sq,replay.squads,b.sq,true);
+ scene.arr=a.arr.map(replayFields);scene.dust=a.dust.map(replayFields);scene.log=a.log.slice();scene.t=time;scene.storm=a.storm;scene.warn=a.warn;scene.res=a.res;
+ WA=a.wind[0];WS=a.wind[1];WINDV[0]=Math.cos(WA);WINDV[1]=Math.sin(WA);
+}
+function startBattleReplay(){
+ if(replay||!G.sim?.over||battleFrames.length<2)return;
+ const original=G.sim;
+ replay={original,time:battleFrames[0].t,index:0,playing:true,follow:true,buildings:new Map(),squads:new Map(),camera:{x:tgt.x,z:tgt.z,zoom,yaw,yawT},wind:[WA,WS]};
+ clearReplayVisuals();G.sel=null;G.hov=null;clearPtr();
+ // The sim is a rendering-only object with over=true: the engine never
+ // steps it, and return-to-camp always consumes original.result.
+ G.sim={mode:original.mode,over:true,go:false,paused:false,result:original.result,bl:[],sq:[],arr:[],dust:[],fl:[],log:[],res:0,waves:[],alert:0,total:original.total};
+ const overlay=$('siegeOverlay');overlay.classList.remove('outcome-open');overlay.classList.add('replay-open','panel-closed');$('sgReplay').hidden=false;
+ applyReplayFrame(replay.time);focusBattleReplay();syncReplayControls();$('sgReplayPlay').focus({preventScroll:true});
+}
+function advanceBattleReplay(dt){
+ if(!replay)return;
+ if(replay.playing){
+  const duration=battleFrames[battleFrames.length-1].t;
+  replay.time=Math.min(duration,replay.time+dt);applyReplayFrame(replay.time);
+  if(replay.time>=duration)replay.playing=false;
+ }
+ if(replay.follow){const p=replayFocusPoint(G.sim),k=Math.min(1,dt*5);tgt.x+=(p.x-tgt.x)*k;tgt.z+=(p.z-tgt.z)*k;}
+ syncReplayControls();
+}
+function seekBattleReplay(time){
+ if(!replay)return;
+ replay.playing=false;replay.time=Math.max(battleFrames[0].t,Math.min(battleFrames[battleFrames.length-1].t,time));applyReplayFrame(replay.time,true);syncReplayControls();
+ if(replay.follow){const p=replayFocusPoint(G.sim);tgt.x=p.x;tgt.z=p.z;}
+}
+function returnToBattleResults(){
+ if(!replay)return;const {original,camera,wind}=replay;
+ clearReplayVisuals();G.sim=original;replay=null;WA=wind[0];WS=wind[1];WINDV[0]=Math.cos(WA);WINDV[1]=Math.sin(WA);
+ tgt.x=camera.x;tgt.z=camera.z;zoom=camera.zoom;yaw=camera.yaw;yawT=camera.yawT;focus=null;
+ $('sgReplay').hidden=true;const overlay=$('siegeOverlay');overlay.classList.remove('replay-open','panel-closed');overlay.classList.add('outcome-open');
+ ui();proj();updateBattleHud(original);$('pn').querySelector('[data-a="replay"]')?.focus({preventScroll:true});
+}
+$('sgReplayPlay').onclick=()=>{if(!replay)return;if(replay.time>=battleFrames[battleFrames.length-1].t)seekBattleReplay(battleFrames[0].t);replay.playing=!replay.playing;syncReplayControls()};
+$('sgReplayRestart').onclick=()=>{if(replay){seekBattleReplay(battleFrames[0].t);replay.playing=true;syncReplayControls()}};
+$('sgReplayFocus').onclick=focusBattleReplay;
+$('sgReplayReturn').onclick=returnToBattleResults;
+$('sgReplaySeek').addEventListener('input',e=>seekBattleReplay(Number(e.target.value)));
 function loop(){if(!running){raf=0;return}WIND[0]=WINDV[0]*.76*WS;WIND[1]=WINDV[1]*.76*WS;{const wx=WINDV[0],wz=WINDV[1],rx=Math.sin(yaw),rz=-Math.cos(yaw),fx=-Math.cos(yaw),fz=-Math.sin(yaw);$("wda").style.transform="rotate("+(Math.atan2(wx*rx+wz*rz,wx*fx+wz*fz)*180/PI).toFixed(0)+"deg)";const tx=t("Wind: {x}",{x:(WS<.8?t("light"):WS<1.3?t("moderate"):t("strong"))+(G.sim&&G.sim.storm&&!G.sim.over?" · "+t("sandstorm (warning range cut 40%)"):"")});if($("wdt").textContent!==tx){$("wdt").textContent=tx;$("wd").title=tx;$("wd").setAttribute("aria-label",tx)}}
-const rdt=Math.min(clk.getDelta(),.05),elapsed=clk.elapsedTime,s=G.sim;if(slowT>0){slowT-=rdt;slow+=(.3-slow)*.2}else slow+=(1-slow)*.15;const dt=rdt*slow;gt+=dt;userMoved=Math.max(0,userMoved-rdt);toastT-=rdt;if(toastT<=0&&$("toast").style.display!="none")$("toast").style.display="none";acc+=dt*G.spd;while(acc>=.025){step(.025);acc-=.025}
+const rdt=Math.min(clk.getDelta(),.05),elapsed=clk.elapsedTime;if(replay)advanceBattleReplay(rdt);const s=G.sim;if(slowT>0){slowT-=rdt;slow+=(.3-slow)*.2}else slow+=(1-slow)*.15;const dt=rdt*slow;gt+=dt;userMoved=Math.max(0,userMoved-rdt);toastT-=rdt;if(toastT<=0&&$("toast").style.display!="none")$("toast").style.display="none";acc+=dt*G.spd;while(acc>=.025){step(.025);acc-=.025}
  cam();syncB(gt);syncQ(elapsed);animFx(dt,gt);
  // range preview: only while placing towers
  rngF.concat(rngL).forEach(m=>m.visible=false);const h=G.hov;hovM.visible=false;
@@ -1316,6 +1460,7 @@ function endBattle(reason) {
   }
   s.txt = result.blurb;
   s.result = result;
+  captureBattleFrame(s,true);
 
   // Victory or defeat: keep the battle open on the outcome panel. The player
   // watches the field and closes it themselves ('Return to camp' or the
@@ -1323,6 +1468,7 @@ function endBattle(reason) {
   const overlay = $("siegeOverlay");
   if (overlay.classList.contains("panel-closed")) $("pt").click();
   overlay.classList.add("outcome-open");
+  proj();
   if(G.cine&&!userMoved){focus=null;tgt.x=tgt.z=0;zoom=1;proj()}
   $("pt").hidden = true;
   ui();
@@ -1333,12 +1479,13 @@ function endBattle(reason) {
 
 function finish(res) {
   if (!onEnd) return;
+  if(replay){res=replay.original.result;returnToBattleResults();}
   const cb = onEnd; onEnd = null;
   running = false;
   if (raf) { cancelAnimationFrame(raf); raf = 0; }
-  document.getElementById('siegeOverlay').classList.remove('open','outcome-open');
+  document.getElementById('siegeOverlay').classList.remove('open','outcome-open','replay-open','panel-closed');
   document.body.style.overflow = '';
-  G.sim = null; opts = null;
+  G.sim = null; opts = null;battleFrames=[];battleIds=new WeakMap();replay=null;
   cb(res);
 }
 
@@ -1410,7 +1557,7 @@ function runHostRaid() {
 }
 
 function open(cfg, cb) {
-  opts = cfg || {}; onEnd = cb || null; ended = false;
+  opts = cfg || {}; onEnd = cb || null; ended = false;replay=null;battleFrames=[];$('sgReplay').hidden=true;
   seed = (opts.seed || 11) | 0;
   fieldRevision++;
   G.mode = opts.mode === "attack" ? "attack" : "defend";
@@ -1429,7 +1576,7 @@ function open(cfg, cb) {
   G.spd = 1; G.pause = G.mode==="defend"; G.sel = null; G.tool = null; G.showW = false; G.cine = G.mode==="defend";
   syncViewToggles();
   const ov = document.getElementById('siegeOverlay');
-  ov.classList.remove('panel-closed','outcome-open');
+  ov.classList.remove('panel-closed','outcome-open','replay-open');
   ov.classList.add('open');
   ov.classList.toggle('attack-view',G.mode==='attack');
   $('cn').hidden=G.mode==='attack';
@@ -1519,7 +1666,7 @@ window.Siege = { open, close,
     ov.querySelector('[data-brief=go]').addEventListener('click', () => done(true));
     ov.querySelector('[data-brief=no]').addEventListener('click', () => done(false));
   },
-  _sim: () => G.sim,
+  _sim: () => replay?.original||G.sim,
   _advance: dt => { if (G.sim && !G.sim.over && !G.sim.paused) step(dt); },
   _done: () => ended,
   _proj: () => proj(),

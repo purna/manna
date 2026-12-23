@@ -54,3 +54,29 @@ test('one survival chevron controls both panels, and mobile placement can be can
   assert.match(source('js/game/17-overlays.js'),/action==='cancel'\)cancelBuild\(\)/);
   assert.match(source('css/camp.css'),/body:has\(#buildBanner\.defense-armed:not\(\[hidden\]\)\) \.defend-dock\.open\{visibility:hidden;pointer-events:none\}/);
 });
+
+test('highlighted coverage distinguishes staffed, damaged and inactive posts without changing detection radius',()=>{
+  const ctx=createContext({
+    defenseProfile:st=>({range:st.kind==='tower'?8.5:5.8}),
+    defenseCondition:st=>st.integrity,
+    staffedDefenseProfile:(st,men)=>men?{range:men===100?3.5:5.8}:null,
+    t:s=>s
+  });
+  const js=source('js/game/14-entities.js');
+  runInContext(js.slice(js.indexOf('function defenseCoverageVisual('),js.indexOf('function drawDefenseProtection(')),ctx);
+  const visual=(kind,integrity,men)=>ctx.defenseCoverageVisual({kind,integrity},men);
+  assert.equal(visual('sentry',1,100).label,'35 m');
+  assert.equal(visual('tower',1,200).color,'#82e1ff');
+  assert.equal(visual('sentry',.5,200).label,'29 m');
+  assert.equal(visual('sentry',.5,200).color,'#ff9a70');
+  assert.equal(visual('sentry',1,0).label,'Unstaffed');
+  assert.equal(visual('sentry',1,0).dashed,true);
+  assert.equal(visual('sentry',0,0).active,false);
+  assert.equal(visual('sentry',0,0).label,'Damaged');
+  assert.match(js,/g\.lineWidth=st===selected\?7:5\.5;g\.stroke\(\)/);
+  assert.match(js,/g\.lineWidth=st===selected\?3\.8:2\.8;g\.stroke\(\)/);
+  for(const lang of ['en','es','he','ar']){
+    const locale=JSON.parse(source('locales/'+lang+'/muster.json'));
+    for(const key of ['Protection ranges','Damaged','Unstaffed'])assert.ok(locale[key]);
+  }
+});

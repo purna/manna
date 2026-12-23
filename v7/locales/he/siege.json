@@ -255,5 +255,14 @@
   "Place {unit} here.": "הציבו {unit} כאן.",
   "Choose a marked gold tile.": "בחרו משבצת זהובה מסומנת.",
   "Choose a unit, then place it on a marked gold tile. Green confirms placement; red means unavailable. Deploy at least one squad, then sound the trumpet to attack the {x}.": "בחרו יחידה והציבו אותה על משבצת זהובה מסומנת. ירוק מציין הצבה אפשרית ואדום מציין שאינה אפשרית. הציבו לפחות כיתה אחת ותקעו בחצוצרה כדי לתקוף את {x}.",
-  "Stationed clans": "בתי אב מוצבים"
+  "Stationed clans": "בתי אב מוצבים",
+  "Battle replay": "שידור חוזר של הקרב",
+  "Replay only — the battle result is unchanged.": "צפייה חוזרת בלבד — תוצאת הקרב אינה משתנה.",
+  "Replay timeline": "ציר הזמן של השידור החוזר",
+  "Restart replay": "התחלת השידור החוזר מחדש",
+  "Focus action": "התמקדות בפעולה",
+  "Return to results": "חזרה לתוצאות",
+  "Replay battle": "צפייה חוזרת בקרב",
+  "Pause replay": "השהיית השידור החוזר",
+  "Resume replay": "המשך השידור החוזר"
 }

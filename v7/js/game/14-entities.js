@@ -1246,6 +1246,62 @@ function updateEntities(dt){
   mosesRing.material.opacity = .38 + Math.sin(tm*2.6)*.16;
   updateTorch(tm, step);
 }
+/* Highlighted coverage is an informational overlay, not ground geometry.
+   Trace each exact detection radius over the terrain in screen coordinates.
+   A dark outer stroke and bright inner stroke stay readable at every zoom. */
+function defenseCoverageVisual(st,men){
+  const profile=defenseProfile(st);if(!profile)return null;
+  const integrity=defenseCondition(st),active=men>0&&integrity>0;
+  const range=(staffedDefenseProfile(st,men)?.range||profile.range)*integrity;
+  return {range,active,color:!active?(integrity<=0?'#ff9a70':'#e1e5e9'):integrity<1?'#ff9a70':st.kind==='tower'?'#82e1ff':'#ffe379',
+    dashed:!active,label:!active?(integrity<=0?t('Damaged'):t('Unstaffed')):Math.round(range*10)+' m'};
+}
+function drawDefenseProtection(){
+  const selected=selectedPlacedDefense();
+  if(state.mode!=='playing'||(!showCampProtection&&!selected))return;
+  const staffing=campDefenseStaffing();
+  const posts=structures.filter(st=>defenseProfile(st)&&(showCampProtection||st===selected));
+  const labels=[];
+  g.save();
+  g.lineJoin='round';g.lineCap='round';g.font='700 12px Georgia, serif';g.textAlign='center';g.textBaseline='middle';
+  for(const st of posts){
+    const visual=defenseCoverageVisual(st,staffing.get(st)||0);
+    const p=W2S(st.x,st.y);
+    const screenRadius=visual.range*H/Math.max(1,CAM.top-CAM.bottom)+110;
+    if(p.x < -screenRadius||p.x > W+screenRadius||p.y < -screenRadius||p.y > H+screenRadius)continue;
+    if(visual.range>0){
+      g.beginPath();
+      for(let i=0;i<=48;i++){
+        const a=i/48*Math.PI*2,pt=W2S(st.x+Math.cos(a)*visual.range,st.y+Math.sin(a)*visual.range);
+        if(i===0)g.moveTo(pt.x,pt.y);else g.lineTo(pt.x,pt.y);
+      }
+      g.closePath();
+      if(visual.active){g.fillStyle=visual.color;g.globalAlpha=.13;g.fill();g.globalAlpha=1;}
+      g.setLineDash(visual.dashed?[6,5]:[]);
+      g.strokeStyle='#20160e';g.lineWidth=st===selected?7:5.5;g.stroke();
+      g.strokeStyle=visual.color;g.lineWidth=st===selected?3.8:2.8;g.stroke();
+      g.setLineDash([]);
+    }
+    g.beginPath();g.arc(p.x,p.y,4.5,0,Math.PI*2);g.fillStyle='#20160e';g.fill();
+    g.beginPath();g.arc(p.x,p.y,2.6,0,Math.PI*2);g.fillStyle=visual.color;g.fill();
+    if(p.x>0&&p.x<W&&p.y>0&&p.y<H){
+      const width=g.measureText(visual.label).width+10;
+      labels.push({x:p.x,y:p.y-24,width,visual,selected:st===selected});
+    }
+  }
+  // Prefer the inspected post and avoid burying a dense camp in overlapping tags.
+  labels.sort((a,b)=>Number(b.selected)-Number(a.selected));
+  const drawn=[];
+  for(const label of labels){
+    const {x,y,width,visual}=label;
+    if(drawn.some(p=>Math.abs(x-p.x)<(width+p.width)/2+3&&Math.abs(y-p.y)<20))continue;
+    drawn.push(label);
+    g.fillStyle='rgba(27,18,12,.94)';g.fillRect(x-width/2,y-9,width,18);
+    g.strokeStyle=visual.color;g.lineWidth=1;g.strokeRect(x-width/2,y-9,width,18);
+    g.fillStyle=visual.color;g.fillText(visual.label,x,y);
+  }
+  g.restore();
+}
 /* Overlay labels projected from the 3D camera. */
 function drawLabels(){
   const ts = performance.now()/1000;
@@ -1412,7 +1468,8 @@ function draw(dt = 0){
   drawFlights();
   drawLabels();
   drawGatheringLabels();
-  if ((showCampProtection || state.buildMode === 'repair') && state.mode === 'playing'){
+  drawDefenseProtection();
+  if (state.buildMode === 'repair' && !showCampProtection && state.mode === 'playing'){
     g.save();
     g.font = 'bold 11px Georgia, serif'; g.textAlign = 'center';
     for (const st of structures){

@@ -210,7 +210,9 @@ $('rolesOverlay').addEventListener('click', e => {
     }
     return;
   }
-  if(e.target.closest('[data-muster-defend]')){musterOpenDefend();return;}
+  const defend=e.target.closest('[data-muster-defend]');
+  if(defend){musterOpenDefend(defend.dataset.musterDefend==='stored');return;}
+  if(e.target.closest('[data-muster-watch]')){musterOpenWatchAssignments();return;}
   const reserve=e.target.closest('[data-reserve-stone]');
   if(reserve){sendReservedStoneToCamp(reserve.dataset.reserveStone);return;}
   const waterChoice = e.target.closest('[data-water-choice]');

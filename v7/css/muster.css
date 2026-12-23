@@ -381,12 +381,17 @@
 #roleNeeds .need-chips{width:100%;max-width:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:10px;margin:0;align-items:start}
 #roleNeeds .need-chips.calm{grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr))}
 #roleNeeds .need-chip{min-width:0;min-height:0;padding:12px 14px;gap:8px}
-#roleNeeds .need-chip .need-head{display:grid;grid-template-columns:auto auto minmax(0,1fr);align-items:center;gap:8px}
-#roleNeeds .need-chip .need-state{text-align:right;overflow-wrap:anywhere;font-size:calc(13px * var(--manna-text-scale, 1))}
-#roleNeeds .need-chip b{font-size:calc(13px * var(--manna-text-scale, 1))}
+/* Keep the heading separate from the explanation. Translated labels must
+   never consume the whole width and force the status into a letter column. */
+#roleNeeds .need-chip .need-head{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:start;gap:6px 8px;min-width:0}
+#roleNeeds .need-chip .need-state{grid-column:1/-1;display:flex;align-items:flex-start;text-align:left;min-width:0;overflow-wrap:break-word;font-size:calc(13px * var(--manna-text-scale, 1));line-height:1.35}
+#roleNeeds .need-chip .need-state .need-flag{align-self:flex-start;margin-top:3px}
+#roleNeeds .need-chip .need-state .need-copy{min-width:0;flex:1;white-space:normal;overflow-wrap:break-word}
+#roleNeeds .need-chip b{font-size:calc(13px * var(--manna-text-scale, 1));min-width:0;white-space:normal;overflow-wrap:break-word;line-height:1.25}
+#roleNeeds .need-chip .need-note{white-space:normal;overflow-wrap:break-word}
 #roleNeeds .need-chip button{padding:7px 12px;max-width:100%;white-space:normal}
 #roleNeeds .need-chips.calm .need-chip{display:flex;flex-direction:column;align-items:stretch;padding:9px 12px}
-@media(max-width:600px){#roleNeeds .need-chip .need-state{grid-column:2/-1;text-align:left}}
+@media(max-width:600px){#roleNeeds .need-chips,#roleNeeds .need-chips.calm{grid-template-columns:minmax(0,1fr)}}
 
 /* Direct crew assignment: one readable table, with a dedicated scroll area
    on narrow screens rather than shrinking interactive controls. */
@@ -556,3 +561,38 @@
 .trial-effects{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
 .trial-effects span{padding:4px 8px;border:1px solid #e8b84a44;border-radius:6px;font-size:calc(12px * var(--manna-text-scale,1));color:#e8dcc4}
 .trial-effects span.story-up{color:#b7d08c}.trial-effects span.story-down{color:#ffb09c}
+
+/* Resource dashboard: essentials on the first row, building materials on
+   the second. Full resource names plus three independently labelled values. */
+.forecast-resource-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin:10px 0 16px}
+.forecast-resource{grid-column:span 2;display:flex;flex-direction:column;min-width:0;background:linear-gradient(155deg,#3a291b,#21170f);border:1px solid #c8a56a55;border-top:2px solid var(--resource,#e7bd65);border-radius:11px;padding:12px;gap:10px}
+.forecast-resource-manna,.forecast-resource-water{grid-column:span 3}
+.forecast-resource-water{--resource:#7fc4e8}.forecast-resource-wood{--resource:#c99a5a}.forecast-resource-stone{--resource:#b7b7aa}.forecast-resource-wool{--resource:#e7dbbf}
+.forecast-resource.short{border-color:#ce564a;background:linear-gradient(155deg,#42241c,#21170f)}
+.forecast-resource.warn{border-color:#b78b46}
+.forecast-resource h4{display:flex;align-items:center;gap:8px;min-width:0;color:#f9e6bc;font-family:Cinzel,serif;font-size:calc(15px * var(--manna-text-scale,1));margin:0;line-height:1.3;overflow-wrap:break-word}
+.forecast-icon{width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;flex:none}
+.forecast-icon svg{width:100%;height:100%;display:block}
+.forecast-resource h4 .forecast-icon{width:30px;height:30px;padding:4px;background:#120c0780;border:1px solid #d8b67a44;border-radius:6px}
+.forecast-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:0}
+.forecast-metrics>div{display:flex;min-width:0;flex-direction:column;justify-content:space-between;gap:3px;padding:7px;background:#120c075c;border-radius:6px;border:1px solid #d8b67a22}
+.forecast-metrics dt{font-size:calc(10px * var(--manna-text-scale,1));color:#d2bd99;line-height:1.25;white-space:normal;overflow-wrap:break-word}
+.forecast-metrics dd{font-variant-numeric:tabular-nums;font-size:calc(20px * var(--manna-text-scale,1));line-height:1.15;font-weight:700;color:#f2e5c7;margin:0;overflow-wrap:anywhere}
+.forecast-metrics .forecast-incoming dd{color:#b9d18f}
+.forecast-metrics .forecast-dusk{background:#e8b84a12;border-color:#e8b84a55}
+.forecast-metrics .forecast-dusk dd{color:#f2cc6b}
+.forecast-card-status{display:flex;align-items:flex-start;gap:7px;min-width:0;padding:8px 0 0;border-top:1px solid #d8b67a22;margin-top:auto;color:#b9d18f;line-height:1.35}
+.forecast-card-status .need-flag{align-self:flex-start;margin-top:4px}
+.forecast-card-status>div{min-width:0;flex:1}
+.forecast-card-status small{display:block;color:#cbb894;font-size:calc(10.5px * var(--manna-text-scale,1));margin-bottom:3px}
+.forecast-card-status strong{display:block;font-size:calc(12px * var(--manna-text-scale,1));font-weight:500;overflow-wrap:break-word}
+.forecast-resource.short .forecast-card-status{color:#ffb8a8}.forecast-resource.short .need-flag{background:#e0584a;mask:var(--flag-stop) center/contain no-repeat;-webkit-mask:var(--flag-stop) center/contain no-repeat}
+.forecast-resource.warn .forecast-card-status{color:#f2cc6b}.forecast-resource.warn .need-flag{background:#e8b84a;mask:var(--flag-warn) center/contain no-repeat;-webkit-mask:var(--flag-warn) center/contain no-repeat}
+.forecast-card-status .forecast-card-note{margin:4px 0 0}
+.forecast-build b,.collection-card-head b{display:flex;align-items:center;gap:5px;min-width:0;overflow-wrap:break-word}
+.forecast-build b{flex-direction:column;justify-content:center}
+.forecast-build b .forecast-icon{width:30px;height:30px}
+.collection-header button,.muster-priority [data-crew-priority]{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:0;white-space:normal}
+#musterSupplies button:focus-visible,.muster-overview-tabs button:focus-visible{outline:2px solid #ffe097;outline-offset:2px}
+@media(max-width:900px){.forecast-resource-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.forecast-resource,.forecast-resource-manna,.forecast-resource-water{grid-column:span 1}}
+@media(max-width:650px){.forecast-resource-grid{grid-template-columns:minmax(0,1fr)}.forecast-resource{padding:10px}.forecast-resource h4{font-size:calc(14px * var(--manna-text-scale,1))}.forecast-metrics>div{padding:5px}}

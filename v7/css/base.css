@@ -423,3 +423,20 @@ button.jm-row:hover{border-color:rgba(232,184,74,.45)}
 .manna-public-controls a:hover,.manna-public-controls button:hover{border-color:#e8b84a;color:#f2cc6b}
 .manna-public-controls p{width:100%;margin:2px 0 0;color:#cbb894;font-size:calc(11px * var(--manna-text-scale, 1));overflow-wrap:anywhere}
 .manna-public-controls p a{min-height:0;padding:0;border:0;background:none;color:#f2cc6b}
+
+/* Dossiers must never show a hidden tribe's data, regardless of other panel rules. */
+#aboutOverlay .about-panel[hidden],#tribeActionReview[hidden]{display:none!important}
+#aboutOverlay .about-panel:not([hidden]).active{display:block}
+#aboutOverlay .about-content,#aboutTribePanels{min-width:0}
+#aboutOverlay .aid-list{grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr))}
+#aboutOverlay .aid-list button{min-width:0;overflow-wrap:anywhere}
+#aboutOverlay .aid-list .rep-note{border:1px solid #a8916a55;border-radius:8px;padding:8px;margin:0;align-self:stretch}
+.tribe-action-review{margin:6px 0;padding:10px 12px;border:1px solid #e8b84a91;border-radius:10px;background:#312416;color:#eadbc0;text-align:left;max-height:38dvh;overflow:auto;overscroll-behavior:contain}
+.tribe-action-review h3{font-family:Cinzel,serif;font-size:calc(13px * var(--manna-text-scale,1));color:#f2cc6b;margin:0 0 4px}
+.tribe-action-review p{font-size:calc(12px * var(--manna-text-scale,1));margin:0 0 6px;line-height:1.35}
+.tribe-action-changes{display:flex;flex-wrap:wrap;gap:5px}
+.tribe-action-changes div{min-width:0;display:flex;flex-wrap:wrap;gap:5px;justify-content:space-between;padding:5px 8px;border:1px solid #e8b84a44;border-radius:6px;font-size:calc(11px * var(--manna-text-scale,1))}
+.tribe-action-changes b{color:#f2cc6b}
+.tribe-action-buttons{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:7px;margin-top:6px}
+.tribe-action-buttons button{padding:6px 10px;min-height:36px}
+@media(max-width:560px){#aboutOverlay .aid-list{grid-template-columns:1fr}.tribe-action-changes div{flex:1 1 100%}.tribe-action-review{max-height:38dvh}.tribe-action-buttons button{flex:1}}

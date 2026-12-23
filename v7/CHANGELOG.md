@@ -15,6 +15,12 @@
 
 - Added the standalone `examples/dialogue-review.html` authoring tool: grouped dialogues, all 1,914 court variants, 147 story choices, bilingual answer feedback, source text search, year/month timeline and observed repeat frequency from a controlled 40-year test. Regenerated with `npm run review:dialogues`. No gameplay or save data is changed.
 
+- Tribe dossiers now name the selected tribe in the heading, hide inactive panels explicitly, and preview actual capped costs and effects before confirming food aid, flock purchase, blessing or representative actions. Receipts show before/after values and save the settlement; Spanish treasury and representative sentences use complete translated templates.
+
+- Morning muster Camp needs cards use full-width, independently wrapping status rows. Long Spanish labels and enlarged text no longer squeeze the defence status into a narrow column; phone cards stack in a single column.
+
+- Redesigned Projected Stores as a responsive duotone resource dashboard, with essentials first, current/incoming/dusk values, plain-language status and shortage accents; collection priorities, history charts and construction options share the resource motifs. Forecast calculations and history remain unchanged.
+
 ## v0.6.0 — v6 development build
 
 

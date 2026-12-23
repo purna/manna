@@ -61,11 +61,17 @@ $('aboutPanel-all').addEventListener('keydown', e => {
 });
 $('aboutTribePanels').addEventListener('click', e => {
   const btn = e.target.closest('[data-tribe-aid]');
-  if (btn && !btn.disabled) { aidTribe(btn.dataset.tribeAid, btn.dataset.aid); return; }
+  if (btn && !btn.disabled) { showTribeAction(btn.dataset.tribeAid, btn.dataset.aid); return; }
   const recall = e.target.closest('[data-rep-recall]');
-  if (recall && !recall.disabled) { recallRepresentative(recall.dataset.repRecall, recall.dataset.repName); return; }
+  if (recall && !recall.disabled) { showTribeAction(recall.dataset.repRecall, "recall", recall.dataset.repName); return; }
   const summon = e.target.closest('[data-rep-summon]');
-  if (summon && !summon.disabled) summonRepresentative(summon.dataset.repSummon);
+  if (summon && !summon.disabled) showTribeAction(summon.dataset.repSummon, "summon");
+});
+$('tribeActionReview').addEventListener('click',e=>{
+  const button=e.target.closest('[data-tribe-review]');
+  if(!button)return;
+  if(button.dataset.tribeReview==='confirm')finishTribeAction();
+  else clearTribeAction();
 });
 $('aboutClose').addEventListener('click', closeAbout);
 $('creditsClose').addEventListener('click', closeCredits);
@@ -85,7 +91,7 @@ I18N.onChange(lang => {
   updateMusicToggle(); updateSettingsUI(); renderKeymapUI();
   state.log = []; renderLog(); // old transient notices were generated in the previous language
   updateHud(true);
-  if (state.mode === 'about'){ renderTribeStats(); renderJourneyTasks(); renderJourneyStations(); }
+  if (state.mode === 'about'){ clearTribeAction(); renderTribeStats(); renderJourneyTasks(); renderJourneyStations(); }
 });
 $('setRouteMode').value = mapRouteMode;
 $('setRouteMode').addEventListener('change', e => setMapRouteMode(e.target.value));

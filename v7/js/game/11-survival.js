@@ -411,6 +411,7 @@ function renderJourneyStations(box = $('journeyStations'), interactive = false, 
   }).join('') || `<p class="mi-hint">${t('Nothing marked here yet.')}</p>`;
 }
 function closeAbout(){
+  clearTribeAction();
   $('aboutOverlay').classList.remove('open');
   if (state.mode === 'about') state.mode = 'playing';
 }

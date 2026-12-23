@@ -15,7 +15,7 @@ function setup(){
   }return els.get(id);};
   const ctx=createContext({tribeCampDisplay:tribe=>tribe.camp,sanctuaryReady:()=>true,priesthoodReady:()=>true,mannaEnabled:()=>true,foodLabel:()=>"Manna",foodSentence:(text,other,vars)=>Object.entries(vars||{}).reduce((out,[k,v])=>out.replaceAll("{"+k+"}",v),text),state,TRIBES,TOTAL_DAYS:3360,DAYS_PER_MONTH:7,MONTHS_PER_YEAR:12,LABOR_ROLES:roles.map(id=>({id,label:id,short:id,icon:'',hint:''})),BUILD_COSTS:{tent:{wood:3,wool:2},pen:{wood:3},granary:{wood:3},sentry:{wood:3,stone:3},tower:{wood:6,stone:6}},
     BUILD_LABELS:{tent:'Tent',pen:'Flock pen',granary:'Grain store',sentry:'Sentry post',tower:'Watchtower'},
-    $,document:{querySelector:()=>$('roles-body')},SVG:inner=>inner, IK:'#2b1a0c', IC:'#f7e8bf', IG:'#f2cc6b', IW:'#7fc4e8', IO:'#c99a5a', IR:'#e0584a',tribeBadge:()=>'',unrestColor:()=>'',t:(s,vars={})=>s.replace(/\{(\w+)\}/g,(_,k)=>vars[k]??''),emptyTribeRoles,
+    $,document:{querySelector:()=>$('roles-body')},SVG:inner=>inner, dsIcon:()=>'', IK:'#2b1a0c', IC:'#f7e8bf', IG:'#f2cc6b', IW:'#7fc4e8', IO:'#c99a5a', IR:'#e0584a',tribeBadge:()=>'',unrestColor:()=>'',t:(s,vars={})=>s.replace(/\{(\w+)\}/g,(_,k)=>vars[k]??''),emptyTribeRoles,
     tribeCrewCap:name=>name==='Dan'?2:1,roleAllocationTotal:a=>Object.values(a).reduce((s,n)=>s+n,0),canAssignRole:(name,role)=>name!=='Levi'||role!=='watch',
     laborTotals:()=>Object.fromEntries(roles.map(r=>[r,TRIBES.reduce((s,t)=>s+state.tribeRoles[t.name][r],0)])),
     laborYields:(totals={})=>({manna:totals.manna||0,water:totals.water||0,faith:0,watch:totals.watch||0}),
@@ -137,11 +137,14 @@ test('bulk mobile adjustments apply once per eligible tribe, respect capacity an
   assert.match($('musterDetail').innerHTML,/data-bulk-role="water"/);
 });
 
-test('forecast and exact history cells include localized labels for stacked mobile cards',()=>{
+test('forecast cards and exact history cells include localized visible labels for mobile',()=>{
   const {ctx,state,$}=setup();
   ctx.openDailyRoles(true);
-  assert.match($('musterSupplies').innerHTML,/data-label="Incoming to camp"/);
-  assert.match($('musterSupplies').innerHTML,/data-label="Daily needs"/);
+  assert.match($('musterSupplies').innerHTML,/<dt>Incoming to camp<\/dt>/);
+  assert.match($('musterSupplies').innerHTML,/<small>Daily needs<\/small>/);
+  assert.equal(($('musterSupplies').innerHTML.match(/data-forecast-resource=/g)||[]).length,5);
+  assert.match($('musterSupplies').innerHTML,/forecast-resource-manna short/);
+  assert.match($('musterSupplies').innerHTML,/forecast-resource-water met/);
   state.collectionHistory=[[1,2,3,4,5,6]];
   ctx.selectMusterStoresView('history');
   assert.match($('musterSupplies').innerHTML,/data-label="Days recorded"/);

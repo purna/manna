@@ -72,7 +72,17 @@ function selectAboutTab(name, focus){
   if (!ABOUT_TABS.includes(name)) name = 'journey';
   const changed = name !== activeAboutTab;
   activeAboutTab = name;
-  if (changed) $('aboutOverlay').querySelector('.panel-body').scrollTop = 0;
+  if (changed){
+    clearTribeAction();
+    const overlay=$('aboutOverlay');
+    overlay.querySelector('.panel-body').scrollTop=0;
+    overlay.querySelector('.about-content').scrollTop=0;
+    overlay.querySelector('.about-sheet').scrollTop=0;
+  }
+  const heading=$('aboutHeading');
+  if(heading) heading.textContent=name.startsWith('tribe-')
+    ? t('Tribe of {tribe}',{tribe:t(TRIBES[Number(name.slice(6))].name)})
+    : t(name==='all'?'All tribes':'Follow the Pillar');
   for (const id of ABOUT_TABS){
     const tab = $('aboutTab-' + id);
     const panel = $('aboutPanel-' + id);
@@ -82,6 +92,7 @@ function selectAboutTab(name, focus){
     tab.tabIndex = on ? 0 : -1;
     panel.classList.toggle('active', on);
     panel.hidden = !on;
+    panel.setAttribute('aria-hidden',String(!on));
   }
   if (focus){
     const tab = $('aboutTab-' + name);
@@ -117,6 +128,7 @@ function aidTribe(name, kind){
   } else return;
   updateHud(true);
   renderTribeStats();
+  return true;
 }
 
 /* Representatives are named kinsmen walking with the column (the `people`
@@ -130,7 +142,9 @@ function recallRepresentative(tribeName, personName){
   const row = state.tribeStats[tribeName];
   if (row && p.trait === 'faithful') row.unrest = clamp((row.unrest || 0) + 2, 0, 100);
   say(t('{name} leaves the column and returns to the tents of {tribe}.', { name: p.name, tribe: tribeName }));
+  updateHud(true);
   renderTribeStats();
+  return true;
 }
 function summonRepresentative(tribeName){
   const row = state.tribeStats[tribeName];
@@ -149,7 +163,108 @@ function summonRepresentative(tribeName){
     carry:0, hoard:0, woodCarry:0, task:'idle', target:null, work:0, stuck:0,
     counselCd:0, sick:false, murmurCd:2+Math.random()*6, deposited:false, gatheredMonth:0 });
   say(t('{name} joins the column, sent by {tribe} to stand before Moses.', { name: nm, tribe: tribeName }));
+  updateHud(true);
   renderTribeStats();
+  return true;
+}
+
+// A single confirmation belongs to the currently displayed dossier. The
+// forecast uses the same caps and costs as the actions; nothing is spent until
+// confirmation. Receipts compare actual state before and after settlement.
+let pendingTribeAction=null;
+function selectedTribeName(){
+  return activeAboutTab.startsWith('tribe-') ? TRIBES[Number(activeAboutTab.slice(6))]?.name : null;
+}
+function tribeActionSnapshot(name){
+  const row=state.tribeStats[name];
+  return {basket:state.manna, silver:row.silver||0, flocks:row.livestock||0,
+    unrest:row.unrest||0, goodwill:row.goodwill||0, faith:state.faith,
+    members:people.filter(p=>p.tribe===name).map(p=>({name:p.name,trait:p.trait}))};
+}
+function tribeActionPlan(name,kind,personName){
+  const row=state.tribeStats[name];
+  if(!row) return null;
+  const before=tribeActionSnapshot(name), after={...before}, fields=[];
+  let label='', detail='';
+  if(kind==='provisions'){
+    if(before.basket<5)return null;
+    label='Share provisions';
+    detail=foodSentence('Give five manna from your own basket, not the camp stores.','Give five provisions from your own basket, not the camp stores.');
+    after.basket-=5;after.unrest=Math.max(0,before.unrest-10);after.goodwill=Math.min(10,before.goodwill+1);
+    fields.push('basket','unrest','goodwill');
+  }else if(kind==='flocks'){
+    if(before.silver<12)return null;
+    label='Buy flocks';detail=t('Spend this tribe’s silver, not Moses’ or another tribe’s treasury. Two flocks join their herds.');
+    after.silver-=12;after.flocks=Math.max(0,Math.round(before.flocks))+2;after.goodwill=Math.min(10,before.goodwill+1);
+    fields.push('silver','flocks','goodwill');
+  }else if(kind==='blessing'){
+    if(!priesthoodReady()||state.leviBlessDay===state.day)return null;
+    label="Levi's blessing";detail=t('Free, once per day across all tribes. The blessing comforts this tribe and strengthens Israel’s faith.');
+    after.unrest=Math.max(0,before.unrest-12);after.goodwill=Math.min(10,before.goodwill+2);after.faith=Math.min(100,before.faith+1);
+    fields.push('unrest','goodwill','faith');
+  }else if(kind==='recall'){
+    const person=before.members.find(p=>p.name===personName);if(!person)return null;
+    label='Send back to the tents';
+    detail=t(person.trait==='faithful'?'A faithful representative will leave the active camp. Losing their support raises unrest.':'This representative will leave the active camp. Tribal population and silver are unchanged.');
+    after.members=before.members.filter(p=>p!==person);after.unrest=Math.min(100,before.unrest+(person.trait==='faithful'?2:0));
+    fields.push('members','unrest');
+  }else if(kind==='summon'){
+    if(before.silver<6)return null;
+    label='Call a representative';detail=t('Spend six silver from this tribe’s treasury. A new representative joins the camp with a randomly assigned disposition.');
+    after.silver-=6;after.members=[...before.members,{}];fields.push('silver','members');
+  }else return null;
+  return {name,kind,personName,label,detail,before,after,fields};
+}
+function tribeActionChangeRows(plan,after){
+  const labels={basket:foodSentence('Your manna basket','Your provisions basket'),silver:t('Tribe silver'),flocks:t('Flocks'),unrest:t('Unrest'),goodwill:t('Goodwill'),faith:t('Faith'),members:t('Representatives in camp')};
+  const val=(obj,key)=>key==='members'?obj.members.length:obj[key];
+  return plan.fields.map(key=>{
+    const a=val(plan.before,key),b=val(after,key),unit=['unrest','faith'].includes(key)?'%':'';
+    return '<div><span>'+escapeHtml(labels[key])+'</span><b>'+escapeHtml(a+unit+' → '+b+unit)+'</b></div>';
+  }).join('');
+}
+function clearTribeAction(){
+  pendingTribeAction=null;
+  const box=$('tribeActionReview');
+  if(box){box.hidden=true;box.innerHTML='';}
+}
+function showTribeAction(name,kind,personName){
+  if(state.mode!=='about'||selectedTribeName()!==name)return;
+  const plan=tribeActionPlan(name,kind,personName);
+  if(!plan)return;
+  pendingTribeAction=plan;
+  const box=$('tribeActionReview');box.hidden=false;
+  box.innerHTML='<h3>'+escapeHtml(t('Confirm for {tribe}',{tribe:t(name)}))+' · '+escapeHtml(t(plan.label))+(personName?' · '+escapeHtml(personName):'')+'</h3>'+
+    '<p>'+escapeHtml(plan.detail)+'</p><div class="tribe-action-changes">'+tribeActionChangeRows(plan,plan.after)+'</div>'+
+    '<div class="tribe-action-buttons"><button type="button" data-tribe-review="cancel">'+escapeHtml(t('Cancel'))+'</button><button type="button" class="primary" data-tribe-review="confirm">'+escapeHtml(t('Confirm action'))+'</button></div>';
+  box.querySelector('[data-tribe-review="cancel"]').focus({preventScroll:true});
+}
+function finishTribeAction(){
+  const pending=pendingTribeAction;
+  if(!pending||state.mode!=='about'||selectedTribeName()!==pending.name){clearTribeAction();return;}
+  pendingTribeAction=null; // an intentional single settlement, even on double taps
+  const plan=tribeActionPlan(pending.name,pending.kind,pending.personName),box=$('tribeActionReview');
+  if(!plan){
+    box.innerHTML='<p role="alert">'+escapeHtml(t('This action is no longer available. Review the current resources and try again.'))+'</p><button type="button" data-tribe-review="cancel">'+escapeHtml(t('Dismiss'))+'</button>';return;
+  }
+  const ok=plan.kind==='recall'?recallRepresentative(plan.name,plan.personName):
+    plan.kind==='summon'?summonRepresentative(plan.name):aidTribe(plan.name,plan.kind);
+  if(!ok){clearTribeAction();return;}
+  const after=tribeActionSnapshot(plan.name);
+  let note='';
+  if(plan.kind==='summon'){
+    const member=after.members.find(p=>!plan.before.members.some(q=>q.name===p.name))||after.members.at(-1);
+    if(member)note=t('{name} joined the camp. Disposition: {trait}.',{name:member.name,trait:t((TRAITS[member.trait]||TRAITS.ordinary).label)});
+  }else if(plan.kind==='recall')note=t('{name} returned to the tents.',{name:plan.personName});
+  else if(plan.kind==='provisions')note=t('The tribe received food from your basket.');
+  else if(plan.kind==='flocks')note=t('The purchased flocks are now part of the tribe’s herd.');
+  else note=t('The blessing was received. Another will be available tomorrow.');
+  saveGame();
+  box.hidden=false;
+  box.innerHTML='<h3 role="status">'+escapeHtml(t('Action completed for {tribe}',{tribe:t(plan.name)}))+' · '+escapeHtml(t(plan.label))+'</h3>'+
+    '<p>'+escapeHtml(note)+'</p><div class="tribe-action-changes">'+tribeActionChangeRows(plan,after)+'</div>'+
+    '<div class="tribe-action-buttons"><button type="button" data-tribe-review="cancel">'+escapeHtml(t('Dismiss'))+'</button></div>';
+  box.querySelector('button').focus({preventScroll:true});
 }
 
 function renderTribeStats(){
@@ -240,7 +355,7 @@ function renderTribeStats(){
         }).join('')
       : `<div class="report-empty">${t('No representative from this tribe walks with the camp.')}</div>`;
     const canSummon = (st.silver || 0) >= 6;
-    return `<section class="about-panel" role="tabpanel" id="aboutPanel-tribe-${i}" aria-labelledby="aboutTab-tribe-${i}" tabindex="0" hidden>` +
+    return `<section class="about-panel" data-dossier-tribe="${tribe.name}" role="tabpanel" id="aboutPanel-tribe-${i}" aria-labelledby="aboutTab-tribe-${i}" tabindex="0" hidden>` +
       `<div class="tribe-report">` +
         `<div class="tribe-report-head">` +
           `${tribeBadge(tribe.name, 68)}` +
@@ -274,14 +389,14 @@ function renderTribeStats(){
           `<b>${populationTrend > 0 ? '+' : ''}${populationTrend}%</b> (${populationTrend > 0 ? '+' : ''}${Math.round(st.population * populationTrend / 100).toLocaleString()} ${t("souls) ·")} ` +
           `${t("flocks")} <b>${flockTrend > 0 ? '+' : ''}${flockTrend}%</b> (${flockTrend > 0 ? '+' : ''}${Math.round(st.livestock * flockTrend / 100).toLocaleString()}).` +
         `</p>` +
-        `<h4>${t("Aid this tribe")}</h4>` +
+        `<h4>${t('Aid {tribe}',{tribe:t(tribe.name)})}</h4>` +
         `<div class="aid-list">` +
-          `<button data-tribe-aid="${tribe.name}" data-aid="provisions" ${state.manna >= 5 ? '' : 'disabled'}>${t('Share provisions')}<small class="aid-source">${foodSentence('From your manna basket —','From your provisions basket —')} ${state.manna} ${foodSentence("gathered today","stored")}</small><small>${foodSentence('5 manna → their people. Unrest −10 · goodwill +1','5 provisions → their people. Unrest −10 · goodwill +1')}</small>${state.manna < 5 ? `<span class="aid-shortfall">${t("Basket holds")} ${state.manna} ${t("— gather")} ${5-state.manna} ${foodSentence("more manna","more provisions")}</span>` : ''}</button>` +
-          `<button data-tribe-aid="${tribe.name}" data-aid="flocks" ${(st.silver || 0) >= 12 ? '' : 'disabled'}>${t('Buy flocks')}<small class="aid-source">${t('From')} ${t(tribe.name)}${t("'s own treasury —")} ${st.silver || 0} ${t("silver (Egypt's spoils + raid shares)")}</small><small>${t('12 silver → +2 flocks for their herds. Goodwill +1')}</small>${(st.silver || 0) < 12 ? `<span class="aid-shortfall">${t("Treasury holds")} ${st.silver || 0} ${t("— win raids to add silver")}</span>` : ''}</button>` +
+          `<button type="button" data-tribe-aid="${tribe.name}" data-aid="provisions" ${state.manna >= 5 ? '' : 'disabled'}>${t('Share provisions')}<small class="aid-source">${foodSentence('From your manna basket —','From your provisions basket —')} ${state.manna} ${foodSentence("gathered today","stored")}</small><small>${foodSentence('5 manna → their people. Unrest −10 · goodwill +1','5 provisions → their people. Unrest −10 · goodwill +1')}</small>${state.manna < 5 ? `<span class="aid-shortfall">${t("Basket holds")} ${state.manna} ${t("— gather")} ${5-state.manna} ${foodSentence("more manna","more provisions")}</span>` : ''}</button>` +
+          `<button type="button" data-tribe-aid="${tribe.name}" data-aid="flocks" ${(st.silver || 0) >= 12 ? '' : 'disabled'}>${t('Buy flocks')}<small class="aid-source">${t('Treasury of {tribe}: {n} silver (Egypt’s spoils and raid shares)',{tribe:t(tribe.name),n:st.silver||0})}</small><small>${t('12 silver → +2 flocks for their herds. Goodwill +1')}</small>${(st.silver || 0) < 12 ? `<span class="aid-shortfall">${t("Treasury holds")} ${st.silver || 0} ${t("— win raids to add silver")}</span>` : ''}</button>` +
           (priesthoodReady() ? `<button data-tribe-aid="${tribe.name}" data-aid="blessing" ${state.leviBlessDay === state.day ? 'disabled' : ''}>${t("Levi's blessing")}<small class="aid-source">${t("Paid by Levi's house — costs you nothing")}</small><small>${t('Unrest −12 · goodwill +2 · faith +1')}</small>${state.leviBlessDay === state.day ? `<span class="aid-shortfall">${t('Available tomorrow')}</span>` : `<small>${t('Once a day')}</small>`}</button>` : `<p class="rep-note">${t('Priestly aid becomes available after consecration.')}</p>`) +
         `</div>` +
         `<h4>${t("Representatives in camp")}</h4>` +
-        `<p class="rep-note">${t("Kinsmen of")} ${t(tribe.name)} ${t("who travel with the column and carry the tribe's mood to Moses. Find them in the camp and press E to counsel them — a counselled kinsman turns faithful and steadies the tribe. Send the troublesome home, or call another up for 6 of the tribe's silver.")}</p>` +
+        `<p class="rep-note">${t('These representatives of {tribe} travel with the column. Approach them and press E to offer counsel; successful counsel makes them faithful and raises faith. Returning a faithful representative raises unrest by up to 2 points. Calling another costs 6 tribal silver; their disposition is not guaranteed.',{tribe:t(tribe.name)})}</p>` +
         `<div class="tribe-people">${roster}</div>` +
         `<button type="button" class="rep-btn rep-summon" data-rep-summon="${tribe.name}" ${canSummon ? '' : 'disabled'}>${t('Call a kinsman to the column · 6 tribe silver')}</button>` +
         (canSummon ? '' : `<span class="aid-shortfall">${t("The treasury holds")} ${st.silver || 0} ${t("— raid spoils fill it")}</span>`) +

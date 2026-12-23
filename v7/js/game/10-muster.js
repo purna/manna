@@ -39,6 +39,17 @@ const NEED_ICONS = {
     `<path d="M4.6 6.6l-2.7 6a2.7 2.7 0 0 0 5.4 0z"/><path d="M19.4 6.6l-2.7 6a2.7 2.7 0 0 0 5.4 0z"/></g>`)
 };
 const needIcon = id => NEED_ICONS[id] || ''; // falls back to no icon for unknown needs
+// Reuse the resource motifs across the needs, forecast, history and priority screens.
+const FORECAST_ICONS={
+  wool:SVG('<g fill="#e7dbbf" opacity=".38"><path d="M5 9a4 4 0 0 1 4-5 4.5 4.5 0 0 1 7 1 4 4 0 0 1 4 5 4.5 4.5 0 0 1-2 8H7a5 5 0 0 1-2-9z"/></g><g fill="none" stroke="#e7dbbf" stroke-width="1.7" stroke-linecap="round"><path d="M8 11c-2-2 1-5 3-3 1 1 0 3-1 4-2 3 2 5 4 3s-2-5-1-7 4-1 4 1"/><path d="M7 18h11"/></g>'),
+  history:SVG('<g fill="#e8b84a" opacity=".38"><rect x="3" y="13" width="4" height="7" rx=".8"/><rect x="10" y="9" width="4" height="11" rx=".8"/></g><g fill="#e8b84a"><rect x="17" y="4" width="4" height="16" rx=".8"/><path d="M2 21h20v1H2z"/></g>'),
+  tent:SVG('<path d="M12 3 2 20h20z" fill="#d3a55e" opacity=".5"/><path d="m12 8-6 12h12z" fill="#e8b84a"/><path d="M12 4v16" stroke="#2b1d12" stroke-width="1.4"/>'),
+  pen:SVG('<g fill="#d3a55e" opacity=".38"><path d="M3 8 12 4l9 4v12H3z"/></g><g fill="none" stroke="#e8b84a" stroke-width="1.8"><path d="M3 8v12m6-14v14m6-14v14m6-12v12M3 12h18M3 17h18"/></g>'),
+  granary:SVG('<path d="M3 9 12 3l9 6v12H3z" fill="#d3a55e" opacity=".45"/><path d="M2 9 12 2l10 7H2zM9 12h6v9H9z" fill="#e8b84a"/>'),
+  sentry:NEED_ICONS.defend,tower:NEED_ICONS.watch
+};
+const forecastIcon=id=>'<span class="forecast-icon" aria-hidden="true">'+(FORECAST_ICONS[id]||needIcon(id))+'</span>';
+
 
 function selectMusterOverviewTab(tab, focus){
   musterOverviewTab = tab;
@@ -384,7 +395,7 @@ function collectionHistoryHTML(){
     if(typeof window!=='undefined'&&window.Chart){
       collectionChartDefs.push({index:i,buckets,values,label,format,color,
         data:values.map((v,j)=>buckets[j].recorded?v:null)});
-      return '<div class="collection-card collection-'+TRIBE_RESOURCES[i]+'"><div class="collection-card-head"><b>'+name+'</b><strong>'+format(total)+'</strong></div>'+
+      return '<div class="collection-card collection-'+TRIBE_RESOURCES[i]+'"><div class="collection-card-head"><b>'+forecastIcon(TRIBE_RESOURCES[i])+name+'</b><strong>'+format(total)+'</strong></div>'+
         '<small>'+t('Collected total')+' · '+t('Peak {n}',{n:format(Math.max(...values))})+'</small>'+
         '<div class="collection-chart"><canvas data-collection-chart="'+i+'"></canvas></div></div>';
     }
@@ -394,7 +405,7 @@ function collectionHistoryHTML(){
       const tip=label(b.day)+': '+(b.recorded?format(amount):t('Not recorded'));
       return '<div class="collection-column" title="'+tip+'"><span class="collection-bar '+(!b.recorded?'missing':amount===0?'zero':'')+'" style="--height:'+Math.max(0,amount/max*100).toFixed(2)+'%"></span></div>';
     }).join('');
-    return '<div class="collection-card collection-'+TRIBE_RESOURCES[i]+'"><div class="collection-card-head"><b>'+name+'</b><strong>'+format(total)+'</strong></div>'+
+    return '<div class="collection-card collection-'+TRIBE_RESOURCES[i]+'"><div class="collection-card-head"><b>'+forecastIcon(TRIBE_RESOURCES[i])+name+'</b><strong>'+format(total)+'</strong></div>'+
       '<small>'+t('Collected total')+' · '+t('Peak {n}',{n:format(Math.max(...values))})+'</small>'+
       '<div class="collection-bars" aria-hidden="true">'+bars+'</div><div class="collection-axis"><span>'+label(buckets[0].day)+'</span><span>'+label(buckets[buckets.length-1].day)+'</span></div></div>';
   }).join('');
@@ -481,7 +492,7 @@ function previewMusterPriority(kind){
 function musterPriorityHTML(labels){
   const delivered = state.crewHarvest?.day === state.day;
   const keys = MUSTER_PRIORITIES.filter(k=>k!=='manna' || !mannaCrewLocked());
-  const buttons = keys.map(k=>'<button type="button" data-crew-priority="'+k+'" aria-pressed="'+String(k===musterPriority)+'"'+(delivered?' disabled':'')+'>'+labels[k]+'</button>').join('');
+  const buttons = keys.map(k=>'<button type="button" data-crew-priority="'+k+'" aria-pressed="'+String(k===musterPriority)+'"'+(delivered?' disabled':'')+'>'+forecastIcon(k)+labels[k]+'</button>').join('');
   let proposal = '';
   if (musterPriority && !delivered){
     const p = previewMusterPriority(musterPriority);
@@ -533,7 +544,16 @@ function musterForecastHTML(needs){
     const status=target!==null
       ? (short ? t('{n} short of {target}',{n:short,target}) : t('Target {target} met',{target})) + (household ? ' · '+t('{n} kept by households',{n:household}) : '')
       : need?.note || (need && !need.met ? need.text : t('Available for building'));
-    return '<tr><th scope="row">'+labels[kind]+'</th><td data-label="'+t('Now')+'">'+now[kind]+'</td><td data-label="'+t('Incoming to camp')+'" class="forecast-incoming">+'+incoming[kind]+'</td><td data-label="'+t('At dusk')+'"><b>'+projected[kind]+'</b></td><td data-label="'+t('Daily needs')+'" class="'+((short>0||need?.met===false)?'forecast-short':'forecast-status')+'">'+status+'</td></tr>';
+    const level=short>0?'short':need?.met===false?'warn':'met';
+    const format=n=>Number(n).toLocaleString(typeof I18N!=='undefined'?I18N.locale:'en');
+    const metric=(label,value,cls='')=>'<div class="'+cls+'"><dt>'+t(label)+'</dt><dd>'+value+'</dd></div>';
+    const note=target!==null&&need?.met===false&&!short&&need.text ? '<small class="forecast-card-note">'+need.text+'</small>':'';
+    const statusLabel=target!==null?t('Daily needs'):null;
+    return '<article class="forecast-resource forecast-resource-'+kind+' '+level+'" data-forecast-resource="'+kind+'">'+
+      '<h4>'+forecastIcon(kind)+'<span>'+labels[kind]+'</span></h4>'+
+      '<dl class="forecast-metrics">'+metric('Now',format(now[kind]))+metric('Incoming to camp','+'+format(incoming[kind]),'forecast-incoming')+metric('At dusk',format(projected[kind]),'forecast-dusk')+'</dl>'+
+      '<div class="forecast-card-status"><span class="need-flag" aria-hidden="true"></span><div>'+(statusLabel?'<small>'+statusLabel+'</small>':'')+'<strong>'+status+'</strong>'+note+'</div></div></article>';
+
   }).join('');
   const cards=CAMP_BUILDINGS.map(kind=>{
     const stored=state.defenseStore?.[kind]||0;
@@ -541,10 +561,10 @@ function musterForecastHTML(needs){
     const cost=costOf(kind);
     const costText=CONSTRUCTION_MATERIALS.filter(k=>cost[k]).map(k=>cost[k]+' '+labels[k]).join(' · ')||t('free');
     const upgrades=defenseProfile(kind)?DEFENSE_LEVELS[kind].slice(1).map((row,i)=>t('Level {n}: {cost}',{n:i+2,cost:materialCostLabel(row.cost)})).join(' · '):'';
-    return '<div class="forecast-build"><b>'+t(BUILD_LABELS[kind])+'</b><strong>'+count+'</strong><span>'+t('Could build')+'</span><small>'+costText+'</small>'+(upgrades?'<small>'+t('Upgrade costs: {list}',{list:upgrades})+'</small>':'')+(stored?'<small>'+t('{n} already in storage',{n:stored})+'</small>':'')+'</div>';
+    return '<div class="forecast-build"><b>'+forecastIcon(kind)+t(BUILD_LABELS[kind])+'</b><strong>'+count+'</strong><span>'+t('Could build')+'</span><small>'+costText+'</small>'+(upgrades?'<small>'+t('Upgrade costs: {list}',{list:upgrades})+'</small>':'')+(stored?'<small>'+t('{n} already in storage',{n:stored})+'</small>':'')+'</div>';
   }).join('');
-  return '<div class="collection-header"><h3>'+t('Camp supplies forecast')+'</h3><button type="button" data-stores-view="history">'+t('Collection history')+'</button></div><p>'+t('Based on the current crew plan, before tonight’s consumption.')+'</p>'+
-    '<div class="forecast-table-wrap"><table class="forecast-table"><thead><tr><th>'+t('Resource')+'</th><th>'+t('Now')+'</th><th>'+t('Incoming to camp')+'</th><th>'+t('At dusk')+'</th><th>'+t('Daily needs')+'</th></tr></thead><tbody>'+rows+'</tbody></table></div>'+
+  return '<div class="collection-header"><h3>'+t('Camp supplies forecast')+'</h3><button type="button" data-stores-view="history">'+forecastIcon('history')+t('Collection history')+'</button></div><p>'+t('Based on the current crew plan, before tonight’s consumption.')+'</p>'+
+     '<div class="forecast-resource-grid">'+rows+'</div>'+
     musterPriorityHTML(labels)+
     '<h3>'+t('Construction options at dusk')+'</h3><div class="forecast-build-grid">'+cards+'</div>'+
     '<p>'+t('Each construction count assumes all available materials are spent on that type alone. Counts cannot be added together.')+'</p>'+
@@ -673,7 +693,7 @@ function renderRoleMuster(){
           : '';
         const defenseAction = need.place ? musterDefendShortcut() : '';
         return `<div class="need-chip ${need.met ? 'met' : need.urgent ? 'short' : 'warn'}" data-need-card="${need.id}" tabindex="-1">` +
-          `<div class="need-head"><span class="need-icon" aria-hidden="true">${needIcon(need.id)}</span><b>${need.label}</b><span class="need-state"><span class="need-flag" aria-hidden="true"></span>${need.text}</span></div>` +
+          `<div class="need-head"><span class="need-icon" aria-hidden="true">${needIcon(need.id)}</span><b>${need.label}</b><span class="need-state"><span class="need-flag" aria-hidden="true"></span><span class="need-copy">${need.text}</span></span></div>` +
           (need.note ? `<small class="need-note">${need.note}</small>` : '') +
           `${action}${shortfall}${resourceActions}${defenseAction}</div>`;
       };

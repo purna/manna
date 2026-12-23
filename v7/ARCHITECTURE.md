@@ -154,3 +154,9 @@ The locale registry adds `he` with direction `rtl`. `js/i18n.js` sets both HTML 
 Arabic (`ar`) reuses the RTL layout and has a bundled Noto Sans Arabic font. The court adapter initializes independent locale dictionaries, including the Arabic Bible excerpt/reference records. Language changes affect rendered text and reading direction only, not campaign state, game controls or map coordinates.
 
 - Campaign civic buildings: base tents remain representative, capped extra pitches and flock pens reconcile on workday dawn, fresh camp and legacy loads. Automatic pieces are tagged in saves, excluded from paid growth bonuses and share blueprints, and participate in tactical raid losses. Defense planning is a UI freeze independent of the playing renderer.
+
+- Defense drafts are transient UI coordinates, never deployed structures, saves, watch staffing or raid protection. The preview shares final placement validation and delegates confirmation to the existing construction path.
+
+- The day harvest receipt saves confirmed crew counts and start hour. The gathering visualization reads only this receipt and recorded totals; its figures have no impact on resources or population. Restored daily display values use the ledger rather than recreating any delivery.
+
+- Remote defenses keep world positions across window changes and saves; the tactical camp board includes only posts physically inside its 28-tile field. The warning system tests real distance against staffed level-dependent radii, including distant outposts.

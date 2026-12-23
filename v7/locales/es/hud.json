@@ -114,5 +114,13 @@
   "Read more": "Leer más",
   "approach from the {x}! Move toward them and press E to choose defenders, or let the towers fire.": "¡se acercan desde el {x}! Camina hacia ellos y pulsa E para elegir defensores, o deja que las torres disparen.",
   "{n} at the perimeter — {x}!": "¡{n} en el perímetro — {x}!",
-  "Bible summary (not a direct quotation)": "Resumen bíblico (no es una cita textual)"
+  "Bible summary (not a direct quotation)": "Resumen bíblico (no es una cita textual)",
+  "{n} crews": "{n} cuadrillas",
+  "{n} crews tomorrow": "{n} cuadrillas mañana",
+  "Before manna": "Antes del maná",
+  "Sabbath rest": "Descanso del sábado",
+  "Awaiting confirmation": "Pendiente de confirmar",
+  "Delivered": "Entregado",
+  "No recorded delivery": "Sin entrega registrada",
+  "No resource available": "Sin recurso disponible"
 }

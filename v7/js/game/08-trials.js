@@ -36,7 +36,7 @@ function restoreTrialSnapshot(snap){
   felled = new Set(snap.felled || []);
   camX = snap.camX; camY = snap.camY;
   state.mode = 'playing';
-  state.raidDefense = null; state.buildMode = null; state.clickMode = 'walk'; state.mouseWorld = null;
+  state.raidDefense = null; state.buildMode = null; state.defenseDraft = null; state.defenseSelection=null; state.recentDefense=null; state.clickMode = 'walk'; state.mouseWorld = null;
   $('trialPanel').hidden = true;
   $('buildBanner').hidden = true;
   $('raidOverlay').classList.remove('open');
@@ -90,7 +90,7 @@ function startTrial(index){
   state.warmth = setup.warmth; state.stamina = setup.stamina; state.faith = setup.faith;
   state.manna = setup.manna; state.departureProvisions = 0; state.campWater = setup.campWater; state.wood = setup.wood; state.wool = setup.wool ?? 0; state.silver = setup.silver;
   state.waterskin = 0; state.sick = 0; state.rot = 0; state.calf = 0;
-  state.raidSpawned = false; state.raidDefense = null; state.buildMode = null; state.clickMode = 'walk'; state.layoutEdit = null; state.layoutUndo = []; state.layoutRedo = [];
+  state.raidSpawned = false; state.raidDefense = null; state.buildMode = null; state.defenseDraft = null; state.defenseSelection=null; state.recentDefense=null; state.clickMode = 'walk'; state.layoutEdit = null; state.layoutUndo = []; state.layoutRedo = [];
   state.tutorialStep = -1; $('tutorialPanel').hidden = true;
   structures = setup.structures.map(s => ({ kind:s.kind, x:s.x, y:s.y, s:1 }));
   raiders = []; manna = []; particles = []; pops = []; flights = [];

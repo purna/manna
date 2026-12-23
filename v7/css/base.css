@@ -468,3 +468,9 @@ button.jm-row:hover{border-color:rgba(232,184,74,.45)}
   .about-all-row .all-unrest .unrest-bar{display:none}
   .about-all-row .ov-cases{margin:0}
 }
+
+.dh-crew-status{grid-column:2/-1;min-width:0;color:#cbb894;font-size:calc(9px * var(--manna-text-scale,1));line-height:1.2;overflow-wrap:break-word}
+.dh-crew-status[hidden]{display:none}
+.dh-crew-status.delivered{color:#bed798}
+.dh-crew-status.no-yield{color:#f0ba78}
+@media(max-width:560px){#dailyHud{width:min(150px,45vw)}.dh-row{gap:3px 5px}.dh-crew-status{font-size:calc(8.5px * var(--manna-text-scale,1))}}

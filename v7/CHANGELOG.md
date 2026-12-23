@@ -636,3 +636,9 @@ v5 uses authored camp tents, market stalls, towers and Tabernacle assets. Raider
 - Added independent Arabic text QA at `examples/text-qa-ar.html`; native-speaker review remains required.
 
 - Defense planning pauses simulation and the camp clock until Done or cancellation; camera and placement remain available. Tribal tents and pens are organised automatically using population, herd size and completed family projects, with manual placement retained only for standalone trials.
+
+- Defense placement now begins with an adjustable tile preview, visible range and a Confirm location button. Only confirmation consumes materials or redeploys stored defenses; cancelling is free.
+
+- The gathered-today HUD now reports confirmed crews and actual gross deliveries, explains zero yield (no crew, pre-manna, Sabbath or depleted resource), and distinguishes next-day duty changes. Representative gathering parties carry resources on the scene without generating additional stock.
+
+- Watchtowers and sentry posts can now be placed on any suitable live wilderness tile. Select them on the scene to inspect their actual detection radius, upgrade, repair or reposition the latest confirmed placement free during the same planning session.

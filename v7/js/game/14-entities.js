@@ -52,6 +52,116 @@ function updatePeopleVisuals(t){
   }
   sweepPool(PEOPLE3);
 }
+/* Representative crew groups illustrate the day's real credited harvest.
+   They are visual only: never add resources, compete with citizen tasks,
+   occupy defender slots or create new interactable citizens. */
+const GATHER3=new THREE.Group();S3.add(GATHER3);
+const CREW_COLORS={manna:0xe8c76a,water:0x70b7df,wood:0xc99a5a,stone:0xb9b3a8};
+let gatheringScene={key:'',harvest:null,groups:[]};
+function crewRouteGrid(){
+  // Flood reachable ground from the assembly's nearest clear pitch once.
+  let start=null,dist=Infinity;
+  const cx=Math.round(CAMP.x),cy=Math.round(CAMP.y);
+  for(let x=cx-5;x<=cx+5;x++)for(let y=cy-5;y<=cy+5;y++){
+    const d=Math.hypot(x-CAMP.x,y-CAMP.y);
+    if(d<dist&&!blocked(x,y)){start={x,y};dist=d;}
+  }
+  const map=new Map();if(!start)return {map,start};
+  const key=(x,y)=>x+','+y,queue=[start];
+  map.set(key(start.x,start.y),{...start,prev:null});
+  for(let i=0;i<queue.length;i++){
+    const q=queue[i];
+    for(const [dx,dy] of D4){
+      const x=q.x+dx,y=q.y+dy,k=key(x,y);
+      if(map.has(k)||Math.hypot(x-CAMP.x,y-CAMP.y)>20||!canStep(q,x,y))continue;
+      map.set(k,{x,y,prev:key(q.x,q.y)});queue.push({x,y});
+    }
+  }
+  return {map,start};
+}
+function crewPath(kind,grid){
+  if(!grid.start)return [];
+  const source=kind==='wood'?woodNodes.filter(n=>n.wood>0):kind==='stone'?rockNodes.filter(n=>n.stone>0):kind==='water'?shore.map(([x,y])=>({x,y})):manna;
+  const near=source.filter(n=>Math.hypot(n.x-CAMP.x,n.y-CAMP.y)<=19);
+  let best=null,score=Infinity;
+  for(const cell of grid.map.values()){
+    const d=Math.hypot(cell.x-CAMP.x,cell.y-CAMP.y);
+    if(d<3)continue;
+    // A water shore or a tile next to a stone/tree is enough. When the
+    // site has abstract/prayed supply, show delivery from a reachable edge.
+    const sourceDistance=near.length?Math.min(...near.map(n=>Math.hypot(n.x-cell.x,n.y-cell.y))):Math.abs(d-7);
+    const rank=sourceDistance*8+d*.25;
+    if(rank<score){score=rank;best=cell;}
+  }
+  if(!best)return [grid.start];
+  const path=[];
+  for(let c=best;c;c=c.prev?grid.map.get(c.prev):null)path.push({x:c.x,y:c.y});
+  return path.reverse();
+}
+function rebuildGatheringScene(harvest,readings){
+  while(GATHER3.children.length)GATHER3.remove(GATHER3.children[0]);
+  gatheringScene.groups=[];
+  if(!harvest)return;
+  const grid=crewRouteGrid();
+  for(const kind of GATHER_ROLES){
+    const r=readings[kind];
+    if(!(r.count>0&&r.gathered>0))continue;
+    const path=crewPath(kind,grid);if(!path.length)continue;
+    const group=new THREE.Group();GATHER3.add(group);
+    const figures=[];
+    for(let i=0;i<Math.min(4,Math.max(2,r.count));i++){
+      const p={trait:'ordinary',sick:false,col:'#'+CREW_COLORS[kind].toString(16).padStart(6,'0')};
+      const actor=personGroup(p);actor.scale.setScalar(1.6);
+      actor.userData.carry.material=MG(CREW_COLORS[kind]);actor.userData.carry.scale.setScalar(.07);
+      group.add(actor);figures.push(actor);
+    }
+    gatheringScene.groups.push({kind,count:r.count,group,figures,path,x:path[0].x,y:path[0].y,active:false});
+  }
+}
+function updateGatheringVisuals(){
+  const harvest=state.crewHarvest?.day===state.day&&!state.trial?state.crewHarvest:null;
+  const key=harvest?state.day+':'+CAMP.x+','+CAMP.y+':'+N+':'+(harvest.startHour||0):'';
+  if(key!==gatheringScene.key||harvest!==gatheringScene.harvest){
+    gatheringScene.key=key;gatheringScene.harvest=harvest;rebuildGatheringScene(harvest,harvest?dailyCrewReadings():null);
+  }
+  if(!harvest)return;
+  for(let i=0;i<gatheringScene.groups.length;i++){
+    const r=gatheringScene.groups[i];
+    const start=Math.max(5,Number(harvest.startHour)||6);
+    const end=r.kind==='manna'?12:18;
+    r.active=state.hour>=start&&state.hour<end;
+    r.group.visible=r.active;
+    if(!r.active)continue;
+    // The day clock, not frame count, drives the trip, so pause and speed
+    // controls behave exactly like other campaign animations.
+    const elapsed=Math.max(0,state.hour-start);
+    const phase=state.reducedMotion ? .65 :((elapsed*.28+i*.16)%1);
+    const returning=phase>=.5;
+    const fraction=returning?Math.max(0,1-(phase-.5)/.5):Math.min(1,phase/.4);
+    const at=fraction*Math.max(0,r.path.length-1),idx=Math.min(r.path.length-1,Math.floor(at));
+    const a=r.path[idx],b=r.path[Math.min(r.path.length-1,idx+1)],f=at-idx;
+    r.x=a.x+(b.x-a.x)*f;r.y=a.y+(b.y-a.y)*f;
+    r.group.position.set(WT(r.x),gyAt(r.x,r.y),WT(r.y));
+    r.figures.forEach((actor,j)=>{
+      const off=(j-(r.figures.length-1)/2)*.20;
+      actor.position.set(off,state.reducedMotion?0:Math.abs(Math.sin(elapsed*6+j))*.014,(j%2)*.16);
+      actor.userData.carry.visible=returning||phase>.4;
+    });
+  }
+}
+function drawGatheringLabels(){
+  g.save();g.font='700 10px Georgia, serif';g.textAlign='center';
+  for(const r of gatheringScene.groups){
+    if(!r.active)continue;
+    const p=W2S(r.x,r.y);
+    if(p.x<-80||p.x>W+80||p.y<-40||p.y>H+40)continue;
+    const label=t(r.kind==='manna'?'Manna':r.kind[0].toUpperCase()+r.kind.slice(1))+' · '+t('{n} crews',{n:r.count});
+    const w=g.measureText(label).width+14;
+    g.fillStyle='#23180de8';g.fillRect(p.x-w/2,p.y-37,w,15);
+    g.fillStyle='#'+CREW_COLORS[r.kind].toString(16).padStart(6,'0');g.fillText(label,p.x,p.y-26);
+  }
+  g.restore();
+}
 /* Moses: blue robe, cream headwrap, staff — with a gold ground ring so the
    player can always pick him out of the crowd (the v2 character mark). */
 const mosesRing = new THREE.Mesh(new THREE.RingGeometry(.16,.21,28), new THREE.MeshBasicMaterial({ color:0xf2cc6b, transparent:true, opacity:.5, side:THREE.DoubleSide, depthWrite:false }));
@@ -804,6 +914,23 @@ S3.add(moveRing);
 const COV3 = new THREE.Group();
 S3.add(COV3);
 const covPool = new Map();
+const draftDefenseGhost=new THREE.Group();
+const draftGhostMaterial=new THREE.MeshBasicMaterial({color:0xf2cc6b,transparent:true,opacity:.53,depthWrite:false});
+const draftTower=new THREE.Group(),draftSentry=new THREE.Group();
+function draftBox(parent,w,h,d,x,y,z){
+  const mesh=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),draftGhostMaterial);
+  mesh.position.set(x,y,z);parent.add(mesh);
+}
+for(const x of [-.3,.3])for(const z of [-.3,.3])draftBox(draftTower,.105,1.45,.105,x,.725,z);
+draftBox(draftTower,.85,.13,.85,0,1.43,0);
+draftBox(draftTower,.85,.12,.85,0,1.88,0);
+draftBox(draftSentry,.85,.1,.85,0,.05,0);
+for(const x of [-.31,.31])for(const z of [-.31,.31])draftBox(draftSentry,.10,.7,.1,x,.35,z);
+draftBox(draftSentry,.83,.13,.83,0,.75,0);
+draftDefenseGhost.add(draftTower,draftSentry);
+draftDefenseGhost.visible=false;S3.add(draftDefenseGhost);
+const draftCoverage=new THREE.Mesh(new THREE.RingGeometry(.975,1,64),new THREE.MeshBasicMaterial({color:0xf2cc6b,transparent:true,opacity:.85,side:THREE.DoubleSide,depthWrite:false,depthTest:false}));
+draftCoverage.rotation.x=-PI/2;draftCoverage.visible=false;S3.add(draftCoverage);
 function updateGhost(){
   const editing = !!state.layoutEdit, building = !!state.buildMode;
   // Coverage rings stay up while the defend dock is open (so the player
@@ -825,8 +952,9 @@ function updateGhost(){
         covPool.set(st, disc);
       }
       const p=defenseProfile(st), staffed=(staffing.get(st)||0)>0;
-      disc.scale.set(p.range,p.range,1);
-      disc.material.opacity = staffed?(showCampProtection ? .26 : .12):.055;
+      const actualRange=p.range*defenseCondition(st);
+      disc.scale.set(actualRange,actualRange,1);
+      disc.material.opacity = st===selectedPlacedDefense()? .30:staffed?(showCampProtection ? .26 : .12):.055;
       disc.material.color.set(!staffed?0x9e9e9e:defenseCondition(st) < 1 ? 0xe07859 : st.kind === 'tower' ? 0x7fc4e8 : 0xe8b84a);
       disc.position.set(WT(st.x), gyAt(st.x,st.y)+.06, WT(st.y));
     }
@@ -839,7 +967,7 @@ function updateGhost(){
       pickRing.visible = true;
       pickRing.position.set(WT(st.x), gyAt(st.x,st.y)+.03, WT(st.y));
     } else pickRing.visible = false;
-  } else pickRing.visible = false;
+  } else {const st=selectedPlacedDefense();pickRing.visible=!!st;if(st)pickRing.position.set(WT(st.x),gyAt(st.x,st.y)+.05,WT(st.y));}
   if (editing && state.layoutEdit.selected != null && state.mouseWorld){
     const spot = snapStructureSpot(state.mouseWorld.x, state.mouseWorld.y);
     const reason = layoutSpotOk(spot.x, spot.y, state.layoutEdit.selected);
@@ -851,9 +979,25 @@ function updateGhost(){
     moveRing.material.color.set(reason ? 0xe0584a : 0xf2cc6b);
     moveRing.position.set(WT(spot.x), gyAt(spot.x,spot.y)+.04, WT(spot.y));
   } else moveRing.visible = false;
+  // A confirmed draft keeps its marker and projected radius visible when
+  // the cursor leaves the terrain (including while pressing Confirm).
+  const draft=activeDefenseDraft();
+  draftDefenseGhost.visible=!!draft;
+  draftCoverage.visible=!!draft;
+  if(draft){
+    const stored=storedDefenseInfo(draft.kind),p=defenseProfile(draft.kind,draft.moving?defenseProfile(draft.moving).level:stored?.level||1);
+    const bad=!!defenseDraftIssue(draft),color=bad?0xe0584a:0xf2cc6b;
+    draftGhostMaterial.color.set(color);draftCoverage.material.color.set(color);
+    draftTower.visible=draft.kind==='tower';draftSentry.visible=draft.kind==='sentry';
+    draftTower.scale.y=p.height||1;draftSentry.scale.y=p.height||1;
+    const h=gyAt(draft.x,draft.y);
+    draftDefenseGhost.position.set(WT(draft.x),h,WT(draft.y));
+    const range=p.range*(draft.moving?defenseCondition(draft.moving):stored?.integrity??1);draftCoverage.scale.set(range,range,1);
+    draftCoverage.position.set(WT(draft.x),h+.11,WT(draft.y));
+  }
   // build placement ghost (also previews gather targets)
-  if (!editing && building && state.mouseWorld){
-    const { x, y } = state.mouseWorld;
+  if (!editing && building && (draft||state.mouseWorld)){
+    const { x, y } = draft||state.mouseWorld;
     let invalid, gx = x, gz = y;
     if (state.buildMode === 'fell'){
       invalid = !palmAt(x,y);
@@ -869,7 +1013,8 @@ function updateGhost(){
       invalid = !defense;
       if (defense){ gx = defense.x; gz = defense.y; }
     } else {
-      invalid = blocked(x,y) || Math.hypot(x-CAMP.x,y-CAMP.y) > CAMP_RADIUS || !!defensePlacementIssue(x,y,state.buildMode);
+      invalid = draft?!!defenseDraftIssue(draft):!!structurePlacementIssue(Math.round(x),Math.round(y),state.buildMode);
+      if(['tower','sentry'].includes(state.buildMode)){gx=Math.round(x);gz=Math.round(y);}
     }
     ghostTile.visible = true;
     ghostTile.material.color.set(invalid ? 0xe0584a : 0xf2cc6b);
@@ -1076,6 +1221,7 @@ function updateEntities(dt){
   const t = animT;
   skyAt();
   updatePeopleVisuals(t);
+  updateGatheringVisuals();
   updateRaiderVisuals(t);
   updateFoeVisuals(t);
   updateStationVisuals(t);
@@ -1139,23 +1285,23 @@ function drawLabels(){
   }
   // Gathering node counters.
   g.font = '700 9px Georgia, serif';
-  for (const n of woodNodes){
+  for (const n of (state.trial?woodNodes:woodNodes.filter(n=>n.wood>0).slice(0,1))){
     if (n.wood <= 0) continue;
     const p = W2S(n.x, n.y);
     if (p.x < -40 || p.x > W+40 || p.y < -30 || p.y > H+30) continue;
     g.fillStyle = 'rgba(20,12,7,.65)';
     g.fillRect(p.x-17, p.y-52, 34, 11);
     g.fillStyle = '#c99a5a';
-    g.fillText(`${n.wood} ${t('wood')}`, p.x, p.y-44);
+    g.fillText(`${state.trial?n.wood:(state.campSupply?.wood??n.wood)} ${t('wood')}`, p.x, p.y-44);
   }
-  for (const n of rockNodes){
+  for (const n of (state.trial?rockNodes:rockNodes.filter(n=>n.stone>0).slice(0,1))){
     if (n.stone <= 0) continue;
     const p = W2S(n.x, n.y);
     if (p.x < -40 || p.x > W+40 || p.y < -30 || p.y > H+30) continue;
     g.fillStyle = 'rgba(20,12,7,.65)';
     g.fillRect(p.x-19, p.y-40, 38, 11);
     g.fillStyle = '#cbb8a0';
-    g.fillText(`${n.stone} ${t('stone')}`, p.x, p.y-32);
+    g.fillText(`${state.trial?n.stone:(state.campSupply?.stone??n.stone)} ${t('stone')}`, p.x, p.y-32);
   }
   // Foe camps: warning ring and name.
   for (const c of foeCamps){
@@ -1261,6 +1407,7 @@ function draw(dt = 0){
   drawTutorialHint(tNow);
   drawFlights();
   drawLabels();
+  drawGatheringLabels();
   if ((showCampProtection || state.buildMode === 'repair') && state.mode === 'playing'){
     g.save();
     g.font = 'bold 11px Georgia, serif'; g.textAlign = 'center';

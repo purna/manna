@@ -369,13 +369,15 @@ function syncGrid(){
     if (inMap(x,z) && !kind[x][z]) kind[x][z] = K_TAB;
   const taken = new Set();
   const claim = (x, y, k, l) => {
-    const sx = clamp(Math.round(x), 1, N-2), sy = clamp(Math.round(y), 1, N-2);
+    const sx = Math.round(x), sy = Math.round(y);
+    if(sx<1||sy<1||sx>N-2||sy>N-2)return null;
+    const defense=k===K_TOWER||k===K_SENTRY;
     for (let rr=0; rr<7; rr++)
       for (let i=-rr;i<=rr;i++) for (let j=-rr;j<=rr;j++){
         if (Math.max(Math.abs(i), Math.abs(j)) !== rr) continue;
         const tx = clamp(sx+i, 1, N-2), ty = clamp(sy+j, 1, N-2);
-        if (!kind[tx][ty] && !taken.has(tx+','+ty) && gtype[tx][ty] !== 2 && ter[tx][ty] === 0
-          && Math.hypot(tx-CAMP.x, ty-CAMP.y) < CAMP_RADIUS + 4){
+        if (!kind[tx][ty] && !taken.has(tx+','+ty) && gtype[tx][ty] !== 2 && (defense?ter[tx][ty]<2:ter[tx][ty]===0)
+          && (defense||Math.hypot(tx-CAMP.x, ty-CAMP.y) < CAMP_RADIUS + 4)){
           kind[tx][ty] = k; lvl[tx][ty] = l; taken.add(tx+','+ty);
           return [tx, ty];
         }

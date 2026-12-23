@@ -77,6 +77,7 @@ function currentStage(){
 
 function updateStageMenu(){
   if (state.mode !== 'playing' && defenseDockOpen()) closeDefendMenu();
+  if (state.mode !== 'playing' && state.defenseDraft) cancelBuild();
   const panning = state.clickMode === 'pan';
   $('btnPan').setAttribute('aria-pressed', String(panning));
   cv.classList.toggle('pan-mode', panning);
@@ -216,7 +217,7 @@ document.addEventListener('keydown', e => {
   }
   if (state.mode === 'camp' && key !== 'Escape' && e.target.closest?.('#campOverlay')) return;
   if (state.mode === 'map' && key !== 'Escape' && e.target.closest?.('#mapOverlay button, #mapOverlay select, #mapLegend')) return;
-  if (key !== 'Escape' && e.target.closest?.('#defendOverlay button, #btnPan')) return;
+  if (key !== 'Escape' && e.target.closest?.('#defendOverlay button, #btnPan, #buildBanner button')) return;
   if (state.mode === 'siege' && e.target.closest?.('#siegeOverlay button')) return;
   if (state.mode === 'playing' && key === ' ' && e.target.closest?.('#hudCollapse')) return;
   if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key)) e.preventDefault();
@@ -266,6 +267,7 @@ document.addEventListener('keydown', e => {
   if (state.mode === 'map' && (key === 'm' || key === 'Escape')) { closeMap(); return; }
   if (state.mode !== 'playing') return;
 
+  if(key==='Enter'&&activeDefenseDraft()){e.preventDefault();confirmDefensePlacement();return;}
   if (!campPlanningPaused() && ['w','a','s','d','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Shift'].includes(key)){
     state.keys[key] = true;
   }
@@ -308,7 +310,9 @@ function panView(dx,dy){
 
 cv.addEventListener('pointerdown', e => {
   if (state.mode !== 'playing' || dragStart || e.button !== 0) return;
-  dragStart = { x:e.clientX, y:e.clientY, pointerId:e.pointerId }; dragMoved = false; dragLast = { x:e.clientX, y:e.clientY };
+  const r=cv.getBoundingClientRect(), w=screenToWorld(e.clientX-r.left,e.clientY-r.top), draft=activeDefenseDraft();
+  const movingDraft=!!(state.clickMode==='build'&&draft&&Math.hypot(w.x-draft.x,w.y-draft.y)<1.25);
+  dragStart = { x:e.clientX, y:e.clientY, pointerId:e.pointerId, movingDraft }; dragMoved = false; dragLast = { x:e.clientX, y:e.clientY };
   cv.setPointerCapture?.(e.pointerId);
 });
 
@@ -318,20 +322,41 @@ cv.addEventListener('pointermove', e => {
   if (state.mode !== 'playing' || dragStart?.pointerId !== e.pointerId) return;
   if (!dragMoved && Math.hypot(e.clientX-dragStart.x, e.clientY-dragStart.y) > 6) dragMoved = true;
   if (dragMoved){
-    panView(e.clientX - dragLast.x, e.clientY - dragLast.y);
+    if(dragStart.movingDraft){stageDefensePlacement(state.mouseWorld.x,state.mouseWorld.y);}
+    else panView(e.clientX - dragLast.x, e.clientY - dragLast.y);
     dragLast = { x:e.clientX, y:e.clientY };
   }
 });
 
+function screenDefenseAt(sx,sy,w){
+  const ground=defenseAt(w.x,w.y);if(ground)return ground;
+  let selected=null,best=Infinity;
+  for(const st of structures){
+    const p=defenseProfile(st);if(!p||st.x<1||st.x>N-2||st.y<1||st.y>N-2)continue;
+    const base=W2S(st.x,st.y),height=st.kind==='tower'?p.level*.7+.9:.75+p.level*.14;
+    const top=new THREE.Vector3(WT(st.x),gyAt(st.x,st.y)+height,WT(st.y)).project(CAM);
+    const ty=(-top.y*.5+.5)*H,tx=(top.x*.5+.5)*W;
+    const width=Math.max(12,Math.abs(base.y-ty)*.27);
+    if(sy>=Math.min(ty,base.y)-6&&sy<=Math.max(ty,base.y)+7&&Math.abs(sx-tx)<=width){
+      const d=Math.abs(sx-tx)+Math.abs(sy-(base.y+ty)/2)*.2;if(d<best){selected=st;best=d;}
+    }
+  }
+  return selected;
+}
 function endPointer(e){
   if (dragStart?.pointerId !== e.pointerId) return;
-  const wasDrag = dragMoved;
+  const wasDrag = dragMoved, movingDraft=dragStart.movingDraft;
   dragStart = null; dragMoved = false; dragLast = null;
-  if (state.mode !== 'playing' || wasDrag || state.clickMode === 'pan') return;
+  if (state.mode !== 'playing' || (wasDrag&&!movingDraft)) return;
   const r = cv.getBoundingClientRect();
   const w = screenToWorld(e.clientX - r.left, e.clientY - r.top);
   const x = clamp(w.x, 1, N-2);
   const y = clamp(w.y, 1, N-2);
+  if(!state.layoutEdit&&!activeDefenseDraft()&&!['repair','upgrade'].includes(state.buildMode)){
+    const selected=screenDefenseAt(e.clientX-r.left,e.clientY-r.top,w);
+    if(selected){selectPlacedDefense(selected);return;}
+  }
+  if(state.clickMode==='pan')return;
   if (state.layoutEdit){
     const hit = structureAt(w.x, w.y);
     if (hit >= 0){
@@ -353,7 +378,8 @@ function endPointer(e){
     return;
   }
   if (state.clickMode === 'build'){
-    if (state.buildMode) placeStructure(w.x, w.y);
+    if (['tower','sentry'].includes(state.buildMode)) stageDefensePlacement(w.x,w.y);
+    else if (state.buildMode) placeStructure(w.x,w.y);
     return;
   }
   if(campPlanningPaused())return;

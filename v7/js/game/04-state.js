@@ -21,7 +21,7 @@ const state = {
   monthTracking:null, yearTracking:null, dayTracking:null, lastReport:null,
   events:{ rock:false, law:false, calf:false, jordan:false }, story:MannaStory.newProgress(),
   tutorialStep:-1, tutorialDone:false, tutorialCampSeen:false,
-  ruinedCampTents:[], buildMode:null, clickMode:'walk', mouseWorld:null, raidDefense:null, raidAlarm:null, activeDefenseBattle:null, perimeterDeployment:null,
+  ruinedCampTents:[], buildMode:null, defenseDraft:null, defenseSelection:null, recentDefense:null, clickMode:'walk', mouseWorld:null, raidDefense:null, raidAlarm:null, activeDefenseBattle:null, perimeterDeployment:null,
   keys:{}, log:[], explored:new Set(), exploreTimer:0,
   duskDone:false, nightDone:false, mannaSpawned:false,
   interaction:null, lastHud:0, started:false, endShown:false,
@@ -286,7 +286,7 @@ function resetState(){
   state.worldSeed = state.sharedJourney?.seed || DEFAULT_WORLD_SEED;
   beginMonthTracking(); beginYearTracking();
   showCampProtection = false;
-  state.raidSpawned = false; state.buildMode = null; state.clickMode = 'walk'; state.mouseWorld = null;
+  state.raidSpawned = false; state.buildMode = null; state.defenseDraft = null; state.defenseSelection=null; state.recentDefense=null; state.clickMode = 'walk'; state.mouseWorld = null;
   state.score = 0; state.speed = 1; state.keys = {}; state.log = [];
   state.explored = new Set(); state.exploreTimer = 0;
   state.duskDone = false; state.nightDone = false; state.mannaSpawned = false;

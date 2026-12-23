@@ -97,3 +97,13 @@ test('save validation rejects malformed structures and impossible counters', () 
   assert.equal(Core.validateSave({ ...base, day: 0 }), false);
   assert.equal(Core.validateSave({ ...base, health: 'lots' }), false);
 });
+
+test('far defenses outside the old 88 tile world survive saves and sharing, including shifted windows',()=>{
+ const base=Core.migrateSave({day:10,grid9:true,windowGX:3,windowGZ:3,structures:[{kind:'tower',x:142,y:110,level:4},{kind:'sentry',x:-28,y:70,level:2}]});
+ assert.equal(Core.validateSave(base),true);
+ assert.equal(Core.validateSave({...base,structures:[{kind:'tower',x:-150,y:70}]}),false);
+ const payload={seed:123,day:10,station:1,windowGX:3,windowGZ:3,camp:{x:72,y:72},layout:base.structures};
+ const decoded=Core.decodeShare(Core.encodeShare(payload));
+ assert.deepEqual(JSON.parse(JSON.stringify(decoded.layout)),base.structures);
+ assert.equal(decoded.windowGX,3);assert.equal(decoded.camp.x,72);
+});

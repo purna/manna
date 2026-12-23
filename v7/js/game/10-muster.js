@@ -170,12 +170,40 @@ function collectTribalMaterials(recordHistory = false){
 function deliverDailyCrewHarvest(){
   if (state.trial) return collectTribalMaterials();
   if (state.crewHarvest?.day === state.day) return state.crewHarvest.materials;
+  const counts=laborTotals();
   const materials=collectTribalMaterials(true);
-  state.crewHarvest={day:state.day,materials};
+  state.crewHarvest={day:state.day,materials,counts,startHour:Number.isFinite(state.hour)?state.hour:6};
   const delivered=TRIBE_RESOURCES.filter(k=>materials[k]).map(k=>`+${materials[k]} ${t(k[0].toUpperCase()+k.slice(1))}`);
   if (delivered.length) say(t('Crew deliveries: {list}',{list:delivered.join(' · ')}));
   return materials;
 }
+/* Confirmed crew assignments and the actual gross daily ledger stay
+   separate from the current draft plan and net communal stock. */
+const GATHER_ROLES=['manna','water','wood','stone'];
+function dailyCrewReadings(){
+  const today=state.crewHarvest?.day===state.day&&!state.trial?state.crewHarvest:null;
+  const planned=laborTotals();
+  const known=today?.counts||null;
+  const recorded=(state.collectionHistory||[]).find(row=>row[0]===state.day);
+  return Object.fromEntries(GATHER_ROLES.map((kind,i)=>{
+    const count=known?Math.max(0,known[kind]||0):today?null:Math.max(0,planned[kind]||0);
+    // Older saves may have the receipt but a missing/zero UI tally.
+    // The confirmed communal transfer (plus known household food/water)
+    // is a safe lower bound, not permission to credit the stock again.
+    const receipt=(Number(today?.materials?.[kind])||0)+(kind==='manna'?Number(today?.materials?.householdManna)||0:kind==='water'?Number(today?.materials?.householdWater)||0:0);
+    const gathered=Math.max(0,Number(state.dayTracking?.[kind])||0,Number(recorded?.[i+1])||0,receipt);
+    const next=!!known&&planned[kind]!==count;
+    let status='';
+    if(kind==='manna'&&!mannaEnabled())status='Before manna';
+    else if(kind==='manna'&&musterDayInfo().sabbath)status='Sabbath rest';
+    else if(!today)status=count?'Awaiting confirmation':'No crews assigned';
+    else if(count===null)status=gathered?'Delivered':'No recorded delivery';
+    else if(!count)status='No crews assigned';
+    else status=gathered?'Delivered':'No resource available';
+    return [kind,{count,gathered,status,next,planned:planned[kind],confirmed:!!today}];
+  }));
+}
+
 /* One compact, gross crew harvest per game day. Never infer historical
    collections from current inventory or duplicate an already-delivered day. */
 function normalizeCollectionHistory(raw, throughDay){
@@ -1196,6 +1224,9 @@ function updateCampUI(){
 function showBuildBanner(){
   updateBuildBar();
   const banner = $('buildBanner');
+  const draft=activeDefenseDraft();
+  banner.classList.toggle('placement-review',!!draft);
+  document.body.classList.toggle('defense-draft-open',!!draft);
   if (!state.buildMode){ banner.hidden = true; return; }
   banner.hidden = false;
   const kind = state.buildMode;
@@ -1216,9 +1247,25 @@ function showBuildBanner(){
     return;
   }
   const store = state.defenseStore[kind] || 0;
+  if(draft){
+    const issue=defenseDraftIssue(draft);
+    const moving=draft.moving||null;
+    const stored=storedDefenseInfo(kind);
+    const profile=defenseProfile(kind,moving?defenseProfile(moving).level:stored?.level||1);
+    const range=profile.range*(moving?defenseCondition(moving):stored?.integrity??1);
+    const cost=moving?t('free'):store?t('in store (free)'):costLabel(kind);
+    banner.innerHTML='<div class="placement-review-head"><b>'+escapeHtml(t(BUILD_LABELS[kind]))+'</b><span>'+escapeHtml(t(moving?'Move defense':'Location preview'))+'</span></div>'+
+      '<div class="placement-review-info">'+escapeHtml(t('Click or tap another tile, or drag the preview to adjust it.'))+'</div>'+
+      '<div class="placement-review-meta">'+escapeHtml(t('Level {n}, {companies}, detection radius {range} m',{n:profile.level,companies:defenseCompanyLabel(profile.capacity),range:Math.round(range*10)}))+' · '+escapeHtml(cost)+'</div>'+
+      '<div class="placement-review-status'+(issue?' invalid':'')+'" role="status">'+escapeHtml(issue?t(issue):t(moving?'Valid location. Moving this defense is free.':'Valid location. Nothing is spent until you confirm.'))+'</div>'+
+      (!moving&&sabbathDefenseBuildRestricted(kind,store>0)?'<small>'+escapeHtml(t('Sabbath warning: new construction brings a plague (up to 12 health points lost per tribe and 4 additional sick citizens).'))+'</small>':'')+
+      '<div class="placement-review-actions"><button type="button" class="primary" data-defense-preview="confirm" '+(issue?'disabled':'')+'>'+escapeHtml(t('Confirm location'))+'</button><button type="button" data-defense-preview="cancel">'+escapeHtml(t('Cancel preview'))+'</button></div>';
+    return;
+  }
   const beneficiary = buildForTribe && (kind === 'tent' || kind === 'pen') ? ' '+t('for {tribe}',{tribe:t(buildForTribe)}) : '';
-  banner.innerHTML = `${t("Placing")} <b>${t(BUILD_LABELS[kind])}${beneficiary}</b> · ${store ? `${store} ${t("in store (free)")}` : costLabel(kind)} ${t("· click near camp ·")} <b>Esc</b> ${t("to cancel")}`;
+  banner.innerHTML = `${t("Placing")} <b>${t(BUILD_LABELS[kind])}${beneficiary}</b> · ${store ? `${store} ${t("in store (free)")}` : costLabel(kind)} ${t(defenseProfile(kind)?"· choose clear ground ·":"· click near camp ·")} <b>Esc</b> ${t("to cancel")}`;
   if(campPlanningPaused())banner.innerHTML+=' · '+t('Clock paused while planning defenses');
+  if(defenseProfile(kind))banner.innerHTML+=' · '+t('Select a location to preview it before confirming.');
   if(sabbathDefenseBuildRestricted(kind,store>0))banner.innerHTML += ' · '+t('Sabbath warning: new construction brings a plague (up to 12 health points lost per tribe and 4 additional sick citizens).');
 }
 
@@ -1378,13 +1425,18 @@ function campDefenseStaffing(duty=state.watchDuty){
   }
   return map;
 }
-function campDefenseGarrison(duty=state.watchDuty){
-  const total=[...campDefenseStaffing(duty).values()].reduce((a,b)=>a+b,0);
-  let left=total;
-  const byTribe=Object.fromEntries(TRIBES.map(tribe=>{
-    const available=typeof tribeFightingMen==='function'?Math.floor(tribeFightingMen(tribe.name,'attack',duty)/100)*100:0;
-    const men=Math.min(left,available);left-=men;return [tribe.name,men];
-  }));
+function campDefenseGarrison(duty=state.watchDuty,include=()=>true){
+  const staff=campDefenseStaffing(duty);
+  const available=TRIBES.map(tribe=>typeof tribeFightingMen==='function'?Math.floor(tribeFightingMen(tribe.name,'attack',duty)/100)*100:0);
+  const byTribe=Object.fromEntries(TRIBES.map(tribe=>[tribe.name,0]));
+  let total=0;
+  for(const [post,men] of staff){
+    let left=men;
+    for(let i=0;i<TRIBES.length&&left>0;i++){
+      const take=Math.min(left,available[i]);left-=take;available[i]-=take;
+      if(include(post)){byTribe[TRIBES[i].name]+=take;total+=take;}
+    }
+  }
   return {byTribe,total};
 }
 function nextDefenseMaterialNeed(material){
@@ -1404,7 +1456,6 @@ function effectiveDefenseStrength(st,men){
 }
 function defensePlacementIssue(x,y,kind,ignoreIndex=-1){
   if(!defenseProfile(kind))return '';
-  if(Math.hypot(x-CAMP.x,y-CAMP.y)<6)return 'Place defenses near the camp perimeter.';
   if(structures.some((st,i)=>i!==ignoreIndex&&defenseProfile(st)&&Math.hypot(st.x-x,st.y-y)<CAMP_DEFENSE_SPACING))return 'Leave at least 2.5 tiles between defenses.';
   return '';
 }
@@ -1479,8 +1530,66 @@ function sabbathDefenseBuildRestricted(kind,fromStore=(state.defenseStore?.[kind
 function confirmSabbathDefenseBuild(kind,fromStore){
   return !sabbathDefenseBuildRestricted(kind,fromStore) || window.confirm(t('This is the Sabbath. Building a new defense now brings a simulated plague: up to 12 health points lost per tribe and up to 4 additional camp citizens sick. Wait until tomorrow, or build now?'));
 }
+function selectedPlacedDefense(){
+  const st=state.defenseSelection;
+  return st&&structures.includes(st)&&defenseProfile(st)?st:null;
+}
+function selectPlacedDefense(st){
+  if(state.mode!=='playing'||!structures.includes(st)||!defenseProfile(st))return false;
+  if(!defenseDockOpen())openDefendMenu(false);
+  cancelBuild();
+  state.defenseSelection=st;
+  state.clickMode='pan';
+  renderDefenseTools();
+  $('defendOverlay').querySelector('.panel-body').scrollTop=0;
+  return true;
+}
+function clearPlacedDefense(){
+  state.defenseSelection=null;
+  renderDefenseTools();
+}
+function moveRecentDefense(st){
+  if(!st||st!==state.recentDefense||!structures.includes(st))return false;
+  state.buildMode=st.kind;state.clickMode='build';
+  state.defenseDraft={kind:st.kind,x:st.x,y:st.y,moving:st};
+  haltForCampPlanning();showBuildBanner();updateHud(true);
+  return true;
+}
+function selectedDefenseAction(action){
+  const st=selectedPlacedDefense();if(!st)return;
+  if(action==='back'){clearPlacedDefense();return;}
+  if(action==='upgrade'){upgradeCampDefense(st.x,st.y);return;}
+  if(action==='repair'){repairCampDefense(st.x,st.y);return;}
+  if(action==='move')moveRecentDefense(st);
+}
+function renderSelectedDefense(){
+  const box=$('defenseSelected'),st=selectedPlacedDefense();
+  if(!box)return;
+  box.hidden=!st;
+  for(const id of ['defendSummary','defendInstruction','defendTools']){const el=$(id);if(el)el.hidden=!!st;}
+  if(!st)return;
+  const p=defenseProfile(st),integrity=defenseCondition(st),men=campDefenseStaffing().get(st)||0;
+  const next=p.level<p.maxLevel?defenseProfile(st.kind,p.level+1):null;
+  const upgradeCost=next?materialCostLabel(next.cost):'';
+  const repairs=integrity<1,repairCost=repairs?materialCostLabel(defenseRepairCost(st)):'';
+  const range=Math.round(p.range*integrity*10),capacity=defenseCompanyLabel(p.capacity);
+  box.innerHTML='<h3>'+escapeHtml(t(BUILD_LABELS[st.kind]))+'</h3>'+
+    '<div class="defense-selected-metrics"><div><small>'+escapeHtml(t('Level'))+'</small><b>'+p.level+' / '+p.maxLevel+'</b></div>'+
+    '<div><small>'+escapeHtml(t('Detection radius'))+'</small><b>'+range+' m</b></div>'+
+    '<div><small>'+escapeHtml(t('Condition'))+'</small><b>'+Math.round(integrity*100)+'%</b></div>'+
+    '<div><small>'+escapeHtml(t('Staffed'))+'</small><b>'+escapeHtml(defenseCompanyLabel(men))+'</b></div></div>'+
+    '<p>'+escapeHtml(t('Capacity: {companies}',{companies:capacity}))+'</p>'+
+    (!men?'<p class="defense-selected-warning">'+escapeHtml(t('Unstaffed defenses provide no active protection.'))+'</p>':'')+
+    '<div class="defense-selected-actions">'+
+    (next?'<button type="button" data-defense-piece="upgrade" '+(missingMaterials(next.cost,state).length?'disabled':'')+'>'+escapeHtml(t('Upgrade to level {n}',{n:next.level}))+'<small>'+escapeHtml(upgradeCost+' · '+t('Detection radius')+' '+Math.round(next.range*integrity*10)+' m')+'</small></button>':'<p>'+escapeHtml(t('This defense is already at its highest level.'))+'</p>')+
+    (repairs?'<button type="button" data-defense-piece="repair" '+(missingMaterials(defenseRepairCost(st),state).length?'disabled':'')+'>'+escapeHtml(t('Repair'))+'<small>'+escapeHtml(repairCost)+'</small></button>':'')+
+    (state.recentDefense===st?'<button type="button" data-defense-piece="move">'+escapeHtml(t('Move defense'))+'<small>'+escapeHtml(t('Free during this planning session'))+'</small></button>':'')+
+    '<button type="button" data-defense-piece="back">'+escapeHtml(t('All defense tools'))+'</button></div>';
+}
+
 function renderDefenseTools(){
   if (!defenseDockOpen()) return;
+  renderSelectedDefense();
   const cover = coverageSummary();
   const damaged = structures.filter(st => CAMP_DEFENSE_RANGE[st.kind] && defenseCondition(st) < 1).length;
   $('defendSummary').textContent = `${t("Protection covers")} ${cover.covered.length} ${t("of 4 approaches.")} ` +
@@ -1499,8 +1608,8 @@ function renderDefenseTools(){
     const missing = missingMaterials(cost,state);
     const p=defenseProfile(kind,storedDefenseInfo(kind)?.level||1);
     $(id).textContent = stored ? t('{n} already paid for · free to redeploy',{n:stored})
-      : costLabel(kind)+(remainingDefenseSlots()===0?' · '+t('Camp defense limit reached'):missing.length ? t(' · need {list}', { list: missing.join(' '+t('and')+' ') }) : ' · '+t('Ready; paid only when placed'));
-    $(id).textContent += ' · '+t('Level {n}, {companies}, range {range} tiles',{n:p.level,companies:defenseCompanyLabel(p.capacity),range:p.range});
+      : costLabel(kind)+(remainingDefenseSlots()===0?' · '+t('Camp defense limit reached'):missing.length ? t(' · need {list}', { list: missing.join(' '+t('and')+' ') }) : ' · '+t('Ready; paid only when confirmed'));
+    $(id).textContent += ' · '+t('Level {n}, {companies}, detection radius {range} m',{n:p.level,companies:defenseCompanyLabel(p.capacity),range:Math.round(p.range*(storedDefenseInfo(kind)?.integrity??1)*10)});
     if(sabbathDefenseBuildRestricted(kind,stored>0))$(id).textContent += ' · '+t('Sabbath warning: new construction brings a plague (up to 12 health points lost per tribe and 4 additional sick citizens).');
   }
   const upgradable=structures.filter(st=>{const p=defenseProfile(st);return p&&p.level<p.maxLevel});
@@ -1521,7 +1630,7 @@ function renderDefenseTools(){
   }
 }
 
-function openDefendMenu(){
+function openDefendMenu(focusCamp=true){
   if (state.mode !== 'playing') return;
   if (state.layoutEdit) closeLayoutEditor();
   cancelBuild();
@@ -1529,8 +1638,7 @@ function openDefendMenu(){
   haltForCampPlanning();
   state.clickMode='pan';
   updateHud(true);
-  camX = CAMP.x-state.player.x;
-  camY = CAMP.y-state.player.y;
+  if(focusCamp){camX = CAMP.x-state.player.x;camY = CAMP.y-state.player.y;}
   renderDefenseTools();
   updateStageMenu();
 }
@@ -1538,6 +1646,7 @@ function openDefendMenu(){
 function closeDefendMenu(){
   if (!defenseDockOpen()) return;
   $('defendOverlay').classList.remove('open');
+  state.defenseSelection=null;state.recentDefense=null;
   if (state.buildMode || state.clickMode === 'pan') cancelBuild();
   else updateStageMenu();
   updateHud(true);
@@ -1545,6 +1654,7 @@ function closeDefendMenu(){
 
 function selectDefenseTool(tool){
   if (state.mode !== 'playing' || !defenseDockOpen()) return;
+  state.defenseSelection=null;
   if (tool === 'watch'){ openSetWatch(); return; }
   if (tool === 'protection'){
     showCampProtection = !showCampProtection;
@@ -1552,6 +1662,7 @@ function selectDefenseTool(tool){
     else if (state.clickMode === 'pan' && !state.buildMode) state.clickMode = 'walk';
   }
   if (tool === 'repair'||tool==='upgrade'){
+    state.defenseDraft=null;
     state.buildMode = tool;
     state.clickMode = 'build';
     showBuildBanner();
@@ -1584,6 +1695,7 @@ function startBuild(kind, tribe = null){
     return;
   }
   buildForTribe = TRIBES.some(t => t.name === tribe) ? tribe : null;
+  state.defenseSelection=null;state.defenseDraft=null;
   state.buildMode = kind;
   state.clickMode = 'build';
   if(campPlanningPaused())haltForCampPlanning();
@@ -1594,12 +1706,75 @@ function startBuild(kind, tribe = null){
 }
 
 function cancelBuild(){
+  state.defenseDraft=null;
   state.buildMode = null;
   state.clickMode = defenseDockOpen()?'pan':'walk';
   state.mouseWorld = null;
   showBuildBanner();
   updateBuildBar();
   updateHud(true);
+}
+
+/* A draft is deliberately not a structure. It does not use resources,
+   claim a tile, attract raiders, staff a company, alter a goal or enter a save. */
+function activeDefenseDraft(){
+  const d=state.defenseDraft;
+  return state.mode==='playing' && d && d.kind===state.buildMode && ['sentry','tower'].includes(d.kind)?d:null;
+}
+function structurePlacementIssue(x,y,kind,ignoreIndex=-1){
+  if(!Number.isFinite(x)||!Number.isFinite(y)||x<1||y<1||x>N-2||y>N-2)return 'Choose a tile in the playable wilderness.';
+  if(!defenseProfile(kind)&&Math.hypot(x-CAMP.x,y-CAMP.y)>CAMP_RADIUS)return 'Build closer to the camp.';
+  if(Math.hypot(x-CAMP.x,y-CAMP.y)<TABERNACLE_RADIUS+.8)return sanctuaryReady()?'The Tabernacle court is sacred ground — build no shelter there.':'Keep the central assembly site clear — build no shelter there.';
+  const issue=defensePlacementIssue(x,y,kind,ignoreIndex);if(issue)return issue;
+  const original=structures[ignoreIndex],sameTile=original&&Math.round(original.x)===Math.round(x)&&Math.round(original.y)===Math.round(y);
+  if(!sameTile&&blocked(x,y))return 'You cannot build on rock or water.';
+  if(sinaiG[Math.floor(x)]?.[Math.floor(y)])return 'The mountain of God is sacred ground — build no shelter there.';
+  if(structures.some((s,i)=>i!==ignoreIndex&&Math.hypot(s.x-x,s.y-y)<1))return 'Something already stands there.';
+  if(campTents.some(s=>Math.hypot(s.x-x,s.y-y)<.9))return 'A tent already stands there.';
+  return '';
+}
+function defenseDraftIssue(d){
+  if(d.moving){
+    const idx=structures.indexOf(d.moving);
+    if(idx<0||state.recentDefense!==d.moving)return 'Only a newly placed defense can be moved during this planning session.';
+    return structurePlacementIssue(d.x,d.y,d.kind,idx);
+  }
+  if(!canAfford(d.kind))return 'Not enough materials or defense slots.';
+  return structurePlacementIssue(d.x,d.y,d.kind);
+}
+function stageDefensePlacement(x,y){
+  if(state.mode!=='playing'||!['sentry','tower'].includes(state.buildMode)||!Number.isFinite(x)||!Number.isFinite(y))return false;
+  // Use the tile centre that the existing grid renderer will claim.
+  const old=activeDefenseDraft();
+  const spot={kind:state.buildMode,x:Math.round(x),y:Math.round(y),...(old?.moving?{moving:old.moving}:{})};
+  if(old&&old.x===spot.x&&old.y===spot.y)return true;
+  state.defenseDraft=spot;
+  showBuildBanner();
+  return true;
+}
+function confirmDefensePlacement(){
+  const d=activeDefenseDraft();
+  if(!d)return false;
+  const issue=defenseDraftIssue(d);
+  if(issue){say(t(issue));showBuildBanner();return false;}
+  // placeStructure repeats the validation and performs existing material,
+  // stored-level, Sabbath and save handling. Clear before it renders again.
+  state.defenseDraft=null;
+  if(d.moving){
+    d.moving.x=d.x;d.moving.y=d.y;
+    state.defenseSelection=d.moving;
+    cancelBuild();markRebuild();saveGame();
+    say(t('Defense moved. No materials spent.'));
+    return true;
+  }
+  const before=structures.length;
+  placeStructure(d.x,d.y);
+  if(structures.length<=before)return false;
+  state.recentDefense=structures.at(-1);
+  if(!defenseDockOpen()&&typeof document!=='undefined')openDefendMenu(false);
+  state.defenseSelection=state.recentDefense;
+  cancelBuild();renderDefenseTools();
+  return true;
 }
 
 function placeStructure(x,y){
@@ -1630,14 +1805,8 @@ function placeStructure(x,y){
     cancelBuild();
     return true;
   }
-  if (Math.hypot(x-CAMP.x, y-CAMP.y) > CAMP_RADIUS){ say(t('Build closer to the camp.')); return true; }
-  if (Math.hypot(x-CAMP.x, y-CAMP.y) < TABERNACLE_RADIUS + 0.8){ say(t(sanctuaryReady() ? 'The Tabernacle court is sacred ground — build no shelter there.' : 'Keep the central assembly site clear — build no shelter there.')); return true; }
-  const defenseIssue=defensePlacementIssue(x,y,kind);
-  if(defenseIssue){say(t(defenseIssue));return true;}
-  if (blocked(x,y)){ say(t('You cannot build on rock or water.')); return true; }
-  if (sinaiG[Math.floor(x)]?.[Math.floor(y)]){ say(t('The mountain of God is sacred ground — build no shelter there.')); return true; }
-  if (structures.some(s => Math.hypot(s.x-x, s.y-y) < 1.0)){ say(t('Something already stands there.')); return true; }
-  if (campTents.some(d => Math.hypot(d.x-x, d.y-y) < 0.9)){ say(t('A tent already stands there.')); return true; }
+  const placementIssue=structurePlacementIssue(x,y,kind);
+  if(placementIssue){say(t(placementIssue));return true;}
 
   const storedInfo=storedDefenseInfo(kind);
   const fromStore=!!storedInfo;
@@ -1682,7 +1851,7 @@ function structureAt(x,y){
 }
 
 function layoutSpotOk(x,y,ignore,kind=structures[ignore]?.kind){
-  if (Math.hypot(x-CAMP.x,y-CAMP.y) > CAMP_RADIUS) return 'Build closer to the camp.';
+  if (!defenseProfile(kind)&&Math.hypot(x-CAMP.x,y-CAMP.y) > CAMP_RADIUS) return 'Build closer to the camp.';
   if (Math.hypot(x-CAMP.x,y-CAMP.y) < TABERNACLE_RADIUS + 0.8) return sanctuaryReady() ? 'The Tabernacle court is sacred ground.' : 'The central assembly site is reserved.';
   if (blocked(x,y)) return 'You cannot build on rock or water.';
   const defenseIssue=defensePlacementIssue(x,y,kind,ignore);
@@ -1720,6 +1889,7 @@ function openLayoutEditor(){
   state.layoutEdit = { selected:null, reason:'' };
   state.layoutUndo = [];
   state.layoutRedo = [];
+  state.defenseDraft=null;
   state.buildMode = null; state.clickMode = 'walk';
   showLayoutBanner();
   updateHud(true);

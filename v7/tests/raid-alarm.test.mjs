@@ -117,3 +117,19 @@ test('late exposed alarm takes real flocks once, early warning prevents losses, 
   late.run("state.raidAlarm=normalizeRaidSnapshot(snap,15,96).alarm;settleLateRaidAlarm(state.raidAlarm)");
   assert.equal(late.state.tribeStats.A.livestock+late.state.tribeStats.B.livestock,26);assert.equal(late.camps.length,1);
 });
+
+test('remote staffed towers see the actual approach at their own level radius instead of a camp-radius cap',()=>{
+ const tower={kind:'tower',x:110,y:72,level:1},raider={x:118,y:72,state:'raid'};
+ const CAMP={x:72,y:72},state={mode:'playing',player:{x:72,y:72}};
+ const staff=new Map([[tower,100]]);
+ const ctx=vm.createContext({state,raiders:[raider],structures:[tower],CAMP,N:144,clamp,t,campDefenseStaffing:()=>staff,
+ defenseProfile:st=>({kind:st.kind,level:st.level,range:st.level===4?8.5:4.5,capacity:100,strength:20}),defenseCondition:()=>1,effectiveDefenseStrength:()=>20});
+ vm.runInContext(read('09-gameplay'),ctx);
+ const run=s=>vm.runInContext(s,ctx);
+ assert.equal(run('raidAlarmFor(raiders[0])'),null);
+ assert.ok(run('raidStartDistance(1,0,17)')>42);
+ tower.level=4;
+ const alarm=run('raidAlarmFor(raiders[0])');assert.equal(alarm.source,'tower');assert.equal(alarm.distance,46);assert.equal(alarm.level,4);
+ assert.ok(run('raidStartDistance(1,0,17)')>47);
+ staff.set(tower,0);assert.equal(run('raidAlarmFor(raiders[0])'),null);assert.equal(run('raidStartDistance(1,0,17)'),17);
+});

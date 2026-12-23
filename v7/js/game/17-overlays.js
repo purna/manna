@@ -357,6 +357,12 @@ $('raidSpecials').addEventListener('click', e => {
   if (btn && !btn.disabled) resolveRaidDefense(btn.dataset.raidAction);
 });
 $('defendClose').addEventListener('click', closeDefendMenu);
+$('buildBanner').addEventListener('click',e=>{
+  const action=e.target.closest('button[data-defense-preview]')?.dataset.defensePreview;
+  if(action==='confirm')confirmDefensePlacement();
+  else if(action==='cancel')cancelBuild();
+});
+$('defenseSelected').addEventListener('click',e=>{const action=e.target.closest('button[data-defense-piece]')?.dataset.defensePiece;if(action)selectedDefenseAction(action);});
 $('defendTools').addEventListener('click', e => {
   const button = e.target.closest('button[data-defense-tool]');
   if (button && !button.disabled) selectDefenseTool(button.dataset.defenseTool);

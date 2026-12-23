@@ -28,7 +28,7 @@ function normalizeRaidSnapshot(raw,day,N){
   let alarm=null;
   if(raw.alarm&&units.length){
     const d=Number(raw.alarm.distance),source=['tower','sentry','moses','perimeter'].includes(raw.alarm.source)?raw.alarm.source:'perimeter';
-    alarm={source,distance:Number.isFinite(d)?clamp(d,0,100):0,level:Math.max(1,Math.min(4,Math.floor(Number(raw.alarm.level)||1))),
+    alarm={source,distance:Number.isFinite(d)?clamp(d,0,Math.SQRT2*N):0,level:Math.max(1,Math.min(4,Math.floor(Number(raw.alarm.level)||1))),
       staffed:Math.max(0,Math.min(400,Math.floor(Number(raw.alarm.staffed)||0))),monthly:!!raw.alarm.monthly,
       ...(raw.alarm.priorLoss?{priorLoss:Object.fromEntries(['manna','silver','flocks'].map(k=>[k,Math.max(0,Math.min(10000000,Math.floor(Number(raw.alarm.priorLoss[k])||0)))]))}:{})};
   }
@@ -37,7 +37,7 @@ function normalizeRaidSnapshot(raw,day,N){
 
 function savePayload(){
   return {
-    v:4, grid9:true, geo2:true, chronologicalStations:true, gridSeen:[...(state.gridSeen||[])],
+    v:4, grid9:true, geo2:true, chronologicalStations:true, windowGX,windowGZ, gridSeen:[...(state.gridSeen||[])],
     worldSeed:state.worldSeed, worldN:N, day:state.day, hour:state.hour, stationIndex:state.stationIndex,
     camp:{ x:CAMP.x, y:CAMP.y },
     tribeStats:state.tribeStats, events:state.events, story:state.story,
@@ -214,7 +214,17 @@ function applySaveData(data){
     if (Array.isArray(data.routeLog)) data.routeLog = data.routeLog.map(v => typeof v === 'string' && LEGACY_STATION_ORDER.includes(v) ? v : null).filter(Boolean);
   }
   state.gridSeen = new Set(data.gridSeen || []);
-  if (builtWorldSeed !== state.worldSeed || N !== WIN || !groundMeshes.length){
+  const hasWindow=data.grid9&&Number.isInteger(data.windowGX)&&Number.isInteger(data.windowGZ)&&data.windowGX>=0&&data.windowGX<=GRID_N-WINDOW_GRIDS&&data.windowGZ>=0&&data.windowGZ<=GRID_N-WINDOW_GRIDS;
+  if(hasWindow){
+    const changed=windowGX!==data.windowGX||windowGZ!==data.windowGZ||builtWorldSeed!==state.worldSeed||N!==WIN||!groundMeshes.length||Math.abs((data.camp?.x??CAMP.x)-CAMP.x)>.01||Math.abs((data.camp?.y??CAMP.y)-CAMP.y)>.01;
+    windowGX=data.windowGX;windowGZ=data.windowGZ;
+    for(const st of STATIONS){st.x=st.ax-windowGX*GSIZE;st.y=st.ay-windowGZ*GSIZE;}
+    if(data.camp&&Number.isFinite(Number(data.camp.x))&&Number.isFinite(Number(data.camp.y))){
+      CAMP.x=clamp(Number(data.camp.x),2,WIN-3);CAMP.y=clamp(Number(data.camp.y),2,WIN-3);
+      FIREP.x=CAMP.x+3.2;FIREP.y=CAMP.y+3.6;
+    }
+    if(changed)buildTerrain(false);
+  }else if (builtWorldSeed !== state.worldSeed || N !== WIN || !groundMeshes.length){
     buildTerrain();
   }
   view.rot = 0; yawT = yaw = VIEW_QUARTER/2;
@@ -309,7 +319,11 @@ function applySaveData(data){
   const harvest=data.crewHarvest;
   state.crewHarvest=harvest?.day===state.day && harvest.materials &&
     ['manna','water','wood','stone','wool','householdManna','householdWater'].every(k=>Number.isFinite(harvest.materials[k]) && harvest.materials[k]>=0)
-      ? {day:state.day,materials:{...harvest.materials}} : null;
+      ? {day:state.day,materials:{...harvest.materials},
+        ...(harvest.counts&&typeof harvest.counts==='object'?{counts:Object.fromEntries(GATHER_ROLES.map(k=>[k,Math.max(0,Math.floor(Number(harvest.counts[k])||0))]))}:{}),
+        startHour:Number.isFinite(harvest.startHour)?clamp(harvest.startHour,0,23.99):6} : null;
+  const recordedToday=(state.collectionHistory||[]).find(row=>row[0]===state.day);
+  if(recordedToday)GATHER_ROLES.forEach((k,i)=>state.dayTracking[k]=Math.max(Number(state.dayTracking[k])||0,recordedToday[i+1]||0));
   state.gateBand = data.gateBand || null;
   state.courtNeglect = Math.max(0, Math.min(1, Number(data.courtNeglect) || 0));
   state.courtNeglectDay = Math.max(0, Number(data.courtNeglectDay) || 0);
@@ -374,7 +388,7 @@ function applySaveData(data){
   const restoredRaid=normalizeRaidSnapshot(data.raidSnapshot,state.day,N);
   raiders=restoredRaid.units; state.raidAlarm=restoredRaid.alarm; state.raidDefense=null;
   state.activeDefenseBattle=null;state.perimeterDeployment=null;
-  state.buildMode = null; state.clickMode = 'walk'; state.layoutEdit = null; state.layoutUndo = [];
+  state.buildMode = null; state.defenseDraft = null; state.defenseSelection=null; state.recentDefense=null; state.clickMode = 'walk'; state.layoutEdit = null; state.layoutUndo = [];
   state.raidSpawned = restoredRaid.spawned;
   state.score = data.score ?? 0;
   state.speed = data.speed ?? 1;
@@ -498,6 +512,7 @@ function sharePayload(){
     station: state.stationIndex,
     visited: [...state.visited].map(i => STATIONS[i]?.id).filter(Boolean),
     layout: structures.filter(s=>!s.tribalAuto),
+    windowGX,windowGZ,camp:{x:CAMP.x,y:CAMP.y},
     blueprints: state.blueprints
   };
 }
@@ -561,6 +576,12 @@ function applySharedToNewGame(p){
   state.stationIndex = clamp(p.station, 0, STATIONS.length - 1);
   state.visited = new Set((p.visited || []).map(id => STATIONS.findIndex(st => st.id === id)).filter(i => i >= 0));
   syncJourneyStation();
+  if(Number.isInteger(p.windowGX)&&Number.isInteger(p.windowGZ)&&p.camp){
+    windowGX=p.windowGX;windowGZ=p.windowGZ;CAMP.x=p.camp.x;CAMP.y=p.camp.y;
+    FIREP.x=CAMP.x+3.2;FIREP.y=CAMP.y+3.6;
+    for(const st of STATIONS){st.x=st.ax-windowGX*GSIZE;st.y=st.ay-windowGZ*GSIZE;}
+    buildTerrain(false);buildDecor();markRebuild();
+  }
   state.structures = p.layout.map(s => normalizeDefenseStructure({ kind:s.kind, x:s.x, y:s.y, s:1, level:s.level, tribe:TRIBES.some(t => t.name === s.tribe) ? s.tribe : undefined }));
   structures = state.structures;
   state.blueprints = p.blueprints || [null,null,null];

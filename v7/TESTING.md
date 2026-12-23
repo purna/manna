@@ -215,3 +215,9 @@ Verified local build and full Node suite: 275 tests passed. Hebrew tests cover r
 281 Node game tests passed, including Arabic RTL startup, locale switching, key/placeholder coverage, 40 yearly catalogues and 613 Arabic Bible readings/references. The local Pages build passed. Built Chromium UI with the world renderer substituted: Arabic startup and offline font, Settings language switching, muster at 1440/390/320px, live court verdict and English reversal passed. Arabic QA file:// review passed search/filter, review flags, JSON export/import and persistence at desktop and 390/320px without horizontal overflow or page errors. The generated QA inventory contains 12,485 source rows and 7,936 recorded Arabic values, including 613 excerpt fields. Physical mobile, actual Arabic voice and native editorial approval remain outstanding.
 
 - Automatic camp regression tests cover simulation pause/resume, guarded manual civic placement, population/flock targets, preservation of paid legacy buildings, and communal stock conservation.
+
+- Defense draft regression checks cover moving, invalid tiles, cancelling, stored levels, Sabbath confirmation and actual input routing.
+
+- Gathering tests verify positive collection of every assigned resource, finite depletion, same-day idempotence, pending next-day changes and visible zero reasons.
+
+- Remote placement tests cover far and invalid tiles, no-cost immediate repositioning, level-dependent alarm distance, and save/share coordinate round trips.

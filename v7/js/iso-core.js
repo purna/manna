@@ -11,6 +11,7 @@
   const SHARE_VERSION = 1;
   const TOTAL_DAYS = 40 * 12 * 7;
   const MAP_SIZE = 88;
+  const PLAYABLE_WINDOW = 144, WORLD_TILES = 432, GRID_SIZE = 48;
   const STRUCTURE_KINDS = new Set(['tent', 'sentry', 'tower', 'pen', 'granary']);
 
   const toBase64 = (text) =>
@@ -31,7 +32,15 @@
     return fromBase64(padded + '='.repeat((4 - (padded.length % 4)) % 4));
   }
 
+  function shareWindow(raw){
+    if(!Array.isArray(raw)||raw.length!==4)return null;
+    const [gx,gz,x,y]=raw.map(Number);
+    if(!Number.isInteger(gx)||!Number.isInteger(gz)||gx<0||gx>6||gz<0||gz>6||!Number.isFinite(x)||!Number.isFinite(y)||x<1||x>142||y<1||y>142)return null;
+    return {windowGX:gx,windowGZ:gz,camp:{x,y}};
+  }
   function encodeShare(payload) {
+    const grid=shareWindow([payload.windowGX,payload.windowGZ,payload.camp?.x,payload.camp?.y]);
+    const coordinate=n=>grid?Math.floor(Number(n)||0):Math.max(0,Math.floor(Number(n)||0));
     const clean = {
       v: SHARE_VERSION,
       s: Math.max(0, Math.floor(Number(payload.seed) || 0)),
@@ -41,7 +50,7 @@
         ? payload.layout
             .filter((s) => s && STRUCTURE_KINDS.has(s.kind))
             .slice(0, 200)
-            .map((s) => [s.kind, Math.max(0, Math.floor(s.x || 0)), Math.max(0, Math.floor(s.y || 0)), ...(Number.isInteger(s.level)&&(s.kind==='tower'||s.kind==='sentry')?[s.tribe||null,clampInt(s.level,1,s.kind==='tower'?4:3)]:s.tribe?[s.tribe]:[])])
+            .map((s) => [s.kind, coordinate(s.x), coordinate(s.y), ...(Number.isInteger(s.level)&&(s.kind==='tower'||s.kind==='sentry')?[s.tribe||null,clampInt(s.level,1,s.kind==='tower'?4:3)]:s.tribe?[s.tribe]:[])])
         : [],
       b: Array.isArray(payload.blueprints)
         ? payload.blueprints.slice(0, 3).map((slot) =>
@@ -49,11 +58,12 @@
               ? slot
                   .filter((s) => s && STRUCTURE_KINDS.has(s.kind))
                   .slice(0, 200)
-                  .map((s) => [s.kind, Math.max(0, Math.floor(s.x || 0)), Math.max(0, Math.floor(s.y || 0)), ...(Number.isInteger(s.level)&&(s.kind==='tower'||s.kind==='sentry')?[s.tribe||null,clampInt(s.level,1,s.kind==='tower'?4:3)]:s.tribe?[s.tribe]:[])])
+                  .map((s) => [s.kind, coordinate(s.x), coordinate(s.y), ...(Number.isInteger(s.level)&&(s.kind==='tower'||s.kind==='sentry')?[s.tribe||null,clampInt(s.level,1,s.kind==='tower'?4:3)]:s.tribe?[s.tribe]:[])])
               : null,
           )
         : [null, null, null],
     };
+    if(grid)clean.g=[grid.windowGX,grid.windowGZ,grid.camp.x,grid.camp.y];
     if (Array.isArray(payload.visited)) clean.vis = [...new Set(payload.visited.filter(id => typeof id === "string"))].slice(0,8);
     return encodeText(JSON.stringify(clean));
   }
@@ -67,19 +77,21 @@
       const station = Number(raw.st);
       if (!Number.isFinite(seed) || !Number.isFinite(day) || !Number.isFinite(station)) return null;
       if (day < 1 || day > TOTAL_DAYS || station < 0 || station > 8) return null;
+      const grid=shareWindow(raw.g);
+      const coord=(value,axis)=>grid?clampInt(value,1-grid[axis]*GRID_SIZE,WORLD_TILES-2-grid[axis]*GRID_SIZE):clampInt(value,1,PLAYABLE_WINDOW-2);
       const layout = (Array.isArray(raw.l) ? raw.l : [])
         .filter((row) => Array.isArray(row) && STRUCTURE_KINDS.has(row[0]))
-        .map((row) => ({ kind: row[0], x: clampInt(row[1], 1, MAP_SIZE - 2), y: clampInt(row[2], 1, MAP_SIZE - 2), ...(typeof row[3] === 'string' ? {tribe:row[3]} : {}), ...(Number.isInteger(row[4])&&(row[0]==='tower'||row[0]==='sentry')?{level:clampInt(row[4],1,row[0]==='tower'?4:3)}:{}) }));
+        .map((row) => ({ kind: row[0], x: coord(row[1],"windowGX"), y: coord(row[2],"windowGZ"), ...(typeof row[3] === 'string' ? {tribe:row[3]} : {}), ...(Number.isInteger(row[4])&&(row[0]==='tower'||row[0]==='sentry')?{level:clampInt(row[4],1,row[0]==='tower'?4:3)}:{}) }));
       if (layout.length > 200) return null;
       const blueprints = [0, 1, 2].map((i) => {
         const slot = Array.isArray(raw.b) ? raw.b[i] : null;
         if (!Array.isArray(slot)) return null;
         return slot
           .filter((row) => Array.isArray(row) && STRUCTURE_KINDS.has(row[0]))
-          .map((row) => ({ kind: row[0], x: clampInt(row[1], 1, MAP_SIZE - 2), y: clampInt(row[2], 1, MAP_SIZE - 2), ...(typeof row[3] === 'string' ? {tribe:row[3]} : {}), ...(Number.isInteger(row[4])&&(row[0]==='tower'||row[0]==='sentry')?{level:clampInt(row[4],1,row[0]==='tower'?4:3)}:{}) }))
+          .map((row) => ({ kind: row[0], x: coord(row[1],"windowGX"), y: coord(row[2],"windowGZ"), ...(typeof row[3] === 'string' ? {tribe:row[3]} : {}), ...(Number.isInteger(row[4])&&(row[0]==='tower'||row[0]==='sentry')?{level:clampInt(row[4],1,row[0]==='tower'?4:3)}:{}) }))
           .slice(0, 200);
       });
-      return { seed, day, station, layout, blueprints, ...(Array.isArray(raw.vis) ? {visited:[...new Set(raw.vis.filter(id=>typeof id==="string"))].slice(0,8)} : {}) };
+      return { seed, day, station, layout, blueprints, ...(grid||{}), ...(Array.isArray(raw.vis) ? {visited:[...new Set(raw.vis.filter(id=>typeof id==="string"))].slice(0,8)} : {}) };
     } catch (_) {
       return null;
     }
@@ -152,11 +164,18 @@
     return data;
   }
 
-  function validStructure(s) {
+  function validStructure(s, save) {
     if (!s || !STRUCTURE_KINDS.has(s.kind)) return false;
     const x = Number(s.x);
     const y = Number(s.y);
-    return Number.isFinite(x) && Number.isFinite(y) && x >= 1 && x <= MAP_SIZE - 2 && y >= 1 && y <= MAP_SIZE - 2;
+    if(!Number.isFinite(x)||!Number.isFinite(y))return false;
+    if(save?.grid9 && Number.isInteger(save.windowGX) && Number.isInteger(save.windowGZ)){
+      if(save.windowGX<0||save.windowGX>6||save.windowGZ<0||save.windowGZ>6)return false;
+      const ax=x+save.windowGX*GRID_SIZE,ay=y+save.windowGZ*GRID_SIZE;
+      return ax>=1&&ax<=WORLD_TILES-2&&ay>=1&&ay<=WORLD_TILES-2;
+    }
+    const limit=save?.grid9?PLAYABLE_WINDOW:MAP_SIZE;
+    return x>=1&&x<=limit-2&&y>=1&&y<=limit-2;
   }
 
   function validateSave(input) {
@@ -166,10 +185,10 @@
     if (!Number.isFinite(day) || day < 1 || day > TOTAL_DAYS) return false;
     if (!Number.isFinite(Number(input.hour)) || Number(input.hour) < 0 || Number(input.hour) >= 24) return false;
     if (!Number.isFinite(Number(input.stationIndex))) return false;
-    if (!Array.isArray(input.structures) || input.structures.length > 400 || !input.structures.every(validStructure)) return false;
+    if (!Array.isArray(input.structures) || input.structures.length > 400 || !input.structures.every(s=>validStructure(s,input))) return false;
     if (!Array.isArray(input.blueprints) || input.blueprints.length > 3) return false;
     for (const slot of input.blueprints) {
-      if (slot !== null && (!Array.isArray(slot) || slot.length > 400 || !slot.every(validStructure))) return false;
+      if (slot !== null && (!Array.isArray(slot) || slot.length > 400 || !slot.every(s=>validStructure(s,input)))) return false;
     }
     if (!Array.isArray(input.raidLog) || input.raidLog.length > 20) return false;
     if (!Array.isArray(input.visited) || !Array.isArray(input.explored)) return false;

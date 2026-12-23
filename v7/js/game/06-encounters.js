@@ -336,6 +336,10 @@ function siegeMenPerSquad(scale){
 /* Convert the living camp into a tactical battle field: tents, sentries
    and watchtowers take their real positions; the tabernacle stands as the
    hall tent; the stores carry the camp's manna and livestock. */
+function defenseInCampBattle(st){
+  const x=Math.round(st.x)-Math.round(CAMP.x)+14,y=Math.round(st.y)-Math.round(CAMP.y)+14;
+  return x>=1&&y>=1&&x<=26&&y<=26;
+}
 function campaignBattleField(){
   const lay = [];
   const cs = CAMP;
@@ -351,7 +355,7 @@ function campaignBattleField(){
     if (st.kind === 'tent') addTent(st);
     else {
       const p=defenseProfile(st);
-      if(p)lay.push({t:st.kind,x:Math.round(st.x),y:Math.round(st.y),defenseIndex,
+      if(p&&defenseInCampBattle(st))lay.push({t:st.kind,x:Math.round(st.x),y:Math.round(st.y),defenseIndex,
         integrity:defenseCondition(st),lv:p.level,range:p.range,strength:p.strength,height:p.height,
         capacity:p.capacity,staffed:staff.get(st)||0});
     }
@@ -365,7 +369,7 @@ function campaignBattleField(){
     const share = amount/locations.length;
     for (const st of locations) lay.push({t:kind,x:st.x,y:st.y,loot:share,lootMax:share,structureIndex:structures.indexOf(st)});
   }
-  return { layout: lay, mannaStore, flockStore, garrison:campDefenseGarrison() };
+  return { layout: lay, mannaStore, flockStore, garrison:campDefenseGarrison(state.watchDuty,defenseInCampBattle) };
 }
 
 /* The active garrison occupies the existing posts. Only the distinct mobile

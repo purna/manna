@@ -103,7 +103,9 @@ test('Sabbath plague is triggered only once by a confirmed valid new defense; ca
   run("selectDefenseTool('tower');placeStructure(72,72);");
   assert.equal(prompts.length,0); assert.equal(saves.length,0);
   assert.equal(state.wood,24);assert.equal(state.stone,24);assert.equal(state.sick,1);
-  run('placeStructure(77,67);');
+  run('stageDefensePlacement(77,67);');
+  assert.equal(prompts.length,0);assert.equal(state.wood,24);assert.equal(structures.length,0);
+  run('confirmDefensePlacement();');
   assert.equal(prompts.length,1);assert.match(prompts[0],/Sabbath.*plague/);
   assert.equal(structures.length,0);assert.equal(state.tribeStats.Judah.health,100);assert.equal(state.stone,24);assert.equal(saves.length,0);
   assert.match(messages.at(-1),/cancelled/);
@@ -200,4 +202,61 @@ test('ruined tribal tents remain removed from the active camp and have a stable 
  runInContext('applyRaidDefenseDamage([],[],["4,5"]);',ctx);
  assert.deepEqual(Array.from(ctx.campTents,t=>[t.x,t.y]),[[7,9]]);
  assert.deepEqual(Array.from(ctx.state.ruinedCampTents),['4,5']);
+});
+
+test('defense location drafts move without spending or saving and confirm only the final valid tile',()=>{
+  const structures=[],messages=[],saves=[],prompts=[];
+  const state={mode:'playing',day:15,wood:12,stone:6,wool:0,player:{x:72,y:72},defenseStore:{sentry:0,tower:1},defenseStoreLevels:{sentry:[],tower:[{level:3,integrity:.7}]},tribeStats:{},watchDuty:{}};
+  const ctx=createContext({window:{confirm:msg=>{prompts.push(msg);return true}},t:(s,v={})=>s.replace(/\{(\w+)\}/g,(_,k)=>v[k]??''),state,
+    structures,campTents:[],pops:[],sinaiG:[],blocked:()=>false,sanctuaryReady:()=>true,
+    closeCamp(){},updateStageMenu(){},updateHud(){},saveGame(){saves.push(JSON.parse(JSON.stringify(structures)))},recordJourneyBuildGoal(){},markRebuild(){},burst(){},playSfx(){},haptic(){},say:m=>messages.push(m),camX:0,camY:0});
+  for(const file of ['01-boot-core.js','10-muster.js'])runInContext(readFileSync(new URL('../js/game/'+file,import.meta.url),'utf8'),ctx);
+  runInContext('showBuildBanner=()=>{};updateBuildBar=()=>{};updateCampUI=()=>{};renderDefenseTools=()=>{};defenseDockOpen=()=>true;',ctx);
+  const run=s=>runInContext(s,ctx);
+  run("selectDefenseTool('tower');stageDefensePlacement(77,67);stageDefensePlacement(67,77);");
+  assert.equal(structures.length,0);assert.equal(state.wood,12);assert.equal(state.defenseStore.tower,1);assert.equal(saves.length,0);assert.equal(prompts.length,0);
+  assert.equal(state.defenseDraft.x,67);assert.equal(state.defenseDraft.y,77);
+  run('stageDefensePlacement(72,72)');
+  assert.ok(run('defenseDraftIssue(activeDefenseDraft())'));assert.equal(run('confirmDefensePlacement()'),false);assert.equal(structures.length,0);
+  run('stageDefensePlacement(77,77)');
+  assert.equal(run('confirmDefensePlacement()'),true);assert.equal(structures.length,1);assert.equal(structures[0].x,77);assert.equal(structures[0].y,77);assert.equal(structures[0].level,3);assert.equal(structures[0].integrity,.7);assert.equal(state.defenseStore.tower,0);assert.equal(state.wood,12);assert.equal(saves.length,1);assert.equal(state.defenseDraft,null);
+  assert.equal(run('confirmDefensePlacement()'),false);
+  run("selectDefenseTool('tower');stageDefensePlacement(67,67);cancelBuild()");
+  assert.equal(state.defenseDraft,null);assert.equal(state.wood,12);assert.equal(saves.length,1);
+  run("selectDefenseTool('tower');stageDefensePlacement(67,67)");
+  assert.equal(run('confirmDefensePlacement()'),true);assert.equal(state.wood,6);assert.equal(saves.length,2);
+  run("selectDefenseTool('sentry');stageDefensePlacement(67,77);selectDefenseTool('upgrade')");
+  assert.equal(state.defenseDraft,null);assert.equal(run('confirmDefensePlacement()'),false);
+});
+
+test('pointer placement stages defenses and the confirm control commits the draft',()=>{
+ const inputs=readFileSync(new URL('../js/game/16-input.js',import.meta.url),'utf8');
+ const overlays=readFileSync(new URL('../js/game/17-overlays.js',import.meta.url),'utf8');
+ assert.match(inputs,/\['tower','sentry'\]\.includes\(state\.buildMode\)\) stageDefensePlacement/);
+ assert.match(inputs,/if\(dragStart\.movingDraft\)\{stageDefensePlacement/);
+ assert.match(overlays,/if\(action==='confirm'\)confirmDefensePlacement\(\)/);
+});
+
+test('watchtowers may be placed far outside camp and the newly placed tower can move without paying twice',()=>{
+ const state={mode:'playing',day:15,wood:20,stone:8,wool:0,player:{x:72,y:72},defenseStore:{},tribeStats:{},watchDuty:{}};
+ const structures=[],saves=[];
+ const ctx=createContext({window:{confirm:()=>true},t:(s,v={})=>s.replace(/\{(\w+)\}/g,(_,k)=>v[k]??''),state,structures,campTents:[],pops:[],sinaiG:[],blocked:(x,y)=>x===119&&y===80,sanctuaryReady:()=>true,
+ closeCamp(){},updateStageMenu(){},updateHud(){},saveGame(){saves.push(structures.map(s=>({...s})))},recordJourneyBuildGoal(){},markRebuild(){},burst(){},playSfx(){},haptic(){},say(){},camX:0,camY:0});
+ for(const file of ['01-boot-core.js','10-muster.js'])runInContext(readFileSync(new URL('../js/game/'+file,import.meta.url),'utf8'),ctx);
+ runInContext('showBuildBanner=()=>{};updateBuildBar=()=>{};updateCampUI=()=>{};renderDefenseTools=()=>{};defenseDockOpen=()=>true;',ctx);
+ const run=s=>runInContext(s,ctx);
+ assert.equal(run("structurePlacementIssue(110,72,'tower')"),'');
+ assert.match(run("structurePlacementIssue(144,72,'tower')"),/playable wilderness/);
+ assert.match(run("structurePlacementIssue(110,72,'granary')"),/closer/);
+ run("selectDefenseTool('tower');stageDefensePlacement(110,72);confirmDefensePlacement()");
+ assert.equal(structures.length,1);assert.equal(state.wood,14);assert.equal(state.defenseSelection,structures[0]);
+ assert.equal(run('moveRecentDefense(selectedPlacedDefense())'),true);
+ run('stageDefensePlacement(119,80)');
+ assert.equal(run('confirmDefensePlacement()'),false);assert.equal(structures[0].x,110);
+ run('stageDefensePlacement(118,80);confirmDefensePlacement()');
+ assert.equal(structures[0].x,118);assert.equal(structures[0].y,80);assert.equal(state.wood,14);assert.equal(structures.length,1);
+ run("selectedDefenseAction('upgrade')");
+ assert.equal(structures[0].level,2);assert.equal(state.wood,10);assert.equal(run('defenseProfile(structures[0]).range'),5.5);
+ state.recentDefense=null;assert.equal(run('moveRecentDefense(selectedPlacedDefense())'),false);
+ assert.equal(saves.length,3);
 });

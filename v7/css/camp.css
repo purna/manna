@@ -610,3 +610,33 @@
 /* Campaign civic buildings are automatic; manual shelter tools are trial-only. */
 #campWorkshop [data-trial-build][hidden],#campTrialBuildTribe[hidden],#campAutoBuildings[hidden]{display:none!important}
 #campAutoBuildings{margin:0 0 12px;padding:10px 12px;border:1px solid #e8b84a44;border-radius:9px;color:#d9c6a0;line-height:1.4}
+
+.build-banner.placement-review{pointer-events:auto;white-space:normal;width:min(380px,calc(100vw - 22px));text-align:start;bottom:calc(env(safe-area-inset-bottom,0px) + 72px);padding:10px 12px;display:grid;gap:5px}
+.build-banner.placement-review[hidden]{display:none}
+.placement-review-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:5px}
+.placement-review-head span{color:#cfb47b;font-size:calc(10.5px * var(--manna-text-scale,1))}
+.placement-review-info,.placement-review-meta{line-height:1.35;color:#dfcca7}
+.placement-review-status{color:#b9ce8f;font-weight:600;line-height:1.35}
+.placement-review-status.invalid{color:#ffb3a3}
+.placement-review-actions{display:flex;gap:7px;margin-top:3px;flex-wrap:wrap}
+.placement-review-actions button{flex:1 1 120px;min-height:40px;padding:7px 9px}
+.placement-review-actions button:disabled{opacity:.45;cursor:not-allowed}
+@media(max-width:760px){
+  body.defense-draft-open .defend-dock.open{visibility:hidden;pointer-events:none}
+  .build-banner.placement-review{bottom:calc(env(safe-area-inset-bottom,0px) + 57px)}
+}
+
+.build-banner .placement-review-actions [data-defense-preview="confirm"]:not(:disabled){background:linear-gradient(#f2cc6b,#d9a744);border-color:#ffe3a1;color:#39270d;font-weight:700}
+
+#defendOverlay [hidden]{display:none!important}
+.defense-selected h3{font-family:Cinzel,serif;color:#f2cc6b;margin:0 0 8px;text-align:center}
+.defense-selected-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.defense-selected-metrics>div{border:1px solid #e8b84a44;background:#1c140c;border-radius:7px;padding:7px}
+.defense-selected-metrics small,.defense-selected-metrics b{display:block;overflow-wrap:anywhere}
+.defense-selected-metrics b{color:#f2cc6b;margin-top:3px}
+.defense-selected p{line-height:1.35;margin:8px 0;color:#d6c3a0}
+.defense-selected .defense-selected-warning{color:#ffc28c}
+.defense-selected-actions{display:grid;gap:6px}
+.defense-selected-actions button{text-align:start;min-height:36px;padding:7px 10px}
+.defense-selected-actions button small{display:block;color:#cbb894;margin-top:4px;line-height:1.3}
+.defense-selected-actions button:disabled{opacity:.5}

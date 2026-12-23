@@ -328,3 +328,35 @@ test('stone is required only for camp defenses; a fresh source never grants inve
   assert.equal(run('state.tribeStats.Dan.familyMaterials.stone'),0);
   assert.deepEqual(Array.from(run('defenseBuildAvailability()')),['tower','sentry']);
 });
+
+test('confirmed gathering crews credit every available resource once and explain actual zero yields',()=>{
+ const run=priorityFixture();
+ run(`state.day=10;state.hour=6;state.manna=0;state.campWater=10;state.wood=0;state.stone=0;state.wool=0;
+  state.dayTracking={manna:0,water:0,wood:0,stone:0};state.crewHarvest=null;state.collectionHistory=[];
+  state.campSupply={water:8,wood:7,stone:6};state.tribeRoles=emptyTribeRoles();
+  state.tribeRoles.Reuben.manna=2; state.tribeRoles.Simeon.water=2;
+  state.tribeRoles.Judah.wood=2;state.tribeRoles.Dan.stone=2;
+  deliverDailyCrewHarvest();`);
+ assert.deepEqual(JSON.parse(JSON.stringify(run('state.dayTracking'))),{manna:2,water:2,wood:2,stone:2});
+ assert.deepEqual(Array.from(run('[state.manna,state.campWater,state.wood,state.stone]')),[2,12,2,2]);
+ assert.equal(run('dailyCrewReadings().wood.count'),2);
+ assert.equal(run('dailyCrewReadings().wood.status'),'Delivered');
+ // A legacy UI tally can be missing even though the actual receipt exists.
+ run('state.dayTracking.wood=0;state.collectionHistory=[]');
+ assert.equal(run('dailyCrewReadings().wood.gathered'),2);
+ assert.equal(run('state.wood'),2);
+ run('state.collectionHistory=[[10,2,2,2,2,0]];state.dayTracking.wood=2');
+ run('state.tribeRoles.Judah.wood=0;state.tribeRoles.Judah.water=2;deliverDailyCrewHarvest()');
+ assert.equal(run('dailyCrewReadings().wood.count'),2);
+ assert.equal(run('dailyCrewReadings().wood.next'),true);
+ assert.equal(run('dailyCrewReadings().water.planned'),4);
+ assert.equal(run('state.water'),undefined);
+ assert.equal(run('state.campWater'),12);
+ assert.equal(run('state.collectionHistory.length'),1);
+ run('state.day=11;state.dayTracking={manna:0,water:0,wood:0,stone:0};state.campSupply.stone=0;deliverDailyCrewHarvest()');
+ assert.equal(run('dailyCrewReadings().stone.count'),2);
+ assert.equal(run('dailyCrewReadings().stone.gathered'),0);
+ assert.equal(run('dailyCrewReadings().stone.status'),'No resource available');
+ assert.equal(run('dailyCrewReadings().wood.status'),'No crews assigned');
+ assert.equal(run('state.collectionHistory.length'),2);
+});

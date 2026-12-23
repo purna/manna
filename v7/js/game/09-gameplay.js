@@ -752,6 +752,22 @@ function updateRaiders(dt){
   }
 }
 
+function raidRayLimit(dx,dy){
+  const xs=dx>0?(N-2-CAMP.x)/dx:dx<0?(1-CAMP.x)/dx:Infinity;
+  const ys=dy>0?(N-2-CAMP.y)/dy:dy<0?(1-CAMP.y)/dy:Infinity;
+  return Math.max(0,Math.min(xs,ys));
+}
+function raidStartDistance(dx,dy,base,staffing=campDefenseStaffing()){
+  let distance=base;
+  for(const [st,men] of staffing){
+    const profile=defenseProfile(st),range=(profile?.range||0)*defenseCondition(st);
+    if(!men||!range)continue;
+    const sx=st.x-CAMP.x,sy=st.y-CAMP.y,along=sx*dx+sy*dy;
+    const off=Math.hypot(sx-along*dx,sy-along*dy);
+    if(along>0&&off<range)distance=Math.max(distance,along+Math.sqrt(range*range-off*off)+1);
+  }
+  return Math.min(distance,raidRayLimit(dx,dy)-.15);
+}
 function spawnRaid(monthly=false){
   if (!monthly&&(state.raidSpawned || state.day < 2 || musterDayInfo().sabbath)) return;
   state.raidSpawned = true;
@@ -761,11 +777,14 @@ function spawnRaid(monthly=false){
   const baseCount = Math.min(6, 1 + Math.floor(yearOfMonth()/6));
   const count = monthly ? Math.min(8,baseCount+2) : foe ? Math.min(8, foe.raiders.count) : baseCount;
   const raidHp = (foe ? foe.raiders.hp : 95) + Math.floor(yearOfMonth()/5)*15;
+  const staffing=campDefenseStaffing();
   for (let i=0;i<count;i++){
     let spot = null;
     for (let a=0;a<30;a++){
-      const ang = Math.random()*Math.PI*2, r = 13 + Math.random()*6;
-      const x = CAMP.x + Math.cos(ang)*r, y = CAMP.y + Math.sin(ang)*r;
+      const ang = Math.random()*Math.PI*2, dx=Math.cos(ang),dy=Math.sin(ang);
+      const r=raidStartDistance(dx,dy,13+Math.random()*6,staffing);
+      if(r<9)continue;
+      const x=CAMP.x+dx*r,y=CAMP.y+dy*r;
       if (!blocked(x,y)){ spot = {x,y}; break; }
     }
     if (!spot) continue;
@@ -782,7 +801,7 @@ function spawnRaid(monthly=false){
       // A scheduled raid enters the same council. Advance its approach to
       // first contact without advancing the campaign calendar.
       state.pendingSiegeRaid=false;
-      for(let step=0;step<40&&!checkRaidAlarm();step++){
+      for(let step=0;step<N*3&&!checkRaidAlarm();step++){
         for(const r of raiders){const d=Math.hypot(r.x-CAMP.x,r.y-CAMP.y);if(d>7.8){r.x+=(CAMP.x-r.x)/d*.5;r.y+=(CAMP.y-r.y)/d*.5;}}
       }
       if(state.mode==='playing')openRaidDefense(raiders[0],{source:'perimeter',distance:8,staffed:0,monthly:true});
@@ -1001,7 +1020,8 @@ function coverageSummary(){
     for(const [name,signX,signY] of [['NE',1,-1],['NW',-1,-1],['SE',1,1],['SW',-1,1]]){
       for(const angle of [Math.PI/12,Math.PI/6,Math.PI/4,Math.PI/3,5*Math.PI/12]){
         const x=signX*Math.cos(angle),y=signY*Math.sin(angle);
-        const along=clamp(dx*x+dy*y,6,19);
+        const cap=typeof raidRayLimit==='function'?raidRayLimit(x,y):Math.max(19,Math.hypot(dx,dy)+p.range);
+        const along=clamp(dx*x+dy*y,0,cap);
         if(Math.hypot(dx-x*along,dy-y*along)<=p.range*integrity){coveredSet.add(name);break;}
       }
     }

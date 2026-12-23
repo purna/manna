@@ -516,13 +516,14 @@
     </div>
     <div class="camp-scroll panel-body">
     <section id="campOverview" role="tabpanel" aria-labelledby="campOverviewTab" tabindex="0">
-    <div id="campSummary" class="camp-summary"></div>
-    <div class="camp-overview-actions" aria-label="Assign the day's work" data-i18n-aria="Assign the day&#x27;s work">
-      <button type="button" id="campOverviewWork"><b data-i18n="Assign work">Assign work</b><span data-i18n="Set each tribe's crews to manna, water, wood, stone, camp and watch">Set each tribe's crews to manna, water, wood, stone, camp and watch</span></button>
-    </div>
     <div class="camp-layout">
       <aside class="muster-rail" id="campTribeRail" aria-label="The twelve tribes" data-i18n-aria="The twelve tribes"></aside>
+      <label class="camp-mobile-tribe"><span data-i18n="Tribe">Tribe</span><select id="campMobileTribe" aria-label="Tribe" data-i18n-aria="Tribe"></select></label>
       <section class="camp-main">
+        <div id="campSummary" class="camp-summary"></div>
+        <div class="camp-overview-actions" aria-label="Assign the day's work" data-i18n-aria="Assign the day&#x27;s work">
+          <button type="button" id="campOverviewWork"><b data-i18n="Assign work">Assign work</b><span data-i18n="Set each tribe's crews to manna, water, wood, stone, camp and watch">Set each tribe's crews to manna, water, wood, stone, camp and watch</span></button>
+        </div>
         <h3 class="camp-build-title" style="margin-top:0" data-i18n="All tribes">All tribes</h3>
         <div id="campStoresStrip" class="camp-summary camp-stores-strip"></div>
         <div id="campAllTribes" class="camp-all-tribes"></div>

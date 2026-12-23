@@ -148,3 +148,17 @@ Regression tests cover empty versus stationed posts, upgrade charges and capacit
 ## Dialogue review audit
 
 Run `npm run review:dialogues` to regenerate the offline examples reviewer using the current version and controlled mixed seed 123456. The generator enumerates the actual court generator signatures, maps story choices to both locale files, inventories literal text and captures sampled appearances from the campaign test. Run `npm run test:dialogues` to check coverage, correct answer IDs and timeline references. The sample contains 956 court appearances, 705 distinct signatures and 210 signatures encountered more than once. Optional/night encounters and citizen behaviour are not modelled by the accelerated fixture. Browser checks verified grouped filtering, revealing correct/incorrect feedback, timeline jumps, Spanish and no horizontal mobile overflow.
+
+## Tribe dossier and muster layout (23 December 2026)
+
+- The selected tribe alone is visible, with a localized heading and full Spanish treasury sentence. In Chrome with the world renderer substituted, switched Benjamin/Reuben, confirmed aid from the correct basket/treasury, cancelled without spending, saw exact receipts and confirmed representative recruitment. English switch and Spanish mobile confirmation passed. Unit tests cover capped effects, blessing gate and daily limit, recall, recruitment, cancellation and duplicate settlement.
+- Camp needs uses a separate full-width status row. Projected Stores shows five duotone resource cards with labeled current/incoming/dusk values, distinct shortage and caution status, and unchanged forecast math. Verified actual rendered Spanish layout at 1440, 1024, 390 and 320 pixels including enlarged text; all resource icons visible, no card horizontal overflow, history toggle returns to forecast.
+- Full v7 game regression: **262/262 passed**. Flat distribution rebuild passed. Physical-device GPU performance is not part of this UI fixture.
+
+### Quick raid outcome readability
+
+Verified actual Spanish tribute settlement in the built browser with the world renderer substituted: 2 flocks lost at the late alarm, 6 silver paid once, all 12 metrics displayed in four icon-based groups, clock remained paused until Return; next alarm restored normal briefing. At 1440px/390px/320px (140% text on narrowest), cards remained readable with no horizontal overflow. All 262 regression tests passed.
+
+### Camp overview navigation
+
+The tribe rail starts alongside the eight compact icon/condition cards immediately below the tabs. Browser fixture at 1440×1000 verified the two top edges align and Benjamin selection scrolls only the detail list (outer body stays at zero); at 390px and 320px/140% text, the native tribe selector selects the intended detail, no horizontal overflow, and EN/ES labels switch. All 262 tests and flat build passed.

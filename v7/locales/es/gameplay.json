@@ -258,5 +258,8 @@
   "Commit available Watch companies from each tribe. If supplies run short, defend with the standing watch without additional troops.": "Asigna las compañías de vigilancia disponibles de cada tribu. Si faltan suministros, defiende con la guardia permanente sin tropas adicionales.",
   "The camp may lose further supplies, buildings and lives during the defense.": "El campamento puede perder más suministros, edificios y vidas durante la defensa.",
   "{n} companies available": "{n} compañías disponibles",
-  "Raiding squads expected: {n}.": "Escuadrones asaltantes previstos: {n}."
+  "Raiding squads expected: {n}.": "Escuadrones asaltantes previstos: {n}.",
+  "Recovered goods": "Bienes recuperados",
+  "Defence expenditure": "Gastos de defensa",
+  "Damage and casualties": "Daños y bajas"
 }

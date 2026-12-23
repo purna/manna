@@ -250,5 +250,8 @@
   "Commit available Watch companies from each tribe. If supplies run short, defend with the standing watch without additional troops.": "Commit available Watch companies from each tribe. If supplies run short, defend with the standing watch without additional troops.",
   "The camp may lose further supplies, buildings and lives during the defense.": "The camp may lose further supplies, buildings and lives during the defense.",
   "{n} companies available": "{n} companies available",
-  "Raiding squads expected: {n}.": "Raiding squads expected: {n}."
+  "Raiding squads expected: {n}.": "Raiding squads expected: {n}.",
+  "Recovered goods": "Recovered goods",
+  "Defence expenditure": "Defence expenditure",
+  "Damage and casualties": "Damage and casualties"
 }

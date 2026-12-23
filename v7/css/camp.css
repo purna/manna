@@ -475,3 +475,64 @@
 #eventOverlay .story-choice-consequence h3{margin:0 0 6px;color:#efc772}
 #eventOverlay .story-choice-consequence p{margin:0 0 8px}
 #eventOverlay .story-choice-consequence p:last-child{margin-bottom:0}
+
+/* Outcome report: patterned after the resource dashboard, without changing
+   the separate raid briefing's scout cards. Zero outcomes remain readable. */
+.raid-result-banner{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid #c8a56a66;border-radius:10px;background:#38291b;text-align:left}
+.raid-result-banner .raid-metric-icon{width:42px;height:42px;background:#120c0766;border-radius:8px;padding:5px}
+.raid-result-banner b{display:block;font-size:calc(17px * var(--manna-text-scale,1));line-height:1.25}
+.raid-result-subtitle{display:block;color:#ddc9a4;margin-top:4px;font-size:calc(12px * var(--manna-text-scale,1));line-height:1.4}
+.raid-result-banner.loss{border-color:#d46b5e;background:#42251b}
+.raid-result-banner.recovery{border-color:#9dbb7488;background:#2a3021}
+.raid-result-banner.expense{border-color:#e8b84a88;background:#432f1c}
+#raidScout.raid-outcome-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:start;margin:10px 0}
+#raidScout .raid-outcome-group{border:1px solid #c8a56a55;border-radius:9px;padding:10px 12px;min-width:0;background:linear-gradient(155deg,#35271a,#20160f)}
+#raidScout .raid-outcome-group h3{display:flex;align-items:center;gap:8px;min-width:0;font-family:Cinzel,serif;font-size:calc(13px * var(--manna-text-scale,1));color:#f2cc6b;line-height:1.3;margin:0 0 6px;overflow-wrap:break-word}
+.raid-metric-icon{width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.raid-metric-icon svg{width:100%;height:100%;display:block}
+#raidScout .raid-outcome-values{margin:0;display:grid;gap:4px}
+#raidScout .raid-outcome-metric{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;min-width:0;padding:6px 7px;border:1px solid #e8b84a24;border-radius:6px;background:#120c0755}
+#raidScout .raid-outcome-metric dt{display:flex;align-items:center;gap:6px;min-width:0;color:#e7d8bb;font-size:calc(12px * var(--manna-text-scale,1));line-height:1.3}
+#raidScout .raid-outcome-metric dt>span:last-child{min-width:0;overflow-wrap:break-word}
+#raidScout .raid-outcome-metric dd{color:#f2cc6b;font-size:calc(20px * var(--manna-text-scale,1));font-variant-numeric:tabular-nums;font-weight:700;line-height:1.15;margin:0;text-align:right}
+#raidScout .raid-outcome-metric.zero dd{color:#a99779;font-weight:400}
+#raidScout .raid-outcome-metric.zero .raid-metric-icon{opacity:.65}
+#raidScout .raid-outcome-group.loss .changed,#raidScout .raid-outcome-group.damage .changed{border-color:#d46b5e88;background:#572c2255}
+#raidScout .raid-outcome-group.loss .changed dd,#raidScout .raid-outcome-group.damage .changed dd{color:#ffb0a1}
+#raidScout .raid-outcome-group.recovery .changed{border-color:#9dbb7488;background:#33402c55}
+#raidScout .raid-outcome-group.recovery .changed dd{color:#b9d18f}
+#raidScout .raid-outcome-group.expense .changed{border-color:#e8b84a88;background:#62451e44}
+#raidOverlay .raid-specials:empty,#raidOverlay .raid-cards:empty{display:none}
+#raidOverlay .panel-footer #raidRetreat.primary{min-height:44px;padding-inline:18px}
+@media(max-width:620px){#raidScout.raid-outcome-grid{grid-template-columns:minmax(0,1fr)}.raid-result-banner{padding:8px 10px}.raid-result-banner .raid-metric-icon{width:34px;height:34px}#raidScout .raid-outcome-group{padding:8px}#raidScout .raid-outcome-metric dt .raid-metric-icon{width:20px;height:20px}}
+
+/* Camp overview navigation starts alongside the summary, immediately below
+   the tabs. Compact dashboard labels sit above their values rather than
+   forcing one long row of chips to wrap with a lone orphaned chip. */
+#campOverview .camp-layout{align-items:flex-start;margin-top:0}
+#campOverview #campTribeRail{position:sticky;top:0;max-height:max(180px,calc(100dvh - 260px));overflow-y:auto;align-self:flex-start;scrollbar-width:thin;scrollbar-color:#e8b84a55 transparent}
+#campTribeRail .rail-item:focus-visible{outline:2px solid #ffe097;outline-offset:-2px}
+#campOverview #campSummary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0 0 9px}
+#campSummary .camp-stat{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto;gap:2px 5px;min-width:0;align-content:center;padding:6px 7px;text-align:left;border-radius:7px}
+#campSummary .camp-stat-icon{grid-column:1;grid-row:1/3;width:20px;height:20px;align-self:center}
+#campSummary .camp-stat-icon svg{display:block;width:100%;height:100%}
+#campSummary small{font-size:calc(10px * var(--manna-text-scale,1));line-height:1.2;color:#cbb894;min-width:0;overflow-wrap:break-word}
+#campSummary b{font-size:calc(13px * var(--manna-text-scale,1));line-height:1.2;min-width:0;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+#campOverview .camp-overview-actions{margin:0 0 12px;justify-content:stretch}
+#campOverview .camp-overview-actions button{width:100%;max-width:none;padding:8px 12px}
+#campOverview .camp-build-title{text-align:left}
+#campOverview .camp-stores-strip{justify-content:flex-start;gap:5px}
+#campOverview .camp-stores-strip span{min-width:0;white-space:normal;overflow-wrap:break-word}
+.camp-mobile-tribe{display:none}
+@media(max-width:760px){
+  #campOverview #campTribeRail{display:none}
+  #campOverview .camp-layout{display:flex;flex-direction:column;align-items:stretch;gap:8px}
+  #campOverview .camp-main{width:100%;min-width:0}
+  #campOverview #campSummary{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .camp-mobile-tribe{display:grid;gap:4px;text-align:left;color:#f2cc6b;font-size:calc(12px * var(--manna-text-scale,1))}
+  .camp-mobile-tribe select{width:100%;min-width:0;min-height:44px;border:1px solid #e8b84a88;border-radius:7px;background:#362619;color:#f7e8bf;font:inherit;padding:7px 9px}
+  #campOverview .camp-tribe-head{flex-wrap:wrap}
+  #campOverview .camp-tribe-head span{white-space:normal}
+  #campOverview .camp-card-cols{grid-template-columns:minmax(0,1fr)}
+}
+@media(min-width:761px) and (max-width:1020px){#campOverview #campSummary{grid-template-columns:repeat(2,minmax(0,1fr))}}

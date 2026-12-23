@@ -140,21 +140,28 @@ $('controlsClose').addEventListener('click', closeControls);
 $('setExport').addEventListener('click', exportSave);
 $('setExportStoryBackup').addEventListener('click',exportOriginalStorySave);
 $('setImport').addEventListener('click', () => $('saveImport').click());
-$('campTribeRail').addEventListener('click', (e) => {
-  const tab = e.target.closest('[data-camp-tribe]');
-  if (tab){
-    state.campTribeSel = tab.dataset.campTribe;
-    updateCampUI();
-    $('campTribeRail').querySelector('[aria-pressed="true"]')?.focus({ preventScroll:true });
-    playSfx('click', 0.12);
-    if (tab.dataset.campTribe === '__all'){   // All tribes: clear the focused card
-      $('campAllTribes')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-      return;
-    }
-    const card = document.querySelector(`[data-camp-card="${tab.dataset.campTribe}"]`);
-    if (card) card.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+function selectCampTribe(name,focusRail=false){
+  if(name!=='__all'&&!TRIBES.some(tr=>tr.name===name))return;
+  state.campTribeSel=name;
+  const rail=$('campTribeRail'), previousScroll=rail.scrollTop;
+  updateCampUI();rail.scrollTop=previousScroll;
+  if(focusRail)rail.querySelector('[aria-pressed="true"]')?.focus({preventScroll:true});
+  playSfx('click',.12);
+  // Only the list of detail cards scrolls when selecting a tribe. Keep the
+  // overview and navigation in place instead of moving the entire dialog.
+  const list=$('campAllTribes');
+  if(name==='__all'){list.scrollTop=0;return;}
+  const card=list.querySelector('[data-camp-card="'+name+'"]');
+  if(card){
+    const top=card.getBoundingClientRect().top-list.getBoundingClientRect().top+list.scrollTop;
+    list.scrollTop=Math.max(0,top);
   }
+}
+$('campTribeRail').addEventListener('click',e=>{
+  const tab=e.target.closest('[data-camp-tribe]');
+  if(tab)selectCampTribe(tab.dataset.campTribe,true);
 });
+$('campMobileTribe').addEventListener('change',e=>selectCampTribe(e.target.value));
 $('campAllTribes').addEventListener('click', e => {
   const button = e.target.closest('button[data-camp-action]');
   const tribe = button?.closest('[data-camp-card]')?.dataset.campCard;

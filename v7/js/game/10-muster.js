@@ -1044,15 +1044,16 @@ function updateCampUI(){
   const hoard = totalHoard();
   const order = orderInfo();
   const totalSouls = totalPopulation();
+  const stat=(label,value,icon,color='')=>'<span class="camp-stat"><i class="camp-stat-icon" aria-hidden="true">'+dsIcon(icon)+'</i><small>'+t(label)+'</small><b'+(color?' style="color:'+color+'"':'')+'>'+value+'</b></span>';
   $('campSummary').innerHTML =
-    `<span>${t('Souls of Israel')} <b>${totalSouls.toLocaleString()}</b></span>` +
-    `<span>${t('Represented')} <b>${people.length}</b></span>` +
-    `<span>${t('Flocks')} <b>${totalLivestock().toLocaleString()}</b></span>` +
-    `<span>${t('Order')} <b style="color:${order.color}">${order.label}</b></span>` +
-    `<span>${t('Faith')} <b>${Math.round(state.faith)}%</b></span>` +
-    `<span>${t('story.pressure')} <b>${Math.round(state.calf)}%</b></span>` +
-    `<span>${t('story.morale')} <b>${Math.round(MannaStory.morale(state.tribeStats))}%</b></span>` +
-    `<span>${t('story.health')} <b>${Math.round(MannaStory.health(state.tribeStats))}%</b></span>`;
+    stat('Souls of Israel',totalSouls.toLocaleString(),'souls')+
+    stat('Represented',people.length,'share')+
+    stat('Flocks',totalLivestock().toLocaleString(),'flocks')+
+    stat('Order',order.label,'unrest',order.color)+
+    stat('Faith',Math.round(state.faith)+'%','faith')+
+    stat('story.pressure',Math.round(state.calf)+'%','unrest')+
+    stat('story.morale',Math.round(MannaStory.morale(state.tribeStats))+'%','goodwill')+
+    stat('story.health',Math.round(MannaStory.health(state.tribeStats))+'%','wellbeing');
   /* Camp-wide stores, shown as a strip at the head of the All Tribes list. */
   $('campStoresStrip').innerHTML =
     `<span>${foodSentence('Basket manna','Basket provisions')} <b>${state.manna}</b></span>` +
@@ -1080,6 +1081,12 @@ function updateCampUI(){
   let campSel = state.campTribeSel;
   if (!campSel || (!byTribe[campSel] && campSel !== '__all')) campSel = state.campTribeSel = TRIBES[0].name;
   const showAll = campSel === '__all';
+  const mobileTribe=$('campMobileTribe');
+  if(mobileTribe){
+    mobileTribe.replaceChildren(new Option(t('All tribes'),'__all'),...TRIBES.map(tr=>new Option(t(tr.name),tr.name)));
+    mobileTribe.value=campSel;
+  }
+
   $('campTribeRail').innerHTML =
     `<button class="rail-item${showAll ? ' sel' : ''}" type="button" aria-pressed="${showAll}" data-camp-tribe="__all">` +
       `<span class="rail-glyph" aria-hidden="true">${SVG(`<path d="M4 5.5h16M4 12h16M4 18.5h16" stroke="${IO}" stroke-width="2" stroke-linecap="round"/>`)}</span>` +

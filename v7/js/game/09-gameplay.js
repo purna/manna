@@ -1085,6 +1085,8 @@ function renderRaidDefense(){
     `${t('The camp may lose further supplies, buildings and lives during the defense.')}` +
     (foe ? ` <br><span style="color:#a8916a">${t(foe.text)}</span>` : '');
   $('raidRetreat').hidden=true;
+  $('raidRetreat').classList.remove('primary');
+  $('raidRetreat').classList.add('ghost');
   if($('raidCards').previousElementSibling)$('raidCards').previousElementSibling.hidden=false;
   $('raidSpecials').innerHTML =
     `<button data-raid-action="watch"><b>${t('Defend with the standing watch')}</b><span>${t('Play the defense with no additional companies')}</span></button>` +
@@ -1106,6 +1108,7 @@ function renderRaidDefense(){
   const cover = coverageSummary();
   const scout = $('raidScout');
   if (scout){
+    scout.classList.remove('raid-outcome-grid');
     const weakSet = new Set(cover.weak.filter(q => q !== 'none'));
     const approaches = raidersApproach();
     const approachText = approaches.length
@@ -1195,23 +1198,48 @@ function finishRaid(){
   updateStageMenu();
 }
 
+// The quick raid receipt uses the same resource/health motifs as the camp
+// forecast and tribe dossiers. Keep losses, recovery, expenditure and damage
+// distinct so a tribute payment is not confused with stolen silver.
+function raidOutcomeIcon(kind){
+  const art=kind==='manna'||kind==='water'||kind==='wood'||kind==='defend'
+    ? needIcon(kind)
+    : kind==='fire' ? SVG('<path d="M12 2.5c1 4.4 5.9 7.3 5.9 12.6a5.9 5.9 0 1 1-11.8 0c0-2.3 1.6-4.5 3.4-6.9-.2 2.5 1 3.7 1.8 3.7 1.4-3.4 1.2-6.6.7-9.4z" fill="#e0584a" opacity=".45"/><path d="M12 11.5c.7 2 3.2 3.2 3.2 6a3.2 3.2 0 1 1-6.4 0c0-2.1 1.5-4.1 3.2-6z" fill="#e8b84a"/>')
+    : dsIcon(kind);
+  return '<span class="raid-metric-icon" aria-hidden="true">'+art+'</span>';
+}
+function raidOutcomeHTML(result){
+  const group=(name,kind,tone,rows)=>'<section class="raid-outcome-group '+tone+'"><h3>'+raidOutcomeIcon(kind)+t(name)+'</h3><dl class="raid-outcome-values">'+rows.map(([label,value,icon])=>{
+    const n=Number(value||0),formatted=n.toLocaleString(typeof I18N!=='undefined'?I18N.locale:'en');
+    return '<div class="raid-outcome-metric '+(n===0?'zero':'changed')+'"><dt>'+raidOutcomeIcon(icon)+'<span>'+t(label)+'</span></dt><dd>'+formatted+'</dd></div>';
+  }).join('')+'</dl></section>';
+  return group('Supplies lost','flocks','loss',[
+    ['Manna lost',result.stolen,'manna'],['Silver stolen',result.silverLost,'silver'],['Flocks lost',result.flocksLost,'flocks']
+  ])+group('Recovered goods','silverGained','recovery',[
+    ['Manna recovered',result.recoveredManna,'manna'],['Silver recovered',result.recoveredSilver,'silverGained']
+  ])+group('Defence expenditure','defend','expense',[
+    ['Manna spent on defense',result.mannaSpent,'manna'],['Water spent on defense',result.waterSpent,'water'],['Wood spent on defense',result.woodSpent,'wood'],['Tribute paid in silver',result.tribute,'silver']
+  ])+group('Damage and casualties','wellbeing','damage',[
+    ['Moses’s health lost',result.healthLost,'wellbeing'],['Tents set alight',result.tentsLit,'fire'],['Men lost',0,'souls']
+  ]);
+}
+
 /* Quick choices still settle real resources immediately, but the campaign
    stays paused while a player reads the actual result. */
 function renderQuickRaidOutcome(result){
   state.mode='raid-result';
-  $('raidIntro').innerHTML='<b>'+t(result.tribute?'Tribute paid':result.success?'Raid held':'The camp was breached')+'</b><br>'+
-    t('Defense: {name}',{name:t(result.label)})+' · '+t('Review the results before returning to camp.');
+  $('raidIntro').innerHTML='<span class="raid-result-banner '+(result.tribute?'expense':result.success?'recovery':'loss')+'">'+
+    raidOutcomeIcon(result.tribute?'silver':'defend')+'<span><b>'+t(result.tribute?'Tribute paid':result.success?'Raid held':'The camp was breached')+'</b><span class="raid-result-subtitle">'+
+    t('Defense: {name}',{name:t(result.label)})+' · '+t('Review the results before returning to camp.')+'</span></span></span>';
   $('raidSpecials').innerHTML='';
   $('raidCards').innerHTML='';
   if($('raidCards').previousElementSibling)$('raidCards').previousElementSibling.hidden=true;
-  const row=(name,n)=>'<div><b>'+t(name)+'</b>'+Number(n||0).toLocaleString()+'</div>';
-  $('raidScout').innerHTML=
-    row('Manna lost',result.stolen)+row('Silver stolen',result.silverLost)+row('Flocks lost',result.flocksLost)+
-    row('Manna recovered',result.recoveredManna)+row('Silver recovered',result.recoveredSilver)+
-    row('Manna spent on defense',result.mannaSpent)+row('Water spent on defense',result.waterSpent)+row('Wood spent on defense',result.woodSpent)+
-    row('Tribute paid in silver',result.tribute)+row('Moses’s health lost',result.healthLost)+row('Tents set alight',result.tentsLit)+row('Men lost',0);
+  $('raidScout').classList.add('raid-outcome-grid');
+  $('raidScout').innerHTML=raidOutcomeHTML(result);
   $('raidHint').textContent=t('These are the actual campaign changes. The clock resumes when you return to camp.');
   $('raidRetreat').hidden=false;$('raidRetreat').textContent=t('Return to camp');
+  $('raidRetreat').dataset.i18n='Return to camp';
+  $('raidRetreat').classList.remove('ghost');$('raidRetreat').classList.add('primary');
   $('raidOverlay').classList.add('open');
   renderRaidLog();updateStageMenu();updateHud(true);updateCampUI();saveGame();
 }

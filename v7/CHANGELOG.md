@@ -21,6 +21,10 @@
 
 - Redesigned Projected Stores as a responsive duotone resource dashboard, with essentials first, current/incoming/dusk values, plain-language status and shortage accents; collection priorities, history charts and construction options share the resource motifs. Forecast calculations and history remain unchanged.
 
+- Night/monthly quick raid results use four clearly labeled, duotone icon groups for losses, returned goods, defence costs, and damage/casualties. Actual nonzero effects are emphasised, zero outcomes remain visible, and the prominent Return to camp control preserves the clock pause.
+
+- Camp overview starts the tribe menu directly below its tabs, with the compact icon-based population/condition dashboard and Assign Work control alongside it. Mobile uses a native tribe selector rather than squeezing thirteen menu items; selecting a tribe scrolls its card list without moving the whole panel.
+
 ## v0.6.0 — v6 development build
 
 

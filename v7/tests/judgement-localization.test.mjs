@@ -382,3 +382,15 @@ test('pre-editorial saved explanations still translate without accepting changed
   const old='Read the facts first. A citation shows the rule to consult, and evidence determines whether it applies.';
   assert.notEqual(CG.Locale.text(old),old);
 });
+
+
+test('court status, rank and interpolated tribe names translate reversibly',async()=>{
+  const {context,CG}=await setup();
+  context.I18N.locale='es';
+  assert.equal(CG.Locale.text('Peace Within the Gates'),'Paz dentro de las puertas');
+  assert.equal(CG.Locale.text('Novice Elder'),'Anciano principiante');
+  assert.match(CG.Locale.text('Shepherds from the hills of Ephraim crowd the road outside the gate as the hearing begins.'),/Efraín/);
+  assert.doesNotMatch(CG.Locale.text('Shepherds from the hills of Ephraim crowd the road outside the gate as the hearing begins.'),/Ephraim/);
+  context.I18N.locale='en';
+  assert.equal(CG.Locale.text('Novice Elder'),'Novice Elder');
+});

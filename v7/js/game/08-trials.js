@@ -818,7 +818,7 @@ function tribeRebellion(tribe, row){
   row.unrest = Math.max(0, fury - 28);
   row.lastRebellion = state.day;
   const lit = igniteTents(1, t('A tent is set alight as {tribe} vents its anger.',{tribe:t(tribe.name)}));
-  say(`${tribe.name} ${t("rebels!")} ${steal} ${t("manna")}${waterLost ? ` ${t('and')} ${waterLost} ${t("camp water")}` : ''} ${t("are lost")}${lit ? t(", and a tent burns") : ''}${t('. Assign camp or watch crews before resentment boils over again.')}`);
+  say(`${t(tribe.name)} ${t("rebels!")} ${steal} ${t("manna")}${waterLost ? ` ${t('and')} ${waterLost} ${t("camp water")}` : ''} ${t("are lost")}${lit ? t(", and a tent burns") : ''}${t('. Assign camp or watch crews before resentment boils over again.')}`);
   playSfx('hurt', 0.35);
   haptic([18, 35, 18]);
   if (state.monthTracking) state.monthTracking.tribeRebellions = (state.monthTracking.tribeRebellions || 0) + 1;

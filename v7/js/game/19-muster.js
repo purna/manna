@@ -253,9 +253,9 @@ function renderMusterRows(){
     return `<div class="muster-row" data-tribe="${tribe.name}">` +
       `<span class="mr-id">${tribeBadge(tribe.name, 22)}<div class="mr-name">${t(tribe.name)}<small>${duty}${t('Available: {host}',{host:unitTitle})}</small></div></span>` +
       `<span class="mr-step">` +
-        `<button type="button" data-muster-step="-1" data-muster-tribe="${tribe.name}" aria-label="${t('Fewer companies of {tribe}',{tribe:tribe.name})}">&#8722;</button>` +
-        `<input type="number" inputmode="numeric" min="0" max="${cap}" step="1" value="${Math.floor((musterDraft[tribe.name]||0)/unit)}" data-muster-input="${tribe.name}" aria-label="${t('Companies of {tribe}',{tribe:tribe.name})}">` +
-        `<button type="button" data-muster-step="1" data-muster-tribe="${tribe.name}" aria-label="${t('More companies of {tribe}',{tribe:tribe.name})}">&#43;</button>` +
+        `<button type="button" data-muster-step="-1" data-muster-tribe="${tribe.name}" aria-label="${t('Fewer companies of {tribe}',{tribe:t(tribe.name)})}">&#8722;</button>` +
+        `<input type="number" inputmode="numeric" min="0" max="${cap}" step="1" value="${Math.floor((musterDraft[tribe.name]||0)/unit)}" data-muster-input="${tribe.name}" aria-label="${t('Companies of {tribe}',{tribe:t(tribe.name)})}">` +
+        `<button type="button" data-muster-step="1" data-muster-tribe="${tribe.name}" aria-label="${t('More companies of {tribe}',{tribe:t(tribe.name)})}">&#43;</button>` +
       `</span></div>`;
   }).join('');
 }

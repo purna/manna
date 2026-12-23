@@ -158,8 +158,8 @@ test('next steps distinguish a planned delivery from an actual shortage and show
  assert.match($('journeyTaskCards').innerHTML,/current projected crew deliveries/);
  state.roleDay=1;state.duskDone=true;state.lastFoodShort=2;
  run('recordJourneyDayOutcome();renderJourneyTasks()');
- assert.match($('journeyExtra').innerHTML,/correct the shortages at the next muster/);
- assert.match($('journeyShortageReview').innerHTML,/Food short: 2/);
+ assert.match($('journeyExtra').innerHTML,/address the shortages when you assign crews tomorrow/);
+ assert.match($('journeyShortageReview').innerHTML,/Food shortage: 2/);
  assert.equal($('journeyShortageReview').hidden,false);
  state.trial={};run('renderJourneyTasks()');
  assert.equal($('journeyExtra').hidden,true);assert.equal($('journeyShortageReview').hidden,true);

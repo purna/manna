@@ -654,7 +654,7 @@ function renderRoleMuster(){
   const delivered = state.crewHarvest?.day === state.day;
   $('musterBanner').hidden = !sabbath && !sixth && !musterCopyFrom && !delivered && mannaEnabled();
   $('musterBanner').innerHTML = musterCopyFrom
-    ? `<span>${t("Copying")} <b>${musterCopyFrom}</b>${t("'s plan — tap Paste on another tribe")}</span>` +
+    ? `<span>${escapeHtml(t("Copying the plan for {tribe}. Select Paste on another tribe.",{tribe:t(musterCopyFrom)}))}</span>` +
       `<button data-paste-idle>${t("Paste idle")}</button><button data-copy-cancel>${t('Done')}</button>`
     : delivered
       ? `<span>${t('Today’s crew deliveries are complete. Gathering changes apply tomorrow.')}</span>`
@@ -736,7 +736,7 @@ function renderRoleMuster(){
   const caseCounts = {};
   for (const o of caseOffenders) caseCounts[o.tribe] = (caseCounts[o.tribe] || 0) + 1;
   const caseChip = (name) => caseCounts[name]
-    ? `<span class="ov-cases" title="${caseCounts[name]} case${caseCounts[name] > 1 ? 's' : ''} before the judges — open ${name} to act">${caseCounts[name]}</span>`
+    ? `<span class="ov-cases" title="${escapeHtml(t(caseCounts[name]===1?'{n} case before the judges — select {tribe} to review.':'{n} cases before the judges — select {tribe} to review.',{n:caseCounts[name],tribe:t(name)}))}">${caseCounts[name]}</span>`
     : '';
 
   /* ---- Left-hand rail: shown inside a tribe's page, not on the overview ---- */
@@ -781,8 +781,8 @@ function renderRoleMuster(){
       const actions = isSource
         ? `<span class="copy-chip">${t('source')}</span>`
         : musterCopyFrom
-          ? `<button class="paste-btn" data-paste-tribe="${tribe.name}" title="${t("Copy {from}'s plan onto {to}",{from:musterCopyFrom,to:tribe.name})}">${t('Paste')}</button>`
-          : `<button class="copy-btn" data-copy-tribe="${tribe.name}" title="${t("Copy {tribe}'s plan to another tribe",{tribe:tribe.name})}" aria-label="${t("Copy {tribe}'s plan",{tribe:tribe.name})}">⧉</button>`;
+          ? `<button class="paste-btn" data-paste-tribe="${tribe.name}" title="${t("Copy {from}'s plan onto {to}",{from:t(musterCopyFrom),to:t(tribe.name)})}">${t('Paste')}</button>`
+          : `<button class="copy-btn" data-copy-tribe="${tribe.name}" title="${t("Copy {tribe}'s plan to another tribe",{tribe:t(tribe.name)})}" aria-label="${t("Copy {tribe}'s plan",{tribe:t(tribe.name)})}">⧉</button>`;
       return `<div class="ov-row${caseCounts[tribe.name] ? ' has-cases' : ''}" >` +
         `<button type="button" class="ov-who ov-tribe-button" data-muster-nav="${tribe.name}">${tribeBadge(tribe.name)}<b>${t(tribe.name)}</b>${caseChip(tribe.name)}</button>` +
         `<div class="ov-crews" title="${t('Crew cap follows the tribe’s numbers — one crew per ~18,000 souls, so a larger tribe fields more crews')}"><b>${used}</b><i>/${cap}</i></div>` +
@@ -791,9 +791,9 @@ function renderRoleMuster(){
             const n=alloc[role.id]||0, allowed=canAssignRole(tribe.name,role.id);
             const canAdd=allowed && used<cap && !(role.id==='manna' && mannaCrewLocked());
             return `<span class="ov-cell${allowed?'':' muted'}" data-role-cell="${role.id}" title="${musterRoleLabel(role)}">`+
-              stepperButton('role',tribe.name,role.id,-1,n>0,t('Remove {role} crew from {tribe}',{role:musterRoleLabel(role),tribe:tribe.name}))+
+              stepperButton('role',tribe.name,role.id,-1,n>0,t('Remove {role} crew from {tribe}',{role:musterRoleLabel(role),tribe:t(tribe.name)}))+
               `<output>${n}</output>`+
-              stepperButton('role',tribe.name,role.id,1,canAdd,t('Add {role} crew to {tribe}',{role:musterRoleLabel(role),tribe:tribe.name}))+
+              stepperButton('role',tribe.name,role.id,1,canAdd,t('Add {role} crew to {tribe}',{role:musterRoleLabel(role),tribe:t(tribe.name)}))+
               '</span>';
           }).join('')}</div>` +
         `<div class="ov-act">${actions}</div>` +
@@ -804,7 +804,7 @@ function renderRoleMuster(){
         `<div class="ov-col">${head}<div id="musterRoleFocus" class="muster-role-focus" role="status" aria-live="polite">${musterRoleFocusHTML(spotRole,totals,readings)}</div>${rows.join('')}</div>` +
       `</div>` + mobileMusterBulkHTML(totals,readings);
     $('roleHint').textContent = musterCopyFrom
-      ? `${t("Tap Paste on a tribe to stamp")} ${musterCopyFrom}${t("'s plan onto it, or paste onto all idle tribes at once.")}`
+      ? t('Select Paste to copy the plan for {tribe}, or apply it to all tribes with idle crews.',{tribe:t(musterCopyFrom)})
       : `${t("Use + and − to assign crews directly. Select a tribe for detailed assignments, contributions and cases.")}`;
   } else {
     const tribe = TRIBES.find(tr => tr.name === view);
@@ -818,8 +818,8 @@ function renderRoleMuster(){
     const actions = isSource
       ? `<span class="copy-chip">${t('source')}</span>`
       : musterCopyFrom
-        ? `<button class="paste-btn" data-paste-tribe="${tribe.name}" title="${t("Copy {from}'s plan onto {to}",{from:musterCopyFrom,to:tribe.name})}">${t('Paste')}</button>`
-        : `<button class="copy-btn" data-copy-tribe="${tribe.name}" title="${t("Copy {tribe}'s plan to another tribe",{tribe:tribe.name})}" aria-label="${t("Copy {tribe}'s plan",{tribe:tribe.name})}">⧉</button>`;
+        ? `<button class="paste-btn" data-paste-tribe="${tribe.name}" title="${t("Copy {from}'s plan onto {to}",{from:t(musterCopyFrom),to:t(tribe.name)})}">${t('Paste')}</button>`
+        : `<button class="copy-btn" data-copy-tribe="${tribe.name}" title="${t("Copy {tribe}'s plan to another tribe",{tribe:t(tribe.name)})}" aria-label="${t("Copy {tribe}'s plan",{tribe:t(tribe.name)})}">⧉</button>`;
     const cells = LABOR_ROLES.map(role => {
       const n = alloc[role.id] || 0;
       if (!canAssignRole(tribe.name, role.id)){
@@ -1620,7 +1620,8 @@ function placeStructure(x,y){
   burst(x, y, '#c99a5a', 10);
   playSfx('click', 0.3);
   haptic(12);
-  say(`${t("Built a")} ${t(BUILD_LABELS[kind])}${tribe ? ' '+t('for {tribe}',{tribe:t(tribe)}) : ''}${fromStore ? t(" — re-pitched from the camp store") : ` (${costLabel(kind)})`}.`);
+  const builtLabel=t(BUILD_LABELS[kind])+(tribe?' '+t('for {tribe}',{tribe:t(tribe)}):'');
+  say(fromStore?t('Placed from storage: {structure}.',{structure:builtLabel}):t('Construction completed: {structure} ({cost}).',{structure:builtLabel,cost:costLabel(kind)}));
   if(sabbathViolation)applySabbathPlague();
   if (!canAfford(kind)) cancelBuild();
   else { showBuildBanner(); updateHud(true); }

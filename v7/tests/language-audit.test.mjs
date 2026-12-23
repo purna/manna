@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import {parse} from 'acorn';
 import vm from 'node:vm';
 const read=p=>fs.readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const json=p=>JSON.parse(read(p));
@@ -77,4 +78,47 @@ test('initial game boot waits for DOM and requested locale instead of painting E
   assert.equal(called,0);
   start();await Promise.resolve();assert.equal(called,0);
   resolve();await new Promise(r=>setTimeout(r,0));assert.equal(called,1);
+});
+
+test('effective game catalogues have complete English-to-Spanish coverage and matching placeholders',()=>{
+  const en=catalogs.en,es=catalogs.es;
+  const placeholders=value=>[...new Set([...value.matchAll(/\{(\w+)\}/g)].map(m=>m[1]))].sort();
+  for(const [key,value] of Object.entries(en)){
+    assert.ok(Object.hasOwn(es,key),'Missing Spanish: '+key);
+    if(typeof value!=='string'||typeof es[key]!=='string')continue;
+    assert.deepEqual(placeholders(es[key]),placeholders(value),'Placeholder mismatch: '+key);
+    assert.doesNotMatch(value+' '+es[key],/\uFFFD|Ã[\w¡¢£©±³]|Â[\w¡¢£©±³]|â€/,'Encoding: '+key);
+  }
+});
+
+
+test('conditional and literal translation call branches have Spanish and English keys',()=>{
+  function values(node){
+    if(!node)return [];
+    if(node.type==='Literal'&&typeof node.value==='string')return [node.value];
+    if(node.type==='TemplateLiteral'&&!node.expressions.length)return [node.quasis[0].value.cooked];
+    if(node.type==='ConditionalExpression')return [...values(node.consequent),...values(node.alternate)];
+    if(node.type==='LogicalExpression')return [...values(node.left),...values(node.right)];
+    return [];
+  }
+  const missing=[], seen=new Set();
+  for(const file of jsFiles){
+    const ast=parse(read(file),{ecmaVersion:'latest',sourceType:'script',locations:true});
+    const visit=node=>{
+      if(!node||typeof node!=='object')return;
+      if(node.type==='CallExpression'&&node.callee.name==='t'){
+        for(const key of values(node.arguments[0])){
+          if(!key||key.startsWith('story.'))continue;
+          seen.add(key);
+          for(const lang of ['en','es'])if(!Object.hasOwn(catalogs[lang],key))missing.push(lang+': '+file+':'+node.loc.start.line+' '+key);
+        }
+      }
+      for(const [k,v] of Object.entries(node))if(!['loc','start','end'].includes(k)){
+        if(Array.isArray(v))v.forEach(visit);else visit(v);
+      }
+    };
+    visit(ast);
+  }
+  assert.ok(seen.size>500);
+  assert.deepEqual(missing,[]);
 });

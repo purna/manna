@@ -37,6 +37,8 @@
 
 - **Text review tool:** `examples/text-qa.html` is a searchable offline English/Spanish inventory with source provenance, Scripture comparison links, review flags, notes, proposed wording and JSON/CSV export/import. Regenerate with `npm run review:text`; existing dialogue timeline regenerated.
 
+- **Final bilingual consistency pass:** removed two non-text catalogue artefacts, localized the court rank and status separately, translated procedural tribal/place names and crew-assignment tooltips, replaced split possessive phrases in plan copy with complete sentences, and clarified shortage, construction, attack and watch terminology. Added regression coverage for conditional translation calls, placeholders, encoding and court name translation.
+
 ## v0.6.0 — v6 development build
 
 

@@ -303,7 +303,7 @@ function renderTribeStats(){
     allRows.innerHTML = TRIBES.map((tribe, i) => {
       const st = state.tribeStats[tribe.name] || { population:tribe.population, livestock:0, unrest:0, goodwill:0 };
       const unrest = Math.round(st.unrest || 0);
-      return `<div class="about-all-row" data-all-tribe="${tribe.name}" role="button" tabindex="0" title="${t('Open the {tribe} dossier', { tribe: tribe.name })}">` +
+      return `<div class="about-all-row" data-all-tribe="${tribe.name}" role="button" tabindex="0" title="${t('Open the {tribe} dossier', { tribe: t(tribe.name) })}">` +
         `<span>${tribeBadge(tribe.name, 16)}</span>` +
         `<span class="all-name">${t(tribe.name)} <i>${t(tribeCampDisplay(tribe))}</i></span>` +
         `<span><b>${censusPopulationText(st.population)}</b></span>` +

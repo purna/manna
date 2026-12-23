@@ -54,7 +54,7 @@ The geographical atlas contains both 42-station Numbers 33 route hypotheses. The
 
 The latest local regression pass and controlled accelerated campaign are described below. These checks do not represent a complete real-device graphical playthrough.
 
-- The latest integrated local regression pass covers the game and registered terrain scenes: 265/265 game tests pass in the latest pass; 19/19 viewer tests passed in the previous terrain pass. The controlled 40-year accelerated campaign also validates story-gated landmark and court progression.
+- The latest integrated local regression pass covers the game and registered terrain scenes: 268/268 game tests pass in the latest pass; 19/19 viewer tests passed in the previous terrain pass. The controlled 40-year accelerated campaign also validates story-gated landmark and court progression.
 - The controlled accelerated campaign reached Year 40, day 3,360, resolved all 66 story events, verified the six named encounter unlock days, all eight chronological landmark-arrival fixtures and exercised 479 regular raid transitions and 478 court sessions (956 petitions, with the pre-Jethro court skipped) without food or water shortages. Tactical outcomes, walking and arrival resource thresholds were fixtures, not AI combat victories or a graphical playthrough.
 - Isolated browser tests checked the story/Chronicle, Spanish mobile layouts, collection history, terrain sculpting and export. Actual physical-phone performance and full graphical combat still need a dedicated playtest.
 

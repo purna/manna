@@ -324,7 +324,7 @@
           ? `Showing 30 of ${matches.length} entries. Narrow the search to see more.`
           : `${matches.length} entries`;
         $('p-register-list').innerHTML = matches.slice(0,30).map(law =>
-          `<li value="${law.number}"><b>${esc(CG.Locale?.reference(law.reading || law.reference) || law.reading || law.reference)}</b>${law.reading && law.reading !== law.reference ? ' · <small><span>' + esc(translate('Index reference:')) + '</span> ' + esc(CG.Locale?.reference(law.reference) || law.reference) + '</small>' : ''}${law.excerpt ? ' · ' + esc(CG.Locale?.scripture(law) || law.excerpt) + ' (' + (CG.Locale?.scriptureEdition(law) || 'KJV') + ')' : ' · No source excerpt available.'}<br><small>${law.examples.length} ${esc(translate('practice variants'))}</small></li>`
+          `<li value="${law.number}"><b>${esc(CG.Locale?.reference(law.reading || law.reference) || law.reading || law.reference)}</b>${law.reading && law.reading !== law.reference ? ' · <small><span>' + esc(translate('Index reference:')) + '</span> ' + esc(CG.Locale?.reference(law.reference) || law.reference) + '</small>' : ''}${law.excerpt ? ' · ' + esc(CG.Locale?.scripture(law) || law.excerpt) + ' (' + (CG.Locale?.scriptureEdition(law) || 'KJV') + ')' : ' · <span>No source excerpt available.</span>'}<br><small>${law.examples.length} ${esc(translate('practice variants'))}</small></li>`
         ).join('');
       };
       register.addEventListener('toggle', () => { if (register.open) renderRegister(); });
@@ -422,7 +422,7 @@
       }
       function hud() {
         const st = engine.state, band = engine.getBand(), rank = engine.getRank();
-        $('hud-standing').innerHTML = `Standing <b>${st.standing}</b> · ${esc(band.label)} · ${esc(rank.title)}`;
+        $('hud-standing').innerHTML = `Standing <b>${st.standing}</b> · <span>${esc(band.label)}</span> · <span>${esc(rank.title)}</span>`;
         const s = st.session;
         $('hud-petition').innerHTML = s ? `Petition <b>${s.index + 1}</b> of <b>${s.cases.length}</b>` : 'Court not sitting';
         const d = engine.difficulty();

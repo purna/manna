@@ -181,3 +181,9 @@ Built Chromium UI with the world renderer substituted: all five scouting heading
 - Scripture audit: zero failures; 613 paired law excerpts, 12 paired tribe verses, Exodus 13:21 in both languages, 66 event references per language, 134 unique legacy citation strings, 20 authored petition references, 41 lore articles. Citation bounds do not establish every legal interpretation. See [SCRIPTURE_QA.md](SCRIPTURE_QA.md).
 - Dialogue review regenerated: 2,034 structured cards, all 1,914 legal variants, 5,835 raw source-copy entries and 5,958 timeline records.
 - Flat Pages build succeeded; actual map article EN/ES shown in Chromium at 1440, 390, 320px (140% text at 320px) without sideways overflow or page errors; world renderer substituted. Full graphical/physical-phone and independent legal interpretation QA remain open.
+
+### Final language consistency check (23 December 2026)
+
+- **268/268 game tests passed.** All effective English keys have Spanish values with matching interpolation placeholders and no detected common encoding corruption. Expanded AST analysis checks literal, ternary and logical translation-call branches, not only direct string calls.
+- Actual built game: Spanish-first court bench, rank/status, verdict and adjournment, English language reversal, then Spanish tribal plan copy and English reversal passed without JavaScript page errors using Chromium with a substituted world renderer. Names and IDs remain distinct; translations do not change the saved facts.
+- Refreshed text QA inventory: **12,473** entries (active, authored, archived and source candidates), all active and annual catalogue entries matched; dialogue review refreshed with 1,914 legal variants. Flat Pages build succeeded. Scripture audit remains reproducible; subject-matter legal interpretation and physical-device playthrough are separate checks.

@@ -221,3 +221,11 @@ Verified local build and full Node suite: 275 tests passed. Hebrew tests cover r
 - Gathering tests verify positive collection of every assigned resource, finite depletion, same-day idempotence, pending next-day changes and visible zero reasons.
 
 - Remote placement tests cover far and invalid tiles, no-cost immediate repositioning, level-dependent alarm distance, and save/share coordinate round trips.
+
+### Full journey chart
+
+The route reference displays all 42 atlas locations for both hypotheses and keeps the eight campaign landmark counter separate. The illustrated atlas regression tests verify all unique pins, actual visit status and unchanged campaign state. Isolated Chromium at 1440×1000 and 390×844 verified the compiled map, pin/row hover and tooltip, selecting Moab, zoom, drag, fit reset, switching route, bottom-left legend overlay and no mobile horizontal overflow or page errors. The WebGL world renderer was substituted; the 2D map was rendered normally.
+
+### Battle deployment readability
+
+Real WebGL Chromium on a sampled coastal battlefield verified all six attack roster previews have transparent corner pixels and non-black model colours. Gold entry cells, green hover and invalid selection were verified through real pointer input; only a valid slot consumed points and the occupied tile ceased to be available. The guide remained visible with orders hidden and fit a 390×844 viewport.

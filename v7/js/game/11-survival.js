@@ -207,209 +207,139 @@ function openAbout(){
   $('aboutOverlay').classList.add('open');
 }
 
-/* Journey panel: the route walked so far and the stations along it.
-   Same parchment cartography as the map overlay, sized to the panel. */
+/* Geographic itinerary, distinct from the playable terrain map. Numbers 33
+   has 42 named locations in the reference atlas; only actual saved game
+   visits/camps are marked reached. The map never unlocks story or combat. */
+function journeyAtlasRows(){
+  const geo=window.MannaJourneyGeography;
+  const mode=geo.normalize(typeof mapRouteMode==='undefined'?'midian':mapRouteMode);
+  const next=typeof currentStation==='function'?currentStation():null;
+  const halts=window.MANNA_ROUTE?.halts||[];
+  return geo.itinerary(mode).map(row=>{
+    const matches=halts.filter(h=>geo.station(h.id,mode)?.atlasOrder===row.atlasOrder);
+    const i=STATIONS.findIndex(st=>geo.station(st.id,mode)?.atlasOrder===row.atlasOrder);
+    const reached=(i>=0&&mapStationReached(i))||matches.some(h=>haltReached(h));
+    return {...row,stationIndex:i,halt:matches[0]||null,reached,
+      next:!reached&&i>=0&&STATIONS[i]===next,tracked:i>=0||matches.length>0};
+  });
+}
+function journeyAtlasStatus(row){
+  return row.reached?'Visited':row.next?'Next stop':row.tracked?'Still ahead':'Itinerary only';
+}
+let journeyAtlasView={zoom:1,x:.5,y:.5};
 function renderJourneyMap(c = $('aboutMapCanvas'), inset = 0, selected = null){
-  if (!c) return [];
-  const pins = [];
-  /* The about panel draws the map at double resolution so the parchment
-     work stays crisp when it is stretched to the column's width; the map
-     overlay keeps its own size. Everything decorative scales with u. */
-  if (c.id !== 'mapCanvas' && c.width < 1200){ c.width = 1280; c.height = 660; }
-  const mg = c.getContext('2d');
-  const mw = c.width, mh = c.height;
-  const u = mw / (c.id === 'mapCanvas' ? 720 : 640);
-  mg.clearRect(0,0,mw,mh);
-  const absOf = (v, w) => v + w*GSIZE;   // window-local -> absolute tiles
-
-  // Bounds: every station, the camp and Moses, padded for labels.
-  const campX = absOf(CAMP.x, windowGX), campY = absOf(CAMP.y, windowGZ);
-  const px = absOf(state.player.x, windowGX), py = absOf(state.player.y, windowGZ);
-  let minX = Math.min(campX, px), maxX = Math.max(campX, px);
-  let minY = Math.min(campY, py), maxY = Math.max(campY, py);
-  const include = st => { minX = Math.min(minX, st.ax); maxX = Math.max(maxX, st.ax); minY = Math.min(minY, st.ay); maxY = Math.max(maxY, st.ay); };
-  STATIONS.forEach((st,i)=>{ if(mapStationReached(i)) include(st); });
-  mapRecordedPoints().forEach(include);
-  minX-=26;maxX+=26;minY-=26;maxY+=26;
-  // The route and camp panel share the wilderness chart camera. Inset is
-  // only for marker placement: terrain continues beneath the legend.
-  const worldSize=GEO_CELLS*GEO_CELL || Math.max(maxX,maxY,N,1);
-  const view=fitMapViewport({ax0:minX,ax1:maxX,ay0:minY,ay1:maxY},mw,mh,inset,worldSize,null,30*u,32*u);
-  const scale=view.A,mx=ax=>view.pt(ax,0).x,my=ay=>view.pt(0,ay).y;
-
-  // Parchment ground: warm light in the middle, age darkening to the edges.
-  const bg = mg.createLinearGradient(0,0,0,mh);
-  bg.addColorStop(0,'#dcbf8d'); bg.addColorStop(.55,'#cfae77'); bg.addColorStop(1,'#b3905a');
-  mg.fillStyle = bg; mg.fillRect(0,0,mw,mh);
-  const glow = mg.createRadialGradient(mw*.42,mh*.4,10,mw*.42,mh*.4,mw*.72);
-  glow.addColorStop(0,'rgba(255,236,190,.34)'); glow.addColorStop(.6,'rgba(255,236,190,0)');
-  mg.fillStyle = glow; mg.fillRect(0,0,mw,mh);
-
-  // Geography, if the location map is loaded: faint land colouring under the route.
-  if (GEO_GRID.length){
-    const terrainArt=drawTerrainArtwork(mg,view,mw,mh);
-    mg.globalAlpha=terrainArt?1:.5;
-    const cellPx = GEO_CELL*scale;
-    const {cx0,cx1,cz0,cz1}=chartVisibleCells(view,GEO_CELL,GEO_CELLS);
-    for(let cz=cz0;cz<=cz1;cz++)for(let cx=cx0;cx<=cx1;cx++){
-      if(terrainArt&&!terrainArtworkChanged(cx,cz))continue;
-      const code = GEO_GRID[cz][cx], L = GEO.legend[code] || GEO.legend.D;
-      mg.fillStyle = CARTO_WASH[code] || L.color;
-      mg.fillRect(mx(cx*GEO_CELL), my(cz*GEO_CELL), cellPx+.6, cellPx+.6);
-    }
-    mg.globalAlpha = 1;
-    // wash the colours back into the parchment so they read as ink, not tiles
-    mg.fillStyle = 'rgba(211,174,119,.22)'; mg.fillRect(0,0,mw,mh);
-    drawGeographyDetail(mg,view,u);
-  }
-
-  // Speckle and fibre, then the aged vignette.
-  for (let i=0;i<560;i++){
-    const x=(i*97)%mw, y=(i*53)%mh;
-    mg.fillStyle = i%3 ? 'rgba(120,80,40,.07)' : 'rgba(255,240,205,.10)';
-    mg.fillRect(x, y, 1.3*u, 1.3*u);
-  }
-  mg.strokeStyle = 'rgba(120,80,40,.05)'; mg.lineWidth = 1;
-  for (let i=0;i<16;i++){ const x0=(i*113)%mw, y0=(i*67)%(mh-20*u)+10*u;
-    mg.beginPath(); mg.moveTo(x0,y0); mg.lineTo(x0+(40+(i*29)%90)*u,y0); mg.stroke(); }
-  const vig = mg.createRadialGradient(mw/2,mh/2,Math.min(mw,mh)*.35,mw/2,mh/2,Math.max(mw,mh)*.72);
-  vig.addColorStop(0,'rgba(70,44,20,0)'); vig.addColorStop(1,'rgba(70,44,20,.30)');
-  mg.fillStyle = vig; mg.fillRect(0,0,mw,mh);
-
-
-
-  // Decorative ink frame with corner ticks.
-  mg.strokeStyle = 'rgba(90,60,30,.55)'; mg.lineWidth = 1.6*u;
-  mg.strokeRect(3*u,3*u,mw-6*u,mh-6*u);
-  mg.strokeStyle = 'rgba(90,60,30,.3)'; mg.lineWidth = 1*u;
-  mg.strokeRect(8*u,8*u,mw-16*u,mh-16*u);
-  mg.strokeStyle = 'rgba(90,60,30,.5)'; mg.lineWidth = 1.4*u;
-  [[8*u,8*u,1,1],[mw-8*u,8*u,-1,1],[8*u,mh-8*u,1,-1],[mw-8*u,mh-8*u,-1,-1]].forEach(([x,y,sx,sy]) => {
-    mg.beginPath(); mg.moveTo(x+9*u*sx,y); mg.lineTo(x,y); mg.lineTo(x,y+9*u*sy); mg.stroke();
-  });
-
-  // Compass rose: twin rings, ticks, and an eight-point star with a north flame.
-  const crx = mw-34*u, cry = 36*u, crr = 17*u;
-  mg.strokeStyle = 'rgba(60,40,20,.55)'; mg.lineWidth = 1.2*u;
-  mg.beginPath(); mg.arc(crx,cry,crr,0,6.28); mg.stroke();
-  mg.strokeStyle = 'rgba(60,40,20,.3)'; mg.lineWidth = 1*u;
-  mg.beginPath(); mg.arc(crx,cry,crr*.68,0,6.28); mg.stroke();
-  for (let k=0;k<8;k++){ const a=k*Math.PI/4;
-    mg.beginPath(); mg.moveTo(crx+Math.sin(a)*crr, cry-Math.cos(a)*crr);
-    mg.lineTo(crx+Math.sin(a)*(crr-3.5*u), cry-Math.cos(a)*(crr-3.5*u));
-    mg.strokeStyle = 'rgba(60,40,20,.5)'; mg.lineWidth = 1*u; mg.stroke(); }
-  const petal = (a, fill, len) => { mg.beginPath(); mg.moveTo(crx,cry);
-    mg.lineTo(crx+Math.sin(a-.3)*crr*.55, cry-Math.cos(a-.3)*crr*.55);
-    mg.lineTo(crx+Math.sin(a)*crr*len, cry-Math.cos(a)*crr*len);
-    mg.lineTo(crx+Math.sin(a+.3)*crr*.55, cry-Math.cos(a+.3)*crr*.55);
-    mg.closePath(); mg.fillStyle = fill; mg.fill(); };
-  [Math.PI/2, Math.PI, -Math.PI/2].forEach(a => petal(a,'rgba(93,65,40,.7)',.8));
-  [Math.PI*.25, Math.PI*.75, -Math.PI*.25, -Math.PI*.75].forEach(a => petal(a,'rgba(93,65,40,.4)',.55));
-  petal(0,'#8a2f22',.95);
-  mg.fillStyle = '#332112'; mg.font = `700 ${10*u}px Cinzel, Georgia, serif`; mg.textAlign = 'center';
-  mg.fillText(t('N'), crx, cry-crr-4*u);
-
-  // Connect only actual recorded camps and visits, never the unknown goal.
-  const pts = mapRecordedPoints().map(p=>[mx(p.ax),my(p.ay)]);
-  if (pts.length > 1){
-    mg.strokeStyle = 'rgba(90,60,30,.20)'; mg.lineWidth = 6*u; mg.lineCap = 'round';
-    mg.beginPath(); pts.forEach((pt,k) => k ? mg.lineTo(pt[0],pt[1]) : mg.moveTo(pt[0],pt[1])); mg.stroke();
-    mg.strokeStyle = 'rgba(58,36,16,.74)'; mg.lineWidth=1.6*u;
-    mg.beginPath(); pts.forEach((pt,k) => k ? mg.lineTo(pt[0],pt[1]) : mg.moveTo(pt[0],pt[1])); mg.stroke();
-  }
-
-  // Camps pitched along the way.
-  const tent = (ax, ay) => {
-    const x = mx(ax), y = my(ay), w = 5.5*u, h = 4.8*u;
-    mg.save(); mg.shadowColor = 'rgba(40,24,12,.5)'; mg.shadowBlur = 3*u; mg.shadowOffsetY = 1.5*u;
-    mg.fillStyle = '#cfb98d';
-    mg.beginPath(); mg.moveTo(x-w,y+h); mg.lineTo(x,y-h); mg.lineTo(x+w,y+h); mg.closePath(); mg.fill();
-    mg.restore();
-    mg.fillStyle = 'rgba(90,60,30,.35)';
-    mg.beginPath(); mg.moveTo(x,y-h); mg.lineTo(x+w,y+h); mg.lineTo(x+w*.2,y+h); mg.closePath(); mg.fill();
-    mg.strokeStyle = 'rgba(42,26,16,.85)'; mg.lineWidth = 1.2*u;
-    mg.beginPath(); mg.moveTo(x-w,y+h); mg.lineTo(x,y-h); mg.lineTo(x+w,y+h); mg.closePath(); mg.stroke();
+  if(!c) return [];
+  const rows=journeyAtlasRows(), mg=c.getContext('2d');
+  if(c.id!=='mapCanvas'&&c.width<1200){c.width=1280;c.height=780;}
+  const w=c.width,h=c.height, u=Math.min(w/600,h/480);
+  const view=c.id==='mapCanvas'?journeyAtlasView:{zoom:1,x:.5,y:.5};
+  mg.setTransform(1,0,0,1,0,0);
+  // A north-up, uniformly scaled approximate regional chart. This is a
+  // schematic coastline, not the synthetic walkable game world or a survey.
+  const west=30.4,east=36.8,north=32.65,south=27.45,aspect=.87;
+  const A=Math.min((w-36*u)/((east-west)*aspect),(h-46*u)/(north-south))*view.zoom;
+  const ox=(w-(east-west)*aspect*A)/2+(.5-view.x)*w*view.zoom,oy=(h-(north-south)*A)/2+(.5-view.y)*h*view.zoom;
+  const pt=(lat,lon)=>({x:ox+(lon-west)*aspect*A,y:oy+(north-lat)*A});
+  const poly=(points,fill,stroke,width=1)=>{
+    mg.beginPath();points.forEach(([lat,lon],i)=>{const p=pt(lat,lon);i?mg.lineTo(p.x,p.y):mg.moveTo(p.x,p.y);});
+    if(fill){mg.closePath();mg.fillStyle=fill;mg.fill();}
+    if(stroke){mg.strokeStyle=stroke;mg.lineWidth=width*u;mg.lineJoin='round';mg.lineCap='round';mg.stroke();}
   };
-  (state.campSites||[]).forEach(cs => tent(absOf(cs.x, windowGX), absOf(cs.y, windowGZ)));
-  tent(campX, campY);
-  mg.fillStyle = '#332112'; mg.font = `600 ${9*u}px Cinzel, Georgia, serif`; mg.textAlign = 'center';
-  mg.fillText(t('Camp'), mx(campX), my(campY)-8*u);
-
-  // Stations: visited halts, the pillar's next stop, and the halts still ahead.
-  STATIONS.forEach((st,i) => {
-    const visited = mapStationReached(i);
-    if(!visited)return;
-    const active = state.stationIndex === i;
-    const x = mx(st.ax), y = my(st.ay);
-    pins.push({x,y,r:11*u,kind:'station',i});
-    if (visited){
-      mg.save(); mg.shadowColor = 'rgba(40,24,12,.45)'; mg.shadowBlur = 4*u; mg.shadowOffsetY = 1.5*u;
-      mg.beginPath(); mg.arc(x,y,4.8*u,0,6.28); mg.fillStyle = '#9dbb74'; mg.fill(); mg.restore();
-      mg.strokeStyle = '#2a1a10'; mg.lineWidth = 1.5*u; mg.stroke();
-      mg.beginPath(); mg.arc(x-1.4*u,y-1.6*u,1.4*u,0,6.28); mg.fillStyle = 'rgba(255,250,230,.7)'; mg.fill();
-    } else if (active){
-      // the pillar of fire waits here
-      mg.save();
-      const fl = mg.createRadialGradient(x,y-6*u,1,x,y-6*u,13*u);
-      fl.addColorStop(0,'rgba(255,214,120,.9)'); fl.addColorStop(.5,'rgba(232,184,74,.35)'); fl.addColorStop(1,'rgba(232,184,74,0)');
-      mg.fillStyle = fl; mg.beginPath(); mg.arc(x,y-6*u,13*u,0,6.28); mg.fill();
-      mg.fillStyle = '#f4d489';
-      mg.beginPath(); mg.moveTo(x,y-13*u);
-      mg.quadraticCurveTo(x+4.2*u,y-6*u,x+2.6*u,y-1*u);
-      mg.quadraticCurveTo(x,y+1.8*u,x-2.6*u,y-1*u);
-      mg.quadraticCurveTo(x-4.2*u,y-6*u,x,y-13*u); mg.fill();
-      mg.strokeStyle = 'rgba(120,70,20,.6)'; mg.lineWidth = 1*u; mg.stroke();
-      mg.restore();
-      mg.strokeStyle = 'rgba(232,184,74,.65)'; mg.lineWidth = 1.8*u;
-      mg.beginPath(); mg.arc(x,y+2*u,8.5*u,0,6.28); mg.stroke();
-    } else {
-      mg.beginPath(); mg.arc(x,y,3.6*u,0,6.28); mg.fillStyle = '#d8bd8a'; mg.fill();
-      mg.strokeStyle = '#6d5330'; mg.lineWidth = 1.6*u; mg.stroke();
-      mg.beginPath(); mg.arc(x,y,6.2*u,0,6.28); mg.strokeStyle = 'rgba(109,83,48,.35)'; mg.lineWidth = 1*u; mg.stroke();
+  mg.fillStyle='#e6d3af';mg.fillRect(0,0,w,h);
+  // Generalised Mediterranean coast, the two Red Sea gulfs, Dead Sea and Nile.
+  poly([[36,27],[36,40],[33.2,40],[32.7,35.1],[32.1,34.83],[31.65,34.42],[31.25,34.22],[31.12,33.75],[31.15,32.75],[31.35,32.28],[31.47,31.95],[31.55,31.1],[31.1,30.15],[31,29],[36,27]],'#c3d4cf','#9b876b',1.1);
+  poly([[29.99,32.55],[29.7,32.55],[29.2,32.67],[28.9,32.95],[28.4,33.28],[27.95,33.54],[27.67,33.78],[27.73,34.25],[28.05,34.55],[28.55,34.66],[29.15,34.86],[29.55,34.96],[29.37,35.03],[28.9,34.91],[28.32,34.80],[27.85,34.68],[27.45,34.9],[26.5,35.7],[26.4,31.8],[27.5,33.45],[28,33.28],[28.5,32.93],[29,32.63],[29.6,32.45],[29.99,32.55]],'#bed0cd','#9b876b',1.1);
+  poly([[31.78,35.49],[31.6,35.38],[31.25,35.46],[31.03,35.53],[31.22,35.59],[31.6,35.58]],'#bed0cd','#8f9b8d',.8);
+  poly([[27,30.95],[29.5,31.1],[30.2,31.24],[30.75,31.15],[31.32,31.0]],null,'#739e98',2.5);
+  poly([[30.2,31.24],[30.72,31.55],[31.35,31.9]],null,'#739e98',1.8);
+  const label=(lat,lon,key,size=12,color='#765e45',italic=false)=>{
+    const p=pt(lat,lon);mg.font=(italic?'italic ':'')+'600 '+size*u+'px Georgia, "Manna Hebrew", "Manna Arabic", serif';
+    mg.textAlign='center';mg.textBaseline='middle';mg.fillStyle=color;mg.fillText(t(key),p.x,p.y);
+  };
+  // Muted mountain symbols and desert/oasis washes echo the example atlas.
+  const ranges=[[28.5,33.92],[28.87,34.08],[29.23,33.75],[28.45,35.6],[28.88,35.69],[29.28,35.52],[30.06,35.65],[30.4,35.75],[31.1,35.86],[31.9,35.92]];
+  for(const [lat,lon] of ranges){
+    const p=pt(lat,lon),r=12*u;
+    mg.fillStyle='#c7ac8a';mg.beginPath();mg.moveTo(p.x-r,p.y+r*.45);mg.lineTo(p.x,p.y-r);mg.lineTo(p.x+r,p.y+r*.45);mg.closePath();mg.fill();
+    mg.fillStyle='#a48769';mg.beginPath();mg.moveTo(p.x,p.y-r);mg.lineTo(p.x+r,p.y+r*.45);mg.lineTo(p.x,p.y+r*.45);mg.closePath();mg.fill();
+  }
+  for(let i=0;i<16;i++){
+    const p=pt(30.65+(isoHash(i,55)-.5)*.75,31.37+(isoHash(i,23)-.5)*1.1);
+    mg.fillStyle='rgba(92,128,81,.32)';mg.beginPath();mg.arc(p.x,p.y,(3+isoHash(i,18)*5)*u,0,Math.PI*2);mg.fill();
+  }
+  label(32.15,32.2,'Mediterranean Sea',13,'#527d77',true);
+  label(29.35,32.1,'Egypt',15);label(29.1,33.75,'Sinai Peninsula',12);
+  label(27.65,33.1,'Gulf of Suez',10,'#527d77',true);label(27.65,35.26,'Gulf of Aqaba',10,'#527d77',true);
+  label(32.45,35.4,'Canaan',14);label(31.35,36.35,'Moab',11);label(28.05,36.05,'Midian',12);
+  // Fine warm paper and subdued relief, without obscuring route ink.
+  const glow=mg.createRadialGradient(w*.48,h*.42,0,w*.48,h*.42,Math.max(w,h)*.72);
+  glow.addColorStop(0,'rgba(255,247,220,.2)');glow.addColorStop(1,'rgba(106,77,46,.12)');
+  mg.fillStyle=glow;mg.fillRect(0,0,w,h);
+  for(let j=0;j<550;j++){mg.fillStyle=j%3?'rgba(86,63,32,.035)':'rgba(255,255,235,.12)';mg.fillRect(isoHash(j,99)*w,isoHash(j,101)*h,1.15*u,1.15*u);}
+  const mode=window.MannaJourneyGeography.normalize(typeof mapRouteMode==='undefined'?'midian':mapRouteMode);
+  const color=mode==='midian'?'#17655c':'#ad492b';
+  // The selected reference route includes the example's approximate Midian
+  // approach waypoints, but does not claim Israel actually travelled them.
+  for(let i=1;i<rows.length;i++){
+    const a=rows[i-1],b=rows[i],completed=a.reached&&b.reached;
+    const coords=[[a.lat,a.lon],...(mode==='midian'&&b.atlasOrder===4?[[30.18,33.10],[29.62,33.85],[29.18,34.48]]:[]),[b.lat,b.lon]];
+    mg.setLineDash([]);poly(coords,null,'rgba(250,240,214,.85)',5);
+    mg.setLineDash(completed?[]:[5*u,4*u]);poly(coords,null,completed?color:mode==='midian'?'#4a8478':'#b77956',completed?3:2.1);
+  }
+  mg.setLineDash([]);
+  // Number every station. In dense areas offset pins slightly and attach
+  // fine leaders to their real reference points, so adjacent stops stay clickable.
+  const pins=[], r=10*u;
+  for(const row of rows){
+    const origin=pt(row.lat,row.lon);
+    if(view.zoom>1&&(origin.x<r||origin.x>w-r||origin.y<r||origin.y>h-r))continue;
+    let p=origin;
+    const free=q=>q.x>=r+9*u&&q.x<=w-r-9*u&&q.y>=r+9*u&&q.y<=h-r-9*u&&pins.every(pin=>Math.hypot(pin.x-q.x,pin.y-q.y)>=2*r+3*u);
+    if(!free(p)){
+      search:for(let ring=1;ring<=12;ring++){
+        const radius=ring*9*u;
+        for(let k=0;k<24;k++){
+          const a=k*Math.PI/12;
+          const q={x:origin.x+Math.cos(a)*radius,y:origin.y+Math.sin(a)*radius};
+          if(free(q)){p=q;break search;}
+        }
+      }
     }
-    if (selected === i){
-      mg.strokeStyle = 'rgba(232,184,74,.8)'; mg.lineWidth = 1.8*u;
-      mg.beginPath(); mg.arc(x,y,10.5*u,0,6.28); mg.stroke();
+    pins.push({...p,r:r+2*u,kind:'atlas',i:row.atlasOrder-1,origin,row});
+  }
+  for(const p of pins){
+    if(Math.hypot(p.x-p.origin.x,p.y-p.origin.y)>2*u){
+      mg.strokeStyle='#806b4e';mg.lineWidth=.75*u;mg.beginPath();mg.moveTo(p.origin.x,p.origin.y);mg.lineTo(p.x,p.y);mg.stroke();
     }
-    mg.font = visited || active || selected === i ? `700 ${11*u}px Georgia, serif` : `italic ${10*u}px Georgia, serif`;
-    mg.fillStyle = '#332112';
-    const left = x+(8+mg.measureText(t(st.name)).width/u)*u+8*u > mw-10*u;
-    mg.textAlign = left ? 'right' : 'left';
-    const tx = left ? x-8*u : x+8*u;
-    mg.strokeStyle = '#e9d2a3'; mg.lineWidth = 2.4*u; mg.lineJoin = 'round';
-    mg.strokeText(t(st.name),tx,y+3*u);
-    mg.fillText(t(st.name),tx,y+3*u);
-  });
-
-  // Moses: a lamp walking the map.
-  mg.save(); mg.shadowColor = 'rgba(255,250,230,.9)'; mg.shadowBlur = 6*u;
-  mg.fillStyle = '#f6e9d0'; mg.beginPath(); mg.arc(mx(px),my(py),3.8*u,0,6.28); mg.fill(); mg.restore();
-  mg.strokeStyle = '#2a1a10'; mg.lineWidth = 1.4*u; mg.stroke();
-
-  // Progress, bottom-left, set in an ink pill.
-  const plabel = t('{a} of {b} stations reached',{a:STATIONS.filter((st,i)=>mapStationReached(i)).length,b:STATIONS.length});
-  mg.font = `600 ${10*u}px Cinzel, Georgia, serif`; mg.textAlign = 'left';
-  const tw = mg.measureText(plabel).width, bx = inset+12*u, by = mh-28*u;
-  mg.fillStyle = 'rgba(42,26,16,.78)';
-  if (mg.roundRect){ mg.beginPath(); mg.roundRect(bx,by,tw+22*u,18*u,9*u); mg.fill();
-    mg.strokeStyle = 'rgba(232,184,74,.4)'; mg.lineWidth = 1*u; mg.stroke(); }
-  else mg.fillRect(bx,by,tw+22*u,18*u);
-  mg.fillStyle = '#e8c87a'; mg.fillText(plabel, bx+11*u, by+13*u);
+  }
+  for(const p of pins){
+    const row=p.row,chosen=selected===p.i;
+    const hot=typeof mapHotStop!=='undefined'&&c.id==='mapCanvas'&&mapHotStop?.kind==='atlas'&&mapHotStop.i===p.i;
+    if(chosen||hot){mg.beginPath();mg.arc(p.x,p.y,r+5*u,0,Math.PI*2);mg.fillStyle=hot?'rgba(235,183,73,.65)':'rgba(176,125,43,.35)';mg.fill();}
+    mg.save();mg.shadowColor='rgba(70,43,21,.32)';mg.shadowBlur=3*u;mg.shadowOffsetY=1.5*u;
+    mg.fillStyle=row.reached?'#17655c':row.next?'#d69e35':row.tracked?'#f5e8cc':'#e1cda7';
+    mg.strokeStyle=row.reached?'#fff2d7':row.next?'#704a21':'#93764f';mg.lineWidth=1.4*u;
+    mg.beginPath();mg.arc(p.x,p.y,r,0,Math.PI*2);mg.fill();mg.stroke();mg.restore();
+    if(chosen||hot){mg.strokeStyle=hot?'#b67e26':'#512f18';mg.lineWidth=2*u;mg.beginPath();mg.arc(p.x,p.y,r+3*u,0,Math.PI*2);mg.stroke();}
+    mg.fillStyle=row.reached?'#fff7dd':'#4b321b';mg.font='700 '+11*u+'px Georgia, serif';mg.textAlign='center';mg.textBaseline='middle';mg.fillText(String(row.atlasOrder),p.x,p.y+.25*u);
+  }
+  mg.strokeStyle='rgba(90,60,30,.5)';mg.lineWidth=1.2*u;mg.strokeRect(5*u,5*u,w-10*u,h-10*u);
+  mg.font='700 '+12*u+'px Georgia, "Manna Hebrew", "Manna Arabic", serif';mg.textAlign='center';mg.fillStyle='#69452d';
+  mg.fillText(t('N'),w-22*u,17*u);
+  mg.beginPath();mg.moveTo(w-22*u,25*u);mg.lineTo(w-26*u,40*u);mg.lineTo(w-18*u,40*u);mg.closePath();mg.fill();
   return pins;
 }
-
 function renderJourneyStations(box = $('journeyStations'), interactive = false, selected = null){
-  if (!box) return;
-  box.innerHTML = STATIONS.map((st,i) => {
-    if(!mapStationReached(i)) return '';
-    const cls = 'is-visited';
-    const status = t('Blessing received');
-    const tag = interactive ? 'button' : 'div';
-    const action = interactive ? ` type="button" data-route-station="${i}" aria-pressed="${selected === i}"` : '';
-    return `<${tag} class="jm-row ${cls}"${action}><b>${t(st.name)}</b><span class="jm-scripture">${t(st.scripture)}</span>` +
-      `<span class="jm-status">${status}</span></${tag}>`;
-  }).join('') || `<p class="mi-hint">${t('Nothing marked here yet.')}</p>`;
+  if(!box)return;
+  const rows=journeyAtlasRows();
+  box.innerHTML=rows.map(row=>{
+    const cls=row.reached?'is-visited':row.next?'is-next':'is-ahead';
+    const tag=interactive?'button':'div';
+    const action=interactive?` type="button" data-route-station="${row.atlasOrder-1}" aria-pressed="${selected===row.atlasOrder-1}"`:'';
+    return `<${tag} class="jm-row ${cls}"${action}><b><span class="jm-number">${row.atlasOrder}</span> ${t(row.name)}</b><span class="jm-status">${t(journeyAtlasStatus(row))}</span></${tag}>`;
+  }).join('');
 }
+
 function closeAbout(){
   clearTribeAction();
   $('aboutOverlay').classList.remove('open');
@@ -492,7 +422,7 @@ function openMap(purpose = 'journey'){
   mapFoeInquiry = null;
   mapLoreOpen = null;
   $('mapOverlay').classList.add('open');
-  if (!keepSelection && mapPurpose !== 'attack' && mapRegion !== 'wilderness'){ selectMapRegion('wilderness'); return; }
+  if (!keepSelection && mapPurpose !== 'attack'){ selectMapRegion('route'); return; }
   if (!keepSelection && mapPurpose === 'attack'){
     selectMapRegion('wilderness');
     const camp = foeCamps[0];

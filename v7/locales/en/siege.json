@@ -249,5 +249,11 @@
   "Exposed grain and flocks secured: {p}%": "Exposed grain and flocks secured: {p}%",
   "{win}{p}% of exposed grain and flocks secured{warned} ({d} structures in ruins).": "{win}{p}% of exposed grain and flocks secured{warned} ({d} structures in ruins).",
   "Recoverable from the raider camp": "Recoverable from the raider camp",
-  "Burned or scattered stores cannot be reclaimed.": "Burned or scattered stores cannot be reclaimed."
+  "Burned or scattered stores cannot be reclaimed.": "Burned or scattered stores cannot be reclaimed.",
+  "Select a troop type from the orders.": "Select a troop type from the orders.",
+  "Troop placement area": "Troop placement area",
+  "Place {unit} on the marked gold tiles.": "Place {unit} on the marked gold tiles.",
+  "Place {unit} here.": "Place {unit} here.",
+  "Choose a marked gold tile.": "Choose a marked gold tile.",
+  "Choose a unit, then place it on a marked gold tile. Green confirms placement; red means unavailable. Deploy at least one squad, then sound the trumpet to attack the {x}.": "Choose a unit, then place it on a marked gold tile. Green confirms placement; red means unavailable. Deploy at least one squad, then sound the trumpet to attack the {x}."
 }

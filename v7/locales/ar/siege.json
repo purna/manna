@@ -249,5 +249,11 @@
   "Exposed grain and flocks secured: {p}%": "الحبوب المكشوفة والقطيع المكشوف: {p}%",
   "{win}{p}% of exposed grain and flocks secured{warned} ({d} structures in ruins).": "{win}{p} % من الحبوب والقطعان المكشوفة أمنت {warned} ({d} هياكل في أنقاض).",
   "Recoverable from the raider camp": "يمكن استرداده من معسكر الغزاة",
-  "Burned or scattered stores cannot be reclaimed.": "لا يمكن استعادة المتاجر المحترقة أو المتناثرة."
+  "Burned or scattered stores cannot be reclaimed.": "لا يمكن استعادة المتاجر المحترقة أو المتناثرة.",
+  "Select a troop type from the orders.": "اختر نوع وحدة من قائمة الأوامر.",
+  "Troop placement area": "منطقة نشر القوات",
+  "Place {unit} on the marked gold tiles.": "ضع {unit} على المربعات الذهبية المحددة.",
+  "Place {unit} here.": "ضع {unit} هنا.",
+  "Choose a marked gold tile.": "اختر مربعًا ذهبيًا محددًا.",
+  "Choose a unit, then place it on a marked gold tile. Green confirms placement; red means unavailable. Deploy at least one squad, then sound the trumpet to attack the {x}.": "اختر وحدة وضعها على مربع ذهبي محدد. الأخضر يعني أن النشر ممكن، والأحمر يعني أنه غير متاح. انشر فرقة واحدة على الأقل، ثم انفخ في البوق لمهاجمة {x}."
 }

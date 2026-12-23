@@ -372,6 +372,12 @@
       <div class="map-chart">
         <div id="mapWrap">
           <canvas id="mapCanvas" width="720" height="520" aria-label="Journey map" data-i18n-aria="Journey map"></canvas>
+          <div id="mapZoomTools" class="map-zoom-tools" hidden>
+            <button type="button" id="mapZoomIn" data-i18n-aria="Zoom in" aria-label="Zoom in" data-i18n-title="Zoom in" title="Zoom in"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7" fill="currentColor" opacity=".23"/><path d="M15 15l6 6M10 6v8M6 10h8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+            <button type="button" id="mapZoomOut" data-i18n-aria="Zoom out" aria-label="Zoom out" data-i18n-title="Zoom out" title="Zoom out"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7" fill="currentColor" opacity=".23"/><path d="M15 15l6 6M6 10h8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+            <button type="button" id="mapZoomReset" data-i18n-aria="Fit whole route" aria-label="Fit whole route" data-i18n-title="Fit whole route" title="Fit whole route"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="14" height="14" fill="currentColor" opacity=".23"/><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+          </div>
+          <div id="mapTooltip" class="map-tooltip" role="tooltip" hidden><b></b><small></small></div>
           <aside id="mapLegend" aria-label="Map legend" data-i18n-aria="Map legend" tabindex="0" hidden>
             <ul id="mapLegendMarkers">
               <li><i style="background:#f6e9d0"></i><span data-i18n="Moses">Moses</span></li>
@@ -386,11 +392,10 @@
               <li><i style="background:#457d89;border-radius:2px"></i><span data-i18n="Passage">Passage</span></li>
             </ul>
             <ul id="mapRouteLegend" hidden>
-              <li><i style="background:#9dbb74"></i><span data-i18n="Blessing received">Blessing received</span></li>
-              <li><i style="background:#e8b84a"></i><span data-i18n="Next stop">Next stop</span></li>
-              <li><i style="border:1px solid #d3b885"></i><span data-i18n="Still ahead">Still ahead</span></li>
-              <li><i class="jm-dot-tent"></i><span data-i18n="Camp">Camp</span></li>
-              <li><i style="background:#f6e9d0"></i><span data-i18n="Moses">Moses</span></li>
+              <li><i style="background:#17655c"></i><span data-i18n="Visited">Visited</span></li>
+              <li><i style="background:#d69e35"></i><span data-i18n="Next stop">Next stop</span></li>
+              <li><i style="background:#f5e8cc;border:1px solid #93764f"></i><span data-i18n="Still ahead">Still ahead</span></li>
+              <li><i style="background:#e1cda7;border:1px solid #93764f"></i><span data-i18n="Itinerary only">Itinerary only</span></li>
             </ul>
             <ul id="mapTerrainLegend" hidden></ul>
           </aside>
@@ -398,12 +403,20 @@
       </div>
       <div class="map-sidebar">
         <nav id="mapRegions" aria-label="Journey regions" data-i18n-aria="Journey regions">
-          <button type="button" data-region="route" aria-pressed="true" data-i18n="Station route">Station route</button>
-          <button type="button" data-region="overview" aria-pressed="false" data-i18n="Journey overview">Journey overview</button>
-          <button type="button" data-region="egypt" aria-pressed="false" data-i18n="Egypt">Egypt</button>
-          <button type="button" data-region="crossing" aria-pressed="false" data-i18n="Red Sea Crossing">Red Sea Crossing</button>
-          <button type="button" data-region="wilderness" aria-pressed="false" data-i18n="Wilderness">Wilderness</button>
+          <button type="button" data-region="route" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19c6-14 8 5 14-13" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="5" cy="19" r="3" fill="currentColor"/><circle cx="19" cy="6" r="3" fill="currentColor" opacity=".55"/></svg><span data-i18n="Station route">Station route</span></button>
+          <button type="button" data-region="overview" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 5 6-2 6 3 6-2v15l-6 2-6-3-6 2z" fill="currentColor" opacity=".35"/><path d="M9 3v15m6-12v15" stroke="currentColor" stroke-width="2"/></svg><span data-i18n="Journey overview">Journey overview</span></button>
+          <button type="button" data-region="egypt" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 20 11 4l9 16z" fill="currentColor" opacity=".45"/><path d="M11 4v16h9z" fill="currentColor"/><path d="M17 20h5l-3-6z" fill="currentColor" opacity=".65"/></svg><span data-i18n="Egypt">Egypt</span></button>
+          <button type="button" data-region="crossing" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5c5 5 6-4 10 0s7 3 10 0v5c-5 4-7 0-10 0s-6 4-10 0zm0 9c5 5 6-4 10 0s7 3 10 0v5c-5 4-7 0-10 0s-6 4-10 0z" fill="currentColor" opacity=".65"/></svg><span data-i18n="Red Sea Crossing">Red Sea Crossing</span></button>
+          <button type="button" data-region="wilderness" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 20 8 7l6 13zm10 0 6-17 6 17z" fill="currentColor" opacity=".45"/><path d="M17 3v17h6z" fill="currentColor"/></svg><span data-i18n="Wilderness">Wilderness</span></button>
         </nav>
+        <div id="mapRouteOptions" hidden>
+          <label for="mapRouteChoice" data-i18n="Journey map route">Journey map route</label>
+          <select id="mapRouteChoice">
+            <option value="midian" data-i18n="Saudi / Midian">Saudi / Midian</option>
+            <option value="traditional" data-i18n="Traditional Sinai">Traditional Sinai</option>
+          </select>
+          <p data-i18n="Choose an illustrative geographical hypothesis; your camp, saved journey and story dates are unchanged.">Choose an illustrative geographical hypothesis; your camp, saved journey and story dates are unchanged.</p>
+        </div>
         <div id="mapStopsLabel" hidden>
           <span id="mapStopsTitle" data-i18n="Places you have reached">Places you have reached</span>
           <div id="mapStopList" role="listbox" aria-label="Places on the map" data-i18n-aria="Places on the map"></div>
@@ -657,10 +670,12 @@
             </div>
             <div id="journeyShortageReview" class="journey-shortage-review" hidden></div>
             <div class="jm-heading" data-i18n="The map of the journey">The map of the journey</div>
-            <canvas id="aboutMapCanvas" width="640" height="330" aria-label="Map of the journey so far" data-i18n-aria="Map of the journey so far"></canvas>
+            <canvas id="aboutMapCanvas" width="640" height="330" aria-label="Full journey route" data-i18n-aria="Full journey route"></canvas>
             <div class="jm-legend" aria-hidden="true">
-              <span><i class="jm-dot" style="background:#9dbb74"></i><span data-i18n="Blessing received">Blessing received</span></span>
-              <span><i class="jm-dot jm-dot-tent"></i><span data-i18n="Camp">Camp</span></span>
+              <span><i class="jm-dot" style="background:#17655c"></i><span data-i18n="Visited">Visited</span></span>
+              <span><i class="jm-dot" style="background:#d69e35"></i><span data-i18n="Next stop">Next stop</span></span>
+              <span><i class="jm-dot" style="background:#f5e8cc"></i><span data-i18n="Still ahead">Still ahead</span></span>
+              <span><i class="jm-dot" style="background:#e1cda7"></i><span data-i18n="Itinerary only">Itinerary only</span></span>
             </div>
             <div class="jm-heading" data-i18n="Stations of the journey">Stations of the journey</div>
             <div id="journeyStations" class="journey-stations"></div>

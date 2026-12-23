@@ -249,5 +249,11 @@
   "Recoverable from the raider camp": "ניתן לשחזור ממחנה הפושטים",
   "Burned or scattered stores cannot be reclaimed.": "לא ניתן להשיב את החנויות שנשרפו או מפוזרות.",
   "{size} ${c} · +{r}/s": "{size} ${c} · +{r}/שנייה",
-  "🌾 The grain is lost!": "התבואה אבדה!"
+  "🌾 The grain is lost!": "התבואה אבדה!",
+  "Select a troop type from the orders.": "בחרו סוג יחידה בתפריט הפקודות.",
+  "Troop placement area": "אזור הצבת כוחות",
+  "Place {unit} on the marked gold tiles.": "הציבו {unit} על המשבצות הזהובות המסומנות.",
+  "Place {unit} here.": "הציבו {unit} כאן.",
+  "Choose a marked gold tile.": "בחרו משבצת זהובה מסומנת.",
+  "Choose a unit, then place it on a marked gold tile. Green confirms placement; red means unavailable. Deploy at least one squad, then sound the trumpet to attack the {x}.": "בחרו יחידה והציבו אותה על משבצת זהובה מסומנת. ירוק מציין הצבה אפשרית ואדום מציין שאינה אפשרית. הציבו לפחות כיתה אחת ותקעו בחצוצרה כדי לתקוף את {x}."
 }

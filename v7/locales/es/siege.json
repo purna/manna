@@ -249,5 +249,11 @@
   "Exposed grain and flocks secured: {p}%": "Grano y rebaños expuestos protegidos: {p}%",
   "{win}{p}% of exposed grain and flocks secured{warned} ({d} structures in ruins).": "{win}{p}% del grano y los rebaños expuestos protegidos{warned} ({d} estructuras en ruinas).",
   "Recoverable from the raider camp": "Recuperable del campamento asaltante",
-  "Burned or scattered stores cannot be reclaimed.": "Los suministros quemados o dispersados no se pueden recuperar."
+  "Burned or scattered stores cannot be reclaimed.": "Los suministros quemados o dispersados no se pueden recuperar.",
+  "Select a troop type from the orders.": "Selecciona un tipo de tropa en las órdenes.",
+  "Troop placement area": "Zona de despliegue",
+  "Place {unit} on the marked gold tiles.": "Coloca {unit} en las casillas doradas marcadas.",
+  "Place {unit} here.": "Coloca {unit} aquí.",
+  "Choose a marked gold tile.": "Elige una casilla dorada marcada.",
+  "Choose a unit, then place it on a marked gold tile. Green confirms placement; red means unavailable. Deploy at least one squad, then sound the trumpet to attack the {x}.": "Elige una unidad y colócala en una casilla dorada marcada. El verde confirma la colocación; el rojo indica que no está disponible. Despliega al menos una escuadra y toca la trompeta para atacar {x}."
 }

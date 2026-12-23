@@ -1,5 +1,9 @@
 # MANNA — Changelog
 
+- Battle deployment now shows high-contrast gold tiles aligned to terrain, green plus/red cross feedback on hover, and an on-field placement guide even with orders hidden. Roster previews use their own model materials and a transparent background instead of black silhouettes and opaque rectangles.
+
+- Journey route now depicts all 42 Numbers 33 reference locations, from Rameses to the plains of Moab, on a numbered geographical chart. Switch the illustrative Saudi/Midian and Traditional Sinai routes in the map. Saved visits alone earn progress markers; the Wilderness map retains the actual camp and terrain. Map pins and list rows cross-highlight with hover/focus, display localized tooltips, support zoom/pan and fit reset, and use duotone region navigation. The legend overlays the bottom-left map corner.
+
 - Camp and general campaign sheets use a single content scrollbar. Selecting a tribe shows its own card; All tribes still exposes the complete list. Map legend and reports flow with their content, mobile tribe selectors avoid sideways scrolling, and story choices stay with the narrative. Removed manual wood/stone gathering controls and shortcuts from the campaign; assigned crews gather supplies instead.
 
 - Expanded the four promotional trailers to 28 seconds with staggered animated feature headlines, readable subtitles, and side callouts explaining survival, daily duties, the journey, decisions, Torah cases and defence. End cards remain free of URLs and mock install controls.

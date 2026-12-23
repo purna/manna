@@ -192,10 +192,10 @@ function updateHud(force){
 let mapLegendKey = '';
 function buildMapLegend(){
   const terrain = $('mapTerrainLegend');
-  const geography = mapRegion === 'wilderness' || mapRegion === 'route';
+  const geography = mapRegion === 'wilderness';
   const key = (geography ? `${mapRegion}:${!!GEO}` : mapRegion) + ':' + (typeof I18N !== 'undefined' ? I18N.locale : 'en');
   if (key === mapLegendKey) return;
-  const entries = geography
+  const entries = mapRegion === 'route' ? [] : geography
     ? Object.entries(GEO?.legend || {}).map(([code,e]) => ({ ...e, color: CARTO_WASH[code] || e.color }))
     : ATLAS_LEGENDS[mapRegion].map(([kind,name]) => ({name,color:ATLAS_COLORS[kind]}));
   terrain.innerHTML = entries.map(entry =>
@@ -558,6 +558,7 @@ function drawAtlas(ctx,w,h,baseOnly=false){
   function dot(x,y,name,region){
     if(baseOnly)return;
     const r=(region?12:4.5)*unit;
+    if(region&&mapHotStop?.region===region){ctx.beginPath();ctx.arc(px(x),py(y),r+8*unit,0,6.28);ctx.fillStyle='rgba(232,184,74,.65)';ctx.fill();}
     ctx.beginPath();ctx.arc(px(x),py(y),r+3*unit,0,6.28);ctx.fillStyle='rgba(241,225,183,.68)';ctx.fill();
     ctx.beginPath();ctx.arc(px(x),py(y),r,0,6.28);ctx.fillStyle=region?'#b45230':'#9a6738';ctx.fill();ctx.lineWidth=1.8*unit;ctx.strokeStyle='#fae8c9';ctx.stroke();
     if(region){ctx.beginPath();ctx.arc(px(x),py(y),r-4*unit,0,6.28);ctx.strokeStyle='rgba(255,235,190,.85)';ctx.lineWidth=1*unit;ctx.stroke();}
@@ -698,14 +699,19 @@ function renderMapNavigation(){
   const route = mapRegion === 'route';
   $('mapRouteLegend').hidden = !route;
   $('mapRouteStations').hidden = !route;
-  if (route) renderJourneyStations($('mapStationList'),true,mapSelection?.i);
+  $('mapRouteOptions').hidden = !route;
+  $('mapZoomTools').hidden = !route;
+  updateMapZoomTools();
+  if (route){
+    $('mapRouteChoice').value=mapRouteMode;
+    renderJourneyStations($('mapStationList'),true,mapSelection?.i);
+  }
   $('mapLegend').hidden = false;
   $('mapLegendMarkers').hidden = !local;
   $('mapLegendWarMarkers').hidden = !local || mapPurpose !== 'attack';
   $('mapLegendMarkers').querySelectorAll('li').forEach(li => { if (li.querySelector('[data-i18n="Foe camp"]')) li.hidden = mapPurpose !== 'attack'; else if (li.querySelector('[data-i18n="Pillar"], [data-i18n="Pillar leads"]')) li.hidden = true; });
-  $('mapRouteLegend').querySelectorAll('li').forEach(li => { if (li.querySelector('[data-i18n="Still ahead"], [data-i18n="Next stop"]')) li.hidden = true; });
   $('mapCanvas').setAttribute('aria-label', local ? t('Wilderness relief map')
-    : route ? t('Wilderness route and station progress')
+    : route ? t('Full journey route')
     : mapRegion === 'overview' ? t('Isometric route from Egypt to the Red Sea Crossing and the Wilderness')
     : t('Isometric view of {name}', { name: MAP_REGIONS[mapRegion].name }));
   const list = $('mapStopList');
@@ -742,8 +748,11 @@ function renderMapNavigation(){
 }
 
 function selectMapRegion(region, sound=true, selection=null){
+  if(mapRegion!==region) journeyAtlasView={zoom:1,x:.5,y:.5};
   mapRegion = region;
   mapSelection = selection;
+  mapHotStop=null;hideMapTooltip();
+  mapLoreOpen = null;
   renderMapNavigation();
   renderMapInfo();
   drawMap();
@@ -754,12 +763,14 @@ $('mapRegions').addEventListener('click', event => {
   const region = event.target.closest('button[data-region]')?.dataset.region;
   if (region) selectMapRegion(region);
 });
+$('mapRouteChoice').addEventListener('change',e=>{setMapRouteMode(e.target.value);journeyAtlasView={zoom:1,x:.5,y:.5};selectMapRegion('route',false,mapSelection);});
 $('mapStationList').addEventListener('click', event => {
   const button = event.target.closest('button[data-route-station]');
   if (!button) return;
   const i = Number(button.dataset.routeStation);
-  selectMapRegion('route', true, {kind:'station',i});
-  $('mapStationList').querySelector(`[data-route-station="${i}"]`)?.focus();
+  selectMapRegion('route', true, {kind:'atlas',i});
+  $('mapStationList').querySelector(`[data-route-station="${i}"]`)?.focus({preventScroll:true});
+  $('mapInfo').scrollIntoView({block:'nearest'});
 });
 function stopSelection(key){
   const [kind,index] = key.split(':');
@@ -786,21 +797,103 @@ $('mapStopList').addEventListener('pointerover', event => {
 $('mapStopList').addEventListener('pointerleave', () => {
   if (mapHotStop){ mapHotStop = null; drawMap(); }
 });
-$('mapCanvas').addEventListener('pointermove', event => {
-  if (mapPurpose !== 'attack' && mapRegion !== 'wilderness') return;
-  const c = $('mapCanvas');
-  const {x,y} = mapCanvasPoint(event);
-  let best = null, bd = 1e9;
-  for (const h of mapHotspots){
-    if (!h.kind) continue;
-    const d = Math.hypot(h.x-x, h.y-y);
-    if (d < h.r+6 && d < bd){ bd = d; best = h; }
+/* Geographic chart hover and pan controls. Mouse hover never reveals
+   future story content; touch selects exactly the same marker or row. */
+function mapHotspotAt(event){
+  const {x,y}=mapCanvasPoint(event);
+  let best=null,bd=Infinity;
+  for(const h of mapHotspots){
+    const d=Math.hypot(h.x-x,h.y-y);
+    if(d<h.r+6&&d<bd){best=h;bd=d;}
   }
-  const key = best ? `${best.kind}:${best.i}` : '';
-  const list = $('mapStopList');
-  list.querySelectorAll('.map-stop').forEach(b => b.classList.toggle('hov', b.dataset.stop === key));
-  c.style.cursor = best ? 'pointer' : '';
+  return best;
+}
+function hideMapTooltip(){
+  const el=$('mapTooltip');if(el)el.hidden=true;
+}
+function showMapTooltip(h){
+  if(!h){hideMapTooltip();return;}
+  const name=h.region?MAP_REGIONS[h.region]?.name:h.kind==='atlas'?h.row?.name:h.kind==='station'?STATIONS[h.i]?.name:h.kind==='halt'?window.MANNA_ROUTE?.halts?.[h.i]?.name:h.kind==='passage'?MAP_PASSAGES[h.i]?.name:h.kind==='foe'?foeTargetName(FOES[foeCamps[h.i]?.id]):h.i<0?'The camp of Israel':'Earlier camp';
+  if(!name)return hideMapTooltip();
+  const el=$('mapTooltip'),c=$('mapCanvas');
+  const title=h.kind==='atlas'?h.row.atlasOrder+' · '+t(name):t(name);
+  el.querySelector('b').textContent=title;
+  el.querySelector('small').textContent=t(h.kind==='atlas'?journeyAtlasStatus(h.row):h.region?'Select a region':'Select a marker');
+  el.hidden=false;
+  const x=h.x/mapDrawWidth*c.clientWidth,y=h.y/mapDrawHeight*c.clientHeight;
+  const left=Math.max(7,Math.min(c.clientWidth-el.offsetWidth-7,x-el.offsetWidth/2));
+  el.style.left=left+'px';
+  el.style.top=Math.max(7,y-el.offsetHeight-15)+'px';
+  if(y<el.offsetHeight+20)el.style.top=(y+16)+'px';
+}
+function sameMapHot(a,b){return (!a&&!b)||!!(a&&b&&a.kind===b.kind&&a.i===b.i&&a.region===b.region);}
+function setMapHover(h,tooltip=false){
+  const next=h?{kind:h.kind,i:h.i,region:h.region}:null;
+  if(!sameMapHot(mapHotStop,next)){mapHotStop=next;drawMap();}
+  $('mapStationList').querySelectorAll('[data-route-station]').forEach(n=>n.classList.toggle('hov',h?.kind==='atlas'&&Number(n.dataset.routeStation)===h.i));
+  $('mapStopList').querySelectorAll('[data-stop]').forEach(n=>n.classList.toggle('hov',!!h&&n.dataset.stop===h.kind+':'+h.i));
+  if(tooltip&&h)showMapTooltip(h);else hideMapTooltip();
+}
+const routeRows=$('mapStationList');
+routeRows.addEventListener('pointerover',e=>{const b=e.target.closest('[data-route-station]');if(b&&e.pointerType!=='touch')setMapHover({kind:'atlas',i:Number(b.dataset.routeStation)});});
+routeRows.addEventListener('pointerleave',()=>setMapHover(null));
+routeRows.addEventListener('focusin',e=>{const b=e.target.closest('[data-route-station]');if(b)setMapHover({kind:'atlas',i:Number(b.dataset.routeStation)});});
+routeRows.addEventListener('focusout',e=>{if(!routeRows.contains(e.relatedTarget))setMapHover(null);});
+function updateMapZoomTools(){
+  const c=$('mapCanvas'),z=journeyAtlasView.zoom;
+  $('mapZoomIn').disabled=z>=3.5;
+  $('mapZoomOut').disabled=z<=1;
+  $('mapZoomReset').disabled=z<=1;
+  c.classList.toggle('map-zoomed',mapRegion==='route'&&z>1);
+}
+function setJourneyZoom(z){
+  const old=journeyAtlasView;
+  z=Math.max(1,Math.min(3.5,z));
+  if(z===1)journeyAtlasView={zoom:1,x:.5,y:.5};
+  else{
+    const pin=mapSelection?.kind==='atlas'&&mapHotspots.find(p=>p.i===mapSelection.i);
+    const x=pin?(pin.origin.x/mapDrawWidth-.5)/old.zoom+old.x:old.x;
+    const y=pin?(pin.origin.y/mapDrawHeight-.5)/old.zoom+old.y:old.y;
+    const edge=.5/z;
+    journeyAtlasView={zoom:z,x:Math.max(edge,Math.min(1-edge,x)),y:Math.max(edge,Math.min(1-edge,y))};
+  }
+  setMapHover(null);updateMapZoomTools();drawMap();
+}
+$('mapZoomIn').addEventListener('click',()=>setJourneyZoom(journeyAtlasView.zoom*1.5));
+$('mapZoomOut').addEventListener('click',()=>setJourneyZoom(journeyAtlasView.zoom/1.5));
+$('mapZoomReset').addEventListener('click',()=>setJourneyZoom(1));
+let mapDrag=null,mapSuppressClick=false;
+$('mapCanvas').addEventListener('pointerdown',e=>{
+  mapSuppressClick=false;
+  if(mapRegion!=='route'||journeyAtlasView.zoom<=1||e.button!==0)return;
+  mapDrag={id:e.pointerId,x:e.clientX,y:e.clientY,view:{...journeyAtlasView},moved:false};
+  e.currentTarget.setPointerCapture(e.pointerId);
 });
+$('mapCanvas').addEventListener('pointermove',e=>{
+  if(mapDrag&&mapDrag.id===e.pointerId){
+    const dx=e.clientX-mapDrag.x,dy=e.clientY-mapDrag.y;
+    if(Math.hypot(dx,dy)>4)mapDrag.moved=true;
+    if(mapDrag.moved){
+      const r=e.currentTarget.getBoundingClientRect(),z=journeyAtlasView.zoom,edge=.5/z;
+      journeyAtlasView.x=Math.max(edge,Math.min(1-edge,mapDrag.view.x-dx/r.width/z));
+      journeyAtlasView.y=Math.max(edge,Math.min(1-edge,mapDrag.view.y-dy/r.height/z));
+      hideMapTooltip();drawMap();
+      e.currentTarget.style.cursor='grabbing';return;
+    }
+  }
+  if(e.pointerType==='touch')return;
+  const best=mapHotspotAt(e);setMapHover(best,true);
+  e.currentTarget.style.cursor=best?'pointer':mapRegion==='route'&&journeyAtlasView.zoom>1?'grab':'default';
+});
+function finishJourneyDrag(e){
+  if(mapDrag?.id!==e.pointerId)return;
+  mapSuppressClick=mapDrag.moved;mapDrag=null;
+  e.currentTarget.style.cursor='grab';
+
+}
+$('mapCanvas').addEventListener('pointerup',finishJourneyDrag);
+$('mapCanvas').addEventListener('pointercancel',finishJourneyDrag);
+$('mapCanvas').addEventListener('pointerleave',()=>{if(!mapDrag)setMapHover(null);});
 
 function isoHash(a,b){
   let h = (a*73856093) ^ (b*19349663);
@@ -1340,12 +1433,12 @@ function drawMap(){
   const barPx=metres/25*A;
   const scaleLabel=metres===1000?t('1 km · one cell = 100 m'):t('1 km · one cell = 100 m').replace('1 km',metres+' m');
   mg.fillStyle = 'rgba(42,26,16,.8)';
-  mg.fillRect(16, mh-24, barPx, 4);
+  mg.fillRect(16, 28, barPx, 4);
   mg.fillStyle = 'rgba(42,26,16,.85)';
   mg.font = '10px Cinzel, Georgia, "Manna Hebrew", "Manna Arabic", serif'; mg.textAlign = 'left';
-  mg.fillText(scaleLabel, 16, mh-30);
+  mg.fillText(scaleLabel, 16, 23);
   mg.textAlign = 'right';
-  if (!focus) mg.fillText(t('the charted lands run {x} by {y}',{x:fmtDist(view.x1-view.x0),y:fmtDist(view.y1-view.y0)}), mw-52, mh-16);
+  if (!focus) mg.fillText(t('the charted lands run {x} by {y}',{x:fmtDist(view.x1-view.x0),y:fmtDist(view.y1-view.y0)}), mw-82, 23);
 }
 
 /* Tap a pin: the card beneath the chart retells that place's story. */
@@ -1377,12 +1470,21 @@ function renderMapInfo(){
     return;
   }
   if (mapRegion === 'route'){
-    if (!mapSelection){
-      box.innerHTML = `<h4>${t('{a} of {b} stations reached', { a: state.visited.size, b: STATIONS.length })}</h4><p>${t('Select a marker or a station to see its progress.')}</p>`;
+    const rows=journeyAtlasRows();
+    const count=STATIONS.filter((st,i)=>mapStationReached(i)).length;
+    const row=mapSelection?.kind==='atlas'?rows[mapSelection.i]:null;
+    if(!row){
+      box.innerHTML=`<h4>${t('{a} of {b} campaign landmarks reached',{a:count,b:STATIONS.length})}</h4><p>${t('All 42 locations in Numbers 33 are shown. Only recorded visits are marked as reached.')}</p><p>${t('Select a marker or a station to see its progress.')}</p>`;
       return;
     }
-    const st = STATIONS[mapSelection.i];
-    if (!st || !mapStationReached(mapSelection.i)){ mapSelection=null; return renderMapInfo(); }
+    const st=row.stationIndex>=0?STATIONS[row.stationIndex]:null;
+    const lore=row.reached&&row.halt&&LORE.byId['loc:'+row.halt.id]?'loc:'+row.halt.id:null;
+    const status=t(journeyAtlasStatus(row));
+    box.innerHTML=`<div class="mi-kicker">${t('Numbers 33:1-49')} · ${row.atlasOrder}/42</div><h4>${t(row.name)}</h4><div class="mi-title">${status}</div>`+
+      (row.reached?(st&&mapStationReached(row.stationIndex)?`<p>${t(st.text)}</p><div class="mi-visit">${t('Reached · {when}',{when:isoVisitText(state.stationVisits?.[st.id]?.d)})}</div>`:row.halt?.summary?`<p>${t(row.halt.summary)}</p>`:'')+
+        (lore?`<button class="mi-more" data-lore="${lore}">${t('Read more')}</button>`:''):
+        `<p>${t(row.tracked?'Still ahead on the march':'Itinerary only — not a separately tracked game location.')}</p>`);
+    return;
   }
   if (mapRegion !== 'wilderness' && mapRegion !== 'route'){
     const region = MAP_REGIONS[mapRegion];
@@ -1483,12 +1585,8 @@ function renderMapInfo(){
 }
 
 $('mapCanvas').addEventListener('click', e => {
-  const {x,y} = mapCanvasPoint(e);
-  let best = null, bd = 1e9;
-  for (const h of mapHotspots){
-    const d = Math.hypot(h.x-x, h.y-y);
-    if (d < h.r+6 && d < bd){ bd = d; best = h; }
-  }
+  if(mapSuppressClick){mapSuppressClick=false;return;}
+  const best=mapHotspotAt(e);
   if (!best) return;
   if (best.region) selectMapRegion(best.region);
   else selectMapRegion(mapRegion, true, {kind:best.kind,i:best.i,d:best.d});

@@ -268,3 +268,48 @@ body.menu-open #hud{opacity:0;pointer-events:none}
 #endDetails .end-vitals b{display:block;color:var(--ink)}
 #endDetails .end-vitals .end-critical{color:#ed8a7c}
 @media(max-width:420px){#endDetails .end-vitals div{flex-basis:calc((100% - 6px)/2)}#endDetails section{padding:10px 12px}#endStats{gap:9px}}
+
+/* Full itinerary controls and numbered reference stations. */
+#mapRouteOptions:not([hidden]){display:grid;gap:6px;padding:10px 12px;margin-bottom:10px;border:1px solid #e8b84a44;border-radius:9px;text-align:start}
+#mapRouteOptions label{color:#e8c87a;font-weight:700;font-size:calc(12px * var(--manna-text-scale,1))}
+#mapRouteChoice{width:100%;min-width:0;color:#f6e9d0;background:#342416;border:1px solid #a17c39;border-radius:7px;padding:7px;font:inherit}
+#mapRouteOptions p{margin:0;color:#cbb894;font-size:calc(11px * var(--manna-text-scale,1));line-height:1.35}
+#mapStationList .jm-row b,#journeyStations .jm-row b{white-space:normal;overflow-wrap:anywhere}
+#mapStationList .jm-status,#journeyStations .jm-status{white-space:normal;max-width:13ch}
+.jm-number{display:inline-grid;place-items:center;min-width:1.7em;padding:.16em;border-radius:50%;color:#efd9a6;background:#583d20;font-variant-numeric:tabular-nums}
+#mapStationList .jm-row[aria-pressed="true"]{border-color:#f2cc6b;background:#4a351a}
+
+/* Map controls: duotone pictograms, clear interactive states and a single
+   scrollable sheet. The chart remains beside the itinerary while scrolling. */
+@media(min-width:861px){.map-chart{position:sticky;top:0}}
+#mapRegions button{display:flex;align-items:center;justify-content:center;gap:7px;min-height:35px;transition:background .16s,border-color .16s,box-shadow .16s}
+#mapRegions button svg{width:20px;height:20px;flex:none;color:#e8bd62}
+#mapRegions button:hover{border-color:#e8b84a;background:#49321c;box-shadow:0 2px 8px #0005}
+#mapRegions button[aria-pressed=true]{background:linear-gradient(135deg,#775427,#4b3219);box-shadow:inset 0 0 0 1px #edc56b5c}
+#mapStationList .jm-row{position:relative;min-height:40px;transition:background .16s,border-color .16s}
+#mapStationList .jm-row.hov,#mapStationList .jm-row:focus-visible{background:#503817;border-color:#e8b84a;outline:1px solid #e8b84a}
+#mapStationList .jm-row[aria-pressed=true] .jm-number,#mapStationList .jm-row.hov .jm-number{color:#2c1a0e;background:#e8b84a}
+.map-zoom-tools{position:absolute;left:12px;top:12px;display:grid;gap:5px;z-index:2;padding:5px;border:1px solid #c9a463;border-radius:10px;background:#302011e8;box-shadow:0 3px 10px #35221144}
+.map-zoom-tools[hidden],.map-tooltip[hidden]{display:none}
+.map-zoom-tools button{margin:0;width:36px;height:36px;display:grid;place-items:center;padding:5px;color:#f4d28b;border:1px solid #b98b43;border-radius:6px;background:#483019}
+.map-zoom-tools button:hover:not(:disabled),.map-zoom-tools button:focus-visible{background:#825c27;border-color:#f0cb78}
+.map-zoom-tools button:disabled{opacity:.43;cursor:default}
+.map-zoom-tools svg{width:22px;height:22px}
+#mapCanvas.map-zoomed{touch-action:none;cursor:grab}
+.map-tooltip{position:absolute;z-index:3;pointer-events:none;max-width:min(230px,88%);padding:8px 12px;border:1px solid #eac46b;border-radius:8px;background:#2d1b11f5;color:#f8e9cb;box-shadow:0 5px 18px #28150755;text-align:start;direction:var(--map-tooltip-dir,ltr)}
+.map-tooltip b{display:block;color:#f8d584;font-size:13px;line-height:1.3}
+.map-tooltip small{display:block;margin-top:3px;color:#dfc8a0;font-size:11px}
+html[dir=rtl] .map-tooltip{direction:rtl}
+@media(max-width:560px){.map-zoom-tools{left:7px;top:7px;padding:3px;gap:3px}.map-zoom-tools button{width:31px;height:31px}}
+@media(prefers-reduced-motion:reduce){#mapRegions button,#mapStationList .jm-row{transition:none}}
+
+/* Overlay the legend inside the map instead of consuming another row. */
+#mapLegend:not([hidden]){
+  position:absolute;left:12px;right:auto;bottom:12px;top:auto;margin:0;
+  width:max-content;max-width:calc(100% - 24px);height:auto;max-height:none;
+  padding:7px 10px;z-index:2;box-shadow:0 3px 12px #39241044;
+  background:#2b1d12ef;backdrop-filter:blur(4px);border-color:#cda55799;
+}
+#mapLegend ul{gap:5px 9px}
+#mapLegend li{align-items:center;line-height:1.1}
+@media(max-width:560px){#mapLegend:not([hidden]){left:6px;bottom:6px;max-width:calc(100% - 12px);padding:5px 7px;font-size:calc(10px * var(--manna-text-scale,1));gap:4px}#mapLegend ul{gap:4px 7px}}

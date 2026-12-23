@@ -35,7 +35,7 @@ function fixture(){
     part(hud,'function isoLabelPlacer(mg,bounds=null){','/* A site is known only')+
     part(hud,'function mapStationReached(i){','/* Tap a pin:')+
     part(hud,'const MAP_ART_FILES=','\nfunction renderMapNavigation')+
-    part(survival,'function renderJourneyMap(','\nfunction closeAbout()'),ctx);
+    part(survival,'function journeyAtlasRows(','\nfunction closeAbout()'),ctx);
   return {ctx,state,halts,labels,arcs,rects,images,c,run:s=>vm.runInContext(s,ctx)};
 }
 test('continuous overview has exactly three circular region hotspots and route choices move crossing and wilderness',()=>{
@@ -64,14 +64,25 @@ test('wilderness map ignores inferred progress, future destinations and undiscov
   f.run("mapPurpose='attack';drawMap()");
   assert.equal(f.ctx.mapHotspots.filter(p=>p.kind==='foe').length,1);
 });
-test('route map and station list expose only actual visits including dated records',()=>{
+test('full geographic route shows 42 locations without falsely crediting a visit',()=>{
   const f=fixture();
+  f.ctx.STATIONS[0].id='shore';f.ctx.STATIONS[2].id='sinai';
+  f.state.stationVisits={sinai:{d:11}};
   const pins=f.run('renderJourneyMap()');
-  assert.deepEqual(Array.from(pins,p=>p.i),[0,2]);
-  assert.ok(!f.labels.includes('SECRET-NEXT'));
+  assert.equal(pins.length,42);
+  assert.deepEqual(Array.from(pins.filter(p=>p.row.reached),p=>p.i),[3,11]);
+  assert.ok(pins.every(p=>p.kind==='atlas'&&p.x>=0&&p.x<=f.c.width&&p.y>=0&&p.y<=f.c.height));
+  assert.equal(new Set(pins.map(p=>p.x+','+p.y)).size,42);
+  assert.ok(pins.every((p,i)=>pins.slice(0,i).every(q=>Math.hypot(p.x-q.x,p.y-q.y)>p.r+q.r-2)));
   const box={innerHTML:''};f.ctx.box=box;f.run('renderJourneyStations(box,true)');
-  assert.match(box.innerHTML,/KNOWN-FIRST/);assert.match(box.innerHTML,/KNOWN-THIRD/);
-  assert.doesNotMatch(box.innerHTML,/HIDDEN-LATER|SECRET-NEXT/);
+  assert.equal((box.innerHTML.match(/data-route-station=/g)||[]).length,42);
+  assert.match(box.innerHTML,/Rameses/);assert.match(box.innerHTML,/Plains of Moab/);
+  assert.equal((box.innerHTML.match(/is-visited/g)||[]).length,2);
+  f.run("mapRouteMode='traditional'");
+  const alt=f.run('renderJourneyMap()');
+  assert.notEqual(alt[3].row.lon,pins[3].row.lon);
+  assert.equal(alt.length,42);
+  assert.equal(f.state.visited.size,1);
 });
 
 test('full canvas geography covers all corners at overview and focused camp/foe zooms',()=>{

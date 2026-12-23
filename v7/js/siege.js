@@ -17,6 +17,18 @@ let opts = null, onEnd = null, ended = false, running = false, raf = 0;
 #siegeOverlay.open{display:block}
 #sgStage{position:absolute;inset:0 var(--sg-panel) 0 0}
 #sgStage canvas{display:block;touch-action:none}
+#sgDeployGuide{position:absolute;top:12px;left:12px;z-index:3;pointer-events:none;display:grid;grid-template-columns:36px minmax(0,1fr);gap:8px;align-items:center;width:max-content;max-width:min(420px,calc(100% - 150px));padding:10px 14px;border:1px solid #ecc477;border-radius:10px;background:#302012f2;color:#f7e6c4;box-shadow:0 4px 15px #38251366;font-size:14px;line-height:1.25}
+#sgDeployGuide[hidden]{display:none}
+#sgDeployGuide svg{width:34px;height:34px;color:#ffe09b}
+#sgDeployGuide b{display:block;font:700 13px Cinzel,Georgia,serif;color:#ffda88;margin-bottom:3px}
+#sgDeployGuide small{display:block;color:#f4e4c2;font:inherit}
+#sgDeployGuide[data-validity="valid"]{border-color:#a6d8a4}
+#sgDeployGuide[data-validity="invalid"]{border-color:#ec9c85}
+#sgDeployGuide[data-validity="valid"] small{color:#c5edb4}
+#sgDeployGuide[data-validity="invalid"] small{color:#ffc0aa}
+#sgStage #sgDeployGuide{direction:inherit}
+@media(max-width:740px){#sgDeployGuide{top:44px;left:8px;max-width:calc(100% - 16px);grid-template-columns:28px minmax(0,1fr);padding:7px 10px;gap:6px;font-size:12px}#sgDeployGuide svg{width:26px;height:26px}#sgDeployGuide b{font-size:11px;margin-bottom:1px}}
+
 #siegeOverlay #pn{position:absolute;inset:0 0 0 auto;width:var(--sg-panel);display:flex;flex-direction:column;overflow:hidden;padding:clamp(12px,1.5vw,22px);background:linear-gradient(160deg,#2a1b11,#150e09);border-left:1px solid #9e783d;z-index:3}
 #siegeOverlay #pn h3{margin:0 0 8px;font:700 clamp(18px,1.5vw,24px) Cinzel,Georgia,serif;color:#f2cc6b}
 #siegeOverlay button:not(:where(.sg-view-control)){color:#f6e9d0;background:linear-gradient(#3c2919,#23170f);border:1px solid #8d6b39;border-radius:8px;padding:7px 10px;cursor:pointer;font:600 14px 'EB Garamond',Georgia,serif}
@@ -65,7 +77,7 @@ let opts = null, onEnd = null, ended = false, running = false, raf = 0;
 #mt[aria-pressed="true"] .sg-muted,#mt[aria-pressed="false"] .sg-audible{display:none}
 #siegeOverlay .sg-roster{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:8px}
 #siegeOverlay .sg-unit{display:grid;justify-items:center;gap:3px;text-align:center;padding:5px;min-height:72px}
-#siegeOverlay .sg-unit canvas{width:80px;height:48px;max-width:100%;pointer-events:none}
+#siegeOverlay .sg-unit canvas{width:92px;height:58px;max-width:100%;pointer-events:none;background:transparent}
 #siegeOverlay .sg-unit span{color:#e8b84a}
 #siegeOverlay .sg-instruction{margin:8px 0;padding:8px;border-left:3px solid #e8b84a;background:#e8b84a14}
 #siegeOverlay .sg-raid-dash{display:grid;gap:6px;margin:8px 0;padding:10px;border:1px solid #9e783d;border-radius:9px;background:#e8b84a09}
@@ -116,6 +128,10 @@ let opts = null, onEnd = null, ended = false, running = false, raf = 0;
     `<button type="button" class="sg-view-control" id="${id}" title="${t(label)}" aria-label="${t(label)}" data-i18n-title="${label}" data-i18n-aria="${label}"${toggle ? ' aria-pressed="true"' : ''}>${icon}</button>`;
   ov.innerHTML = `
 <div id="sgStage">
+  <div id="sgDeployGuide" hidden>
+    <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="3" width="26" height="26" rx="3" fill="#b17b2f" stroke="#ffe09b" stroke-width="2"/><path d="M16 9v14M9 16h14" stroke="#fff1c6" stroke-width="3" stroke-linecap="round"/></svg>
+    <div><b id="sgDeployTitle"></b><small id="sgDeployStatus"></small></div>
+  </div>
   <div id="sgHud" aria-label="${t('Battlefield information')}" data-i18n-aria="Battlefield information">
     <div id="sgStat"></div>
     <ul id="sgLog" aria-label="${t('Recent battle events')}" data-i18n-aria="Recent battle events"></ul>
@@ -326,17 +342,35 @@ const hx=h=>[(h>>16&255)/255,(h>>8&255)/255,(h&255)/255],SAND=[0xe6c98f,0xe0c086
 const bm=(c,o)=>new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:o,depthWrite:false});
 const hovM=new THREE.Mesh(new THREE.PlaneGeometry(1,1).rotateX(-PI/2),bm(0xffffff,.4));hovM.position.y=.05;SC.add(hovM);
 const rngF=[],rngL=[];for(let i=0;i<34;i++){const f=new THREE.Mesh(new THREE.CircleGeometry(1,48).rotateX(-PI/2),bm(0xffc23a,.16)),l=new THREE.Mesh(new THREE.RingGeometry(.975,1,64).rotateX(-PI/2),bm(0xffc23a,.9));f.position.y=l.position.y=.06;f.visible=l.visible=false;SC.add(f,l);rngF.push(f);rngL.push(l)}
-const zone = new THREE.Group(), zm = bm(0xffcf64,.64);
+/* Deployment overlay uses a dark framed gold tile and a high-contrast
+   placement glyph, independent of sand lighting/fog. Its footprint is the
+   same tile the game validates, not an approximate world-space decal. */
+function deploymentTileTexture(fill,edge,mark,blocked=false){
+  const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');
+  g.fillStyle=fill;g.fillRect(0,0,128,128);
+  g.strokeStyle='#3e2b19';g.lineWidth=9;g.strokeRect(5,5,118,118);
+  g.strokeStyle=edge;g.lineWidth=4;g.strokeRect(11,11,106,106);
+  g.strokeStyle=mark;g.lineWidth=6;g.lineCap='round';g.beginPath();
+  if(blocked){g.moveTo(46,46);g.lineTo(82,82);g.moveTo(82,46);g.lineTo(46,82);}else{g.moveTo(64,43);g.lineTo(64,85);g.moveTo(43,64);g.lineTo(85,64);}g.stroke();
+  return new THREE.CanvasTexture(c);
+}
+const deploymentGold=deploymentTileTexture('#a97631','#ffe1a0','#fff0cb');
+const deploymentValid=deploymentTileTexture('#447b4f','#dbffbd','#ffffff');
+const deploymentInvalid=deploymentTileTexture('#9c4438','#ffb6a1','#ffe1d8',true);
+const deploymentMaterial=tex=>new THREE.MeshBasicMaterial({map:tex,transparent:true,opacity:.9,depthWrite:false,toneMapped:false,fog:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2});
+const zone = new THREE.Group(), zm=deploymentMaterial(deploymentGold);
 const entryDepth = 3;
 const attackEntry = (x,y) => Math.min(x,y,N-1-x,N-1-y) < entryDepth;
-const entryGeometry = new THREE.PlaneGeometry(.84,.84,2,2).rotateX(-PI/2);
+const entryGeometry = new THREE.PlaneGeometry(.92,.92,6,6).rotateX(-PI/2);
 for (let x=0;x<N;x++) for (let y=0;y<N;y++){
   if (!attackEntry(x,y) && Math.hypot(x-C,y-C)>13) continue;
   const tile = new THREE.Mesh(entryGeometry.clone(),zm);
-  tile.userData = {x,y};
+  tile.userData = {x,y};tile.renderOrder=4;
   tile.position.set(W(x),0,W(y)); zone.add(tile);
 }
 SC.add(zone);
+const deployHover=new THREE.Mesh(entryGeometry.clone(),deploymentMaterial(deploymentValid));
+deployHover.visible=false;deployHover.renderOrder=6;SC.add(deployHover);
 const selM=new THREE.Mesh(new THREE.RingGeometry(.58,.68,28).rotateX(-PI/2),bm(0xffe14a,.95));selM.position.y=.07;SC.add(selM);
 /* model helpers (bottom-aligned boxes) */
 function B(g,w,h,d,c,x,y0,z,ry=0,rx=0,rz=0,m){const o=new THREE.Mesh(gB,m||M(c));o.scale.set(w,h,d);o.position.set(x,y0+h/2,z);o.rotation.order='YXZ';o.rotation.set(rx,ry,rz);o.castShadow=o.receiveShadow=true;g.add(o);return o}
@@ -535,7 +569,15 @@ const MAXS=2800,dum=new THREE.Object3D(),cl=new THREE.Color();dum.rotation.order
 const mkI=(geo,sh)=>{const m=new THREE.InstancedMesh(geo,new THREE.MeshStandardMaterial({color:0xffffff,roughness:.9,flatShading:true}),MAXS);m.castShadow=!!sh;m.count=0;m.frustumCulled=false;m.setColorAt(0,cl.setHex(0xffffff));SC.add(m);return m};
 const iBody=mkI(gB,1),iHead=mkI(gS,0),iSh=mkI(gB,1),iTip=mkI(gCone,0),iShd=mkI(gC,0),IM=[iBody,iHead,iSh,iTip,iShd];let ni=0;
 const shade=(c,f)=>(Math.min(255,(c>>16&255)*f)<<16)|(Math.min(255,(c>>8&255)*f)<<8)|Math.min(255,(c&255)*f)|0;
-function put(m,x,y,z,sx,sy,sz,rx,ry,rz,c){dum.position.set(x,y,z);dum.rotation.set(rx,ry,rz);dum.scale.set(sx,sy,sz);dum.updateMatrix();m.setMatrixAt(ni,dum.matrix);m.setColorAt(ni,cl.setHex(c))}
+let previewCapture=null;
+function put(m,x,y,z,sx,sy,sz,rx,ry,rz,c){
+  if(previewCapture){
+    if(Math.max(sx,sy,sz)<.001)return;
+    const part=new THREE.Mesh(m.geometry,new THREE.MeshStandardMaterial({color:c,roughness:.85,flatShading:true}));
+    part.position.set(x,y,z);part.rotation.order='YXZ';part.rotation.set(rx,ry,rz);part.scale.set(sx,sy,sz);previewCapture.add(part);return;
+  }
+  dum.position.set(x,y,z);dum.rotation.set(rx,ry,rz);dum.scale.set(sx,sy,sz);dum.updateMatrix();m.setMatrixAt(ni,dum.matrix);m.setColorAt(ni,cl.setHex(c))
+}
 const isAllied = side => side === (G.mode === "attack" ? "A" : "D");
 function sold(x,y,z,fa,type,side,sw,th,lie){if(ni>=MAXS)return;const own=isAllied(side),tc=shade(own?0x2a8f86:0x8a2a22,.88+.2*((ni*37)%11)/11),hc=own?0xf3ead0:0x1d1a17,c=Math.cos(fa),sn=Math.sin(fa),Z=.0001;
  if(lie){put(iBody,x,y+.04,z,.1,.17,.07,0,fa,PI/2,tc);put(iHead,x-c*.12,y+.05,z+sn*.12,.055,.055,.055,0,fa,0,hc);put(iSh,x+c*.1+sn*.06,y+.02,z-sn*.1+c*.06,.016,type=="archer"?.3:.5,.016,0,fa,PI/2,type=="sword"?0xe5e7eb:0x6a4628);put(iTip,x,y,z,Z,Z,Z,0,0,0,0);put(iShd,x,y,z,Z,Z,Z,0,0,0,0);ni++;return}
@@ -649,58 +691,60 @@ const unitPreviews = new Map();
 function unitPreview(type){
   if (unitPreviews.has(type)) return unitPreviews.get(type);
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x342217);
-  scene.add(new THREE.HemisphereLight(0xffefce,0x90643e,1.35));
-  const light = new THREE.DirectionalLight(0xffe2b0,1.4);
-  light.position.set(3,5,2);
-  scene.add(light);
-  const model = new THREE.Group();
-  scene.add(model);
+  // Clear to genuine alpha rather than painting a brown rectangle.
+  scene.background = null;
+  scene.add(new THREE.HemisphereLight(0xfff4dd,0xd0b38d,1.5));
+  const light = new THREE.DirectionalLight(0xffe9c6,1.35);
+  light.position.set(3,5,2);scene.add(light);
+  const fill=new THREE.DirectionalLight(0xe5f1ff,.65);fill.position.set(-3,2,-3);scene.add(fill);
+  const model = new THREE.Group();scene.add(model);
+  const ownedMaterials=[];
   if (type === 'ram' || type === 'siege'){
-    const equipment = mkSquad({t:type,side:'A',hp:1,fa:0});
+    const equipment = mkSquad({t:type,side:G.mode==='attack'?'A':'D',hp:1,fa:0});
     model.add(equipment.ram || equipment.stw);
     equipment.tch.material.dispose();
   } else {
-    const previous = ni;
-    ni = MAXS-1;
-    sold(0,0,0,-.35,type,'A',0,0,false);
-    for (const instances of IM){
-      const matrix = new THREE.Matrix4(), size = new THREE.Vector3();
-      instances.getMatrixAt(MAXS-1,matrix);
-      size.setFromMatrixScale(matrix);
-      if (size.lengthSq() < .00001) continue;
-      const color = new THREE.Color();
-      instances.getColorAt(MAXS-1,color);
-      const mesh = new THREE.Mesh(instances.geometry,M(color.getHex()));
-      matrix.decompose(mesh.position,mesh.quaternion,mesh.scale);
-      model.add(mesh);
-    }
-    ni = previous;
+    // Generate the individual model's own geometry/material colours directly
+    // instead of reading the live instanced mesh's reserved GPU slot.
+    const previous=ni;ni=0;previewCapture=model;
+    try {sold(0,0,0,-.35,type,G.mode==='attack'?'A':'D',0,0,false);}
+    finally {previewCapture=null;ni=previous;}
+    model.traverse(o=>{if(o.isMesh)ownedMaterials.push(o.material);});
+  }
+  if(type==='ladder'){
+    // The army's icon adds the visible rails and rungs absent at tiny
+    // battlefield scale; only the preview, not the simulated unit, changes.
+    const ladder=new THREE.Group();model.add(ladder);ladder.position.set(.20,.03,.025);ladder.rotation.z=-.18;
+    for(const x of [-.075,.075])B(ladder,.035,.58,.035,0xa87537,x,0,0);
+    for(let n=0;n<7;n++)B(ladder,.16,.025,.032,0xd7ad6b,0,.05+n*.075,0);
   }
   const bounds = new THREE.Box3().setFromObject(model);
   const center = bounds.getCenter(new THREE.Vector3());
-  const extent = Math.max(.2,bounds.getSize(new THREE.Vector3()).length()*.56);
-  const camera = new THREE.OrthographicCamera(-extent*1.6,extent*1.6,extent,-extent,.01,30);
-  camera.position.copy(center).add(new THREE.Vector3(2,1,3));
-  camera.lookAt(center);
-  const canvas = document.createElement('canvas');
-  canvas.width = 112; canvas.height = 70;
-  const target = new THREE.WebGLRenderTarget(canvas.width,canvas.height);
-  const pixels = new Uint8Array(canvas.width*canvas.height*4);
-  const prior = R.getRenderTarget();
-  R.setRenderTarget(target); R.render(scene,camera);
-  R.readRenderTargetPixels(target,0,0,canvas.width,canvas.height,pixels);
-  R.setRenderTarget(prior);
-  target.dispose();
-  const ctx = canvas.getContext('2d'), image = ctx.createImageData(canvas.width,canvas.height);
-  const stride = canvas.width*4;
-  for (let row=0; row<canvas.height; row++){
-    const start = (canvas.height-1-row)*stride;
+  const camera = new THREE.OrthographicCamera(-1,1,1,-1,.01,30);
+  camera.position.copy(center).add(new THREE.Vector3(2,1.12,3));
+  camera.lookAt(center);camera.updateMatrixWorld(true);
+  let maxX=0,maxY=0;
+  for(const x of [bounds.min.x,bounds.max.x])for(const y of [bounds.min.y,bounds.max.y])for(const z of [bounds.min.z,bounds.max.z]){
+    const v=new THREE.Vector3(x,y,z).applyMatrix4(camera.matrixWorldInverse);
+    maxX=Math.max(maxX,Math.abs(v.x));maxY=Math.max(maxY,Math.abs(v.y));
+  }
+  const canvas = document.createElement('canvas');canvas.width=224;canvas.height=140;
+  const aspect=canvas.width/canvas.height,extent=Math.max(.05,maxY,maxX/aspect)*1.13;
+  camera.left=-extent*aspect;camera.right=extent*aspect;camera.top=extent;camera.bottom=-extent;camera.updateProjectionMatrix();
+  const target = new THREE.WebGLRenderTarget(canvas.width,canvas.height,{format:THREE.RGBAFormat});
+  const pixels=new Uint8Array(canvas.width*canvas.height*4),prior=R.getRenderTarget(),clear=R.getClearColor(new THREE.Color()).clone(),alpha=R.getClearAlpha();
+  try{
+    R.setRenderTarget(target);R.setClearColor(0x000000,0);R.clear(true,true,true);R.render(scene,camera);
+    R.readRenderTargetPixels(target,0,0,canvas.width,canvas.height,pixels);
+  }finally{
+    R.setRenderTarget(prior);R.setClearColor(clear,alpha);target.dispose();ownedMaterials.forEach(m=>m.dispose());
+  }
+  const ctx=canvas.getContext('2d'),image=ctx.createImageData(canvas.width,canvas.height),stride=canvas.width*4;
+  for(let row=0;row<canvas.height;row++){
+    const start=(canvas.height-1-row)*stride;
     image.data.set(pixels.subarray(start,start+stride),row*stride);
   }
-  ctx.putImageData(image,0,0);
-  unitPreviews.set(type,canvas);
-  return canvas;
+  ctx.putImageData(image,0,0);unitPreviews.set(type,canvas);return canvas;
 }
 
 function warningRange(b,s){
@@ -754,12 +798,12 @@ function renderBattleOrders(panel,s){
       ? t('Hold the grain stores and flock pens. Send reserves when the watch spots raiders.')
       : t('Choose a squad, then click a gold tile near the camp or a defense. Sound the horn when ready.'))
       : s.go ? t('Destroy the {x}. Select a squad to issue orders.', { x: objective }) :
-      t('Choose a unit below, then click or tap a gold tile to place it. Deploy at least one squad, then sound the trumpet to attack the {x}.', { x: objective })}</p>
+      t('Choose a unit, then place it on a marked gold tile. Green confirms placement; red means unavailable. Deploy at least one squad, then sound the trumpet to attack the {x}.', { x: objective })}</p>
     <b id="sgReserve">${t('Army points {n} · {d} squads on field', { n: Math.floor(s.res), d: deployed })}</b>
     ${defending?'<div id="sgRaidDash">'+raidDashboardHTML(s)+'</div>':''}
     <div class="sg-roster" role="group" aria-label="${t('Troops to deploy')}">${unitTypes.map(type =>
       `<button class="sg-unit ${G.tool === type ? 'on' : ''}" type="button" data-t="${type}" aria-pressed="${G.tool === type}" title="${t(T[type].i)}">
-      <canvas width="112" height="70" aria-hidden="true"></canvas><b>${t(T[type].n)}</b><span>${T[type].c} ${t("points")}</span></button>`).join('')}</div>
+      <canvas width="224" height="140" aria-hidden="true"></canvas><b>${t(T[type].n)}</b><span>${T[type].c} ${t("points")}</span></button>`).join('')}</div>
     <small>${selected ? t(selected.i) : t('Select a gold entry tile after choosing a unit.')}</small>
     ${orders}
     <div class="row">${s.go ? `<button data-a="pause">${s.paused ? t('Resume') : t('Pause')}</button><button data-a="speed">${t('Speed ×{n}', { n: G.spd })}</button>
@@ -770,7 +814,7 @@ function renderBattleOrders(panel,s){
       `<button class="go" data-a="launch" ${deployed ? '' : 'disabled'}>${t('Sound the trumpet')}</button>`}
       ${defending ? '' : `<button data-a="retreat">${s.go ? t('Retreat') : t('Return to camp')}</button>`}</div>`;
   panel.querySelectorAll('[data-t] canvas').forEach(canvas => {
-    canvas.getContext('2d').drawImage(unitPreview(canvas.parentElement.dataset.t),0,0);
+    canvas.getContext('2d').drawImage(unitPreview(canvas.parentElement.dataset.t),0,0,canvas.width,canvas.height);
   });
   panel.querySelector(".sg-orders-body").scrollTop = scroll;
   if (focus) panel.querySelector(`[data-t="${focus}"],[data-a="${focus}"]`)?.focus({preventScroll:true});
@@ -851,7 +895,7 @@ R.domElement.addEventListener("pointerdown",e=>{ac();if(AC&&AC.state=="suspended
  if(e.pointerType=="mouse"){ptr.clear();dn={x:e.clientX,y:e.clientY,lx:e.clientX,ly:e.clientY,mv:0,b:e.button,tp:0};return}
  const now=performance.now();ptr.forEach((v,k)=>{if(now-v.t>4000)ptr.delete(k)});ptr.set(e.pointerId,{x:e.clientX,y:e.clientY,t:now});
  if(ptr.size==1)dn={x:e.clientX,y:e.clientY,lx:e.clientX,ly:e.clientY,mv:0,b:0,tp:1};else{if(dn)dn.mv=1;pz0=pd()}});
-addEventListener("pointermove",e=>{if(!running)return;G.hov=ground(e);if(e.pointerType!="mouse"&&ptr.has(e.pointerId))ptr.set(e.pointerId,{x:e.clientX,y:e.clientY,t:performance.now()});
+addEventListener("pointermove",e=>{if(!running)return;G.hov=e.target===R.domElement?ground(e):null;if(e.pointerType!="mouse"&&ptr.has(e.pointerId))ptr.set(e.pointerId,{x:e.clientX,y:e.clientY,t:performance.now()});
  if(ptr.size>=2){const d=pd();if(pz0>0){zoom=Math.max(.45,Math.min(2.2,zoom*d/pz0));proj()}pz0=d;return}
  if(!dn)return;if(Math.hypot(e.clientX-dn.x,e.clientY-dn.y)>(dn.tp?14:6))dn.mv=1;
  if(dn.mv){userMoved=6;const sc=2*CAM.top/document.getElementById("sgStage").clientHeight,dx=e.clientX-dn.lx,dy=e.clientY-dn.ly,rx=Math.sin(yaw),rz=-Math.cos(yaw),fx=-Math.cos(yaw),fz=-Math.sin(yaw);tgt.x+=-dx*rx*sc+dy*fx*sc*1.22;tgt.z+=-dx*rz*sc+dy*fz*sc*1.22}dn.lx=e.clientX;dn.ly=e.clientY});
@@ -869,8 +913,9 @@ $("cn").onclick=()=>{G.cine=!G.cine;syncViewToggles()};
 $("sgRecenter").onclick=()=>{tgt.x=tgt.z=0;zoom=1;focus=null;userMoved=4;proj()};
 $("mt").onclick=()=>{mute=!mute;ac();syncViewToggles()};
 $("pt").onclick=()=>{const hidden=$("siegeOverlay").classList.toggle("panel-closed");$("pt").textContent=hidden?t("Show orders"):t("Hide orders");proj()};
+R.domElement.addEventListener("pointerleave",()=>{G.hov=null;});
 R.domElement.addEventListener("contextmenu",e=>e.preventDefault());
-let toastT=0;function toast(m){const t=$("toast");t.textContent=m;t.style.display="block";toastT=2.8}
+let toastT=0;function toast(m){const t=$("toast");t.textContent=m;t.style.display="block";toastT=2.8;positionDeploymentNotices()}
 function whyBuild(x,y){if(!CUR)return"";if(CUR.gtype[x][y]==2)return"You can’t build on water.";if(CUR.occ[x][y])return"A tree or rock is in the way.";if(CUR.FD[x][y]>=.55)return"The ground is too steep here.";return"Can’t build there."}
 function act([fx,fy],erase){const x=Math.floor(fx),y=Math.floor(fy),s=G.sim;if(x<0||y<0||x>=N||y>=N)return;
  if(!s){let o=G.mine.find(b=>b.x==x&&b.y==y);if(o&&o.dead){G.mine.splice(G.mine.indexOf(o),1);o=null;toast(t("Ruins cleared."));if(erase||G.tool=="erase"){ui();return}}
@@ -886,13 +931,10 @@ function act([fx,fy],erase){const x=Math.floor(fx),y=Math.floor(fy),s=G.sim;if(x
  if(n&&!erase){G.sel=n;G.tool=null;ui();return}if(erase){G.sel=null;ui();return}
  if(G.sel&&G.sel.hp>0&&!T[G.tool]){const q=G.sel;q.hx=x+.5;q.hy=y+.5;if(side=="D")q.st="guard";if(side=="A"){q.adv=false;q.ot=[x,y];q.of=fld(s,x,y)}ui();return}
  const c=T[G.tool];if(!c){toast(t("Pick a troop type from the panel to deploy, or click a squad to give it orders."));return}
- if(Number.isFinite(opts?.muster?.total)){
- const mobile=Math.max(0,opts.muster.total-(s.mode==="defend"?opts.garrisonMen||0:0));
- if((s.hostSent||0)+G.mps>mobile){toast(t("All committed fighting men have been deployed."));return}
- }
- if(s.res<c.c){toast(G.mode=="defend"?t("Not enough troop points yet (${a}). Any remaining reserves mobilise once the watch spots raiders.",{a:"$"+Math.floor(s.res)}):t("Not enough army budget (${a} left).",{a:"$"+Math.floor(s.res)}));return}
+ const issue=deploymentBudgetIssue(s,c);
+ if(issue){toast(issue);return}
  if(!okTile(x,y)){toast(G.mode=="attack"?t("Deploy on a clear gold entry tile."):t("Deploy on a clear gold tile near the camp or a defense."));return}
- const q=mkq(side,G.tool,x+.5,y+.5,G.mps);if(side=="A"){q.adv=false;if(q.t=="archer"&&s.fireAll)q.fire=true}s.sq.push(q);s.hostSent=(s.hostSent||0)+G.mps;s.res-=c.c;ui()}
+ const q=mkq(side,G.tool,x+.5,y+.5,G.mps);if(side=="A"){q.adv=false;if(q.t=="archer"&&s.fireAll)q.fire=true}s.sq.push(q);s.hostSent=(s.hostSent||0)+G.mps;s.res-=c.c;toastT=0;$("toast").style.display="none";ui()}
 const okTile=(x,y)=>{
   const s=G.sim;
   if(!s||s.over||!inG(x,y)||!cellOK(x,y)||!reachOK(x,y)||CUR?.occ[x][y]) return false;
@@ -901,6 +943,46 @@ const okTile=(x,y)=>{
   if(s.mode==="attack") return attackEntry(x,y) && s.pf[x+y*N]<1e9;
   return Math.hypot(x-C,y-C)<=6 || s.bl.some(b=>b.hp>0&&(b.sentry||b.t==="tower")&&Math.hypot(x-b.x,y-b.y)<=4);
 };
+function deploymentBudgetIssue(s,c){
+  if(!s||!c)return t('Select a troop type from the orders.');
+  if(Number.isFinite(opts?.muster?.total)){
+    const mobile=Math.max(0,opts.muster.total-(s.mode==="defend"?opts.garrisonMen||0:0));
+    if((s.hostSent||0)+G.mps>mobile)return t("All committed fighting men have been deployed.");
+  }
+  if(s.res<c.c)return s.mode==="defend"?t("Not enough troop points yet (${a}). Any remaining reserves mobilise once the watch spots raiders.",{a:"$"+Math.floor(s.res)}):t("Not enough army budget (${a} left).",{a:"$"+Math.floor(s.res)});
+  return '';
+}
+function conformDeploymentMesh(mesh,x,y,lift){
+  const key=[fieldRevision,x,y,lift].join(':');if(mesh.userData.surfaceKey===key)return;
+  mesh.userData.surfaceKey=key;mesh.position.set(W(x),0,W(y));
+  const pos=mesh.geometry.attributes.position;
+  for(let i=0;i<pos.count;i++)pos.setY(i,H(mesh.position.x+pos.getX(i),mesh.position.z+pos.getZ(i))+lift);
+  pos.needsUpdate=true;mesh.geometry.computeBoundingSphere();
+}
+function positionDeploymentNotices(){
+  const guide=$('sgDeployGuide'),banner=$('bn'),toastEl=$('toast');
+  if(guide.hidden){banner.style.top='';toastEl.style.top='';return;}
+  let top=Math.ceil(guide.getBoundingClientRect().bottom)+7;
+  if(banner.style.display==='block'){banner.style.top=top+'px';top+=banner.offsetHeight+6;}
+  if(toastEl.style.display==='block')toastEl.style.top=top+'px';
+}
+function updateDeploymentGuide(s,h){
+  const guide=$('sgDeployGuide');
+  // The stage instruction remains visible even when the orders are hidden.
+  const active=!!(s&&!s.over&&s.mode==='attack'&&(!s.go||T[G.tool]));
+  guide.hidden=!active;if(!active)return;
+  const unit=T[G.tool],issue=deploymentBudgetIssue(s,unit);
+  const title=t('Troop placement area');
+  let status=issue||t('Place {unit} on the marked gold tiles.',{unit:t(unit.n)}),validity=issue?'invalid':'neutral';
+  if(h&&unit&&!issue){
+    const x=Math.floor(h[0]),y=Math.floor(h[1]),valid=okTile(x,y);
+    status=valid?t('Place {unit} here.',{unit:t(unit.n)}):t('Choose a marked gold tile.');
+    validity=valid?'valid':'invalid';
+  }
+  if($('sgDeployTitle').textContent!==title)$('sgDeployTitle').textContent=title;
+  if($('sgDeployStatus').textContent!==status)$('sgDeployStatus').textContent=status;
+  if(guide.dataset.validity!==validity)guide.dataset.validity=validity;
+}
 /* ---------- loop ---------- */
 function updateBattleHud(sim){
   const status = $("sgStat"), feed = $("sgLog"), reserve = $("sgReserve");
@@ -952,6 +1034,7 @@ const rdt=Math.min(clk.getDelta(),.05),elapsed=clk.elapsedTime,s=G.sim;if(slowT>
  // range preview: only while placing towers
  rngF.concat(rngL).forEach(m=>m.visible=false);const h=G.hov;hovM.visible=false;
  if(h&&!(s&&s.over)){const x=Math.floor(h[0]),y=Math.floor(h[1]);if(x>=0&&y>=0&&x<N&&y<N){hovM.visible=true;hovM.position.set(W(x),THc(x,y)+.06,W(y));const good=s?(T[G.tool]&&okTile(x,y)):(!S[G.tool]||okBuild(x,y));hovM.material.color.setHex(good?0xffffff:0xdc2626);
+  if(s)hovM.visible=false;
   if(!s&&G.tool=="tower")[[0,WRat(G.tl,x,y),0xffc23a],[1,FR(G.tl),0xe0583a]].forEach(([i,r,c])=>{rngF[i].visible=rngL[i].visible=true;rngF[i].position.set(W(x),THc(x,y)+.08,W(y));rngL[i].position.set(W(x),THc(x,y)+.08,W(y));rngF[i].scale.set(r,1,r);rngL[i].scale.set(r,1,r);rngF[i].material.color.setHex(c);rngL[i].material.color.setHex(c)});}}
  {const tl=(!s&&G.tool=="tower")?G.mine:(s&&G.showW?s.bl:[]);tl.filter(b=>(b.t==="tower"||b.sentry)&&!b.dead&&b.hp>0).slice(0,16).forEach((b,i)=>{
    const rings=[[warningRange(b,s||{}),0xffc23a,.032,.55],[postPower(b)>0?protectiveRange(b):0,0x79d5c0,.045,.63]];
@@ -959,15 +1042,31 @@ const rdt=Math.min(clk.getDelta(),.05),elapsed=clk.elapsedTime,s=G.sim;if(slowT>
  })}
 
  zone.visible=!!(s&&!s.over&&T[G.tool]&&(s.mode==="attack"||!s.go||s.paused||G.hov));
+ deployHover.visible=false;
  if(zone.visible){
-   zm.opacity=s.go?.32:.64+.08*Math.sin(elapsed*3);
-   zone.children.forEach(tile=>{const {x,y}=tile.userData;tile.visible=(s.mode==="attack"||!s.go||s.paused||(Math.floor(h[0])===x&&Math.floor(h[1])===y))&&okTile(x,y)});
+   const issue=deploymentBudgetIssue(s,T[G.tool]);
+   zm.opacity=issue?.36:s.go?.72:.92;
+   zone.children.forEach(tile=>{const {x,y}=tile.userData;tile.visible=(s.mode==="attack"||!s.go||s.paused||(h&&Math.floor(h[0])===x&&Math.floor(h[1])===y))&&okTile(x,y)});
+   if(h){
+     const x=Math.floor(h[0]),y=Math.floor(h[1]);
+     if(inG(x,y)){
+       const good=!issue&&okTile(x,y);
+       conformDeploymentMesh(deployHover,x,y,.145);
+       deployHover.material.map=good?deploymentValid:deploymentInvalid;
+       deployHover.visible=true;
+       deployHover.material.opacity=.95;
+       R.domElement.style.cursor=good?'pointer':'not-allowed';
+     }
+   }
  }
+ if(!deployHover.visible)R.domElement.style.cursor='';
+ updateDeploymentGuide(s,h);
  selM.visible=!!(G.sel&&G.sel.hp>0&&qents.has(G.sel));if(selM.visible)selM.position.set(Wc(G.sel.x),H(Wc(G.sel.x),Wc(G.sel.y))+.07,Wc(G.sel.y));
  arrM.forEach((m,i)=>{const a=s&&s.arr[i];if(!a){m.visible=false;return}m.material=M(a.f?0xff8a2a:0xf5e6b8);const f=k=>{const u=Math.min(1,Math.max(0,k));return[Wc(a.a[0]+(a.b[0]-a.a[0])*u),a.a[2]+(a.b[2]-a.a[2])*u+Math.sin(PI*u)*1.1,Wc(a.a[1]+(a.b[1]-a.a[1])*u)]},k=1-a.l/a.m,p=f(k),q=f(k+.06);m.visible=true;m.position.set(p[0],p[1],p[2]);m.lookAt(q[0],q[1],q[2]);if(a.f&&Math.random()<.5)sp(EMB,p[0],p[1],p[2],0,.1,0,.3,.12,.03,.9,cF,cF2)});
  dsp.forEach((sp,i)=>{const d=s&&s.dust[i];if(!d){sp.visible=false;return}const u=1-d.l/d.m;sp.visible=true;sp.position.set(Wc(d.x),H(Wc(d.x),Wc(d.y))+d.z,Wc(d.y));sp.scale.setScalar(.35+u*.7);sp.material.color.setHex(d.c);sp.material.opacity=.6*(1-u)});
  const rv=$("rv");if(rv&&s){rv.textContent=s.warn==null?t("Troop points {n} (one squad on watch). More muster once a tower spots raiders",{n:"$"+Math.floor(s.res)}):t("Troop points {n} / {cap} (+{rate}/s)",{n:"$"+Math.floor(s.res),cap:(s.cap||CAP),rate:(s.rate||RATE)});$("rvb").style.width=(100*s.res/(s.cap||CAP))+"%"}
  const bn=$("bn");if(s&&s.paused){bn.style.display="block";bn.textContent=t(s.contactPaused?"Raiders have reached the camp — deploy or order troops, then Resume":"Paused — deploy or order troops, then Resume");bn.style.background="#3a2a1c"}else if(s&&s.alert>0){bn.style.display="block";bn.textContent=t("WARNING — RAIDERS SPOTTED! Troops are mustering");bn.style.background="#b8472f"}else bn.style.display="none";
+ positionDeploymentNotices();
  updateBattleHud(s);
 
  R.render(SC,CAM);raf=requestAnimationFrame(loop)}
@@ -1100,14 +1199,8 @@ function useTerrain(key){if(key.indexOf('field')===0)Object.keys(TERRS).forEach(
   delete TERRS[k]}});
  let t=TERRS[key];if(!t){const sd={camp:11,city0:31,city1:47,city2:63,city3:79}[key]||(/field\d+/.test(key)?(seed&1023)*7+5:5);t=TERRS[key]=genTerrain(sd,key);SC.add(t.group)}
  Object.values(TERRS).forEach(o=>o.group.visible=o===t);CUR=t;HG=t.HG;SOFT=t.SOFT;
- zone.children.forEach(tile=>{
-   const positions = tile.geometry.attributes.position;
-   for (let i=0;i<positions.count;i++){
-     positions.setY(i,H(tile.position.x+positions.getX(i),tile.position.z+positions.getZ(i))+.045);
-   }
-   positions.needsUpdate = true;
-   tile.geometry.computeBoundingSphere();
- })}
+ zone.children.forEach(tile=>conformDeploymentMesh(tile,tile.userData.x,tile.userData.y,.10))}
+
 
 addEventListener("resize",()=>{if(running)proj()});
 /* ======================= campaign adapter ============================== */

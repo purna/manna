@@ -664,3 +664,9 @@
  #roleNeeds .need-chips:not(.calm) .need-chip .need-note,#roleNeeds .need-chips.calm .need-chip[data-need-card="defend"] .need-note{padding-inline-start:0}
  #roleNeeds .need-actions button{flex:1 1 auto}
 }
+
+#roleSummary .auto-muster-actions{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-inline-end:auto}
+#roleSummary .auto-muster-actions button{display:inline-flex;align-items:center;gap:7px;padding:7px 12px;font-size:calc(12px * var(--manna-text-scale,1));white-space:normal;text-align:start}
+#roleSummary [data-auto-muster="assign"]{border-color:#d7ac53;background:linear-gradient(#604824,#372715);color:#ffe3a1;font-weight:700}
+#roleSummary .auto-muster-notice{flex:1 0 100%;margin:0;padding:5px 8px;color:#e8d9b9;border-inline-start:2px solid #d7ac53;text-align:start;font-size:calc(11px * var(--manna-text-scale,1))}
+@media(max-width:600px){#roleSummary .auto-muster-actions{width:100%}#roleSummary .auto-muster-actions button{flex:1;justify-content:center}}

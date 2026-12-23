@@ -367,7 +367,7 @@ function syncGrid(){
   const tb = tbRect();
   for (let x=tb.x0;x<tb.x0+TBSIZE.w;x++) for (let z=tb.z0;z<tb.z0+TBSIZE.l;z++)
     if (inMap(x,z) && !kind[x][z]) kind[x][z] = K_TAB;
-  const taken = new Set();
+  const taken = new Set([...decor,...woodNodes,...rockNodes].map(p=>Math.round(p.x)+','+Math.round(p.y)));
   const claim = (x, y, k, l) => {
     const sx = Math.round(x), sy = Math.round(y);
     if(sx<1||sy<1||sx>N-2||sy>N-2)return null;
@@ -376,8 +376,8 @@ function syncGrid(){
       for (let i=-rr;i<=rr;i++) for (let j=-rr;j<=rr;j++){
         if (Math.max(Math.abs(i), Math.abs(j)) !== rr) continue;
         const tx = clamp(sx+i, 1, N-2), ty = clamp(sy+j, 1, N-2);
-        if (!kind[tx][ty] && !taken.has(tx+','+ty) && gtype[tx][ty] !== 2 && (defense?ter[tx][ty]<2:ter[tx][ty]===0)
-          && (defense||Math.hypot(tx-CAMP.x, ty-CAMP.y) < CAMP_RADIUS + 4)){
+        if (!kind[tx][ty] && !taken.has(tx+','+ty) && placementGroundSafe(tx,ty,.65) && (defense||ter[tx][ty]===0)
+          && (defense||Math.hypot(tx-CAMP.x, ty-CAMP.y) < campAutoPlacementRadius()+1)){
           kind[tx][ty] = k; lvl[tx][ty] = l; taken.add(tx+','+ty);
           return [tx, ty];
         }
@@ -390,11 +390,11 @@ function syncGrid(){
     const k = campKinds[st.kind];
     if (!k) continue;
     const cell = claim(st.x, st.y, k, defenseProfile(st)?.level||1);
-    if (cell && st.tribe) tentTribe.set(cell[0]+','+cell[1], st.tribe);
+    if(cell){st.x=cell[0];st.y=cell[1];if(st.tribe)tentTribe.set(cell[0]+','+cell[1],st.tribe);}
   }
   for (const t of campTents){
     const cell = claim(t.x, t.y, K_TENT, 1);
-    if (cell) tentTribe.set(cell[0]+','+cell[1], t.tribe);
+    if(cell){t.x=cell[0];t.y=cell[1];tentTribe.set(cell[0]+','+cell[1],t.tribe);}
   }
 }
 
@@ -415,7 +415,7 @@ const count = () => {
 /* ---- graph grammar: nodes are pieces, rules rewrite the camp graph ---- */
 function grammar(nodes){
   const log = {}, dist = (a,b) => Math.max(Math.abs(a.x-b.x), Math.abs(a.z-b.z));
-  const occ = (x,z) => !inMap(x,z) || !!K(x,z) || nodes.some(n => n.x === x && n.z === z);
+  const occ = (x,z) => !placementGroundSafe(x,z,.7) || !!K(x,z) || nodes.some(n => n.x === x && n.z === z) || [...decor,...woodNodes,...rockNodes].some(p=>Math.hypot(p.x-x,p.y-z)<1);
   const near = (a,t,d) => nodes.filter(n => n !== a && n.t === t && dist(a,n) <= d);
   const rules = [
     ['clan-chief', () => {
@@ -624,7 +624,7 @@ function build(){
   const ts = [];
   const sg = (x,z) => { let s = ""; for (let i=-1;i<=1;i++) for (let j=-1;j<=1;j++) s += K(x+i,z+j) || "-"; return s; };
   for (let x=0;x<N;x++) for (let z=0;z<N;z++) if (kind[x][z] === K_TENT){
-    const d = [0,1,2,3].filter(dd => !K(x+D4[dd][0], z+D4[dd][1]));
+    const d = [0,1,2,3].filter(dd => !K(x+D4[dd][0], z+D4[dd][1]) && placementGroundSafe(x+D4[dd][0],z+D4[dd][1],.25));
     const s = sg(x,z), c = tcache.get(x+","+z);
     const t = { x, z, sig:s, dirs:d.length ? d : [0,1,2,3], cols:[0,1,2,3] };
     if (c && c.sig === s){ t.d = c.d; t.c = c.c; }
@@ -683,7 +683,7 @@ function build(){
   for (const t of ts){
     nodes.push({ t:'tent', x:t.x, z:t.z, d:t.d, c:t.c, sz:lvl[t.x][t.z]||1, g:t.g });
     const [dx,dz] = D4[t.d], x = t.x+dx, z = t.z+dz;
-    if (x>=0 && z>=0 && x<N && z<N && !kind[x][z]) face.set(x+","+z, (face.get(x+","+z)||0)+1);
+    if (placementGroundSafe(x,z,.7) && !kind[x][z] && ![...decor,...woodNodes,...rockNodes].some(p=>Math.hypot(p.x-x,p.y-z)<1)) face.set(x+","+z, (face.get(x+","+z)||0)+1);
   }
   face.forEach((n,k) => { if (n >= 2){ const [x,z] = k.split(',').map(Number); nodes.push({ t:'fire', x, z }); } });
   for (let x=0;x<N;x++) for (let z=0;z<N;z++){
@@ -779,13 +779,13 @@ function build(){
     flags.push({ g:fg, r0:d*PI/2, ph:whash(absTileX(t.x),absTileY(t.z))*6 });
   }
   // ---- fires, hearth stones, sheep folds — example campfire at each hearth
-  for (const f of nodes.filter(q => q.t === 'fire')){
+  for (const f of nodes.filter(q => q.t === 'fire' && placementGroundSafe(q.x,q.z,.7))){
     const parts = buildExampleFire(.26, f.role === 'ring');
     parts.gp.position.set(WT(f.x), gyAt(f.x,f.z), WT(f.z));
     T3.add(parts.gp);
     campFires.push(parts);
   }
-  for (const f of nodes.filter(q => q.t === 'fold')){
+  for (const f of nodes.filter(q => q.t === 'fold' && placementGroundSafe(q.x,q.z,.7))){
     const cx = WT(f.x), cz = WT(f.z);
     for (const [a,b] of D4) box(gB,a?.05:.86,.14,b?.05:.86,0x66763f,cx+a*.42,GROUND_Y+.07,cz+b*.42);
     for (let i=0;i<3;i++) box(gS,.13,.09,.17,0xe8e2d0,cx+(i-1)*.22,GROUND_Y+.1,cz+((i*7)%3-1)*.2,i);

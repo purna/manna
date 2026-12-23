@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 const hud=fs.readFileSync(new URL('../js/game/15-hud.js',import.meta.url),'utf8');
 const survival=fs.readFileSync(new URL('../js/game/11-survival.js',import.meta.url),'utf8');
+const story=vm.runInNewContext(['00-story-data.js','00-story-core.js'].map(f=>fs.readFileSync(new URL('../js/game/'+f,import.meta.url),'utf8')).join('\n')+'\nMannaStory');
 const geography=fs.readFileSync(new URL('../js/journey-geography.js',import.meta.url),'utf8');
 function part(src,a,b){
   const i=src.indexOf(a),j=src.indexOf(b,i);
@@ -22,7 +23,7 @@ function fixture(){
   const halts=[{order:1,station:'first',ax:20,ay:20,name:'HALT-FIRST'},{order:2,ax:30,ay:30,name:'CAMP-NEAREST'},{order:3,ax:31,ay:32,name:'DO-NOT-INFER'},{order:4,station:'later',ax:45,ay:55,name:'HIDDEN-HALT'},{order:5,station:'third',ax:60,ay:60,name:'HALT-THIRD'}];
   const state={visited:new Set([0]),stationVisits:{third:{d:11}},campSites:[{x:30,y:30,d:5}],routeLog:['first','third'],stationIndex:3,day:15,player:{x:59,y:67}};
   const ctx=vm.createContext({
-    window:{devicePixelRatio:2,MANNA_ROUTE:{halts},matchMedia:()=>({matches:false})},state,STATIONS:stations,CAMP:{x:57,y:65},windowGX:0,windowGZ:0,GSIZE:200,
+    MannaStory:story,window:{devicePixelRatio:2,MANNA_ROUTE:{halts},matchMedia:()=>({matches:false})},state,STATIONS:stations,CAMP:{x:57,y:65},windowGX:0,windowGZ:0,GSIZE:200,
     GEO_GRID:Array.from({length:12},()=>Array(12).fill('D')),GEO_CELLS:12,GEO_CELL:10,GEO:{legend:{D:{color:'#ddd'}}},
     ISO_ELEV:{D:2.6},CARTO_WASH:{D:'#e6d3af'},FOES:{foe:{id:'foe'}},foeCamps:[{id:'foe',x:70,y:40}],FOE_CITY_NAME:{},
     haltChronologyAllows:()=>true,MAP_PASSAGES:[],mapPassagePoint:()=>null,namedFoeAvailable:()=>true,foeTargetName:()=> 'VISIBLE-ENCOUNTER',
@@ -35,7 +36,7 @@ function fixture(){
     part(hud,'function isoLabelPlacer(mg,bounds=null){','/* A site is known only')+
     part(hud,'function mapStationReached(i){','/* Tap a pin:')+
     part(hud,'const MAP_ART_FILES=','\nfunction renderMapNavigation')+
-    part(survival,'function journeyAtlasRows(','\nfunction closeAbout()'),ctx);
+    part(survival,'function journeyAtlasLimit(','\nfunction closeAbout()'),ctx);
   return {ctx,state,halts,labels,arcs,rects,images,c,run:s=>vm.runInContext(s,ctx)};
 }
 test('continuous overview has exactly three circular region hotspots and route choices move crossing and wilderness',()=>{
@@ -64,25 +65,30 @@ test('wilderness map ignores inferred progress, future destinations and undiscov
   f.run("mapPurpose='attack';drawMap()");
   assert.equal(f.ctx.mapHotspots.filter(p=>p.kind==='foe').length,1);
 });
-test('full geographic route shows 42 locations without falsely crediting a visit',()=>{
+test('geographic route reveals only the current story timeline without falsely crediting a visit',()=>{
   const f=fixture();
   f.ctx.STATIONS[0].id='shore';f.ctx.STATIONS[2].id='sinai';
   f.state.stationVisits={sinai:{d:11}};
   const pins=f.run('renderJourneyMap()');
-  assert.equal(pins.length,42);
-  assert.deepEqual(Array.from(pins.filter(p=>p.row.reached),p=>p.i),[3,11]);
+  assert.equal(pins.length,12);
+  assert.deepEqual(Array.from(pins.filter(p=>p.row.reached),p=>p.i),[11]);
   assert.ok(pins.every(p=>p.kind==='atlas'&&p.x>=0&&p.x<=f.c.width&&p.y>=0&&p.y<=f.c.height));
-  assert.equal(new Set(pins.map(p=>p.x+','+p.y)).size,42);
+  assert.equal(new Set(pins.map(p=>p.x+','+p.y)).size,12);
   assert.ok(pins.every((p,i)=>pins.slice(0,i).every(q=>Math.hypot(p.x-q.x,p.y-q.y)>p.r+q.r-2)));
   const box={innerHTML:''};f.ctx.box=box;f.run('renderJourneyStations(box,true)');
-  assert.equal((box.innerHTML.match(/data-route-station=/g)||[]).length,42);
-  assert.match(box.innerHTML,/Rameses/);assert.match(box.innerHTML,/Plains of Moab/);
-  assert.equal((box.innerHTML.match(/is-visited/g)||[]).length,2);
+  assert.equal((box.innerHTML.match(/data-route-station=/g)||[]).length,12);
+  assert.match(box.innerHTML,/Rameses/);assert.equal((box.innerHTML.match(/Before the game/g)||[]).length,4);assert.ok(pins.slice(0,4).every(p=>p.row.historical&&!p.row.reached&&!p.row.next));assert.doesNotMatch(box.innerHTML,/Plains of Moab/);
+  assert.equal((box.innerHTML.match(/is-visited/g)||[]).length,1);
   f.run("mapRouteMode='traditional'");
   const alt=f.run('renderJourneyMap()');
   assert.notEqual(alt[3].row.lon,pins[3].row.lon);
-  assert.equal(alt.length,42);
+  assert.equal(alt.length,12);
   assert.equal(f.state.visited.size,1);
+  for(const [day,expected] of [[1,4],[2,4],[4,6],[8,8],[11,11],[14,11],[15,12],[112,14],[113,15],[3276,15],[3277,33],[3360,42]]){
+    f.state.day=day;
+    assert.equal(f.run('journeyAtlasRows().length'),expected,'day '+day);
+    assert.equal(f.run('renderJourneyMap().length'),expected,'pins day '+day);
+  }
 });
 
 test('full canvas geography covers all corners at overview and focused camp/foe zooms',()=>{

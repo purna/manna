@@ -56,5 +56,12 @@
   "{a} of {b} campaign landmarks reached": "הגעתם ל־{a} מתוך {b} אתרי המפתח במסע",
   "Red Sea": "ים סוף",
   "Jordan River": "נהר הירדן",
-  "Illustrative route with modern coastlines from Natural Earth. Game progress is unchanged.": "מסלול להמחשה עם קווי החוף המודרניים של Natural Earth. ההתקדמות במשחק אינה משתנה."
+  "Illustrative route with modern coastlines from Natural Earth. Game progress is unchanged.": "מסלול להמחשה עם קווי החוף המודרניים של Natural Earth. ההתקדמות במשחק אינה משתנה.",
+  "The route reveals locations as the story advances. Only recorded visits are marked as reached.": "המסלול חושף מקומות ככל שהסיפור מתקדם. רק ביקורים מתועדים מסומנים כמקומות שהגעתם אליהם.",
+  "In the story": "בסיפור",
+  "This location appears in the story but has not been visited in your journey.": "מקום זה מופיע בסיפור, אך עדיין לא ביקרתם בו במסע שלכם.",
+  "Journey route so far": "מסלול המסע עד כה",
+  "Before the game": "לפני תחילת המשחק",
+  "The first four stations recount the Exodus before the game begins. Wilderness locations appear as the story advances.": "ארבע התחנות הראשונות מספרות על יציאת מצרים לפני תחילת המשחק. התחנות במדבר נחשפות ככל שהסיפור מתקדם.",
+  "Historical prologue — no game task or reward.": "רקע היסטורי – ללא משימה או פרס במשחק."
 }

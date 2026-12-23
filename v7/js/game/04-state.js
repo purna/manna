@@ -34,7 +34,7 @@ const state = {
 /* The historical food basket starts with finite departure provisions. Keep
    its existing resource ID for saves and gameplay, but track the nonspoiling
    portion independently; all existing expenditures consume provisions first. */
-const DEPARTURE_PROVISIONS = 48;
+const DEPARTURE_PROVISIONS = 12;
 let basketFood = 0;
 Object.defineProperty(state,'manna',{
   enumerable:true, configurable:true,
@@ -149,7 +149,7 @@ function haltChronologyAllows(halt, snapshot = state, day = snapshot.day){
   return day >= MannaStory.byId.get('cloud-departs').day;
 }
 function journeyCampTask(){
-  if (state.day === 1) return {title:'Prepare for the departure',text:'Assign the tribes, secure water and supplies, and keep the households together as Israel leaves Egypt.'};
+  if (state.day === 1) return {title:'Prepare the wilderness camp',text:'Israel has crossed the sea. Assign the tribes, secure water and supplies, and help the households recover.'};
   if (state.day < 8) return {title:'Care for the people',text:'Keep the camp supplied with drinking water, tend the weary and prepare for the next march.'};
   if (state.day < 11) return {title:'Provide for each day',text:sabbathMannaEnabled()?'Assign gathering crews, feed the households and prepare a double portion before the Sabbath.':'Assign gathering crews and feed the households each day.'};
   if (state.day < 15) return {title:'Protect and strengthen the camp',text:'Keep the water stores stocked, set a watch and attend to the needs of the tribes.'};
@@ -213,7 +213,7 @@ function marchCampDaily(){
 function stationRequirements(index = state.trial ? state.stationIndex : state.visited.size){
   const tier = Math.floor((yearOfMonth()-1)/6);
   return {
-    manna: 16 + index*3 + tier*2,
+    manna: !mannaEnabled() ? dailyQuota() : 16 + index*3 + tier*2,
     water: 18 + index*3 + tier*2,
     faith: 40 + index*3 + tier*2
   };
@@ -315,7 +315,7 @@ function resetState(){
   state.sick = 0;
   camX = 0; camY = 0;
   revealAround(CAMP.x, CAMP.y, 6);
-  say(t('Year 1, Month {m} ({d}/12). Prepare the people to leave Egypt.', { m: monthName(), d: monthOfYear() }));
+  say(t('Year 1, Month {m} ({d}/12). Israel has crossed the sea. Prepare the wilderness camp.', { m: monthName(), d: monthOfYear() }));
   setSpeed(1);
   updateHud(true);
   if (!state.sharedJourney) saveGame();

@@ -10,7 +10,7 @@ const tribeStart = core.indexOf('const TRIBES =');
 const tribes = core.slice(tribeStart, core.indexOf('\n];', tribeStart) + 3);
 const quarters = core.match(/^const QUARTER_DIRS = .*$/m)[0];
 const court = world.slice(world.indexOf('const TBSIZE'), world.indexOf('/* Dune stamps:'));
-const tent = world.slice(world.indexOf('function planStartingTents'), world.indexOf('function buildDecor'));
+const tent = world.slice(world.indexOf('function campAutoPlacementRadius'), world.indexOf('function buildDecor'));
 
 const sandbox = vm.createContext({});
 vm.runInContext(`

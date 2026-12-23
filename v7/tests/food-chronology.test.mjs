@@ -13,15 +13,25 @@ function fixture(){
   return {state,run};
 }
 test('first seven days ration finite provisions without manna or Sabbath yields or spoilage',()=>{
-  const {state,run}=fixture();assert.equal(state.manna,48);
-  for(let day=1;day<=7;day++){state.day=day;assert.equal(run('mannaEnabled()'),false);assert.equal(run('musterDayInfo().sixth || musterDayInfo().sabbath'),false);assert.equal(run('mannaCrewHarvest(10)'),0);state.manna-=run('dailyQuota()');assert.equal(run('spoilBasketFood()'),0);assert.equal(state.departureProvisions,state.manna);}
-  assert.equal(state.manna,27);assert.equal(run('foodLabel()'),'Provisions');
+  const {state,run}=fixture();assert.equal(state.manna,12);
+  for(let day=1;day<=7;day++){state.day=day;assert.equal(run('mannaEnabled()'),false);assert.equal(run('musterDayInfo().sixth || musterDayInfo().sabbath'),false);assert.equal(run('mannaCrewHarvest(10)'),0);assert.equal(run('foodCrewHarvest(10)'),day<=3?3:2);state.manna+=run('foodCrewHarvest(state.day<=3?6:5)');state.manna-=run('dailyQuota()');assert.equal(run('spoilBasketFood()'),0);assert.equal(state.departureProvisions,state.manna);}
+  assert.equal(state.manna,1);assert.equal(run('foodLabel()'),'Provisions');
 });
 test('manna and Sabbath gates require actual acknowledgement; leftover provisions survive',()=>{
   const {state,run}=fixture();state.day=8;state.manna=12;state.story.completed.manna={acknowledged:false};assert.equal(run('mannaCrewHarvest(3)'),0);state.story.completed.manna.acknowledged=true;assert.equal(run('mannaCrewHarvest(3)'),3);state.manna+=7;state.manna-=3;assert.equal(state.departureProvisions,9);assert.equal(run('spoilBasketFood()'),7);assert.equal(state.manna,9);assert.equal(state.departureProvisions,9);assert.equal(run('foodLabel()'),'Manna');
   state.day=13;assert.equal(run('mannaCrewHarvest(3)'),3);state.story.completed['sabbath-manna']={acknowledged:true};assert.equal(run('mannaCrewHarvest(3)'),6); state.day=14;assert.equal(run('mannaCrewHarvest(3)'),0);
 });
 test('snapshot, save field, standalone trial and reload maintain protected stock rather than granting it again',()=>{
-  const {state,run}=fixture();state.manna-=21;const snap=JSON.parse(JSON.stringify(state));state.trial={};state.manna=4;state.departureProvisions=0;assert.equal(run('mannaEnabled()'),true);Object.assign(state,snap);assert.equal(state.manna,27);assert.equal(state.departureProvisions,27);assert.equal(run('mannaEnabled()'),false);
+  const {state,run}=fixture();state.manna-=6;const snap=JSON.parse(JSON.stringify(state));state.trial={};state.manna=4;state.departureProvisions=0;assert.equal(run('mannaEnabled()'),true);Object.assign(state,snap);assert.equal(state.manna,6);assert.equal(state.departureProvisions,6);assert.equal(run('mannaEnabled()'),false);
   const save=read('12-save');assert.match(save,/departureProvisions:state\.departureProvisions/);const block=save.slice(save.indexOf('const legacyProvisionFloor'),save.indexOf('state.waterskin = data.waterskin'));run('const data='+JSON.stringify({manna:0,departureProvisions:0})+';'+block);assert.equal(state.manna,0);assert.equal(state.departureProvisions,0);
+});
+
+test('more provision crews increase food at a rising labour cost until the scarce daily ceiling',()=>{
+ const {state,run}=fixture();
+ assert.deepEqual([0,3,6,9,12,15,18].map(n=>run('foodCrewHarvest('+n+')')),[0,1,2,3,4,5,5]);
+ state.day=4;
+ assert.deepEqual([0,5,10,15,20,25].map(n=>run('foodCrewHarvest('+n+')')),[0,1,2,3,4,4]);
+ assert.equal(run('mannaCrewHarvest(25)'),0);
+ state.day=8;state.story.completed.manna={acknowledged:true};
+ assert.equal(run('foodCrewHarvest(5)'),5,'manna requires one crew per ration rather than five');
 });

@@ -50,15 +50,15 @@ function yearOfMonth(d = state.day){ return Math.min(TOTAL_YEARS, Math.floor((d-
 function monthOfYear(d = state.day){ return Math.floor((d-1)/DAYS_PER_MONTH) % MONTHS_PER_YEAR + 1; }
 function dayOfMonth(d = state.day){ return ((d-1) % DAYS_PER_MONTH) + 1; }
 function monthName(d = state.day){ return MONTH_NAMES[monthOfYear(d)-1]; }
-function currentQuota(){
+function currentQuota(day=state.day){
   // The week's (month's) quota. Dusk consumes a daily portion of it.
-  return QUOTA + Math.floor((yearOfMonth()-1)/4)*2;
+  return QUOTA + Math.floor((yearOfMonth(day)-1)/4)*2;
 }
-function dailyQuota(){
-  return Math.max(3, Math.round(currentQuota()/DAYS_PER_MONTH));
+function dailyQuota(day=state.day){
+  return Math.max(3, Math.round(currentQuota(day)/DAYS_PER_MONTH));
 }
-function dailyWaterNeed(){
-  const weekly = 30 + Math.floor((yearOfMonth()-1)/5)*2;
+function dailyWaterNeed(day=state.day){
+  const weekly = 30 + Math.floor((yearOfMonth(day)-1)/5)*2;
   return Math.max(4, Math.round(weekly/DAYS_PER_MONTH));
 }
 
@@ -367,11 +367,11 @@ const HEBREW_NAMES = [
 ];
 
 const TUTORIAL_STEPS = [
-  { title:'Assign manna crews', text:'At morning muster, assign enough manna crews to feed the camp by dusk.' },
+  { title:'Assign food crews', text:'Forage for scarce provisions until manna arrives. At morning assignments, select food crews to help feed the camp by dusk.' },
   { title:'Assign water crews', text:'Water crews draw from the local source. When it runs dry, move camp or ask God for water.' },
   { title:'Lead the camp', text:'Open the Camp panel with C. Review the tribes, counsel murmurers with E, and discipline hoarders.' },
-  { title:'Follow the pillar', text:'The compass points to the next station. Approach the pillar to hear its story; the camp must have enough manna, water and faith.' },
-  { title:'Prepare defenses', text:'Build sentry posts from Camp → Build before the night raids. Sentries damage raiders; watchtowers hit harder.' },
+  { title:'Follow the pillar', text:'The compass points to the next station. Approach the pillar to hear its story; the camp must have enough food, water and faith.' },
+  { title:'Prepare defenses', text:'Assign Watch crews before placing sentry posts from Defend. Each Watch crew allows one sentry post; watchtowers require materials.' },
   { title:'Read the monthly report', text:'Every seven days the month ends. Review successes, failures, who to punish, and what to fix next.' }
 ];
 
@@ -438,7 +438,7 @@ function seedTribeStats(){
   return out;
 }
 /* Crew capacity follows the tribe's living numbers: the larger the tribe,
-   the more crews it may field — one crew per ~18,000 souls, 1..5. The
+   the more crews it may field — one crew per ~18,000 souls, 1..8. The
    current population (state.tribeStats) is used so a tribe that grows
    through the year earns more hands, and one wasted by sickness or unrest
    loses them. Levi is excluded from watch crews only (canAssignRole). */
@@ -446,7 +446,7 @@ function tribeCrewCap(name){
   const tribe = TRIBES.find(t => t.name === name);
   if (!tribe) return 1;
   const pop = (typeof state !== 'undefined' && state?.tribeStats?.[name]?.population) ?? tribe.population;
-  return Math.max(1, Math.min(5, Math.round(pop / 18000)));
+  return Math.max(1, Math.min(8, Math.round(pop / 18000)));
 }
 
 // Levi is set apart for service at the tabernacle and was excluded from the
@@ -456,9 +456,9 @@ function canAssignRole(tribeName, roleId){
   return true;
 }
 
-function musterDayInfo(){
-  const day = state.day % 7;
-  return { day, sabbath: sabbathMannaEnabled() && day === 0, sixth: sabbathMannaEnabled() && day === 6 };
+function musterDayInfo(snapshot=state){
+  const day = snapshot.day % 7;
+  return { day, sabbath: sabbathMannaEnabled(snapshot) && day === 0, sixth: sabbathMannaEnabled(snapshot) && day === 6 };
 }
 
 // Only finite survival resources justify a resource-driven camp move.
@@ -491,8 +491,9 @@ function musterNeeds(){
   const mannaCap = TRIBES.reduce((sum,tribe) => sum + (canAssignRole(tribe.name,'manna') ? tribeCrewCap(tribe.name) : 0),0);
   let mannaCrews = 0;
   const delivered = state.crewHarvest?.day === state.day && !state.trial;
-  if (mannaEnabled() && foodShort > 0 && !sabbath && !delivered){
-    while (totals.manna + mannaCrews < mannaCap && state.manna + mannaCrewHarvest(totals.manna + mannaCrews) < quota) mannaCrews++;
+  if (foodShort > 0 && !sabbath && !delivered){
+    const limit=mannaEnabled()?mannaCap:Math.min(mannaCap,provisionsForageLimit()*provisionsForageCrewCost());
+    while (totals.manna + mannaCrews < limit && state.manna + foodCrewHarvest(totals.manna + mannaCrews) < quota) mannaCrews++;
   }
   const foodNote = t('{assigned} manna crews · {gathered} expected + {stored} stored = {total}/{target} manna by dusk', {
     assigned:totals.manna, gathered:contributions.manna + contributions.householdManna, stored:state.manna,
@@ -502,7 +503,7 @@ function musterNeeds(){
     id:'manna', label: sabbath ? t('Sabbath') : (sixth ? t('Sabbath table ×2') : t('Food')),
     text: foodShort > 0 ? foodSentence('{n} manna short of tonight’s table','{n} provisions short of tonight’s table', { n: foodShort })
       : t('the table is set'),
-    note: !mannaEnabled() ? t('The camp lives on finite departure provisions until manna is introduced.')
+    note: !mannaEnabled() ? t('Foraging needs {c} crews per ration, up to {n} rations today. More food means fewer crews for other duties.',{c:provisionsForageCrewCost(),n:provisionsForageLimit()})
       : sabbath ? (foodShort > 0 ? foodNote+' · ' : '')+t('no manna falls today')
       : (foodShort > 0 ? foodNote+' · ' : '')+t('Manna is renewed each gathering day; assign crews to collect it.'),
     crews: mannaCrews,
@@ -554,7 +555,7 @@ function musterNeeds(){
   const storeT = state.defenseStore?.tower || 0, storeS = state.defenseStore?.sentry || 0;
   const storedDefenses = storeT + storeS;
   const readyNow = defenseBuildAvailability(state);
-  const readyAfter = defenseBuildAvailability({wood:(state.wood||0)+contributions.wood,stone:(state.stone||0)+contributions.stone});
+  const readyAfter = defenseBuildAvailability({wood:(state.wood||0)+contributions.wood,stone:(state.stone||0)+contributions.stone},typeof projectedWatchDuty==='function'?projectedWatchDuty():state.watchDuty);
   const names = list => list.map(k=>t(BUILD_LABELS[k])).join(' · ');
   needs.push({
     id:'defend', label:t('Camp defenses'),
@@ -657,27 +658,37 @@ function haltNearCamp(r = 12){
   const ax = CAMP.x + windowGX*GSIZE, ay = CAMP.y + windowGZ*GSIZE;
   let best = null, bd = 1e9;
   for (const h of halts){
+    if (!state.trial && h.order<=3) continue; // Egypt is historical only
     if (!haltChronologyAllows(h)) continue;
     const d = Math.hypot(h.ax-ax, h.ay-ay);
     if (d < bd){ bd = d; best = h; }
   }
-  return bd <= r ? best : null;
+  return bd <= r ? (!state.trial && best?.order===4?{...best,name:'The Red Sea Shore'}:best) : null;
 }
 function availableCampResource(kind){
   const supply = localCampSupply();
   return supply ? supply[kind] : Infinity;
 }
-function mannaCrewHarvest(crews){
-  if (!mannaEnabled()) return 0;
-  const { sabbath, sixth } = musterDayInfo();
+function mannaCrewHarvest(crews,snapshot=state){
+  if (!mannaEnabled(snapshot)) return 0;
+  const { sabbath, sixth } = musterDayInfo(snapshot);
   // A crew provides one unit at normal yield; Sabbath rules and court modifiers remain.
   const base = sabbath ? 0 : Math.round(crews * (sixth ? 2 : 1));
   return base ? Math.max(1,Math.round(base * (state.harvestMod || 1))) : 0;
 }
 
-function laborYields(totals = laborTotals()){
+// Scarce ordinary food is a gameplay abstraction, not manna. The same
+// per-day receipt bounds it across relocation, reload and revising plans.
+function provisionsForageLimit(snapshot=state){
+  return mannaEnabled(snapshot)?0:snapshot.day<=3?5:4;
+}
+function provisionsForageCrewCost(snapshot=state){return snapshot.day<=3?3:5;}
+function foodCrewHarvest(crews,snapshot=state){
+  return mannaEnabled(snapshot)?mannaCrewHarvest(crews,snapshot):Math.min(provisionsForageLimit(snapshot),Math.max(0,Math.floor((crews||0)/provisionsForageCrewCost(snapshot))));
+}
+function laborYields(totals = laborTotals(),snapshot=state){
   return {
-    manna:mannaCrewHarvest(totals.manna),
+    manna:foodCrewHarvest(totals.manna,snapshot),
     water: Math.min(availableCampResource("water"),Math.round(totals.water)),
     wood: Math.min(availableCampResource("wood"),totals.wood || 0),
     stone: Math.min(availableCampResource("stone"),totals.stone || 0),
@@ -786,6 +797,14 @@ function pickTribe(){
 const BUILD_COSTS = { tent:{ wood:5, wool:2 }, pen:{ wood:4 }, granary:{ wood:6 }, sentry:{}, tower:{ wood:6 }, fell:{ wood:0, stone:0 }, rock:{ wood:0, stone:0 } };
 const BUILD_LABELS = { tent:'Tent', pen:'Flock pen', granary:'Grain store', sentry:'Sentry post', tower:'Watchtower', fell:'Fell tree', rock:'Collect rocks' };
 const CAMP_RADIUS = 11;
+function campPopulationRatio(){
+  if(typeof state==='undefined'||state.trial||!state.tribeStats)return 1;
+  const initial=TRIBES.reduce((n,tr)=>n+tr.population,0);
+  const now=TRIBES.reduce((n,tr)=>n+(Number(state.tribeStats[tr.name]?.population)||0),0);
+  return Math.max(1,now/Math.max(1,initial));
+}
+function campRaidPerimeter(){return Math.min(19,Math.round(8*Math.sqrt(campPopulationRatio())));}
+
 
 /* Tribal quarters: where each tribe pitches its tents around the Tabernacle,
    following Numbers 2 — Judah's host east, Reuben's south, Ephraim/Joseph's

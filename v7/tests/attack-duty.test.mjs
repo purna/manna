@@ -89,7 +89,7 @@ test('companies are whole 100 men, saved partial men round down, and trial detac
  assert.equal(f.s.watchOrder.byTribe.Judah,278); // no rewrite of historical data
  f.run('openMusterModal({kind:"defend",title:"Set the watch"})');
  assert.match(f.nodes.musterRows.innerHTML,/max="18" step="1" value="2"/);
- assert.match(f.nodes.musterRows.innerHTML,/Available: 18 companies · 1,800 men/);
+ assert.match(f.nodes.musterRows.innerHTML,/Available: 18 clans/);
  f.run('setMusterRow("Judah",2.9)');assert.equal(f.run('musterDraft.Judah'),200);
  f.run('musterQuickFill("all")');assert.equal(f.run('musterDraftTotal(musterDraft)'),2700);
  f.run('musterQuickFill("even")');assert.equal(f.run('musterDraftTotal(musterDraft)'),1300);

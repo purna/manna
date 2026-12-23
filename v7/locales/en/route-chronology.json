@@ -1,6 +1,4 @@
 {
-  "Prepare for the departure": "Prepare for the departure",
-  "Assign the tribes, secure water and supplies, and keep the households together as Israel leaves Egypt.": "Assign the tribes, secure water and supplies, and keep the households together as Israel leaves Egypt.",
   "Care for the people": "Care for the people",
   "Keep the camp supplied with drinking water, tend the weary and prepare for the next march.": "Keep the camp supplied with drinking water, tend the weary and prepare for the next march.",
   "Provide for each day": "Provide for each day",
@@ -14,5 +12,7 @@
   "Work within the camp": "Work within the camp",
   "Moses’ task for the camp": "Moses’ task for the camp",
   "Year {y}, Month {m} ({d}/12) begins. Today’s task: {next}.": "Year {y}, Month {m} ({d}/12) begins. Today’s task: {next}.",
-  "Year 1, Month {m} ({d}/12). Prepare the people to leave Egypt.": "Year 1, Month {m} ({d}/12). Prepare the people to leave Egypt."
+  "Prepare the wilderness camp": "Prepare the wilderness camp",
+  "Israel has crossed the sea. Assign the tribes, secure water and supplies, and help the households recover.": "Israel has crossed the sea. Assign the tribes, secure water and supplies, and help the households recover.",
+  "Year 1, Month {m} ({d}/12). Israel has crossed the sea. Prepare the wilderness camp.": "Year 1, Month {m} ({d}/12). Israel has crossed the sea. Prepare the wilderness camp."
 }

@@ -216,7 +216,6 @@
   "Grain and flocks secured": "الحبوب والقطعان محمية",
   "Raid waves": "موجات الغارات",
   "Staffed posts": "مواقع مأهولة بالحرس",
-  "Stationed companies": "السرايا المتمركزة",
   "Reserve points": "نقاط الاحتياطي",
   "Ruins / damaged": "دمرت/تلفت",
   "Warning lead": "وقت الإنذار المسبق",
@@ -255,5 +254,6 @@
   "Place {unit} on the marked gold tiles.": "ضع {unit} على المربعات الذهبية المحددة.",
   "Place {unit} here.": "ضع {unit} هنا.",
   "Choose a marked gold tile.": "اختر مربعًا ذهبيًا محددًا.",
-  "Choose a unit, then place it on a marked gold tile. Green confirms placement; red means unavailable. Deploy at least one squad, then sound the trumpet to attack the {x}.": "اختر وحدة وضعها على مربع ذهبي محدد. الأخضر يعني أن النشر ممكن، والأحمر يعني أنه غير متاح. انشر فرقة واحدة على الأقل، ثم انفخ في البوق لمهاجمة {x}."
+  "Choose a unit, then place it on a marked gold tile. Green confirms placement; red means unavailable. Deploy at least one squad, then sound the trumpet to attack the {x}.": "اختر وحدة وضعها على مربع ذهبي محدد. الأخضر يعني أن النشر ممكن، والأحمر يعني أنه غير متاح. انشر فرقة واحدة على الأقل، ثم انفخ في البوق لمهاجمة {x}.",
+  "Stationed clans": "العشائر المتمركزة"
 }

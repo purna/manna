@@ -13,5 +13,12 @@
   "No crew move would increase this resource without putting food or water at risk. Check the local supply and tribe contributions.": "No crew move would increase this resource without putting food or water at risk. Check the local supply and tribe contributions.",
   "Today’s crew deliveries are complete. Choose a priority at the next morning muster.": "Today’s crew deliveries are complete. Choose a priority at the next morning muster.",
   "Preview one crew change at a time. Camp and watch crews stay in place.": "Preview one crew change at a time. Camp and watch crews stay in place.",
-  "Crew change applied. Begin the day to use this plan.": "Crew change applied. Begin the day to use this plan."
+  "Crew change applied. Begin the day to use this plan.": "Crew change applied. Begin the day to use this plan.",
+  "Auto assign": "Auto assign",
+  "Undo auto assign": "Undo auto assign",
+  "Previous crew plan restored.": "Previous crew plan restored.",
+  "Crew plan prepared for tomorrow.": "Crew plan prepared for tomorrow.",
+  "Crew plan prepared for today.": "Crew plan prepared for today.",
+  "Some essential supplies are still short. Review camp needs.": "Some essential supplies are still short. Review camp needs.",
+  "Review or adjust the plan before confirming.": "Review or adjust the plan before confirming."
 }

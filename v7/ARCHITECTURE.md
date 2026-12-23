@@ -160,3 +160,21 @@ Arabic (`ar`) reuses the RTL layout and has a bundled Noto Sans Arabic font. The
 - The day harvest receipt saves confirmed crew counts and start hour. The gathering visualization reads only this receipt and recorded totals; its figures have no impact on resources or population. Restored daily display values use the ledger rather than recreating any delivery.
 
 - Remote defenses keep world positions across window changes and saves; the tactical camp board includes only posts physically inside its 28-tile field. The warning system tests real distance against staffed level-dependent radii, including distant outposts.
+
+### Terrain-safe placements and chronological geography
+
+The shared placement ground predicate checks water, elevation continuity, rocky tiles and dunes across each object footprint. Automatic placement, camp grammar, build validation, and map-window redraw use the same rule. Journey geography remains offline; its itinerary is disclosed as a chronological prefix of the Numbers 33 locations using existing story-event dates. Undated wilderness halts are disclosed together at the return to Kadesh rather than assigning fabricated dates. Recorded visits remain independent of story dates.
+
+- The geographic itinerary separates historical stations 1–4 from actual gameplay visits; the prefix always contains at least four historical records. The existing shore landmark is a post-crossing recovery objective, not a requirement to replay the crossing.
+
+- Auto muster builds a separate deterministic draft from crew caps, current finite sources and the existing household/material contribution functions. Future-day forecasting uses a planning snapshot and leaves the game date and delivery receipt unchanged.
+
+- The existing food resource ID (manna) is retained in saves. foodCrewHarvest selects capped provisions or genuine manna according to the narrative gate; pre-manna collections join protected provisions and never spawn manna pickups.
+
+- Clan is player-facing terminology only: COMPANY_SIZE and the save/defense staffing arithmetic remain unchanged.
+
+- remainingNewDefenseSlots centralizes free-sentry staffing limits for toolbox, construction forecasts, preview and final confirmation. Existing paid redeployment bypasses new construction limits.
+
+- Defense capacity is a population-scaled bound; actual new sentries and upgrades are additionally gated by confirmed crew requirements. A post with partial staffing has the effective detection and strength of its supported level. Upgraded local posts retain a standing clan and muster additional clans into field squads; remote posts rally at the edge without duplicating reserves.
+
+- Defense dock tabs/fold are transient UI state in 10-muster.js, wired in 17-overlays.js. A ResizeObserver tracks the stage navigation clearance, CSS hides the dock while an armed tool/placement preview is visible on mobile, and one panel body owns all scrolling. HUD collapse reuses its saved preference and controls both survival and collection cards.

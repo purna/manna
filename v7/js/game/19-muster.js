@@ -52,7 +52,7 @@ function companyHostLabel(men){
   const n=Math.floor(Math.max(0,men)/COMPANY_SIZE);
   return men%COMPANY_SIZE
     ? t('{m} fighting men (including trial detachments)',{m:men.toLocaleString()})
-    : t(n===1?'{n} company · {m} men':'{n} companies · {m} men',{n:n.toLocaleString(),m:men.toLocaleString()});
+    : t(n===1?'{n} clan':'{n} clans',{n:n.toLocaleString()});
 }
 function quantizeMusterMen(name,value,kind='defend'){
   const unit=musterUnitSize(name,kind);
@@ -158,7 +158,7 @@ function openMusterModal(cfg){
   musterDraft = musterDraftFor(musterState.kind, musterState.foe);
   $('musterTitle').textContent = t(musterState.title);
   $('musterKicker').textContent = t(musterState.kicker);
-  $('musterIntro').innerHTML = t(musterState.intro)+' '+t('Choose companies of 100 fighting men. Watch crews are daily duties; tactical squads represent battlefield units.');
+  $('musterIntro').innerHTML = t(musterState.intro)+' '+t('Choose clans from the tribes. Watch crews are daily duties; tactical squads represent battlefield units.');
   $('musterGoLabel').textContent = t(musterState.goLabel);
   renderMusterRows();
   updateMusterSummary();
@@ -182,7 +182,7 @@ function openSetWatch(){
     title: 'Set the watch',
     kicker: 'Defend · the camp of Israel',
     goLabel: 'Set the watch',
-    intro: t('The camp is quiet, but the watch never sleeps. Choose how many companies from each tribe stand ready against the night raiders; these troops will be ready to deploy when raiders reach the camp.'),
+    intro: t('The camp is quiet, but the watch never sleeps. Choose how many clans from each tribe stand ready against the night raiders; these troops will be ready to deploy when raiders reach the camp.'),
     onConfirm(muster){
       say(t('The watch is set: {host} stand tribe by tribe against the raiders.', { host: companyHostLabel(muster.total) }));
       saveGame();
@@ -241,7 +241,7 @@ function renderMusterRows(){
     const unit=musterUnitSize(tribe.name,musterState?.kind);
     const raw=tribeFightingMen(tribe.name,musterState?.kind);
     if (!cap && tribe.name !== 'Levi'){
-      return `<div class="muster-row exempt"><span class="mr-id">${tribeBadge(tribe.name,22)}<div class="mr-name">${t(tribe.name)}<small>${t(raw>0?'Fewer than 100 fighting men remain — no complete company':musterState?.kind==='attack'?'No Watch crews assigned or no remaining fighting men':'No remaining fighting men')}</small></div></span><span class="mr-exempt">0</span></div>`;
+      return `<div class="muster-row exempt"><span class="mr-id">${tribeBadge(tribe.name,22)}<div class="mr-name">${t(tribe.name)}<small>${t(raw>0?'Not enough fighters remain to form a clan':musterState?.kind==='attack'?'No Watch crews assigned or no remaining fighting men':'No remaining fighting men')}</small></div></span><span class="mr-exempt">0</span></div>`;
     }
     if (!cap){
       return `<div class="muster-row exempt" title="Numbers 1:47-49">` +
@@ -253,9 +253,9 @@ function renderMusterRows(){
     return `<div class="muster-row" data-tribe="${tribe.name}">` +
       `<span class="mr-id">${tribeBadge(tribe.name, 22)}<div class="mr-name">${t(tribe.name)}<small>${duty}${t('Available: {host}',{host:unitTitle})}</small></div></span>` +
       `<span class="mr-step">` +
-        `<button type="button" data-muster-step="-1" data-muster-tribe="${tribe.name}" aria-label="${t('Fewer companies of {tribe}',{tribe:t(tribe.name)})}">&#8722;</button>` +
-        `<input type="number" inputmode="numeric" min="0" max="${cap}" step="1" value="${Math.floor((musterDraft[tribe.name]||0)/unit)}" data-muster-input="${tribe.name}" aria-label="${t('Companies of {tribe}',{tribe:t(tribe.name)})}">` +
-        `<button type="button" data-muster-step="1" data-muster-tribe="${tribe.name}" aria-label="${t('More companies of {tribe}',{tribe:t(tribe.name)})}">&#43;</button>` +
+        `<button type="button" data-muster-step="-1" data-muster-tribe="${tribe.name}" aria-label="${t('Fewer clans of {tribe}',{tribe:t(tribe.name)})}">&#8722;</button>` +
+        `<input type="number" inputmode="numeric" min="0" max="${cap}" step="1" value="${Math.floor((musterDraft[tribe.name]||0)/unit)}" data-muster-input="${tribe.name}" aria-label="${t('Clans of {tribe}',{tribe:t(tribe.name)})}">` +
+        `<button type="button" data-muster-step="1" data-muster-tribe="${tribe.name}" aria-label="${t('More clans of {tribe}',{tribe:t(tribe.name)})}">&#43;</button>` +
       `</span></div>`;
   }).join('');
 }
@@ -275,7 +275,7 @@ function updateMusterSummary(){
   if(kind!=='attack'&&typeof campDefenseGarrison==='function')chips.push(`<div><b>${t('Already stationed at camp posts')}</b>${companyHostLabel(campDefenseGarrison().total)}</div>`);
   if(kind==='attack'&&!state.trial){
     chips.push(`<div><b>${t('Assigned Watch crews')}</b>${companyHostLabel(musterPoolTotal('attack'))}</div>`);
-    if(!musterPoolTotal('attack'))chips.push(`<div>${t('Assign enough Watch crews at morning muster for at least one full company of 100 men.')}</div>`);
+    if(!musterPoolTotal('attack'))chips.push(`<div>${t('Assign enough Watch crews in the morning to form at least one clan.')}</div>`);
     if(sabbathAttackRestricted(musterState.foe))chips.push(`<div><b>${t('Sabbath warning')}</b>${t('A voluntary attack on the Sabbath costs up to 20 morale and 12 health points per tribe and causes illness in up to 4 additional camp members. Defending the camp remains permitted.')}</div>`);
   }
   let goDisabled = total <= 0&&kind!=='defend';
@@ -284,7 +284,7 @@ function updateMusterSummary(){
   if (kind === 'attack' && musterState.foe){
     const foe = musterState.foe;
     const shortfall = foe.required - total;
-    chips.push(`<div><b>${t("The foe")}</b>${t(foe.scripture)} · ${t("{n} men needed · {c} companies required", { n: foe.required.toLocaleString(),c:Math.ceil(foe.required/COMPANY_SIZE).toLocaleString() })}</div>`);
+    chips.push(`<div><b>${t("The foe")}</b>${t(foe.scripture)} · ${t("{c} clans required", {c:Math.ceil(foe.required/COMPANY_SIZE).toLocaleString() })}</div>`);
     if (total > 0){
       const pct = Math.round(battleChance(foe, musterState.withStaff, total) * 100);
       chips.push(`<div><b>${t("Odds")}</b>${pct}%${shortfall > 0 ? t(" · {n} men short", { n: shortfall.toLocaleString() }) : t(" · the host is matched")}</div>`);

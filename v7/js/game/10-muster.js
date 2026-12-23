@@ -3,6 +3,7 @@ let musterCopyFrom = null;
 let musterView = 'overview'; // 'overview' or a tribe name
 let musterTribeTab = 'work';
 let musterOverviewTab = 'tribes';
+let autoMusterUndo = null, autoMusterNotice = '';
 let musterStoresView = 'forecast';
 let musterHistoryRange = 'days';
 let musterPriority = '';
@@ -75,13 +76,25 @@ const CONSTRUCTION_MATERIALS = [...BUILD_MATERIALS,'wool'];
 const CAMP_BUILDINGS = ['tent','pen','granary','sentry','tower'];
 
 const TRIBE_RESOURCES = ['manna','water','wood','stone','wool'];
-function mannaCrewLocked(){return !mannaEnabled() || musterDayInfo().sabbath;}
+function musterAssignmentSnapshot(){return !state.trial&&state.crewHarvest?.day===state.day?{...state,day:state.day+1}:state;}
+function mannaCrewLocked(){const snapshot=musterAssignmentSnapshot();return musterDayInfo(snapshot).sabbath;}
 function musterRoleLabel(role){return role.id==='manna'?foodLabel():t(role.label);}
-function musterRoleHint(role){return role.id==='manna'&&!mannaEnabled()?t('No manna yet — use the departure provisions'):t(role.hint);}
+function musterRoleHint(role){
+  const snapshot=musterAssignmentSnapshot();
+  if(role.id!=='manna')return t(role.hint);
+  if(!mannaEnabled(snapshot)){
+    const n=provisionsForageLimit(snapshot),c=provisionsForageCrewCost(snapshot),assigned=laborTotals().manna;
+    const rate=t('{c} crews per ration · up to {n} rations per day',{c,n});
+    const earned=foodCrewHarvest(assigned,snapshot);
+    const next=earned>=n?t('Daily forage limit reached.'):t('{n} more crews for the next ration.',{n:c-assigned%c});
+    return rate+' · '+next;
+  }
+  return musterDayInfo(snapshot).sabbath?t('No manna falls on the Sabbath'):t(role.hint);
+}
 function musterRoleShort(role){return role.id==='manna'?foodLabel():t(role.short);}
 
-function tribeHarvests(roles = state.tribeRoles){
-  const totals = laborYields(laborTotals(roles));
+function tribeHarvests(roles = state.tribeRoles,snapshot=state){
+  const totals = laborYields(laborTotals(roles),snapshot);
   const manna = totals.manna;
   const harvests = Object.fromEntries(TRIBES.map(t => [t.name, {}]));
   for (const [kind,amount] of [['manna',manna],['water',totals.water],['wood',totals.wood || 0],['stone',totals.stone || 0],['wool',flockWoolYield()]]){
@@ -115,14 +128,14 @@ function tribeMaterialPlan(name, harvests = tribeHarvests()){
   return {gathered,camp,kept,heavy:chosenTotal > 0 && chosenLevy > chosenTotal*2/3};
 }
 
-function campMaterialPlan(roles = state.tribeRoles){
+function campMaterialPlan(roles = state.tribeRoles,snapshot=state){
   const totals = { ...Object.fromEntries(TRIBE_RESOURCES.map(kind => [kind,0])), householdManna:0, householdWater:0 };
-  if (state.crewHarvest?.day === state.day && !state.trial){
+  if (snapshot.day === state.day && state.crewHarvest?.day === state.day && !state.trial){
     totals.householdManna=state.crewHarvest.materials.householdManna;
     totals.householdWater=state.crewHarvest.materials.householdWater;
     return totals; // Camp stores already include today's delivery.
   }
-  const harvests = tribeHarvests(roles);
+  const harvests = tribeHarvests(roles,snapshot);
   for (const tribe of TRIBES){
     const {camp,kept} = tribeMaterialPlan(tribe.name,harvests);
     totals.householdManna += kept.manna;
@@ -173,7 +186,7 @@ function deliverDailyCrewHarvest(){
   const counts=laborTotals();
   const materials=collectTribalMaterials(true);
   state.crewHarvest={day:state.day,materials,counts,startHour:Number.isFinite(state.hour)?state.hour:6};
-  const delivered=TRIBE_RESOURCES.filter(k=>materials[k]).map(k=>`+${materials[k]} ${t(k[0].toUpperCase()+k.slice(1))}`);
+  const delivered=TRIBE_RESOURCES.filter(k=>materials[k]).map(k=>`+${materials[k]} ${k==='manna'?foodLabel():t(k[0].toUpperCase()+k.slice(1))}`);
   if (delivered.length) say(t('Crew deliveries: {list}',{list:delivered.join(' · ')}));
   return materials;
 }
@@ -194,8 +207,7 @@ function dailyCrewReadings(){
     const gathered=Math.max(0,Number(state.dayTracking?.[kind])||0,Number(recorded?.[i+1])||0,receipt);
     const next=!!known&&planned[kind]!==count;
     let status='';
-    if(kind==='manna'&&!mannaEnabled())status='Before manna';
-    else if(kind==='manna'&&musterDayInfo().sabbath)status='Sabbath rest';
+    if(kind==='manna'&&musterDayInfo().sabbath)status='Sabbath rest';
     else if(!today)status=count?'Awaiting confirmation':'No crews assigned';
     else if(count===null)status=gathered?'Delivered':'No recorded delivery';
     else if(!count)status='No crews assigned';
@@ -348,16 +360,16 @@ function flockWoolYield(){
   return musterDayInfo().sabbath || flocks <= 0 ? 0 : Math.ceil(flocks / 100);
 }
 
-function defenseBuildAvailability(stock=state){
+function defenseBuildAvailability(stock=state,duty=state.watchDuty){
   return ['tower','sentry'].filter(kind=>
-    (state.defenseStore?.[kind]||0)>0 || (remainingDefenseSlots()>0&&!missingMaterials(costOf(kind),stock).length));
+    storedDefenseRedeployCount(kind,duty)>0 || (remainingNewDefenseSlots(kind,duty)>0&&!missingMaterials(costOf(kind),stock).length));
 }
 function buildingCapacity(kind,wood,stone,wool = 0){
   const stock = {wood,stone,wool};
   const cost = costOf(kind);
   const maxByMaterials=Math.min(...CONSTRUCTION_MATERIALS.filter(material => cost[material])
     .map(material => Math.floor(stock[material]/cost[material])));
-  return (defenseProfile(kind)?Math.min(remainingDefenseSlots(),maxByMaterials):maxByMaterials) + (state.defenseStore?.[kind] || 0);
+  return (defenseProfile(kind)?Math.min(remainingNewDefenseSlots(kind,projectedWatchDuty()),maxByMaterials):maxByMaterials) + storedDefenseRedeployCount(kind,projectedWatchDuty());
 }
 
 function stepperButton(type,tribe,key,delta,enabled,label){
@@ -488,6 +500,112 @@ function musterStoreProjection(roles = state.tribeRoles){
 
 const MUSTER_PRIORITIES = ['manna','water','wood','stone'];
 
+/* Automatic assignment is a draft, not a delivery. It uses the same crew
+   caps, site limits and material levies as manual work. When a receipt
+   already exists, forecast the next day rather than collecting twice. */
+function autoMusterPlanningContext(){
+  const delivered=state.crewHarvest?.day===state.day&&!state.trial;
+  const snapshot=musterAssignmentSnapshot();
+  let food=state.manna||0,water=state.campWater||0;
+  if(delivered){
+    const today=musterDayInfo();
+    const quota=today.sabbath?Math.max(2,Math.round(dailyQuota()*.6)):dailyQuota()*(today.sixth?2:1);
+    const receipt=state.crewHarvest.materials||{};
+    if(!state.duskDone){
+      food=Math.max(0,food-Math.max(0,quota-(receipt.householdManna||0)));
+      water=Math.max(0,water-Math.max(0,dailyWaterNeed()-(receipt.householdWater||0)));
+    }
+    if(mannaEnabled(state)&&!today.sixth) food=Math.min(food,state.departureProvisions||0);
+  }
+  const {sabbath,sixth}=musterDayInfo(snapshot), quota=dailyQuota(snapshot.day);
+  return {snapshot,delivered,food,water,foodTarget:sabbath?Math.max(2,Math.round(quota*.6)):quota*(sixth?2:1),
+    waterTarget:dailyWaterNeed(snapshot.day),reserve:sixth?Math.max(2,Math.round(quota*.6)):0,
+    mannaAllowed:!sabbath};
+}
+function autoMusterProjection(roles,context){
+  const incoming=campMaterialPlan(roles,context.snapshot);
+  // The same-day forecast ignores any receipt; a future-day projection
+  // uses fresh planned contributions with the remaining finite supply.
+  const food=context.food+incoming.manna+incoming.householdManna;
+  const water=Math.min(100,context.water+incoming.water)+incoming.householdWater;
+  const reserve=Math.max(0,context.food+incoming.manna-Math.max(0,context.foodTarget-incoming.householdManna));
+  return {food,water,wood:(state.wood||0)+incoming.wood,stone:(state.stone||0)+incoming.stone,reserve};
+}
+function buildAutoMusterPlan(){
+  const context=autoMusterPlanningContext(),roles=emptyTribeRoles();
+  const capacity=TRIBES.reduce((n,tr)=>n+tribeCrewCap(tr.name),0);
+  let totals=laborTotals(roles),projection=autoMusterProjection(roles,context);
+  function add(role,metric=null,target=0){
+    if(role==='manna'&&!context.mannaAllowed)return false;
+    if(['water','wood','stone'].includes(role)&&totals[role]>=availableCampResource(role))return false;
+    let best=null;
+    for(const tr of TRIBES){
+      const name=tr.name,alloc=roles[name],cap=tribeCrewCap(name),used=roleAllocationTotal(alloc);
+      if(used>=cap||!canAssignRole(name,role))continue;
+      // Keep an opportunity for Levi's camp service and distribute work
+      // across tribes. For finite materials prefer useful camp contributions.
+      const next={...roles,[name]:{...alloc,[role]:alloc[role]+1}};
+      const after=metric?autoMusterProjection(next,context):projection;
+      const gain=metric?Math.min(target,after[metric])-Math.min(target,projection[metric]):0;
+      if(metric&&gain<=0&&!(role==='manna'&&metric==='food'&&foodCrewHarvest(capacity,context.snapshot)>foodCrewHarvest(totals.manna,context.snapshot)))continue;
+      const rank=(1-used/cap)+(role==='camp'&&name==='Levi'?2:0)-(role!=='camp'&&name==='Levi'?2:0);
+      if(!best||gain>best.gain||(gain===best.gain&&rank>best.rank))best={name,gain,rank,next:next[name],after};
+    }
+    if(!best)return false;
+    roles[best.name]=best.next;totals=laborTotals(roles);projection=best.after;return true;
+  }
+  // Cover today's (or tomorrow's) immediate food and water shortfalls first.
+  // One unavailable source must not prevent assignment to the other.
+  for(let i=0;i<capacity;i++){
+    const foodGap=Math.max(0,context.foodTarget-projection.food),waterGap=Math.max(0,context.waterTarget-projection.water);
+    if(!foodGap&&!waterGap)break;
+    const choices=foodGap/context.foodTarget>=waterGap/context.waterTarget?['manna','water']:['water','manna'];
+    if(!choices.some(r=>r==='manna'?foodGap>0&&add(r,'food',context.foodTarget):waterGap>0&&add(r,'water',context.waterTarget)))break;
+  }
+  while(projection.reserve<context.reserve&&add('manna','reserve',context.reserve)){}
+  // Before manna, gather a modest reserve even if tonight's table is covered.
+  // A player can manually commit more crews for the much more expensive
+  // maximum forage, at the cost of other assignments.
+  if(!mannaEnabled(context.snapshot)){const target=context.food+(context.snapshot.day<=3?2:1);while(projection.food<target&&add('manna','food',target)){}}
+  // A modest standing watch, followed by one camp crew per tribe whenever
+  // capacity permits. No military crew can come from Levi.
+  while(totals.watch<2&&add('watch')){}
+  for(const tr of TRIBES){
+    const a=roles[tr.name];if(!a.camp&&roleAllocationTotal(a)<tribeCrewCap(tr.name)&&canAssignRole(tr.name,'camp'))a.camp++;
+  }
+  totals=laborTotals(roles);
+  for(const kind of BUILD_MATERIALS){
+    const target=Math.max(0,...CAMP_BUILDINGS.map(k=>costOf(k)[kind]||0),nextDefenseMaterialNeed(kind));
+    const buffer=target*2;
+    while(projection[kind]<buffer&&add(kind,kind,buffer)){}
+  }
+  while(projection.water<context.waterTarget*2&&add('water','water',context.waterTarget*2)){}
+  while(add('camp')){}
+  projection=autoMusterProjection(roles,context);
+  return {roles,context,projection,totals:laborTotals(roles),capacity};
+}
+function changeAutoMuster(action){
+  if(state.mode!=='roles'||state.trial||musterView!=='overview')return;
+  if(action==='undo'){
+    if(!autoMusterUndo)return;
+    state.tribeRoles=autoMusterUndo;autoMusterUndo=null;
+    autoMusterNotice=t('Previous crew plan restored.');
+  }else{
+    const plan=buildAutoMusterPlan();
+    if(JSON.stringify(state.tribeRoles)!==JSON.stringify(plan.roles)){
+      autoMusterUndo=Object.fromEntries(TRIBES.map(tr=>[tr.name,{...state.tribeRoles[tr.name]}]));
+      state.tribeRoles=plan.roles;
+    }
+    musterCopyFrom=null;mobileMusterNotice='';
+    const short=plan.projection.food<plan.context.foodTarget||plan.projection.water<plan.context.waterTarget||plan.projection.reserve<plan.context.reserve;
+    autoMusterNotice=t(plan.context.delivered?'Crew plan prepared for tomorrow.':'Crew plan prepared for today.')+' '+
+      t(short?'Some essential supplies are still short. Review camp needs.':'Review or adjust the plan before confirming.');
+  }
+  renderRoleMuster();playSfx('click',.15);
+  $('roleSummary').querySelector('[data-auto-muster="assign"]')?.focus({preventScroll:true});
+}
+
+
 // One real crew assignment at a time. Do not touch rest or guard crews.
 // Simulate each candidate with the same finite-source and household rules
 // as the forecast and actual delivery. No saved plan changes until Apply.
@@ -581,7 +699,7 @@ function musterForecastHTML(needs){
     const level=short>0?'short':need?.met===false?'warn':'met';
     const format=n=>Number(n).toLocaleString(typeof I18N!=='undefined'?I18N.locale:'en');
     const metric=(label,value,icon,cls='')=>'<div class="'+cls+'"><dt>'+forecastIcon(icon)+t(label)+'</dt><dd>'+value+'</dd></div>';
-    const note=target!==null&&need?.met===false&&!short&&need.text ? '<small class="forecast-card-note">'+need.text+'</small>':'';
+    const note=kind==='manna'&&!mannaEnabled()&&need?.note?'<small class="forecast-card-note">'+need.note+'</small>':target!==null&&need?.met===false&&!short&&need.text ? '<small class="forecast-card-note">'+need.text+'</small>':'';
     const statusLabel=target!==null?t('Daily needs'):null;
     return '<article class="forecast-resource forecast-resource-'+kind+' '+level+'" data-forecast-resource="'+kind+'">'+
       '<h4>'+forecastIcon(kind)+'<span>'+labels[kind]+'</span></h4>'+
@@ -605,7 +723,7 @@ function musterForecastHTML(needs){
     '<p>'+t('Each construction count assumes all available materials are spent on that type alone. Counts cannot be added together.')+'</p>'+
     '<p>'+t('Stone is for defense upgrades and repairs. Holding spare stone is optional.')+'</p>'+
     '<div class="forecast-actions"><button type="button" data-forecast-tab="tribes">'+t('Adjust crew assignments')+'</button><button type="button" data-forecast-tab="needs">'+t('Review camp needs')+'</button>'+
-    (defenseBuildAvailability(projected).length ? musterDefendShortcut() : '')+'</div>';
+    (defenseBuildAvailability(projected,projectedWatchDuty()).length ? musterDefendShortcut() : '')+'</div>';
 }
 
 /* One step for every eligible tribe, never moves a crew from another job.
@@ -638,11 +756,11 @@ function musterRoleReadings(yields){
     watch:{label:t('Watch / military'),value:String(yields.watch||0)}
   };
 }
-function musterRoleFocusHTML(roleId,totals=laborTotals(),readings=musterRoleReadings(laborYields(totals))){
+function musterRoleFocusHTML(roleId,totals=laborTotals(),readings=musterRoleReadings(laborYields(totals,musterAssignmentSnapshot()))){
   const role=LABOR_ROLES.find(r=>r.id===roleId);
   if(!role)return '<span>'+t('Select a role heading to see its purpose and planned yield.')+'</span>';
   const data=readings[role.id];
-  const hint=role.id==='manna'&&mannaEnabled()&&musterDayInfo().sabbath?t('No manna falls on the Sabbath'):musterRoleHint(role);
+  const hint=musterRoleHint(role);
   return '<i class="muster-focus-icon" aria-hidden="true">'+role.icon+'</i><span><b>'+musterRoleLabel(role)+'</b> · '+t('Crews')+' <strong>'+totals[role.id]+'</strong> · '+data.label+' <strong>'+data.value+'</strong><small>'+hint+'</small></span>';
 }
 function selectMusterRoleColumn(roleId){
@@ -657,7 +775,7 @@ function selectMusterRoleColumn(roleId){
   const info=$('musterRoleFocus');
   if(info)info.innerHTML=musterRoleFocusHTML(selected);
 }
-function mobileMusterBulkHTML(totals,readings=musterRoleReadings(laborYields(totals))){
+function mobileMusterBulkHTML(totals,readings=musterRoleReadings(laborYields(totals,musterAssignmentSnapshot()))){
   return '<section class="mobile-muster-bulk" aria-label="'+t('All tribes')+'">'+
     '<h3>'+t('All tribes · crew assignments')+'</h3>'+
     '<p>'+t('Each + or − adds or removes one crew per eligible tribe. Full tribes and restricted duties are skipped.')+'</p>'+
@@ -679,7 +797,7 @@ function selectMobileMusterTribe(value){
 }
 function renderRoleMuster(){
   const totals = laborTotals();
-  const yields = laborYields(totals);
+  const yields = laborYields(totals,musterAssignmentSnapshot());
   const readings=musterRoleReadings(yields);
   const { sabbath, sixth } = musterDayInfo();
   const totalCap = TRIBES.reduce((sum, t) => sum + tribeCrewCap(t.name), 0);
@@ -697,7 +815,7 @@ function renderRoleMuster(){
       ? `<span>${t("The Sabbath — no manna falls today. Set crews to keep order and guard the camp.")}</span>`
       : sixth
         ? `<span>${t("The sixth day — double manna falls tonight. Set twice the gatherers for the Sabbath table.")}</span>`
-        : !mannaEnabled() ? `<span>${t('The camp lives on finite departure provisions until manna is introduced.')}</span>` : '';
+        : !mannaEnabled() ? `<span>${t('The camp survives on supplies brought from Egypt and scarce foraged food. Manna has not yet appeared.')}</span>` : '';
   // The whole camp's reading — tonight's yields and every need — belongs to
   // the All tribes overview only; a single tribe's page stays clean.
   const overview = (musterView || 'overview') === 'overview';
@@ -727,8 +845,11 @@ function renderRoleMuster(){
     // Only the attack host is a cross-role summary. The six role outputs
     // belong in their column headers (and in the mobile assignment cards).
     $('roleSummary').innerHTML =
+      (!state.trial?'<div class="auto-muster-actions"><button type="button" data-auto-muster="assign"><i class="sum-icon" aria-hidden="true">'+FORECAST_ICONS.priority+'</i>'+t('Auto assign')+'</button>'+
+      (autoMusterUndo?'<button type="button" data-auto-muster="undo">'+t('Undo auto assign')+'</button>':'')+'</div>':'')+
       '<span class="muster-attack-host"><i class="sum-icon" aria-hidden="true">'+(LABOR_ROLES.find(r=>r.id==='watch')?.icon||'')+'</i>'+t('Projected attack host')+' <b>'+
       companyHostLabel(musterPoolTotal('attack',Object.fromEntries(TRIBES.map(tribe=>[tribe.name,state.tribeRoles?.[tribe.name]?.watch||0]))))+'</b></span>';
+    if(autoMusterNotice) $('roleSummary').innerHTML+='<p class="auto-muster-notice" role="status">'+escapeHtml(autoMusterNotice)+'</p>';
     $('roleNeeds').innerHTML = (() => {
       const needCard = (need) => {
         const available = need.crews > 0 ? musterIdleCrews(need.id) : 0;
@@ -868,7 +989,7 @@ function renderRoleMuster(){
       }
       const mannaRest = role.id === 'manna' && mannaCrewLocked();
       const canAdd = used < cap && !mannaRest;
-      const addTitle = mannaRest ? t(mannaEnabled()?'No manna falls on the Sabbath':'No manna yet — use the departure provisions') : t('Add {role} crew',{role:musterRoleLabel(role)});
+      const addTitle = mannaRest ? musterRoleHint(role) : t('Add {role} crew',{role:musterRoleLabel(role)});
       return `<div class="unit-cell" title="${musterRoleLabel(role)} — ${musterRoleHint(role)}">` +
         `<span class="u-ico">${role.icon}</span>` +
         `<span class="u-name">${musterRoleShort(role)}</span>` +
@@ -939,8 +1060,8 @@ function openDailyRoles(force = false, tribe = null){
   if (state.mode === 'playing' && maybeOpenStory()) return;
   if (!force && state.roleDay === state.day) return;
   if (!state.tribeRoles || !Object.keys(state.tribeRoles).length) state.tribeRoles = emptyTribeRoles();
-  if (!mannaEnabled()) for (const alloc of Object.values(state.tribeRoles)) alloc.manna=0;
   musterCopyFrom = null;
+  autoMusterUndo=null;autoMusterNotice='';
   mobileMusterNotice = '';
   state.rolesReturn = state.mode === 'camp' ? 'camp' : 'playing';
   state.raidDefense = null;
@@ -963,6 +1084,7 @@ function confirmDailyRoles(){
   state.roleDay = state.day;
   state.watchDuty=Object.fromEntries(TRIBES.map(tribe=>[tribe.name,tribe.name==='Levi'?0:Math.max(0,Math.min(tribeCrewCap(tribe.name),Math.floor(state.tribeRoles?.[tribe.name]?.watch||0)))]));
   deliverDailyCrewHarvest();
+  autoMusterUndo=null;autoMusterNotice='';
   musterCopyFrom = null;
   clearMusterCaseVerdicts();
   $('rolesOverlay').classList.remove('open');
@@ -981,7 +1103,7 @@ function musterDefendShortcut(){
 function musterOpenDefend(){
   if(state.mode!=='roles'||state.trial)return;
   const forecast=musterStoreProjection();
-  if(!defenseBuildAvailability(forecast.projected).length)return;
+  if(!defenseBuildAvailability(forecast.projected,projectedWatchDuty()).length)return;
   // Explicitly confirm the day's plan, exactly as Begin Day; no placement or payment.
   confirmDailyRoles();
   if(state.mode==='camp')closeCamp();
@@ -1226,12 +1348,14 @@ function showBuildBanner(){
   const banner = $('buildBanner');
   const draft=activeDefenseDraft();
   banner.classList.toggle('placement-review',!!draft);
+  banner.classList.toggle('defense-armed',!!state.buildMode&&defenseDockOpen()&&['tower','sentry','repair','upgrade'].includes(state.buildMode));
   document.body.classList.toggle('defense-draft-open',!!draft);
   if (!state.buildMode){ banner.hidden = true; return; }
   banner.hidden = false;
   const kind = state.buildMode;
   if (kind === 'repair'){
     banner.textContent = t('Repair · select a damaged defense · Esc to cancel');
+    appendDefenseToolCancel(banner);
     return;
   }
   if (kind === 'fell'){
@@ -1244,6 +1368,7 @@ function showBuildBanner(){
   }
   if(kind==='upgrade'){
     banner.textContent=t('Upgrade · click an existing defense to inspect and confirm the next level. Esc to cancel.');
+    appendDefenseToolCancel(banner);
     return;
   }
   const store = state.defenseStore[kind] || 0;
@@ -1267,6 +1392,13 @@ function showBuildBanner(){
   if(campPlanningPaused())banner.innerHTML+=' · '+t('Clock paused while planning defenses');
   if(defenseProfile(kind))banner.innerHTML+=' · '+t('Select a location to preview it before confirming.');
   if(sabbathDefenseBuildRestricted(kind,store>0))banner.innerHTML += ' · '+t('Sabbath warning: new construction brings a plague (up to 12 health points lost per tribe and 4 additional sick citizens).');
+  appendDefenseToolCancel(banner);
+}
+function appendDefenseToolCancel(banner){
+  if(!banner.classList.contains('defense-armed'))return;
+  const button=document.createElement('button');
+  button.type='button';button.dataset.defensePreview='cancel';button.className='defense-tool-cancel';button.textContent=t('Cancel');
+  banner.append(button);
 }
 
 /* The floating build & gather bar (Desert Outpost tool row). */
@@ -1331,7 +1463,7 @@ function spendMaterials(cost,stock){
 }
 
 function canAfford(kind){
-  return (state.defenseStore?.[kind] || 0) > 0 || (!defenseProfile(kind)||remainingDefenseSlots()>0) && !missingMaterials(costOf(kind),state).length;
+  return storedDefenseRedeployCount(kind)>0 || (!defenseProfile(kind)||remainingNewDefenseSlots(kind)>0) && !missingMaterials(costOf(kind),state).length;
 }
 
 function payFor(kind){
@@ -1356,7 +1488,8 @@ const DEFENSE_LEVELS={
   sentry:[
     {range:3.5,capacity:100,strength:8,height:1,cost:{}},
     {range:4.2,capacity:200,strength:10,height:1.12,cost:{wood:4}},
-    {range:5,capacity:300,strength:12,height:1.25,cost:{stone:2}}
+    {range:5,capacity:300,strength:12,height:1.25,cost:{stone:2}},
+    {range:5.8,capacity:400,strength:16,height:1.45,cost:{wood:4,stone:2}}
   ],
   tower:[
     {range:4.5,capacity:100,strength:20,height:1,cost:{wood:6}},
@@ -1368,6 +1501,7 @@ const DEFENSE_LEVELS={
 const LEGACY_DEFENSE_LEVEL={sentry:3,tower:2};
 const CAMP_DEFENSE_RANGE = {tower:5.5, sentry:5}; // compatibility only
 const CAMP_DEFENSE_LIMIT=12, CAMP_DEFENSE_SPACING=2.5;
+function campDefenseLimit(){return Math.min(36,Math.ceil(CAMP_DEFENSE_LIMIT*Math.sqrt(typeof campPopulationRatio==="function"?campPopulationRatio():1)));}
 function defenseProfile(structureOrKind,level){
   const kind=typeof structureOrKind==='string'?structureOrKind:structureOrKind?.kind;
   const rows=DEFENSE_LEVELS[kind];
@@ -1408,16 +1542,69 @@ function packCampDefense(st){
 }
 function remainingDefenseSlots(){
   const inField=typeof structures==='undefined'?0:structures.filter(st=>defenseProfile(st)).length;
-  return Math.max(0,CAMP_DEFENSE_LIMIT-inField-(state.defenseStore?.tower||0)-(state.defenseStore?.sentry||0));
+  return Math.max(0,campDefenseLimit()-inField-(state.defenseStore?.tower||0)-(state.defenseStore?.sentry||0));
+}
+/* Every free sentry requires a confirmed Watch crew capable of forming
+   a clan. Paid towers retain their resource cost and overall camp cap.
+   Count deployed AND stored posts, so packing cannot generate free posts. */
+function projectedWatchDuty(){
+  if(!state.tribeRoles)return state.watchDuty;
+  return Object.fromEntries(TRIBES.map(tr=>[tr.name,tr.name==='Levi'?0:Math.max(0,Math.min(tribeCrewCap(tr.name),Math.floor(state.tribeRoles[tr.name]?.watch||0)))]));
+}
+function deployedSentryCount(){return typeof structures==='undefined'?0:structures.filter(st=>st.kind==='sentry').length;}
+function sentryPostCount(){return deployedSentryCount()+(state.defenseStore?.sentry||0);}
+function guardCrewClanCount(name,duty=state.watchDuty){
+  if(name==='Levi')return 0;
+  const assigned=Math.max(0,Math.floor(duty?.[name]||0));
+  const crewCap=typeof tribeCrewCap==='function'?tribeCrewCap(name):assigned;
+  const clans=typeof tribeFightingMen==='function'?Math.floor(tribeFightingMen(name,'attack',duty)/100):assigned;
+  return Math.min(assigned,crewCap,Math.max(0,clans));
+}
+function sentryPostLimit(duty=state.watchDuty){
+  if(state.trial)return CAMP_DEFENSE_LIMIT;
+  return (typeof TRIBES==='undefined'?[]:TRIBES).reduce((sum,tr)=>sum+guardCrewClanCount(tr.name,duty),0);
+}
+function defenseCrewRequirement(st){return Math.ceil((defenseProfile(st)?.capacity||0)/100);}
+function deployedDefenseCrewCost(){
+  return (typeof structures==='undefined'?[]:structures).reduce((n,st)=>n+defenseCrewRequirement(st),0);
+}
+function storedDefenseCrewCost(){
+  return ['sentry','tower'].reduce((sum,kind)=>{
+    const count=state.defenseStore?.[kind]||0;
+    const levels=normalizeDefenseStoreLevels(state.defenseStore,state.defenseStoreLevels)[kind];
+    return sum+levels.slice(0,count).reduce((n,row)=>n+defenseCrewRequirement({kind,level:row.level}),0);
+  },0);
+}
+function remainingNewDefenseSlots(kind,duty=state.watchDuty){
+  const total=remainingDefenseSlots();
+  return kind==='sentry'&&!state.trial?Math.min(total,Math.max(0,sentryPostLimit(duty)-deployedDefenseCrewCost()-storedDefenseCrewCost())):total;
+}
+function storedDefenseRedeployCount(kind,duty=state.watchDuty){
+  const stored=state.defenseStore?.[kind]||0;
+  if(kind!=='sentry'||state.trial)return stored;
+  let room=Math.max(0,sentryPostLimit(duty)-deployedDefenseCrewCost()),n=0;
+  for(const row of normalizeDefenseStoreLevels(state.defenseStore,state.defenseStoreLevels).sentry){const need=row.level;if(need>room)break;room-=need;n++;}
+  return n;
+}
+function newDefenseLimitIssue(kind){
+  if(!defenseProfile(kind))return '';
+  if((state.defenseStore?.[kind]||0)>0)return storedDefenseRedeployCount(kind)>0?'':'Sentry post limit reached. Confirm more Watch crews to add another post.';
+  if(!remainingDefenseSlots())return 'Camp defense limit reached';
+  if(kind==='sentry'&&!remainingNewDefenseSlots(kind))return 'Sentry post limit reached. Confirm more Watch crews to add another post.';
+  return '';
+}
+function sentryLimitLabel(){
+  return t('Defense crews needed: {used}/{limit} confirmed. Each defense level needs one Watch crew; free sentry posts require spare crews.',{used:deployedDefenseCrewCost()+storedDefenseCrewCost(),limit:sentryPostLimit()});
 }
 function campDefenseStaffing(duty=state.watchDuty){
   const posts=(typeof structures==='undefined'?[]:structures).filter(st=>defenseProfile(st)&&defenseCondition(st)>0);
   const map=new Map(posts.map(st=>[st,0]));
   if(typeof tribeFightingMen!=='function')return map;
-  let available=TRIBES.reduce((sum,tribe)=>sum+Math.floor(tribeFightingMen(tribe.name,'attack',duty)/100)*100,0);
+  let available=state.trial?TRIBES.reduce((sum,tribe)=>sum+Math.floor(tribeFightingMen(tribe.name,'attack',duty)/100)*100,0):sentryPostLimit(duty)*100;
+  const eligible=posts;
   while(available>=100){
     let used=false;
-    for(const st of posts){
+    for(const st of eligible){
       if(available<100)break;
       if(map.get(st)+100<=defenseProfile(st).capacity){map.set(st,map.get(st)+100);available-=100;used=true;}
     }
@@ -1427,7 +1614,7 @@ function campDefenseStaffing(duty=state.watchDuty){
 }
 function campDefenseGarrison(duty=state.watchDuty,include=()=>true){
   const staff=campDefenseStaffing(duty);
-  const available=TRIBES.map(tribe=>typeof tribeFightingMen==='function'?Math.floor(tribeFightingMen(tribe.name,'attack',duty)/100)*100:0);
+  const available=TRIBES.map(tribe=>state.trial?(typeof tribeFightingMen==='function'?Math.floor(tribeFightingMen(tribe.name,'attack',duty)/100)*100:0):guardCrewClanCount(tribe.name,duty)*100);
   const byTribe=Object.fromEntries(TRIBES.map(tribe=>[tribe.name,0]));
   let total=0;
   for(const [post,men] of staff){
@@ -1447,10 +1634,11 @@ function nextDefenseMaterialNeed(material){
   return Math.max(0,...next,...repairs);
 }
 function defenseCompanyLabel(men){
-  return typeof companyHostLabel==='function'?companyHostLabel(men):t('{n} companies · {m} men',{n:men/100,m:men});
+  return typeof companyHostLabel==='function'?companyHostLabel(men):t(men===100?'{n} clan':'{n} clans',{n:Math.floor(men/100)});
 }
+function staffedDefenseProfile(st,men){const p=defenseProfile(st);return p&&men>0?defenseProfile(st.kind,Math.min(p.level,Math.floor(men/100)||1)):null;}
 function effectiveDefenseStrength(st,men){
-  const profile=defenseProfile(st);
+  const profile=staffedDefenseProfile(st,men);
   if(!profile||!(men>0))return 0;
   return profile.strength*(.65+.35*clamp(men/profile.capacity,0,1))*defenseCondition(st);
 }
@@ -1491,6 +1679,25 @@ function repairCampDefense(x,y){
 function defenseAt(x,y){
   return structures.find(st=>defenseProfile(st)&&Math.hypot(st.x-x,st.y-y)<1.15);
 }
+function extraUpgradeWatchCrews(){return state.trial?0:Math.max(0,deployedDefenseCrewCost()+storedDefenseCrewCost()+1-sentryPostLimit());}
+function defenseUpgradeOptions(stock=state){
+  return structures.flatMap(st=>{
+    const p=defenseProfile(st);
+    if(!p||p.level>=p.maxLevel)return [];
+    const next=defenseProfile(st.kind,p.level+1);
+    const missing=missingMaterials(next.cost,stock);
+    if(extraUpgradeWatchCrews())missing.push(t('{n} more Watch crews',{n:extraUpgradeWatchCrews()}));
+    const shortage=CONSTRUCTION_MATERIALS.reduce((sum,k)=>sum+Math.max(0,(next.cost[k]||0)-(stock[k]||0)),0);
+    return [{st,next,missing,shortage}];
+  });
+}
+function defenseUpgradeStatus(stock=state){
+  const options=defenseUpgradeOptions(stock),affordable=options.filter(o=>!o.missing.length);
+  if(!options.length)return {enabled:false,message:t('No defenses can upgrade')};
+  if(affordable.length)return {enabled:true,message:t('{n} of {total} upgrades affordable. Select a defense to review its cost.',{n:affordable.length,total:options.length})};
+  const nearest=[...options].sort((a,b)=>a.shortage-b.shortage)[0];
+  return {enabled:false,message:t('No upgrades affordable. {name} needs {list}.',{name:t(BUILD_LABELS[nearest.st.kind]),list:nearest.missing.join(' '+t('and')+' ')})};
+}
 function upgradeCampDefense(x,y){
   const st=defenseAt(x,y);
   if(!st){say(t('Select an existing watchtower or sentry post to upgrade.'));return false;}
@@ -1498,7 +1705,12 @@ function upgradeCampDefense(x,y){
   if(from.level>=from.maxLevel){say(t('This defense is already at its highest level.'));return false;}
   const to=defenseProfile(st.kind,from.level+1);
   const missing=missingMaterials(to.cost,state);
-  if(missing.length){say(t('Upgrade needs {list}.',{list:missing.join(' '+t('and')+' ')}));return false;}
+  if(extraUpgradeWatchCrews())missing.push(t('{n} more Watch crews',{n:extraUpgradeWatchCrews()}));
+  if(missing.length){
+    say(t('Upgrade needs {list}.',{list:missing.join(' '+t('and')+' ')}));
+    if(typeof document!=='undefined'&&defenseDockOpen())selectPlacedDefense(st);
+    return false;
+  }
   const sabbathViolation=sabbathDefenseBuildRestricted(st.kind,false);
   const message=t('Upgrade {name} from level {from} to {to}? Cost: {cost}. Capacity: {companies}; detection range {range} tiles. Confirm upgrade?',{name:t(BUILD_LABELS[st.kind]),from:from.level,to:to.level,cost:materialCostLabel(to.cost),companies:defenseCompanyLabel(to.capacity),range:to.range})+
     ' '+t('Currently staffed: {staffed} / capacity {capacity}.',{staffed:defenseCompanyLabel(campDefenseStaffing().get(st)||0),capacity:defenseCompanyLabel(from.capacity)})+
@@ -1538,7 +1750,7 @@ function selectPlacedDefense(st){
   if(state.mode!=='playing'||!structures.includes(st)||!defenseProfile(st))return false;
   if(!defenseDockOpen())openDefendMenu(false);
   cancelBuild();
-  state.defenseSelection=st;
+  state.defenseSelection=st;defenseFolded=false;
   state.clickMode='pan';
   renderDefenseTools();
   $('defendOverlay').querySelector('.panel-body').scrollTop=0;
@@ -1562,26 +1774,55 @@ function selectedDefenseAction(action){
   if(action==='repair'){repairCampDefense(st.x,st.y);return;}
   if(action==='move')moveRecentDefense(st);
 }
+let defenseTab='add',defenseFolded=false;
+function syncDefenseDock(){
+  const selected=!!selectedPlacedDefense();
+  $('defendTabs').hidden=selected||defenseFolded;
+  $('defendBody').hidden=defenseFolded;
+  $('defendTools').hidden=selected||defenseTab==='overview';
+  $('defendOverview').hidden=selected||defenseTab!=='overview';
+  $('defendAdd').hidden=defenseTab!=='add';
+  $('defendControls').hidden=defenseTab!=='controls';
+  for(const tab of $('defendTabs').querySelectorAll('[data-defense-tab]')){
+    const active=tab.dataset.defenseTab===defenseTab;
+    tab.setAttribute('aria-selected',String(active));tab.tabIndex=active?0:-1;
+  }
+  const fold=$('defendFold'),key=defenseFolded?'Show tools':'Hide tools';
+  fold.setAttribute('aria-expanded',String(!defenseFolded));
+  fold.dataset.i18nTitle=key;fold.dataset.i18nAria=key;fold.title=t(key);fold.setAttribute('aria-label',t(key));
+}
+function selectDefenseTab(tab,focus=false){
+  if(!['add','controls','overview'].includes(tab))return;
+  defenseTab=tab;defenseFolded=false;state.defenseSelection=null;
+  syncDefenseDock();$('defendBody').scrollTop=0;
+  if(focus)$('defendTabs').querySelector('[data-defense-tab="'+tab+'"]').focus();
+}
+function toggleDefenseFold(){defenseFolded=!defenseFolded;syncDefenseDock();}
 function renderSelectedDefense(){
   const box=$('defenseSelected'),st=selectedPlacedDefense();
   if(!box)return;
   box.hidden=!st;
-  for(const id of ['defendSummary','defendInstruction','defendTools']){const el=$(id);if(el)el.hidden=!!st;}
+  syncDefenseDock();
   if(!st)return;
   const p=defenseProfile(st),integrity=defenseCondition(st),men=campDefenseStaffing().get(st)||0;
   const next=p.level<p.maxLevel?defenseProfile(st.kind,p.level+1):null;
   const upgradeCost=next?materialCostLabel(next.cost):'';
+  const upgradeMissing=next?missingMaterials(next.cost,state):[];
+  if(next&&extraUpgradeWatchCrews())upgradeMissing.push(t('{n} more Watch crews',{n:extraUpgradeWatchCrews()}));
   const repairs=integrity<1,repairCost=repairs?materialCostLabel(defenseRepairCost(st)):'';
-  const range=Math.round(p.range*integrity*10),capacity=defenseCompanyLabel(p.capacity);
+  const range=Math.round((staffedDefenseProfile(st,men)?.range||p.range)*integrity*10),capacity=defenseCompanyLabel(p.capacity);
   box.innerHTML='<h3>'+escapeHtml(t(BUILD_LABELS[st.kind]))+'</h3>'+
     '<div class="defense-selected-metrics"><div><small>'+escapeHtml(t('Level'))+'</small><b>'+p.level+' / '+p.maxLevel+'</b></div>'+
     '<div><small>'+escapeHtml(t('Detection radius'))+'</small><b>'+range+' m</b></div>'+
     '<div><small>'+escapeHtml(t('Condition'))+'</small><b>'+Math.round(integrity*100)+'%</b></div>'+
     '<div><small>'+escapeHtml(t('Staffed'))+'</small><b>'+escapeHtml(defenseCompanyLabel(men))+'</b></div></div>'+
     '<p>'+escapeHtml(t('Capacity: {companies}',{companies:capacity}))+'</p>'+
+    (!state.trial?'<p>'+escapeHtml(t('Watch crews required at this level: {n}',{n:defenseCrewRequirement(st)}))+'</p>':'')+
+    (st.kind==='sentry'&&!state.trial?'<p>'+escapeHtml(t('Sentry posts: {n} · defense crews needed: {used}/{limit}',{n:sentryPostCount(),used:deployedDefenseCrewCost()+storedDefenseCrewCost(),limit:sentryPostLimit()}))+'</p>':'')+
     (!men?'<p class="defense-selected-warning">'+escapeHtml(t('Unstaffed defenses provide no active protection.'))+'</p>':'')+
     '<div class="defense-selected-actions">'+
-    (next?'<button type="button" data-defense-piece="upgrade" '+(missingMaterials(next.cost,state).length?'disabled':'')+'>'+escapeHtml(t('Upgrade to level {n}',{n:next.level}))+'<small>'+escapeHtml(upgradeCost+' · '+t('Detection radius')+' '+Math.round(next.range*integrity*10)+' m')+'</small></button>':'<p>'+escapeHtml(t('This defense is already at its highest level.'))+'</p>')+
+    (next?'<button type="button" data-defense-piece="upgrade" '+(upgradeMissing.length?'disabled':'')+'>'+escapeHtml(t('Upgrade to level {n}',{n:next.level}))+'<small>'+escapeHtml(upgradeCost+' · '+t('Watch crews required at this level: {n}',{n:next.level})+' · '+t('Detection radius')+' '+Math.round(next.range*integrity*10)+' m')+'</small></button>':'<p>'+escapeHtml(t('This defense is already at its highest level.'))+'</p>')+
+    (upgradeMissing.length?'<p class="defense-selected-warning" role="status">'+escapeHtml(t('Upgrade needs {list}.',{list:upgradeMissing.join(' '+t('and')+' ')}))+'</p>':'')+
     (repairs?'<button type="button" data-defense-piece="repair" '+(missingMaterials(defenseRepairCost(st),state).length?'disabled':'')+'>'+escapeHtml(t('Repair'))+'<small>'+escapeHtml(repairCost)+'</small></button>':'')+
     (state.recentDefense===st?'<button type="button" data-defense-piece="move">'+escapeHtml(t('Move defense'))+'<small>'+escapeHtml(t('Free during this planning session'))+'</small></button>':'')+
     '<button type="button" data-defense-piece="back">'+escapeHtml(t('All defense tools'))+'</button></div>';
@@ -1592,11 +1833,11 @@ function renderDefenseTools(){
   renderSelectedDefense();
   const cover = coverageSummary();
   const damaged = structures.filter(st => CAMP_DEFENSE_RANGE[st.kind] && defenseCondition(st) < 1).length;
-  $('defendSummary').textContent = `${t("Protection covers")} ${cover.covered.length} ${t("of 4 approaches.")} ` +
+  $('defendSummary').textContent = `${t("Protection covers")} ${cover.covered.length} ${t("of {n} approaches.",{n:cover.totalApproaches||4})} ` +
     (cover.weak[0] === 'none' ? t('All approaches covered.') : `${t("Open approaches:")} ${cover.weak.join(', ')}.`) +
     ` ${t("Deployed:")} ${cover.towers} ${t("watchtowers and")} ${cover.sentries} ${t("sentry posts.")} ` +
     `${t("In store:")} ${state.wood} ${t('wood')}, ${state.stone} ${t('stone')}, ${state.wool || 0} ${t('wool')}. ${t('Emergency defense:')} ${companyHostLabel(musterPoolTotal())}.`;
-  $('defendSummary').textContent+=' '+t('Staffed: {staffed} / capacity {capacity} from Watch duty. Unstaffed defenses provide no active protection.',{staffed:defenseCompanyLabel(cover.staffed||0),capacity:defenseCompanyLabel(cover.capacity||0)})+' '+t('{n} new defenses fit within the camp limit.',{n:remainingDefenseSlots()})+' '+t('Watch companies staff each post in placement order, one company each before adding another. Gray rings indicate unstaffed defenses.');
+  $('defendSummary').textContent+=' '+t('Staffed: {staffed} / capacity {capacity} from Watch duty. Unstaffed defenses provide no active protection.',{staffed:defenseCompanyLabel(cover.staffed||0),capacity:defenseCompanyLabel(cover.capacity||0)})+' '+t('{n} new defenses fit within the camp limit.',{n:remainingDefenseSlots()})+' '+t('Watch clans staff each post in placement order, one clan each before adding another. Gray rings indicate unstaffed defenses.')+(state.trial?'':' '+sentryLimitLabel());
   const tools = $('defendTools');
   // Tents and flock pens are managed by the tribes. The player plans defenses here.
   for (const [kind,id] of [['tower','defendTowerNote'],['sentry','defendSentryNote']]){
@@ -1607,15 +1848,14 @@ function renderDefenseTools(){
     const cost = costOf(kind);
     const missing = missingMaterials(cost,state);
     const p=defenseProfile(kind,storedDefenseInfo(kind)?.level||1);
-    $(id).textContent = stored ? t('{n} already paid for · free to redeploy',{n:stored})
-      : costLabel(kind)+(remainingDefenseSlots()===0?' · '+t('Camp defense limit reached'):missing.length ? t(' · need {list}', { list: missing.join(' '+t('and')+' ') }) : ' · '+t('Ready; paid only when confirmed'));
+    $(id).textContent = stored ? t('{n} already paid for · free to redeploy',{n:stored})+(newDefenseLimitIssue(kind)?' · '+t(newDefenseLimitIssue(kind)):'')
+      : costLabel(kind)+(newDefenseLimitIssue(kind)?' · '+t(newDefenseLimitIssue(kind)):missing.length ? t(' · need {list}', { list: missing.join(' '+t('and')+' ') }) : ' · '+t('Ready; paid only when confirmed'));
     $(id).textContent += ' · '+t('Level {n}, {companies}, detection radius {range} m',{n:p.level,companies:defenseCompanyLabel(p.capacity),range:Math.round(p.range*(storedDefenseInfo(kind)?.integrity??1)*10)});
     if(sabbathDefenseBuildRestricted(kind,stored>0))$(id).textContent += ' · '+t('Sabbath warning: new construction brings a plague (up to 12 health points lost per tribe and 4 additional sick citizens).');
   }
-  const upgradable=structures.filter(st=>{const p=defenseProfile(st);return p&&p.level<p.maxLevel});
-  tools.querySelector('[data-defense-tool="upgrade"]').disabled=!upgradable.length;
-  $('defendUpgradeNote').textContent=upgradable.length
-    ? t('{n} defenses can upgrade. Click one to see the exact cost and capacity.',{n:upgradable.length}) : t('No defenses can upgrade');
+  const upgrade=defenseUpgradeStatus();
+  tools.querySelector('[data-defense-tool="upgrade"]').disabled=!upgrade.enabled;
+  $('defendUpgradeNote').textContent=upgrade.message;
   const repairable=structures.some(st=>defenseProfile(st)&&defenseCondition(st)<1&&!missingMaterials(defenseRepairCost(st),state).length);
   tools.querySelector('[data-defense-tool="repair"]').disabled = !repairable;
   $('defendRepairNote').textContent = damaged
@@ -1634,6 +1874,7 @@ function openDefendMenu(focusCamp=true){
   if (state.mode !== 'playing') return;
   if (state.layoutEdit) closeLayoutEditor();
   cancelBuild();
+  defenseTab='add';defenseFolded=false;
   $('defendOverlay').classList.add('open');
   haltForCampPlanning();
   state.clickMode='pan';
@@ -1655,12 +1896,14 @@ function closeDefendMenu(){
 function selectDefenseTool(tool){
   if (state.mode !== 'playing' || !defenseDockOpen()) return;
   state.defenseSelection=null;
-  if (tool === 'watch'){ openSetWatch(); return; }
+  if (tool === 'watch'){ cancelBuild();openSetWatch(); return; }
   if (tool === 'protection'){
+    if(state.buildMode)cancelBuild();
     showCampProtection = !showCampProtection;
     if (showCampProtection) say(t('Protection ranges: blue for staffed watchtowers, gold for staffed sentry posts, orange for damaged defenses and gray for unstaffed defenses.'));
-    else if (state.clickMode === 'pan' && !state.buildMode) state.clickMode = 'walk';
+    else if (!state.buildMode) state.clickMode = 'pan';
   }
+  if(tool==='upgrade'){const status=defenseUpgradeStatus();if(!status.enabled){say(status.message);cancelBuild();renderDefenseTools();return;}}
   if (tool === 'repair'||tool==='upgrade'){
     state.defenseDraft=null;
     state.buildMode = tool;
@@ -1690,7 +1933,7 @@ function startBuild(kind, tribe = null){
   if (!BUILD_COSTS[kind]) return;
   if (!canAfford(kind)){
     if(state.buildMode)cancelBuild(); // never leave the previous tool armed after an unavailable selection
-    if(defenseProfile(kind)&&remainingDefenseSlots()===0){say(t('The camp has reached its defense limit. Upgrade or redeploy existing defenses.'));return;}
+    const issue=newDefenseLimitIssue(kind);if(issue){say(t(issue));return;}
     say(`${t(BUILD_LABELS[kind])} ${t("needs")} ${missingMaterials(costOf(kind),state).join(' '+t('and')+' ')}.`);
     return;
   }
@@ -1727,10 +1970,11 @@ function structurePlacementIssue(x,y,kind,ignoreIndex=-1){
   if(Math.hypot(x-CAMP.x,y-CAMP.y)<TABERNACLE_RADIUS+.8)return sanctuaryReady()?'The Tabernacle court is sacred ground — build no shelter there.':'Keep the central assembly site clear — build no shelter there.';
   const issue=defensePlacementIssue(x,y,kind,ignoreIndex);if(issue)return issue;
   const original=structures[ignoreIndex],sameTile=original&&Math.round(original.x)===Math.round(x)&&Math.round(original.y)===Math.round(y);
-  if(!sameTile&&blocked(x,y))return 'You cannot build on rock or water.';
+  if(!placementGroundSafe(Math.round(x),Math.round(y),.65)||(!sameTile&&blocked(x,y)))return 'You cannot build on rock or water.';
   if(sinaiG[Math.floor(x)]?.[Math.floor(y)])return 'The mountain of God is sacred ground — build no shelter there.';
   if(structures.some((s,i)=>i!==ignoreIndex&&Math.hypot(s.x-x,s.y-y)<1))return 'Something already stands there.';
   if(campTents.some(s=>Math.hypot(s.x-x,s.y-y)<.9))return 'A tent already stands there.';
+  if([...decor,...woodNodes,...rockNodes].some(s=>Math.hypot(s.x-x,s.y-y)<1))return 'Something already stands there.';
   return '';
 }
 function defenseDraftIssue(d){
@@ -1739,7 +1983,7 @@ function defenseDraftIssue(d){
     if(idx<0||state.recentDefense!==d.moving)return 'Only a newly placed defense can be moved during this planning session.';
     return structurePlacementIssue(d.x,d.y,d.kind,idx);
   }
-  if(!canAfford(d.kind))return 'Not enough materials or defense slots.';
+  if(!canAfford(d.kind))return newDefenseLimitIssue(d.kind)||'Not enough materials or defense slots.';
   return structurePlacementIssue(d.x,d.y,d.kind);
 }
 function stageDefensePlacement(x,y){
@@ -1801,7 +2045,7 @@ function placeStructure(x,y){
     return true;
   }
   if (!canAfford(kind)){
-    say(`${t(BUILD_LABELS[kind])} ${t("needs")} ${missingMaterials(costOf(kind),state).join(' '+t('and')+' ')}.`);
+    say(newDefenseLimitIssue(kind)?t(newDefenseLimitIssue(kind)):`${t(BUILD_LABELS[kind])} ${t("needs")} ${missingMaterials(costOf(kind),state).join(' '+t('and')+' ')}.`);
     cancelBuild();
     return true;
   }
@@ -1853,13 +2097,14 @@ function structureAt(x,y){
 function layoutSpotOk(x,y,ignore,kind=structures[ignore]?.kind){
   if (!defenseProfile(kind)&&Math.hypot(x-CAMP.x,y-CAMP.y) > CAMP_RADIUS) return 'Build closer to the camp.';
   if (Math.hypot(x-CAMP.x,y-CAMP.y) < TABERNACLE_RADIUS + 0.8) return sanctuaryReady() ? 'The Tabernacle court is sacred ground.' : 'The central assembly site is reserved.';
-  if (blocked(x,y)) return 'You cannot build on rock or water.';
+  if (!placementGroundSafe(Math.round(x),Math.round(y),.65)) return 'You cannot build on rock or water.';
   const defenseIssue=defensePlacementIssue(x,y,kind,ignore);
   if(defenseIssue)return defenseIssue;
   for (let i=0;i<structures.length;i++){
     if (i === ignore) continue;
     if (Math.hypot(structures[i].x-x, structures[i].y-y) < 1.0) return 'Too close to another structure.';
   }
+  if([...campTents,...decor,...woodNodes,...rockNodes].some(s=>Math.hypot(s.x-x,s.y-y)<1))return 'Too close to another structure.';
   return '';
 }
 

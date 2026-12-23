@@ -50,7 +50,7 @@
         ? payload.layout
             .filter((s) => s && STRUCTURE_KINDS.has(s.kind))
             .slice(0, 200)
-            .map((s) => [s.kind, coordinate(s.x), coordinate(s.y), ...(Number.isInteger(s.level)&&(s.kind==='tower'||s.kind==='sentry')?[s.tribe||null,clampInt(s.level,1,s.kind==='tower'?4:3)]:s.tribe?[s.tribe]:[])])
+            .map((s) => [s.kind, coordinate(s.x), coordinate(s.y), ...(Number.isInteger(s.level)&&(s.kind==='tower'||s.kind==='sentry')?[s.tribe||null,clampInt(s.level,1,4)]:s.tribe?[s.tribe]:[])])
         : [],
       b: Array.isArray(payload.blueprints)
         ? payload.blueprints.slice(0, 3).map((slot) =>
@@ -58,7 +58,7 @@
               ? slot
                   .filter((s) => s && STRUCTURE_KINDS.has(s.kind))
                   .slice(0, 200)
-                  .map((s) => [s.kind, coordinate(s.x), coordinate(s.y), ...(Number.isInteger(s.level)&&(s.kind==='tower'||s.kind==='sentry')?[s.tribe||null,clampInt(s.level,1,s.kind==='tower'?4:3)]:s.tribe?[s.tribe]:[])])
+                  .map((s) => [s.kind, coordinate(s.x), coordinate(s.y), ...(Number.isInteger(s.level)&&(s.kind==='tower'||s.kind==='sentry')?[s.tribe||null,clampInt(s.level,1,4)]:s.tribe?[s.tribe]:[])])
               : null,
           )
         : [null, null, null],
@@ -81,14 +81,14 @@
       const coord=(value,axis)=>grid?clampInt(value,1-grid[axis]*GRID_SIZE,WORLD_TILES-2-grid[axis]*GRID_SIZE):clampInt(value,1,PLAYABLE_WINDOW-2);
       const layout = (Array.isArray(raw.l) ? raw.l : [])
         .filter((row) => Array.isArray(row) && STRUCTURE_KINDS.has(row[0]))
-        .map((row) => ({ kind: row[0], x: coord(row[1],"windowGX"), y: coord(row[2],"windowGZ"), ...(typeof row[3] === 'string' ? {tribe:row[3]} : {}), ...(Number.isInteger(row[4])&&(row[0]==='tower'||row[0]==='sentry')?{level:clampInt(row[4],1,row[0]==='tower'?4:3)}:{}) }));
+        .map((row) => ({ kind: row[0], x: coord(row[1],"windowGX"), y: coord(row[2],"windowGZ"), ...(typeof row[3] === 'string' ? {tribe:row[3]} : {}), ...(Number.isInteger(row[4])&&(row[0]==='tower'||row[0]==='sentry')?{level:clampInt(row[4],1,4)}:{}) }));
       if (layout.length > 200) return null;
       const blueprints = [0, 1, 2].map((i) => {
         const slot = Array.isArray(raw.b) ? raw.b[i] : null;
         if (!Array.isArray(slot)) return null;
         return slot
           .filter((row) => Array.isArray(row) && STRUCTURE_KINDS.has(row[0]))
-          .map((row) => ({ kind: row[0], x: coord(row[1],"windowGX"), y: coord(row[2],"windowGZ"), ...(typeof row[3] === 'string' ? {tribe:row[3]} : {}), ...(Number.isInteger(row[4])&&(row[0]==='tower'||row[0]==='sentry')?{level:clampInt(row[4],1,row[0]==='tower'?4:3)}:{}) }))
+          .map((row) => ({ kind: row[0], x: coord(row[1],"windowGX"), y: coord(row[2],"windowGZ"), ...(typeof row[3] === 'string' ? {tribe:row[3]} : {}), ...(Number.isInteger(row[4])&&(row[0]==='tower'||row[0]==='sentry')?{level:clampInt(row[4],1,4)}:{}) }))
           .slice(0, 200);
       });
       return { seed, day, station, layout, blueprints, ...(grid||{}), ...(Array.isArray(raw.vis) ? {visited:[...new Set(raw.vis.filter(id=>typeof id==="string"))].slice(0,8)} : {}) };

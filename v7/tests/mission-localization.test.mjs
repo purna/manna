@@ -123,12 +123,12 @@ test('monthly and annual report copy is localized while statistics remain unchan
 test('first-day waiting objective is rendered bilingually without pointing to Sinai',async()=>{
   const {ctx,state,getBanner}=await setup();
   state.day=1;
-  vm.runInContext("function journeyCampTask(){return {title:'Prepare for the departure',text:'Assign the tribes, secure water and supplies, and keep the households together as Israel leaves Egypt.'}};showQuest(null)",ctx);
-  assert.match(getBanner().innerHTML,/Preparar la partida/);
+  vm.runInContext("function journeyCampTask(){return {title:'Prepare the wilderness camp',text:'Israel has crossed the sea. Assign the tribes, secure water and supplies, and help the households recover.'}};showQuest(null)",ctx);
+  assert.match(getBanner().innerHTML,/Preparar el campamento del desierto/);
   assert.doesNotMatch(getBanner().innerHTML,/Sinaí/);
   await vm.runInContext("I18N.setLocale('en')",ctx);
   vm.runInContext('showQuest(null)',ctx);
-  assert.match(getBanner().innerHTML,/Prepare for the departure/);
+  assert.match(getBanner().innerHTML,/Prepare the wilderness camp/);
   assert.doesNotMatch(getBanner().innerHTML,/Mount Sinai/);
 });
 

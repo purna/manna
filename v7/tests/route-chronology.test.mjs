@@ -7,7 +7,7 @@ const part=(s,a,b)=>s.slice(s.indexOf(a),s.indexOf(b));
 function setup(){
  const boot=read('js/game/01-boot-core.js'),core=read('js/game/04-state.js');
  const state={day:1,stationIndex:5,visited:new Set(),routeLog:[],stationVisits:{},trial:null,story:{completed:{}},manna:99,campWater:99,faith:99};
- const ctx=vm.createContext({state,CAMP:{x:0,y:0},yearOfMonth:()=>1,dist:(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),rnd:()=>0});
+ const ctx=vm.createContext({state,CAMP:{x:0,y:0},yearOfMonth:()=>1,dailyQuota:()=>3,dist:(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),rnd:()=>0});
  vm.runInContext(read('js/game/00-story-data.js')+'\n'+read('js/game/00-story-core.js')+'\n'+part(boot,'const STATIONS =','const TRIBES =')+'\n'+part(core,'function mannaEnabled','function foodLabel')+'\n'+part(core,'const JOURNEY_STATION_EVENTS =',"/* A day's march")+'\n'+part(core,'function stationRequirements','function resetState'),ctx);
  const run=s=>vm.runInContext(s,ctx);
  const ack=id=>{state.story.completed[id]={acknowledged:true,day:state.day};run('syncJourneyStation()')};
@@ -17,7 +17,7 @@ function setup(){
 test('new game prepares to depart; crossing and each first-month landmark require the matching story acknowledgement',()=>{
  const {state,run,ack,claim}=setup();
  assert.equal(run('currentStation()'),null);
- assert.equal(run('journeyCampTask().title'),'Prepare for the departure');
+ assert.equal(run('journeyCampTask().title'),'Prepare the wilderness camp');
  assert.equal(run('canEnterStation()'),false);
  for(const [id,event,day] of [['shore','red-sea',2],['marah','marah',3],['elim','elim',4],['sin','manna',8],['rephidim','rephidim-rock',11],['sinai','sinai-arrival',15],['kadesh','twelve-spies',113],['moab','balaam-donkey',3326]]){
   state.day=day-1;assert.equal(run('currentStation()'),null,id);
@@ -38,7 +38,7 @@ test('Sinai cannot be claimed before day 15 even if a legacy save targets it or 
 test('waiting tasks accurately change phases, are bilingual, and future geographic labels remain gated',()=>{
  const {state,run}=setup();
  const en={...JSON.parse(read('locales/en/route-chronology.json')),...JSON.parse(read('locales/en/food-chronology.json'))},es={...JSON.parse(read('locales/es/route-chronology.json')),...JSON.parse(read('locales/es/food-chronology.json'))};
- for(const [day,key] of [[1,'Prepare for the departure'],[2,'Care for the people'],[7,'Care for the people'],[8,'Provide for each day'],[11,'Protect and strengthen the camp'],[14,'Protect and strengthen the camp'],[15,'Keep the camp faithful'],[94,'Sustain the wilderness camp']]){
+ for(const [day,key] of [[1,'Prepare the wilderness camp'],[2,'Care for the people'],[7,'Care for the people'],[8,'Provide for each day'],[11,'Protect and strengthen the camp'],[14,'Protect and strengthen the camp'],[15,'Keep the camp faithful'],[94,'Sustain the wilderness camp']]){
   state.day=day;const task=run('journeyCampTask()');
   assert.equal(task.title,key);assert.ok(en[task.title]&&en[task.text]&&es[task.title]&&es[task.text]);
   assert.notEqual(es[task.text],en[task.text]);

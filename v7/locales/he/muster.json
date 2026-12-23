@@ -272,7 +272,6 @@
   "No defenses can upgrade": "אף הגנה לא יכולה לשדרג.",
   "{n} damaged; repair cost depends on level.": "{n} נזק; עלות התיקון תלויה ברמה.",
   "Currently staffed: {men}/{capacity} men.": "מאויש כרגע: {men}/{capacity} גברים.",
-  "Watch companies staff each post in placement order, one company each before adding another. Gray rings indicate unstaffed defenses.": "כל פלוגה עובדת לפי סדר ההצבה, כל פלוגה לפני הוספתה, טבעות אפורות מצביעות על הגנה ללא צוות.",
   "Protection ranges: blue for staffed watchtowers, gold for staffed sentry posts, orange for damaged defenses and gray for unstaffed defenses.": "טווחי הגנה: כחול עבור מגדלי שמירה מאוישים, זהב עבור עמדות שמירה מאוישות, כתום עבור הגנות פגומות ואפור עבור הגנות ללא צוות.",
   "Stone is for defense upgrades and repairs. Holding spare stone is optional.": "סטון מיועדת לשדרוגי הגנה ותיקונים.",
   "Upgrade {name} from level {from} to {to}? Cost: {cost}. Capacity: {companies}; detection range {range} tiles. Confirm upgrade?": "שדרוג {name} מדרג {from} אל {to}מחיר: {cost}קיבולת: {companies}טווח זיהוי {range} אריחים, אשרו שדרוג?",
@@ -330,5 +329,18 @@
   "Defense moved. No materials spent.": "ההגנה הוזזה. לא הושקעו חומרים.",
   "Valid location. Moving this defense is free.": "המיקום תקין. הזזת ההגנה ללא עלות.",
   "Place a defense on suitable ground anywhere in the playable wilderness. Click an existing defense to inspect its detection radius, upgrade or repair it.": "הצב הגנה על קרקע מתאימה בכל מקום בשטח המדבר שניתן לשחק בו. לחץ על הגנה קיימת כדי לבדוק את רדיוס הגילוי, לשדרג או לתקן אותה.",
-  "Unstaffed defenses provide no active protection.": "הגנות שאינן מאוישות אינן מעניקות הגנה פעילה."
+  "Unstaffed defenses provide no active protection.": "הגנות שאינן מאוישות אינן מעניקות הגנה פעילה.",
+  "Watch clans staff each post in placement order, one clan each before adding another. Gray rings indicate unstaffed defenses.": "בתי האב של השמירה מוצבים לפי סדר הקמת העמדות, בית אב אחד בכל עמדה לפני הוספת אחרים. טבעות אפורות מציינות עמדות ללא שומרים.",
+  "Sentry post limit reached. Confirm more Watch crews to add another post.": "הגעתם למגבלת עמדות השמירה. אשרו צוותי שמירה נוספים כדי להוסיף עמדה.",
+  "Sentry posts: {used}/{limit}": "עמדות שמירה: {used}/{limit}",
+  "{n} of {total} upgrades affordable. Select a defense to review its cost.": "אפשר לשדרג {n} מתוך {total} הגנות עם החומרים הקיימים. בחרו הגנה כדי לבדוק את עלותה.",
+  "No upgrades affordable. {name} needs {list}.": "אין שדרוגים שניתן לממן. {name} זקוק ל-{list}.",
+  "Sentry posts (placed or stored): {used}/{limit}. One sentry per confirmed eligible Watch crew; no Watch duty means no new posts.": "עמדות שמירה (מוצבות או מאוחסנות): {used}/{limit}. עמדה אחת לכל צוות שמירה כשיר ומאושר; ללא שמירה אין להציב עמדות חדשות.",
+  "Assign Watch crews before placing sentry posts from Defend. Each Watch crew allows one sentry post; watchtowers require materials.": "הקצו צוותי שמירה לפני הצבת עמדות שמירה דרך הגנה. כל צוות מאפשר עמדה אחת; מגדלי שמירה דורשים חומרים.",
+  "{n}/{total} sides": "{n}/{total} צדדים",
+  "Defense crews needed: {used}/{limit} confirmed. Each defense level needs one Watch crew; free sentry posts require spare crews.": "צוותי הגנה נדרשים: {used}/{limit} מאושרים. כל דרגה דורשת צוות שמירה אחד; עמדות חינם דורשות צוותים פנויים.",
+  "{n} more Watch crews": "עוד {n} צוותי שמירה",
+  "Watch crews required at this level: {n}": "צוותי שמירה נדרשים בדרגה זו: {n}",
+  "Sentry posts: {n} · defense crews needed: {used}/{limit}": "עמדות שמירה: {n} · צוותים דרושים: {used}/{limit}",
+  "of {n} approaches.": "מתוך {n} כיווני גישה."
 }

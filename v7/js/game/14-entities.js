@@ -155,7 +155,7 @@ function drawGatheringLabels(){
     if(!r.active)continue;
     const p=W2S(r.x,r.y);
     if(p.x<-80||p.x>W+80||p.y<-40||p.y>H+40)continue;
-    const label=t(r.kind==='manna'?'Manna':r.kind[0].toUpperCase()+r.kind.slice(1))+' · '+t('{n} crews',{n:r.count});
+    const label=(r.kind==='manna'?foodLabel():t(r.kind[0].toUpperCase()+r.kind.slice(1)))+' · '+t('{n} crews',{n:r.count});
     const w=g.measureText(label).width+14;
     g.fillStyle='#23180de8';g.fillRect(p.x-w/2,p.y-37,w,15);
     g.fillStyle='#'+CREW_COLORS[r.kind].toString(16).padStart(6,'0');g.fillText(label,p.x,p.y-26);
@@ -286,6 +286,7 @@ function foeGroup(c){
 }
 function updateFoeVisuals(t){
   for (const c of foeCamps){
+    if(!settleFoeCampGround(c))continue;
     const gp = keyedPool(FOE3, c.id, () => foeGroup(c));
     gp.position.set(WT(c.x), gyAt(c.x,c.y), WT(c.y));
     gp.rotation.y = Math.sin(t*.3 + c.phase)*.2;
@@ -851,13 +852,15 @@ function propGroup(d){
 const fireLight = new THREE.PointLight(0xff9a40, 0, 8);
 S3.add(fireLight);
 function updateDecorProps(t, dt){
+  fireLight.intensity=0;
   for (const d of decor){
     if (d.kind !== 'market' && d.kind !== 'fire' && d.kind !== 'crate') continue;
+    if(!placementGroundSafe(d.x,d.y,d.kind==='crate'?.25:.7))continue;
     const gp = keyedPool(NODE3, d, () => propGroup(d));
     gp.position.set(WT(d.x), gyAt(d.x,d.y), WT(d.y));
     if (d.kind === 'fire'){
       const night = state.hour >= 19 || state.hour < 5.5;
-      fireLight.position.set(WT(FIREP.x), gyAt(FIREP.x,FIREP.y)+.5, WT(FIREP.y));
+      fireLight.position.set(WT(d.x), gyAt(d.x,d.y)+.5, WT(d.y));
       fireLight.color.set(0xff7a22);
       fireLight.intensity = (night ? 1.1 : .3) * (.85 + Math.sin(t*13)*.1 + Math.sin(t*27.3)*.07 + Math.random()*.08);
     }
@@ -952,7 +955,7 @@ function updateGhost(){
         covPool.set(st, disc);
       }
       const p=defenseProfile(st), staffed=(staffing.get(st)||0)>0;
-      const actualRange=p.range*defenseCondition(st);
+      const actualRange=(staffedDefenseProfile(st,staffing.get(st)||0)?.range||p.range)*defenseCondition(st);
       disc.scale.set(actualRange,actualRange,1);
       disc.material.opacity = st===selectedPlacedDefense()? .30:staffed?(showCampProtection ? .26 : .12):.055;
       disc.material.color.set(!staffed?0x9e9e9e:defenseCondition(st) < 1 ? 0xe07859 : st.kind === 'tower' ? 0x7fc4e8 : 0xe8b84a);
@@ -1305,6 +1308,7 @@ function drawLabels(){
   }
   // Foe camps: warning ring and name.
   for (const c of foeCamps){
+    if(!placementGroundSafe(c.x,c.y,.9))continue;
     const foe = FOES[c.id];
     if (!foe) continue;
     const p = W2S(c.x, c.y);

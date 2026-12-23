@@ -56,5 +56,12 @@
   "{a} of {b} campaign landmarks reached": "تم الوصول إلى {a} من {b} معالم رئيسية في الحملة",
   "Red Sea": "البحر الأحمر",
   "Jordan River": "نهر الأردن",
-  "Illustrative route with modern coastlines from Natural Earth. Game progress is unchanged.": "مسار توضيحي بسواحل حديثة من Natural Earth. لا يتغير تقدم اللعبة."
+  "Illustrative route with modern coastlines from Natural Earth. Game progress is unchanged.": "مسار توضيحي بسواحل حديثة من Natural Earth. لا يتغير تقدم اللعبة.",
+  "The route reveals locations as the story advances. Only recorded visits are marked as reached.": "يكشف المسار المواقع مع تقدّم القصة. لا تُعلَّم كمواقع تم الوصول إليها إلا الزيارات المسجّلة.",
+  "In the story": "في القصة",
+  "This location appears in the story but has not been visited in your journey.": "يظهر هذا الموقع في القصة، لكنك لم تزره بعد في رحلتك.",
+  "Journey route so far": "مسار الرحلة حتى الآن",
+  "Before the game": "قبل بدء اللعبة",
+  "The first four stations recount the Exodus before the game begins. Wilderness locations appear as the story advances.": "تروي المحطات الأربع الأولى أحداث الخروج قبل بدء اللعبة. وتظهر محطات البرية مع تقدّم القصة.",
+  "Historical prologue — no game task or reward.": "تمهيد تاريخي، بلا مهمة أو مكافأة في اللعبة."
 }

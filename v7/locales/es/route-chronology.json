@@ -1,6 +1,4 @@
 {
-  "Prepare for the departure": "Preparar la partida",
-  "Assign the tribes, secure water and supplies, and keep the households together as Israel leaves Egypt.": "Asigna las tareas de las tribus, asegura agua y provisiones y mantén unidas a las familias mientras Israel sale de Egipto.",
   "Care for the people": "Cuidar al pueblo",
   "Keep the camp supplied with drinking water, tend the weary and prepare for the next march.": "Abastece el campamento de agua potable, cuida a los cansados y prepara la próxima marcha.",
   "Provide for each day": "Proveer para cada día",
@@ -14,5 +12,7 @@
   "Work within the camp": "Trabajar en el campamento",
   "Moses’ task for the camp": "La tarea de Moisés en el campamento",
   "Year {y}, Month {m} ({d}/12) begins. Today’s task: {next}.": "Comienza el año {y}, mes {m} ({d}/12). Tarea de hoy: {next}.",
-  "Year 1, Month {m} ({d}/12). Prepare the people to leave Egypt.": "Año 1, mes {m} ({d}/12). Prepara al pueblo para salir de Egipto."
+  "Prepare the wilderness camp": "Preparar el campamento del desierto",
+  "Israel has crossed the sea. Assign the tribes, secure water and supplies, and help the households recover.": "Israel ya ha cruzado el mar. Asigna tareas a las tribus, asegura agua y provisiones y ayuda a las familias a recuperarse.",
+  "Year 1, Month {m} ({d}/12). Israel has crossed the sea. Prepare the wilderness camp.": "Año 1, mes {m} ({d}/12). Israel ya ha cruzado el mar. Prepara el campamento del desierto."
 }

@@ -10,7 +10,7 @@ test('foe councils require Moses’ inquiry before mustering, including after ch
   });
   const requests = [];
   const nodes = new Map();
-  const context = createContext({
+  const context = createContext({placementGroundSafe:()=>true,
     t:(s, v) => v ? Object.entries(v).reduce((acc, [k, val]) => acc.split('{' + k + '}').join(val), s) : s,    FOES:{ amalek:foe('amalek'), sihon:foe('sihon') },
     state:{ mode:'playing', day:3319, story:{completed:{amalek:{acknowledged:true},sihon:{acknowledged:true}}}, faith:60, health:100 },
     MannaStory:{byId:new Map([['amalek',{day:12}],['sihon',{day:3319}]])},
@@ -50,7 +50,7 @@ test('foe councils require Moses’ inquiry before mustering, including after ch
 });
 
 test('practice camps populate the current and nearby visited stops without respawning defeated targets', () => {
-  const context = createContext({
+  const context = createContext({placementGroundSafe:()=>true,
     t:(s, v) => v ? Object.entries(v).reduce((acc, [k, val]) => acc.split('{' + k + '}').join(val), s) : s,    STATIONS:[
       { id:'sinai', x:25, y:25 },
       { id:'rephidim', x:60, y:60 },

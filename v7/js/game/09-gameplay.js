@@ -244,7 +244,7 @@ function updateFx(dt){
   }
 
   // Campfire embers when Moses is near the camp.
-  if (Math.hypot(state.player.x-CAMP.x, state.player.y-CAMP.y) < 13 && fx.length < 170){
+  if (decor.some(d=>d.kind==='fire') && placementGroundSafe(FIREP.x,FIREP.y,.7) && Math.hypot(state.player.x-CAMP.x, state.player.y-CAMP.y) < 13 && fx.length < 170){
     fxTimers.fire -= dt;
     if (fxTimers.fire <= 0){
       fxTimers.fire = 0.16 + Math.random()*0.12;
@@ -629,8 +629,8 @@ function raidAlarmFor(raider){
   const distance = Math.hypot(raider.x-CAMP.x, raider.y-CAMP.y);
   const staffing = campDefenseStaffing();
   const posts = structures.filter(st => {
-    const profile=defenseProfile(st);
-    return profile && (staffing.get(st)||0)>0 && defenseCondition(st)>0
+    const men=staffing.get(st)||0,profile=typeof staffedDefenseProfile==='function'?staffedDefenseProfile(st,men):defenseProfile(st);
+    return profile && men>0 && defenseCondition(st)>0
       && Math.hypot(st.x-raider.x,st.y-raider.y)<=profile.range*defenseCondition(st);
   }).sort((a,b)=>Math.hypot(b.x-CAMP.x,b.y-CAMP.y)-Math.hypot(a.x-CAMP.x,a.y-CAMP.y));
   if(posts.length){
@@ -638,7 +638,7 @@ function raidAlarmFor(raider){
     return { source:profile.kind, level:profile.level, distance, staffed:staffing.get(st)||0 };
   }
   if(Math.hypot(state.player.x-raider.x,state.player.y-raider.y)<=4) return {source:'moses',distance,staffed:0};
-  if(distance<=8) return {source:'perimeter',distance,staffed:0};
+  if(distance<=(typeof campRaidPerimeter==='function'?campRaidPerimeter():8)) return {source:'perimeter',distance,staffed:0};
   return null;
 }
 function checkRaidAlarm(){
@@ -661,7 +661,7 @@ function raidEncounterProtection(){
     const dx=r.x-CAMP.x,dy=r.y-CAMP.y,len2=dx*dx+dy*dy;
     let strength=0;
     for(const st of structures){
-      const p=defenseProfile(st),men=staff.get(st)||0;
+      const men=staff.get(st)||0,p=typeof staffedDefenseProfile==='function'?staffedDefenseProfile(st,men):defenseProfile(st);
       if(!p||!men||defenseCondition(st)<=0)continue;
       const sx=st.x-CAMP.x,sy=st.y-CAMP.y;
       const along=len2?clamp((sx*dx+sy*dy)/len2,0,1):0;
@@ -697,7 +697,7 @@ function updateRaiders(dt){
     // Staffed posts only. A detected approach opens the defense council
     // before theft; returning/fleeing legacy raiders can still be intercepted.
     for(const st of structures){
-      const p=defenseProfile(st),men=staffing.get(st)||0;
+      const men=staffing.get(st)||0,p=typeof staffedDefenseProfile==='function'?staffedDefenseProfile(st,men):defenseProfile(st);
       if(p&&men&&Math.hypot(st.x-r.x,st.y-r.y)<p.range)
         r.hp-=effectiveDefenseStrength(st,men)*dt;
     }
@@ -747,7 +747,7 @@ function updateRaiders(dt){
     } else {
       const a = Math.atan2(r.y-CAMP.y, r.x-CAMP.x);
       moveCitizen(r, r.x + Math.cos(a)*12, r.y + Math.sin(a)*12, 2.2, dt);
-      if (Math.hypot(r.x-CAMP.x, r.y-CAMP.y) > 19) raiders.splice(i,1);
+      if (Math.hypot(r.x-CAMP.x, r.y-CAMP.y) > Math.max(19,(typeof campRaidPerimeter==='function'?campRaidPerimeter():8)+11)) raiders.splice(i,1);
     }
   }
 }
@@ -760,7 +760,7 @@ function raidRayLimit(dx,dy){
 function raidStartDistance(dx,dy,base,staffing=campDefenseStaffing()){
   let distance=base;
   for(const [st,men] of staffing){
-    const profile=defenseProfile(st),range=(profile?.range||0)*defenseCondition(st);
+    const profile=typeof staffedDefenseProfile==='function'?staffedDefenseProfile(st,men):defenseProfile(st),range=(profile?.range||0)*defenseCondition(st);
     if(!men||!range)continue;
     const sx=st.x-CAMP.x,sy=st.y-CAMP.y,along=sx*dx+sy*dy;
     const off=Math.hypot(sx-along*dx,sy-along*dy);
@@ -768,7 +768,7 @@ function raidStartDistance(dx,dy,base,staffing=campDefenseStaffing()){
   }
   return Math.min(distance,raidRayLimit(dx,dy)-.15);
 }
-function spawnRaid(monthly=false){
+function spawnRaid(monthly=false,scheduled=false){
   if (!monthly&&(state.raidSpawned || state.day < 2 || musterDayInfo().sabbath)) return;
   state.raidSpawned = true;
   // A lingering foe (the Amalekites after Rephidim) drives tougher, named raids.
@@ -782,8 +782,8 @@ function spawnRaid(monthly=false){
     let spot = null;
     for (let a=0;a<30;a++){
       const ang = Math.random()*Math.PI*2, dx=Math.cos(ang),dy=Math.sin(ang);
-      const r=raidStartDistance(dx,dy,13+Math.random()*6,staffing);
-      if(r<9)continue;
+      const r=raidStartDistance(dx,dy,(typeof campRaidPerimeter==='function'?campRaidPerimeter():8)+5+Math.random()*6,staffing);
+      if(r<(typeof campRaidPerimeter==='function'?campRaidPerimeter():8)+1)continue;
       const x=CAMP.x+dx*r,y=CAMP.y+dy*r;
       if (!blocked(x,y)){ spot = {x,y}; break; }
     }
@@ -797,14 +797,14 @@ function spawnRaid(monthly=false){
   if (raiders.length){
     // The raiders start outside camp. An occupied outer tower can identify
     // them immediately; otherwise the ordinary perimeter alarm is later.
-    if(monthly){
+    if(monthly||scheduled){
       // A scheduled raid enters the same council. Advance its approach to
       // first contact without advancing the campaign calendar.
       state.pendingSiegeRaid=false;
       for(let step=0;step<N*3&&!checkRaidAlarm();step++){
-        for(const r of raiders){const d=Math.hypot(r.x-CAMP.x,r.y-CAMP.y);if(d>7.8){r.x+=(CAMP.x-r.x)/d*.5;r.y+=(CAMP.y-r.y)/d*.5;}}
+        for(const r of raiders){const d=Math.hypot(r.x-CAMP.x,r.y-CAMP.y);if(d>(typeof campRaidPerimeter==='function'?campRaidPerimeter():8)-.2){r.x+=(CAMP.x-r.x)/d*.5;r.y+=(CAMP.y-r.y)/d*.5;}}
       }
-      if(state.mode==='playing')openRaidDefense(raiders[0],{source:'perimeter',distance:8,staffed:0,monthly:true});
+      if(state.mode==='playing')openRaidDefense(raiders[0],{source:'perimeter',distance:typeof campRaidPerimeter==='function'?campRaidPerimeter():8,staffed:0,monthly});
     }else checkRaidAlarm();
     updateStageMenu();
   }
@@ -1005,6 +1005,9 @@ function chanceClass(pct){
 function coverageSummary(){
   const towers=structures.filter(s=>s.kind==='tower'),sentries=structures.filter(s=>s.kind==='sentry');
   const staffing=campDefenseStaffing(), coveredSet=new Set();
+  const grown=typeof campPopulationRatio==='function'&&campPopulationRatio()>=1.4;
+  const approaches=grown?['E','SE','S','SW','W','NW','N','NE']:['NE','NW','SE','SW'];
+  const ring=grown?(typeof campRaidPerimeter==='function'?campRaidPerimeter():8)*.75:0;
   let capacity=0,staffed=0,staffedTowers=0,staffedSentries=0,bonus=0;
   for(const st of [...towers,...sentries]){
     const p=defenseProfile(st);if(!p)continue;
@@ -1014,21 +1017,24 @@ function coverageSummary(){
     if(!men||integrity<=0)continue;
     if(st.kind==='tower')staffedTowers++;else staffedSentries++;
     bonus+=effectiveDefenseStrength(st,men)*.24;
+    const effective=typeof staffedDefenseProfile==='function'?staffedDefenseProfile(st,men):p;
     const dx=st.x-CAMP.x,dy=st.y-CAMP.y;
     // A post guards its quadrant and any adjacent approach reached by the
     // staffed, integrity-adjusted coverage circle on the outer ring.
-    for(const [name,signX,signY] of [['NE',1,-1],['NW',-1,-1],['SE',1,1],['SW',-1,1]]){
-      for(const angle of [Math.PI/12,Math.PI/6,Math.PI/4,Math.PI/3,5*Math.PI/12]){
-        const x=signX*Math.cos(angle),y=signY*Math.sin(angle);
+    for(const name of approaches){
+      const angles=grown?[-Math.PI/16,0,Math.PI/16].map(d=>approaches.indexOf(name)*Math.PI/4+d):
+        [Math.PI/12,Math.PI/6,Math.PI/4,Math.PI/3,5*Math.PI/12].map(a=>Math.atan2((name[0]==='N'?-1:1)*Math.sin(a),(name[1]==='E'?1:-1)*Math.cos(a)));
+      for(const angle of angles){
+        const x=Math.cos(angle),y=Math.sin(angle);
         const cap=typeof raidRayLimit==='function'?raidRayLimit(x,y):Math.max(19,Math.hypot(dx,dy)+p.range);
-        const along=clamp(dx*x+dy*y,0,cap);
-        if(Math.hypot(dx-x*along,dy-y*along)<=p.range*integrity){coveredSet.add(name);break;}
+        const along=clamp(dx*x+dy*y,Math.min(ring,cap),cap);
+        if(Math.hypot(dx-x*along,dy-y*along)<=effective.range*integrity){coveredSet.add(name);break;}
       }
     }
   }
-  const covered=['NE','NW','SE','SW'].filter(name=>coveredSet.has(name));
-  const weak=['NE','NW','SE','SW'].filter(name=>!coveredSet.has(name));
-  return {towers:towers.length,sentries:sentries.length,covered,weak:weak.length?weak:['none'],
+  const covered=approaches.filter(name=>coveredSet.has(name));
+  const weak=approaches.filter(name=>!coveredSet.has(name));
+  return {towers:towers.length,sentries:sentries.length,covered,totalApproaches:approaches.length,weak:weak.length?weak:['none'],
     bonus:Math.min(45,bonus),staffed,capacity,staffedTowers,staffedSentries};
 }
 
@@ -1061,7 +1067,7 @@ function coverageStatus(){
   if (!c.staffed) return { text:t('no staffed cover'), color:'#e0584a' };
   const weak = c.weak.filter(q => q !== 'none');
   if (!weak.length) return { text:t('all sides'), color:'#9dbb74' };
-  return { text:t('{n}/4 sides',{n:c.covered.length}), color: c.covered.length >= 2 ? '#d6c04a' : '#e0584a' };
+  return { text:t('{n}/{total} sides',{n:c.covered.length,total:c.totalApproaches||4}), color: c.covered.length >= (c.totalApproaches||4)/2 ? '#d6c04a' : '#e0584a' };
 }
 
 function recordRaid(entry){
@@ -1113,12 +1119,12 @@ function renderRaidDefense(){
   $('raidIntro').innerHTML =
     raidBriefHeading('clock',t('Camp clock paused — choose a defense before the raiders advance.')) +
     `${t('{source} raised the alarm at about {n} metres from camp.',{source:raidAlarmSource(),n:Math.round((state.raidAlarm?.distance||0)*10)})} ` +
-    `${t(protection.companies===1?'{n} stationed company protects this approach.':'{n} stationed companies protect this approach.',{n:protection.companies})} ` +
+    `${t(protection.companies===1?'{n} stationed clan protects this approach.':'{n} stationed clans protect this approach.',{n:protection.companies})} ` +
     `${t(count===1?'{who} is approaching camp.':'{who} are approaching camp.', { who })} ` +
-    `${t('Choose stationed defenders, call available Watch companies, or negotiate tribute.')} ` +
+    `${t('Choose stationed defenders, call available Watch clans, or negotiate tribute.')} ` +
     `<span class="raid-brief-line ${prior.flocks||prior.manna||prior.silver?'raid-brief-loss':''}">${raidBriefIcon('loss')}<span>${t('Already carried away before the alarm: {f} flocks, {m} manna, {s} silver.',{f:prior.flocks,m:prior.manna,s:prior.silver})}</span></span>` +
-    `<span class="raid-brief-line">${raidBriefIcon('companies')}<span>${t('Mobile Watch companies available: {n}.',{n:Math.floor(reserve/100)})} ${t('Raiding squads expected: {n}.',{n:count*2})}</span></span>` +
-    (!reserve&&!garrison?`<span class="raid-brief-line raid-brief-loss">${raidBriefIcon('weak')}<strong>${t('No companies are ready. The camp may be overwhelmed.')}</strong></span>`:'') +
+    `<span class="raid-brief-line">${raidBriefIcon('companies')}<span>${t('Mobile Watch clans available: {n}.',{n:Math.floor(reserve/100)})} ${t('Raiding squads expected: {n}.',{n:count*2})}</span></span>` +
+    (!reserve&&!garrison?`<span class="raid-brief-line raid-brief-loss">${raidBriefIcon('weak')}<strong>${t('No clans are ready. The camp may be overwhelmed.')}</strong></span>`:'') +
     `${t('The camp may lose further supplies, buildings and lives during the defense.')}` +
     (foe ? ` <br><span style="color:#a8916a">${t(foe.text)}</span>` : '');
   $('raidRetreat').hidden=true;
@@ -1126,7 +1132,7 @@ function renderRaidDefense(){
   $('raidRetreat').classList.add('ghost');
   if($('raidCards').previousElementSibling)$('raidCards').previousElementSibling.hidden=false;
   $('raidSpecials').innerHTML =
-    `<button data-raid-action="watch">${raidBriefHeading('defend',t('Defend with the standing watch'))}<span>${t('Play the defense with no additional companies')}</span></button>` +
+    `<button data-raid-action="watch">${raidBriefHeading('defend',t('Defend with the standing watch'))}<span>${t('Play the defense with no additional clans')}</span></button>` +
     `<button data-raid-action="tribute" ${state.silver >= 6 ? '' : 'disabled'}>${raidBriefHeading('silver',t('Tribute'))}<span>${t('6 silver')}</span></button>`;
 
   // The tribal muster: one popup lists every tribe with the men it can
@@ -1135,10 +1141,10 @@ function renderRaidDefense(){
   const musterOpt = reserve > 0 ? musteredDefenseOption({ byTribe: prevDraft }) : null;
   $('raidCards').innerHTML =
     `<button class="raid-card muster-call" data-raid-muster="1" style="--tribe:#e8b84a" ` +
-      `title="${t('Choose how many companies each tribe sends to defend the camp')}" ${reserve?'':'disabled'}>` +
-      `<span class="raid-card-name raid-brief-heading">${raidBriefIcon('companies')}<span>${t('Companies from each tribe')}</span></span>` +
-      `<span class="raid-card-epithet">${t('Open the tribal muster — commit available Watch companies, then play the defense on the field')}</span>` +
-      `<span class="raid-card-stats"><span class="raid-card-chance">${t('{n} companies available',{n:Math.floor(reserve/100)})}</span>` +
+      `title="${t('Choose how many clans each tribe sends to defend the camp')}" ${reserve?'':'disabled'}>` +
+      `<span class="raid-card-name raid-brief-heading">${raidBriefIcon('companies')}<span>${t('Clans from each tribe')}</span></span>` +
+      `<span class="raid-card-epithet">${t('Open the tribal muster — commit available Watch clans, then play the defense on the field')}</span>` +
+      `<span class="raid-card-stats"><span class="raid-card-chance">${t('{n} clans available',{n:Math.floor(reserve/100)})}</span>` +
       `<span class="raid-card-cost">${musterOpt ? t('{m} manna · {w} water', { m: musterOpt.manna, w: musterOpt.water }) : t('no men to muster')}</span></span>` +
       `<span class="raid-card-note">${t('The result depends on the actual fighting and supplies protected.')}</span>` +
     `</button>`;
@@ -1173,7 +1179,7 @@ function openRaidMuster(){
     title:'Choose the defenders',
     kicker:'Defense of the camp',
     goLabel:'Stand and fight',
-    intro:'Commit available Watch companies from each tribe. If supplies run short, defend with the standing watch without additional troops.',
+    intro:'Commit available Watch clans from each tribe. If supplies run short, defend with the standing watch without additional troops.',
     onConfirm: muster => resolveRaidDefense('muster', muster)
   });
 }
@@ -1185,7 +1191,7 @@ function settleLateRaidAlarm(alarm){
   if(alarm.priorLoss)return alarm.priorLoss;
   const loss={manna:0,silver:0,flocks:0};
   alarm.priorLoss=loss;
-  if(alarm.distance>8||raidEncounterProtection().companies>0||!state.tribeStats)return loss;
+  if(alarm.distance>(typeof campRaidPerimeter==='function'?campRaidPerimeter():8)||raidEncounterProtection().companies>0||!state.tribeStats)return loss;
   const count=raiders.length, wt=state.monthTracking;
   const rows=Object.values(state.tribeStats),herds=rows.map(r=>Math.max(0,Math.floor(r.livestock||0)));
   const herd=herds.reduce((a,b)=>a+b,0);
@@ -1326,7 +1332,7 @@ function resolveRaidDefense(action, tribeName){
   } else if (action === 'watch'){
     if(!raidEncounterProtection().companies)return;
     chance=watchDefenseChance();
-    label='Stationed companies';
+    label='Stationed clans';
   } else if (action === 'tower'){
     if (!raidEncounterProtection().towers || state.wood < 2) return;
     state.wood -= 2;woodSpent=2;

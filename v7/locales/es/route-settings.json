@@ -56,5 +56,12 @@
   "{a} of {b} campaign landmarks reached": "{a} de {b} hitos de la campaña alcanzados",
   "Red Sea": "Mar Rojo",
   "Jordan River": "Río Jordán",
-  "Illustrative route with modern coastlines from Natural Earth. Game progress is unchanged.": "Ruta ilustrativa con costas modernas de Natural Earth. El progreso del juego no cambia."
+  "Illustrative route with modern coastlines from Natural Earth. Game progress is unchanged.": "Ruta ilustrativa con costas modernas de Natural Earth. El progreso del juego no cambia.",
+  "The route reveals locations as the story advances. Only recorded visits are marked as reached.": "La ruta revela los lugares a medida que avanza la historia. Solo las visitas registradas se marcan como alcanzadas.",
+  "In the story": "En la historia",
+  "This location appears in the story but has not been visited in your journey.": "Este lugar aparece en la historia, pero aún no lo has visitado en tu viaje.",
+  "Journey route so far": "Ruta recorrida hasta ahora",
+  "Before the game": "Antes del juego",
+  "The first four stations recount the Exodus before the game begins. Wilderness locations appear as the story advances.": "Las cuatro primeras etapas narran el éxodo anterior al comienzo del juego. Las etapas del desierto aparecen a medida que avanza la historia.",
+  "Historical prologue — no game task or reward.": "Prólogo histórico: sin tarea ni recompensa del juego."
 }

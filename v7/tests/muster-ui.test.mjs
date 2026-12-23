@@ -61,6 +61,7 @@ test('desktop column headings display one set of role controls and current outpu
   const {ctx,state,$}=setup();
   ctx.openDailyRoles(true);
   const detail=$('musterDetail').innerHTML,summary=$('roleSummary').innerHTML;
+  assert.match(summary,/data-auto-muster="assign"/);
   assert.equal((detail.match(/button[^>]+data-role-head=/g)||[]).length,6);
   assert.match(detail,/aria-controls="musterRoleFocus"/);
   assert.match(detail,/Select a role heading to see its purpose and planned yield/);
@@ -225,7 +226,7 @@ test('watch duty forecast changes with draft but only confirmed allocations form
   state.watchDuty={};
   ctx.openDailyRoles(true);
   ctx.adjustRole('Dan','watch',1);
-  assert.match($('roleSummary').innerHTML,/Projected attack host[^<]*<b>6 companies · 600 men<\/b>/);
+  assert.match($('roleSummary').innerHTML,/Projected attack host[^<]*<b>6 clans<\/b>/);
   assert.equal(ctx.musterPoolTotal('attack'),0);
   ctx.confirmDailyRoles();
   assert.equal(state.watchDuty.Dan,1);

@@ -25,7 +25,8 @@ test('automatic civic layout follows tribe population and flocks, preserves paid
  const paid={kind:'pen',x:20,y:27,tribe:'Reuben'};
  const state={trial:null,tribeStats:{Reuben:row},wood:6,stone:2,wool:3};
  const ctx=createContext({state,N,CAMP:{x:20,y:20},CAMP_RADIUS:11,TRIBES:[tribe],QUARTER_DIRS:{South:[0,1]},campTents,structures:[paid],decor:[],woodNodes:[],rockNodes:[],tabernaclePad:()=>()=>false,ter:grid(0),gtype:grid(0),sinaiG:grid(0),dune:grid(-1),kind:grid(0),K_PEN:5,STATIONS:[],markRebuild(){}});
- for(const n of ['tribeCampBuildingTargets','syncTribalCampBuildings'])runInContext(declaration('03-world.js',n),ctx);
+ ctx.inMap=(x,y)=>x>=0&&y>=0&&x<N&&y<N;
+ for(const n of ['placementGroundSafe','campAutoPlacementRadius','tribeCampBuildingTargets','syncTribalCampBuildings'])runInContext(declaration('03-world.js',n),ctx);
  ctx.syncTribalCampBuildings();assert.equal(ctx.structures.filter(x=>x.kind==='tent').length,1);
  assert.equal(ctx.structures.filter(x=>x.kind==='pen').length,1);
  row.livestock=75;row.population=60000;ctx.syncTribalCampBuildings();

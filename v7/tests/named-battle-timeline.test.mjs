@@ -11,7 +11,7 @@ function fixture(){
   const alerts=[], saves=[], raids=[], blockedCells={all:false};
   const random=Object.create(Math);let seed=3456;random.random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
   const state={mode:'playing',day:1,story:story.newProgress(),player:{x:50,y:50},foesDefeated:[],tutorialStep:-1};
-  const ctx=vm.createContext({state,Math:random,MannaStory:story,CAMP:{x:50,y:50},foeCamps:[],
+  const ctx=vm.createContext({placementGroundSafe:()=>true,state,Math:random,MannaStory:story,CAMP:{x:50,y:50},foeCamps:[],
     blocked:(x,y)=>blockedCells.all||x<0||y<0||x>100||y>100,totalPopulation:()=>10000,musterPoolTotal:()=>0,
     t:s=>s,say:s=>alerts.push(s),playSfx(){},updateStageMenu(){},saveGame:()=>saves.push(1),
     launchFixture:()=>raids.push(state.day)});
@@ -53,8 +53,9 @@ test('legacy saved camp eligibility rejects early foes, preserves past victories
   assert.equal(run("namedFoeAvailable('arad')"),false);
   state.day=3312;state.story=story.hydrate(null,3313,{});
   assert.equal(run("namedFoeAvailable('arad')"),false,'old early victory remains respected');
-  state.pendingSiegeRaid=true;
-  run('maybeSiegeMonth()');
+  state.pendingSiegeRaid=true;state.hour=12;
+  run('maybeSiegeMonth()');assert.deepEqual(raids,[]);
+  state.hour=20;run('maybeSiegeMonth()');
   assert.deepEqual(raids,[3312]);
   state.day=3319;state.story=story.hydrate(null,3320,{});
   blockedCells.all=true;assert.deepEqual(clone(run('syncNamedEncounterCamps()')),[]);

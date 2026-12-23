@@ -23,5 +23,18 @@
   "5 provisions → their people. Unrest −10 · goodwill +1": "Give 5 provisions to the tribe. Unrest −10 · goodwill +1",
   "more provisions": "more provisions",
   "stored": "stored",
-  "provisions": "provisions"
+  "provisions": "provisions",
+  "Foraging can provide at most {n} provisions today. The desert cannot feed the whole camp.": "Foraging can provide at most {n} provisions today. The desert cannot feed the whole camp.",
+  "Forage for scarce provisions · at most {n} per day": "Forage for scarce provisions · at most {n} per day",
+  "The camp survives on supplies brought from Egypt and scarce foraged food. Manna has not yet appeared.": "The camp survives on supplies brought from Egypt and scarce foraged food. Manna has not yet appeared.",
+  "Dusk warning: {list}. Repeated shortages put all tribes at risk. Ration supplies and assign provision and water crews.": "Dusk warning: {list}. Repeated shortages put all tribes at risk. Ration supplies and assign provision and water crews.",
+  "Provisions are {n} short of the daily quota ({quota}).": "Provisions are {n} short of the daily quota ({quota}).",
+  "Assign food crews": "Assign food crews",
+  "Forage for scarce provisions until manna arrives. At morning assignments, select food crews to help feed the camp by dusk.": "Forage for scarce provisions until manna arrives. At morning assignments, select food crews to help feed the camp by dusk.",
+  "The compass points to the next station. Approach the pillar to hear its story; the camp must have enough food, water and faith.": "The compass points to the next station. Approach the pillar to hear its story; the camp must have enough food, water and faith.",
+  "Dawn · forage for provisions": "Dawn · forage for provisions",
+  "Foraging needs {c} crews per ration, up to {n} rations today. More food means fewer crews for other duties.": "Foraging needs {c} crews per ration, up to {n} rations today. More food means fewer crews for other duties.",
+  "{c} crews per ration · up to {n} rations per day": "{c} crews per ration · up to {n} rations per day",
+  "Daily forage limit reached.": "Daily forage limit reached.",
+  "{n} more crews for the next ration.": "{n} more crews for the next ration."
 }

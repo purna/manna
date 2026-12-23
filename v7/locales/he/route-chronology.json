@@ -1,6 +1,4 @@
 {
-  "Prepare for the departure": "היכונו לעזיבה.",
-  "Assign the tribes, secure water and supplies, and keep the households together as Israel leaves Egypt.": "הקצאת השבטים, אבטחת מים ואספקה, ולשמור על הבתים יחד כמו ישראל עוזבת את מצרים.",
   "Care for the people": "לדאוג לאנשים",
   "Keep the camp supplied with drinking water, tend the weary and prepare for the next march.": "שמור על המחנה עם מי שתייה, טפל ביגעים והתכונן למצעד הבא.",
   "Provide for each day": "ספק עבור כל יום",
@@ -13,6 +11,8 @@
   "Manage food, water, shelter and watch duties until the pillar leads onward.": "ניהול מזון, מים, מחסה וצפייה חובות עד העמוד מוביל הלאה.",
   "Work within the camp": "עבדי במחנה",
   "Moses’ task for the camp": "משימתו של משה למחנה",
-  "Year 1, Month {m} ({d}/12). Prepare the people to leave Egypt.": "שנה 1, חודש {m} ({d}/12). הכינו את העם ליציאה ממצרים.",
-  "Year {y}, Month {m} ({d}/12) begins. Today’s task: {next}.": "שנה {y}, חודש {m} ({d}/12) מתחיל. משימת היום: {next}."
+  "Year {y}, Month {m} ({d}/12) begins. Today’s task: {next}.": "שנה {y}, חודש {m} ({d}/12) מתחיל. משימת היום: {next}.",
+  "Prepare the wilderness camp": "הכנת המחנה במדבר",
+  "Israel has crossed the sea. Assign the tribes, secure water and supplies, and help the households recover.": "בני ישראל כבר חצו את הים. הקצו משימות לשבטים, דאגו למים ולאספקה ועזרו למשפחות להתאושש.",
+  "Year 1, Month {m} ({d}/12). Israel has crossed the sea. Prepare the wilderness camp.": "שנה 1, חודש {m} ({d}/12). בני ישראל כבר חצו את הים. הכינו את המחנה במדבר."
 }

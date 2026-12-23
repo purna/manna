@@ -198,6 +198,8 @@ $('musterDetail').addEventListener('click', (e) => {
 });
 $('mobileMusterTribe').addEventListener('change',e=>selectMobileMusterTribe(e.target.value));
 $('rolesOverlay').addEventListener('click', e => {
+  const auto=e.target.closest('[data-auto-muster]');
+  if(auto){changeAutoMuster(auto.dataset.autoMuster);return;}
   const bulk=e.target.closest('[data-bulk-role]');
   if(bulk){
     const {bulkRole:key,bulkDelta:delta}=bulk.dataset;
@@ -357,6 +359,17 @@ $('raidSpecials').addEventListener('click', e => {
   if (btn && !btn.disabled) resolveRaidDefense(btn.dataset.raidAction);
 });
 $('defendClose').addEventListener('click', closeDefendMenu);
+$('defendFold').addEventListener('click',toggleDefenseFold);
+wireTablist($('defendTabs'),'defenseTab',['add','controls','overview'],selectDefenseTab);
+// Keep the mobile dock above the navigation even if translations or large text wrap.
+function updateDefenseDockClearance(){
+  const rect=$('stageMenu').getBoundingClientRect();
+  if(rect.height>0)document.documentElement.style.setProperty('--defend-stage-clearance',Math.ceil(innerHeight-rect.top+6)+'px');
+}
+if(typeof ResizeObserver==='function')new ResizeObserver(updateDefenseDockClearance).observe($('stageMenu'));
+window.addEventListener('resize',updateDefenseDockClearance);
+updateDefenseDockClearance();
+
 $('buildBanner').addEventListener('click',e=>{
   const action=e.target.closest('button[data-defense-preview]')?.dataset.defensePreview;
   if(action==='confirm')confirmDefensePlacement();

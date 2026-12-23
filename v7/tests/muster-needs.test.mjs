@@ -76,6 +76,8 @@ test('tribal materials are conserved and repeated heavy levies stall growth', ()
   run("state.wool = 2;");
   assert.equal(run("payFor('tent')"), true);
   assert.equal(run("state.wood + state.wool"), 0);
+  assert.equal(run("canAfford('sentry')"), false, "free sentry still needs Watch duty");
+  run("state.watchDuty={Reuben:1}");
   assert.equal(run("canAfford('sentry')"), true);
   assert.equal(run("canAfford('tower')"), false);
   run("state.day = 1;");
@@ -235,7 +237,7 @@ test('rations, water and the sixth-day Sabbath reserve are protected',()=>{
   run('state.day=14');
   assert.equal(run('previewMusterPriority("manna").status'),'locked');
   run('state.day=1;mannaEnabled=()=>false;');
-  assert.equal(run('previewMusterPriority("manna").status'),'locked');
+  assert.notEqual(run('previewMusterPriority("manna").status'),'locked');
 });
 
 test('stone is only an optional construction limitation and never permits a resource relocation',()=>{
@@ -322,6 +324,8 @@ test('stone is required only for camp defenses; a fresh source never grants inve
   const need=run("musterNeeds().find(n=>n.id==='stone')");
   assert.match(need.note,/24 uncollected stone/);
   assert.match(need.text,/2 gathered in camp/);
+  assert.deepEqual(Array.from(run('defenseBuildAvailability()')),['tower']);
+  run('state.watchDuty={Reuben:1}');
   assert.deepEqual(Array.from(run('defenseBuildAvailability()')),['tower','sentry']);
   run('state.tribeStats.Dan.familyMaterials={stone:4};sendReservedStoneToCamp("Dan");sendReservedStoneToCamp("Dan");');
   assert.equal(ctx.state.stone,6);
@@ -359,4 +363,80 @@ test('confirmed gathering crews credit every available resource once and explain
  assert.equal(run('dailyCrewReadings().stone.status'),'No resource available');
  assert.equal(run('dailyCrewReadings().wood.status'),'No crews assigned');
  assert.equal(run('state.collectionHistory.length'),2);
+});
+
+
+test('automatic assignment drafts eligible full-capacity work with survival and Sabbath needs first',()=>{
+ const run=priorityFixture();
+ run('state.manna=0;state.campWater=0;state.day=13;state.campSupply={water:40,wood:20,stone:20};');
+ const before=run('JSON.stringify(state.tribeRoles)');
+ const plan=run('buildAutoMusterPlan()');
+ assert.equal(run('JSON.stringify(state.tribeRoles)'),before,'preview never mutates plan');
+ assert.equal(Object.values(plan.totals).reduce((a,b)=>a+b,0),plan.capacity);
+ assert.equal(plan.roles.Levi.watch,0);
+ assert.ok(plan.totals.watch>=2);
+ assert.ok(plan.projection.food>=plan.context.foodTarget);
+ assert.ok(plan.projection.reserve>=plan.context.reserve);
+ assert.ok(plan.projection.water>=plan.context.waterTarget);
+ assert.equal(run('state.manna'),0);assert.equal(run('state.campWater'),0);
+ for(const [name,alloc] of Object.entries(plan.roles)) assert.ok(Object.values(alloc).reduce((a,b)=>a+b,0)<=run('tribeCrewCap('+JSON.stringify(name)+')'));
+ run('changeAutoMuster("assign")');
+ assert.notEqual(run('JSON.stringify(state.tribeRoles)'),before);
+ assert.equal(run('state.crewHarvest'),undefined);
+ run('changeAutoMuster("undo")');
+ assert.equal(run('JSON.stringify(state.tribeRoles)'),before);
+});
+
+test('automatic assignments respect unavailable food and exhausted resources, and plan tomorrow without duplicate delivery',()=>{
+ const run=priorityFixture();
+ run('state.day=1;state.manna=48;state.campWater=0;state.campSupply={water:0,wood:0,stone:0};mannaEnabled=()=>false;');
+ let plan=run('buildAutoMusterPlan()');
+ assert.equal(plan.totals.manna,6);assert.equal(plan.totals.water,0);assert.equal(plan.totals.wood,0);assert.equal(plan.totals.stone,0);
+ assert.ok(plan.projection.water<plan.context.waterTarget);
+ run('mannaEnabled=()=>true;state.day=13;state.manna=3;state.campWater=12;state.crewHarvest={day:13,materials:{householdManna:0,householdWater:0}};state.campSupply={water:20,wood:10,stone:0};');
+ plan=run('buildAutoMusterPlan()');
+ assert.equal(plan.context.snapshot.day,14);assert.equal(plan.context.delivered,true);assert.equal(plan.totals.manna,0);
+ assert.equal(run('state.crewHarvest.day'),13);assert.equal(run('state.manna'),3);assert.equal(run('state.campWater'),12);
+ run('state.day=14;state.crewHarvest.day=14;state.manna=0;state.departureProvisions=0;');
+ plan=run('buildAutoMusterPlan()');
+ assert.equal(plan.context.snapshot.day,15);
+ assert.ok(plan.totals.manna>0,'planning after Sabbath prepares tomorrow');
+ assert.equal(run('state.campSupply.water'),20);
+});
+
+
+test('provision crews deliver limited ordinary food once per day and transition into manna only after the event',()=>{
+ const run=priorityFixture();
+ run('mannaEnabled=s=>((s||state).day>=8);sabbathMannaEnabled=()=>false;state.day=1;state.manna=12;state.tribeRoles=emptyTribeRoles();state.tribeRoles.Reuben.manna=3;state.tribeRoles.Dan.manna=3;foodLabel=()=>mannaEnabled()?"Manna":"Provisions";');
+ assert.equal(run('laborYields().manna'),2);
+ assert.equal(run('mannaCrewHarvest(5)'),0);
+ assert.equal(run('mannaCrewLocked()'),false);
+ run('deliverDailyCrewHarvest()');
+ assert.equal(run('state.manna'),14);
+ assert.equal(run('dailyCrewReadings().manna.gathered'),2);
+ assert.equal(run('dailyCrewReadings().manna.status'),'Delivered');
+ run('deliverDailyCrewHarvest()');assert.equal(run('state.manna'),14);
+ run('state.day=4');assert.equal(run('laborYields().manna'),1);
+ run('deliverDailyCrewHarvest()');assert.equal(run('state.manna'),15);
+ run('state.day=8');assert.equal(run('laborYields().manna'),6);
+ run('deliverDailyCrewHarvest()');assert.equal(run('state.manna'),21);
+ assert.equal(run('state.collectionHistory.length'),3);
+});
+
+test('pre-manna automatic plans are modest, and shifting crews from other jobs yields more food within the same cap',()=>{
+ const run=priorityFixture();
+ run('state.day=1;state.manna=12;state.campWater=4;state.campSupply={water:40,wood:40,stone:40};mannaEnabled=()=>false;');
+ const plan=run('buildAutoMusterPlan()');
+ assert.equal(plan.totals.manna,6);
+ assert.ok(plan.totals.watch>=2);
+ assert.equal(plan.projection.food,14);
+ run('state.tribeRoles=buildAutoMusterPlan().roles;');
+ const before=run('laborTotals()');
+ // Move three real crews into provisions; no new capacity is generated.
+ run('for(let left=3;left>0;){for(const tr of TRIBES){const a=state.tribeRoles[tr.name];const donor=["wood","water","stone","watch","camp"].find(k=>a[k]>0);if(donor&&left){a[donor]--;a.manna++;left--;}}}');
+ const after=run('laborTotals()');
+ assert.equal(after.manna,before.manna+3);
+ assert.equal(Object.values(after).reduce((a,b)=>a+b,0),Object.values(before).reduce((a,b)=>a+b,0));
+ assert.equal(run('laborYields().manna'),3);
+ assert.equal(before.wood+before.water+before.stone+before.watch+before.camp-(after.wood+after.water+after.stone+after.watch+after.camp),3);
 });

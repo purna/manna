@@ -4,7 +4,7 @@ function phaseName(h){
   if (h >= 21 || h < 5) return 'Night';
   if (h >= 18) return 'Dusk · camp rations';
   if (h >= 10) return 'Daylight';
-  if (h >= 6) return mannaEnabled()?'Dawn · gather manna':'Dawn · prepare the camp';
+  if (h >= 6) return mannaEnabled()?'Dawn · gather manna':'Dawn · forage for provisions';
   return 'Before dawn';
 }
 
@@ -159,7 +159,7 @@ function duskMeal(){
     const bits = [];
     if (foodShort) bits.push(t('{n} households hungry',{n:foodShort}));
     if (waterShort) bits.push(t('the water is short'));
-    say(foodSentence('Dusk warning: {list}. Repeated shortages put all tribes at risk. Assign manna and water crews at muster.','Dusk warning: {list}. Repeated shortages put all tribes at risk. Ration departure provisions and assign water crews.', { list: bits.join(', ') }));
+    say(foodSentence('Dusk warning: {list}. Repeated shortages put all tribes at risk. Assign manna and water crews at muster.','Dusk warning: {list}. Repeated shortages put all tribes at risk. Ration supplies and assign provision and water crews.', { list: bits.join(', ') }));
     playSfx('hurt', 0.25);
   }
   if (sabbath){
@@ -170,6 +170,15 @@ function duskMeal(){
   recordJourneyDayOutcome();
 }
 
+function scheduledRaidNights(week,seed=20261115){
+  const hash=n=>{let x=(n^seed)>>>0;x=Math.imul(x^(x>>>16),0x45d9f3b);x=Math.imul(x^(x>>>16),0x45d9f3b);return ((x^(x>>>16))>>>0)/4294967296;};
+  const roll=hash(week*71+17),count=roll<.10?0:roll<.53?1:roll<.89?2:3;
+  const nights=(week===0?[2,3,4,5,6]:[1,2,3,4,5,6]).map(d=>({d,r:hash(week*71+d+29)}));
+  return nights.sort((a,b)=>a.r-b.r||a.d-b.d).slice(0,count).map(o=>o.d);
+}
+function isScheduledNightRaid(day=state.day,seed=state.worldSeed){
+  return scheduledRaidNights(Math.floor((day-1)/7),seed).includes((day-1)%7+1);
+}
 function nightFalls(){
   if (state.nightDone) return;
   state.nightDone = true;
@@ -180,7 +189,9 @@ function nightFalls(){
   } else {
     say(t('Night. The pillar becomes fire. Keep close to the campfire.'));
   }
-  if (Math.random() < 0.78) spawnRaid();
+  if(state.trial){if(Math.random()<.78)spawnRaid();}
+  else if(state.pendingSiegeRaid){if(typeof maybeSiegeMonth==='function')maybeSiegeMonth();}
+  else if(isScheduledNightRaid())spawnRaid(false,true);
 }
 
 function renderTutorial(){

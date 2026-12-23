@@ -306,7 +306,7 @@ test('legacy recaps preserve early, late and final completed progress',()=>{
 });
 test('week transition receives the real tracking record before clearing it',()=>{
   const code=src('js/game/08-trials.js');
-  const segment=code.slice(code.indexOf('    if (window.MannaWeekly && state.weekly)'),code.indexOf('    // The camp is raided each month'));
+  const segment=code.slice(code.indexOf('    if (window.MannaWeekly && state.weekly)'),code.indexOf('    // Campaign raids are scheduled at night'));
   assert.ok(segment.length>0);
   let received;
   const ctx=vm.createContext({t:s=>s,

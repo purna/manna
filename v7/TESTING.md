@@ -233,3 +233,27 @@ Real WebGL Chromium on a sampled coastal battlefield verified all six attack ros
 ### Natural Earth journey geography
 
 Embedded 41 region-clipped land polygons, three lake polygons and five Nile/Jordan river lines. The source is the public-domain Natural Earth 1:50m physical-vector dataset; modern reservoirs and borders are not included. Verified the local compiled map in desktop and mobile Chromium with all 42 pins, route switching, hover, zoom, pan, reset and no horizontal overflow. Both geographical hypotheses still use the existing atlas coordinates.
+
+### Terrain-safe camp and progressive route (23 December 2026)
+
+298 Node tests passed, including full-footprint shoreline/cliff rejection and procedural hearth/fold generation. Built-game Chromium verified the generated initial camp and a Red Sea Shore migration: 61 and 120 base tent pitches, respectively, seven fixed props per site and 13/19 ground hearth meshes, with no unsafe placement in the inspected data. A migrated hearth matched its actual light/ember anchor. The world WebGL renderer was substituted; the generated terrain, mesh positions and map canvas were real. Route disclosure was checked on days 1, 4, 15, 113, 3277 and 3360 (3, 6, 12, 15, 33 and 42 pins/list entries), then reset to day 1 with no stale Moab selection. Desktop and mobile screenshots, no horizontal overflow or page errors.
+
+- Regression: Day 1 must show four historical stations, all selectable with Scripture details, and no future wilderness markers. Confirm the prologue does not alter visited IDs, score, or story decisions.
+
+- Auto assignment regression checks include capacity, Levi eligibility, food/water shortfalls, sixth-day reserve, exhausted sources, pre-manna restriction, next-day/Sabbath transition, undo and no duplicate collection.
+
+- Verify Day 1–3 forage ceiling 2, Day 4–7 ceiling 1, no manna before the event, auto assign, idempotent receipt, and transition to normal manna/Sabbath rules. Initial ration 12 plus ten potential foraged rations covers seven three-ration days with one spare before other events or losses.
+
+- Verify singular/plural clan labels, no redundant headcount in defense inspector or attack muster, and unchanged underlying capacities and casualty accounting.
+
+- Check 3/6/9/12/15 crews yield 1/2/3/4/5 rations initially and 5/10/15/20 yield 1/2/3/4 from Day 4. Explicit crew transfers increase food but reduce another role, never increasing total capacity.
+
+- Verify first free sentry, blocked second without confirmed Watch, increased allowance with two eligible crews, stored post counting, old over-limit saves and global twelve-defense bound.
+
+- Verify absent, partially affordable and fully affordable upgrades, as well as exact missing materials and no charges on blocked upgrades.
+
+- Regression: zero Watch duty blocks even the first sentry; one confirmed crew allows exactly one, and reduced duty deactivates excess previously placed sentries without deleting them.
+
+- Seeded 480-week schedule checks quiet weeks, one/two-raid majority, occasional three-raid weeks and at most one scheduled raid per night. Check grew camp bounds, 1–4 crew requirement, partial staffing, and post reinforcement budgets.
+
+- Check mobile Add and Controls tabs, Overview, fold/unfold, touch cancel for armed tools, preview confirmation, selected-defense actions, navigation/camera clearance, and shared survival/collection toggle; include EN/ES/HE/AR at 390/320px and enlarged text.

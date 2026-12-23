@@ -19,7 +19,7 @@ function campPlaceName(){
     const d = Math.hypot(st.ax-ax, st.ay-ay) - .5;   // stations win ties
     if (d < bd){ bd = d; best = st.name; }
   }
-  return bd <= 10 ? best : '';
+  return bd <= 10 ? best : (!state.trial&&state.day<3?'The wilderness camp':'');
 }
 function updateHud(force){
   const now = performance.now();
@@ -712,7 +712,7 @@ function renderMapNavigation(){
   $('mapLegendWarMarkers').hidden = !local || mapPurpose !== 'attack';
   $('mapLegendMarkers').querySelectorAll('li').forEach(li => { if (li.querySelector('[data-i18n="Foe camp"]')) li.hidden = mapPurpose !== 'attack'; else if (li.querySelector('[data-i18n="Pillar"], [data-i18n="Pillar leads"]')) li.hidden = true; });
   $('mapCanvas').setAttribute('aria-label', local ? t('Wilderness relief map')
-    : route ? t('Full journey route')
+    : route ? t('Journey route so far')
     : mapRegion === 'overview' ? t('Isometric route from Egypt to the Red Sea Crossing and the Wilderness')
     : t('Isometric view of {name}', { name: MAP_REGIONS[mapRegion].name }));
   const list = $('mapStopList');
@@ -1463,6 +1463,7 @@ function renderMapInfo(){
   const box = $('mapInfo');
   if (!box) return;
   if(mapSelection?.kind==='station'&&!mapStationReached(mapSelection.i)) {mapSelection=null;mapLoreOpen=null;}
+  if(mapSelection?.kind==='atlas'&&!journeyAtlasRows().some(r=>r.atlasOrder-1===mapSelection.i)){mapSelection=null;mapLoreOpen=null;}
   if(mapSelection?.kind==='halt'&&!haltReached((window.MANNA_ROUTE?.halts||[])[mapSelection.i])) {mapSelection=null;mapLoreOpen=null;}
   if(mapSelection?.kind==='foe'&&mapPurpose!=='attack') {mapSelection=null;mapLoreOpen=null;}
   if (mapLoreOpen){ box.innerHTML = loreArticleHTML(mapLoreOpen); return; }
@@ -1473,9 +1474,17 @@ function renderMapInfo(){
   if (mapRegion === 'route'){
     const rows=journeyAtlasRows();
     const count=STATIONS.filter((st,i)=>mapStationReached(i)).length;
-    const row=mapSelection?.kind==='atlas'?rows[mapSelection.i]:null;
+    const row=mapSelection?.kind==='atlas'?rows.find(r=>r.atlasOrder-1===mapSelection.i):null;
+    if(mapSelection?.kind==='atlas'&&!row){mapSelection=null;mapLoreOpen=null;}
     if(!row){
-      box.innerHTML=`<h4>${t('{a} of {b} campaign landmarks reached',{a:count,b:STATIONS.length})}</h4><p>${t('All 42 locations in Numbers 33 are shown. Only recorded visits are marked as reached.')}</p><p>${t('Select a marker or a station to see its progress.')}</p>`;
+      box.innerHTML=`<h4>${t('{a} of {b} campaign landmarks reached',{a:count,b:STATIONS.length})}</h4><p>${t('The first four stations recount the Exodus before the game begins. Wilderness locations appear as the story advances.')}</p><p>${t('Select a marker or a station to see its progress.')}</p>`;
+      return;
+    }
+    if(row.historical){
+      const key='loc:'+row.historyId, article=LORE.byId[key];
+      box.innerHTML=`<div class="mi-kicker">${t(article?.scripture||'Numbers 33:1-49')} · ${row.atlasOrder}/42</div><h4>${t(row.name)}</h4><div class="mi-title">${t('Before the game')}</div><p>${t(article?.summary||row.halt?.summary||'')}</p>`+
+        (article?`<button class="mi-more" data-lore="${key}">${t('Read more')}</button>`:'')+
+        `<div class="mi-visit">${t('Historical prologue — no game task or reward.')}</div>`;
       return;
     }
     const st=row.stationIndex>=0?STATIONS[row.stationIndex]:null;
@@ -1484,7 +1493,7 @@ function renderMapInfo(){
     box.innerHTML=`<div class="mi-kicker">${t('Numbers 33:1-49')} · ${row.atlasOrder}/42</div><h4>${t(row.name)}</h4><div class="mi-title">${status}</div>`+
       (row.reached?(st&&mapStationReached(row.stationIndex)?`<p>${t(st.text)}</p><div class="mi-visit">${t('Reached · {when}',{when:isoVisitText(state.stationVisits?.[st.id]?.d)})}</div>`:row.halt?.summary?`<p>${t(row.halt.summary)}</p>`:'')+
         (lore?`<button class="mi-more" data-lore="${lore}">${t('Read more')}</button>`:''):
-        `<p>${t(row.tracked?'Still ahead on the march':'Itinerary only — not a separately tracked game location.')}</p>`);
+        `<p>${t(row.tracked?'This location appears in the story but has not been visited in your journey.':'Itinerary only — not a separately tracked game location.')}</p>`);
     return;
   }
   if (mapRegion !== 'wilderness' && mapRegion !== 'route'){
@@ -1521,14 +1530,14 @@ function renderMapInfo(){
       `<div class="mi-kicker">${t('War counsel · {ref}', { ref: t(foe.scripture) })}</div>` +
       `<h4>${foeTargetName(foe)}</h4>` +
       `<p>${t(foe.text)}</p>` +
-      `<div class="mi-chips"><span class="mi-chip"><b>${t('Needed')}</b> ${t('{n} men · {c} companies required', { n: foe.required.toLocaleString(),c:Math.ceil(foe.required/100).toLocaleString() })}</span>` +
+      `<div class="mi-chips"><span class="mi-chip"><b>${t('Needed')}</b> ${t('{c} clans required', {c:Math.ceil(foe.required/100).toLocaleString()})}</span>` +
       `<span class="mi-chip"><b>${t('Assigned attack host')}</b> ${companyHostLabel(army)}</span>` +
       `<span class="mi-chip"><b>${t('If won')}</b> ${t('{f} flocks · {s} silver', { f: foe.spoils.livestock, s: foe.spoils.silver })}</span></div>` +
       (mapFoeInquiry === c.id
         ? `<p id="mapFoeCounsel" tabindex="-1"><b>${t('Moses’ counsel')}</b> · ${foe.practice ? t('This is a hostile raider outpost. You may send a small host.') : t(ATTACK_COUNSEL[foe.id])}</p>` +
           `<button class="mi-action" id="mapDeploy" ${army > 0 ? '' : 'disabled'}>${t('Deploy recommended host')}</button> <button class="mi-more" id="mapWarCounsel">${t('Custom muster')}</button>`
         : `<button class="mi-action" id="mapInquireFoe">${t('Ask Moses to inquire')}</button>`) +
-      (army<=0?`<p>${t('Assign enough Watch crews at morning muster for at least one full company of 100 men.')}</p>`:'') +
+      (army<=0?`<p>${t('Assign enough Watch crews in the morning to form at least one clan.')}</p>`:'') +
       (sabbathAttackRestricted(foe)?`<p><b>${t('Sabbath warning')}</b> · ${t('A voluntary attack on the Sabbath costs up to 20 morale and 12 health points per tribe and causes illness in up to 4 additional camp members. Defending the camp remains permitted.')}</p>`:'') +
       (loreKeyFor(mapSelection) ? `<button class="mi-more" data-lore="${loreKeyFor(mapSelection)}">${t('Read more')}</button>` : '') +
       `<div class="mi-visit">${ready ? (mapFoeInquiry === c.id ? t('The host is ready to deploy.') : t('Seek counsel before mustering.')) : t('{n} fighting men short of the need.', { n: (foe.required-army).toLocaleString() })}</div>`;
@@ -1596,13 +1605,13 @@ $('mapCanvas').addEventListener('click', e => {
 window.addEventListener('resize', () => { if (state.mode==='map') requestAnimationFrame(drawMap); });
 
 /* Keep the daily tally directly under the survival card, whatever size the
-   card currently is (minimised or scrolled). */
+   card currently is when expanded. */
 function stackDailyHud(){
   const hp = $('hudPanel'), daily = $('dailyHud');
   if (hp && daily) daily.style.top = (hp.offsetTop + hp.offsetHeight + 6) + 'px';
 }
 
-/* Minimise/maximise the survival card: the chevron folds the details away
+/* Minimise/maximise the survival and gathered-today cards together: the chevron folds the details away
    and, when open, they scroll inside a bounded column. The choice survives
    reloads (localStorage, like the key bindings). */
 (function wireHudCollapse(){
@@ -1610,12 +1619,14 @@ function stackDailyHud(){
   const btn = document.getElementById('hudCollapse');
   if (!panel || !btn) return;
   const KEY = 'manna-hud-collapsed-v1';
-  let min = false;
-  try { min = localStorage.getItem(KEY) === '1'; } catch (_) {}
+  let min = matchMedia('(max-width:820px)').matches;
+  try { const saved=localStorage.getItem(KEY); if(saved!==null)min=saved==='1'; } catch (_) {}
   const apply = () => {
     panel.classList.toggle('is-min', min);
     btn.setAttribute('aria-expanded', String(!min));
-    btn.title = t(min ? 'Show survival details' : 'Minimise survival details');
+    const key=min?'Show survival and collection details':'Minimise survival and collection details';
+    btn.dataset.i18nTitle=key;btn.dataset.i18nAria=key;
+    btn.title=t(key);
     btn.setAttribute('aria-label', btn.title);
     if (typeof stackDailyHud === 'function') stackDailyHud();
   };

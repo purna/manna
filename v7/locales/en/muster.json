@@ -272,7 +272,6 @@
   "No defenses can upgrade": "No defenses can upgrade",
   "{n} damaged; repair cost depends on level.": "{n} damaged; repair cost depends on level.",
   "Currently staffed: {men}/{capacity} men.": "Currently staffed: {men}/{capacity} men.",
-  "Watch companies staff each post in placement order, one company each before adding another. Gray rings indicate unstaffed defenses.": "Watch companies staff each post in placement order, one company each before adding another. Gray rings indicate unstaffed defenses.",
   "Protection ranges: blue for staffed watchtowers, gold for staffed sentry posts, orange for damaged defenses and gray for unstaffed defenses.": "Protection ranges: blue for staffed watchtowers, gold for staffed sentry posts, orange for damaged defenses and gray for unstaffed defenses.",
   "Stone is for defense upgrades and repairs. Holding spare stone is optional.": "Stone is for defense upgrades and repairs. Holding spare stone is optional.",
   "Upgrade {name} from level {from} to {to}? Cost: {cost}. Capacity: {companies}; detection range {range} tiles. Confirm upgrade?": "Upgrade {name} from level {from} to {to}? Cost: {cost}. Capacity: {companies}; detection range {range} tiles. Confirm upgrade?",
@@ -321,5 +320,18 @@
   "Defense moved. No materials spent.": "Defense moved. No materials spent.",
   "Valid location. Moving this defense is free.": "Valid location. Moving this defense is free.",
   "Place a defense on suitable ground anywhere in the playable wilderness. Click an existing defense to inspect its detection radius, upgrade or repair it.": "Place a defense on suitable ground anywhere in the playable wilderness. Click an existing defense to inspect its detection radius, upgrade or repair it.",
-  "Unstaffed defenses provide no active protection.": "Unstaffed defenses provide no active protection."
+  "Unstaffed defenses provide no active protection.": "Unstaffed defenses provide no active protection.",
+  "Watch clans staff each post in placement order, one clan each before adding another. Gray rings indicate unstaffed defenses.": "Watch clans staff each post in placement order, one clan each before adding another. Gray rings indicate unstaffed defenses.",
+  "Sentry post limit reached. Confirm more Watch crews to add another post.": "Sentry post limit reached. Confirm more Watch crews to add another post.",
+  "Sentry posts: {used}/{limit}": "Sentry posts: {used}/{limit}",
+  "{n} of {total} upgrades affordable. Select a defense to review its cost.": "{n} of {total} upgrades affordable. Select a defense to review its cost.",
+  "No upgrades affordable. {name} needs {list}.": "No upgrades affordable. {name} needs {list}.",
+  "Sentry posts (placed or stored): {used}/{limit}. One sentry per confirmed eligible Watch crew; no Watch duty means no new posts.": "Sentry posts (placed or stored): {used}/{limit}. One sentry per confirmed eligible Watch crew; no Watch duty means no new posts.",
+  "Assign Watch crews before placing sentry posts from Defend. Each Watch crew allows one sentry post; watchtowers require materials.": "Assign Watch crews before placing sentry posts from Defend. Each Watch crew allows one sentry post; watchtowers require materials.",
+  "{n}/{total} sides": "{n}/{total} sides",
+  "Defense crews needed: {used}/{limit} confirmed. Each defense level needs one Watch crew; free sentry posts require spare crews.": "Defense crews needed: {used}/{limit} confirmed. Each defense level needs one Watch crew; free sentry posts require spare crews.",
+  "{n} more Watch crews": "{n} more Watch crews",
+  "Watch crews required at this level: {n}": "Watch crews required at this level: {n}",
+  "Sentry posts: {n} · defense crews needed: {used}/{limit}": "Sentry posts: {n} · defense crews needed: {used}/{limit}",
+  "of {n} approaches.": "of {n} approaches."
 }

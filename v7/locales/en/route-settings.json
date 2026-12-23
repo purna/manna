@@ -56,5 +56,12 @@
   "{a} of {b} campaign landmarks reached": "{a} of {b} campaign landmarks reached",
   "Red Sea": "Red Sea",
   "Jordan River": "Jordan River",
-  "Illustrative route with modern coastlines from Natural Earth. Game progress is unchanged.": "Illustrative route with modern coastlines from Natural Earth. Game progress is unchanged."
+  "Illustrative route with modern coastlines from Natural Earth. Game progress is unchanged.": "Illustrative route with modern coastlines from Natural Earth. Game progress is unchanged.",
+  "The route reveals locations as the story advances. Only recorded visits are marked as reached.": "The route reveals locations as the story advances. Only recorded visits are marked as reached.",
+  "In the story": "In the story",
+  "This location appears in the story but has not been visited in your journey.": "This location appears in the story but has not been visited in your journey.",
+  "Journey route so far": "Journey route so far",
+  "Before the game": "Before the game",
+  "The first four stations recount the Exodus before the game begins. Wilderness locations appear as the story advances.": "The first four stations recount the Exodus before the game begins. Wilderness locations appear as the story advances.",
+  "Historical prologue — no game task or reward.": "Historical prologue — no game task or reward."
 }

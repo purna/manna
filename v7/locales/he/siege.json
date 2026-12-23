@@ -214,7 +214,6 @@
   "Grain and flocks secured": "תבואה ועדרים מוגנים",
   "Raid waves": "גלי פשיטה",
   "Staffed posts": "עמדות מאוישות",
-  "Stationed companies": "פלוגות מוצבות",
   "Reserve points": "נקודות שמורות",
   "Ruins / damaged": "נהרס",
   "Warning lead": "זמן אזהרה מראש",
@@ -255,5 +254,6 @@
   "Place {unit} on the marked gold tiles.": "הציבו {unit} על המשבצות הזהובות המסומנות.",
   "Place {unit} here.": "הציבו {unit} כאן.",
   "Choose a marked gold tile.": "בחרו משבצת זהובה מסומנת.",
-  "Choose a unit, then place it on a marked gold tile. Green confirms placement; red means unavailable. Deploy at least one squad, then sound the trumpet to attack the {x}.": "בחרו יחידה והציבו אותה על משבצת זהובה מסומנת. ירוק מציין הצבה אפשרית ואדום מציין שאינה אפשרית. הציבו לפחות כיתה אחת ותקעו בחצוצרה כדי לתקוף את {x}."
+  "Choose a unit, then place it on a marked gold tile. Green confirms placement; red means unavailable. Deploy at least one squad, then sound the trumpet to attack the {x}.": "בחרו יחידה והציבו אותה על משבצת זהובה מסומנת. ירוק מציין הצבה אפשרית ואדום מציין שאינה אפשרית. הציבו לפחות כיתה אחת ותקעו בחצוצרה כדי לתקוף את {x}.",
+  "Stationed clans": "בתי אב מוצבים"
 }

@@ -216,7 +216,6 @@
   "Grain and flocks secured": "Grain and flocks secured",
   "Raid waves": "Raid waves",
   "Staffed posts": "Staffed posts",
-  "Stationed companies": "Stationed companies",
   "Reserve points": "Reserve points",
   "Ruins / damaged": "Destroyed / damaged",
   "Warning lead": "Advance warning time",
@@ -255,5 +254,6 @@
   "Place {unit} on the marked gold tiles.": "Place {unit} on the marked gold tiles.",
   "Place {unit} here.": "Place {unit} here.",
   "Choose a marked gold tile.": "Choose a marked gold tile.",
-  "Choose a unit, then place it on a marked gold tile. Green confirms placement; red means unavailable. Deploy at least one squad, then sound the trumpet to attack the {x}.": "Choose a unit, then place it on a marked gold tile. Green confirms placement; red means unavailable. Deploy at least one squad, then sound the trumpet to attack the {x}."
+  "Choose a unit, then place it on a marked gold tile. Green confirms placement; red means unavailable. Deploy at least one squad, then sound the trumpet to attack the {x}.": "Choose a unit, then place it on a marked gold tile. Green confirms placement; red means unavailable. Deploy at least one squad, then sound the trumpet to attack the {x}.",
+  "Stationed clans": "Stationed clans"
 }

@@ -148,6 +148,33 @@ function gyAt(x, z){
   const h = (a,b) => (inMap(a,b) ? src[a][b] : GROUND_Y);
   return (h(i,j)*(1-fu) + h(i+1,j)*fu)*(1-fv) + (h(i,j+1)*(1-fu) + h(i+1,j+1)*fu)*fv;
 }
+/* A placement must fit its whole footprint on dry, even ground, not
+   merely have a walkable centre. Tile centres are integer coordinates
+   (WT), with boundaries half a tile away. Reject cliff transitions,
+   Sinai's rock and dunes before the renderer can pitch anything there. */
+function placementGroundSafe(x,y,radius=.65){
+  if(!Number.isFinite(x)||!Number.isFinite(y))return false;
+  const cx=Math.round(x),cy=Math.round(y);
+  if(!inMap(cx,cy))return false;
+  const level=ter[cx][cy];
+  if(level>=2)return false;
+  for(let i=Math.floor(x-radius+.5);i<=Math.floor(x+radius+.5);i++)
+    for(let j=Math.floor(y-radius+.5);j<=Math.floor(y+radius+.5);j++){
+      if(i<1||j<1||i>N-2||j>N-2||gtype[i][j]===2||ter[i][j]!==level||
+         sinaiG[i]?.[j]||dune[i]?.[j]>=0)return false;
+    }
+  return true;
+}
+function nearestPlacementGround(x,y,radius=.65,available=()=>true,limit=12){
+  const cx=Math.round(x),cy=Math.round(y);
+  let best=null,score=Infinity;
+  for(let i=cx-limit;i<=cx+limit;i++)for(let j=cy-limit;j<=cy+limit;j++){
+    const d=Math.hypot(i-x,j-y);
+    if(d>=score||d>limit||!placementGroundSafe(i,j,radius)||!available(i,j))continue;
+    best={x:i,y:j};score=d;
+  }
+  return best;
+}
 /* World-space variant for callers holding mesh coordinates (animals). */
 function gyAtW(wx, wz){
   return gyAt(wx + N/2 - .5, wz + N/2 - .5);
@@ -357,6 +384,9 @@ function placePens(r){
     for (const dz of [0,1]) for (const dx of [-1,0,1]){
       const x = x0+1+dx, z = gz0 + (sgn<0 ? -dz : dz);
       if (!inMap(x,z) || kind[x][z] || gtype[x][z] === 2 || ter[x][z] !== 0) ok = false;
+    }
+    if(ok)for(let x=x0-1;x<=x0+3;x++)for(let y=z0-1;y<=z0+2;y++){
+      if(!inMap(x,y)||gtype[x][y]===2||ter[x][y]!==0)ok=false;
     }
     if (!ok) continue;
     for (let i=0;i<3;i++) for (let j=0;j<2;j++) kind[x0+i][z0+j] = K_PEN;
@@ -589,6 +619,7 @@ function translateWindowEntities(dx, dz){
   for (const st of structures) t(st);
   for (const tent of campTents) t(tent);
   for (const d of decor) t(d);
+  t(FIREP);
   for (const n of woodNodes) t(n);
   for (const n of rockNodes) t(n);
   for (const fc of foeCamps) t(fc);
@@ -629,6 +660,15 @@ function recenterWindow(pg){
 /* Re-materialise the shifted window from the seed (entities untouched). */
 function rebuildWindowGround(){
   buildTerrain(false);
+  for(const d of decor){
+    const radius=d.kind==='crate'?.25:.7;
+    if(!placementGroundSafe(d.x,d.y,radius)){
+      const spot=nearestPlacementGround(d.x,d.y,radius,(x,y)=>!kind[x][y]&&
+        ![...campTents,...structures,...decor.filter(p=>p!==d),...woodNodes,...rockNodes].some(p=>Math.hypot(p.x-x,p.y-y)<1));
+      if(spot)Object.assign(d,spot);
+    }
+    if(d.kind==='fire'){FIREP.x=d.x;FIREP.y=d.y;}
+  }
   markRebuild();
 }
 
@@ -730,11 +770,12 @@ function extendWorld(newN){
 function decorateBand(oldN, newN){
   const key = (x,y) => Math.floor(x) + ',' + Math.floor(y);
   const inBand = (x,y) => x >= oldN || y >= oldN;
+  const onPad=tabernaclePad();
   const freeB = (x,y,r=0.4) => {
     if (x<1||x>N-2||y<1||y>N-2) return false;
     if (!inBand(x,y)) return false;
     const tx = Math.floor(x), ty = Math.floor(y);
-    if (onPad(tx,ty) || gtype[tx][ty] === 2 || kind[tx][ty] || ter[tx][ty] > 0) return false;
+    if (onPad(tx,ty) || kind[tx][ty] || ter[tx][ty] > 0 || !placementGroundSafe(x,y,r||.25)) return false;
     if (decorUsed.has(key(x,y))) return false;
     if (Math.hypot(x-CAMP.x,y-CAMP.y) < TABERNACLE_RADIUS + 0.7) return false;
     return true;
@@ -777,7 +818,7 @@ function findCampSiteNear(st){
     const a = rnd()*Math.PI*2, r = 7.5 + rnd()*4.5;
     const x = st.x + Math.cos(a)*r, y = st.y + Math.sin(a)*r;
     if (x < 6 || y < 6 || x > N-7 || y > N-7) continue;
-    if (blocked(x, y)) continue;
+    if (blocked(x, y)||!placementGroundSafe(x,y,.8)) continue;
     if (Math.hypot(x-st.x, y-st.y) < 5.5) continue;
     if (STATIONS.some(o => o !== st && Math.hypot(x-o.x, y-o.y) < 13)) continue;
     if ((state.campSites||[]).some(c => Math.hypot(x-c.x, y-c.y) < 10)) continue;
@@ -798,7 +839,7 @@ function findCampSite(requireWater = false, requireWood = false){
   let best = null, bestScore = -1;
   for (let i=0;i<420;i++){
     const x = 5 + rnd()*(N-10), y = 5 + rnd()*(N-10);
-    if (blocked(x,y)) continue;
+    if (blocked(x,y)||!placementGroundSafe(x,y,.8)) continue;
     if (Math.hypot(x-CAMP.x, y-CAMP.y) < 13) continue;
     if (STATIONS.some(s => Math.hypot(x-s.x, y-s.y) < 9)) continue;
     if ((state.campSites||[]).some(c => Math.hypot(x-c.x, y-c.y) < 10)) continue;
@@ -865,17 +906,18 @@ function migrateCamp(site){
     p.hx = x; p.hy = y; p.x = x; p.y = y; p.wx = x; p.wy = y;
     p.target = null; p.task = 'idle'; p.t = rnd()*2; p.stuck = 0;
   }
-  // Re-pitch family buildings in their quarters and shared stores by the camp.
-  for (const st of structures){
-    if (st.kind === 'granary'){ st.x = CAMP.x-4.4; st.y = CAMP.y + 2 + rnd()*3; continue; }
-    const t = TRIBES.find(tr => tr.name === st.tribe);
-    const dir = t ? (QUARTER_DIRS[t.camp] || [0,1]) : [0,1];
-    if (dir[0] === 0 && dir[1] === 0){ st.x = CAMP.x + 2.6; st.y = CAMP.y + 0.6; continue; }
-    const qx = CAMP.x + dir[0]*6.6, qy = CAMP.y + dir[1]*6.6;
-    const a = rnd()*Math.PI*2, r = 1.2 + rnd()*2.2;
-    let x = qx + Math.cos(a)*r, y = qy + Math.sin(a)*r;
-    if (blocked(x,y)){ x = clamp(qx,1,N-2); y = clamp(qy,1,N-2); }
-    st.x = x; st.y = y;
+  // Re-pitch paid civic buildings on safe ground; the grid pass will
+  // also repair old saved positions. Preserve their identity and condition.
+  for(const st of structures){
+    const t=TRIBES.find(tr=>tr.name===st.tribe);
+    const [dx,dy]=t?(QUARTER_DIRS[t.camp]||[0,1]):[0,1];
+    const qx=st.kind==='granary'?CAMP.x-4.4:CAMP.x+dx*6.6;
+    const qy=st.kind==='granary'?CAMP.y+3:CAMP.y+dy*6.6;
+    const spot=nearestPlacementGround(qx,qy,.65,(x,y)=>!kind[x][y]&&
+      !campTents.some(p=>Math.hypot(p.x-x,p.y-y)<1)&&
+      !decor.some(p=>Math.hypot(p.x-x,p.y-y)<1)&&
+      !structures.some(p=>p!==st&&Math.hypot(p.x-x,p.y-y)<1));
+    if(spot)Object.assign(st,spot);
   }
 
   syncTribalCampBuildings();
@@ -909,9 +951,11 @@ function checkMigration(){
 let decorUsed = new Set();
 let campTents = [];   // tribal-quarter tents: { x, y, tribe } — snapped into the tent grid at build time
 let nodeCells = new Set();
+// Prefer nearby pitches, but allow narrow coastal camps to fan out onto safe ground.
+function campAutoPlacementRadius(){return Math.min(36,Math.ceil((CAMP_RADIUS+9)*Math.sqrt(typeof campPopulationRatio==="function"?campPopulationRatio():1)));}
 function planStartingTents(isOpen){
   const candidates = [];
-  const radius = CAMP_RADIUS + 3.9;
+  const radius = campAutoPlacementRadius();
   for (let x = Math.max(1, Math.floor(CAMP.x - radius)); x <= Math.min(N-2, Math.ceil(CAMP.x + radius)); x++){
     for (let y = Math.max(1, Math.floor(CAMP.y - radius)); y <= Math.min(N-2, Math.ceil(CAMP.y + radius)); y++){
       const distance = Math.hypot(x-CAMP.x, y-CAMP.y);
@@ -952,8 +996,8 @@ function tribeCampBuildingTargets(tribe,row){
   const population=Math.max(0,Number(row?.population)||0);
   const livestock=Math.max(0,Number(row?.livestock)||0);
   return {
-    tent:population>0?Math.min(16,Math.max(1,Math.ceil(10*population/Math.max(1,tribe.population))+(row.familyProjects?.tent||0))):0,
-    pen:livestock>0?Math.min(4,Math.ceil(livestock/25)):0
+    tent:population>0?Math.min(32,Math.max(1,Math.ceil(10*population/Math.max(1,tribe.population))+(row.familyProjects?.tent||0))):0,
+    pen:livestock>0?Math.min(8,Math.ceil(livestock/25)):0
   };
 }
 function syncTribalCampBuildings({pensOnly=false,rows=state.tribeStats}={}){
@@ -980,11 +1024,11 @@ function syncTribalCampBuildings({pensOnly=false,rows=state.tribeStats}={}){
       const ux=dx||dy?dx:Math.cos(angle),uy=dx||dy?dy:Math.sin(angle);
       const tx=CAMP.x+ux*(type==='pen'?9:7),ty=CAMP.y+uy*(type==='pen'?9:7);
       const taken=occupied(), candidates=[];
-      const radius=CAMP_RADIUS+3.9;
+      const radius=campAutoPlacementRadius();
       for(let x=Math.max(1,Math.floor(CAMP.x-radius));x<=Math.min(N-2,Math.ceil(CAMP.x+radius));x++)
         for(let y=Math.max(1,Math.floor(CAMP.y-radius));y<=Math.min(N-2,Math.ceil(CAMP.y+radius));y++){
           const d=Math.hypot(x-CAMP.x,y-CAMP.y);
-          if(d<5||d>radius||onPad(x,y)||ter[x][y]!==0||gtype[x][y]===2||sinaiG[x]?.[y]||dune[x][y]>=0)continue;
+          if(d<5||d>radius||onPad(x,y)||ter[x][y]!==0||!placementGroundSafe(x,y,.65))continue;
           if(STATIONS.some(s=>Math.hypot(s.x-x,s.y-y)<2.4))continue;
           if(taken.some(s=>Math.hypot(s.x-x,s.y-y)<1)||kind[x][y]===K_PEN)continue;
           candidates.push({x,y,score:Math.hypot(x-tx,y-ty)});
@@ -1012,7 +1056,7 @@ function buildDecor(){
   const free = (x,y,r=0.8) => {
     if (x<1||x>N-2||y<1||y>N-2) return false;
     const tx = Math.floor(x), ty = Math.floor(y);
-    if (onPad(tx,ty) || gtype[tx][ty] === 2 || kind[tx][ty] || ter[tx][ty] > 0) return false;
+    if (onPad(tx,ty) || kind[tx][ty] || ter[tx][ty] > 0 || !placementGroundSafe(x,y,r||.25)) return false;
     if (used.has(key(x,y))) return false;
     if (Math.hypot(x-CAMP.x,y-CAMP.y) < TABERNACLE_RADIUS + 0.7) return false;
     if (STATIONS.some(s => Math.hypot(x-s.x,y-s.y) < 2.4)) return false;
@@ -1027,21 +1071,29 @@ function buildDecor(){
     return false;
   }
 
-  // Reserve pens before the dense tent rows use every flat pitch.
+  // Place the fixed camp props first, including the functional hearth.
+  // On a coast, choose the nearest dry pitch instead of using a blind offset.
   decor=[];
+  const clearProp=(x,y)=>!kind[x][y]&&!used.has(key(x,y))&&
+    !STATIONS.some(st=>Math.hypot(st.x-x,st.y-y)<2.4);
+  const addProp=(kind,x,y,r,s=1,h=0)=>{
+    const spot=nearestPlacementGround(x,y,r,clearProp);
+    if(!spot)return null;
+    const prop={kind,...spot,s,h};decor.push(prop);used.add(key(spot.x,spot.y));return prop;
+  };
+  const hearth=addProp('fire',CAMP.x+3.2,CAMP.y+3.6,.7);
+  if(hearth){FIREP.x=hearth.x;FIREP.y=hearth.y;}
+  else{FIREP.x=CAMP.x;FIREP.y=CAMP.y;}
+  const market=addProp('market',CAMP.x+2.9,CAMP.y-7.4,.7);
+  if(market)for(let i=0;i<5;i++){
+    const a=i/5*Math.PI*2+.6;
+    addProp('crate',market.x+Math.cos(a)*1.15,market.y+Math.sin(a)*1.15,.25,.7,a);
+  }
+  // Reserve pens before the dense tent rows use every flat pitch.
   syncTribalCampBuildings({pensOnly:true,rows:seedTribeStats()});
   for(const st of structures)used.add(key(st.x,st.y));
-  campTents = planStartingTents((x,y) => free(x,y,0) && dune[x][y] < 0);
-  for (const tent of campTents) used.add(key(tent.x,tent.y));
-
-  // The camp's fixed props (the Tabernacle itself is drawn by build()).
-  decor = [];
-  decor.push({kind:'market', x:CAMP.x+2.9, y:CAMP.y-7.4, s:1});
-  decor.push({kind:'fire', x:FIREP.x, y:FIREP.y, s:1});
-  for (let i=0;i<5;i++){
-    const a = i/5*Math.PI*2 + 0.6;
-    decor.push({kind:'crate', x:CAMP.x+3.3+Math.cos(a)*1.15, y:CAMP.y-8.6+Math.sin(a)*1.15, s:0.7, h:a});
-  }
+  campTents=planStartingTents((x,y)=>free(x,y,.65));
+  for(const tent of campTents)used.add(key(tent.x,tent.y));
 
   // Acacia wood nodes around the camp.
   for (let i=0;i<9;i++){

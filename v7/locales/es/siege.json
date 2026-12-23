@@ -216,7 +216,6 @@
   "Grain and flocks secured": "Grano y rebaños protegidos",
   "Raid waves": "Oleadas de saqueadores",
   "Staffed posts": "Puestos con guardia",
-  "Stationed companies": "Compañías destacadas",
   "Reserve points": "Puntos de reserva",
   "Ruins / damaged": "Destruidas / dañadas",
   "Warning lead": "Tiempo de aviso previo",
@@ -255,5 +254,6 @@
   "Place {unit} on the marked gold tiles.": "Coloca {unit} en las casillas doradas marcadas.",
   "Place {unit} here.": "Coloca {unit} aquí.",
   "Choose a marked gold tile.": "Elige una casilla dorada marcada.",
-  "Choose a unit, then place it on a marked gold tile. Green confirms placement; red means unavailable. Deploy at least one squad, then sound the trumpet to attack the {x}.": "Elige una unidad y colócala en una casilla dorada marcada. El verde confirma la colocación; el rojo indica que no está disponible. Despliega al menos una escuadra y toca la trompeta para atacar {x}."
+  "Choose a unit, then place it on a marked gold tile. Green confirms placement; red means unavailable. Deploy at least one squad, then sound the trumpet to attack the {x}.": "Elige una unidad y colócala en una casilla dorada marcada. El verde confirma la colocación; el rojo indica que no está disponible. Despliega al menos una escuadra y toca la trompeta para atacar {x}.",
+  "Stationed clans": "Clanes destacados"
 }

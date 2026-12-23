@@ -272,7 +272,6 @@
   "No defenses can upgrade": "لا دفاعات يمكن تحديثها",
   "{n} damaged; repair cost depends on level.": "{n} متضررة؛ تكلفة الإصلاح تعتمد على المستوى.",
   "Currently staffed: {men}/{capacity} men.": "حاليا: رجال من طراز {men}/{capacity}.",
-  "Watch companies staff each post in placement order, one company each before adding another. Gray rings indicate unstaffed defenses.": "تتوزع سرايا الحراسة على النقاط بترتيب إنشائها، سرية واحدة لكل نقطة قبل إضافة أخرى. الحلقات الرمادية تدل على دفاعات بلا حراس.",
   "Protection ranges: blue for staffed watchtowers, gold for staffed sentry posts, orange for damaged defenses and gray for unstaffed defenses.": "نطاقات الحماية: زرقاء لأجهزة المراقبة، ذهب لنقاط الحراسة، برتقالية لأجهزة الدفاع التالفة، رمادية لأجهزة الدفاع غير المجهزة بالموظفين.",
   "Stone is for defense upgrades and repairs. Holding spare stone is optional.": "الحجر للتطويرات الدفاعية والإصلاحات والاحتفاظ بالحجر الإحتياطي اختياري",
   "Upgrade {name} from level {from} to {to}? Cost: {cost}. Capacity: {companies}; detection range {range} tiles. Confirm upgrade?": "رفع مستوى {name} من المستوى {from} إلى {to}؟ التكلفة: {cost}. القدرة: {companies}؛ مدى الكشف {range} بلاطات. تأكيد التحديث؟",
@@ -330,5 +329,18 @@
   "Defense moved. No materials spent.": "نُقلت المنشأة الدفاعية دون استهلاك مواد.",
   "Valid location. Moving this defense is free.": "الموقع صالح. نقل المنشأة الدفاعية مجاني.",
   "Place a defense on suitable ground anywhere in the playable wilderness. Click an existing defense to inspect its detection radius, upgrade or repair it.": "ضع منشأة دفاعية على أرض مناسبة في أي مكان من البرية القابلة للعب. اضغط على منشأة قائمة للاطلاع على نصف قطر الرصد أو ترقيتها أو إصلاحها.",
-  "Unstaffed defenses provide no active protection.": "لا توفر المنشآت الدفاعية غير المأهولة حماية فعلية."
+  "Unstaffed defenses provide no active protection.": "لا توفر المنشآت الدفاعية غير المأهولة حماية فعلية.",
+  "Watch clans staff each post in placement order, one clan each before adding another. Gray rings indicate unstaffed defenses.": "تتوزع عشائر الحراسة على النقاط بترتيب إنشائها، عشيرة واحدة لكل نقطة قبل إضافة أخرى. الحلقات الرمادية تدل على دفاعات بلا حراس.",
+  "Sentry post limit reached. Confirm more Watch crews to add another post.": "تم بلوغ حد نقاط الحراسة. أكّد المزيد من فرق الحراسة لإضافة نقطة أخرى.",
+  "Sentry posts: {used}/{limit}": "نقاط الحراسة: {used}/{limit}",
+  "{n} of {total} upgrades affordable. Select a defense to review its cost.": "يمكن تنفيذ {n} من أصل {total} ترقيات بالمواد الحالية. اختر دفاعًا لمراجعة تكلفته.",
+  "No upgrades affordable. {name} needs {list}.": "لا توجد ترقيات يمكن تنفيذها بالمواد الحالية. يحتاج {name} إلى {list}.",
+  "Sentry posts (placed or stored): {used}/{limit}. One sentry per confirmed eligible Watch crew; no Watch duty means no new posts.": "نقاط الحراسة (الموضوعة أو المخزنة): {used}/{limit}. نقطة واحدة لكل فريق حراسة مؤهّل ومؤكّد؛ دون حراسة لا يمكن إضافة نقاط.",
+  "Assign Watch crews before placing sentry posts from Defend. Each Watch crew allows one sentry post; watchtowers require materials.": "عيّن فرق الحراسة قبل وضع نقاط الحراسة من قائمة الدفاع. يسمح كل فريق بنقطة واحدة؛ وتتطلب أبراج المراقبة مواد.",
+  "{n}/{total} sides": "{n}/{total} جوانب",
+  "Defense crews needed: {used}/{limit} confirmed. Each defense level needs one Watch crew; free sentry posts require spare crews.": "فرق الدفاع المطلوبة: {used}/{limit} مؤكّدة. يحتاج كل مستوى إلى فريق حراسة واحد، وتتطلب النقاط المجانية فرقًا متاحة.",
+  "{n} more Watch crews": "{n} فرق حراسة إضافية",
+  "Watch crews required at this level: {n}": "فرق الحراسة المطلوبة لهذا المستوى: {n}",
+  "Sentry posts: {n} · defense crews needed: {used}/{limit}": "نقاط الحراسة: {n} · فرق الدفاع المطلوبة: {used}/{limit}",
+  "of {n} approaches.": "من أصل {n} مداخل."
 }

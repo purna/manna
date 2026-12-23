@@ -30,7 +30,7 @@ test('actual Journey entry point renders truthful Day 1 tasks, in English and Sp
   const {run,state,$}=fixture(lang);
   run('renderJourneyTasks()');
   const body=$('journeyTaskCards').innerHTML;
-  assert.match(body,lang==='en'?/Prepare for the departure/:/Preparar la partida/);
+  assert.match(body,lang==='en'?/Prepare the wilderness camp/:/Preparar el campamento del desierto/);
   assert.match(body,lang==='en'?/Confirm the tribe assignments/:/Confirmar las tareas de las tribus/);
   assert.match(body,lang==='en'?/2 of 4 checks ready/:/2 de 4 requisitos listos/);
   assert.doesNotMatch(body,/Mount Sinai|Sinaí|Task complete|Tarea completada/);

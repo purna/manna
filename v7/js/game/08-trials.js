@@ -197,7 +197,7 @@ function buildFixList(){
   const waterNeed = Math.max(18, req.water);
   if (state.campWater < waterNeed) fixes.push(t("Refill camp water ({now}/{need}) by assigning water crews at muster.",{now:Math.round(state.campWater),need:waterNeed}));
   const quota = dailyQuota();
-  if (state.manna < quota) fixes.push(foodSentence("Gather {n} more manna before dusk (daily quota {quota}).","Departure provisions are {n} short of the daily quota ({quota}).",{n:quota-state.manna,quota}));
+  if (state.manna < quota) fixes.push(foodSentence("Gather {n} more manna before dusk (daily quota {quota}).","Provisions are {n} short of the daily quota ({quota}).",{n:quota-state.manna,quota}));
   if (state.faith < Math.max(50, req.faith)) fixes.push(t("Restore faith to {n}% — counsel murmurers, tithe, or pray at the campfire.",{n:Math.max(50,req.faith)}));
   if (state.sick > 0) fixes.push(t("Tend {n} sick citizens — warm them at the campfire.",{n:state.sick}));
   const hoard = totalHoard();
@@ -1012,9 +1012,9 @@ function endDay(){
         say(wres.report.notes.join(' '));
       }
     }
-    // The camp is raided each month for grain and flocks (raid battle):
-    // the assault arrives as soon as the report closes.
-    state.pendingSiegeRaid = true;
+    // Campaign raids are scheduled at night independently of the report.
+    // Standalone trials retain their original monthly battle trigger.
+    if(state.trial)state.pendingSiegeRaid = true;
     report = buildMonthReport();
     // If the ground around the camp is spent, Israel packs up before the new
     // week-month begins and pitches the camp on fresh ground.

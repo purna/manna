@@ -207,24 +207,42 @@ function openAbout(){
   $('aboutOverlay').classList.add('open');
 }
 
-/* Geographic itinerary, distinct from the playable terrain map. Numbers 33
-   has 42 named locations in the reference atlas; only actual saved game
-   visits/camps are marked reached. The map never unlocks story or combat. */
+/* Reveal the historical itinerary in chronological groups. Unknown dates
+   in Numbers 33 are not invented: the unnamed-year wilderness stops appear
+   together when the narrative returns to Kadesh in the final year. This
+   is a map disclosure limit only, not credit for actual game visits. */
+function journeyAtlasLimit(snapshot=state){
+  if(snapshot.trial)return 42;
+  const milestones=[[5,'marah'],[6,'elim'],[8,'manna'],
+    [11,'rephidim-rock'],[12,'sinai-arrival'],[13,'quail-plague'],
+    [14,'miriam-aaron'],[15,'twelve-spies'],[33,'miriam-death'],
+    [34,'aaron-death'],[37,'bronze-serpent'],[38,'beer-well'],
+    [39,'sihon'],[42,'balaam-donkey']];
+  let limit=4;
+  for(const [order,id] of milestones){
+    const event=MannaStory.byId.get(id);
+    if(!event||snapshot.day<event.day)break;
+    limit=order;
+  }
+  return limit;
+}
 function journeyAtlasRows(){
   const geo=window.MannaJourneyGeography;
   const mode=geo.normalize(typeof mapRouteMode==='undefined'?'midian':mapRouteMode);
   const next=typeof currentStation==='function'?currentStation():null;
   const halts=window.MANNA_ROUTE?.halts||[];
-  return geo.itinerary(mode).map(row=>{
+  return geo.itinerary(mode).slice(0,journeyAtlasLimit()).map(row=>{
     const matches=halts.filter(h=>geo.station(h.id,mode)?.atlasOrder===row.atlasOrder);
     const i=STATIONS.findIndex(st=>geo.station(st.id,mode)?.atlasOrder===row.atlasOrder);
-    const reached=(i>=0&&mapStationReached(i))||matches.some(h=>haltReached(h));
-    return {...row,stationIndex:i,halt:matches[0]||null,reached,
-      next:!reached&&i>=0&&STATIONS[i]===next,tracked:i>=0||matches.length>0};
+    const historical=!state.trial&&row.atlasOrder<=4;
+    const reached=!historical&&((i>=0&&mapStationReached(i))||matches.some(h=>haltReached(h)));
+    const historyId=historical?['rameses','succoth','etham','pihahirot'][row.atlasOrder-1]:null;
+    return {...row,stationIndex:i,halt:matches[0]||null,reached,historical,historyId,
+      next:!historical&&!reached&&i>=0&&STATIONS[i]===next,tracked:!historical&&(i>=0||matches.length>0)};
   });
 }
 function journeyAtlasStatus(row){
-  return row.reached?'Visited':row.next?'Next stop':row.tracked?'Still ahead':'Itinerary only';
+  return row.historical?'Before the game':row.reached?'Visited':row.next?'Next stop':row.tracked?'In the story':'Itinerary only';
 }
 let journeyAtlasView={zoom:1,x:.5,y:.5};
 function renderJourneyMap(c = $('aboutMapCanvas'), inset = 0, selected = null){
@@ -289,10 +307,10 @@ function renderJourneyMap(c = $('aboutMapCanvas'), inset = 0, selected = null){
   // The selected reference route includes the example's approximate Midian
   // approach waypoints, but does not claim Israel actually travelled them.
   for(let i=1;i<rows.length;i++){
-    const a=rows[i-1],b=rows[i],completed=a.reached&&b.reached;
+    const a=rows[i-1],b=rows[i],historical=a.historical&&b.historical,completed=a.reached&&b.reached;
     const coords=[[a.lat,a.lon],...(mode==='midian'&&b.atlasOrder===4?[[30.18,33.10],[29.62,33.85],[29.18,34.48]]:[]),[b.lat,b.lon]];
     mg.setLineDash([]);poly(coords,null,'rgba(250,240,214,.85)',5);
-    mg.setLineDash(completed?[]:[5*u,4*u]);poly(coords,null,completed?color:mode==='midian'?'#4a8478':'#b77956',completed?3:2.1);
+    mg.setLineDash(historical||completed?[]:[5*u,4*u]);poly(coords,null,historical?'#68617f':completed?color:mode==='midian'?'#4a8478':'#b77956',historical||completed?3:2.1);
   }
   mg.setLineDash([]);
   // The Dead Sea, Jordan and proposed Sinai site stay legible among
@@ -338,11 +356,11 @@ function renderJourneyMap(c = $('aboutMapCanvas'), inset = 0, selected = null){
     const hot=typeof mapHotStop!=='undefined'&&c.id==='mapCanvas'&&mapHotStop?.kind==='atlas'&&mapHotStop.i===p.i;
     if(chosen||hot){mg.beginPath();mg.arc(p.x,p.y,r+5*u,0,Math.PI*2);mg.fillStyle=hot?'rgba(235,183,73,.65)':'rgba(176,125,43,.35)';mg.fill();}
     mg.save();mg.shadowColor='rgba(70,43,21,.32)';mg.shadowBlur=3*u;mg.shadowOffsetY=1.5*u;
-    mg.fillStyle=row.reached?'#17655c':row.next?'#d69e35':row.tracked?'#f5e8cc':'#e1cda7';
-    mg.strokeStyle=row.reached?'#fff2d7':row.next?'#704a21':'#93764f';mg.lineWidth=1.4*u;
+    mg.fillStyle=row.historical?'#68617f':row.reached?'#17655c':row.next?'#d69e35':row.tracked?'#f5e8cc':'#e1cda7';
+    mg.strokeStyle=row.historical||row.reached?'#fff2d7':row.next?'#704a21':'#93764f';mg.lineWidth=1.4*u;
     mg.beginPath();mg.arc(p.x,p.y,r,0,Math.PI*2);mg.fill();mg.stroke();mg.restore();
     if(chosen||hot){mg.strokeStyle=hot?'#b67e26':'#512f18';mg.lineWidth=2*u;mg.beginPath();mg.arc(p.x,p.y,r+3*u,0,Math.PI*2);mg.stroke();}
-    mg.fillStyle=row.reached?'#fff7dd':'#4b321b';mg.font='700 '+11*u+'px Georgia, serif';mg.textAlign='center';mg.textBaseline='middle';mg.fillText(String(row.atlasOrder),p.x,p.y+.25*u);
+    mg.fillStyle=row.historical||row.reached?'#fff7dd':'#4b321b';mg.font='700 '+11*u+'px Georgia, serif';mg.textAlign='center';mg.textBaseline='middle';mg.fillText(String(row.atlasOrder),p.x,p.y+.25*u);
   }
   mg.strokeStyle='rgba(90,60,30,.5)';mg.lineWidth=1.2*u;mg.strokeRect(5*u,5*u,w-10*u,h-10*u);
   mg.font='700 '+12*u+'px Georgia, "Manna Hebrew", "Manna Arabic", serif';mg.textAlign='center';mg.fillStyle='#69452d';
@@ -355,7 +373,7 @@ function renderJourneyStations(box = $('journeyStations'), interactive = false, 
   if(!box)return;
   const rows=journeyAtlasRows();
   box.innerHTML=rows.map(row=>{
-    const cls=row.reached?'is-visited':row.next?'is-next':'is-ahead';
+    const cls=row.historical?'is-historical':row.reached?'is-visited':row.next?'is-next':'is-ahead';
     const tag=interactive?'button':'div';
     const action=interactive?` type="button" data-route-station="${row.atlasOrder-1}" aria-pressed="${selected===row.atlasOrder-1}"`:'';
     return `<${tag} class="jm-row ${cls}"${action}><b><span class="jm-number">${row.atlasOrder}</span> ${t(row.name)}</b><span class="jm-status">${t(journeyAtlasStatus(row))}</span></${tag}>`;

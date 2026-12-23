@@ -1,5 +1,9 @@
 # MANNA — Changelog
 
+- Placement checks now cover the entire dry, level footprint of campfires, tents, pens, camp props and constructed pieces. Procedural hearths and folds have no unsafe fallback; the camp hearth is re-sited during relocation.
+
+- The Journey chart reveals numbered stops only up to the campaign’s current story milestone. Physical geography remains visible, future route segments and list entries remain hidden, and actual visits retain their own status.
+
 - The full Journey route uses an offline regional extract of Natural Earth 1:50m land, lakes and rivers. It shows the actual modern coastline of Egypt, the Sinai peninsula, both Red Sea gulfs, the Dead Sea and Jordan/Nile rivers, with a labelled proposed Sinai site for each hypothesis. No modern political borders or reservoirs are drawn; geography is illustrative, not an ancient reconstruction.
 
 - Simplified the attack field to five camera navigation controls: rotate left/right, zoom in/out, and reset view. Sound remains beside Hide orders; wind is a passive status readout. Automatic cinematic camera movement and the cosmetic haze toggle are no longer presented on attack screens; defense retains its warning-view options.
@@ -650,3 +654,23 @@ v5 uses authored camp tents, market stalls, towers and Tabernacle assets. Raider
 - The gathered-today HUD now reports confirmed crews and actual gross deliveries, explains zero yield (no crew, pre-manna, Sabbath or depleted resource), and distinguishes next-day duty changes. Representative gathering parties carry resources on the scene without generating additional stock.
 
 - Watchtowers and sentry posts can now be placed on any suitable live wilderness tile. Select them on the scene to inspect their actual detection radius, upgrade, repair or reposition the latest confirmed placement free during the same planning session.
+
+- Journey map: the first four stations are historical prologue, readable from Day 1 in all four languages; future wilderness markers remain date-gated. Opening camp instructions and remembrance/recovery events now explicitly take place after the crossing.
+
+- Added Auto assign and Undo to the tribal work overview. Plans respect eligibility, finite supplies, manna availability and Sabbath, and remain editable until confirmation.
+
+- Provisions may now be foraged before manna: at most two rations per day on Days 1–3, one thereafter. New games begin with twelve departure rations; old saves keep existing food. Before manna, landmarks require the daily food quota instead of the later stockpile.
+
+- Campaign military assignment and defense panels now display clans instead of companies; redundant 100-person conversions are hidden. Individual casualty counts and internal recruitment limits are unchanged.
+
+- Rebalanced ordinary foraging: Days 1–3 require three crews per ration (maximum five), later pre-manna days require five (maximum four). Auto assign aims for a modest reserve rather than the maximum; manual choices can divert extra crews from other roles.
+
+- Free sentry posts are limited by confirmed eligible Watch crews (minimum one starter, maximum twelve total defenses). Packed sentries count toward the limit; existing posts and paid redeployments are preserved.
+
+- Upgrade defenses is disabled when no placed defense can afford its next level. The tool displays the nearest missing materials, and unaffordable targets show their missing cost in the inspector.
+
+- Tightened the sentry limit following feedback: zero confirmed Watch crews means zero new or redeployed sentries. Over-limit existing posts remain but do not actively protect the camp until staffed within the limit.
+
+- Population growth now expands the symbolic settlement radius, tent count, crew capacity and defense capacity. Sentries support levels 1–4; each level requires one assigned Watch crew, and excess staffed clans muster into tactical field squads. Campaign raids are seeded for intermittent nights instead of mandatory post-report daytime attacks.
+
+- Mobile defense planning uses a short, collapsible dock with Add defenses, Controls and Overview tabs. Selecting a placement/upgrade/repair tool clears the dock from the field until confirmation or touch cancellation. The survival chevron also collapses Gathered today.

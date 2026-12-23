@@ -783,7 +783,7 @@ function raidDashboardHTML(s){
   const alarm=typeof opts!=='undefined'&&opts?.alarm;
   const source=alarm&&Number.isFinite(alarm.distance)?'<small>'+t('Camp alarm: raiders spotted {n} metres away.',{n:Math.round(alarm.distance*10)})+'</small>':'';
   return '<section class="sg-raid-dash"><b>'+phase+'</b>'+source+'<span>'+t(exposed?'Exposed grain and flocks secured: {p}%':'Grain and flocks secured: {p}%',{p:d.secured})+'</span><div class="sg-raid-meter" role="progressbar" aria-label="'+t('Grain and flocks secured')+'" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+d.secured+'"><i style="width:'+d.secured+'%"></i></div><div class="sg-raid-grid">'+
-    '<div><small>'+t('Raid waves')+'</small><b>'+d.wave+'/'+d.waves+'</b></div><div><small>'+t('Staffed posts')+'</small><b>'+d.staffed+'/'+d.posts+'</b></div><div><small>'+t('Stationed companies')+'</small><b>'+d.companies+'</b></div><div><small>'+t('Reserve points')+'</small><b>'+Math.floor(s.res||0)+'</b></div><div><small>'+t('Ruins / damaged')+'</small><b>'+d.ruins+' / '+d.damaged+'</b></div><div><small>'+t('Warning lead')+'</small><b>'+(d.lead==null?'—':t('{n}s',{n:d.lead}))+'</b></div></div><div class="sg-raid-legend"><span class="warning">'+t('Gold: warning range')+'</span><span class="protect">'+t('Teal: active protection')+'</span></div></section>';
+    '<div><small>'+t('Raid waves')+'</small><b>'+d.wave+'/'+d.waves+'</b></div><div><small>'+t('Staffed posts')+'</small><b>'+d.staffed+'/'+d.posts+'</b></div><div><small>'+t('Stationed clans')+'</small><b>'+d.companies+'</b></div><div><small>'+t('Reserve points')+'</small><b>'+Math.floor(s.res||0)+'</b></div><div><small>'+t('Ruins / damaged')+'</small><b>'+d.ruins+' / '+d.damaged+'</b></div><div><small>'+t('Warning lead')+'</small><b>'+(d.lead==null?'—':t('{n}s',{n:d.lead}))+'</b></div></div><div class="sg-raid-legend"><span class="warning">'+t('Gold: warning range')+'</span><span class="protect">'+t('Teal: active protection')+'</span></div></section>';
 }
 
 function renderBattleOrders(panel,s){
@@ -1386,6 +1386,23 @@ function runHostRaid() {
   s.waves = waves; s.wt = waves.length; s.raidSquads=waves.reduce((n,w)=>n+w.u.length,0);if(opts.alarm){s.warn=0;s.alert=3;} s.weak = (ring[0] && ring[0].x < C) ? 3 : 1;
   s.storm = opts && opts.storm != null ? !!opts.storm : (lvl >= 1 && Math.random() < .4);
   s.lostA = 0; s.lostD = 0; s.recAmt = 0;
+  // The campaign has already budgeted these stationed clans in its
+  // garrison. Place the additional squads beside the post (or at the
+  // edge for remote posts), without spending or duplicating mobile reserve.
+  for(const post of opts.postReinforcements||[]){
+    const site=opts.site||{x:0,y:0};
+    const px=Math.max(1,Math.min(N-2,C+Math.round(post.x-site.x)));
+    const py=Math.max(1,Math.min(N-2,C+Math.round(post.y-site.y)));
+    const candidates=[];
+    for(let x=1;x<N-1;x++)for(let y=1;y<N-1;y++)
+      if(reachOK(x,y)&&!s.g[x+y*N])candidates.push({x,y,d:Math.hypot(x-px,y-py)});
+    candidates.sort((a,b)=>a.d-b.d||a.x-b.x||a.y-b.y);
+    for(let k=0;k<post.clans;k++){
+      const cell=candidates.find(p=>!s.sq.some(q=>Math.floor(q.x)===p.x&&Math.floor(q.y)===p.y));
+      if(!cell)break;
+      const q=mkq('D','spear',cell.x+.5,cell.y+.5,100);q.st='engage';q.postReinforcement=true;s.sq.push(q);
+    }
+  }
   if (s.storm) say(t('A sandstorm cuts warning range by 40%.'));
   G.tool = (opts && opts.squadType && T[opts.squadType]) ? opts.squadType : 'spear';
   say(t('Raiders are coming for your flocks and grain. Sentry posts and towers can spot them early.'));

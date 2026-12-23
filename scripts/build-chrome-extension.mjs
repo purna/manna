@@ -7,7 +7,7 @@ const source = path.join(root,'dist');
 const template = path.join(root,'extensions','chrome');
 const output = path.join(template,'dist');
 const versionFile = path.join(source,'js','game','04-state.js');
-if (!fs.existsSync(versionFile) || !fs.existsSync(path.join(source,'index.html'))) {
+if (!fs.existsSync(versionFile) || !fs.existsSync(path.join(source,'game.html'))) {
   throw Error('Build the game first: npm run build');
 }
 const version = fs.readFileSync(versionFile,'utf8').match(/const APP_VERSION\s*=\s*['"](\d+(?:\.\d+){1,3})['"]/);
@@ -17,7 +17,7 @@ const canonical = 'https://purna.github.io/manna/';
 const copy = (from,to) => fs.cpSync(from,to,{recursive:true,filter:p=>path.basename(p)!=='.DS_Store'});
 try {
   for (const entry of ['index.html','assets','city-gate','css','fonts','js','locales','plugins','favicon.ico','favicon.svg','apple-touch-icon.png']) {
-    copy(path.join(source,entry),path.join(staging,entry));
+    copy(path.join(source,entry==='index.html'?'game.html':entry),path.join(staging,entry));
   }
   for (const entry of ['icons','launch.js']) copy(path.join(template,entry),path.join(staging,entry));
   const manifest = JSON.parse(fs.readFileSync(path.join(template,'manifest.json'),'utf8'));

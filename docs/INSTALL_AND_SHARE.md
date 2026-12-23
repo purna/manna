@@ -1,6 +1,6 @@
 # MANNA — local installation, sharing and release
 
-The canonical public game is **https://purna.github.io/manna/** and the source is **v7 (game version 0.7.0)**. The production build goes directly into `dist/`; the normal website, Chrome extension and Facebook Instant Games package all derive from that release.
+The canonical public language landing is **https://purna.github.io/manna/** and the source is **v7 (game version 0.7.0)**. The production build goes directly into `dist/`; the normal website, Chrome extension and Facebook Instant Games package all derive from that release.
 
 ## Share cards
 
@@ -36,7 +36,7 @@ npm run build
 python3 -m http.server 5500 --directory dist
 ```
 
-Open http://localhost:5500/ in Chrome/Edge or an appropriate mobile browser. A direct `file://` tab is not a service-worker install origin. Browser support differs; iPhone/iPad users can use their browser's Add to Home Screen option.
+Open http://localhost:5500/ in Chrome/Edge or an appropriate mobile browser, choose a language and click Play. The game runs at `game.html`, while the installed PWA launches directly into the game using the selected language’s manifest and explicit language launch URL. The installed app retains its original identity and save origin. A direct `file://` tab is not a service-worker install origin. Browser support differs; iPhone/iPad users can use their browser's Add to Home Screen option.
 
 The first successful online installation precaches the versioned game code, all four languages, maps, models, audio, graphics, fonts and icons. Let that load complete before disconnecting. The normal local journey save stays in the same website origin; use the Export save option for a backup. Trailer/online sharing and external geography/research links naturally require connectivity.
 

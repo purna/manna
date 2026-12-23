@@ -19,7 +19,3 @@
 @keyframes pulse-border{0%,100%{border-color:#f2cc6b55}50%{border-color:#f2cc6b}}
 .keymap-reset{margin-top:7px;text-align:end}
 .keymap-reset button{font-size:calc(11px * var(--manna-text-scale, 1));padding:6px 10px}
-
-.menu-language{display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;margin:6px 0 14px;color:#cbb894;font-size:calc(12px * var(--manna-text-scale,1))}
-.menu-language select{min-width:112px;max-width:100%;min-height:38px;color:#f6e9d0;background:#382719;border:1px solid #9a7736;border-radius:7px;padding:6px 10px;font:inherit}
-.menu-language select:focus-visible{outline:2px solid #e8b84a;outline-offset:2px}

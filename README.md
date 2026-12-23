@@ -11,7 +11,7 @@ MANNA is a single-player, Exodus-inspired wilderness survival, settlement-manage
 
 [![MANNA promotional video poster](promo/manna-promo-poster.jpg)](promo/manna-promo.mp4)
 
-**Current development build: v7 (game version 0.7.0).** The default Pages build exports the game directly to `dist/`, with no version subdirectory. The promotional landing page (`landing.html`), English, Spanish, Hebrew and Arabic information pages, and trailer remain available separately. The public site will update only after a successful GitHub Pages deployment. Versions v1–v6 remain historical; all new development targets v7.
+**Current development build: v7 (game version 0.7.0).** The default Pages build exports the game directly to `dist/`, with no version subdirectory. The illustrated landing page is now the default (`dist/index.html`), linking to English, Spanish, Hebrew and Arabic information pages. The playable shell is `dist/game.html`; old `landing.html` and direct language links remain compatible. The public site will update only after a successful GitHub Pages deployment. Versions v1–v6 remain historical; all new development targets v7.
 
 **Share and install:** the game has landscape and portrait screenshot cards, Facebook/X sharing links, search metadata and a complete offline web-app cache. The normal site, a local unpacked Chrome extension, and a Facebook Instant Games upload candidate are built separately. See [installation and sharing](docs/INSTALL_AND_SHARE.md), [Chrome extension](extensions/chrome/README.md) and [Facebook packaging](docs/FACEBOOK_INSTANT_GAMES.md).
 
@@ -48,7 +48,7 @@ npm run build:pages  # v7 production build → dist/
 python3 -m http.server 5500 --directory dist
 ```
 
-Open [http://localhost:5500/](http://localhost:5500/) to play the game directly. Choose a language on the start screen, or use `/index.html?lang=en`, `?lang=es`, `?lang=he` or `?lang=ar`, or visit `/landing.html` for the promotional page. The game needs HTTP to load its translation and other game data reliably.
+Open [http://localhost:5500/](http://localhost:5500/) to choose a language and launch the game. Direct play is available at `/game.html?lang=en` (or `es`, `he`, `ar`). The in-game Settings still allow switching languages. The game needs HTTP to load its translation and other game data reliably.
 
 The geographical atlas contains both 42-station Numbers 33 route hypotheses. The terrain editor now includes all 42 Numbers 33 camps in canonical order plus Arnon and Paran, seven battle scenes and 16 practice scenes. Nine of the Numbers 33 sites are new exportable editor terrain scenes; the simulation still uses the previous 35 authored halts (including eight interactive story stations) until those additional halts are integrated into the campaign. The route preference changes the illustrated geography, not the stable synthetic terrain coordinates or existing campaign saves.
 

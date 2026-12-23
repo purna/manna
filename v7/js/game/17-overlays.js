@@ -85,13 +85,10 @@ $('musicToggle').addEventListener('click', toggleMusic);
 $('creditsMusicToggle').addEventListener('click', toggleMusic);
 /* Language picker: switches the whole wilderness between available languages. */
 $('setLang').value = I18N.locale;
-$('menuLang').value = I18N.locale;
-I18N.ready.then(() => { $('menuLang').value = $('setLang').value = I18N.locale; });
-$('menuLang').addEventListener('change', async e => { await I18N.setLocale(e.target.value); saveAppSettings(); });
+I18N.ready.then(() => { $('setLang').value = I18N.locale; });
 $('setLang').addEventListener('change', async e => { await I18N.setLocale(e.target.value); saveAppSettings(); });
 I18N.onChange(lang => {
   $('setLang').value = lang;
-  $('menuLang').value = lang;
   updateMusicToggle(); updateSettingsUI(); renderKeymapUI();
   state.log = []; renderLog(); // old transient notices were generated in the previous language
   updateHud(true);

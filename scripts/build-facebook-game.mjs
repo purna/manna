@@ -8,7 +8,7 @@ const source = path.join(root, 'dist');
 const template = path.join(root, 'integrations/facebook');
 const output = path.join(template, 'dist');
 const versionFile = path.join(source, 'js/game/04-state.js');
-if (!existsSync(versionFile) || !existsSync(path.join(source, 'index.html')))
+if (!existsSync(versionFile) || !existsSync(path.join(source, 'game.html')))
   throw new Error('Build Manna first with npm run build.');
 const version = readFileSync(versionFile, 'utf8').match(/const APP_VERSION\s*=\s*['"]([\d.]+)['"]/i)?.[1];
 if (!version) throw new Error('Game version not found.');
@@ -28,7 +28,7 @@ function files(dir) {
 }
 try {
   for(const entry of ['index.html','assets','city-gate','css','fonts','js','locales','plugins','favicon.ico','favicon.svg','apple-touch-icon.png'])
-    copy(path.join(source,entry),path.join(bundle,entry));
+    copy(path.join(source,entry==='index.html'?'game.html':entry),path.join(bundle,entry));
   for(const entry of ['fbapp-config.json','instant-platform.js']) copy(path.join(template,entry),path.join(bundle,entry));
   const htmlFile = path.join(bundle, 'index.html');
   let html = readFileSync(htmlFile,'utf8')

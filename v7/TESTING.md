@@ -1,5 +1,7 @@
 # MANNA — Testing guide
 
+- Default language landing: isolated Chromium checked all six root/alias/localized Pages entry pages at 1440, 390, 320 and landscape 844px widths. Hebrew online launch and Arabic offline launch reached the game; the PWA precached 579 URLs and Chrome reported no installability errors (renderer substituted).
+
 ## Current regression and release checks (v0.7.0, 22 December 2026)
 
 Run from the repository root:

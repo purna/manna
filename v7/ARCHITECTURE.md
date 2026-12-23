@@ -4,7 +4,7 @@ The v7 Three.js scenes share a lazy glTF model cache in `js/building-models.js`.
 
 ## Current v7 runtime (0.7.0)
 
-The authoritative player entry is `v7/index.html`, with classic scripts in `js/game/00-story-*.js` and `01-boot-core.js` through `24-reading.js` loaded in dependency order. Vite copies assets and locale catalogues, rewrites classic script revisions, hashes the worker and builds `v7/dist`. The root build script stages the game directly in `dist/index.html`. The earlier module-based implementation notes below are historical.
+The authoritative player entry is `v7/index.html`, with classic scripts in `js/game/00-story-*.js` and `01-boot-core.js` through `24-reading.js` loaded in dependency order. Vite copies assets and locale catalogues, rewrites classic script revisions, hashes the worker and builds `v7/dist`. The root build script stages the promotional language landing in `dist/index.html` and the game shell in `dist/game.html`, preserving the same origin and runtime asset paths. The preview copy `v7/landing.html` and four language pages are synchronized from the root during builds. The earlier module-based implementation notes below are historical.
 
 | Responsibility | Current modules |
 |---|---|

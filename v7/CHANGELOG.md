@@ -1,5 +1,7 @@
 # MANNA — Changelog
 
+- Illustrated root landing with the original MANNA logo, gameplay screenshot, and four localized pages; web releases launch the game at `game.html`. Title-screen language selector removed (Settings remains available). Existing direct-play links, shared journeys, offline installation and packaged versions remain supported.
+
 ## v0.7.0 — v7 development build (22 December 2026)
 
 - **Localized social sharing:** game, promotional landing and all four language versions include native sharing, Facebook and X links; dedicated portrait pages and six localized screenshot-based cards provide static language-specific metadata. Sharing follows the current language and viewport, and does not post automatically.

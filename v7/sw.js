@@ -6,7 +6,8 @@
    returning player's browser past the stale cached city-gate scripts. */
 const CACHE = 'manna-iso-installable-v2';
 const PRECACHE = []; // Expanded by vite.config.js for the production release.
-const SHELL = ['./', './index.html', './manifest.webmanifest', './favicon.ico', './js/iso-core.js', './js/location-map.js', './js/journey-geography.js', './js/terrain-scene.js', './js/location-terrain-scenes.js', './plugins/three.min.js', './assets/maps/egypt.svg', './assets/maps/red-sea-crossing.svg', './assets/maps/journey-overview.svg', './assets/maps/wilderness.svg'];
+const GAME_SHELL = './index.html';
+const SHELL = ['./', './index.html', GAME_SHELL, './manifest.webmanifest', './favicon.ico', './js/iso-core.js', './js/location-map.js', './js/journey-geography.js', './js/terrain-scene.js', './js/location-terrain-scenes.js', './plugins/three.min.js', './assets/maps/egypt.svg', './assets/maps/red-sea-crossing.svg', './assets/maps/journey-overview.svg', './assets/maps/wilderness.svg'];
 
 self.addEventListener('install', (event) => {
   // Deliberately no skipWaiting here: the new worker must stay in the
@@ -36,7 +37,7 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== location.origin) return;
   if(self.registration?.scope&&!url.href.startsWith(self.registration.scope))return;
 
-  const navigation = request.mode === 'navigate' || url.pathname.endsWith('/index.html');
+  const navigation = request.mode === 'navigate' || url.pathname.endsWith('/index.html') || url.pathname.endsWith('/game.html');
   if (navigation) {
     event.respondWith(
       fetch(request).then(async(response)=>{
@@ -47,14 +48,14 @@ self.addEventListener('fetch', (event) => {
           if(typeof response.clone().text==='function'){
             const body=await response.clone().text().catch(()=>''),rev=body.match(/<meta name="manna-build" content="([a-f0-9]+)">/i)?.[1];
             if(rev&&CACHE!=='manna-iso-'+rev){
-              const prior=await caches.match('./index.html',{cacheName:CACHE});
+              const prior=await caches.match(GAME_SHELL,{cacheName:CACHE});
               if(prior)return prior;
             }
           }
           caches.open(CACHE).then(cache=>cache.put(request,copy)).catch(()=>{});
         }
         return response;
-      }).catch(()=>caches.match(request,{cacheName:CACHE}).then(hit=>hit||caches.match('./index.html',{cacheName:CACHE}))),
+      }).catch(()=>caches.match(request,{cacheName:CACHE}).then(async hit=>hit||(url.search?await caches.match(url.origin+url.pathname,{cacheName:CACHE}):null)||caches.match(GAME_SHELL,{cacheName:CACHE}))),
     );
     return;
   }

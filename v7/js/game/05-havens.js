@@ -518,7 +518,7 @@ function updateSettingsUI(){
     const el = $(id);
     if (el) el.textContent = t(label);
   }
-  for (const id of ['setLang','menuLang']) {
+  for (const id of ['setLang']) {
     const language = $(id);
     if (language) language.value = I18N.locale;
   }

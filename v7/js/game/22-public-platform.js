@@ -18,6 +18,29 @@
   const mobileStandalone=()=>navigator.standalone===true||window.matchMedia?.('(display-mode:standalone)').matches||window.matchMedia?.('(display-mode:fullscreen)').matches;
   const installSupported=()=>['https:','http:'].includes(location.protocol)&&window.isSecureContext&&!mobileStandalone();
   const translate=key=>key==='Game link copied.'?copy[language()].copied:key==='Copy the link below.'?copy[language()].fallback:typeof t==='function'?t(key):key;
+  // A language-specific manifest keeps installation independent of the promo
+  // landing and its active tab. All variants retain MANNA's original app id,
+  // scope and save origin (no duplicate app or migration of player records).
+  function syncManifest(lang,updateUrl=false){
+    const link=all('link[rel="manifest"]')[0];
+    if(!link||!Object.hasOwn(copy,lang)||!['http:','https:'].includes(location.protocol))return;
+    const next='manifest-'+lang+'.webmanifest';
+    if(link.getAttribute('href')!==next){
+      link.setAttribute('href',next);
+      deferredInstall=null; // never reuse a prompt captured for another language
+    }
+    if(updateUrl&&window.history?.replaceState){
+      const url=new URL(location.href);
+      if(url.searchParams.get('lang')!==lang){url.searchParams.set('lang',lang);window.history.replaceState(null,'',url);}
+    }
+  }
+  function initialLanguage(){
+    try{
+      const selected=new URLSearchParams(location.search).get('lang')||localStorage.getItem('manna-locale');
+      if(Object.hasOwn(copy,selected))return selected;
+    }catch(_){}
+    return language();
+  }
   function syncLinks(){
     const c=copy[language()],u=encodeURIComponent(shareUrl());
     const label=(el,text)=>{el.setAttribute('aria-label',text);el.title=text;};
@@ -53,7 +76,8 @@
   window.addEventListener('appinstalled',()=>{deferredInstall=null;all('[data-manna-install]').forEach(b=>{status(b,'MANNA is installed.');b.hidden=true;});});
   window.addEventListener('resize',syncLinks);
   window.addEventListener('orientationchange',syncLinks);
+  syncManifest(initialLanguage());
   syncLinks();
-  if(typeof I18N!=='undefined'){I18N.ready.then(syncLinks);I18N.onChange(()=>{syncLinks();all('[data-manna-platform-status]').forEach(el=>{el.hidden=true;el.textContent='';});});}
+  if(typeof I18N!=='undefined'){I18N.ready.then(()=>{syncManifest(language(),true);syncLinks();});I18N.onChange(()=>{syncManifest(language(),true);syncLinks();all('[data-manna-platform-status]').forEach(el=>{el.hidden=true;el.textContent='';});});}
   window.MannaPublicShare=Object.freeze({urlFor});
 })();

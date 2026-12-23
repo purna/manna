@@ -169,3 +169,15 @@ The tribe rail starts alongside the eight compact icon/condition cards immediate
 - Spanish war council: zero assigned companies disable Muster/Staff, inquiry and ready-host muster work, conditional rewards show three icon metrics, one Withdraw action remains. Desktop and 390/320px browser widths, including enlarged text, no overflow.
 - Defend dock: six distinct SVG tools preserved on opening, dynamic label refresh and EN/ES change. Tower and sentry selection armed correctly with no resource debit before placement. Browser fixtures used a substituted world renderer; three responsive widths passed without horizontal overflow or page errors.
 - Full game test suite: **263/263 passed**, flat production build succeeded.
+
+### Raid alarm briefing icons
+
+Built Chromium UI with the world renderer substituted: all five scouting headings, both action buttons, title and tribal muster retain duotone SVGs in English and Spanish. At 1440, 390 and 320px (140% text at 320px), no horizontal overflow or page errors. Late alarm highlights two flock losses and absent companies; tribute still costs six silver, pauses the clock through the result, and the next alarm restores the briefing. All 263 game tests passed; flat Pages build succeeded.
+
+### Bilingual editorial QA (23 December 2026)
+
+- Game regression suite: **265/265 passed**, including language switching from Spanish-first boot to revised English map copy and legacy judgement save compatibility.
+- Text QA inventory: **12,431 stable entries**, all active locale and yearly event strings matched, 613 bilingual Scripture excerpt rows, no source scan failures. Browser file-open, search, filters, notes, marks, reload persistence, JSON export/import, desktop/390/320px layouts passed. Archive and source-only candidates are explicitly marked; inventory count is not a count of uniquely authored or fully verified passages.
+- Scripture audit: zero failures; 613 paired law excerpts, 12 paired tribe verses, Exodus 13:21 in both languages, 66 event references per language, 134 unique legacy citation strings, 20 authored petition references, 41 lore articles. Citation bounds do not establish every legal interpretation. See [SCRIPTURE_QA.md](SCRIPTURE_QA.md).
+- Dialogue review regenerated: 2,034 structured cards, all 1,914 legal variants, 5,835 raw source-copy entries and 5,958 timeline records.
+- Flat Pages build succeeded; actual map article EN/ES shown in Chromium at 1440, 390, 320px (140% text at 320px) without sideways overflow or page errors; world renderer substituted. Full graphical/physical-phone and independent legal interpretation QA remain open.

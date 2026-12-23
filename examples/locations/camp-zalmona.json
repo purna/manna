@@ -7,7 +7,7 @@
  "marchOrder": 25,
  "isStation": false,
  "stationId": null,
- "scripture": "Numbers 33:32-33",
+ "scripture": "Numbers 33:41-42",
  "region": "The Wilderness",
  "anchor": "moab",
  "coordinates": {
@@ -30,6 +30,6 @@
   "shelter": 2
  },
  "capacitySouls": 96000,
- "summary": "The dark-mountain station between Hor and Punon.",
- "history": "One of the shadow stations of the roll, Zalmona may take its name from a black, wooded height on the Edom road. Coming out of the mourning for Aaron, the camp passed Zalmona and Punon, where the copper mines of the Arabah glinted in the sun, and drew toward the Brook of Zered."
+ "summary": "Zalmona was the camp after Mount Hor and before Punon.",
+ "history": "Numbers names the stop but does not record a specific event there. The short itinerary entry should not be taken as evidence of a particular landscape or length of stay."
 }

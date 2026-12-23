@@ -17,7 +17,9 @@
     "test:viewer": "node --test examples/location/locations-terrain-wfc.test.mjs",
     "build:chrome": "npm run build && node scripts/build-chrome-extension.mjs",
     "review:dialogues": "node scripts/build-dialogue-review.mjs",
-    "test:dialogues": "node scripts/test-dialogue-review.mjs"
+    "test:dialogues": "node scripts/test-dialogue-review.mjs",
+    "review:text": "node scripts/build-text-qa.mjs",
+    "test:text": "node scripts/test-text-qa.mjs"
   },
   "dependencies": {
     "react": "^18.2.0",
@@ -26,6 +28,7 @@
   },
   "devDependencies": {
     "@vitejs/plugin-react": "^4.2.1",
+    "acorn": "^8.17.0",
     "vite": "^5.2.0"
   }
 }

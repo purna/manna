@@ -14,7 +14,7 @@
    I18N.applyDOM()    translate static markup marked data-i18n              */
 const I18N = {
   locale: 'en',
-  catalogs: { en: {} },   // lang -> merged domain map
+  catalogs: {},   // lang -> merged domain map
   available: {},          // lang -> { name, files }
   ready: null,            // promise resolved once the startup locale loads
   eventsReady: false, events: {}, loadedYears: {}, requestedYears: new Set()
@@ -27,7 +27,7 @@ function t(text, vars){
   if (typeof text === 'string' && text.startsWith('story.')) out = I18N.events[I18N.locale]?.[text] ?? I18N.events.en?.[text] ?? text;
   const lang = I18N.catalogs[I18N.locale];
   if (lang && lang[text] != null) out = lang[text];
-  else if (I18N.locale !== 'en' && lang && lang[text] != null) out = lang[text];
+  else if (I18N.locale !== 'en' && I18N.catalogs.en?.[text] != null) out = I18N.catalogs.en[text];
   if (vars){
     // Plural convention: a '{n} x[one]' variant holds the singular form.
     if (vars.n === 1 && lang){
@@ -159,8 +159,11 @@ I18N.ready = (async function i18nBoot(){
   try { saved = localStorage.getItem(I18N_LANG_KEY) || 'en'; } catch {}
   const requested = new URLSearchParams(location.search).get('lang');
   if (requested && I18N.available[requested]) saved = requested;
+  // English display values may differ from their stable source keys. Always
+  // load this catalogue even when the player begins in Spanish.
+  if (I18N.available.en) await i18nLoad('en');
   if (I18N.available[saved]){
-    await i18nLoad(saved);
+    if (saved !== 'en') await i18nLoad(saved);
     I18N.locale = saved;
     document.documentElement.lang = saved;
     try { localStorage.setItem(I18N_LANG_KEY, saved); } catch {}

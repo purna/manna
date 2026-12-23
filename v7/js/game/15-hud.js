@@ -1348,6 +1348,7 @@ function loreArticleHTML(key){
     `<div class="mi-kicker">${t(art.scripture || 'The wilderness')}</div>` +
     `<h4>${t(art.name)}</h4>` +
     (art.also ? `<div class="mi-title">${t(art.also)}</div>` : '') +
+    `<div class="mi-title">${t('Bible summary (not a direct quotation)')}</div>` +
     (art.summary ? `<p><b>${t(art.summary)}</b></p>` : '') +
     `<p>${t(art.history || '')}</p>` +
     `<button class="mi-back" data-lore-back="1">${t('Back')}</button>` +

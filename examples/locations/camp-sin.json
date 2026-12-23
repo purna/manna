@@ -3,11 +3,11 @@
  "kind": "camp",
  "id": "sin",
  "name": "The Wilderness of Sin",
- "also": "Not the sin of Adam — the moon-god's desert",
+ "also": "Manna and the Sabbath",
  "marchOrder": 7,
  "isStation": true,
  "stationId": "sin",
- "scripture": "Exodus 16; Numbers 33:10-11",
+ "scripture": "Exodus 16:1-36; Numbers 33:10-12",
  "region": "The Wilderness of Sin",
  "anchor": "sin",
  "coordinates": {
@@ -33,6 +33,6 @@
   "shelter": 1
  },
  "capacitySouls": 60000,
- "summary": "Where manna first fell, the Sabbath was taught, and the rock at Rephidim was yet to be struck.",
- "history": "The name means 'the desert of the moon' — the great sandy tract south of Canaan between Elim and Sinai. Here the murmuring for bread ended in the gift of manna, 'bread which the Lord had given you to eat', gathered each morning with an omer per head, and on the sixth day a double portion — the first school of the Sabbath."
+ "summary": "In the Wilderness of Sin, God provided manna and instructed the people to rest on the seventh day.",
+ "history": "The people arrived on the fifteenth day of the second month and complained about hunger. God gave quail in the evening and manna in the morning. Each household gathered what it needed; on the sixth day the people gathered twice as much, because no manna would fall on the Sabbath. Sin is a place name, not the English word for wrongdoing."
 }

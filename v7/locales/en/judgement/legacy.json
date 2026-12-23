@@ -102,14 +102,14 @@
       },
       "rules": [
         {
-          "rationale": "A capital charge cannot stand on a single witness (Num 35:30; Deut 17:6; 19:15). However sure the lone accuser seems, the court may not convict; neither silver nor the altar changes the evidence rule.",
+          "rationale": "A capital charge requires more than one witness (Num 35:30; Deut 17:6; 19:15). Here there is only one, so the court cannot convict on the available testimony. A payment or claim of sanctuary cannot replace evidence.",
           "blessing": {
             "title": "Evidence Rule Upheld",
             "effect": "The court refuses to shed blood on one man's word; citizens trust that no life is taken on rumour."
           }
         },
         {
-          "rationale": "Mosaic Law forbids a monetary ransom for premeditated murder (Num 35:31) because humanity bears the image of God (Gen 9:6). Altar asylum (Exod 21:14) protects only the unintended killer; a scheming murderer may be taken even from the altar.",
+          "rationale": "Numbers 35:31 forbids a ransom for someone found guilty of murder. Exodus 21:14 says a person who kills deliberately cannot claim protection at the altar. The law distinguishes deliberate murder from an unintended killing.",
           "blessing": {
             "title": "Land Kept Unpolluted",
             "effect": "Innocent blood is purged from Israel; reverence for the sanctity of human life strengthens throughout the tribes."
@@ -195,14 +195,14 @@
       },
       "rules": [
         {
-          "rationale": "Where hatred and a deliberate push are proven by two witnesses, the killer is a murderer; the city of refuge is for the one who 'did not hate him in time past' (Deut 19:4–6; Num 35:20–21), and such a man may not be sheltered.",
+          "rationale": "Deuteronomy 19:4–6 and Numbers 35:20–21 distinguish an accidental killing from one committed deliberately or out of hatred. Here two witnesses establish the deliberate act, so the exemption for an accidental killing does not apply.",
           "blessing": {
             "title": "Refuge Not Abused",
             "effect": "The cities of refuge keep their honour; premeditated killers cannot hide behind them."
           }
         },
         {
-          "rationale": "Without precedent in neighbouring ANE codes, the Torah instituted six Levitical Cities of Refuge for accidental manslayers (Exod 21:13; Deut 19:3–5). No ransom may buy out the exile (Num 35:32), preserving both safety and solemn respect for life.",
+          "rationale": "Exodus 21:13 and Deuteronomy 19:3–5 describe refuge for someone who kills unintentionally; Numbers 35:6, 13–15 specifies six cities of refuge. Numbers 35:32 forbids a ransom to avoid the required period of refuge. The provision protects the accidental killer while recognising the seriousness of the loss.",
           "blessing": {
             "title": "Blood-Feud Prevented",
             "effect": "The Levitical sanctuary cools clan passions and preserves an innocent life from vengeful escalation."
@@ -281,14 +281,14 @@
       },
       "rules": [
         {
-          "rationale": "When two eyewitnesses can name the killer, ordinary murder law applies (Num 35:30); the heifer rite is reserved for a death that cannot be solved (Deut 21:1–9).",
+          "rationale": "When two witnesses identify the killer, the court should hear the evidence under the ordinary law on homicide (Num 35:30). The ceremony involving a young cow applies when the killer is unknown (Deut 21:1–9).",
           "blessing": {
             "title": "Justice Done Without Shortcuts",
             "effect": "The killer is tried on proper witness; the heifer rite is not used to dodge a solvable case."
           }
         },
         {
-          "rationale": "When a slain man's killer is unknown, the elders of the nearest city break a heifer's neck in a rough, unsown valley and declare 'our hands did not shed this blood' (Deut 21:1–9). The rite expiates communal bloodguilt without making an innocent town pay blood-money.",
+          "rationale": "Deuteronomy 21:1–9 gives a ceremony for an unsolved death. The elders of the nearest town take a young cow to an uncultivated valley, break its neck, wash their hands and declare that they did not shed the blood. They ask for forgiveness for Israel rather than assigning guilt to an innocent town.",
           "blessing": {
             "title": "Communal Bloodguilt Removed",
             "effect": "The land is cleansed and neighbouring towns avoid blame and reprisals."
@@ -360,14 +360,14 @@
       },
       "rules": [
         {
-          "rationale": "If a thief is found breaking in at night and is struck so that he dies, there is no bloodguilt (Exod 22:2). In the dark the householder cannot tell the intruder's aims or restrain him safely.",
+          "rationale": "Exodus 22:2 states that if a thief is struck and dies while breaking in, there is no bloodguilt. Verse 3 distinguishes the situation after sunrise. In this case, the break-in happened at night.",
           "blessing": {
             "title": "The Home Defended Lawfully",
             "effect": "Householders know the law will not punish them for defending their families in the dark."
           }
         },
         {
-          "rationale": "'If the sun has risen on him, there is bloodguilt for him' (Exod 22:3). By day the intruder can be seen, identified and caught, so killing him is no longer defence of the household but bloodshed.",
+          "rationale": "Exodus 22:3 states that bloodguilt applies when the sun has risen on the thief. Unlike the nighttime case, this break-in occurred in daylight.",
           "blessing": {
             "title": "A Life Not Cheapened",
             "effect": "Even a thief's life is protected once the danger has passed; vigilantism is discouraged."
@@ -528,21 +528,21 @@
       },
       "rules": [
         {
-          "rationale": "When the stolen animal is found alive in the thief's possession, the penalty is double (Exod 22:4), whatever the species.",
+          "rationale": "Exodus 22:4 sets double restitution when a stolen ox, donkey or sheep is found alive in the thief's possession. The ruling here is therefore to repay twice what was stolen.",
           "blessing": {
             "title": "Honest Measure Restored",
             "effect": "The owner is repaid twice over and neighbours see theft does not pay."
           }
         },
         {
-          "rationale": "An ox that has been slaughtered or sold carries a fivefold penalty (Exod 22:1). The heavier rate reflects both the thief's hardened intent in disposing of the animal and the ox's irreplaceable role in ploughing.",
+          "rationale": "Exodus 22:1 requires five oxen when a stolen ox has been killed or sold. The law sets a different amount depending on the kind of animal; the passage does not state why the rates differ.",
           "blessing": {
             "title": "The Plough-Ox Restored",
             "effect": "The farmer recovers more than he lost; theft of working animals becomes unprofitable."
           }
         },
         {
-          "rationale": "A sheep that has been slaughtered or sold carries a fourfold penalty (Exod 22:1), lower than the ox because it is not a working animal.",
+          "rationale": "Exodus 22:1 requires four sheep when a stolen sheep has been killed or sold. The law sets five oxen for a stolen ox in the same circumstances.",
           "blessing": {
             "title": "Flock Restored",
             "effect": "The shepherd is repaid fourfold and the district's flocks are safer."
@@ -615,7 +615,7 @@
       },
       "rules": [
         {
-          "rationale": "Live stolen animals carry double restitution (Exod 22:4). A thief who cannot pay is sold for his theft (Exod 22:3), meaning temporary bonded service to work off the debt, never execution or perpetual debtors' prison.",
+          "rationale": "Exodus 22:4 sets double restitution for stolen animals found alive. Exodus 22:3 says a thief who cannot repay is sold for the theft. The passage does not prescribe execution or imprisonment for inability to repay.",
           "blessing": {
             "title": "Restitution Without Cruelty",
             "effect": "The owner is repaid and the thief keeps his life and a way back into the community."
@@ -997,7 +997,7 @@
           }
         },
         {
-          "rationale": "If the animal was hired, 'it came for its hire' (Exod 22:15); the owner has been paid for the risk.",
+          "rationale": "Exodus 22:15 distinguishes a hired animal from a borrowed one. The hire payment covers this situation; the hirer does not owe the same restitution as an ordinary borrower.",
           "blessing": {
             "title": "Hire Includes Risk",
             "effect": "Hired work stays affordable because the hire price already covers the risk."
@@ -1157,14 +1157,14 @@
       },
       "rules": [
         {
-          "rationale": "When the victim recovers, Exodus 21:18–19 requires the assailant to pay for the lost time and complete healing. Lex talionis is a principle of proportional damages, not literal mutilation.",
+          "rationale": "Exodus 21:18–19 requires an attacker to compensate someone who recovers from an injury for lost time and healing. This is why the game uses compensation rather than the punishment for permanent injury in this case.",
           "blessing": {
             "title": "Vengeance Capped",
             "effect": "Quarrels end with repayment instead of a cycle of maiming."
           }
         },
         {
-          "rationale": "For a permanent injury, 'eye for eye, tooth for tooth' (Exod 21:24; Lev 24:19–20; Deut 19:21) sets a measure: the court assesses damages equal to the harm, no more and no less, in addition to healing costs.",
+          "rationale": "Exodus 21:24, Leviticus 24:19–20 and Deuteronomy 19:21 express the principle of a penalty proportionate to the injury. Interpretations differ over how this was applied. In this game, the court assesses compensation proportionate to the permanent harm.",
           "blessing": {
             "title": "Proportion Preserved",
             "effect": "The penalty matches the harm; no one is mutilated and no one is under-compensated."
@@ -1240,14 +1240,14 @@
       },
       "rules": [
         {
-          "rationale": "In stark contrast to the Code of Hammurabi, which treated servants as chattel, Exodus 21:26–27 gives immediate, unconditional freedom to a servant whose eye or even a single tooth is destroyed by his master.",
+          "rationale": "Exodus 21:26–27 requires the release of a servant when a master destroys the servant's eye or knocks out a tooth. The master cannot claim that no consequences apply within his household.",
           "blessing": {
             "title": "A Servant's Dignity Upheld",
             "effect": "Masters learn that a servant's body is not their property to destroy."
           }
         },
         {
-          "rationale": "If a servant dies under the master's hand, the master is to be avenged upon (Exod 21:20); the killing is not treated as a mere loss of property.",
+          "rationale": "Exodus 21:20 states that a master is subject to punishment when a servant dies under his hand. The law does not treat the death as a mere loss of property.",
           "blessing": {
             "title": "No One Above the Law",
             "effect": "Even a master's authority cannot excuse a killing."
@@ -1320,14 +1320,14 @@
       },
       "rules": [
         {
-          "rationale": "Exodus 21:22 prescribes a fine proposed by the husband and moderated by the judges when the premature birth causes no further harm; 'life for life, eye for eye' (vv. 23–25) applies only when serious injury or death follows.",
+          "rationale": "Exodus 21:22–25 distinguishes harm that calls for a fine from harm requiring a proportionate penalty. Translations and interpretations differ over the wording about the birth. In the interpretation used here, no further injury means the court sets a fine, not a penalty for serious harm.",
           "blessing": {
             "title": "Penalty Fits the Harm",
             "effect": "The fighters pay, the family is satisfied, and no one is maimed over a scuffle."
           }
         },
         {
-          "rationale": "When serious injury or death follows, Exodus 21:23–25 applies the full scale: life for life, eye for eye, tooth for tooth, with the judges ensuring the penalty matches the harm exactly.",
+          "rationale": "Exodus 21:23–25 calls for a penalty proportionate to harm where serious injury or death follows. In the interpretation used in this case, the court must account for the actual harm rather than impose the same fine as a case with no further injury.",
           "blessing": {
             "title": "Measure for Measure",
             "effect": "The harm is answered in proportion, neither more nor less."
@@ -1400,7 +1400,7 @@
       },
       "rules": [
         {
-          "rationale": "'Whoever takes an animal's life shall make it good, life for life' (Lev 24:18, 21): he replaces the animal with one of equal worth. Lex talionis for an animal means exact replacement, not the offender's death.",
+          "rationale": "Leviticus 24:18 and 21 requires someone who kills another person's animal to make restitution for it. The loss of an animal is compensated; it does not require the death of the offender.",
           "blessing": {
             "title": "Fair Replacement",
             "effect": "The owner is made whole and the quarrel ends without bloodshed."
@@ -1476,14 +1476,14 @@
       },
       "rules": [
         {
-          "rationale": "With two independent eyewitnesses the evidentiary threshold is met (Deut 17:6), and the capital sentence stands, carried out with the witnesses throwing first (Deut 17:7).",
+          "rationale": "Deuteronomy 17:6–7 requires two or three witnesses before a capital sentence and sets out the witnesses' responsibilities. Here the independent witnesses establish the offence, so the court can decide on that evidence.",
           "blessing": {
             "title": "Proof Properly Weighed",
             "effect": "The guilty are held to account, and the people trust that proof matters."
           }
         },
         {
-          "rationale": "Mosaic jurisprudence strictly requires at least two direct eyewitnesses for conviction (Num 35:30; Deut 17:6; 19:15). A lone accuser or hearsay can never justify execution, punishment on suspicion, or indefinite detention.",
+          "rationale": "Numbers 35:30 and Deuteronomy 17:6 and 19:15 require more than one witness to establish a charge. A single accusation or report cannot establish guilt in this case.",
           "blessing": {
             "title": "Evidentiary Integrity Upheld",
             "effect": "Citizens trust the court's impartiality; malicious accusations fail at the threshold."
@@ -1546,14 +1546,14 @@
       },
       "rules": [
         {
-          "rationale": "Under Deut 19:19 false witnesses receive the exact punishment they plotted against the accused. In a capital trial, that is death. This strict symmetry deters judicial murder.",
+          "rationale": "Deuteronomy 19:19 requires deliberate false witnesses to face the punishment they intended for the accused. Here the false charge would have brought a capital sentence, so that is the punishment described by the law.",
           "blessing": {
             "title": "Fear of Perjury Purged",
             "effect": "Conspirators see that weaponising the courts rebounds upon themselves; the innocent rest secure."
           }
         },
         {
-          "rationale": "The same measure applies: 'you shall do to him as he meant to do to his brother' (Deut 19:19). A plot to extract money is answered by making the plotters pay that money.",
+          "rationale": "Deuteronomy 19:19 says the false witness should receive the penalty intended for the accused. Here the witnesses tried to take money, so the court requires them to pay the amount they sought.",
           "blessing": {
             "title": "The Scheme Backfires",
             "effect": "Would-be extortionists learn that false testimony costs them what they sought."
@@ -1628,7 +1628,7 @@
       },
       "rules": [
         {
-          "rationale": "Judges must 'acquit the innocent' (Deut 25:1). A man cleared by the evidence may not be beaten on suspicion.",
+          "rationale": "Deuteronomy 25:1 requires judges to distinguish the innocent from the guilty. Someone cleared by the evidence may not be beaten just because they were accused.",
           "blessing": {
             "title": "The Innocent Protected",
             "effect": "Citizens know a cleared man walks free."
@@ -1704,14 +1704,14 @@
       },
       "rules": [
         {
-          "rationale": "'You shall not accept a bribe' (Exod 23:8) and 'you shall not be partial to the great' (Lev 19:15). The judge follows the evidence, and here it supports the poor man.",
+          "rationale": "Exodus 23:8 prohibits accepting bribes, and Leviticus 19:15 prohibits favouring the powerful. Here the evidence supports the poor man, so the court must rule on the evidence rather than the landowner's position.",
           "blessing": {
             "title": "The Bench Is Not for Sale",
             "effect": "The poor trust the court, and the rich learn silver cannot buy a ruling."
           }
         },
         {
-          "rationale": "'You shall not be partial to a poor man in his dispute' (Exod 23:3) or show favouritism out of pity (Lev 19:15). The evidence supports the landowner, so the court rules for him.",
+          "rationale": "Exodus 23:3 and Leviticus 19:15 prohibit favouring someone in court because of poverty. Here the evidence supports the landowner, so the court must not rule against him simply out of sympathy for his opponent.",
           "blessing": {
             "title": "Even-Handed Justice",
             "effect": "The court is trusted by rich and poor alike because pity does not decide cases."
@@ -1869,7 +1869,7 @@
       },
       "rules": [
         {
-          "rationale": "'You shall not keep the wages of a hired worker with you all night until the morning' (Lev 19:13). A poor man's wage is due the same day, before the sun sets, whether he is a countryman or an alien (Deut 24:14–15).",
+          "rationale": "Leviticus 19:13 says a hired worker's wages must not be kept overnight. Deuteronomy 24:14–15 requires poor and needy hired workers, including resident foreigners, to be paid before sunset.",
           "blessing": {
             "title": "The Poor Man Fed",
             "effect": "Labourers are paid on the day they earn, and the cry of the poor does not reach heaven against the gate."
@@ -1931,14 +1931,14 @@
       },
       "rules": [
         {
-          "rationale": "The Torah permits interest on loans to a foreigner (nokhri) engaged in trade (Deut 23:20). The ban on interest protects the needy, not commercial borrowers from abroad.",
+          "rationale": "Deuteronomy 23:20 permits charging interest to a foreigner, in contrast to the prohibition concerning a fellow Israelite. The borrower described in this case is a foreign trader, not a needy neighbour.",
           "blessing": {
             "title": "Commerce Respected",
             "effect": "Trade with foreign merchants continues on clear terms."
           }
         },
         {
-          "rationale": "No interest may be charged to a poor countryman (Exod 22:25) or to a resident alien in need (Lev 25:35–37). A loan to the needy is covenant kindness, not a business.",
+          "rationale": "Exodus 22:25 and Leviticus 25:35–37 prohibit interest or profit on loans to a poor neighbour in need. This case concerns help for someone in need, not the arrangement with a foreign trader described in Deuteronomy 23:20.",
           "blessing": {
             "title": "Kindness Protected",
             "effect": "The poor can borrow without being crushed by interest."
@@ -2101,7 +2101,7 @@
           }
         },
         {
-          "rationale": "Whereas neighbouring ancient Near Eastern codes treated abduction as an economic offence, Exodus 21:16 and Deuteronomy 24:7 make kidnapping a capital crime, whether the victim has been sold or is still found in the kidnapper's possession.",
+          "rationale": "Exodus 21:16 and Deuteronomy 24:7 prescribe a capital penalty for the kidnapping described here, whether the victim has been sold or is still held by the kidnapper. The case must be decided only once the required evidence is established.",
           "blessing": {
             "title": "Liberty Defended",
             "effect": "Every traveller on the roads of Israel is safer."
@@ -2172,14 +2172,14 @@
       },
       "rules": [
         {
-          "rationale": "The capital statute covers the vicious blow (Hebrew naka) and cursing. A stumble while helping, with no intent to harm, is not an offence against the fifth commandment; the son pays any harm and makes amends.",
+          "rationale": "Exodus 21:15 and 17 address striking or cursing parents. This case describes an unintended stumble while helping a parent. In the game's interpretation, the incident is not the deliberate offence addressed by those laws; any accidental harm should be made good.",
           "blessing": {
             "title": "Intent Weighed",
             "effect": "A dutiful son is not punished for an accident."
           }
         },
         {
-          "rationale": "The verb naka in Exodus 21:15 signifies a vicious, injurious assault, and cursing a parent (Exod 21:17; Lev 20:9) is equally capital, upholding the fifth commandment and protecting aged parents.",
+          "rationale": "Exodus 21:15 and 17 and Leviticus 20:9 address striking or cursing parents with severe penalties. Here the evidence describes a deliberate offence rather than an accident while helping.",
           "blessing": {
             "title": "Parents Protected",
             "effect": "Honour for the aged is preserved; the vulnerable are safe in their own homes."
@@ -2336,7 +2336,7 @@
       },
       "rules": [
         {
-          "rationale": "'You shall not give up to his master a servant who has escaped from his master to you' (Deut 23:15–16). He dwells where he chooses, and you must not oppress him. This reverses ANE codes that made harbouring a runaway a capital crime.",
+          "rationale": "Deuteronomy 23:15–16 forbids returning an escaped servant to the master. The servant may live where he chooses and must not be oppressed.",
           "blessing": {
             "title": "A Haven for the Oppressed",
             "effect": "Israel is known as a refuge for those fleeing harsh service."
@@ -2491,14 +2491,14 @@
       },
       "rules": [
         {
-          "rationale": "An individual who sins unintentionally brings a year-old female goat as a sin offering (Num 15:27–29; Lev 4:27–28). Karet is reserved for deliberate, high-handed sin.",
+          "rationale": "Numbers 15:27–29 and Leviticus 4:27–28 prescribe a sin offering for an unintentional offence, while Numbers 15:30–31 describes being cut off for defiant sin. The court must consider whether the person understood what they were doing.",
           "blessing": {
             "title": "Mercy for the Unwitting",
             "effect": "The error is atoned for and the man restored to the community."
           }
         },
         {
-          "rationale": "Deliberately eating blood or leaven carries Karet ('cut off from one's people'), not judicial execution (Exod 12:15, 19; Lev 7:27; 17:10–14; Num 15:30–31). Scholars debate whether Karet is expulsion (Hobson 2010) or divine excision (Milgrom; the Talmud), yet agree human tribunals do not execute for it.",
+          "rationale": "Exodus 12:15, 19 and Leviticus 7:27; 17:10–14 describe being cut off from the people for the prohibited practices. This penalty is often called karet; interpretations of its precise meaning differ. Because there are no witnesses in this fictional hearing, the court does not impose a human death sentence.",
           "blessing": {
             "title": "Heaven's Jurisdiction Honoured",
             "effect": "The court does not claim a penalty that belongs to Heaven."
@@ -2565,14 +2565,14 @@
       },
       "rules": [
         {
-          "rationale": "Where Sabbath desecration or Molech worship is overt and witnessed, the Torah commands stoning, with eyewitnesses casting the first stones (Num 15:35; Deut 17:7), and Karet stands if the community fails to act (Lev 20:3–5).",
+          "rationale": "Numbers 15:32–36 records the punishment for a man found gathering sticks on the Sabbath; Leviticus 20:2 concerns worship of Molech. Deuteronomy 17:6–7 gives the witness requirements for a capital sentence. The witnesses in this case meet that requirement.",
           "blessing": {
             "title": "The Law Upheld Openly",
             "effect": "Open defiance is answered by the community acting under the law."
           }
         },
         {
-          "rationale": "Without two eyewitnesses a human court cannot convict (Deut 17:6; 19:15). The offence is not forgotten: it stands under the divine sanction of Karet (Lev 20:3–5), but the court takes no human action.",
+          "rationale": "Deuteronomy 17:6 and 19:15 require more than one witness to establish the charge. The law describes consequences for the offence, but a court cannot convict someone when the required testimony is missing.",
           "blessing": {
             "title": "Humility Before Heaven",
             "effect": "The court avoids condemning on rumour and leaves what it cannot prove to Heaven."

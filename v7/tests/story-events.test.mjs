@@ -244,7 +244,7 @@ test('all changed classic runtime scripts parse without Vite transformation',()=
   }
 });
 
-test('all narratives meet the planned length and use individual prompts, chapters and artwork',()=>{
+test('all narrative introductions fit the concise reading range and retain individual prompts, chapters and artwork',()=>{
   const en=json('locales/events/en.json'), es=json('locales/events/es.json');
   const ui=src('js/game/20-story-events.js');
   const ids=new Set();
@@ -255,7 +255,8 @@ test('all narratives meet the planned length and use individual prompts, chapter
     assert.match(ui,new RegExp('\\b'+event.icon+':'),event.id+' artwork');
     for(const lang of [en,es]){
       const words=lang[key+'intro'].trim().split(/\s+/).length;
-      assert.ok(words>=70 && words<=130,event.id+' '+words+' words');
+      // The editorial pass uses short paragraphs (typically 40–80 words) rather than padded exposition.
+      assert.ok(words>=35 && words<=95,event.id+' '+words+' words');
       assert.ok(lang[key+'prompt'].endsWith('?'),event.id+' prompt');
     }
     assert.ok(!ids.has(en[key+'prompt']),event.id); ids.add(en[key+'prompt']);

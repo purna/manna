@@ -6,7 +6,7 @@
   const escapeRE = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   let spanish = {}, patterns = [], excerpts = {}, loaded = null;
   let register = new Map();
-  let legacy = {}, legacyEnglish = {}, slotValues = {}, render = null, caseCopy = new Map();
+  let legacy = {}, legacyEnglish = {}, originalTemplates = new Map(), slotValues = {}, render = null, caseCopy = new Map();
   const registered = new Map();
   const original = new WeakMap(), originalAttrs = new WeakMap();
   const listeners = new Set();
@@ -56,6 +56,7 @@
       register = new Map((data.lawRegister || []).map(law => [law.id, law]));
       legacy = legacyCopy?.templates || {};
       legacyEnglish = legacySource?.templates || {};
+      originalTemplates = new Map((g.CityGateData?.templates || []).map(t => [t.id,t]));
       slotValues = legacyCopy?.slotValues || {};
       render = CG.Generator.create(data).render;
       // The English templates are the interpolation keys. Capture values rather
@@ -125,9 +126,16 @@
     }
     const originalCtx = {slots:recipe.slots,axes:originalAxes};
     const originalFill = value => render(value,originalCtx);
+    // The original bundle contains the pre-editorial wording. Accept that
+    // earlier rationale only if all saved facts, titles and answer text still
+    // match the stored recipe. This keeps a resumed hearing translated after
+    // a wording-only explanation revision, without accepting altered facts.
+    const previous = originalTemplates.get(c.templateId);
+    const rationaleMatches = originalFill(source.rules[recipe.rule]?.rationale) === c.rationale ||
+      (previous?.rules?.[recipe.rule]?.rationale != null && originalFill(previous.rules[recipe.rule].rationale) === c.rationale);
     if (originalFill(source.titles[recipe.title]) !== c.title ||
         [recipe.opener,source.frames[recipe.frame],recipe.closer].map(originalFill).filter(Boolean).join(' ') !== c.petition ||
-        originalFill(source.rules[recipe.rule]?.rationale) !== c.rationale ||
+        !rationaleMatches ||
         c.options.some(o=>originalFill(source.rulings[o.id]?.label)!==o.label || originalFill(source.rulings[o.id]?.summary)!==o.summary)) {
       return null;
     }

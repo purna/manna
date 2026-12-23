@@ -3,11 +3,11 @@
  "kind": "camp",
  "id": "elim",
  "name": "Elim",
- "also": "The seventy palms",
+ "also": "Twelve springs and seventy palms",
  "marchOrder": 6,
  "isStation": true,
  "stationId": "elim",
- "scripture": "Exodus 15:27; Numbers 33:9",
+ "scripture": "Exodus 15:27; Numbers 33:9-10",
  "region": "The Wilderness of Sin",
  "anchor": "elim",
  "coordinates": {
@@ -30,6 +30,6 @@
   "shelter": 3
  },
  "capacitySouls": 114000,
- "summary": "An oasis of twelve wells and seventy date-palms — the camp's place of rest.",
- "history": "Elim was the opposite of Marah: water enough, shade, and dates. The encyclopedist tradition counted its wells by the twelve tribes. It was the last comfortable place before the wilderness of Sin, where in the fifteenth day of the second month the store of Egyptian grain gave out — and manna began to fall each dawn with the dew."
+ "summary": "Elim offered water and shade after the hardship at Marah.",
+ "history": "Exodus records twelve springs of water and seventy palm trees at Elim, where the Israelites camped by the water. Numbers then records a separate camp by the Red Sea before they entered the Wilderness of Sin."
 }

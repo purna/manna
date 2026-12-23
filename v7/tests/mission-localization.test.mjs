@@ -52,11 +52,11 @@ test('all eight quests use localized station names and description in the actual
   state.stationIndex=0;
   vm.runInContext('showQuest(currentStation())',ctx);
   assert.match(getBanner().innerHTML,/Sube a Monte Sinaí/);
-  assert.match(getBanner().innerHTML,/Elige la fidelidad/);
+  assert.match(getBanner().innerHTML,/Toma decisiones que fortalezcan la fe/);
   await vm.runInContext("I18N.setLocale('en')",ctx);
   vm.runInContext('showQuest(currentStation())',ctx);
   assert.match(getBanner().innerHTML,/Go up to Mount Sinai/);
-  assert.match(getBanner().innerHTML,/Choose faithfulness/);
+  assert.match(getBanner().innerHTML,/Make choices that support faith/);
 });
 test('station panels and reward labels translate without changing blessings',async()=>{
   const {ctx,state,$}=await setup();
@@ -130,4 +130,31 @@ test('first-day waiting objective is rendered bilingually without pointing to Si
   vm.runInContext('showQuest(null)',ctx);
   assert.match(getBanner().innerHTML,/Prepare for the departure/);
   assert.doesNotMatch(getBanner().innerHTML,/Mount Sinai/);
+});
+
+test('map article renderer shows clear bilingual biblical summaries and route entries match the reviewed lore',async()=>{
+  const {ctx}=await setup();
+  const loc=json('js/lore/locations.json'),foes=json('js/lore/foes.json');
+  ctx.LORE={intro:loc.intro,byId:Object.fromEntries([
+    ...loc.locations.map(row=>['loc:'+row.id,row]),
+    ...foes.foes.map(row=>['foe:'+row.id,row])
+  ])};
+  vm.runInContext(part('15-hud','function loreArticleHTML','function renderMapInfo'),ctx);
+  let html=vm.runInContext("loreArticleHTML('halts')",ctx);
+  assert.match(html,/Paradas del viaje de Israel/);
+  assert.match(html,/Resumen bíblico \(no es una cita textual\)/);
+  assert.match(html,/no una ruta histórica confirmada/);
+  html=vm.runInContext("loreArticleHTML('loc:rithmah')",ctx);
+  assert.match(html,/Diez exploradores/);
+  await vm.runInContext("I18N.setLocale('en')",ctx);
+  html=vm.runInContext("loreArticleHTML('halts')",ctx);
+  assert.match(html,/Stops along Israel’s journey/);
+  assert.match(html,/Bible summary \(not a direct quotation\)/);
+  assert.doesNotMatch(html,/Read them as the journey reads you|forty years measured in place names/);
+  const route=vm.runInNewContext(read('js/locations-route.js')+'\nwindow.MANNA_ROUTE',{window:{}});
+  for(const halt of route.halts){
+    const article=loc.locations.find(row=>row.id===halt.id);
+    assert.ok(article,halt.id);
+    assert.equal(halt.summary,article.summary,halt.id);
+  }
 });

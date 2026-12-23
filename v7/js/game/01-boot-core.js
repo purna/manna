@@ -75,7 +75,7 @@ const STATIONS = [
   {
     id:'rephidim', name:'Rephidim', ax:202, ay:242, x:58, y:98, color:'#b08a68',
     scripture:'Exodus 17:1-7', title:'Water from the rock',
-    text:'The people thirsted and tested the Lord. “Behold, I will stand before you there on the rock at Horeb; strike the rock, and water shall come out of it.”',
+    text:'The people ran short of water and quarrelled with Moses. The Lord told him to strike the rock at Horeb, and water came out for the people to drink.',
     trial:'Strike the rock. Bring water to a dry and grumbling camp.',
     blessing:{ hydration:100, campWater:70, faith:7, health:12 }
   },
@@ -95,29 +95,29 @@ const STATIONS = [
   },
   {
     id:'sin', name:'Wilderness of Sin', ax:184, ay:238, x:40, y:94, color:'#c9b46c',
-    scripture:'Exodus 16:4-15', title:'Bread from heaven',
-    text:'In the morning a fine, flake-like thing lay on the face of the wilderness. “It is the bread the Lord has given you to eat.” Gather only what you need; let nothing remain until morning.',
+    scripture:'Exodus 16:4-30', title:'Bread from heaven',
+    text:'In the morning, a fine substance covered the ground. Moses explained that it was food provided by the Lord. Each household gathered what it needed. The sixth day brought a double portion for the Sabbath.',
     trial:'Gather manna for the household. Do not hoard what will spoil.',
     blessing:{ manna:12, faith:6, health:8 }
   },
   {
     id:'shore', name:'The Red Sea Shore', ax:242, ay:236, x:98, y:92, color:'#3f8fb0',
-    scripture:'Exodus 14:31', title:'The sea is behind you',
-    text:'The waters closed over the chariots of Egypt. The people lift their eyes to the pillar of cloud, and for the first time they believe.',
+    scripture:'Exodus 14:21-31', title:'The sea is behind you',
+    text:'The waters closed over the Egyptian army. When the Israelites saw that they had been rescued, they feared the Lord and believed in him and in Moses, his servant.',
     trial:'Follow the pillar into the wilderness. Gather manna, find water, and keep the camp alive.',
     blessing:{ faith:8, health:8 }
   },
   {
     id:'kadesh', name:'Kadesh-Barnea', ax:210, ay:178, x:66, y:34, color:'#c98a4a',
     scripture:'Numbers 13-14', title:'The report of the spies',
-    text:'The land is good, but the people are afraid. Ten spies bring back fear; two bring back faith. The camp stands at the edge of promise, and doubt spreads like a plague.',
+    text:'The spies brought back fruit from the land. Ten gave a discouraging report, but Joshua and Caleb urged the people to trust the Lord. The people refused to enter and were sentenced to years of wandering.',
     trial:'Hold the camp together. Faith is harder than fear.',
     blessing:{ faith:10, health:8, manna:6 }
   },
   {
     id:'moab', name:'Plains of Moab', ax:252, ay:172, x:108, y:28, color:'#e0b24a',
     scripture:'Deuteronomy 34:1-4', title:'The Promised Land in sight',
-    text:'Moses climbs the mountain and looks across the land. Forty years of wandering are ended. The pillar stands still, and the people lift their eyes to the horizon.',
+    text:'Moses climbs Mount Nebo, where the Lord shows him the land promised to Abraham, Isaac and Jacob. Moses sees it but is not permitted to cross into it.',
     trial:'Lead the people home.',
     blessing:{ faith:20, health:20 }
   },
@@ -126,19 +126,19 @@ const STATIONS = [
 const TRIBES = [
   { name:'Reuben',   epithet:'Unstable as Water', color:'#C0392B', population:46500, silver:58, camp:'South',
     note:'Firstborn of Jacob, unsteady as water: quick to move, quicker to change. His camp pitches south of the tabernacle.',
-    verse:'Unstable as water, thou shalt not excel; because thou wentest up to thy father\u2019s bed.', verseRef:'Genesis 49:4' },
+    verse:'Unstable as water, thou shalt not excel; because thou wentest up to thy father’s bed; then defiledst thou it: he went up to my couch.', verseRef:'Genesis 49:4' },
   { name:'Simeon',   epithet:'Swift & Fierce',    color:'#8E44AD', population:59300, silver:66, camp:'South',
     note:'Fierce and swift, zealous without patience. He shares the southern camp with Reuben and Gad.',
     verse:'Simeon and Levi are brethren; instruments of cruelty are in their habitations.', verseRef:'Genesis 49:5' },
   { name:'Levi',     epithet:'The Priests',       color:'#2980B9', population:22000, silver:24, camp:'Around the tabernacle',
     note:'Set apart for service — keepers of the tabernacle, teachers of the law, and the smallest of the twelve.',
-    verse:'They shall teach Jacob thy judgments, and Israel thy law.', verseRef:'Deuteronomy 33:10' },
+    verse:'They shall teach Jacob thy judgments, and Israel thy law: they shall put incense before thee, and whole burnt sacrifice upon thine altar.', verseRef:'Deuteronomy 33:10' },
   { name:'Judah',    epithet:'Lion of Praise',    color:'#F1C40F', population:74600, silver:92, camp:'East',
     note:'The lion\u2019s brood and the largest host in Israel. Leadership and praise go before the camp on the east.',
-    verse:'The sceptre shall not depart from Judah, nor a lawgiver from between his feet.', verseRef:'Genesis 49:10' },
+    verse:'The sceptre shall not depart from Judah, nor a lawgiver from between his feet, until Shiloh come; and unto him shall the gathering of the people be.', verseRef:'Genesis 49:10' },
   { name:'Dan',      epithet:'The Serpent',       color:'#16A085', population:62700, silver:74, camp:'North',
     note:'Judge of his people, cunning as a serpent by the way. His standard leads the northern camp.',
-    verse:'Dan shall be a serpent by the way, an adder in the path.', verseRef:'Genesis 49:17' },
+    verse:'Dan shall be a serpent by the way, an adder in the path, that biteth the horse heels, so that his rider shall fall backward.', verseRef:'Genesis 49:17' },
   { name:'Naphtali', epithet:'Hind Let Loose',    color:'#27AE60', population:53400, silver:68, camp:'North',
     note:'A hind let loose: fleet and free upon the heights, giving goodly words.',
     verse:'Naphtali is a hind let loose: he giveth goodly words.', verseRef:'Genesis 49:21' },
@@ -150,16 +150,16 @@ const TRIBES = [
     verse:'Out of Asher his bread shall be fat, and he shall yield royal dainties.', verseRef:'Genesis 49:20' },
   { name:'Issachar', epithet:'Bearing Burdens',   color:'#7F8C8D', population:54400, silver:62, camp:'East',
     note:'A strong ass couching between two burdens: steadfast endurance and patient labour.',
-    verse:'Issachar is a strong ass couching down between two burdens.', verseRef:'Genesis 49:14' },
+    verse:'Issachar is a strong ass couching down between two burdens:', verseRef:'Genesis 49:14' },
   { name:'Zebulun',  epithet:'Haven of Ships',    color:'#2E86C1', population:57400, silver:70, camp:'East',
     note:'Dweller by the haven of the sea: trade, coin, and the increase of the shore.',
-    verse:'Zebulun shall dwell at the haven of the sea; he shall be for an haven of ships.', verseRef:'Genesis 49:13' },
+    verse:'Zebulun shall dwell at the haven of the sea; and he shall be for an haven of ships; and his border shall be unto Zidon.', verseRef:'Genesis 49:13' },
   { name:'Joseph',   epithet:'Fruitful Bough',    color:'#A04000', population:72700, silver:88, camp:'West',
     note:'A fruitful bough by a well, blessed above his brothers; his camp keeps the west.',
-    verse:'Joseph is a fruitful bough, even a fruitful bough by a well.', verseRef:'Genesis 49:22' },
+    verse:'Joseph is a fruitful bough, even a fruitful bough by a well; whose branches run over the wall:', verseRef:'Genesis 49:22' },
   { name:'Benjamin', epithet:'A Ravenous Wolf',   color:'#6C3483', population:35400, silver:40, camp:'West',
     note:'A ravenous wolf: in the morning he devours the prey, and at night divides the spoil.',
-    verse:'Benjamin shall ravin as a wolf: in the morning he shall devour the prey.', verseRef:'Genesis 49:27' }
+    verse:'Benjamin shall ravin as a wolf: in the morning he shall devour the prey, and at night he shall divide the spoil.', verseRef:'Genesis 49:27' }
 ];
 
 const TRIBE_MARTIAL = {
@@ -798,22 +798,22 @@ const TABERNACLE_RADIUS = 3.0;   // the sanctuary court is sacred ground — no 
    fighting men needed to face it in open battle, and the spoils of victory. */
 const FOES = {
   amalek: { id:'amalek', name:'the Amalekites', scripture:'Exodus 17:8-13', strength:0.9, required:5000,
-    text:'Amalek came and fought with Israel at Rephidim. Moses said to Joshua, “Choose men for us, and go out to fight.” Moses stood on the hill with the staff of God; while his hands were held up, Israel prevailed.',
+    text:'Amalek attacked Israel at Rephidim. Joshua led the Israelites in battle while Moses stood on the hill with the staff of God. Aaron and Hur helped hold up his hands until the battle was won.',
     spoils:{ faith:6, score:220, livestock:6, silver:10 }, raiders:{ count:3, hp:130 } },
   'hormah-first': { id:'hormah-first', name:'the Amalekites and Canaanites at Hormah', scripture:'Numbers 14:39-45', strength:0.9, required:5000,
-    text:'The first assault at Hormah was an unauthorized attempt to undo the consequences at Kadesh. The Israelites were turned back. The optional tactical encounter does not rewrite this recorded outcome.',
+    text:'After the people refused to enter Canaan, some Israelites tried to enter without the Lord’s approval. They were defeated and driven back to Hormah. The optional game encounter does not change the biblical outcome.',
     spoils:{ faith:6, score:220, livestock:6, silver:10 }, raiders:{ count:3, hp:130 } },
   sihon: { id:'sihon', name:'Sihon king of the Amorites', scripture:'Numbers 21:21-31', strength:1.25, required:9000,
-    text:'Israel sent messengers: “Let us pass through your land.” Sihon refused, gathered all his people, and marched out to Jahaz for battle — and Israel defeated him and took his land.',
+    text:'Israel asked permission to pass through the land of Sihon. He refused and went to Jahaz to fight Israel. Israel defeated him and took possession of his territory.',
     spoils:{ faith:8, score:420, livestock:18, silver:60 }, raiders:{ count:4, hp:160 } },
   og: { id:'og', name:'Og king of Bashan', scripture:'Numbers 21:33-35', strength:1.5, required:9000,
-    text:'Og king of Bashan marched out with all his people to war at Edrei, his bed of iron a proverb of giants. The Lord said to Moses, “Do not fear him; I have given him into your hand.”',
+    text:'Og, king of Bashan, went to battle against Israel at Edrei. The Lord reassured Moses that Israel would defeat him, and Israel took possession of his land.',
     spoils:{ faith:9, score:520, livestock:22, silver:85 }, raiders:{ count:5, hp:190 } },
   midian: { id:'midian', name:'the Midianites', scripture:'Numbers 31:1-12', strength:1.15, required:12000,
-    text:'The Lord said: “Avenge the people of Israel on the Midianites.” A thousand from every tribe went out, Phinehas with the holy vessels and the trumpets, and the five kings of Midian fell.',
+    text:'The Lord instructed Moses to act against Midian. Israel sent men from the tribes, accompanied by Phinehas, who carried sacred articles and trumpets. Numbers records the conflict and its aftermath.',
     spoils:{ faith:10, score:850, livestock:60, silver:130 }, raiders:{ count:5, hp:170 } },
   arad: { id:'arad', name:'the Canaanite king of Arad', scripture:'Numbers 21:1-3', strength:1.05, required:7000,
-    text:'When the Canaanite king of Arad heard Israel was coming by the road to Atharim, he fought Israel and took some of them captive. Israel vowed to devote their cities, and the Lord delivered them up — Hormah, destruction.' ,
+    text:'The Canaanite king of Arad attacked Israel and took some prisoners. Israel made a vow to the Lord, and the Lord granted them victory. The place was named Hormah, meaning destruction.' ,
     spoils:{ faith:7, score:360, livestock:14, silver:45 }, raiders:{ count:4, hp:150 } }
 };
 

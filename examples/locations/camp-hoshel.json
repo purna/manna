@@ -2,12 +2,12 @@
  "schema": "manna-location/1",
  "kind": "camp",
  "id": "hoshel",
- "name": "Hashmonah / Hoshel",
+ "name": "Hashmonah",
  "also": null,
  "marchOrder": 21,
  "isStation": false,
  "stationId": null,
- "scripture": "Numbers 33:26-27",
+ "scripture": "Numbers 33:29-30",
  "region": "The Wilderness",
  "anchor": "kadesh",
  "coordinates": {
@@ -33,6 +33,6 @@
   "shelter": 1
  },
  "capacitySouls": 60000,
- "summary": "The rich soil — one of the last stations named before the edge of Edom.",
- "history": "From Mithcah to Hashmonah, Moseroth, Bene-jaakan, the road swings back toward the Red Sea and Ezion-geber. These are the stations of the return, taken when the wandering drew to its close. The places are small; the list is long; the faithfulness of the pillar is the point."
+ "summary": "Hashmonah was the stop after Mithcah and before Moseroth.",
+ "history": "Numbers names the site without describing events there. The exact location and length of the stay are unknown."
 }

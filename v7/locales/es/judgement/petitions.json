@@ -9,7 +9,7 @@
       "Una pastora lleva una oveja extraviada a su corral. La marca de la oreja identifica a un vecino.",
       "Dos niños llevan una cabra suelta ante los ancianos. Su dueño figura en el registro del rebaño."
     ],
-    "wrongReason": "Se custodia el animal cuando no se encuentra a su dueño. En este caso, se conoce al dueño.",
+    "wrongReason": "Ya se conoce al dueño, por lo que quedarse con el animal sería apropiarse del bien de otra persona. Solo corresponde custodiarlo cuando no se encuentra al dueño.",
     "rulingSummary": "Devolverlo fortalece la confianza; organizar su devolución requiere tiempo y energía de los ancianos.",
     "alternativeSummary": "Dejar que se lo quede quien lo encontró resuelve pronto el asunto, pero debilita la confianza vecinal."
   },
@@ -43,16 +43,16 @@
   },
   "gleanings": {
     "title": "Lo que queda después de la cosecha",
-    "ruling": "Dejar el rebusco para los pobres y los extranjeros residentes",
-    "alternative": "Recoger el rebusco para el dueño del terreno",
-    "reason": "El pasaje reserva los bordes del campo y el rebusco para sustentar a los pobres y a los extranjeros residentes.",
+    "ruling": "Dejar las espigas, uvas caídas o bordes del campo para los pobres y los extranjeros residentes",
+    "alternative": "Recoger los productos restantes para el propietario del terreno",
+    "reason": "La ley indica a los propietarios que dejen los productos caídos y los bordes de sus campos para los pobres y los extranjeros residentes.",
     "examples": [
       "La cosecha principal de grano ha terminado. El encargado pregunta si la cuadrilla debe volver a recoger las espigas caídas.",
       "El dueño de una viña quiere que la cuadrilla recoja las uvas caídas para venderlas.",
       "La cuadrilla ha segado la parte principal del campo. Solo queda sin segar la franja exterior."
     ],
     "wrongReason": "La instrucción es dejar esas porciones, no recogerlas para el dueño.",
-    "rulingSummary": "Dejar las espigas y frutos restantes ayuda a las familias vulnerables; vigilar que se respeten los límites exige esfuerzo.",
+    "rulingSummary": "Dejar los productos restantes ayuda a las familias vulnerables. Comprobar que se cumple la norma requiere tiempo.",
     "alternativeSummary": "Permitir otra recolección evita supervisión ahora, pero deja a los pobres con menos alimento."
   },
   "weights": {
@@ -82,10 +82,10 @@
     "wrongReason": "La oferta está condicionada a un resultado favorable. Oír el caso después no elimina ese conflicto."
   },
   "pledge": {
-    "title": "Una prenda para dormir",
+    "title": "Un manto retenido como garantía de un préstamo",
     "ruling": "Devolver la prenda antes de la puesta del sol",
     "alternative": "Retener la prenda hasta la mañana",
-    "reason": "El pasaje exige devolver antes de la puesta del sol la prenda que un prestatario pobre necesita para dormir.",
+    "reason": "La ley indica que el prestamista debe devolver antes de la puesta del sol el manto de un prestatario pobre si lo necesita para abrigarse durante la noche.",
     "examples": [
       "Un prestatario pobre ha dejado en prenda su único manto. Se acerca la puesta del sol y el prestamista aún lo tiene.",
       "Un prestamista pide conservar durante la noche el manto de un vecino pobre para garantizar el pago.",
@@ -101,8 +101,8 @@
     "alternative": "Dejar la azotea accesible sin barrera",
     "reason": "El pasaje exige un pretil al construir una casa nueva para evitar caídas.",
     "examples": [
-      "Un constructor pide a los ancianos que aprueben una casa nueva cuya azotea accesible no tiene protección en el borde.",
-      "Una familia quiere recibir invitados en una azotea nueva antes de añadir el pretil.",
+      "Un constructor pide a los ancianos que aprueben una casa nueva. Se puede acceder a su azotea, pero no tiene una barrera protectora.",
+      "Una familia quiere recibir invitados en una azotea nueva antes de añadir una barrera protectora.",
       "Un propietario afirma que nadie se ha caído de la azotea nueva, así que puede dejar el borde sin protección."
     ],
     "wrongReason": "El pasaje no exige que alguien se caiga antes de construir la barrera.",
@@ -119,7 +119,7 @@
       "Un viajero denuncia una infracción que la otra parte niega. Nadie más ha declarado.",
       "Un demandante presenta un solo testigo y solicita una resolución sin más declaraciones."
     ],
-    "wrongReason": "Una sola declaración no equivale al número de testigos que exige el pasaje.",
+    "wrongReason": "El pasaje exige al menos dos testigos para dar por probada una acusación, no solo la declaración de una persona.",
     "rulingSummary": "Una investigación más cuidadosa genera confianza, pero exige tiempo y esfuerzo mientras la disputa sigue pendiente.",
     "alternativeSummary": "Una decisión rápida termina antes la audiencia, pero una acusación no probada daña la confianza en la justicia."
   },
@@ -137,142 +137,142 @@
   },
   "battle-exemption-house-valid": {
     "title": "La casa nueva sin dedicar",
-    "ruling": "Respetar la exención y desestimar la acusación",
+    "ruling": "Reconocer la exención y desestimar la queja",
     "alternative": "Obligarlo a combatir pese a la exención",
     "reason": "Deuteronomio 20:5 indica a los oficiales que dejen volver a casa al hombre cuya casa recién construida no ha sido dedicada. Se ha comprobado su motivo; retirarse conforme a esa disposición no es una falta.",
     "examples": [
-      "Al considerar una futura convocatoria en la tierra, un oficial acusa a un hombre de abandonar las filas. Ha terminado una casa nueva, pero los testigos confirman que todavía no la ha dedicado.",
-      "Un hombre se presenta a la convocatoria y pide regresar a su casa nueva. Su dedicación sigue pendiente; aun así, el oficial presenta una queja ante los ancianos.",
-      "Se acusa a un constructor de no incorporarse al ejército. La familia confirma que su casa es nueva y que aún no se ha celebrado su dedicación."
+      "En un caso práctico sobre una futura convocatoria del ejército, un oficial acusa a un hombre de abandonar las filas. El hombre ha construido una casa nueva pero todavía no la ha dedicado, según confirman los testigos.",
+      "Un hombre se presenta al servicio militar y pide regresar a su casa nueva antes de dedicarla. El oficial presenta una queja ante los ancianos.",
+      "Se acusa a un constructor de no incorporarse al ejército. Su familia confirma que ha construido una casa nueva y todavía no la ha dedicado."
     ],
     "wrongReason": "La cuestión no es solo que la casa sea nueva, sino que todavía no haya sido dedicada. Los testigos confirman esa condición.",
-    "question": "¿Se aplica la exención alegada a estos hechos?",
+    "question": "¿Cumple el hombre los requisitos de esta exención?",
     "hint": "Deuteronomio 20:5: la condición es una casa recién construida que aún no ha sido dedicada. Compara esa condición con el testimonio."
   },
   "battle-exemption-house-invalid": {
     "title": "La casa ya dedicada",
-    "ruling": "Denegar esta exención según los hechos probados y remitirlo a los oficiales",
-    "alternative": "Conceder esta exención pese a las pruebas",
+    "ruling": "Rechazar esta exención y remitirlo a los oficiales",
+    "alternative": "Conceder la exención pese a las pruebas",
     "reason": "La exención de Deuteronomio 20:5 se refiere a una casa que aún no ha sido dedicada. Aquí no se cumple esa condición. Se deben escuchar por separado otros motivos legítimos; el pasaje no fija una pena por esta alegación.",
     "examples": [
-      "En un caso de enseñanza sobre una futura convocatoria, un hombre solicita la exención por casa nueva. Él y sus vecinos coinciden en que la dedicó hace un mes. No alega otro motivo.",
-      "Un oficial remite a un constructor ante los ancianos. El constructor dice que se le debe eximir porque su casa es nueva, pero confirma que ya la dedicó.",
-      "Un hombre abandona la convocatoria alegando su vivienda nueva. Los testigos confirman que dio gracias en la dedicación ya celebrada la temporada anterior. No se alega otra exención."
+      "En un caso práctico, un hombre pide dejar el servicio militar porque ha construido una casa. Él y sus vecinos confirman que la dedicó el mes pasado. No ofrece otro motivo.",
+      "Un oficial lleva a un constructor ante los ancianos. El constructor pide que lo eximan porque su casa es nueva, pero reconoce que ya la ha dedicado.",
+      "Un hombre deja la convocatoria del ejército porque tiene una casa nueva. Los testigos confirman que fue dedicada la temporada pasada. No da otro motivo."
     ],
     "wrongReason": "Las pruebas confirman que la dedicación ya tuvo lugar. Una casa dedicada no puede tratarse como una casa sin dedicar.",
-    "question": "¿Se aplica la exención alegada a estos hechos?",
+    "question": "¿Cumple el hombre los requisitos de esta exención?",
     "hint": "Deuteronomio 20:5: la condición es una casa recién construida que aún no ha sido dedicada. Compara esa condición con el testimonio."
   },
   "battle-exemption-vineyard-valid": {
     "title": "Los primeros frutos de una viña",
-    "ruling": "Respetar la exención y desestimar la acusación",
+    "ruling": "Reconocer la exención y desestimar la queja",
     "alternative": "Obligarlo a combatir pese a la exención",
     "reason": "Deuteronomio 20:6 permite regresar al hombre que plantó una viña pero todavía no ha disfrutado de su fruto. Los oficiales deben reconocer la exención comprobada.",
     "examples": [
-      "En una audiencia hipotética sobre una futura convocatoria en la tierra, se acusa a un hombre de pedir retirarse. Plantó una viña y todavía no ha disfrutado de su fruto.",
-      "El hombre que plantó una viña afronta la queja de un oficial. Su familia confirma que aún nunca ha comido del fruto de la viña nueva.",
-      "Antes de una convocatoria, un hombre pide regresar a la viña que acaba de plantar. Los testigos coinciden en que todavía no ha disfrutado del primer fruto."
+      "En un caso práctico sobre una futura convocatoria del ejército, un hombre pide abandonar las filas. Ha plantado una viña, pero todavía no ha disfrutado de sus frutos.",
+      "Un oficial presenta una queja sobre un hombre que plantó una viña nueva. Su familia confirma que aún no ha comido ninguno de sus frutos.",
+      "Un hombre pide volver a su viña recién plantada antes de iniciar el servicio militar. Los testigos confirman que aún no ha disfrutado de su primera cosecha."
     ],
     "wrongReason": "El hombre plantó la viña y todavía no ha disfrutado de su fruto. Esa es la condición indicada; no tiene que terminar la batalla primero.",
-    "question": "¿Se aplica la exención alegada a estos hechos?",
+    "question": "¿Cumple el hombre los requisitos de esta exención?",
     "hint": "Deuteronomio 20:6: quien plantó la viña puede regresar si aún no ha disfrutado de su fruto. Considera si eso es cierto en el caso del solicitante."
   },
   "battle-exemption-vineyard-invalid": {
     "title": "Una viña cuyo fruto ya se ha disfrutado",
-    "ruling": "Denegar esta exención según los hechos probados y remitirlo a los oficiales",
-    "alternative": "Conceder esta exención pese a las pruebas",
+    "ruling": "Rechazar esta exención y remitirlo a los oficiales",
+    "alternative": "Conceder la exención pese a las pruebas",
     "reason": "Deuteronomio 20:6 se refiere a quien plantó una viña y aún no ha disfrutado de su fruto. Los hechos comprobados no cumplen esa condición. No se debe inventar una pena ni suponer que no existe otra exención.",
     "examples": [
-      "En una audiencia de enseñanza, el dueño de una viña pide ser eximido porque se acerca otra cosecha. Admite que ya ha disfrutado y comido frutos de la viña.",
-      "Un hombre alega la exención por viña después de que el oficial lo convoque. Los testigos confirman que vendimió y comió uvas de ella la temporada anterior.",
-      "Un hombre que plantó una viña dice que quiere esperar la siguiente vendimia. Confirma que ya aprovechó la primera cosecha y no alega otra exención."
+      "En un caso práctico, el dueño de una viña pide que lo eximan del servicio militar porque se acerca otra cosecha. Reconoce que ya ha comido frutos de la viña.",
+      "Un hombre alega la exención por viña cuando se le llama al servicio militar. Los testigos confirman que vendimió y comió sus uvas la temporada pasada.",
+      "El dueño de una viña pide quedarse en casa hasta la próxima vendimia. Reconoce que ya ha disfrutado de la primera cosecha y no da otro motivo."
     ],
     "wrongReason": "Esperar una cosecha posterior no equivale a no haber disfrutado nunca del fruto. La condición alegada ya ha terminado.",
-    "question": "¿Se aplica la exención alegada a estos hechos?",
+    "question": "¿Cumple el hombre los requisitos de esta exención?",
     "hint": "Deuteronomio 20:6: quien plantó la viña puede regresar si aún no ha disfrutado de su fruto. Considera si eso es cierto en el caso del solicitante."
   },
   "battle-exemption-betrothal-valid": {
     "title": "Desposado antes de la convocatoria",
-    "ruling": "Respetar la exención y desestimar la acusación",
+    "ruling": "Reconocer la exención y desestimar la queja",
     "alternative": "Obligarlo a combatir pese a la exención",
     "reason": "Deuteronomio 20:7 indica a los oficiales que eximan al hombre desposado que aún no se ha casado. Los testigos confirman el compromiso y que el matrimonio todavía no se ha celebrado.",
     "examples": [
-      "Los ancianos consideran una futura convocatoria: se acusa a un hombre de abandonar el ejército. Se confirma su compromiso matrimonial, pero la boda todavía no ha tenido lugar.",
-      "Un oficial impugna la petición de un hombre de regresar con su prometida. Ambas familias confirman la promesa formal de matrimonio; todavía no se han casado.",
-      "Un hombre presenta su caso tras ser acusado de evitar la convocatoria. Los testigos confirman que se ha comprometido a casarse y que el matrimonio aún está pendiente."
+      "Los ancianos consideran un caso práctico sobre una futura convocatoria del ejército. Se acusa a un hombre de abandonar las filas. Los testigos confirman que está comprometido, pero que su boda todavía no se ha celebrado.",
+      "Un oficial se opone a la petición de un hombre de regresar con su prometida. Ambas familias confirman que la pareja se ha comprometido formalmente, pero la boda aún no se ha celebrado.",
+      "Se acusa a un hombre de evitar el servicio militar. Los testigos confirman que está comprometido y aún no ha celebrado su boda."
     ],
     "wrongReason": "El pasaje reconoce el compromiso mismo antes del matrimonio. No exige casarse primero para solicitar esta exención.",
-    "question": "¿Se aplica la exención alegada a estos hechos?",
+    "question": "¿Cumple el hombre los requisitos de esta exención?",
     "hint": "Deuteronomio 20:7: la condición pertinente es un compromiso matrimonial establecido antes de casarse, no la mera intención de casarse."
   },
   "battle-exemption-betrothal-invalid": {
     "title": "Una intención, no un compromiso",
-    "ruling": "Denegar esta exención según los hechos probados y remitirlo a los oficiales",
-    "alternative": "Conceder esta exención pese a las pruebas",
+    "ruling": "Rechazar esta exención y remitirlo a los oficiales",
+    "alternative": "Conceder la exención pese a las pruebas",
     "reason": "Deuteronomio 20:7 se refiere a un compromiso matrimonial real antes de casarse. El deseo o la intención de casarse sin un compromiso no demuestra esta exención.",
     "examples": [
-      "En una audiencia de enseñanza sobre la convocatoria, un hombre pide ser eximido porque espera casarse algún día. Confirma que no se ha acordado ningún compromiso matrimonial.",
-      "Un hombre dice a los ancianos que piensa buscar esposa después de la cosecha. Ambas familias confirman que aún no existe ninguna promesa de matrimonio. Él alega la exención por compromiso.",
-      "Un oficial cuestiona la alegación de que un hombre está comprometido. El hombre declara que solo ha hablado de la posibilidad de casarse y reconoce que no existe compromiso matrimonial."
+      "En un caso práctico, un hombre pide que lo eximan del servicio militar porque espera casarse algún día. Confirma que no está comprometido.",
+      "Un hombre piensa buscar esposa después de la cosecha y alega la exención para un hombre comprometido. Ambas familias confirman que no se ha acordado ninguna promesa formal de matrimonio.",
+      "Un oficial cuestiona la afirmación de un hombre que dice estar comprometido. El hombre admite que solo ha hablado de la posibilidad de casarse y no se ha comprometido formalmente con nadie."
     ],
     "wrongReason": "El deseo de casarse algún día no constituye prueba de un compromiso matrimonial. Los ancianos deben rechazar esta alegación concreta y escuchar otros motivos si los hay.",
-    "question": "¿Se aplica la exención alegada a estos hechos?",
+    "question": "¿Cumple el hombre los requisitos de esta exención?",
     "hint": "Deuteronomio 20:7: la condición pertinente es un compromiso matrimonial establecido antes de casarse, no la mera intención de casarse."
   },
   "battle-exemption-fear-valid": {
     "title": "El hombre temeroso ante la convocatoria",
-    "ruling": "Respetar la exención y desestimar la acusación",
+    "ruling": "Reconocer la exención y desestimar la queja",
     "alternative": "Obligarlo a combatir pese a la exención",
     "reason": "Deuteronomio 20:8 indica a los oficiales que envíen a casa al temeroso o desalentado para que los demás no pierdan el ánimo. La ley no convierte ese temor comprobado en motivo de castigo.",
     "examples": [
-      "En una audiencia sobre las instrucciones de los oficiales para la convocatoria, un hombre admite abiertamente que siente mucho temor. Un oficial lo acusa de pedir ser eximido y nadie discute su declaración.",
-      "Un compañero de armas pide a los ancianos que condenen a un hombre por solicitar regresar a casa. Está desalentado y dice a los oficiales que no puede afrontar la batalla.",
-      "Un hombre comunica su temor sincero a los oficiales cuando preguntan quién tiene miedo. Un vecino lo acusa de una falta únicamente porque solicitó la exención indicada."
+      "En un caso práctico sobre el servicio militar, un hombre admite abiertamente que tiene mucho miedo. El oficial lo acusa de pedir que lo eximan, y nadie pone en duda su temor.",
+      "Un soldado pide a los ancianos que condenen a un hombre por pedir volver a casa. El hombre está desanimado y dice a los oficiales que no puede afrontar la batalla.",
+      "Cuando los oficiales preguntan quién tiene miedo, un hombre comunica su temor sincero. Un vecino lo acusa de una falta únicamente porque pidió que lo eximieran."
     ],
     "wrongReason": "Avergonzar u obligar a un hombre que siente temor de verdad ignora la disposición y su propósito de proteger el ánimo de los demás.",
-    "question": "¿Se aplica la exención alegada a estos hechos?",
+    "question": "¿Cumple el hombre los requisitos de esta exención?",
     "hint": "Deuteronomio 20:8: los oficiales eximen a los temerosos y desalentados para proteger el ánimo de los demás. Considera los hechos declarados y comprobados, no la apariencia externa."
   },
   "battle-exemption-fear-invalid": {
     "title": "Otro motivo disfrazado de temor",
-    "ruling": "Denegar esta exención según los hechos probados y remitirlo a los oficiales",
-    "alternative": "Conceder esta exención pese a las pruebas",
+    "ruling": "Rechazar esta exención y remitirlo a los oficiales",
+    "alternative": "Conceder la exención pese a las pruebas",
     "reason": "Deuteronomio 20:8 se refiere al temor o desaliento real. En este caso ficticio, el propio hombre admite que su alegación no es cierta. Se deniega esta exención concreta, no otros posibles motivos; el pasaje no establece una pena por la alegación falsa.",
     "examples": [
-      "En una audiencia hipotética, un hombre alega temor para abandonar la convocatoria, pero después admite expresamente que no tiene miedo y que hizo esa alegación solo para visitar el mercado. No ofrece otro motivo.",
-      "Un oficial remite a los ancianos una alegación de desaliento. El propio hombre la retira y declara que solo quería una tarde libre para un asunto personal.",
-      "Un hombre declara en audiencia pública que inventó deliberadamente una alegación de temor y que no está desalentado. Pide la exención de todos modos, sin alegar otro motivo."
+      "En un caso práctico, un hombre afirma tener miedo, pero admite que inventó ese motivo para ir al mercado. No da otro motivo.",
+      "Un oficial lleva ante los ancianos a un hombre que afirmó estar desanimado. El hombre retira su declaración y dice que solo quería la tarde libre para un asunto personal.",
+      "Un hombre reconoce en la audiencia que fingió deliberadamente tener miedo y que no está desanimado. Pide que lo eximan de todos modos, pero no da otro motivo."
     ],
     "wrongReason": "El tribunal no debe deducir la deshonestidad de la apariencia externa de un hombre. Aquí el propio hombre retira expresamente su alegación, por lo que este motivo concreto no queda demostrado.",
-    "question": "¿Se aplica la exención alegada a estos hechos?",
+    "question": "¿Cumple el hombre los requisitos de esta exención?",
     "hint": "Deuteronomio 20:8: los oficiales eximen a los temerosos y desalentados para proteger el ánimo de los demás. Considera los hechos declarados y comprobados, no la apariencia externa."
   },
   "battle-exemption-newlywed-valid": {
     "title": "Un hombre recién casado",
-    "ruling": "Respetar la exención y desestimar la acusación",
+    "ruling": "Reconocer la exención y desestimar la queja",
     "alternative": "Obligarlo a combatir pese a la exención",
     "reason": "Deuteronomio 24:5 dispone que el hombre recién casado quede libre en su casa durante un año, exento de la guerra y las obligaciones públicas durante ese período. Su matrimonio está dentro del año.",
     "examples": [
-      "Los ancianos consideran una futura convocatoria a la batalla: se acusa a un hombre de no combatir. Ambas familias confirman que se casó hace tres meses.",
-      "Un hombre recién casado pide a los oficiales que lo eximan del ejército. Se casó hace seis meses; aun así, el capitán lo lleva ante los ancianos.",
-      "Un oficial propone enviar a un hombre a cumplir servicio de campaña durante su primer año de matrimonio. Los testigos confirman que se casó hace once meses."
+      "En un caso práctico sobre el futuro servicio militar, se acusa a un hombre de no combatir. Ambas familias confirman que se casó hace tres meses.",
+      "Un hombre pide que lo eximan del servicio militar porque se casó hace seis meses. Aun así, el capitán lo lleva ante los ancianos.",
+      "Un oficial propone enviar a un hombre recién casado a prestar servicio en campaña. Los testigos confirman que se casó hace once meses."
     ],
     "wrongReason": "La exención de un año se aplica al hombre ya casado y es distinta de la exención por compromiso anterior al matrimonio.",
-    "question": "¿Se aplica la exención alegada a estos hechos?",
+    "question": "¿Cumple el hombre los requisitos de esta exención?",
     "hint": "Deuteronomio 24:5: el hombre recién casado dispone de un año libre en casa. Compara la fecha comprobada del matrimonio con la exención de un año."
   },
   "battle-exemption-newlywed-invalid": {
     "title": "El primer año ya ha pasado",
-    "ruling": "Denegar esta exención según los hechos probados y remitirlo a los oficiales",
-    "alternative": "Conceder esta exención pese a las pruebas",
+    "ruling": "Rechazar esta exención y remitirlo a los oficiales",
+    "alternative": "Conceder la exención pese a las pruebas",
     "reason": "Deuteronomio 24:5 concede una exención concreta de un año al hombre recién casado. El primer año de este hombre ya ha terminado. Otros motivos legítimos deben seguir considerándose individualmente.",
     "examples": [
-      "En una audiencia de enseñanza, un oficial presenta a un hombre que alega la exención por matrimonio reciente. Él y su familia coinciden en que se casó hace dos años. No alega otro motivo.",
-      "Un hombre pide quedarse en casa porque está casado. Su matrimonio comenzó hace dieciocho meses y no alega otra exención.",
-      "Un hombre casado desde hace tres años afirma que la exención por matrimonio debería continuar indefinidamente. Las fechas están confirmadas y no se alega otro motivo legal."
+      "En un caso práctico, un hombre alega la exención para recién casados. Su familia confirma que se casó hace dos años y él no da otro motivo.",
+      "Un hombre pide quedarse en casa porque está casado. Se casó hace dieciocho meses y no alega otra exención.",
+      "Un hombre casado desde hace tres años afirma que la exención por matrimonio debe durar para siempre. Las fechas están confirmadas y él no da otro motivo legal."
     ],
     "wrongReason": "Estar casado no convierte en permanente la exención de un año. Aquí no se especifica una pena por una alegación inválida; los ancianos solo deben rechazar ese motivo.",
-    "question": "¿Se aplica la exención alegada a estos hechos?",
+    "question": "¿Cumple el hombre los requisitos de esta exención?",
     "hint": "Deuteronomio 24:5: el hombre recién casado dispone de un año libre en casa. Compara la fecha comprobada del matrimonio con la exención de un año."
   }
 }

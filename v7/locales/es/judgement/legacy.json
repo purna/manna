@@ -87,14 +87,14 @@
       },
       "rules": [
         {
-          "rationale": "Una acusación capital no puede sostenerse con un solo testigo (Nm 35:30; Dt 17:6; 19:15). Por convincente que parezca el único acusador, el tribunal no puede condenar; ni la plata ni el altar cambian la regla probatoria.",
+          "rationale": "Una acusación que puede llevar a la pena de muerte requiere más de un testigo (Nm 35:30; Dt 17:6; 19:15). Aquí solo hay uno, por lo que el tribunal no puede condenar con el testimonio disponible. Un pago o una petición de refugio no sustituyen las pruebas.",
           "blessing": {
             "title": "Regla probatoria respetada",
             "effect": "El tribunal se niega a derramar sangre basándose en un solo hombre; la ciudadanía confía en que no se quitan vidas por rumores."
           }
         },
         {
-          "rationale": "La ley mosaica prohíbe el rescate monetario por homicidio premeditado (Nm 35:31) porque el ser humano lleva la imagen de Dios (Gn 9:6). El asilo en el altar (Éx 21:14) protege solo a quien mata sin intención; al homicida que actúa con premeditación se le puede sacar incluso del altar.",
+          "rationale": "Números 35:31 prohíbe el rescate de quien ha sido declarado culpable de homicidio deliberado. Éxodo 21:14 indica que quien mata deliberadamente no puede reclamar protección en el altar. La ley distingue el homicidio deliberado de una muerte involuntaria.",
           "blessing": {
             "title": "La tierra se mantiene limpia",
             "effect": "Se purga la sangre inocente de Israel y se fortalece el respeto por la dignidad de la vida humana entre las tribus."
@@ -180,14 +180,14 @@
       },
       "rules": [
         {
-          "rationale": "Cuando dos testigos prueban el odio y el empujón deliberado, el responsable es homicida; la ciudad de refugio es para quien no odiaba antes a la víctima (Dt 19:4–6; Nm 35:20–21), y no debe acoger al homicida intencional.",
+          "rationale": "Deuteronomio 19:4–6 y Números 35:20–21 distinguen una muerte accidental de un homicidio deliberado o motivado por odio. Aquí dos testigos prueban el acto deliberado, por lo que no se aplica la protección prevista para una muerte accidental.",
           "blessing": {
             "title": "No se abusa del refugio",
             "effect": "Las ciudades de refugio conservan su honor; quienes matan con premeditación no pueden esconderse en ellas."
           }
         },
         {
-          "rationale": "Sin precedente en los códigos vecinos del antiguo Oriente Próximo, la Torá instituyó seis ciudades levíticas de refugio para quienes mataban accidentalmente (Éx 21:13; Dt 19:3–5). Ningún rescate puede sustituir ese exilio (Nm 35:32), garantizando seguridad y respeto por la vida.",
+          "rationale": "Éxodo 21:13 y Deuteronomio 19:3–5 describen el refugio para quien mata sin intención; Números 35:6, 13–15 especifica seis ciudades de refugio. Números 35:32 prohíbe pagar un rescate para evitar el período de refugio establecido. La disposición protege a quien causó una muerte accidental y reconoce la gravedad de la pérdida.",
           "blessing": {
             "title": "Venganza de sangre evitada",
             "effect": "El refugio levítico calma las pasiones de los clanes y preserva una vida inocente de la escalada de venganza."
@@ -267,14 +267,14 @@
       },
       "rules": [
         {
-          "rationale": "Cuando dos testigos presenciales identifican al homicida, rige la ley ordinaria sobre homicidio (Nm 35:30); el rito de la novilla se reserva para una muerte que no puede esclarecerse (Dt 21:1–9).",
+          "rationale": "Cuando dos testigos identifican al autor del homicidio, el tribunal debe examinar las pruebas según la ley ordinaria del homicidio (Nm 35:30). La ceremonia con una novilla se aplica cuando se desconoce al autor (Dt 21:1–9).",
           "blessing": {
             "title": "Justicia sin atajos",
             "effect": "Se juzga al homicida con testimonio válido; no se utiliza el rito de la novilla para eludir un caso que puede resolverse."
           }
         },
         {
-          "rationale": "Cuando se desconoce al homicida, los ancianos de la ciudad más cercana quiebran el cuello de una novilla en un valle áspero y sin sembrar y declaran que sus manos no derramaron esa sangre (Dt 21:1–9). El rito expía la culpa de sangre comunitaria sin exigir compensación a una localidad inocente.",
+          "rationale": "Deuteronomio 21:1–9 establece una ceremonia para una muerte sin esclarecer. Los ancianos de la localidad más cercana llevan una novilla a un valle sin cultivar, le quiebran el cuello, se lavan las manos y declaran que no derramaron aquella sangre. Piden perdón por Israel en lugar de atribuir la culpa a una localidad inocente.",
           "blessing": {
             "title": "Culpa de sangre comunitaria expiada",
             "effect": "La tierra queda limpia y las localidades vecinas evitan acusaciones y represalias."
@@ -346,14 +346,14 @@
       },
       "rules": [
         {
-          "rationale": "Si se sorprende a un ladrón entrando de noche y muere al ser golpeado, no hay culpa de sangre (Éx 22:2). En la oscuridad, el dueño no puede conocer sus intenciones ni detenerlo con seguridad.",
+          "rationale": "Éxodo 22:2 indica que si un ladrón muere al recibir un golpe mientras entra por la fuerza, no se incurre en culpa de sangre. El versículo 3 distingue la situación después de salir el sol. En este caso, la entrada ocurrió por la noche.",
           "blessing": {
             "title": "Defensa legítima del hogar",
             "effect": "Los dueños de las casas saben que la ley no los castigará por defender a sus familias en la oscuridad."
           }
         },
         {
-          "rationale": "Si ya ha salido el sol, sí hay culpa de sangre (Éx 22:3). De día se puede ver, identificar y detener al intruso, por lo que matarlo deja de ser defensa de la casa y constituye derramamiento de sangre.",
+          "rationale": "Éxodo 22:3 establece que hay culpa de sangre cuando ya ha salido el sol sobre el ladrón. A diferencia del caso nocturno, esta entrada por la fuerza ocurrió de día.",
           "blessing": {
             "title": "Una vida no se considera de poco valor",
             "effect": "Incluso la vida de un ladrón está protegida una vez pasado el peligro; se desalienta la justicia por mano propia."
@@ -514,21 +514,21 @@
       },
       "rules": [
         {
-          "rationale": "Cuando se encuentra vivo el animal robado en posesión del ladrón, la restitución es doble (Éx 22:4), sea cual sea su especie.",
+          "rationale": "Éxodo 22:4 establece una restitución doble cuando el buey, burro u oveja robados se encuentran vivos en poder del ladrón. Por tanto, corresponde devolver el doble de lo robado.",
           "blessing": {
             "title": "Medida justa restaurada",
             "effect": "El dueño recibe el doble y los vecinos comprueban que el robo no compensa."
           }
         },
         {
-          "rationale": "Un buey sacrificado o vendido exige restitución quíntuple (Éx 22:1). La tasa mayor refleja tanto la intención del ladrón al disponer del animal como la función esencial del buey en el arado.",
+          "rationale": "Éxodo 22:1 exige cinco bueyes cuando el buey robado ha sido matado o vendido. La ley fija una cantidad distinta según el tipo de animal; el pasaje no explica por qué difieren las cantidades.",
           "blessing": {
             "title": "El buey de arar restituido",
             "effect": "El agricultor recupera más de lo que perdió y robar animales de trabajo deja de ser rentable."
           }
         },
         {
-          "rationale": "Una oveja sacrificada o vendida exige restitución cuádruple (Éx 22:1), inferior a la del buey porque no es un animal de trabajo.",
+          "rationale": "Éxodo 22:1 exige cuatro ovejas cuando la oveja robada ha sido matada o vendida. La ley establece cinco bueyes por un buey robado en las mismas circunstancias.",
           "blessing": {
             "title": "Rebaño restituido",
             "effect": "El pastor recibe cuatro veces lo perdido y los rebaños del distrito están más seguros."
@@ -601,7 +601,7 @@
       },
       "rules": [
         {
-          "rationale": "Los animales robados que se recuperan vivos exigen restitución doble (Éx 22:4). Al ladrón que no puede pagar se le vende por su robo (Éx 22:3), es decir, se le somete a servicio temporal para saldar la deuda, no a ejecución ni prisión perpetua por deudas.",
+          "rationale": "Éxodo 22:4 establece una restitución doble por animales robados hallados vivos. Éxodo 22:3 indica que el ladrón que no puede pagar será vendido por el robo. El pasaje no establece la ejecución ni la prisión por no poder pagar.",
           "blessing": {
             "title": "Restitución sin crueldad",
             "effect": "El dueño recibe restitución y el ladrón conserva la vida y una vía de regreso a la comunidad."
@@ -982,7 +982,7 @@
           }
         },
         {
-          "rationale": "Si el animal fue alquilado, el alquiler cubre su uso (Éx 22:15); el dueño ha recibido pago por el riesgo.",
+          "rationale": "Éxodo 22:15 distingue un animal alquilado de uno prestado. El pago del alquiler cubre esta situación; quien lo alquila no debe la misma restitución que un prestatario ordinario.",
           "blessing": {
             "title": "El alquiler incluye el riesgo",
             "effect": "El trabajo con animales alquilados sigue siendo asequible porque el precio ya cubre el riesgo."
@@ -1143,14 +1143,14 @@
       },
       "rules": [
         {
-          "rationale": "Si la víctima se recupera, Éxodo 21:18–19 exige que el agresor pague el tiempo perdido y la curación completa. La ley del talión es un principio de indemnización proporcional, no de mutilación literal.",
+          "rationale": "Éxodo 21:18–19 exige que el agresor compense el tiempo perdido y la curación de una persona que se recupera de una lesión. Por eso el juego aplica una compensación en este caso, en vez de la pena correspondiente a una lesión permanente.",
           "blessing": {
             "title": "Venganza limitada",
             "effect": "Las peleas terminan en restitución en vez de un ciclo de mutilaciones."
           }
         },
         {
-          "rationale": "Ante una lesión permanente, «ojo por ojo, diente por diente» (Éx 21:24; Lv 24:19–20; Dt 19:21) fija la medida: el tribunal determina una indemnización equivalente al daño, ni mayor ni menor, además de los gastos de curación.",
+          "rationale": "Éxodo 21:24, Levítico 24:19–20 y Deuteronomio 19:21 expresan el principio de una pena proporcional a la lesión. Las interpretaciones difieren sobre su aplicación. En este juego, el tribunal establece una compensación proporcional al daño permanente.",
           "blessing": {
             "title": "Proporción conservada",
             "effect": "La pena corresponde al daño; nadie queda mutilado ni recibe menos compensación de la debida."
@@ -1225,14 +1225,14 @@
       },
       "rules": [
         {
-          "rationale": "En marcado contraste con el código de Hammurabi, que trataba a los siervos como bienes, Éxodo 21:26–27 concede libertad inmediata e incondicional al siervo cuyo amo le destruye un ojo o incluso un solo diente.",
+          "rationale": "Éxodo 21:26–27 exige liberar al siervo cuando su amo le destruye un ojo o le hace perder un diente. El amo no puede alegar que sus actos dentro de la casa no tienen consecuencias.",
           "blessing": {
             "title": "Dignidad del siervo respetada",
             "effect": "Los amos aprenden que el cuerpo de quien sirve no es propiedad que puedan destruir."
           }
         },
         {
-          "rationale": "Si el siervo muere bajo la mano de su amo, debe ser vengado (Éx 21:20); la muerte no se trata como una mera pérdida patrimonial.",
+          "rationale": "Éxodo 21:20 indica que el amo está sujeto a castigo cuando un siervo muere bajo su mano. La ley no trata esa muerte como una mera pérdida de propiedad.",
           "blessing": {
             "title": "Nadie está por encima de la ley",
             "effect": "Ni siquiera la autoridad de un amo puede excusar una muerte."
@@ -1306,14 +1306,14 @@
       },
       "rules": [
         {
-          "rationale": "Éxodo 21:22 prescribe una multa propuesta por el marido y ajustada por los jueces cuando el parto prematuro no causa más daños; «vida por vida, ojo por ojo» (vv. 23–25) se aplica solo si sobreviene lesión grave o muerte.",
+          "rationale": "Éxodo 21:22–25 distingue un daño que requiere una multa de otro que exige una pena proporcional. Las traducciones e interpretaciones difieren en cuanto al parto. Según la interpretación usada aquí, si no hay lesión adicional, el tribunal fija una multa, no una pena por daño grave.",
           "blessing": {
             "title": "Pena acorde al daño",
             "effect": "Quienes se pelearon pagan, la familia queda satisfecha y nadie es mutilado por una pelea."
           }
         },
         {
-          "rationale": "Cuando sobreviene lesión grave o muerte, Éxodo 21:23–25 aplica toda la escala: vida por vida, ojo por ojo, diente por diente, y los jueces garantizan que la pena corresponda exactamente al daño.",
+          "rationale": "Éxodo 21:23–25 exige una pena proporcional cuando se produce una lesión grave o una muerte. Según la interpretación usada en este caso, el tribunal debe tener en cuenta el daño real en lugar de imponer la misma multa que cuando no hay una lesión adicional.",
           "blessing": {
             "title": "Medida por medida",
             "effect": "El daño se responde proporcionalmente, ni más ni menos."
@@ -1386,7 +1386,7 @@
       },
       "rules": [
         {
-          "rationale": "Quien quita la vida a un animal debe reponerlo, vida por vida (Lv 24:18, 21): entrega otro de valor equivalente. Para un animal, la ley del talión significa reposición exacta, no la muerte del responsable.",
+          "rationale": "Levítico 24:18 y 21 exige que quien mata el animal de otra persona lo reponga. La pérdida de un animal se compensa; no exige la muerte del infractor.",
           "blessing": {
             "title": "Reposición justa",
             "effect": "El dueño recupera lo perdido y la disputa termina sin derramamiento de sangre."
@@ -1462,14 +1462,14 @@
       },
       "rules": [
         {
-          "rationale": "Con dos testigos presenciales independientes se cumple la exigencia probatoria (Dt 17:6), y procede la pena capital, iniciada por los testigos (Dt 17:7).",
+          "rationale": "Deuteronomio 17:6–7 exige dos o tres testigos antes de una sentencia de muerte y establece sus responsabilidades. En este caso, los testigos independientes acreditan la infracción, por lo que el tribunal puede decidir según esas pruebas.",
           "blessing": {
             "title": "Pruebas debidamente valoradas",
             "effect": "Los culpables responden por sus actos y la gente confía en que las pruebas importan."
           }
         },
         {
-          "rationale": "La jurisprudencia mosaica exige al menos dos testigos presenciales directos para condenar (Nm 35:30; Dt 17:6; 19:15). Un acusador único o un rumor jamás justifican la ejecución, el castigo por sospecha ni la detención indefinida.",
+          "rationale": "Números 35:30 y Deuteronomio 17:6 y 19:15 exigen más de un testigo para probar una acusación. Una sola acusación o un relato no bastan para demostrar culpabilidad en este caso.",
           "blessing": {
             "title": "Integridad probatoria respetada",
             "effect": "La ciudadanía confía en la imparcialidad del tribunal; las acusaciones maliciosas no prosperan."
@@ -1532,14 +1532,14 @@
       },
       "rules": [
         {
-          "rationale": "Según Dt 19:19, los testigos falsos reciben exactamente la pena que tramaron contra el acusado. En un juicio capital, es la muerte. Esta estricta simetría busca disuadir el homicidio judicial.",
+          "rationale": "Deuteronomio 19:19 exige que los testigos deliberadamente falsos afronten el castigo que pretendían para el acusado. En este caso, la falsa acusación habría supuesto una sentencia de muerte, por lo que ese es el castigo descrito por la ley.",
           "blessing": {
             "title": "El falso testimonio queda disuadido",
             "effect": "Los conspiradores ven que instrumentalizar los tribunales se vuelve contra ellos; los inocentes descansan seguros."
           }
         },
         {
-          "rationale": "Se aplica la misma medida: se le hará lo que pretendía hacer a su hermano (Dt 19:19). Ante una trama para extraer dinero, los conspiradores deben pagar ese dinero.",
+          "rationale": "Deuteronomio 19:19 indica que el falso testigo debe recibir la pena que pretendía para el acusado. En este caso, los testigos intentaron obtener dinero, así que el tribunal les exige pagar la cantidad que pretendían conseguir.",
           "blessing": {
             "title": "La trama se vuelve contra sus autores",
             "effect": "Los posibles extorsionadores aprenden que testificar falsamente les cuesta lo que pretendían obtener."
@@ -1614,7 +1614,7 @@
       },
       "rules": [
         {
-          "rationale": "Los jueces deben absolver al inocente (Dt 25:1). No puede azotarse por sospecha a quien ha sido exculpado por las pruebas.",
+          "rationale": "Deuteronomio 25:1 exige que los jueces distingan al inocente del culpable. No se puede golpear a alguien absuelto por las pruebas solo por haber sido acusado.",
           "blessing": {
             "title": "El inocente protegido",
             "effect": "La ciudadanía sabe que una persona exculpada sale libre."
@@ -1690,14 +1690,14 @@
       },
       "rules": [
         {
-          "rationale": "No debes aceptar soborno (Éx 23:8) ni favorecer al poderoso (Lv 19:15). El juez sigue las pruebas, que en este caso favorecen al pobre.",
+          "rationale": "Éxodo 23:8 prohíbe aceptar sobornos, y Levítico 19:15 prohíbe favorecer a los poderosos. Aquí las pruebas respaldan al hombre pobre, por lo que el tribunal debe fallar según las pruebas y no según la posición del propietario.",
           "blessing": {
             "title": "El tribunal no está en venta",
             "effect": "Los pobres confían en el tribunal y los ricos aprenden que la plata no compra un fallo."
           }
         },
         {
-          "rationale": "No debes favorecer al pobre en su disputa (Éx 23:3) ni mostrar parcialidad por compasión (Lv 19:15). Las pruebas respaldan al propietario, por lo que el tribunal falla a su favor.",
+          "rationale": "Éxodo 23:3 y Levítico 19:15 prohíben favorecer a alguien en el tribunal por su pobreza. Aquí las pruebas respaldan al propietario, por lo que el tribunal no debe fallar en su contra solo por compasión por su oponente.",
           "blessing": {
             "title": "Justicia imparcial",
             "effect": "Ricos y pobres confían en el tribunal porque la compasión no decide los casos."
@@ -1855,7 +1855,7 @@
       },
       "rules": [
         {
-          "rationale": "No se debe retener durante toda la noche hasta la mañana el salario de un trabajador (Lv 19:13). El salario de un pobre vence ese mismo día, antes de ponerse el sol, sea compatriota o extranjero (Dt 24:14–15).",
+          "rationale": "Levítico 19:13 indica que no se debe retener durante la noche el salario de un jornalero. Deuteronomio 24:14–15 exige pagar antes de la puesta del sol a los trabajadores pobres y necesitados, incluidos los extranjeros residentes.",
           "blessing": {
             "title": "El pobre recibe sustento",
             "effect": "Los jornaleros cobran el día en que ganan su salario y el clamor de los pobres no llega al cielo contra el tribunal."
@@ -1917,14 +1917,14 @@
       },
       "rules": [
         {
-          "rationale": "La Torá permite cobrar intereses por préstamos a extranjeros (nokhri) dedicados al comercio (Dt 23:20). La prohibición protege a los necesitados, no a prestatarios comerciales del extranjero.",
+          "rationale": "Deuteronomio 23:20 permite cobrar intereses a un extranjero, en contraste con la prohibición respecto a un compatriota israelita. El prestatario de este caso es un comerciante extranjero, no un vecino necesitado.",
           "blessing": {
             "title": "Comercio respetado",
             "effect": "El comercio con mercaderes extranjeros continúa en condiciones claras."
           }
         },
         {
-          "rationale": "No se debe cobrar interés a un compatriota pobre (Éx 22:25) ni a un extranjero residente necesitado (Lv 25:35–37). Prestar al necesitado es una muestra de bondad del pacto, no un negocio.",
+          "rationale": "Éxodo 22:25 y Levítico 25:35–37 prohíben cobrar intereses o sacar provecho de préstamos a un vecino pobre y necesitado. Este caso trata de ayudar a alguien necesitado, no del acuerdo con un comerciante extranjero descrito en Deuteronomio 23:20.",
           "blessing": {
             "title": "Bondad protegida",
             "effect": "Los pobres pueden pedir prestado sin quedar aplastados por los intereses."
@@ -2087,7 +2087,7 @@
           }
         },
         {
-          "rationale": "A diferencia de los códigos vecinos del antiguo Oriente Próximo, que trataban el secuestro como infracción económica, Éxodo 21:16 y Deuteronomio 24:7 lo consideran un delito capital, tanto si la víctima ha sido vendida como si aún está en poder del secuestrador.",
+          "rationale": "Éxodo 21:16 y Deuteronomio 24:7 establecen una pena de muerte para el secuestro descrito aquí, tanto si la víctima ha sido vendida como si sigue retenida por el secuestrador. El caso solo puede resolverse cuando existen las pruebas exigidas.",
           "blessing": {
             "title": "Libertad defendida",
             "effect": "Todos los viajeros de los caminos de Israel están más seguros."
@@ -2158,14 +2158,14 @@
       },
       "rules": [
         {
-          "rationale": "La norma capital comprende el golpe cruel (hebreo naka) y la maldición. Un tropiezo al ayudar, sin intención de dañar, no es una infracción del quinto mandamiento; el hijo paga los daños y repara la falta.",
+          "rationale": "Éxodo 21:15 y 17 tratan de golpear o maldecir a los padres. Este caso describe un tropiezo involuntario al ayudar a un progenitor. Según la interpretación del juego, el incidente no es la infracción deliberada a la que se refieren esas leyes; cualquier daño accidental debe repararse.",
           "blessing": {
             "title": "Intención valorada",
             "effect": "Un hijo que cumple su deber no es castigado por un accidente."
           }
         },
         {
-          "rationale": "El verbo naka en Éxodo 21:15 indica una agresión cruel y lesiva, y maldecir a un progenitor (Éx 21:17; Lv 20:9) es igualmente capital, en defensa del quinto mandamiento y de los padres ancianos.",
+          "rationale": "Éxodo 21:15 y 17 y Levítico 20:9 tratan de golpear o maldecir a los padres con penas graves. Aquí las pruebas describen una infracción deliberada y no un accidente ocurrido al prestar ayuda.",
           "blessing": {
             "title": "Padres protegidos",
             "effect": "Se preserva el honor de los ancianos; las personas vulnerables están seguras en sus propios hogares."
@@ -2321,7 +2321,7 @@
       },
       "rules": [
         {
-          "rationale": "No se debe entregar a su amo un siervo que haya huido de él buscando refugio (Dt 23:15–16). Vivirá donde elija y no se le oprimirá. Esto invierte los códigos vecinos del antiguo Oriente Próximo que castigaban con muerte el dar refugio a un fugitivo.",
+          "rationale": "Deuteronomio 23:15–16 prohíbe devolver a su amo a un siervo que ha escapado. El siervo puede vivir donde elija y no debe ser oprimido.",
           "blessing": {
             "title": "Refugio para los oprimidos",
             "effect": "Se conoce a Israel como refugio para quienes huyen de un servicio cruel."
@@ -2477,14 +2477,14 @@
       },
       "rules": [
         {
-          "rationale": "Quien peca involuntariamente lleva una cabra de un año como ofrenda por el pecado (Nm 15:27–29; Lv 4:27–28). El karet se reserva para el pecado deliberado y desafiante.",
+          "rationale": "Números 15:27–29 y Levítico 4:27–28 establecen una ofrenda por el pecado involuntario, mientras que Números 15:30–31 describe la exclusión por el pecado desafiante. El tribunal debe considerar si la persona comprendía lo que hacía.",
           "blessing": {
             "title": "Misericordia para quien yerra sin saberlo",
             "effect": "El error queda expiado y el hombre se reincorpora a la comunidad."
           }
         },
         {
-          "rationale": "Comer deliberadamente sangre o levadura conlleva karet («separado de su pueblo»), no ejecución judicial (Éx 12:15, 19; Lv 7:27; 17:10–14; Nm 15:30–31). Los estudiosos debaten si el karet es expulsión (Hobson, 2010) o separación divina (Milgrom; el Talmud), pero coinciden en que los tribunales humanos no ejecutan por esa causa.",
+          "rationale": "Éxodo 12:15, 19 y Levítico 7:27; 17:10–14 describen la exclusión del pueblo por las prácticas prohibidas. Esta pena suele llamarse karet; existen distintas interpretaciones de su significado preciso. Como no hay testigos en esta audiencia ficticia, el tribunal no impone una sentencia de muerte humana.",
           "blessing": {
             "title": "Jurisdicción del Cielo respetada",
             "effect": "El tribunal no reclama una pena que corresponde al Cielo."
@@ -2551,14 +2551,14 @@
       },
       "rules": [
         {
-          "rationale": "Cuando la profanación del sábado o el culto a Moloc son públicos y están atestiguados, la Torá prescribe la lapidación, comenzando por los testigos (Nm 15:35; Dt 17:7), y el karet subsiste si la comunidad no actúa (Lv 20:3–5).",
+          "rationale": "Números 15:32–36 registra el castigo de un hombre hallado recogiendo leña en sábado; Levítico 20:2 se refiere al culto a Moloc. Deuteronomio 17:6–7 fija los requisitos de testigos para una sentencia de muerte. Los testigos de este caso cumplen ese requisito.",
           "blessing": {
             "title": "La ley respetada públicamente",
             "effect": "El desafío abierto recibe la respuesta de la comunidad conforme a la ley."
           }
         },
         {
-          "rationale": "Sin dos testigos presenciales, el tribunal humano no puede condenar (Dt 17:6; 19:15). La infracción no queda olvidada: permanece bajo la sanción divina del karet (Lv 20:3–5), pero el tribunal no actúa.",
+          "rationale": "Deuteronomio 17:6 y 19:15 exigen más de un testigo para probar la acusación. La ley describe consecuencias para la infracción, pero el tribunal no puede condenar a alguien cuando falta el testimonio exigido.",
           "blessing": {
             "title": "Humildad ante el Cielo",
             "effect": "El tribunal evita condenar por rumores y deja al Cielo lo que no puede probar."

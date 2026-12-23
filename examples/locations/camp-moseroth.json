@@ -3,11 +3,11 @@
  "kind": "camp",
  "id": "moseroth",
  "name": "Moseroth",
- "also": "The deaths of Moses",
+ "also": "Accounts of Aaron's death",
  "marchOrder": 22,
  "isStation": false,
  "stationId": null,
- "scripture": "Deuteronomy 10:6; Numbers 33:27-28",
+ "scripture": "Numbers 33:30-31; Deuteronomy 10:6-7; Numbers 20:22-29",
  "region": "The Wilderness",
  "anchor": "kadesh",
  "coordinates": {
@@ -32,6 +32,6 @@
   "shelter": 2
  },
  "capacitySouls": 79500,
- "summary": "Where Aaron died, in the telling of Deuteronomy — 'at Moseroth' — and was buried.",
- "history": "Deuteronomy 10:6 says the Israelites journeyed from the wells of the Jaakanites to Moseroth, where Aaron died and Eleazar his son ministered instead. Numbers says the death was on Mount Hor. The tradition read Moseroth as the mourning-place — the 'deaths of Moses' — the generation's grief at losing the first priests."
+ "summary": "Moseroth appears in Israel's itinerary and in a related account in Deuteronomy.",
+ "history": "Numbers 33 lists Moseroth before Bene-jaakan. Deuteronomy 10:6 describes Aaron's death at Moserah. Numbers 20 and 33 place his death on Mount Hor. These accounts use different place names and route orders; the exact geographical relationship is uncertain."
 }

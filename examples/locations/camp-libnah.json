@@ -3,11 +3,11 @@
  "kind": "camp",
  "id": "libnah",
  "name": "Libnah",
- "also": "Whiteness",
+ "also": "A wilderness camp",
  "marchOrder": 16,
  "isStation": false,
  "stationId": null,
- "scripture": "Numbers 33:20-21; Joshua 10:29-31",
+ "scripture": "Numbers 33:20-21; Joshua 10:29-32",
  "region": "The Wilderness",
  "anchor": "kadesh",
  "coordinates": {
@@ -32,6 +32,6 @@
   "shelter": 2
  },
  "capacitySouls": 79500,
- "summary": "A white-walled city of Canaan that fell to Joshua a generation later.",
- "history": "The wilderness Libnah is not necessarily the royal city Joshua burned — but the name lived on both in the roll and in the conquest. As a station it belongs to the anonymous middle years, when the camp moved at the word of the pillar and no one counted the days except God."
+ "summary": "Libnah was a wilderness stop between Rimmon-parek and Rissah.",
+ "history": "Numbers records the camp without describing any event there. Joshua also mentions a Canaanite city named Libnah, but the two places cannot be confidently identified as the same location."
 }

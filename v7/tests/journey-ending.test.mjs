@@ -31,7 +31,7 @@ test('real night and cold damage is recorded and the end screen explains why and
   assert.match(panel,/Dangerously low warmth/);assert.match(panel,/Time outside campfire warmth at night/);
   assert.match(panel,/Return to the campfire before nightfall/);
   assert.doesNotMatch(panel,/Personal dehydration: .*health points lost/);
-  assert.match(f.$('endReason').textContent,/Wellbeing failed/);
+  assert.match(f.$('endReason').textContent,/wellbeing has reached a critical point/);
   assert.equal(f.$('endDetails').hidden,false);
 });
 test('health record contains only actual bounded losses; save hydration rejects invalid and expired entries',()=>{

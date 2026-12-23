@@ -7,7 +7,7 @@
  "marchOrder": 18,
  "isStation": false,
  "stationId": null,
- "scripture": "Numbers 33:23-24",
+ "scripture": "Numbers 33:26-27",
  "region": "The Wilderness",
  "anchor": "kadesh",
  "coordinates": {
@@ -32,6 +32,6 @@
   "shelter": 2
  },
  "capacitySouls": 79500,
- "summary": "A halt in the middle of the circuit of Kadesh.",
- "history": "Tahath appears in the itinerary between Makheloth and Terah, and again as a landmark near Ephraim in Joshua's borders. In the wilderness list it is one of the 'silent stations' — proof that the forty years were real geography, walked by real feet, not a story stretched over empty time."
+ "summary": "Tahath was a camp between Makheloth and Terah.",
+ "history": "Numbers gives the name of the camp without any further account of what happened there. Its location remains uncertain."
 }

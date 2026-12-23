@@ -34,7 +34,7 @@ test('actual Journey entry point renders truthful Day 1 tasks, in English and Sp
   assert.match(body,lang==='en'?/Confirm the tribe assignments/:/Confirmar las tareas de las tribus/);
   assert.match(body,lang==='en'?/2 of 4 checks ready/:/2 de 4 requisitos listos/);
   assert.doesNotMatch(body,/Mount Sinai|Sinaí|Task complete|Tarea completada/);
-  assert.match($('journeyTaskHistory').innerHTML,lang==='en'?/Your confirmed tasks will be recorded here/:/Tus tareas confirmadas se registrarán aquí/);
+  assert.match($('journeyTaskHistory').innerHTML,lang==='en'?/Your completed tasks will appear here/:/Aquí aparecerán las tareas que completes/);
   assert.equal(state.journeyDayOutcomes.length,0);
  }
 });
@@ -154,7 +154,7 @@ test('next steps distinguish a planned delivery from an actual shortage and show
  const {run,state,$,ctx}=fixture();
  ctx.musterStoreProjection=()=>({food:30,water:30});
  run('renderJourneyTasks()');
- assert.match($('journeyExtra').innerHTML,/Review projected stores, cover food and water/);
+ assert.match($('journeyExtra').innerHTML,/Check expected supplies, make sure there is enough food and water/);
  assert.match($('journeyTaskCards').innerHTML,/current projected crew deliveries/);
  state.roleDay=1;state.duskDone=true;state.lastFoodShort=2;
  run('recordJourneyDayOutcome();renderJourneyTasks()');

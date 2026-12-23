@@ -3,11 +3,11 @@
  "kind": "camp",
  "id": "hazeroth",
  "name": "Hazeroth",
- "also": "The enclosure",
+ "also": "Miriam and Aaron question Moses",
  "marchOrder": 13,
  "isStation": false,
  "stationId": null,
- "scripture": "Numbers 12; Numbers 33:17-18",
+ "scripture": "Numbers 12:1-16; 33:17-18",
  "region": "The Wilderness",
  "anchor": "sinai",
  "coordinates": {
@@ -32,6 +32,6 @@
   "shelter": 4
  },
  "capacitySouls": 81000,
- "summary": "Where Miriam and Aaron spoke against Moses, and the leprosy and the seven-day shut-out happened.",
- "history": "At Hazeroth the leadership quarrelled: Miriam and Aaron questioned Moses' Cushite wife and his unique authority. The pillar came down, the leprosy came upon Miriam, and Aaron begged for his sister. Moses prayed, 'Heal her now, O God'; she was shut outside the camp seven days, and the people did not journey until she was brought in again."
+ "summary": "Miriam and Aaron spoke against Moses, and the camp waited seven days for Miriam to return.",
+ "history": "Miriam and Aaron questioned Moses' marriage and authority. God called them to the tent of meeting, and Miriam developed a severe skin condition. Aaron pleaded for her, and Moses prayed for her healing. She remained outside the camp for seven days. Israel did not continue until she was brought back."
 }

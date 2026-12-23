@@ -7,7 +7,7 @@
  "marchOrder": 9,
  "isStation": false,
  "stationId": null,
- "scripture": "Numbers 33:13",
+ "scripture": "Numbers 33:13-14",
  "region": "The Wilderness",
  "anchor": "sin",
  "coordinates": {
@@ -33,6 +33,6 @@
   "shelter": 1
  },
  "capacitySouls": 60000,
- "summary": "The last halt before Rephidim — a name with no story, and a story in every name.",
- "history": "Alush appears nowhere else in scripture. The Rabbis counted it among the stations whose waters and manna were renewed daily with the moving camp. Wherever it lay on the road to the mountain, it marks the patience of the itinerary: forty years written as a travel list, each place a day the pillar stopped."
+ "summary": "Alush was the last named camp before Rephidim.",
+ "history": "The itinerary records Israel travelling from Dophkah to Alush and then to Rephidim. It does not describe a particular event at Alush, and its exact location is unknown."
 }

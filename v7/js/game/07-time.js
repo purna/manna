@@ -174,7 +174,7 @@ function nightFalls(){
   state.nightDone = true;
   if (state.faith < 25){
     state.faith = clamp(state.faith - 2, 0, 100);
-    say(t('Murmuring in the dark: “Was it because there were no graves in Egypt?”'));
+    say(t('Discontent spreads after dark. Some fear they will die in the wilderness.'));
     state.calf = clamp(state.calf + 6, 0, 100);
   } else {
     say(t('Night. The pillar becomes fire. Keep close to the campfire.'));

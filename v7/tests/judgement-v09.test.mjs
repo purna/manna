@@ -134,9 +134,9 @@ test('five personal exemptions have three valid and three nonqualifying concrete
     for(let i=0;i<3;i++){
       const c=gen.buildCase({round:479,rng,state,forceTemplateId:id});
       state.seen[c.sig]=[1,479];seen.add(c.sig);
-      assert.equal(c.citations[0],ref);assert.ok(c.hint.includes(ref));assert.equal(c.question,'Does the claimed exemption apply on these facts?');
+      assert.equal(c.citations[0],ref);assert.ok(c.hint.includes(ref));assert.equal(c.question,'Does the man qualify for this exemption?');
       const correct=c.options.find(o=>o.id===c.correctId);
-      assert.match(correct.label,kind==='valid'?/^Honour the exemption/:/^Deny this exemption on the established facts/);
+      assert.match(correct.label,kind==='valid'?/^Recognise the exemption/:/^Reject this exemption/);
       positions.add(c.options.indexOf(correct));assert.ok(c.rationale&&c.wrongRationale);
     }
     assert.equal(seen.size,3);

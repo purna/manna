@@ -3,11 +3,11 @@
  "kind": "camp",
  "id": "sinai",
  "name": "Mount Sinai / Horeb",
- "also": "The mountain of the covenant",
+ "also": "The covenant at Sinai",
  "marchOrder": 11,
  "isStation": true,
  "stationId": "sinai",
- "scripture": "Exodus 19-24; Numbers 33:15-16",
+ "scripture": "Exodus 19-20; 24; 32-34; Numbers 33:15-16",
  "region": "The Wilderness",
  "anchor": "sinai",
  "coordinates": {
@@ -33,6 +33,6 @@
   "shelter": 5
  },
  "capacitySouls": 79500,
- "summary": "The mountain that smoked with fire — where the Law was given and the covenant cut.",
- "history": "Three months out of Egypt the camp arrived at the wilderness of Sinai and 'pitched there... a great and terrible mountain'. For three days the people washed and stood at the foot; then thunder, the shofar blast, and the summit in fire. Moses went up forty days and forty nights; below, the camp made the calf. The tablets were broken, the covenant renewed, and the pattern of the tabernacle shown — the plan of the portable sanctuary that led the camp from then on."
+ "summary": "Israel came to Mount Sinai, where God gave the commandments and established the covenant.",
+ "history": "In the third month after leaving Egypt, the people camped in the wilderness of Sinai. They prepared for God's appearance on the mountain. Moses received instructions, including the tablets and the plans for the sanctuary. While he was on the mountain, the people made a golden calf. Moses broke the tablets; later the covenant was renewed. The exact mountain's historical identification is debated."
 }

@@ -3,11 +3,11 @@
  "kind": "camp",
  "id": "etham",
  "name": "Etham",
- "also": "The edge of the wilderness",
+ "also": "Edge of the wilderness",
  "marchOrder": 3,
  "isStation": false,
  "stationId": null,
- "scripture": "Exodus 13:20-22; Numbers 33:6-8",
+ "scripture": "Exodus 13:17-22; Numbers 33:6-7",
  "region": "Egypt",
  "anchor": null,
  "coordinates": {
@@ -33,6 +33,6 @@
   "shelter": 1
  },
  "capacitySouls": 60000,
- "summary": "The last pillar before the sea — where the camp turned away from the Philistine road.",
- "history": "God did not lead them by the way of the land of the Philistines, 'because it was near', lest war turn their hearts back to Egypt. Instead the column of cloud led them south-east into the wilderness of Etham, on the skirt of the cultivated strip, with the sea and the marsh lakes ahead and Egypt at their backs."
+ "summary": "Israel camped at Etham on the edge of the wilderness.",
+ "history": "God led the Israelites away from the shorter route through Philistine territory, so they would not turn back when faced with war. A pillar of cloud by day and a pillar of fire by night guided them. From Etham they turned towards Pi-hahirot."
 }

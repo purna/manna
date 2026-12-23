@@ -54,7 +54,7 @@ The geographical atlas contains both 42-station Numbers 33 route hypotheses. The
 
 The latest local regression pass and controlled accelerated campaign are described below. These checks do not represent a complete real-device graphical playthrough.
 
-- The latest integrated local regression pass covers the game and registered terrain scenes: 263/263 game tests pass in the latest pass; 19/19 viewer tests passed in the previous terrain pass. The controlled 40-year accelerated campaign also validates story-gated landmark and court progression.
+- The latest integrated local regression pass covers the game and registered terrain scenes: 265/265 game tests pass in the latest pass; 19/19 viewer tests passed in the previous terrain pass. The controlled 40-year accelerated campaign also validates story-gated landmark and court progression.
 - The controlled accelerated campaign reached Year 40, day 3,360, resolved all 66 story events, verified the six named encounter unlock days, all eight chronological landmark-arrival fixtures and exercised 479 regular raid transitions and 478 court sessions (956 petitions, with the pre-Jethro court skipped) without food or water shortages. Tactical outcomes, walking and arrival resource thresholds were fixtures, not AI combat victories or a graphical playthrough.
 - Isolated browser tests checked the story/Chronicle, Spanish mobile layouts, collection history, terrain sculpting and export. Actual physical-phone performance and full graphical combat still need a dedicated playtest.
 
@@ -121,3 +121,9 @@ Open these pages over HTTP (e.g. `npm run dev`'s server or `python3 -m http.serv
 - [Mosaic Law study](examples/judgements/mosaic-law/)
 - [Earlier project direction](docs/SOURCE_OF_TRUTH.md) and [campaign plan](docs/IMPLEMENTATION_PLAN.md)
 - `v1/` → `v6/`: historical development versions retained; v7 is the default source for new work.
+
+## Bilingual text QA
+
+Open [MANNA text QA](examples/text-qa.html) directly in a browser. Review the effective English and Spanish text, grouped by feature, with file/key provenance and links to Bible references. Mark an entry as reviewed, needs improvement, translation issue, or Scripture check; add notes or proposed wording and export the review as JSON/CSV. Marks stay in this browser and are not game edits. Use `npm run review:text` to refresh the inventory after editing; run `npm run test:text` to validate it. The dialogue timeline remains available separately.
+
+See [Scripture QA](v7/SCRIPTURE_QA.md) for the checked Bible editions, citation counts and remaining interpretation review.

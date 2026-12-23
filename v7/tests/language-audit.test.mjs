@@ -32,7 +32,7 @@ test('every terrain legend name and tooltip has a Spanish rendering',()=>{
   assert.equal(catalogs.es['Sea'],'Mar');
   assert.equal(catalogs.es['Shallows'],'Aguas poco profundas');
   assert.equal(catalogs.es['Judah'],'Judá');
-  assert.equal(catalogs.es['Enter fullscreen'],'Entrar');
+  assert.equal(catalogs.es['Enter fullscreen'],'Entrar en pantalla completa');
 });
 function localize(key,vars={}){
   let out=catalogs.es[vars.n===1?key+'[one]':key]||catalogs.es[key]||key;

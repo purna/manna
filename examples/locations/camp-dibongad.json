@@ -7,7 +7,7 @@
  "marchOrder": 29,
  "isStation": false,
  "stationId": null,
- "scripture": "Numbers 33:36-37; Joshua 13:9",
+ "scripture": "Numbers 33:45-46; 32:1-5, 34",
  "region": "The Wilderness of Moab",
  "anchor": "moab",
  "coordinates": {
@@ -30,6 +30,6 @@
   "shelter": 2
  },
  "capacitySouls": 96000,
- "summary": "The city of the waters given afterward to the tribe of Gad.",
- "history": "Dibon, capital of Sihon and later of Moab, fell to the tribes of Reuben and Gad, and the roll calls its station Dibon-gad after the tribe that held it. Here the two-and-a-half tribes asked Moses for the good pasture-land on the east of the Jordan, and swore to pass over armed before the rest."
+ "summary": "Dibon-gad was the next recorded camp after Iye-abarim.",
+ "history": "The itinerary lists Dibon-gad before Almon-diblathaim. Numbers 32 records Gad's rebuilding of Dibon as part of the settlement east of the Jordan. It does not identify this camp as the place where the tribes made their request to Moses."
 }

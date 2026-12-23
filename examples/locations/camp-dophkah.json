@@ -7,7 +7,7 @@
  "marchOrder": 8,
  "isStation": false,
  "stationId": null,
- "scripture": "Numbers 33:12",
+ "scripture": "Numbers 33:12-13",
  "region": "The Wilderness",
  "anchor": "sin",
  "coordinates": {
@@ -33,6 +33,6 @@
   "shelter": 1
  },
  "capacitySouls": 60000,
- "summary": "A halt known only from the roll of Numbers — perhaps the turquoise mines of Wadi Mukitt.",
- "history": "The middle stations of the journey are named but once, and no story hangs on them. Dophkah is usually placed near the Egyptian turquoise workings of the south Sinai, where the Egyptians kept garrisons and miners. Its mention in the roll is enough: the whole four years of the going up were a day-by-day record, not a legend."
+ "summary": "Dophkah was a camp between the Wilderness of Sin and Alush.",
+ "history": "Numbers records the stop but gives no account of events there. Its location is uncertain; the terrain used in the game is illustrative rather than a confirmed historical site."
 }

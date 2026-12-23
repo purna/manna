@@ -400,7 +400,7 @@ function renderTribeStats(){
         `<div class="tribe-people">${roster}</div>` +
         `<button type="button" class="rep-btn rep-summon" data-rep-summon="${tribe.name}" ${canSummon ? '' : 'disabled'}>${t('Call a kinsman to the column · 6 tribe silver')}</button>` +
         (canSummon ? '' : `<span class="aid-shortfall">${t("The treasury holds")} ${st.silver || 0} ${t("— raid spoils fill it")}</span>`) +
-        `<blockquote class="tribe-verse">“${t(tribe.verse)}”<span>${t(tribe.verseRef)}</span></blockquote>` +
+        `<blockquote class="tribe-verse">“${t(tribe.verse)}”<span>${t(tribe.verseRef)} · ${I18N.locale==='es'?'Reina-Valera':'KJV'}</span></blockquote>` +
       `</div>` +
     `</section>`;
   }).join('');

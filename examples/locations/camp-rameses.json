@@ -3,11 +3,11 @@
  "kind": "camp",
  "id": "rameses",
  "name": "Rameses",
- "also": "The store-city of Ramesses II",
+ "also": "Departure from Egypt",
  "marchOrder": 1,
  "isStation": false,
  "stationId": null,
- "scripture": "Exodus 12:37; Numbers 33:3-5",
+ "scripture": "Exodus 1:11; 12:31-39; Numbers 33:3-5",
  "region": "Egypt",
  "anchor": null,
  "coordinates": {
@@ -33,6 +33,6 @@
   "shelter": 1
  },
  "capacitySouls": 60000,
- "summary": "The delta city Israel left in haste, the day after the Passover night.",
- "history": "Rameses was one of the store-cities built by Hebrew labour for Pharaoh (Exodus 1:11). From it the people went out 'by an high hand' in the morning after the angel passed over. Six hundred thousand on foot, beside children, a mixed multitude, and flocks and herds without number, moved out of the shadow of the brick kilns into the open country of Succoth."
+ "summary": "Israel left Rameses on the day after Passover and travelled to Succoth.",
+ "history": "Exodus names Rameses as one of the store cities the Israelites built under Pharaoh. When Pharaoh released them, the people left with their families, animals and possessions. Numbers dates their departure to the fifteenth day of the first month. The precise historical site and date remain debated."
 }

@@ -3,11 +3,11 @@
  "kind": "camp",
  "id": "benejaakan",
  "name": "Bene-jaakan",
- "also": "Jekabzeel, the wells of the sons of Jaakan",
+ "also": "Wells of the sons of Jaakan",
  "marchOrder": 23,
  "isStation": false,
  "stationId": null,
- "scripture": "Numbers 33:27-30; Deuteronomy 10:6",
+ "scripture": "Numbers 33:31-32; Deuteronomy 10:6",
  "region": "The Wilderness",
  "anchor": "kadesh",
  "coordinates": {
@@ -32,6 +32,6 @@
   "shelter": 2
  },
  "capacitySouls": 79500,
- "summary": "The water-halt of the caravan road between Ezion-geber and Kadesh.",
- "history": "The Jaakanites were a Horite clan of the Seir highlands. Their wells at Bene-jaakan were a known stop on the copper-caravan route that ran down to the Red Sea port of Ezion-geber. The camp, which had touched these wells decades before, came back to them at the end of the wandering — the same water, a new generation."
+ "summary": "Bene-jaakan was the stop after Moseroth in the Numbers itinerary.",
+ "history": "Numbers records a journey from Bene-jaakan to Hor-haggidgad. Deuteronomy recalls a related journey from the wells of the sons of Jaakan to Moserah. The exact locations of the wells and camps are uncertain."
 }

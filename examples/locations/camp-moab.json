@@ -3,11 +3,11 @@
  "kind": "camp",
  "id": "moab",
  "name": "The Plains of Moab",
- "also": "Shittim, the acacia woods",
+ "also": "Shittim, near the Jordan",
  "marchOrder": 33,
  "isStation": true,
  "stationId": "moab",
- "scripture": "Numbers 22:1; 25:1; 33:48-50; Joshua 2:1",
+ "scripture": "Numbers 22:1-6; 25:1-9; 33:48-49; Deuteronomy 34; Joshua 2:1; 3:1-17",
  "region": "The Plains of Moab",
  "anchor": "moab",
  "coordinates": {
@@ -30,6 +30,6 @@
   "shelter": 2
  },
  "capacitySouls": 96000,
- "summary": "The final camp — across the Jordan from Jericho, where Balaam came and Israel fell to Baal-peor.",
- "history": "Israel pitched in the plains of Moab from Beth-jeshimoth to Abel-shittim, a full month's camp opposite Jericho. There Balak hired Balaam to curse, and the donkey spoke instead; there Israel yoked itself to Baal-peor and the plague came; there Joshua sent the spies to Jericho from Shittim. From here the people went up, and the forty years ended at the water of Shiloh."
+ "summary": "The plains of Moab formed the last camp listed in Numbers 33, across the Jordan from Jericho.",
+ "history": "While Israel camped in Moab, King Balak summoned Balaam to curse the people. Later, the people sinned at Baal-peor and suffered a plague. Moses died before the crossing. Joshua sent scouts from Shittim and subsequently led Israel across the Jordan."
 }

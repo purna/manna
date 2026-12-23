@@ -3,11 +3,11 @@
  "kind": "camp",
  "id": "zionwild",
  "name": "The wilderness of Paran",
- "also": "The great southern desert",
+ "also": "The Wilderness of Paran",
  "marchOrder": 32,
  "isStation": false,
  "stationId": null,
- "scripture": "Genesis 21:21; Numbers 10:12; 12:16; 13:3",
+ "scripture": "Genesis 21:20-21; Numbers 10:11-12; 12:16; 13:3, 26",
  "region": "The Wilderness",
  "anchor": "kadesh",
  "coordinates": {
@@ -33,6 +33,6 @@
   "shelter": 1
  },
  "capacitySouls": 60000,
- "summary": "The vast stony tract south of Canaan where the camp spent the wandering years.",
- "history": "The second year out of Sinai 'the children of Israel removed by their bands from the wilderness of Paran' — the number of the tribes marching, the cloud over the tabernacle. Hagar's son Ishmael grew up in its wastes; the scouts of the spies came back from it. Paran is the frame of the middle years: not a place so much as a duration, forty years measured in its dust."
+ "summary": "Israel travelled into the Wilderness of Paran after leaving Sinai.",
+ "history": "Numbers records the departure from Sinai in the second year and later places Israel in Paran. Moses sent the twelve scouts from this wilderness to explore Canaan. Genesis also names Paran as the place where Ishmael lived. The text does not establish a single campsite location for the entire region."
 }

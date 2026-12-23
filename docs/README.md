@@ -38,3 +38,5 @@ The root build copies the v7 game directly into `dist/`; no v7 version folder is
 - `archive/` and `docs/v4/` retain prior plans and design records. Their version numbers, counts, URLs and architecture describe earlier versions, not current v7.
 - `patches/*.patch` are historical v5 implementation inputs. Do not reapply them over v7.
 - `MANNA_UNITY_PITCH.md` describes the proposed future Unity redevelopment, not the web build's implementation.
+
+- [Bilingual text QA review](../examples/text-qa.html) — editable review marks, searchable game text, Bible reference links and export.

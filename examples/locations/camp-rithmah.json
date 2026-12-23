@@ -3,11 +3,11 @@
  "kind": "camp",
  "id": "rithmah",
  "name": "Rithmah",
- "also": "The place of the sending out",
+ "also": "A camp after Hazeroth",
  "marchOrder": 14,
  "isStation": false,
  "stationId": null,
- "scripture": "Numbers 13; Numbers 33:18-19",
+ "scripture": "Numbers 13-14; 33:18-19",
  "region": "The Wilderness of Paran",
  "anchor": "kadesh",
  "coordinates": {
@@ -32,6 +32,6 @@
   "shelter": 2
  },
  "capacitySouls": 79500,
- "summary": "Tradition places the sending of the twelve spies here — a name meaning 'the broom-tree'.",
- "history": "Rithmah is named only in the roll, but the rabbis fixed the spying at its broom-shrubs, since Numbers 13:3 says 'from the wilderness of Paran', and Rithmah lay within it. Six of the twelve brought back the evil report; Joshua and Caleb alone said, 'Let us go up at once and possess it.' The whole generation turned back from that road."
+ "summary": "Rithmah is named after Hazeroth in the itinerary; some interpretations associate it with the scouting of Canaan.",
+ "history": "Numbers 13 locates the sending of the twelve spies in the Wilderness of Paran, not explicitly at Rithmah. Ten spies discouraged the people, but Joshua and Caleb urged them to trust God. Numbers 14 records the resulting sentence of forty years in the wilderness. The precise link to Rithmah is uncertain."
 }

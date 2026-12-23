@@ -361,3 +361,24 @@ test('corrected readings match the subject in both editions',async()=>{
     assert.match(CG.Locale.scripture(law),es,law.id);
   }
 });
+
+test('pre-editorial saved explanations still translate without accepting changed facts or answer identities',async()=>{
+  const {context,CG,data}=await setup();
+  const original=CG.Generator.create(context.CityGateData);
+  const current=CG.Generator.create(data);
+  const config={state:{seen:{}},round:1,forceTemplateId:'life-premeditated'};
+  const saved=original.buildCase({...config,rng:CG.RNG.make('editorial-save')});
+  const revised=current.buildCase({...config,rng:CG.RNG.make('editorial-save')});
+  assert.notEqual(saved.rationale,revised.rationale);
+  assert.equal(saved.petition,revised.petition);
+  assert.equal(saved.correctId,revised.correctId);
+  const snapshot=JSON.stringify(saved);
+  context.I18N.locale='es';
+  assert.ok(CG.Locale.legacyView(saved));
+  CG.Locale.registerCases([saved]);
+  assert.notEqual(CG.Locale.text(saved.rationale),saved.rationale);
+  assert.equal(JSON.stringify(saved),snapshot);
+  assert.equal(CG.Locale.legacyView({...saved,petition:saved.petition+' Changed facts.'}),null);
+  const old='Read the facts first. A citation shows the rule to consult, and evidence determines whether it applies.';
+  assert.notEqual(CG.Locale.text(old),old);
+});

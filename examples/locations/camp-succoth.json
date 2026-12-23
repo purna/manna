@@ -3,11 +3,11 @@
  "kind": "camp",
  "id": "succoth",
  "name": "Succoth",
- "also": "Booths, tents",
+ "also": "First recorded camp",
  "marchOrder": 2,
  "isStation": false,
  "stationId": null,
- "scripture": "Exodus 12:37; 13:20",
+ "scripture": "Exodus 12:37-39; 13:20; Numbers 33:5-6",
  "region": "Egypt",
  "anchor": null,
  "coordinates": {
@@ -33,6 +33,6 @@
   "shelter": 1
  },
  "capacitySouls": 60000,
- "summary": "The first encampment out of Egypt — named for the booths the people slept in that first night free.",
- "history": "Only a day's march from Rameses, Succoth was the edge of the cultivated land. Here Israel pitched for the first time under the open sky, in shelters of brush and hide. The name stuck: the festival of Booths (Sukkot) still remembers the dwellings of the wilderness, and the pillar of cloud that led the camp out of Egypt."
+ "summary": "Succoth was the first named stop after leaving Rameses.",
+ "history": "The Israelites travelled from Rameses to Succoth and then continued to Etham. Scripture does not specify the length of their stay at Succoth or the exact location of the camp."
 }

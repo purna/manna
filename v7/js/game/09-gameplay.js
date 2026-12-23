@@ -1065,6 +1065,23 @@ function renderRaidLog(){
     : `<div>${t('No raids recorded yet.')}</div>`;
 }
 
+// Duotone icon headings for the raid briefing (not the outcome receipt).
+function raidBriefIcon(kind){
+  const shapes={
+    "clock": "<circle cx=\"12\" cy=\"12\" r=\"9\" fill=\"#e8b84a\" opacity=\".32\"/><circle cx=\"12\" cy=\"12\" r=\"9\" fill=\"none\" stroke=\"#f2cc6b\" stroke-width=\"1.5\"/><path d=\"M9 8v8m6-8v8\" stroke=\"#f2cc6b\" stroke-width=\"2.7\" stroke-linecap=\"round\"/>",
+    "approach": "<circle cx=\"12\" cy=\"12\" r=\"9\" fill=\"#e8b84a\" opacity=\".22\"/><circle cx=\"12\" cy=\"12\" r=\"9\" fill=\"none\" stroke=\"#e8b84a\" stroke-width=\"1.4\"/><path d=\"m17.5 6.5-3.2 7.8-7.8 3.2 3.2-7.8z\" fill=\"#e99b85\"/><path d=\"m17.5 6.5-3.2 7.8-4.6-4.6z\" fill=\"#f2cc6b\"/>",
+    "tower": "<path d=\"M5 3h3v3h3V3h2v3h3V3h3v6l-3 2v10H8V11L5 9z\" fill=\"#e8b84a\" opacity=\".36\"/><path d=\"M5 3h3v3h3V3h2v3h3V3h3v6l-3 2v10H8V11L5 9zM5 9h14m-7 5v3M5 21h14\" fill=\"none\" stroke=\"#f2cc6b\" stroke-width=\"1.5\" stroke-linejoin=\"round\"/>",
+    "covered": "<path d=\"m12 2 8 3v6.5c0 5-3.5 8.3-8 10.5-4.5-2.2-8-5.5-8-10.5V5z\" fill=\"#9dbb74\" opacity=\".35\"/><path d=\"m12 2 8 3v6.5c0 5-3.5 8.3-8 10.5-4.5-2.2-8-5.5-8-10.5V5zM8 12l3 3 5-6\" fill=\"none\" stroke=\"#bddb93\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>",
+    "weak": "<path d=\"M12 2 22 20H2z\" fill=\"#e0584a\" opacity=\".35\"/><path d=\"M12 2 22 20H2zM12 8v5\" fill=\"none\" stroke=\"#ffb0a1\" stroke-width=\"1.7\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><circle cx=\"12\" cy=\"16.5\" r=\"1\" fill=\"#ffb0a1\"/>",
+    "stores": "<path d=\"m3 7 9-4 9 4v12H3z\" fill=\"#e8b84a\" opacity=\".34\"/><path d=\"M3 7 12 3l9 4v12H3zM3 9h18m-16 5h14m-7-5v10\" fill=\"none\" stroke=\"#f2cc6b\" stroke-width=\"1.5\" stroke-linejoin=\"round\"/>",
+    "companies": "<g fill=\"#e8b84a\" opacity=\".35\"><circle cx=\"6\" cy=\"6\" r=\"3\"/><circle cx=\"18\" cy=\"6\" r=\"3\"/><path d=\"M1 18v-3c0-3 2-5 5-5s5 2 5 5v3zm12 0v-3c0-3 2-5 5-5s5 2 5 5v3z\"/></g><circle cx=\"12\" cy=\"8\" r=\"3.2\" fill=\"#f2cc6b\"/><path d=\"M6 21v-4c0-3.2 2.7-5.5 6-5.5s6 2.3 6 5.5v4z\" fill=\"#f2cc6b\"/>",
+    "loss": "<path d=\"M3 4h13v13H3z\" fill=\"#e0584a\" opacity=\".30\"/><path d=\"M3 4h13v13H3zM3 8h13m-6 0v9m7-3v8m-4-4 4 4 4-4\" stroke=\"#ffb0a1\" fill=\"none\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>"
+};
+  return shapes[kind]?'<span class="raid-metric-icon" aria-hidden="true">'+SVG(shapes[kind])+'</span>':raidOutcomeIcon(kind);
+}
+function raidBriefHeading(kind,label){
+  return '<b class="raid-brief-heading">'+raidBriefIcon(kind)+'<span>'+label+'</span></b>';
+}
 function renderRaidDefense(){
   updateStageMenu();
   const kicker=$('raidKicker');if(kicker){const label=state.raidAlarm?.monthly?'Monthly raid':'Night raid';kicker.dataset.i18n=label;kicker.textContent=t(label);}
@@ -1074,14 +1091,14 @@ function renderRaidDefense(){
   const reserve=musterPoolTotal('defend-raid'),garrison=campDefenseGarrison().total;
   const who = foe ? `<b>${t('{n} of {name}',{n:count,name:foeDisplayName(foe)})}</b> (${t(foe.scripture)})` : `<b>${t(count===1?'{n} raider':'{n} raiders', { n: count })}</b>`;
   $('raidIntro').innerHTML =
-    `<b>${t('Camp clock paused — choose a defense before the raiders advance.')}</b><br>` +
+    raidBriefHeading('clock',t('Camp clock paused — choose a defense before the raiders advance.')) +
     `${t('{source} raised the alarm at about {n} metres from camp.',{source:raidAlarmSource(),n:Math.round((state.raidAlarm?.distance||0)*10)})} ` +
     `${t(protection.companies===1?'{n} stationed company protects this approach.':'{n} stationed companies protect this approach.',{n:protection.companies})} ` +
     `${t(count===1?'{who} is approaching camp.':'{who} are approaching camp.', { who })} ` +
     `${t('Choose stationed defenders, call available Watch companies, or negotiate tribute.')} ` +
-    `<br>${t('Already carried away before the alarm: {f} flocks, {m} manna, {s} silver.',{f:prior.flocks,m:prior.manna,s:prior.silver})} ` +
-    `<br> ${t('Mobile Watch companies available: {n}.',{n:Math.floor(reserve/100)})} ${t('Raiding squads expected: {n}.',{n:count*2})} ` +
-    (!reserve&&!garrison?`<br><strong>${t('No companies are ready. The camp may be overwhelmed.')}</strong>`:'') +
+    `<span class="raid-brief-line ${prior.flocks||prior.manna||prior.silver?'raid-brief-loss':''}">${raidBriefIcon('loss')}<span>${t('Already carried away before the alarm: {f} flocks, {m} manna, {s} silver.',{f:prior.flocks,m:prior.manna,s:prior.silver})}</span></span>` +
+    `<span class="raid-brief-line">${raidBriefIcon('companies')}<span>${t('Mobile Watch companies available: {n}.',{n:Math.floor(reserve/100)})} ${t('Raiding squads expected: {n}.',{n:count*2})}</span></span>` +
+    (!reserve&&!garrison?`<span class="raid-brief-line raid-brief-loss">${raidBriefIcon('weak')}<strong>${t('No companies are ready. The camp may be overwhelmed.')}</strong></span>`:'') +
     `${t('The camp may lose further supplies, buildings and lives during the defense.')}` +
     (foe ? ` <br><span style="color:#a8916a">${t(foe.text)}</span>` : '');
   $('raidRetreat').hidden=true;
@@ -1089,8 +1106,8 @@ function renderRaidDefense(){
   $('raidRetreat').classList.add('ghost');
   if($('raidCards').previousElementSibling)$('raidCards').previousElementSibling.hidden=false;
   $('raidSpecials').innerHTML =
-    `<button data-raid-action="watch"><b>${t('Defend with the standing watch')}</b><span>${t('Play the defense with no additional companies')}</span></button>` +
-    `<button data-raid-action="tribute" ${state.silver >= 6 ? '' : 'disabled'}><b>${t('Tribute')}</b><span>${t('6 silver')}</span></button>`;
+    `<button data-raid-action="watch">${raidBriefHeading('defend',t('Defend with the standing watch'))}<span>${t('Play the defense with no additional companies')}</span></button>` +
+    `<button data-raid-action="tribute" ${state.silver >= 6 ? '' : 'disabled'}>${raidBriefHeading('silver',t('Tribute'))}<span>${t('6 silver')}</span></button>`;
 
   // The tribal muster: one popup lists every tribe with the men it can
   // send; the committed force is what holds the line.
@@ -1099,7 +1116,7 @@ function renderRaidDefense(){
   $('raidCards').innerHTML =
     `<button class="raid-card muster-call" data-raid-muster="1" style="--tribe:#e8b84a" ` +
       `title="${t('Choose how many companies each tribe sends to defend the camp')}" ${reserve?'':'disabled'}>` +
-      `<span class="raid-card-name">${t('Companies from each tribe')}</span>` +
+      `<span class="raid-card-name raid-brief-heading">${raidBriefIcon('companies')}<span>${t('Companies from each tribe')}</span></span>` +
       `<span class="raid-card-epithet">${t('Open the tribal muster — commit available Watch companies, then play the defense on the field')}</span>` +
       `<span class="raid-card-stats"><span class="raid-card-chance">${t('{n} companies available',{n:Math.floor(reserve/100)})}</span>` +
       `<span class="raid-card-cost">${musterOpt ? t('{m} manna · {w} water', { m: musterOpt.manna, w: musterOpt.water }) : t('no men to muster')}</span></span>` +
@@ -1109,17 +1126,18 @@ function renderRaidDefense(){
   const scout = $('raidScout');
   if (scout){
     scout.classList.remove('raid-outcome-grid');
+    scout.classList.add('raid-brief-grid');
     const weakSet = new Set(cover.weak.filter(q => q !== 'none'));
     const approaches = raidersApproach();
     const approachText = approaches.length
       ? approaches.map(q => weakSet.has(q) ? t('{q} · exposed', { q:t(q) }) : t(q)).join(', ')
       : t('scattered');
     scout.innerHTML =
-      `<div><b>${t('Raider approach')}</b>${approachText}</div>` +
-      `<div><b>${t('{n} watchtowers', { n: cover.towers })}</b>${t('{n} sentry posts', { n: cover.sentries })} · ${t('+{p}% defense', { p: Math.round(cover.bonus) })}</div>` +
-      `<div><b>${t('Covered approaches')}</b>${cover.covered.length ? cover.covered.map(q=>t(q)).join(', ') : t('none')}</div>` +
-      `<div><b>${t('Weak approaches')}</b>${cover.weak.map(q=>t(q)).join(', ')}</div>` +
-      `<div><b>${t('Camp stores')}</b>${t('{m} manna · {s} silver · {w} water · {wo} wood · {st} stone', { m: state.manna, s: state.silver, w: Math.round(state.campWater), wo: state.wood, st: state.stone })}</div>`;
+      `<div>${raidBriefHeading('approach',t('Raider approach'))}${approachText}</div>` +
+      `<div>${raidBriefHeading('tower',t('{n} watchtowers', { n: cover.towers }))}${t('{n} sentry posts', { n: cover.sentries })} · ${t('+{p}% defense', { p: Math.round(cover.bonus) })}</div>` +
+      `<div>${raidBriefHeading('covered',t('Covered approaches'))}${cover.covered.length ? cover.covered.map(q=>t(q)).join(', ') : t('none')}</div>` +
+      `<div>${raidBriefHeading('weak',t('Weak approaches'))}${cover.weak.map(q=>t(q)).join(', ')}</div>` +
+      `<div>${raidBriefHeading('stores',t('Camp stores'))}${t('{m} manna · {s} silver · {w} water · {wo} wood · {st} stone', { m: state.manna, s: state.silver, w: Math.round(state.campWater), wo: state.wood, st: state.stone })}</div>`;
   }
   $('raidHint').innerHTML =
     `${t('Earlier warning gives defenders more time to mobilise. Loot already carried off can only be reclaimed from the raider camp.')} ` +
@@ -1234,6 +1252,7 @@ function renderQuickRaidOutcome(result){
   $('raidSpecials').innerHTML='';
   $('raidCards').innerHTML='';
   if($('raidCards').previousElementSibling)$('raidCards').previousElementSibling.hidden=true;
+  $('raidScout').classList.remove('raid-brief-grid');
   $('raidScout').classList.add('raid-outcome-grid');
   $('raidScout').innerHTML=raidOutcomeHTML(result);
   $('raidHint').textContent=t('These are the actual campaign changes. The clock resumes when you return to camp.');

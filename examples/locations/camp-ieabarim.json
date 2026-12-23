@@ -3,11 +3,11 @@
  "kind": "camp",
  "id": "ieabarim",
  "name": "Iye-abarim",
- "also": "Ai of the Abarim, the crossing",
+ "also": "Border of Moab",
  "marchOrder": 28,
  "isStation": false,
  "stationId": null,
- "scripture": "Numbers 21:23; 33:35-36",
+ "scripture": "Numbers 21:11-13, 21-24; 33:44-45",
  "region": "The Wilderness of Moab",
  "anchor": "moab",
  "coordinates": {
@@ -30,6 +30,6 @@
   "shelter": 2
  },
  "capacitySouls": 96000,
- "summary": "The frontier camp facing Sihon — where the messengers were sent and the war began.",
- "history": "At Iye-abarim, on the edge of the Abarim range looking down into the Arnon gorge, Israel sent word to Sihon: 'Let me pass through thy land... give me water to drink'. Sihon gathered his people at Jahaz, refused, and fought — and Israel struck him and his sons and took Heshbon and its towns. The roll names the station of the first victory of the end of the wanderings."
+ "summary": "Iye-abarim was a camp in the wilderness on the border of Moab.",
+ "history": "Numbers 21 records the journey from Iye-abarim to the valley of Zered and across the Arnon. Later, Israel requested passage through Sihon's land and was refused. Scripture does not place the request specifically at Iye-abarim."
 }

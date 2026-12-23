@@ -31,6 +31,12 @@
 
 - The Defend tool dock now has individual duotone SVG artwork for tower, sentry, upgrade, repair, coverage and watch, with the two placeable structures visually distinguished and icons preserved across language changes.
 
+- The raid alarm briefing now uses distinct duotone headings for the paused clock, prior losses, companies, watch/tribute choices, raider approach, towers, covered/weak sides and camp stores. Warning rows are highlighted and the two actions share the available width; narrow screens stack the cards. Raid mechanics and costs are unchanged.
+
+- **Bilingual editorial QA:** reviewed 2,554 paired UI entries, all 66 story events and 40 annual summaries, rewrote all 35 location and six foe lore articles, and improved shared judgement prompts, authored cases and selected verdict rationales. Fixed incorrect or unsupported biblical details, preserved scene geometry, gameplay effects, IDs and saved hearings, and separated paraphrases from direct quotes. Reconciled conflicting locale values and corrected the Spanish-first English catalogue load. Verified the 613 bilingual Mosaic-law excerpt pairs and complete active tribe/Exodus 13:21 quotations against documented Bible sources; see [Scripture QA](SCRIPTURE_QA.md).
+
+- **Text review tool:** `examples/text-qa.html` is a searchable offline English/Spanish inventory with source provenance, Scripture comparison links, review flags, notes, proposed wording and JSON/CSV export/import. Regenerate with `npm run review:text`; existing dialogue timeline regenerated.
+
 ## v0.6.0 — v6 development build
 
 

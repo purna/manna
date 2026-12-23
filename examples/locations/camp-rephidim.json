@@ -3,11 +3,11 @@
  "kind": "camp",
  "id": "rephidim",
  "name": "Rephidim",
- "also": "The rock at Horeb; the first battle",
+ "also": "Water from the rock and the battle with Amalek",
  "marchOrder": 10,
  "isStation": true,
  "stationId": "rephidim",
- "scripture": "Exodus 17:1-16; Numbers 33:14-15",
+ "scripture": "Exodus 17:1-16; Numbers 33:14-15; Deuteronomy 25:17-18",
  "region": "The Wilderness",
  "anchor": "rephidim",
  "coordinates": {
@@ -33,6 +33,6 @@
   "shelter": 1
  },
  "capacitySouls": 75000,
- "summary": "No water again — the rock struck, Amalek defeated, and the altar named 'The Lord is my Banner'.",
- "history": "At Rephidim the people thirsted and quarrelled with Moses — Massah and Meribah, testing and strife. The Lord stood on the rock of Horeb; Moses struck, and water came out for the congregation and their beasts. That same day Amalek attacked the stragglers at the rear. Joshua fought below while Moses held the staff on the hill; when his arms fell, Aaron and Hur held them up. 'The Lord will have war with Amalek from generation to generation.'"
+ "summary": "At Rephidim, God provided water from a rock and Israel faced Amalek.",
+ "history": "The people had no water and argued with Moses. God instructed him to strike the rock at Horeb, and water flowed. Moses named the place Massah and Meribah because of the dispute. Later, Joshua led Israel against Amalek while Aaron and Hur supported Moses' tired hands."
 }

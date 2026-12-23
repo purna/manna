@@ -581,3 +581,28 @@
 .defend-dock .defend-tools button>span{white-space:normal;overflow-wrap:break-word}
 .defend-dock .defend-tools button:focus-visible{outline:2px solid #ffe197;outline-offset:-2px}
 @media(max-width:760px){html:is([data-text-size="120"],[data-text-size="140"]) .defend-dock .defend-tools{grid-template-columns:minmax(0,1fr)}}
+
+/* Raid alarm: shared duotone headings, responsive and independent of results. */
+#raidOverlay .raid-title{text-align:center}
+#raidOverlay .raid-title .raid-metric-icon{width:1.15em;height:1.15em;vertical-align:-.19em;margin-right:.35em}
+#raidOverlay .raid-brief-heading,#raidOverlay .raid-label{display:flex;align-items:center;gap:7px;min-width:0;line-height:1.3}
+#raidOverlay .raid-brief-heading>span:last-child,#raidOverlay .raid-label>span:last-child{min-width:0;overflow-wrap:break-word}
+#raidOverlay .raid-label[hidden]{display:none}
+#raidOverlay .raid-intro>.raid-brief-heading{padding:7px 9px;border:1px solid #e8b84a55;border-radius:8px;background:#48361e66;margin-bottom:7px}
+#raidOverlay .raid-brief-line{display:flex;align-items:flex-start;gap:8px;margin:5px 0;padding:6px 8px;border:1px solid #e8b84a22;border-radius:7px;background:#20160f66;line-height:1.4}
+#raidOverlay .raid-brief-line>span:last-child{min-width:0;overflow-wrap:break-word}
+#raidOverlay .raid-brief-loss{border-color:#d46b5e66;background:#572c2244;color:#ffcab7}
+#raidOverlay .raid-specials{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#raidOverlay .raid-specials button{width:100%;max-width:none;min-width:0;min-height:54px;align-items:center;justify-content:center}
+#raidOverlay .raid-specials .raid-brief-heading>span:last-child{color:inherit;font:inherit}
+#raidOverlay .raid-specials .raid-metric-icon{width:26px;height:26px}
+#raidScout.raid-brief-grid>div{min-width:0;background:linear-gradient(155deg,#35271a,#20160f);padding:8px 10px}
+#raidScout.raid-brief-grid>div:last-child{grid-column:1/-1}
+#raidScout.raid-brief-grid .raid-brief-heading{margin-bottom:4px}
+#raidOverlay .raid-card-stats{flex-wrap:wrap}
+#raidOverlay .raid-card.muster-call:disabled{opacity:.65}
+@media(max-width:620px){
+  #raidOverlay .raid-specials,#raidScout.raid-brief-grid{grid-template-columns:minmax(0,1fr)}
+  #raidOverlay .raid-metric-icon{width:22px;height:22px}
+  #raidOverlay .raid-title .raid-metric-icon{width:1.05em;height:1.05em}
+}

@@ -39,7 +39,7 @@
 .hud-miniclock svg{width:100%;height:100%;display:block}
 @keyframes hudPulse{50%{opacity:.55}}
 .hud-year{font-size:calc(15px * var(--manna-text-scale, 1));font-weight:700;margin-top:2px;color:#7a2f1f;font-variant-numeric:tabular-nums}
-#hudClock{display:inline-block;min-width:3ch;text-align:right;white-space:nowrap}
+#hudClock{display:inline-block;min-width:3ch;text-align:end;white-space:nowrap}
 .hud-extra{display:flex;gap:10px;font-size:calc(9.5px * var(--manna-text-scale, 1));margin-top:4px;color:#6b4a1f;text-transform:uppercase;letter-spacing:.05em;white-space:nowrap}
 .hud-extra b{color:#4a2f12}
 /* The shared ornament, re-inked for the parchment card: the divider is
@@ -56,7 +56,7 @@
 .hud-vitals .vital{grid-template-columns:52px 1fr 30px;margin:0;font-size:calc(11px * var(--manna-text-scale, 1))}
 .hud-vitals .vital span{color:#6b4a1f;font-variant:normal;font-size:calc(11px * var(--manna-text-scale, 1));letter-spacing:.02em}
 .hud-vitals .bar{height:7px;background:rgba(74,47,18,.24);border-color:#6b4a1f30}
-.hud-vitals .vital-val{color:#4a2f12;font-family:Cinzel,serif;font-size:calc(11px * var(--manna-text-scale, 1));text-align:right}
+.hud-vitals .vital-val{color:#4a2f12;font-family:Cinzel,serif;font-size:calc(11px * var(--manna-text-scale, 1));text-align:end}
 .hud-vitals .vital.low span{color:#8a4a12;font-weight:700}
 .hud-vitals .vital.critical span,.hud-vitals .vital.critical .vital-val{color:#a02612;font-weight:700}
 .hud-vitals .vital.critical .bar{box-shadow:0 0 8px rgba(160,38,18,.55)}
@@ -173,14 +173,14 @@
 }
 
 /* About — vertical tabs and tribe dossiers */
-.about-layout{display:grid;grid-template-columns:200px minmax(0,1fr);gap:14px;margin:14px 0 6px;text-align:left}
+.about-layout{display:grid;grid-template-columns:200px minmax(0,1fr);gap:14px;margin:14px 0 6px;text-align:start}
 .about-rail{
   display:flex;flex-direction:column;gap:3px;padding-right:10px;
   border-right:1px solid rgba(232,184,74,.22);
   min-width:0
 }
 .about-tab{
-  appearance:none;width:100%;text-align:left;cursor:pointer;
+  appearance:none;width:100%;text-align:start;cursor:pointer;
   border:1px solid transparent;border-radius:7px;background:none;
   color:#cbb894;font-family:Cinzel,serif;font-size:calc(11px * var(--manna-text-scale, 1));letter-spacing:.05em;
   padding:7px 9px;transition:background .15s,color .15s,border-color .15s
@@ -208,7 +208,7 @@
 .about-content{
   min-width:0;padding-right:5px
 }
-.about-panel{display:none;text-align:left}
+.about-panel{display:none;text-align:start}
 .about-panel.active{display:block;animation:reportPanelIn .18s ease-out}
 .about-panel p{font-size:calc(12.5px * var(--manna-text-scale, 1));line-height:1.5;margin:0 0 9px}
 /* Journey panel: map and station log */
@@ -227,7 +227,7 @@ button.jm-row{cursor:pointer}
 button.jm-row:hover{border-color:rgba(232,184,74,.45)}
 .jm-row b{color:#f6e9d0;white-space:nowrap}
 .jm-row .jm-scripture{font-size:calc(10.5px * var(--manna-text-scale, 1));color:#a8916a;flex:none;min-width:0;overflow:hidden;text-overflow:ellipsis}
-.jm-row .jm-status{margin-left:auto;font-family:Cinzel,serif;font-size:calc(9px * var(--manna-text-scale, 1));letter-spacing:.1em;text-transform:uppercase;flex:none;text-align:right;
+.jm-row .jm-status{margin-left:auto;font-family:Cinzel,serif;font-size:calc(9px * var(--manna-text-scale, 1));letter-spacing:.1em;text-transform:uppercase;flex:none;text-align:end;
   border:1px solid currentColor;border-radius:999px;padding:2px 10px;background:rgba(0,0,0,.28);white-space:nowrap}
 .jm-row.is-visited{border-color:rgba(157,187,116,.4);box-shadow:inset 3px 0 0 rgba(157,187,116,.7)}
 .jm-row.is-visited .jm-status{color:#9dbb74}
@@ -285,12 +285,12 @@ button.jm-row:hover{border-color:rgba(232,184,74,.45)}
 .tribe-growth{font-size:calc(10.5px * var(--manna-text-scale, 1));line-height:1.45;color:#a8916a;margin:0 0 11px}
 .tribe-growth b{color:#e8b84a;font-weight:600}
 .aid-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0 0 11px}
-.aid-list button{display:flex;flex-direction:column;gap:2px;align-items:flex-start;text-align:left;padding:8px 9px;font-size:calc(11.5px * var(--manna-text-scale, 1))}
+.aid-list button{display:flex;flex-direction:column;gap:2px;align-items:flex-start;text-align:start;padding:8px 9px;font-size:calc(11.5px * var(--manna-text-scale, 1))}
 .aid-list button small{font-size:calc(9px * var(--manna-text-scale, 1));color:#a8916a;line-height:1.3}
 .aid-list button:disabled{opacity:1;cursor:default;border-color:#a8916a6b;background:#1c140e;color:#e6d4b5}
 .aid-list button small{color:#d3bc96}
 .aid-shortfall,.about-tribe-risk{color:#ffbd9f;font-size:calc(10px * var(--manna-text-scale, 1))}
-.tribe-warning{margin:8px 0;padding:7px 10px;border:1px solid #be6e4a;border-radius:8px;background:#4c251d;color:#ffe0cc;text-align:left;font-size:calc(13px * var(--manna-text-scale, 1))}
+.tribe-warning{margin:8px 0;padding:7px 10px;border:1px solid #be6e4a;border-radius:8px;background:#4c251d;color:#ffe0cc;text-align:start;font-size:calc(13px * var(--manna-text-scale, 1))}
 @media (max-width:560px){.aid-list{grid-template-columns:1fr}}
 .tribe-report h4{font-family:Cinzel,serif;font-size:calc(10.5px * var(--manna-text-scale, 1));letter-spacing:.12em;text-transform:uppercase;color:#e8b84a;margin:0 0 5px}
 .tribe-people{display:grid;gap:4px;margin-bottom:10px}
@@ -357,7 +357,7 @@ button.jm-row:hover{border-color:rgba(232,184,74,.45)}
 .journey-task-card{min-width:0;padding:12px;border:1px solid rgba(232,184,74,.35);border-radius:11px;background:linear-gradient(160deg,rgba(232,184,74,.085),rgba(0,0,0,.09));box-shadow:inset 0 1px rgba(232,184,74,.09)}
 .journey-task-card.complete{border-color:rgba(157,187,116,.6);box-shadow:inset 0 0 24px rgba(157,187,116,.04)}
 .journey-task-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
-.journey-task-status{font-size:calc(10px * var(--manna-text-scale, 1));color:#f2cc6b;text-align:right;line-height:1.25}
+.journey-task-status{font-size:calc(10px * var(--manna-text-scale, 1));color:#f2cc6b;text-align:end;line-height:1.25}
 .journey-task-card.complete .journey-task-status{color:#b8d49a}
 .journey-task-card h3{font-family:Cinzel,serif;font-size:calc(17px * var(--manna-text-scale, 1));color:#f2cc6b;line-height:1.35;margin:8px 0 5px}
 .journey-task-card p{color:#decba8;font-size:calc(12px * var(--manna-text-scale, 1));line-height:1.45;min-height:2.7em;margin-bottom:9px}
@@ -373,11 +373,11 @@ button.jm-row:hover{border-color:rgba(232,184,74,.45)}
 .journey-task-row.ready .journey-task-check,.journey-task-history .journey-task-check,.journey-complete-check{background:rgba(157,187,116,.17);border-color:#9dbb74;color:#c2d9a1}
 .journey-task-item{display:grid;gap:4px;min-width:0}.journey-task-item b{font-size:calc(12px * var(--manna-text-scale, 1));color:#eedfc0;overflow-wrap:anywhere}
 .journey-task-meter{height:3px;width:100%;border-radius:3px;background:#392918;overflow:hidden}.journey-task-meter i{display:block;height:100%;background:#d4a94e;border-radius:3px}
-.journey-task-row.ready .journey-task-meter i{background:#9dbb74}.journey-task-detail{font-size:calc(11px * var(--manna-text-scale, 1));color:#dbbd81;max-width:90px;text-align:right;overflow-wrap:anywhere}
+.journey-task-row.ready .journey-task-meter i{background:#9dbb74}.journey-task-detail{font-size:calc(11px * var(--manna-text-scale, 1));color:#dbbd81;max-width:90px;text-align:end;overflow-wrap:anywhere}
 .journey-task-row.ready .journey-task-detail{color:#b5d096}
 .journey-task-actions{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 14px}.journey-task-actions button{flex:1 1 115px;font-size:calc(11px * var(--manna-text-scale, 1));min-height:35px;white-space:normal;padding:8px 10px}
 .journey-task-history li{display:grid;grid-template-columns:20px minmax(0,1fr) auto;gap:9px;align-items:center;padding:8px 10px;border:1px solid rgba(157,187,116,.22);border-radius:7px;background:rgba(157,187,116,.035)}
-.journey-task-history li.mi-hint{display:block;color:#c7b496}.journey-task-history b{font-size:calc(12px * var(--manna-text-scale, 1));color:#d9e8c7}.journey-task-history small{display:block;font-size:calc(10.5px * var(--manna-text-scale, 1));color:#bcb08f;margin-top:2px}.journey-task-history time{font-size:calc(10px * var(--manna-text-scale, 1));color:#bca882;text-align:right;max-width:115px}
+.journey-task-history li.mi-hint{display:block;color:#c7b496}.journey-task-history b{font-size:calc(12px * var(--manna-text-scale, 1));color:#d9e8c7}.journey-task-history small{display:block;font-size:calc(10.5px * var(--manna-text-scale, 1));color:#bcb08f;margin-top:2px}.journey-task-history time{font-size:calc(10px * var(--manna-text-scale, 1));color:#bca882;text-align:end;max-width:115px}
 .station-task-complete{margin:0 0 10px;padding:9px;border:1px solid rgba(157,187,116,.65);border-radius:8px;color:#c2d9a1;background:rgba(157,187,116,.10);font-family:Cinzel,serif;font-size:calc(13px * var(--manna-text-scale, 1));text-align:center}
 .station-task-complete[hidden]{display:none}
 .journey-complete-toast{position:fixed;z-index:110;right:16px;bottom:100px;width:min(330px,calc(100vw - 28px));display:flex;gap:12px;align-items:center;padding:13px 15px;border:1px solid #9dbb74;border-radius:11px;color:#e7efd8;background:linear-gradient(135deg,#2b3320,#201b12);box-shadow:0 10px 32px #0009;pointer-events:none;transition:opacity .65s,transform .65s}
@@ -431,7 +431,7 @@ button.jm-row:hover{border-color:rgba(232,184,74,.45)}
 #aboutOverlay .aid-list{grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr))}
 #aboutOverlay .aid-list button{min-width:0;overflow-wrap:anywhere}
 #aboutOverlay .aid-list .rep-note{border:1px solid #a8916a55;border-radius:8px;padding:8px;margin:0;align-self:stretch}
-.tribe-action-review{margin:6px 0;padding:10px 12px;border:1px solid #e8b84a91;border-radius:10px;background:#312416;color:#eadbc0;text-align:left;max-height:38dvh;overflow:auto;overscroll-behavior:contain}
+.tribe-action-review{margin:6px 0;padding:10px 12px;border:1px solid #e8b84a91;border-radius:10px;background:#312416;color:#eadbc0;text-align:start;max-height:38dvh;overflow:auto;overscroll-behavior:contain}
 .tribe-action-review h3{font-family:Cinzel,serif;font-size:calc(13px * var(--manna-text-scale,1));color:#f2cc6b;margin:0 0 4px}
 .tribe-action-review p{font-size:calc(12px * var(--manna-text-scale,1));margin:0 0 6px;line-height:1.35}
 .tribe-action-changes{display:flex;flex-wrap:wrap;gap:5px}
@@ -440,3 +440,8 @@ button.jm-row:hover{border-color:rgba(232,184,74,.45)}
 .tribe-action-buttons{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:7px;margin-top:6px}
 .tribe-action-buttons button{padding:6px 10px;min-height:36px}
 @media(max-width:560px){#aboutOverlay .aid-list{grid-template-columns:1fr}.tribe-action-changes div{flex:1 1 100%}.tribe-action-review{max-height:38dvh}.tribe-action-buttons button{flex:1}}
+
+/* Hidden on the desktop; RTL mobile uses a native guide/tribe picker. */
+.about-mobile-picker{display:none}
+
+.about-all-mobile-label{display:none}

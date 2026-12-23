@@ -6,12 +6,12 @@ MANNA is a single-player, Exodus-inspired wilderness survival, settlement-manage
 
 - [Play MANNA](https://purna.github.io/manna/)
 - [GitHub repository](https://github.com/purna/manna)
-- [English](en.html) · [Español](es.html)
+- [English](en.html) · [Español](es.html) · [עברית](he.html) · [العربية](ar.html)
 - [Watch the trailer](promo/manna-promo.mp4)
 
 [![MANNA promotional video poster](promo/manna-promo-poster.jpg)](promo/manna-promo.mp4)
 
-**Current development build: v7 (game version 0.7.0).** The default Pages build exports the game directly to `dist/`, with no version subdirectory. The promotional landing page (`landing.html`), English and Spanish information pages, and trailer remain available separately. The public site will update only after a successful GitHub Pages deployment. Versions v1–v6 remain historical; all new development targets v7.
+**Current development build: v7 (game version 0.7.0).** The default Pages build exports the game directly to `dist/`, with no version subdirectory. The promotional landing page (`landing.html`), English, Spanish, Hebrew and Arabic information pages, and trailer remain available separately. The public site will update only after a successful GitHub Pages deployment. Versions v1–v6 remain historical; all new development targets v7.
 
 **Share and install:** the game has landscape and portrait screenshot cards, Facebook/X sharing links, search metadata and a complete offline web-app cache. The normal site, a local unpacked Chrome extension, and a Facebook Instant Games upload candidate are built separately. See [installation and sharing](docs/INSTALL_AND_SHARE.md), [Chrome extension](extensions/chrome/README.md) and [Facebook packaging](docs/FACEBOOK_INSTANT_GAMES.md).
 
@@ -31,7 +31,7 @@ MANNA is a single-player, Exodus-inspired wilderness survival, settlement-manage
 | Story Chronicle | 66 scheduled narrative decisions across the campaign, with translated English and Spanish introductions, choices and outcomes. All 40 years have bilingual summaries, geography, gameplay focus and timetable; actual recorded station visits appear separately from narrative settings. |
 | Named tactical encounters | Six encounters follow their story milestones: Rephidim, First Hormah, Arad, Jahaz, Edrei and Midian. First Hormah has its own foe ID; Jahaz and Edrei can both occur in the same month. Ordinary raids remain separate. |
 | Sanctuary and census | The camp begins with an ordinary assembly area. Tabernacle preparations, the complete sanctuary, priestly blessings and the first formal census appear only at their acknowledged narrative milestones. Population estimates are shown before the census. |
-| Localisation and saves | English/Spanish launch options, local browser saves, JSON import/export, rolling backups, retained pre-Chronicle save and compatibility with earlier saves. |
+| Localisation and saves | English/Spanish/Hebrew launch options, local browser saves, JSON import/export, rolling backups, retained pre-Chronicle save and compatibility with earlier saves. |
 | Terrain authoring | The [Locations Viewer v3](examples/location/) provides 67 sourced location/encounter cards, full terrain thumbnails, sea-locked 40×40 WFC generation, pan/rotate/zoom, continuous raise/lower/smooth/sharpen and biome painting, graduated foothills and source-linked summits, 0–8 height levels, undo, individual JSON and all-scene ZIP export, with Egypt / Red Sea Crossing / Wilderness filters. Imported biome and elevation edits feed the game’s procedural terrain; water and fixed gameplay landmarks are protected. See [Examples and studies](#examples-and-studies) for the other working demos. |
 
 ## Development and verification
@@ -48,7 +48,7 @@ npm run build:pages  # v7 production build → dist/
 python3 -m http.server 5500 --directory dist
 ```
 
-Open [http://localhost:5500/](http://localhost:5500/) to play the game directly. Use `/index.html?lang=en` or `/index.html?lang=es` to choose the language, or visit `/landing.html` for the promotional page. The game needs HTTP to load its translation and other game data reliably.
+Open [http://localhost:5500/](http://localhost:5500/) to play the game directly. Choose a language on the start screen, or use `/index.html?lang=en`, `?lang=es`, `?lang=he` or `?lang=ar`, or visit `/landing.html` for the promotional page. The game needs HTTP to load its translation and other game data reliably.
 
 The geographical atlas contains both 42-station Numbers 33 route hypotheses. The terrain editor now includes all 42 Numbers 33 camps in canonical order plus Arnon and Paran, seven battle scenes and 16 practice scenes. Nine of the Numbers 33 sites are new exportable editor terrain scenes; the simulation still uses the previous 35 authored halts (including eight interactive story stations) until those additional halts are integrated into the campaign. The route preference changes the illustrated geography, not the stable synthetic terrain coordinates or existing campaign saves.
 
@@ -127,3 +127,13 @@ Open these pages over HTTP (e.g. `npm run dev`'s server or `python3 -m http.serv
 Open [MANNA text QA](examples/text-qa.html) directly in a browser. Review the effective English and Spanish text, grouped by feature, with file/key provenance and links to Bible references. Mark an entry as reviewed, needs improvement, translation issue, or Scripture check; add notes or proposed wording and export the review as JSON/CSV. Marks stay in this browser and are not game edits. Use `npm run review:text` to refresh the inventory after editing; run `npm run test:text` to validate it. The dialogue timeline remains available separately.
 
 See [Scripture QA](v7/SCRIPTURE_QA.md) for the checked Bible editions, citation counts and remaining interpretation review.
+
+### Hebrew language preview (v7)
+
+Use **Settings → Accessibility → Language → עברית**, or open [the Hebrew game information page](he.html). The game uses right-to-left reading order, a bundled Noto Sans Hebrew font, and Hebrew speech when the device supplies a Hebrew voice. The Hebrew text is a localization draft for review, not an approved native-speaker edition. English and Spanish remain unchanged as language options.
+
+Open [Hebrew text QA](examples/text-qa-he.html) to compare English against Hebrew, mark missing or unclear translations, check the original Tanakh excerpts and references, and export review notes. No review marks change gameplay or locale files. Run `npm run review:text && npm run test:text` after editing catalogues.
+
+### Arabic language preview (v7)
+
+Select **Settings → Accessibility → Language → العربية**, or open [Arabic landing page](ar.html). Review English/Arabic side-by-side via [Arabic text QA](examples/text-qa-ar.html). The Arabic version uses the shared right-to-left layout, local Arabic font and the device's Arabic voice when available. All source game keys and yearly files are present; Arabic prose is a machine-assisted review draft. The Arabic Bible readings use the public-domain Smith–Van Dyck edition, not machine-generated quotes.

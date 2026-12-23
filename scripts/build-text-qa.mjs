@@ -253,4 +253,112 @@ const payload={version,generated:new Date().toISOString(),rows:ordered,coverage:
 const template=fs.readFileSync(path.join(root,'scripts/text-qa-template.html'),'utf8');
 const safe=JSON.stringify(payload).replace(/</g,'\\u003c').replace(/\u2028/g,'\\u2028').replace(/\u2029/g,'\\u2029');
 fs.writeFileSync(path.join(root,'examples/text-qa.html'),template.replace('/*__MANNA_TEXT_QA__*/',()=>safe));
+// Separate RTL Hebrew review, retaining the English/Spanish inventory and IDs.
+ // Hebrew source absence must never be disguised by English runtime fallback.
+const heFiles=walkDir('locales/he').filter(f=>f.endsWith('.json'));
+const heEvents=[...walkDir('locales/events/he').filter(f=>f.endsWith('.json')),...(exists('locales/events/he.json')?['locales/events/he.json']:[])];
+const heCatalogue=new Map([...heFiles,...heEvents].map(f=>[f,json(f)]));
+const heEffective=new Map();
+for(const domain of (manifest.he?.files||manifest.en.files)){
+ const f='locales/he/'+domain+'.json';
+ for(const [k,v] of Object.entries(heCatalogue.get(f)||{}))if(typeof v==='string')heEffective.set(k,{value:v,file:f});
+}
+// Court UI dictionaries use the original English as their key, unlike nested court catalogues.
+const heCourt=new Map();
+for(const f of ['locales/he/judgement/ui.json','locales/he/judgement/codex.json']){
+ for(const [k,v] of Object.entries(heCatalogue.get(f)||{}))if(typeof v==='string')heCourt.set(k,{value:v,file:f});
+}
+function atPath(obj,key){
+ if(!obj)return undefined;
+ if(typeof obj[key]==='string')return obj[key];
+ return key.split('/').map(x=>x.replaceAll('~1','/').replaceAll('~0','~')).reduce((o,k)=>o?.[k],obj);
+}
+const heRows=ordered.map(r=>{
+ let value=null,file=null,domainValue=null,heReference=null;
+ if(r.kind==='Scripture excerpt'){
+  file='locales/he/judgement/scripture.json';
+  value=heCatalogue.get(file)?.[r.key.split('/')[0]];
+  heReference=heCatalogue.get('locales/he/judgement/scripture-references.json')?.[r.key.split('/')[0]] || null;
+ }else if(r.source.startsWith('locales/events/en')){
+  file=r.source.replace('locales/events/en','locales/events/he');
+  value=atPath(heCatalogue.get(file),r.key);
+ }else if(r.source.startsWith('locales/en/')){
+  file=r.source.replace('locales/en/','locales/he/');
+  domainValue=atPath(heCatalogue.get(file),r.key);
+  value=domainValue;
+  if(r.kind==='Active locale'&&heEffective.has(r.key)){
+   const entry=heEffective.get(r.key);value=entry.value;file=entry.file;
+  }
+ }else{
+  const entry=heEffective.get(r.en)||heCourt.get(r.en);
+  if(entry){value=entry.value;file=entry.file;}
+ }
+ if(typeof value!=='string'||!value.trim())value=null;
+ const tags=[];
+ if(!r.en?.trim())tags.push('English missing');
+ if(value==null)tags.push('Hebrew missing / fallback');
+ if(value&&!/\p{Script=Hebrew}/u.test(value)&&/\p{L}{2}\s+\p{L}{2}/u.test(r.en||''))tags.push('Hebrew script absent (check)');
+ const tokens=s=>[...new Set((s||'').match(/\{[@\w][^{}]*\}/g)||[])].sort().join('|');
+ if(r.en&&value&&tokens(r.en)!==tokens(value))tags.push('Placeholder mismatch (check)');
+ const sources=[...r.sources];if(file&&heCatalogue.has(file))sources.push(file);
+ return {...r,he:value,heReference,sourceHe:typeof domainValue==='string'?domainValue:null,heSource:file,sources:[...new Set(sources)],issues:tags,fingerprint:hash(JSON.stringify([r.en,value,r.reference,heReference]))};
+});
+const hePayload={...payload,rows:heRows,coverage:{...payload.coverage,catalogueFiles:[...new Set([...payload.coverage.catalogueFiles,...heFiles,...heEvents])].sort(),heFiles:heFiles.length+heEvents.length,heRecorded:heRows.filter(r=>r.he).length,heScript:heRows.filter(r=>r.he&&/\p{Script=Hebrew}/u.test(r.he)).length,heActive:heRows.filter(r=>r.kind==='Active locale').length,heActiveRecorded:heRows.filter(r=>r.kind==='Active locale'&&r.he).length,heExcerpts:heRows.filter(r=>r.kind==='Scripture excerpt'&&r.he).length}};
+const heTemplate=fs.readFileSync(path.join(root,'scripts/text-qa-he-template.html'),'utf8');
+const heSafe=JSON.stringify(hePayload).replace(/</g,'\\u003c').replace(/\u2028/g,'\\u2028').replace(/\u2029/g,'\\u2029');
+fs.writeFileSync(path.join(root,'examples/text-qa-he.html'),heTemplate.replace('/*__MANNA_TEXT_QA__*/',()=>heSafe));
+console.log('Hebrew text QA:',hePayload.coverage.heRecorded,'recorded values;',hePayload.coverage.heScript,'with Hebrew script;',hePayload.coverage.heExcerpts,'Scripture fields;',hePayload.coverage.heFiles,'Hebrew catalogue files.');
+
+{
+// Separate RTL Arabic review, retaining the English/Spanish inventory and IDs.
+ // Arabic source absence must never be disguised by English runtime fallback.
+const arFiles=walkDir('locales/ar').filter(f=>f.endsWith('.json'));
+const arEvents=[...walkDir('locales/events/ar').filter(f=>f.endsWith('.json')),...(exists('locales/events/ar.json')?['locales/events/ar.json']:[])];
+const arCatalogue=new Map([...arFiles,...arEvents].map(f=>[f,json(f)]));
+const arEffective=new Map();
+for(const domain of (manifest.ar?.files||manifest.en.files)){
+ const f='locales/ar/'+domain+'.json';
+ for(const [k,v] of Object.entries(arCatalogue.get(f)||{}))if(typeof v==='string')arEffective.set(k,{value:v,file:f});
+}
+// Court UI dictionaries use the original English as their key, unlike nested court catalogues.
+const arCourt=new Map();
+for(const f of ['locales/ar/judgement/ui.json','locales/ar/judgement/codex.json']){
+ for(const [k,v] of Object.entries(arCatalogue.get(f)||{}))if(typeof v==='string')arCourt.set(k,{value:v,file:f});
+}
+const arRows=ordered.map(r=>{
+ let value=null,file=null,domainValue=null,arReference=null;
+ if(r.kind==='Scripture excerpt'){
+  file='locales/ar/judgement/scripture.json';
+  value=arCatalogue.get(file)?.[r.key.split('/')[0]];
+  arReference=arCatalogue.get('locales/ar/judgement/scripture-references.json')?.[r.key.split('/')[0]] || null;
+ }else if(r.source.startsWith('locales/events/en')){
+  file=r.source.replace('locales/events/en','locales/events/ar');
+  value=atPath(arCatalogue.get(file),r.key);
+ }else if(r.source.startsWith('locales/en/')){
+  file=r.source.replace('locales/en/','locales/ar/');
+  domainValue=atPath(arCatalogue.get(file),r.key);
+  value=domainValue;
+  if(r.kind==='Active locale'&&arEffective.has(r.key)){
+   const entry=arEffective.get(r.key);value=entry.value;file=entry.file;
+  }
+ }else{
+  const entry=arEffective.get(r.en)||arCourt.get(r.en);
+  if(entry){value=entry.value;file=entry.file;}
+ }
+ if(typeof value!=='string'||!value.trim())value=null;
+ const tags=[];
+ if(!r.en?.trim())tags.push('English missing');
+ if(value==null)tags.push('Arabic missing / fallback');
+ if(value&&!/\p{Script=Arabic}/u.test(value)&&/\p{L}{2}\s+\p{L}{2}/u.test(r.en||''))tags.push('Arabic script absent (check)');
+ const tokens=s=>[...new Set((s||'').match(/\{[@\w][^{}]*\}/g)||[])].sort().join('|');
+ if(r.en&&value&&tokens(r.en)!==tokens(value))tags.push('Placeholder mismatch (check)');
+ const sources=[...r.sources];if(file&&arCatalogue.has(file))sources.push(file);
+ return {...r,ar:value,arReference,sourceAr:typeof domainValue==='string'?domainValue:null,arSource:file,sources:[...new Set(sources)],issues:tags,fingerprint:hash(JSON.stringify([r.en,value,r.reference,arReference]))};
+});
+const arPayload={...payload,rows:arRows,coverage:{...payload.coverage,catalogueFiles:[...new Set([...payload.coverage.catalogueFiles,...arFiles,...arEvents])].sort(),arFiles:arFiles.length+arEvents.length,arRecorded:arRows.filter(r=>r.ar).length,arScript:arRows.filter(r=>r.ar&&/\p{Script=Arabic}/u.test(r.ar)).length,arActive:arRows.filter(r=>r.kind==='Active locale').length,arActiveRecorded:arRows.filter(r=>r.kind==='Active locale'&&r.ar).length,arExcerpts:arRows.filter(r=>r.kind==='Scripture excerpt'&&r.ar).length}};
+const arTemplate=fs.readFileSync(path.join(root,'scripts/text-qa-ar-template.html'),'utf8');
+const arSafe=JSON.stringify(arPayload).replace(/</g,'\\u003c').replace(/\u2028/g,'\\u2028').replace(/\u2029/g,'\\u2029');
+fs.writeFileSync(path.join(root,'examples/text-qa-ar.html'),arTemplate.replace('/*__MANNA_TEXT_QA__*/',()=>arSafe));
+console.log('Arabic text QA:',arPayload.coverage.arRecorded,'recorded values;',arPayload.coverage.arScript,'with Arabic script;',arPayload.coverage.arExcerpts,'Scripture fields;',arPayload.coverage.arFiles,'Arabic catalogue files.');
+}
 console.log('Text QA:',ordered.length,'rows;',lawIds.size,'Scripture excerpts;',catalogueFiles.length,'catalogue files;',sourceFiles.length,'source files;',scanErrors.length,'scan errors.');

@@ -463,7 +463,7 @@
 
 .cg-root .option-btn {
       width: 100%;
-      text-align: left;
+      text-align: start;
       display: grid;
       grid-template-columns: auto minmax(0, 1fr);
       gap: var(--space-md);
@@ -881,7 +881,7 @@
 .cg-root table {
       width: 100%;
       border-collapse: collapse;
-      text-align: left;
+      text-align: start;
     }
 
 .cg-root thead th {

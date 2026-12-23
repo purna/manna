@@ -72,6 +72,8 @@ function selectAboutTab(name, focus){
   if (!ABOUT_TABS.includes(name)) name = 'journey';
   const changed = name !== activeAboutTab;
   activeAboutTab = name;
+  const mobilePicker = $('aboutMobileTab');
+  if (mobilePicker) mobilePicker.value = name;
   if (changed){
     clearTribeAction();
     const overlay=$('aboutOverlay');
@@ -306,16 +308,21 @@ function renderTribeStats(){
       return `<div class="about-all-row" data-all-tribe="${tribe.name}" role="button" tabindex="0" title="${t('Open the {tribe} dossier', { tribe: t(tribe.name) })}">` +
         `<span>${tribeBadge(tribe.name, 16)}</span>` +
         `<span class="all-name">${t(tribe.name)} <i>${t(tribeCampDisplay(tribe))}</i></span>` +
-        `<span><b>${censusPopulationText(st.population)}</b></span>` +
-        `<span><b>${st.livestock.toLocaleString()}</b></span>` +
-        `<span class="all-unrest"><i class="unrest-bar" style="--uc:${unrestColor(unrest)}"><u style="width:${unrest}%"></u></i><b style="color:${unrestColor(unrest)}">${unrest}%</b></span>` +
-        `<span><b>${st.goodwill || 0}/10</b></span>` +
-        `<span class="all-work">${roleSummaryForTribe(tribe.name)}</span>` +
-        `<span>${caseCounts[tribe.name] ? `<span class="ov-cases" title="${caseCounts[tribe.name]} case${caseCounts[tribe.name] > 1 ? 's' : ''} before the judges">${caseCounts[tribe.name]}</span>` : '—'}</span>` +
+        `<span><small class="about-all-mobile-label">${t("Souls")}</small><b>${censusPopulationText(st.population)}</b></span>` +
+        `<span><small class="about-all-mobile-label">${t("Flocks")}</small><b>${st.livestock.toLocaleString()}</b></span>` +
+        `<span class="all-unrest"><small class="about-all-mobile-label">${t("Unrest")}</small><i class="unrest-bar" style="--uc:${unrestColor(unrest)}"><u style="width:${unrest}%"></u></i><b style="color:${unrestColor(unrest)}">${unrest}%</b></span>` +
+        `<span><small class="about-all-mobile-label">${t("Goodwill")}</small><b>${st.goodwill || 0}/10</b></span>` +
+        `<span class="all-work"><small class="about-all-mobile-label">${t("Work")}</small>${roleSummaryForTribe(tribe.name)}</span>` +
+        `<span><small class="about-all-mobile-label">${t("Cases")}</small>${caseCounts[tribe.name] ? `<span class="ov-cases" title="${caseCounts[tribe.name]} case${caseCounts[tribe.name] > 1 ? 's' : ''} before the judges">${caseCounts[tribe.name]}</span>` : '—'}</span>` +
       `</div>`;
     }).join('');
     $('aboutAllTotals').innerHTML =
       `${t("Souls of Israel")} <b>${censusPopulationText(totalPop)}</b> ${t("· Flocks")} <b>${totalLive.toLocaleString()}</b> ${t("· Represented")} <b>${people.length}</b>`;
+  }
+  const mobilePicker = $('aboutMobileTab');
+  if (mobilePicker) {
+    mobilePicker.replaceChildren(...ABOUT_TABS.map(id => new Option(t(id === 'journey' ? 'The Journey' : id === 'all' ? 'All tribes' : TRIBES[Number(id.slice(6))].name), id)));
+    mobilePicker.value = activeAboutTab;
   }
   rail.innerHTML = TRIBES.map((tribe, i) => {
     const st = state.tribeStats[tribe.name] || { population:tribe.population, livestock:0 };
@@ -400,7 +407,7 @@ function renderTribeStats(){
         `<div class="tribe-people">${roster}</div>` +
         `<button type="button" class="rep-btn rep-summon" data-rep-summon="${tribe.name}" ${canSummon ? '' : 'disabled'}>${t('Call a kinsman to the column · 6 tribe silver')}</button>` +
         (canSummon ? '' : `<span class="aid-shortfall">${t("The treasury holds")} ${st.silver || 0} ${t("— raid spoils fill it")}</span>`) +
-        `<blockquote class="tribe-verse">“${t(tribe.verse)}”<span>${t(tribe.verseRef)} · ${I18N.locale==='es'?'Reina-Valera':'KJV'}</span></blockquote>` +
+        `<blockquote class="tribe-verse">“${t(tribe.verse)}”<span>${t(tribe.verseRef)} · ${I18N.locale==='es'?'Reina-Valera':I18N.locale==='he' && /[\u0590-\u05ff]/.test(t(tribe.verse))?'תנ״ך':I18N.locale==='ar' && /[\u0600-\u06ff]/.test(t(tribe.verse))?'فاندايك':'KJV'}</span></blockquote>` +
       `</div>` +
     `</section>`;
   }).join('');
@@ -511,8 +518,10 @@ function updateSettingsUI(){
     const el = $(id);
     if (el) el.textContent = t(label);
   }
-  const language = $('setLang');
-  if (language) language.value = I18N.locale;
+  for (const id of ['setLang','menuLang']) {
+    const language = $(id);
+    if (language) language.value = I18N.locale;
+  }
   const route = $('setRouteMode');
   if (route) route.value = mapRouteMode;
   const full = $('setFullscreen');

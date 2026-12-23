@@ -28,3 +28,10 @@ test('reading localization is registered in both locale catalogues',()=>{
     assert.ok(keys.every(k=>typeof translations[k]==='string' && translations[k]));
   }
 });
+
+test('Hebrew narration selects a Hebrew or legacy iw voice',()=>{
+  const voice={lang:'he-IL',localService:true};
+  assert.equal(chooseVoice([{lang:'en-GB'},voice],'he'),voice);
+  const legacy={lang:'iw-IL',localService:true};
+  assert.equal(chooseVoice([legacy],'he'),legacy);
+});

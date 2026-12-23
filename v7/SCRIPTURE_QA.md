@@ -42,3 +42,11 @@ python3 scripts/audit-scripture-v7.py /path/to/source-folder
 A nonzero exit identifies the law ID or passage needing review. If the legacy court content changes, rerun the script to establish the latest citation count; this snapshot records the checked content at the time of the 23 December audit.
 
 Map examples of corrected claims: the ten discouraging scouts (Numbers 13–14); the quail gathering period (Numbers 11:31–35); Beer, rather than Oboth, as the location of the well song (Numbers 21:16–18); and the correct late itinerary references in Numbers 33:37–49. The text distinguishes archaeological uncertainty and game practice encounters from the biblical narrative.
+
+## Hebrew localization preview
+
+`locales/he/judgement/scripture.json` contains the 613 Hebrew register readings extracted from the Westminster Leningrad Codex, via the Open Scriptures Hebrew Bible data. Vowel points are retained and cantillation is omitted; documented qere readings are used. `scripture-references.json` keeps the Hebrew-numbered verse range separately from the canonical English register reference. See `locales/he/judgement/scripture-LICENSE.txt` and `locales/he/README.md` for provenance and limitations. The original English/Spanish Scripture audit remains separate. Translated scenario explanations, historical interpretation and Hebrew prose are review drafts, not authenticated biblical quotations.
+
+## Arabic localization preview
+
+The 613 Arabic register excerpts are the Smith–Van Dyck Bible (1865), public domain, from the [eBible Arabic Van Dyck edition](https://ebible.org/bible/details.php?id=arb-vd). Extraction used the USFM verse fields and validated chapter/verse identifiers against the English KJV Pentateuch. See `locales/ar/judgement/scripture-LICENSE.txt` and `locales/ar/README.md`. Narrative and legal explanations are translated game prose and remain subject to native-speaker and subject-matter review.

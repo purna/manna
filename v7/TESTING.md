@@ -22,6 +22,16 @@ Latest local result: **258/258 game tests and 19/19 editor tests passed**, flat 
 
 The accelerated campaign uses the actual game clock, daily crew/consumption, court and story scheduler, but controlled arrival, oasis and battle outcome fixtures. Favourable result: day 3360 victory, all 66 events, 3359 fed musters, 478 courts/956 petitions, 479 outcomes, 8 landmark arrivals and 6 named unlock days. Mixed result (both seeds): victory at day 3360, no shortages, 66 events, 956 petitions (136 wrong), 479 controlled raids (47 losses), order low of 84 and final order 100. Heavy repeated raids: unrest loss at day 35, four defeats. Unstaffed stores: loss at day 25.
 
+### Social sharing across four languages (23 December 2026)
+
+- Isolated Chromium checked all eight locale/orientation preview pages, localized Open Graph metadata and links, desktop and portrait sharing from the actual start menu, live language switching, native-share and clipboard fallback (mocked, no posts), and 320/390/1440 px layouts. Both image sizes are verified. Social crawler previews must be checked after deployment.
+
+### Hebrew and Arabic responsive audit (23 December 2026)
+
+- 21 actual built UI states per language at 1440×900, 1024×768 (140% text), 390×844, 320×640 (140%), and 844×390 landscape: **210 layout checks**. Covers start, settings, camp, tribes/needs/stores/history, guide/tribe and all-tribes views, watch and defence, war council, map, raid and outcome, story and consequence, live hearing/verdict and journey end. Isolated Chromium with WebGL renderer substituted; real DOM, fonts, map and scroll cues. No measured horizontal overflow or page errors after fixes.
+- The promotional landing and four language pages fit 1440, 390, 320 and 844-pixel viewports; every language page points to the correct game launch locale. Both offline text QA tools passed normal filtering, marking, export/import and mobile overflow checks.
+- Actual mobile hardware, screen readers, native speech output and native-speaker text review remain separate release checks.
+
 ### Current hands-on QA checklist
 
 - Location editor: camp and battle adapters passed isolated browser input checks with an actual shared terrain mesh and substituted WebGL renderer: isometric raise, 3D raise/lower and paint, return to overview and export. Both exported patches were merged together into an isolated registry; the game resolver loaded their exact explicit paint and height values. Actual GPU rendering remains a hands-on check.
@@ -187,3 +197,11 @@ Built Chromium UI with the world renderer substituted: all five scouting heading
 - **268/268 game tests passed.** All effective English keys have Spanish values with matching interpolation placeholders and no detected common encoding corruption. Expanded AST analysis checks literal, ternary and logical translation-call branches, not only direct string calls.
 - Actual built game: Spanish-first court bench, rank/status, verdict and adjournment, English language reversal, then Spanish tribal plan copy and English reversal passed without JavaScript page errors using Chromium with a substituted world renderer. Names and IDs remain distinct; translations do not change the saved facts.
 - Refreshed text QA inventory: **12,473** entries (active, authored, archived and source candidates), all active and annual catalogue entries matched; dialogue review refreshed with 1,914 legal variants. Flat Pages build succeeded. Scripture audit remains reproducible; subject-matter legal interpretation and physical-device playthrough are separate checks.
+
+### Hebrew language preview
+
+Verified local build and full Node suite: 275 tests passed. Hebrew tests cover registry direction, English-key/placeholder coverage, startup and reversible English/Spanish/Hebrew switching, all 40 yearly files, court localization and Hebrew reference fields for all 613 register readings. Browser checks in isolated Chromium used the built game with the world renderer substituted; Hebrew startup, font, Settings switching, assignment panels at 1440/390/320px, a live court verdict and English reversal passed. The Hebrew QA inventory contains 12,482 source records, including 7,936 recorded Hebrew values and 613 Hebrew Scripture readings. Source-only candidates and archive entries remain visibly distinct from active gameplay translations. Physical mobile, native Hebrew voice output and native-speaker editorial verification remain outstanding.
+
+### Arabic language preview
+
+281 Node game tests passed, including Arabic RTL startup, locale switching, key/placeholder coverage, 40 yearly catalogues and 613 Arabic Bible readings/references. The local Pages build passed. Built Chromium UI with the world renderer substituted: Arabic startup and offline font, Settings language switching, muster at 1440/390/320px, live court verdict and English reversal passed. Arabic QA file:// review passed search/filter, review flags, JSON export/import and persistence at desktop and 390/320px without horizontal overflow or page errors. The generated QA inventory contains 12,485 source rows and 7,936 recorded Arabic values, including 613 excerpt fields. Physical mobile, actual Arabic voice and native editorial approval remain outstanding.

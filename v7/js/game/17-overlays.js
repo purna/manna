@@ -83,11 +83,15 @@ const toggleMusic = () => {
 };
 $('musicToggle').addEventListener('click', toggleMusic);
 $('creditsMusicToggle').addEventListener('click', toggleMusic);
-/* Language picker: switches the whole wilderness between English and Spanish. */
+/* Language picker: switches the whole wilderness between available languages. */
 $('setLang').value = I18N.locale;
+$('menuLang').value = I18N.locale;
+I18N.ready.then(() => { $('menuLang').value = $('setLang').value = I18N.locale; });
+$('menuLang').addEventListener('change', async e => { await I18N.setLocale(e.target.value); saveAppSettings(); });
 $('setLang').addEventListener('change', async e => { await I18N.setLocale(e.target.value); saveAppSettings(); });
 I18N.onChange(lang => {
   $('setLang').value = lang;
+  $('menuLang').value = lang;
   updateMusicToggle(); updateSettingsUI(); renderKeymapUI();
   state.log = []; renderLog(); // old transient notices were generated in the previous language
   updateHud(true);
@@ -382,6 +386,7 @@ $('battleClose').addEventListener('click',()=>resolveBattle('withdraw'));
 wireTablist($('reportOverlay').querySelector('.report-tabs'), 'reportTab', REPORT_TABS, selectReportTab);
 const aboutRail = $('aboutOverlay').querySelector('.about-rail');
 wireTablist(aboutRail, 'aboutTab', ABOUT_TABS, selectAboutTab);
+$('aboutMobileTab')?.addEventListener('change', e => selectAboutTab(e.target.value));
 // The guide rail is a vertical column on desktop and a horizontal strip on
 // narrow screens; keep the ARIA orientation in step with the layout.
 const aboutRailMQ = window.matchMedia('(max-width: 720px)');

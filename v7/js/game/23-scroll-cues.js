@@ -110,13 +110,14 @@
         const geometry=thumb(y?el.clientHeight:el.clientWidth,y?el.scrollHeight:el.scrollWidth,y?el.scrollTop:Math.abs(el.scrollLeft),track);
         if(!geometry)continue;
         // A modal or sticky sibling covering the rail should not reveal its underlying cue.
-        const px=y?bounds.right-4:(bounds.left+bounds.right)/2;
+        const rtl=style.direction==='rtl';
+        const px=y?(rtl?bounds.left+4:bounds.right-4):(bounds.left+bounds.right)/2;
         const py=y?(bounds.top+bounds.bottom)/2:bounds.bottom-4;
         const hit=doc.elementFromPoint(px,py);
         if(hit&&!el.contains(hit)&&!hit.contains(el))continue;
         const cue=cueMap.get(el)?.[axis]||createCue(el,axis);
-        Object.assign(cue.style,{left:(y?bounds.right-5:bounds.left+4)+'px',top:(y?bounds.top+4:bounds.bottom-5)+'px',width:(y?3:track)+'px',height:(y?track:3)+'px'});
-        Object.assign(cue.firstChild.style,y?{top:geometry.position+'px',height:geometry.length+'px'}:{left:geometry.position+'px',width:geometry.length+'px'});
+        Object.assign(cue.style,{left:(y?(rtl?bounds.left+2:bounds.right-5):bounds.left+4)+'px',top:(y?bounds.top+4:bounds.bottom-5)+'px',width:(y?3:track)+'px',height:(y?track:3)+'px'});
+        Object.assign(cue.firstChild.style,y?{top:geometry.position+'px',height:geometry.length+'px'}:{left:(rtl?track-geometry.length-geometry.position:geometry.position)+'px',width:geometry.length+'px'});
         seen.add(cue);
       }
     }

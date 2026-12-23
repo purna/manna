@@ -34,7 +34,10 @@ function t(text, vars){
       const one = lang[text + '[one]'];
       if (one != null) out = one;
     }
-    for (const [k, v] of Object.entries(vars)) out = out.split(`{${k}}`).join(v);
+    for (const [k, v] of Object.entries(vars)) {
+      const month = (k === "m" || k === "month") && typeof v === "string" && /^(Nisan|Iyar|Sivan|Tammuz|Av|Elul|Tishrei|Cheshvan|Kislev|Tevet|Shevat|Adar)$/.test(v);
+      out = out.split(`{${k}}`).join(month ? t(v) : v);
+    }
   }
   return out;
 }
@@ -140,6 +143,7 @@ async function i18nSetLocale(lang){
   } while (count !== I18N.requestedYears.size);
   I18N.locale = lang;
   document.documentElement.lang = lang;
+  document.documentElement.dir = I18N.available[lang]?.direction || 'ltr';
   try { localStorage.setItem(I18N_LANG_KEY, lang); } catch {}
   i18nApplyDOM();
   for (const fn of I18N._listeners) { try { fn(lang); } catch {} }
@@ -166,6 +170,7 @@ I18N.ready = (async function i18nBoot(){
     if (saved !== 'en') await i18nLoad(saved);
     I18N.locale = saved;
     document.documentElement.lang = saved;
+    document.documentElement.dir = I18N.available[saved]?.direction || 'ltr';
     try { localStorage.setItem(I18N_LANG_KEY, saved); } catch {}
     i18nApplyDOM();
   }

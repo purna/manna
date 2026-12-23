@@ -2,6 +2,11 @@
 
 ## v0.7.0 — v7 development build (22 December 2026)
 
+- **Localized social sharing:** game, promotional landing and all four language versions include native sharing, Facebook and X links; dedicated portrait pages and six localized screenshot-based cards provide static language-specific metadata. Sharing follows the current language and viewport, and does not post automatically.
+
+- **Hebrew and Arabic responsive polish (23 December):** native RTL tribe/guide selection replaces sideways phone tabs; the all-tribes summary uses labelled cards without dropping fields. Court progress and verdicts wrap naturally, guard companies have larger controls, Settings tabs fit two columns, and HUD numbers and directional arrows follow the intended reading order without changing the compass.
+- **Four-language launch:** English, Spanish, Hebrew and Arabic have equal-size promotional language cards, localized information pages and a start-screen language selector synchronized with Settings.
+
 - Promoted `v7/` to the active game source, retaining v6 as the prior release. The in-game version, structured metadata, package versions and application distribution now identify **0.7.0**.
 - The default development, test, terrain authoring and production build workflows use v7. The public game remains at the site root (`dist/`), with Chrome and Facebook builds generated from the same source.
 - Carries forward the playable raid council, staffed defense upgrades, campaign damage, bilingual content and existing browser save compatibility from 0.6.0.
@@ -603,3 +608,17 @@ v5 uses authored camp tents, market stalls, towers and Tabernacle assets. Raider
 - Added wilderness economy (tithe, Sabbath, Golden Calf, Bronze Serpent), camp needs and evening choices.
 - Added save/load, audio, credits, tribes/households, weather, day/night, post-processing.
 - Created Blender model sources and GLB exports (not yet runtime-loaded).
+
+### Hebrew localization preview (0.7.0)
+
+- Added Hebrew (he) language to Settings, game launch URLs and the promotional language selector; Hebrew has a separate `he.html` landing page and a right-to-left layout with an offline Noto Sans Hebrew font.
+- Added Hebrew domain catalogues, all 40 annual narrative catalogues and Hebrew City Gate content. Canonical gameplay, law IDs, saved sessions and existing English/Spanish translations are preserved.
+- Hebrew legal Scripture excerpts come from the Westminster Leningrad Codex, with a separate Hebrew verse-reference map to account for numbering differences. Machine-assisted prose is explicitly a review draft, not a verified native-speaker edition.
+- Added `examples/text-qa-he.html`, an offline English/Hebrew comparison with review statuses, suggested wording, text search, source paths, Bible references and JSON/CSV review export.
+
+### Arabic localization preview (0.7.0)
+
+- Added Arabic to Settings, RTL presentation, bundled font, speech locale and landing page.
+- Added Modern Standard Arabic draft game/court and 40-year narrative catalogues, preserving IDs and save compatibility.
+- Added 613 Van Dyck Arabic Scripture readings and matching reference records (public domain).
+- Added independent Arabic text QA at `examples/text-qa-ar.html`; native-speaker review remains required.

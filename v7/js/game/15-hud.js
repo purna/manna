@@ -417,7 +417,7 @@ function drawAtlasLandmark(ctx, region, x, y, scale, detailed=false){
   }
 
   if (!detailed) return;
-  ctx.font = '700 11px Cinzel, Georgia, serif';
+  ctx.font = '700 11px Cinzel, Georgia, "Manna Hebrew", "Manna Arabic", serif';
   ctx.textAlign = 'center';
   labels.forEach(([u,v,label]) => {
     const [px,py] = pt(u,v);
@@ -480,7 +480,7 @@ function drawAtlas(ctx,w,h,baseOnly=false){
   }
   function label(x,y,text,size=12,color='#765c44',italic=false){
     if(baseOnly)return;
-    ctx.font=`${italic?'italic ':''}600 ${size*unit}px Georgia, serif`;
+    ctx.font=`${italic?'italic ':''}600 ${size*unit}px Georgia, "Manna Hebrew", "Manna Arabic", serif`;
     ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=color;
     ctx.fillText(t(text),px(x),py(y));
   }
@@ -551,7 +551,7 @@ function drawAtlas(ctx,w,h,baseOnly=false){
     ctx.beginPath();ctx.arc(px(x),py(y),r,0,6.28);ctx.fillStyle=region?'#b45230':'#9a6738';ctx.fill();ctx.lineWidth=1.8*unit;ctx.strokeStyle='#fae8c9';ctx.stroke();
     if(region){ctx.beginPath();ctx.arc(px(x),py(y),r-4*unit,0,6.28);ctx.strokeStyle='rgba(255,235,190,.85)';ctx.lineWidth=1*unit;ctx.stroke();}
     if(name){
-      ctx.font=`700 ${(region?14:11)*unit}px Georgia, serif`;ctx.textAlign='center';ctx.textBaseline='bottom';
+      ctx.font=`700 ${(region?14:11)*unit}px Georgia, "Manna Hebrew", "Manna Arabic", serif`;ctx.textAlign='center';ctx.textBaseline='bottom';
       const yy=py(y)-r-5*unit;
       ctx.strokeStyle='#f2e3c6';ctx.lineWidth=4*unit;ctx.strokeText(t(name),px(x),yy);
       ctx.fillStyle='#442c1b';ctx.fillText(t(name),px(x),yy);
@@ -673,8 +673,8 @@ function drawAtlas(ctx,w,h,baseOnly=false){
   ctx.strokeStyle='#896b4e';ctx.lineWidth=1;
   ctx.beginPath();ctx.arc(0,0,17,0,6.28);ctx.stroke();ctx.setLineDash([2,2]);ctx.beginPath();ctx.arc(0,0,12,0,6.28);ctx.stroke();ctx.setLineDash([]);
   for(let i=0;i<4;i++){ctx.save();ctx.rotate(i*Math.PI/2);ctx.beginPath();ctx.moveTo(0,-15);ctx.lineTo(-3,2);ctx.lineTo(3,2);ctx.closePath();ctx.fillStyle=i===0?'#a44c2c':'#9a7c5a';ctx.fill();ctx.restore()}
-  ctx.font='700 9px Georgia, serif';ctx.textAlign='center';ctx.fillStyle='#765a42';ctx.fillText(t('N'),0,-20);ctx.restore();
-  ctx.font=`italic 600 ${11*unit}px Georgia, serif`;ctx.textAlign='right';ctx.textBaseline='bottom';ctx.fillStyle='#73563d';
+  ctx.font='700 9px Georgia, "Manna Hebrew", "Manna Arabic", serif';ctx.textAlign='center';ctx.fillStyle='#765a42';ctx.fillText(t('N'),0,-20);ctx.restore();
+  ctx.font=`italic 600 ${11*unit}px Georgia, "Manna Hebrew", "Manna Arabic", serif`;ctx.textAlign='right';ctx.textBaseline='bottom';ctx.fillStyle='#73563d';
   ctx.fillText(t(mapRegion==='overview'?'Route overview · schematic':'Illustrated region · schematic'),w-15*unit,h-14*unit);
   ctx.restore();
 }
@@ -816,7 +816,7 @@ function isoLabelPlacer(mg,bounds=null){
   return {
     block(x, y, w, h){ placed.push({ x1:x, y1:y, x2:x+w, y2:y+h }); },
     place(x, y, text, bold){
-      mg.font = (bold ? '600 9.5px' : '600 9px') + ' Cinzel, Georgia, serif';
+      mg.font = (bold ? '600 9.5px' : '600 9px') + ' Cinzel, Georgia, "Manna Hebrew", "Manna Arabic", serif';
       if(bounds&&(x<bounds.left-8||x>bounds.right+8||y<bounds.top-8||y>bounds.bottom+8))return false;
       const maxWidth=bounds?Math.min(180,Math.max(65,(bounds.right-bounds.left)*.50)):Infinity;
       let lines=[text];
@@ -1169,7 +1169,7 @@ function drawMap(){
       if(!haltReached(h) || haltStationIdx(h)>=0) return;
       const q=pt(h.ax,h.ay);
       mg.beginPath();mg.arc(q.x,q.y,5.8,0,6.28);mg.fillStyle='#c9a45e';mg.fill();mg.strokeStyle='#533821';mg.lineWidth=1.2;mg.stroke();
-      mg.fillStyle='#2a1a10';mg.font='700 8px Cinzel, Georgia, serif';mg.textAlign='center';mg.fillText(String(h.order),q.x,q.y+2.8);
+      mg.fillStyle='#2a1a10';mg.font='700 8px Cinzel, Georgia, "Manna Hebrew", "Manna Arabic", serif';mg.textAlign='center';mg.fillText(String(h.order),q.x,q.y+2.8);
       labelNb.block(q.x-6,q.y-6,12,12);labelNb.place(q.x,q.y-9,t(h.name),false);
       mapHotspots.push({x:q.x,y:q.y,r:10,kind:'halt',i});
     });
@@ -1318,7 +1318,7 @@ function drawMap(){
   [Math.PI/2, Math.PI, -Math.PI/2].forEach(a => petal(a, '#8c755d', .85, .3));
   petal(0, '#b84a24', .92, .3);            // the north needle, terracotta
   mg.restore();
-  mg.font = '700 10px Cinzel, Georgia, serif'; mg.textAlign = 'center'; mg.fillStyle = 'rgba(122,100,80,.95)';
+  mg.font = '700 10px Cinzel, Georgia, "Manna Hebrew", "Manna Arabic", serif'; mg.textAlign = 'center'; mg.fillStyle = 'rgba(122,100,80,.95)';
   mg.fillText(t('N'), crx, cry-crr-5);
 
   // Match the continuous Egypt chart: subtle ink frame over the geography.
@@ -1331,7 +1331,7 @@ function drawMap(){
   mg.fillStyle = 'rgba(42,26,16,.8)';
   mg.fillRect(16, mh-24, barPx, 4);
   mg.fillStyle = 'rgba(42,26,16,.85)';
-  mg.font = '10px Cinzel, Georgia, serif'; mg.textAlign = 'left';
+  mg.font = '10px Cinzel, Georgia, "Manna Hebrew", "Manna Arabic", serif'; mg.textAlign = 'left';
   mg.fillText(scaleLabel, 16, mh-30);
   mg.textAlign = 'right';
   if (!focus) mg.fillText(t('the charted lands run {x} by {y}',{x:fmtDist(view.x1-view.x0),y:fmtDist(view.y1-view.y0)}), mw-52, mh-16);

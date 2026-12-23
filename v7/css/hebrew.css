@@ -1,0 +1,98 @@
+/* Hebrew reading order and offline font; the world geometry and compass remain unchanged. */
+@font-face {
+  font-family: 'Manna Hebrew';
+  src: url('../fonts/NotoSansHebrew-variable.ttf') format('truetype');
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+}
+html[lang="he"] :is(body,body *) {
+  font-family: 'Manna Hebrew', Arial, sans-serif !important;
+  letter-spacing: normal;
+}
+html[dir="rtl"] .sheet :is(p,li,small,button,label) {
+  overflow-wrap: break-word;
+}
+html[dir="rtl"] .sheet :is(h2,h3,h4) { line-height: 1.35; }
+html[dir="rtl"] .hud-collapse { left: 5px; right: auto; }
+html[dir="rtl"] .hud-year { padding-left:24px; padding-right:0; }
+html[dir="rtl"] .hud-dayclock { margin-right:auto; margin-left:0; }
+html[dir="rtl"] .hud-vitals .bar { direction:ltr; }
+html[dir="rtl"] :is(.compass, .levy-stepper, .muster-stepper, #hudClock, canvas, video, input[type="range"]) { direction:ltr; }
+html[dir="rtl"] .story-choice-consequence { border-left:0; border-right:3px solid #d2aa57; border-radius:8px 0 0 8px; }
+html[dir="rtl"] .cgw-small { overflow-wrap:break-word; }
+html[dir="rtl"] .map-chart { direction:ltr; }
+html[dir="rtl"] .map-chart :is(ul,ol,.map-legend) { direction:rtl; }
+html[dir="rtl"] .hud-mana { white-space:normal; }
+html[dir="rtl"] .sheet select { max-width:100%; }
+
+/* Preserve the existing Latin MANNA logotype and center its subtitle. */
+html[lang="he"] #menuOverlay h1 { font-family:Cinzel,Georgia,serif !important; }
+html[dir="rtl"] #menuOverlay .tagline { text-align:center; }
+
+html[dir="rtl"] :is(.cgw-v-stat b,.cgw-s-case .d,.forecast-metrics strong,.mr-count,.levy-stepper) { direction:ltr; unicode-bidi:isolate; }
+
+/* Arabic uses the same RTL geometry with an offline Arabic shaping font. */
+@font-face {font-family:'Manna Arabic';src:url('../fonts/NotoSansArabic-variable.ttf') format('truetype');font-style:normal;font-weight:100 900;font-display:swap}
+html[lang="ar"] :is(body,body *) {font-family:'Manna Arabic',Arial,sans-serif !important;letter-spacing:normal}
+html[lang="ar"] #menuOverlay h1 {font-family:Cinzel,Georgia,serif !important}
+html[lang="ar"] .sheet :is(p,li,small,button,label) {line-height:1.5}
+html[lang="ar"] .sheet .settings-select {min-width:92px}
+
+/* Responsive RTL controls: isolate numbers without reversing compass or world coordinates. */
+html[dir="rtl"] .hud-year{display:flex;flex-wrap:wrap;align-items:center;gap:2px 6px;padding-inline-end:24px;padding-inline-start:0}
+html[dir="rtl"] .hud-year-label{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+html[dir="rtl"] .hud-emblem{margin:0;flex:none}
+html[dir="rtl"] .hud-calendar{white-space:nowrap;direction:ltr;unicode-bidi:isolate}
+html[dir="rtl"] .hud-mana-count bdi{white-space:nowrap}
+html[dir="rtl"] .hud-vitals .vital{grid-template-columns:minmax(52px,auto) minmax(24px,1fr) 30px}
+html[dir="rtl"] .settings-row .perf-fps{flex:none;white-space:nowrap}
+html[dir="rtl"] :is(.mr-step,.u-btns,.mobile-role-controls){direction:ltr;unicode-bidi:isolate}
+html[dir="rtl"] .mr-name{min-width:0;overflow-wrap:anywhere}
+html[dir="rtl"] .mr-name small{line-height:1.4}
+html[dir="rtl"] .about-rail{border-right:0;border-inline-end:1px solid rgba(232,184,74,.22);padding-right:0;padding-inline-end:10px}
+html[dir="rtl"] .about-content{padding-right:0;padding-inline-end:5px}
+html[dir="rtl"] .tribe-verse{border-left:0;border-inline-start:2px solid rgba(232,184,74,.5);border-radius:6px 0 0 6px}
+html[dir="rtl"] .jm-row .jm-status{margin-left:0;margin-inline-start:auto}
+html[dir="rtl"] .event-list{padding-left:0;padding-inline-start:22px}
+html[dir="rtl"] .defend-dock .panel-body{padding-right:0;padding-inline-end:3px}
+html[dir="rtl"] .cgw-rail span{min-width:0;white-space:normal;overflow-wrap:anywhere;line-height:1.35}
+html[dir="rtl"] .cgw-hint{border-left:1px solid rgba(232,184,74,.55);border-inline-start:4px solid var(--cgw-gold);padding:10px 50px 10px 14px}
+html[dir="rtl"] .cgw-hint::before{left:auto;right:13px}
+html[dir="rtl"] .cgw-v-quote{border-left:0;border-inline-start:3px solid rgba(157,187,116,.55);border-radius:10px 0 0 10px}
+html[dir="rtl"] .cgw-v-row{grid-template-columns:minmax(0,150px) minmax(0,1fr)}
+html[dir="rtl"] .cgw-v-row>*{min-width:0;overflow-wrap:anywhere}
+@media(max-width:720px){
+  html[dir="rtl"] .about-rail{display:none}
+  html[dir="rtl"] .about-mobile-picker{display:grid;gap:5px;min-width:0;color:#f2cc6b;font-size:calc(12px * var(--manna-text-scale,1))}
+  html[dir="rtl"] .about-mobile-picker select{width:100%;min-height:44px;color:#f6e9d0;background:#382719;border:1px solid #9a7736;border-radius:7px;padding:8px 10px;font:inherit}
+  html[dir="rtl"] .about-content{padding-inline-end:0}
+  html[dir="rtl"] #settingsTabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));overflow:visible}
+  html[dir="rtl"] #settingsTabs .report-tab{min-width:0;white-space:normal;overflow-wrap:anywhere;line-height:1.35;min-height:44px}
+  html[dir="rtl"] .cgw-v-row{grid-template-columns:minmax(0,1fr);gap:4px}
+  html[dir="rtl"] .cgw-v-hero,html[dir="rtl"] .cgw-s-hero{flex-wrap:wrap}
+  html[dir="rtl"] .cgw-v-stat{min-width:min(92px,100%)}
+}
+@media(max-width:420px){
+  html[dir="rtl"] .muster-row{grid-template-columns:minmax(0,1fr);gap:8px}
+  html[dir="rtl"] .mr-step{justify-content:center}
+  html[dir="rtl"] .mr-step button{min-width:44px;min-height:44px}
+  html[dir="rtl"] .mr-step input{flex:1;min-width:0;max-width:140px;min-height:44px}
+}
+
+@media(max-width:900px){
+  html[dir="rtl"] .about-all-head{display:none}
+  html[dir="rtl"] #aboutAllRows .about-all-row{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:10px}
+  html[dir="rtl"] #aboutAllRows .about-all-row>span{min-width:0;overflow-wrap:anywhere}
+  html[dir="rtl"] #aboutAllRows .about-all-row>span:first-child{grid-column:1;grid-row:1;justify-self:start}
+  html[dir="rtl"] #aboutAllRows .about-all-row>.all-name{grid-column:1/-1;grid-row:1;padding-inline-start:27px;white-space:normal;overflow:visible}
+  html[dir="rtl"] #aboutAllRows .about-all-row>.all-name i{margin-left:0;margin-inline-start:4px}
+  html[dir="rtl"] .about-all-mobile-label{display:block;font-size:.85em;color:#cbb894;font-weight:400;margin-bottom:2px}
+  html[dir="rtl"] .about-all-row .all-unrest{display:block}
+  html[dir="rtl"] .about-all-row .all-unrest .unrest-bar{display:none}
+  html[dir="rtl"] .about-all-row .ov-cases{margin:0}
+}
+
+/* Keep the mobile scroll indicator in its own gutter and mirror navigation arrows, not compass directions. */
+html[dir="rtl"] :is([data-w="p-next"],[data-w="v-continue"],#gateClose,[data-w="continue"])::before{transform:scaleX(-1);margin-right:0;margin-inline-end:.42em}
+@media(max-width:760px){html[dir="rtl"] #aboutOverlay .panel-body{padding-inline-end:9px}}

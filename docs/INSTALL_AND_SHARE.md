@@ -12,7 +12,18 @@ The screenshot cards use the captured gameplay image `promo/source/shot2.png` (f
 | `assets/social/manna-portrait.jpg` | 1080 × 1350 | Portrait mobile sharing and downloadable social image |
 | `assets/social/gameplay-screenshot.jpg` | 1280 × 695 | Actual gameplay screenshot in the installation manifest |
 
-The **Share game**, **Facebook** and **X / Twitter** controls on the start and pause panels share the public game URL, never a player's private save or journey code. Portrait phones share the dedicated `share-portrait.html` URL, which declares the portrait Open Graph image and provides a direct Play link/downloadable formats. Desktop shares the game root with the landscape image. Link-card crawlers choose their own final crops and previews; the X large-image metadata intentionally uses the landscape card for both URLs. These are metadata and user-initiated share links, not automatic posts. Once Pages deploys, test the live URL in Facebook's [Sharing Debugger](https://developers.facebook.com/tools/debug/) to request a fresh scrape.
+The **Share game**, **Facebook** and **X / Twitter** controls are available on the start and pause panels, promotional landing page and each language's information and portrait pages. They share the selected language, never a player's private save or journey code.
+
+| Language | Desktop share URL (site-relative) | Mobile portrait share URL |
+| --- | --- | --- |
+| English | `en.html` | `share-portrait.html` |
+| Español | `es.html` | `share-portrait-es.html` |
+| עברית | `he.html` | `share-portrait-he.html` |
+| العربية | `ar.html` | `share-portrait-ar.html` |
+
+Each has static localized Open Graph/X titles and descriptions. Spanish, Hebrew and Arabic cards have localized promotional copy and the original screenshot background (`manna-landscape-{es,he,ar}.jpg` and `manna-portrait-{es,he,ar}.jpg`); download either format from the portrait page. The titles and descriptions also follow the active language in native sharing and X draft text. Facebook receives the localized URL, not an injected post. Native sharing falls back to copying that same URL. X uses the landscape card for both orientations. Social networks decide their final crop, preview and link-cache behavior. Nothing posts automatically. After publishing, use the [Facebook Sharing Debugger](https://developers.facebook.com/tools/debug/) to check the actual previews.
+
+To regenerate the six localized screenshot cards, use `node scripts/render-localized-share-cards.mjs` with Playwright and Chromium (set `CHROME_BIN` for a specific installed Chrome).
 
 The playable page and promotional language pages now include canonical URLs, descriptions, Open Graph and X metadata and language alternates. The game has truthful WebApplication/VideoGame JSON-LD, sitemap and a robots file. No invented ratings, reviews, or search ranking guarantees. Submit the published sitemap to Search Console if the domain/property is verified.
 
@@ -27,7 +38,7 @@ python3 -m http.server 5500 --directory dist
 
 Open http://localhost:5500/ in Chrome/Edge or an appropriate mobile browser. A direct `file://` tab is not a service-worker install origin. Browser support differs; iPhone/iPad users can use their browser's Add to Home Screen option.
 
-The first successful online installation precaches the versioned game code, both languages, maps, models, audio, graphics, fonts and icons. Let that load complete before disconnecting. The normal local journey save stays in the same website origin; use the Export save option for a backup. Trailer/online sharing and external geography/research links naturally require connectivity.
+The first successful online installation precaches the versioned game code, all four languages, maps, models, audio, graphics, fonts and icons. Let that load complete before disconnecting. The normal local journey save stays in the same website origin; use the Export save option for a backup. Trailer/online sharing and external geography/research links naturally require connectivity.
 
 The 192/512 icons and maskable icon are rendered from the project's existing pillar logo. A root-relative manifest scope is preserved by the build. The worker confines its fetch/cache handling to this game and waits for the player's update acceptance. It does not clear neighboring projects' registrations. Local isolated Chromium testing checked manifest installability (zero reported errors), full precache availability, and a fresh menu boot with networking disabled; the GPU renderer was substituted for that browser test. Real-device installation remains the final platform check.
 

@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#23180f">
-<meta name="description" content="Play MANNA, a free isometric Exodus survival and settlement-management game. Lead the twelve tribes as Moses, follow the Pillar of Cloud and Fire, gather manna, manage resources, judge disputes and explore a 40-year biblical journey. English and Spanish.">
+<meta name="description" content="Play MANNA, a free isometric Exodus survival and settlement-management game. Lead the twelve tribes as Moses, follow the Pillar of Cloud and Fire, gather manna, manage resources, judge disputes and explore a 40-year biblical journey. English, Spanish, Hebrew and Arabic.">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <link rel="canonical" href="https://purna.github.io/manna/">
 <meta property="og:type" content="website">
@@ -20,6 +20,8 @@
 <meta property="og:description" content="Lead the twelve tribes through the biblical Exodus in a free isometric survival and strategy game. Gather, build, judge and follow the Pillar.">
 <meta property="og:locale" content="en_GB">
 <meta property="og:locale:alternate" content="es_ES">
+<meta property="og:locale:alternate" content="he_IL">
+<meta property="og:locale:alternate" content="ar_SA">
 <meta property="og:image" content="https://purna.github.io/manna/assets/social/manna-landscape.jpg">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
@@ -36,12 +38,14 @@
 <meta name="twitter:image" content="https://purna.github.io/manna/assets/social/manna-landscape.jpg">
 <meta name="twitter:image:alt" content="MANNA gameplay screenshot of the wilderness camp, tents, Tabernacle and Pillar of Cloud">
 <link rel="alternate" hreflang="en" href="https://purna.github.io/manna/en.html">
+<link rel="alternate" hreflang="ar" href="https://purna.github.io/manna/ar.html">
+<link rel="alternate" hreflang="he" href="https://purna.github.io/manna/he.html">
 <link rel="alternate" hreflang="es" href="https://purna.github.io/manna/es.html">
 <link rel="alternate" hreflang="x-default" href="https://purna.github.io/manna/">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="MANNA">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":["WebApplication","VideoGame"],"name":"MANNA — Forty Years in the Wilderness","description":"Play MANNA, a free isometric Exodus survival and settlement-management game. Lead the twelve tribes as Moses, follow the Pillar of Cloud and Fire, gather manna, manage resources, judge disputes and explore a 40-year biblical journey. English and Spanish.","url":"https://purna.github.io/manna/","image":["https://purna.github.io/manna/assets/social/manna-landscape.jpg","https://purna.github.io/manna/assets/social/manna-portrait.jpg"],"applicationCategory":"GameApplication","operatingSystem":"Web browser on desktop and mobile","browserRequirements":"Requires JavaScript and WebGL","softwareVersion":"0.7.0","genre":["Survival","Strategy","Educational"],"inLanguage":["en","es"],"isAccessibleForFree":true,"offers":{"@type":"Offer","price":0,"priceCurrency":"GBP"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":["WebApplication","VideoGame"],"name":"MANNA — Forty Years in the Wilderness","description":"Play MANNA, a free isometric Exodus survival and settlement-management game. Lead the twelve tribes as Moses, follow the Pillar of Cloud and Fire, gather manna, manage resources, judge disputes and explore a 40-year biblical journey. English, Spanish, Hebrew and Arabic.","url":"https://purna.github.io/manna/","image":["https://purna.github.io/manna/assets/social/manna-landscape.jpg","https://purna.github.io/manna/assets/social/manna-portrait.jpg"],"applicationCategory":"GameApplication","operatingSystem":"Web browser on desktop and mobile","browserRequirements":"Requires JavaScript and WebGL","softwareVersion":"0.7.0","genre":["Survival","Strategy","Educational"],"inLanguage":["en","es","he","ar"],"isAccessibleForFree":true,"offers":{"@type":"Offer","price":0,"priceCurrency":"GBP"}}</script>
 <link rel="stylesheet" href="css/local-fonts.css">
 <link rel="stylesheet" href="css/tokens.css">
 <link rel="stylesheet" href="css/base.css">
@@ -52,6 +56,7 @@
 <link rel="stylesheet" href="css/return-divider.css">
 <link rel="stylesheet" href="css/scroll-cues.css">
 <link rel="stylesheet" href="css/reading.css">
+<link rel="stylesheet" href="css/hebrew.css">
 </head>
 <body class="menu-open">
 
@@ -78,9 +83,9 @@
     <button id="hudCollapse" class="hud-collapse" type="button" aria-expanded="true" aria-controls="hudDetails" title="Minimise survival details" data-i18n-title="Minimise survival details">
       <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4.5 15l7.5-7.5L19.5 15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </button>
-    <div class="hud-year"><img src="assets/graphics/ui/logo.svg" alt="" class="hud-emblem" width="22" height="22"><span data-i18n="YEAR">YEAR</span> <span id="hudYear">1</span> · M<span id="hudMonth">1</span>/12 · D<span id="hudDay">1</span>/7</div>
+    <div class="hud-year"><span class="hud-year-label"><img src="assets/graphics/ui/logo.svg" alt="" class="hud-emblem" width="22" height="22"><span data-i18n="YEAR">YEAR</span> <bdi id="hudYear">1</bdi></span><span class="hud-calendar"> · <bdi dir="ltr">M<span id="hudMonth">1</span>/12</bdi> · <bdi dir="ltr">D<span id="hudDay">1</span>/7</bdi></span></div>
     <div class="hud-place" id="hudPlace"></div>
-    <div class="hud-mana"><span class="hud-mana-count"><span data-i18n="MANNA:">MANNA:</span> <b id="hudManna">0</b>/<span id="hudQuota">12</span></span><span class="hud-dayclock" id="hudClockWrap"><span class="hud-miniclock" id="hudClockDial" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#fdf3d7" stroke="#8a4a12" stroke-width="1.6"/><path d="M12 4.6v2.1M19.4 12h-2.1M12 19.4v-2.1M4.6 12h2.1" stroke="#8a4a12" stroke-width="1.3" stroke-linecap="round" opacity=".65"/><path id="hudClockFill" fill="#6e5641" fill-opacity=".5" d=""/><g id="hudClockHand" transform="rotate(0 12 12)"><path d="M12 12V6" stroke="#7a2f1f" stroke-width="1.8" stroke-linecap="round"/><path d="M12 12l3.4 2.4" stroke="#7a2f1f" stroke-width="1.4" stroke-linecap="round" opacity=".8"/><circle cx="12" cy="12" r="1.3" fill="#7a2f1f"/></g></svg></span><span id="hudClock" class="sr-only">60s to dusk</span></span></div>
+    <div class="hud-mana"><span class="hud-mana-count"><span data-i18n="MANNA:">MANNA:</span> <bdi dir="ltr"><b id="hudManna">0</b>/<span id="hudQuota">12</span></bdi></span><span class="hud-dayclock" id="hudClockWrap"><span class="hud-miniclock" id="hudClockDial" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#fdf3d7" stroke="#8a4a12" stroke-width="1.6"/><path d="M12 4.6v2.1M19.4 12h-2.1M12 19.4v-2.1M4.6 12h2.1" stroke="#8a4a12" stroke-width="1.3" stroke-linecap="round" opacity=".65"/><path id="hudClockFill" fill="#6e5641" fill-opacity=".5" d=""/><g id="hudClockHand" transform="rotate(0 12 12)"><path d="M12 12V6" stroke="#7a2f1f" stroke-width="1.8" stroke-linecap="round"/><path d="M12 12l3.4 2.4" stroke="#7a2f1f" stroke-width="1.4" stroke-linecap="round" opacity=".8"/><circle cx="12" cy="12" r="1.3" fill="#7a2f1f"/></g></svg></span><span id="hudClock" class="sr-only">60s to dusk</span></span></div>
     <div class="hud-details" id="hudDetails">
       <div class="hud-divider" aria-hidden="true"></div>
       <div class="hud-vitals" aria-label="Survival" data-i18n-aria="Survival">
@@ -191,6 +196,11 @@
     <h1>MANNA</h1>
     <div class="panel-body">
       <p class="tagline" data-i18n="Forty Years in the Wilderness">Forty Years in the Wilderness</p>
+      <label class="menu-language" for="menuLang"><span data-i18n="Language">Language</span>
+        <select id="menuLang" aria-label="Language" data-i18n-aria="Language">
+          <option value="en" lang="en">English</option><option value="es" lang="es">Español</option><option value="he" lang="he" dir="rtl">עברית</option><option value="ar" lang="ar" dir="rtl">العربية</option>
+        </select>
+      </label>
       <p><span data-i18n="You are">You are</span> <b data-i18n="Moses">Moses</b><span data-i18n=". The Pillar of Cloud goes before the people by day; by night it becomes a Pillar of Fire. Follow it through the wilderness, gather manna, find water, keep the camp alive, and guard the faith of Israel.">. The Pillar of Cloud goes before the people by day; by night it becomes a Pillar of Fire. Follow it through the wilderness, gather manna, find water, keep the camp alive, and guard the faith of Israel.</span></p>
       <p class="center" style="color:var(--dim);font-size:calc(13px * var(--manna-text-scale, 1))" data-i18n="Each month is a turn; twelve months make a year. Reach all eight stations before the fortieth year ends.">Each month is a turn; twelve months make a year. Reach all eight stations before the fortieth year ends.</p>
       <div class="keys">
@@ -628,6 +638,7 @@
     <div class="panel-body">
       <div id="aboutTribeWarning" class="tribe-warning" hidden></div>
       <div class="about-layout">
+        <label class="about-mobile-picker" for="aboutMobileTab"><span data-i18n="Guide and tribes">Guide and tribes</span><select id="aboutMobileTab" aria-label="Guide and tribes" data-i18n-aria="Guide and tribes"></select></label>
         <div class="about-rail" role="tablist" aria-orientation="vertical" aria-label="Guide and tribes" data-i18n-aria="Guide and tribes">
           <button class="about-tab" role="tab" id="aboutTab-journey" aria-controls="aboutPanel-journey" aria-selected="true" tabindex="0" data-about-tab="journey" data-i18n="The Journey">The Journey</button>
           <button class="about-tab" role="tab" id="aboutTab-all" aria-controls="aboutPanel-all" aria-selected="false" tabindex="-1" data-about-tab="all" data-i18n="All tribes">All tribes</button>
@@ -694,7 +705,7 @@
     <div class="panel-body">
       <div class="settings-panel" id="settingsPanel-access" role="tabpanel" aria-label="Accessibility" data-i18n-aria="Accessibility">
         <div class="settings-list">
-          <div class="settings-row"><span><span data-i18n="Language">Language</span><small data-i18n="Reads the wilderness in English or Spanish.">Reads the wilderness in English or Spanish.</small></span><select id="setLang" class="settings-select"><option value="en" data-i18n="English">English</option><option value="es">Español</option></select></div>
+          <div class="settings-row"><span><span data-i18n="Language">Language</span><small data-i18n="Reads the wilderness in English or Spanish.">Reads the wilderness in English or Spanish.</small></span><select id="setLang" class="settings-select"><option value="en" data-i18n="English">English</option><option value="es" lang="es">Español</option><option value="he" lang="he" dir="rtl">עברית</option><option value="ar" lang="ar" dir="rtl">العربية</option></select></div>
           <div class="settings-row"><span><label for="setTextSize" data-i18n="Text size">Text size</label><small data-i18n="Enlarge story, court and management panel text.">Enlarge story, court and management panel text.</small></span><select id="setTextSize" class="settings-select"><option value="100">100%</option><option value="120">120%</option><option value="140">140%</option></select></div>
           <div class="settings-row"><span><label for="setReadAloud" data-i18n="Read aloud">Read aloud</label><small data-i18n="Show a listening button on story, court and journey panels.">Show a listening button on story, court and journey panels.</small></span><button type="button" id="setReadAloud" aria-pressed="false" data-i18n="Off">Off</button></div>
           <div class="settings-row" id="speechSpeedRow"><span><label for="setSpeechSpeed" data-i18n="Speech speed">Speech speed</label><small data-i18n="Use your device’s voice in the selected game language.">Use your device’s voice in the selected game language.</small></span><select id="setSpeechSpeed" class="settings-select"><option value="normal" data-i18n="Normal">Normal</option><option value="slow" data-i18n="Slow">Slow</option></select></div>

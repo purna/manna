@@ -18,10 +18,10 @@ rmSync(target, { recursive: true, force: true });
 cpSync(source, target, { recursive: true });
 
 // Keep the promotional pages and trailer available separately from the game.
-writeFileSync(path.join(target, 'landing.html'), readFileSync(path.join(root, 'index.html'), 'utf8').replaceAll('href="index.html"', 'href="landing.html"'));
-for (const file of ['en.html', 'es.html']) {
+writeFileSync(path.join(target, 'landing.html'), readFileSync(path.join(root, 'index.html'), 'utf8').replaceAll('href="index.html"', 'href="landing.html"').replaceAll(`src="${version}/js/`, 'src="js/'));
+for (const file of ['en.html', 'es.html', 'he.html', 'ar.html']) {
   const html = readFileSync(path.join(root, file), 'utf8')
-    .replaceAll('href="index.html"', 'href="landing.html"')
+    .replaceAll('href="index.html"', 'href="landing.html"').replaceAll(`src="${version}/js/`, 'src="js/')
     .replaceAll(`href="${version}/index.html?`, 'href="index.html?');
   writeFileSync(path.join(target, file), html);
 }

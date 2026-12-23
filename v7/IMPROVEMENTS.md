@@ -73,3 +73,7 @@ See [implementation plan](../docs/IMPLEMENTATION_PLAN.md) for ordered acceptance
 - [ ] Live English/Spanish playthrough of new and migrated saves, including court and muster transitions, compact screens and end-of-campaign.
 - [ ] Refactor remaining `locales/fragments` markup/concatenation call sites to placeholder-based normal translations; do not translate the shared extraction worksheet directly.
 - [ ] Review story-specific names on map and battle dossiers against historical timeline; geography/encounter mechanics remain independent of story.
+
+- Hebrew localization: native-speaker editorial review (especially legal vocabulary, scriptural context, plurals and names), physical mobile RTL testing, and Hebrew device voice verification before marking the translation release-ready. Use the Hebrew text QA page to record corrections.
+
+- Review Arabic prose with a native reader and subject-matter reviewer; verify real Arabic device voice and physical-phone reading comfort before release.

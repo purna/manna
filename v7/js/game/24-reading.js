@@ -16,7 +16,7 @@ const MannaReading = (() => {
     return result;
   }
   function chooseVoice(voices, lang) {
-    const matching = voices.filter(v => v.lang?.toLowerCase().split(/[-_]/)[0] === lang);
+    const matching = voices.filter(v => (v.lang?.toLowerCase().split(/[-_]/)[0] === lang || (lang==='he' && v.lang?.toLowerCase().split(/[-_]/)[0]==='iw')));
     return matching.find(v=>v.localService && v.default) || matching.find(v=>v.localService) ||
       matching.find(v=>v.default) || matching[0] || null;
   }
@@ -110,7 +110,7 @@ const MannaReading = (() => {
     if(active?.button===button){stop();return;}
     stop();errorKey='';errorPanel=panel;
     if(!supported || muted() || !prefs.readAloud || !text)return;
-    const lang=I18N.locale==='es'?'es':'en';
+    const lang=I18N.locale;
     const voices=synth.getVoices?.() || [];
     const voice=chooseVoice(voices,lang);
     if(voices.length && !voice){errorKey='No voice is available for this language.';render();return;}
@@ -123,7 +123,7 @@ const MannaReading = (() => {
       if(!queue.length){stop();return;}
       try {
         utterance=new SpeechSynthesisUtterance(queue.shift());
-        utterance.lang=voice?.lang || (lang==='es'?'es-ES':'en-GB');
+        utterance.lang=voice?.lang || ({es:'es-ES',he:'he-IL',ar:'ar-SA',en:'en-GB'}[lang] || lang);
         if(voice)utterance.voice=voice;
         utterance.rate=prefs.speed==='slow'?.78:1;
         utterance.onend=next;

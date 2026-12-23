@@ -81,3 +81,43 @@ video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #110c08; 
 }
 
 .video-link { margin: 10px 0 0; font-size: 16px; }
+
+@font-face {font-family:MannaHebrew;src:url("fonts/NotoSansHebrew-variable.ttf") format("truetype"),url("v7/fonts/NotoSansHebrew-variable.ttf") format("truetype");font-weight:100 900;font-display:swap}
+html[lang=he] :is(body,body *) {font-family:MannaHebrew,Arial,sans-serif;letter-spacing:normal}
+
+@font-face {font-family:MannaArabic;src:url("fonts/NotoSansArabic-variable.ttf") format("truetype"),url("v7/fonts/NotoSansArabic-variable.ttf") format("truetype");font-weight:100 900;font-display:swap}
+html[lang=ar] :is(body,body *) {font-family:MannaArabic,Arial,sans-serif;letter-spacing:normal}
+
+/* All four languages are equally prominent and use their own script fonts. */
+.language-picker{margin-top:28px;max-width:800px}
+.language-picker h2{font-size:16px;letter-spacing:.06em;margin:0 0 10px}
+.language-choices{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.language-choices a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:88px;padding:10px;border:1px solid #edc06699;border-radius:9px;background:linear-gradient(#49311d,#302015);text-decoration:none;text-align:center;color:var(--gold)}
+.language-choices a:hover,.language-choices a:focus-visible{background:linear-gradient(#674623,#49311d)}
+.language-choices strong{font-size:22px;line-height:1.35}
+.language-choices small{font-size:14px;color:var(--text);line-height:1.45}
+:is(nav,.language-choices) a[lang=he]{font-family:MannaHebrew,Arial,sans-serif}
+:is(nav,.language-choices) a[lang=ar]{font-family:MannaArabic,Arial,sans-serif}
+html[dir=rtl] .brand{font-family:Cinzel,'Manna Cinzel',Georgia,serif;direction:ltr}
+html[lang=ar] h1{line-height:1.3}
+html[lang=he] h1{line-height:1.25}
+@media(max-width:640px){
+  .site-header{flex-wrap:wrap;gap:10px}
+  .site-header nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:100%;gap:6px}
+  .site-header nav a{text-align:center;border:1px solid #edc06444;border-radius:6px;padding:8px 3px;font-size:14px;min-height:44px;display:grid;place-items:center}
+  .site-header nav a[aria-current=page]{border-color:var(--gold);background:#49311d}
+  .language-choices{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+/* Localized, user-initiated social sharing (no remote SDK or tracking). */
+.landing-share{display:flex;align-items:center;flex-wrap:wrap;gap:9px;margin-top:22px}
+.landing-share>a,.landing-share>button{display:inline-flex;justify-content:center;align-items:center;min-height:46px;gap:7px;padding:8px 13px;border:1px solid #edc06688;border-radius:8px;background:#302015;color:#f2e5cc;text-decoration:none;font:inherit;font-size:15px;cursor:pointer}
+.landing-share svg{flex:none;width:20px;height:20px}
+.landing-share>a:hover,.landing-share>button:hover{border-color:#edc066;background:#49311d}
+.landing-share>p{width:100%;font-size:14px;margin:0;overflow-wrap:anywhere}
+.landing-share>p[hidden]{display:none}
+@media(max-width:480px){.landing-share{justify-content:center}.landing-share>a,.landing-share>button{flex:1;min-width:80px;padding:8px 6px;font-size:13px;flex-wrap:wrap}}
+
+.landing-share{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:min(100%,480px)}
+.landing-share>a,.landing-share>button{min-width:0;height:100%;text-align:center;line-height:1.35;overflow-wrap:anywhere}
+.landing-share>p{grid-column:1/-1}

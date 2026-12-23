@@ -7,7 +7,7 @@
   font-size:calc(11.5px * var(--manna-text-scale, 1));color:#cbb894;background:rgba(255,255,255,.035)
 }
 .camp-summary b{color:#f2cc6b;font-family:Cinzel,serif;font-size:calc(13px * var(--manna-text-scale, 1))}
-.camp-columns{display:grid;grid-template-columns:1fr 1fr;gap:12px;text-align:left}
+.camp-columns{display:grid;grid-template-columns:1fr 1fr;gap:12px;text-align:start}
 .camp-block h3,.camp-build-title{
   font-family:Cinzel,serif;font-size:calc(13px * var(--manna-text-scale, 1));letter-spacing:.12em;text-transform:uppercase;
   color:#f2cc6b;text-align:center;margin:0 0 8px
@@ -20,7 +20,7 @@
 .camp-trait i,.camp-store i{width:9px;height:9px;border-radius:50%;flex:none;border:1px solid #0006}
 .camp-trait b,.camp-store b{margin-left:auto;color:#f2cc6b;font-family:Cinzel,serif}
 .camp-build-title{margin-top:16px}
-.camp-workshop{margin-top:18px;padding:16px;border:1px solid #e8b84a44;border-radius:12px;background:#ffffff04;text-align:left}
+.camp-workshop{margin-top:18px;padding:16px;border:1px solid #e8b84a44;border-radius:12px;background:#ffffff04;text-align:start}
 .camp-workshop h3,.camp-build-card h4{margin:0;color:#f2cc6b;font-family:Cinzel,serif}
 .camp-workshop h3{font-size:calc(16px * var(--manna-text-scale, 1));letter-spacing:.04em}
 .camp-workshop-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:4px}
@@ -78,13 +78,13 @@
   .raid-banner{top:calc(env(safe-area-inset-top,0px) + 220px);font-size:calc(11px * var(--manna-text-scale, 1))}
 }
 
-.camp-layout{display:flex;gap:12px;align-items:stretch;text-align:left}
+.camp-layout{display:flex;gap:12px;align-items:stretch;text-align:start}
 .camp-main{flex:1;min-width:0}
 #campTribeRail{max-height:min(52vh,420px)}
 .camp-rail-totals{padding:8px 9px 0;font-size:calc(10px * var(--manna-text-scale, 1));color:#cbb894;line-height:1.5}
 .camp-rail-totals b{color:#f2cc6b}
 .camp-tribe-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:0 0 4px}
-.camp-tribe-card{border:1px solid rgba(232,184,74,.26);border-radius:8px;padding:9px 11px;background:rgba(255,255,255,.03);text-align:left}
+.camp-tribe-card{border:1px solid rgba(232,184,74,.26);border-radius:8px;padding:9px 11px;background:rgba(255,255,255,.03);text-align:start}
 .camp-tribe-head{display:flex;align-items:center;gap:6px}
 .camp-tribe-head i{width:9px;height:9px;border-radius:50%;flex:none;border:1px solid #0006}
 .camp-tribe-head b{font-family:Cinzel,serif;font-size:calc(14px * var(--manna-text-scale, 1));color:#f2cc6b}
@@ -94,9 +94,9 @@
 .camp-tribe-traits{display:flex;flex-wrap:wrap;gap:4px 8px;font-size:calc(10.5px * var(--manna-text-scale, 1));color:#cbb894;margin-top:4px}
 .camp-tribe-traits span{white-space:nowrap}
 .camp-tribe-traits b{font-family:Cinzel,serif;font-size:calc(11px * var(--manna-text-scale, 1));color:#e8dcc4}
-.camp-all-tribes{display:grid;gap:8px;text-align:left;max-height:min(56vh,540px);overflow-y:auto;padding-right:4px}
+.camp-all-tribes{display:grid;gap:8px;text-align:start;max-height:min(56vh,540px);overflow-y:auto;padding-right:4px}
 .camp-tribe-card.sel{border-color:#f2cc6b;background:rgba(242,204,107,.07);box-shadow:0 0 0 1px rgba(242,204,107,.35)}
-.camp-block h4{font-family:Cinzel,serif;font-size:calc(10px * var(--manna-text-scale, 1));letter-spacing:.12em;text-transform:uppercase;color:#cbb894;margin:2px 0 5px;text-align:left}
+.camp-block h4{font-family:Cinzel,serif;font-size:calc(10px * var(--manna-text-scale, 1));letter-spacing:.12em;text-transform:uppercase;color:#cbb894;margin:2px 0 5px;text-align:start}
 .camp-card-cols{margin-top:8px;gap:8px}
 .camp-stores-strip{margin:0 0 8px}
 .camp-stores-strip span{font-size:calc(10.5px * var(--manna-text-scale, 1));padding:4px 7px}
@@ -132,7 +132,7 @@
 
 /* Vitals are always on the survival card; the classes only colour them. */
 .vital{grid-template-columns:64px 1fr 26px}
-.vital-val{font-family:Cinzel,serif;font-size:calc(10.5px * var(--manna-text-scale, 1));color:#cbb894;text-align:right;font-weight:700}
+.vital-val{font-family:Cinzel,serif;font-size:calc(10.5px * var(--manna-text-scale, 1));color:#cbb894;text-align:end;font-weight:700}
 .vital.low .vital-val{color:#f2cc6b}
 .vital.critical span{color:#ff8a6a}
 .vital.critical .vital-val{color:#ff8a6a}
@@ -160,7 +160,7 @@
 .report-summary span{border:1px solid rgba(232,184,74,.3);border-radius:6px;padding:4px 8px;font-size:calc(11px * var(--manna-text-scale, 1));color:#cbb894;background:rgba(255,255,255,.03)}
 .report-summary b{color:#f2cc6b;font-family:Cinzel,serif;font-size:calc(12px * var(--manna-text-scale, 1))}
 .report-annual{font-size:calc(12px * var(--manna-text-scale, 1));color:#f2cc6b;text-align:center;border:1px solid rgba(232,184,74,.28);border-radius:7px;padding:7px 10px;margin:0 0 10px;background:rgba(232,184,74,.05)}
-.report-block{text-align:left;margin:0 0 10px}
+.report-block{text-align:start;margin:0 0 10px}
 .report-block h3{font-family:Cinzel,serif;font-size:calc(13px * var(--manna-text-scale, 1));letter-spacing:.1em;text-transform:uppercase;color:#f2cc6b;margin:0 0 5px}
 .report-block ul{margin:0;padding-left:18px;font-size:calc(12px * var(--manna-text-scale, 1));line-height:1.45;color:#e8dcc4}
 .report-block li{margin:0 0 3px}
@@ -183,7 +183,7 @@
 }
 .report-tab[aria-selected="true"] .tab-count{background:rgba(232,184,74,.24);border-color:rgba(232,184,74,.55);color:#f2cc6b}
 .report-tab.tab-failures[aria-selected="true"]{color:#ffb4a4;border-bottom-color:#e0584a;text-shadow:0 0 12px rgba(224,88,74,.4)}
-.report-panel{display:none;text-align:left;min-height:132px}
+.report-panel{display:none;text-align:start;min-height:132px}
 .report-panel.active{display:block;animation:reportPanelIn .18s ease-out}
 @keyframes reportPanelIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 .report-panel .report-block{margin-bottom:0}
@@ -224,13 +224,13 @@
 .report-offender-actions button.danger{border-color:#e0584a88;color:#ffb4a4}
 .report-offender-actions button.calm{border-color:#7fc4e888;color:#bfe8ff}
 .report-offender-actions button.mercy{border-color:#9dbb7488;color:#d6e8b8}
-.report-result{font-size:calc(10.5px * var(--manna-text-scale, 1));color:#9dbb74;text-align:right;white-space:normal;max-width:160px}
+.report-result{font-size:calc(10.5px * var(--manna-text-scale, 1));color:#9dbb74;text-align:end;white-space:normal;max-width:160px}
 
 /* Raid defense — tribe cards */
 .raid-sheet{max-width:780px}
 .raid-intro{font-size:calc(12.5px * var(--manna-text-scale, 1));line-height:1.5;color:#d8c8ab;margin:0 0 6px}
 .raid-intro b{color:#f2cc6b;font-family:Cinzel,serif}
-.raid-specials{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:12px 0 10px;text-align:left}
+.raid-specials{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:12px 0 10px;text-align:start}
 .raid-specials button{display:flex;flex-direction:column;gap:2px;padding:8px 9px;font-size:calc(11px * var(--manna-text-scale, 1));line-height:1.25}
 .raid-specials button b{font-family:Cinzel,serif;font-size:calc(11.5px * var(--manna-text-scale, 1));color:#f2cc6b}
 .raid-specials button span{font-size:calc(9.5px * var(--manna-text-scale, 1));color:#a8916a}
@@ -240,13 +240,13 @@
 .raid-specials button.primary{padding:9px 10px;font-size:calc(13px * var(--manna-text-scale, 1));margin:0}
 .raid-specials button.primary b{color:#241708}
 .raid-specials button.primary span{color:#4a3413}
-.raid-label{font-family:Cinzel,serif;font-size:calc(10px * var(--manna-text-scale, 1));letter-spacing:.14em;text-transform:uppercase;color:#e8b84a;text-align:left;margin:12px 0 6px}
-.raid-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;text-align:left;max-height:46dvh;overflow:auto;padding:1px 3px 3px 1px}
+.raid-label{font-family:Cinzel,serif;font-size:calc(10px * var(--manna-text-scale, 1));letter-spacing:.14em;text-transform:uppercase;color:#e8b84a;text-align:start;margin:12px 0 6px}
+.raid-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;text-align:start;max-height:46dvh;overflow:auto;padding:1px 3px 3px 1px}
 .raid-card{
   appearance:none;display:flex;flex-direction:column;gap:2px;padding:8px 9px;border-radius:8px;
   border:1px solid rgba(232,184,74,.25);border-left:4px solid var(--tribe,#e8b84a);
   background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(0,0,0,.2));color:#e8dcc4;
-  font-family:inherit;cursor:pointer;text-align:left;transition:background .15s,border-color .15s,transform .15s
+  font-family:inherit;cursor:pointer;text-align:start;transition:background .15s,border-color .15s,transform .15s
 }
 .raid-card:hover:not(:disabled){background:linear-gradient(180deg,rgba(232,184,74,.16),rgba(0,0,0,.18));border-color:rgba(232,184,74,.65);transform:translateY(-1px)}
 .raid-card:disabled{opacity:.42;cursor:not-allowed}
@@ -256,7 +256,7 @@
 .raid-card-chance{font-family:Cinzel,serif;font-size:calc(15px * var(--manna-text-scale, 1));color:#9dbb74}
 .raid-card-chance.low{color:#e0584a}
 .raid-card-chance.mid{color:#e8b84a}
-.raid-card-cost{font-size:calc(9.5px * var(--manna-text-scale, 1));color:#cbb894;text-align:right}
+.raid-card-cost{font-size:calc(9.5px * var(--manna-text-scale, 1));color:#cbb894;text-align:end}
 .raid-card-note{font-size:calc(9px * var(--manna-text-scale, 1));color:#a8916a;line-height:1.25;margin-top:1px}
 .raid-hint{font-size:calc(10.5px * var(--manna-text-scale, 1));color:#cbb894;line-height:1.4;margin:9px 0 0}
 .raid-hint b{color:#f2cc6b}
@@ -276,7 +276,7 @@
 .muster-sheet .modal-actions button{margin:0}
 .muster-quick{display:flex;gap:6px;margin:10px 0 2px}
 .muster-quick button{flex:1;padding:7px 8px;font-size:calc(11px * var(--manna-text-scale, 1))}
-.muster-rows{display:flex;flex-direction:column;gap:5px;max-height:44dvh;overflow-y:auto;padding:2px 3px 4px 1px;text-align:left}
+.muster-rows{display:flex;flex-direction:column;gap:5px;max-height:44dvh;overflow-y:auto;padding:2px 3px 4px 1px;text-align:start}
 .muster-row{
   display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:6px 8px;
   border:1px solid rgba(232,184,74,.16);border-radius:9px;
@@ -293,7 +293,7 @@
   background:rgba(0,0,0,.32);border:1px solid rgba(232,184,74,.32);border-radius:7px;padding:8px 4px
 }
 .mr-step input:focus{outline:none;border-color:rgba(232,184,74,.7)}
-.mr-exempt{font-size:calc(9.5px * var(--manna-text-scale, 1));letter-spacing:.06em;text-transform:uppercase;color:#a8916a;text-align:right}
+.mr-exempt{font-size:calc(9.5px * var(--manna-text-scale, 1));letter-spacing:.06em;text-transform:uppercase;color:#a8916a;text-align:end}
 .modal-actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;align-items:center}
 .modal-actions button{margin:8px 4px 0}
 /* The muster call card in the raid sheet spans the row of tribe cards */
@@ -311,7 +311,7 @@
   .muster-quick button{min-height:44px;font-size:calc(12px * var(--manna-text-scale, 1))}
 }
 
-.event-list{text-align:left;font-size:calc(12.5px * var(--manna-text-scale, 1));line-height:1.55;color:#e8dcc4;padding-left:22px;margin:8px 0 12px}
+.event-list{text-align:start;font-size:calc(12.5px * var(--manna-text-scale, 1));line-height:1.55;color:#e8dcc4;padding-left:22px;margin:8px 0 12px}
 .event-list li{margin:0 0 4px}
 /* Long decrees (the Ten Commandments) read as two tablets: 1–5 left, 6–10
    right, with a gold seam between. Falls to one column on narrow screens. */
@@ -329,8 +329,8 @@
 #viewPanel #btnPan[aria-pressed="true"]{background:#73501e;color:#fff4d2;border-color:#f2cc6b}
 #c.pan-mode{cursor:grab}
 #c.pan-mode:active{cursor:grabbing}
-.defend-tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:8px;text-align:left}
-.defend-tools button{display:grid;gap:4px;text-align:left;padding:9px 12px}
+.defend-tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:8px;text-align:start}
+.defend-tools button{display:grid;gap:4px;text-align:start;padding:9px 12px}
 .defend-tools b{font-family:Cinzel,serif;color:#f2cc6b}
 .defend-tools span,#defendSummary{color:#e8dcc4;line-height:1.4}
 .defend-tools button[aria-pressed="true"]{border-color:#f2cc6b;background:#553c1c}
@@ -434,7 +434,7 @@
 #eventOverlay .event-list h3{color:#edc575;margin:12px 0 8px}
 #eventOverlay .event-list p{margin:8px 0;line-height:1.55}
 .story-choice-grid{display:grid;gap:8px}
-.story-option{width:100%;text-align:left;padding:14px;border:1px solid #957139;border-radius:9px;background:#251b12;color:#efdfbf}
+.story-option{width:100%;text-align:start;padding:14px;border:1px solid #957139;border-radius:9px;background:#251b12;color:#efdfbf}
 .story-option.selected{border-color:#e8b84a;background:#493419;box-shadow:inset 3px 0 #e8b84a}
 .story-option:focus-visible,#eventChoices button:focus-visible{outline:2px solid #f3ce7e;outline-offset:3px}
 .story-effects{display:flex;flex-wrap:wrap;gap:8px}
@@ -458,7 +458,7 @@
 #eventTitle .story-icon{margin-right:.4em}
 
 /* Readable long-form story cards, with scrolling body and fixed decision footer. */
-#eventText{text-align:left;line-height:1.65;margin:10px 0 17px;color:#efdfbf;white-space:pre-line}
+#eventText{text-align:start;line-height:1.65;margin:10px 0 17px;color:#efdfbf;white-space:pre-line}
 #eventText[hidden]{display:none}
 #eventOverlay .sheet > .kicker{line-height:1.5;overflow-wrap:anywhere}
 #eventOverlay .event-list{margin-top:0}
@@ -471,14 +471,14 @@
 /* Practical story choices present their benefit and cost before confirmation. */
 .story-choice-tradeoff{display:block;margin-top:6px;color:#cbb894;font-size:calc(12px * var(--manna-text-scale,1));line-height:1.4;font-weight:400;letter-spacing:0;text-transform:none}
 .story-option.selected .story-choice-tradeoff{color:#f0dfbd}
-.story-choice-consequence{margin:12px 0 16px;padding:12px 14px;border-left:3px solid #d2aa57;border-radius:0 8px 8px 0;background:#e8b84a0c;text-align:left;line-height:1.55;overflow-wrap:anywhere}
+.story-choice-consequence{margin:12px 0 16px;padding:12px 14px;border-left:3px solid #d2aa57;border-radius:0 8px 8px 0;background:#e8b84a0c;text-align:start;line-height:1.55;overflow-wrap:anywhere}
 #eventOverlay .story-choice-consequence h3{margin:0 0 6px;color:#efc772}
 #eventOverlay .story-choice-consequence p{margin:0 0 8px}
 #eventOverlay .story-choice-consequence p:last-child{margin-bottom:0}
 
 /* Outcome report: patterned after the resource dashboard, without changing
    the separate raid briefing's scout cards. Zero outcomes remain readable. */
-.raid-result-banner{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid #c8a56a66;border-radius:10px;background:#38291b;text-align:left}
+.raid-result-banner{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid #c8a56a66;border-radius:10px;background:#38291b;text-align:start}
 .raid-result-banner .raid-metric-icon{width:42px;height:42px;background:#120c0766;border-radius:8px;padding:5px}
 .raid-result-banner b{display:block;font-size:calc(17px * var(--manna-text-scale,1));line-height:1.25}
 .raid-result-subtitle{display:block;color:#ddc9a4;margin-top:4px;font-size:calc(12px * var(--manna-text-scale,1));line-height:1.4}
@@ -494,7 +494,7 @@
 #raidScout .raid-outcome-metric{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;min-width:0;padding:6px 7px;border:1px solid #e8b84a24;border-radius:6px;background:#120c0755}
 #raidScout .raid-outcome-metric dt{display:flex;align-items:center;gap:6px;min-width:0;color:#e7d8bb;font-size:calc(12px * var(--manna-text-scale,1));line-height:1.3}
 #raidScout .raid-outcome-metric dt>span:last-child{min-width:0;overflow-wrap:break-word}
-#raidScout .raid-outcome-metric dd{color:#f2cc6b;font-size:calc(20px * var(--manna-text-scale,1));font-variant-numeric:tabular-nums;font-weight:700;line-height:1.15;margin:0;text-align:right}
+#raidScout .raid-outcome-metric dd{color:#f2cc6b;font-size:calc(20px * var(--manna-text-scale,1));font-variant-numeric:tabular-nums;font-weight:700;line-height:1.15;margin:0;text-align:end}
 #raidScout .raid-outcome-metric.zero dd{color:#a99779;font-weight:400}
 #raidScout .raid-outcome-metric.zero .raid-metric-icon{opacity:.65}
 #raidScout .raid-outcome-group.loss .changed,#raidScout .raid-outcome-group.damage .changed{border-color:#d46b5e88;background:#572c2255}
@@ -513,14 +513,14 @@
 #campOverview #campTribeRail{position:sticky;top:0;max-height:max(180px,calc(100dvh - 260px));overflow-y:auto;align-self:flex-start;scrollbar-width:thin;scrollbar-color:#e8b84a55 transparent}
 #campTribeRail .rail-item:focus-visible{outline:2px solid #ffe097;outline-offset:-2px}
 #campOverview #campSummary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0 0 9px}
-#campSummary .camp-stat{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto;gap:2px 5px;min-width:0;align-content:center;padding:6px 7px;text-align:left;border-radius:7px}
+#campSummary .camp-stat{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto;gap:2px 5px;min-width:0;align-content:center;padding:6px 7px;text-align:start;border-radius:7px}
 #campSummary .camp-stat-icon{grid-column:1;grid-row:1/3;width:20px;height:20px;align-self:center}
 #campSummary .camp-stat-icon svg{display:block;width:100%;height:100%}
 #campSummary small{font-size:calc(10px * var(--manna-text-scale,1));line-height:1.2;color:#cbb894;min-width:0;overflow-wrap:break-word}
 #campSummary b{font-size:calc(13px * var(--manna-text-scale,1));line-height:1.2;min-width:0;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
 #campOverview .camp-overview-actions{margin:0 0 12px;justify-content:stretch}
 #campOverview .camp-overview-actions button{width:100%;max-width:none;padding:8px 12px}
-#campOverview .camp-build-title{text-align:left}
+#campOverview .camp-build-title{text-align:start}
 #campOverview .camp-stores-strip{justify-content:flex-start;gap:5px}
 #campOverview .camp-stores-strip span{min-width:0;white-space:normal;overflow-wrap:break-word}
 .camp-mobile-tribe{display:none}
@@ -529,7 +529,7 @@
   #campOverview .camp-layout{display:flex;flex-direction:column;align-items:stretch;gap:8px}
   #campOverview .camp-main{width:100%;min-width:0}
   #campOverview #campSummary{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .camp-mobile-tribe{display:grid;gap:4px;text-align:left;color:#f2cc6b;font-size:calc(12px * var(--manna-text-scale,1))}
+  .camp-mobile-tribe{display:grid;gap:4px;text-align:start;color:#f2cc6b;font-size:calc(12px * var(--manna-text-scale,1))}
   .camp-mobile-tribe select{width:100%;min-width:0;min-height:44px;border:1px solid #e8b84a88;border-radius:7px;background:#362619;color:#f7e8bf;font:inherit;padding:7px 9px}
   #campOverview .camp-tribe-head{flex-wrap:wrap}
   #campOverview .camp-tribe-head span{white-space:normal}
@@ -562,7 +562,7 @@
 #battleActions button.primary .council-icon{filter:brightness(.65)}
 #battleHint{display:grid;gap:6px;margin-top:10px}
 #battleHint[hidden]{display:none}
-.council-guidance{display:flex;align-items:flex-start;gap:7px;text-align:left;padding:8px 10px;border:1px solid #c8a56a44;border-radius:7px;line-height:1.4;color:#d8c8ab;background:#120c0733;font-size:calc(12px * var(--manna-text-scale,1))}
+.council-guidance{display:flex;align-items:flex-start;gap:7px;text-align:start;padding:8px 10px;border:1px solid #c8a56a44;border-radius:7px;line-height:1.4;color:#d8c8ab;background:#120c0733;font-size:calc(12px * var(--manna-text-scale,1))}
 .council-guidance.attention{border-color:#e8b84a88;color:#ffe097;background:#4a351c66}
 .council-guidance.danger{border-color:#e0584a88;color:#ffb7a7;background:#4c251d88}
 @media(max-width:560px){#battleStats{grid-template-columns:minmax(0,1fr)}#battleStats .council-stat{padding:8px 10px}#battleActions{grid-template-columns:minmax(0,1fr)}.council-reward{flex-direction:column;align-items:flex-start;gap:3px}}

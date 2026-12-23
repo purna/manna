@@ -2,18 +2,28 @@
    No social-network SDK or trackers; links open only on user selection. */
 (function(){
   const root='https://purna.github.io/manna/';
-  const title='MANNA — Forty Years in the Wilderness';
+  const copy={
+    en:{title:'MANNA — Forty Years in the Wilderness',text:'Lead the twelve tribes, build the camp and survive the wilderness. Play MANNA free.',share:'Share game',facebook:'Share on Facebook',twitter:'Share on X',copied:'Game link copied.',fallback:'Copy the link below.'},
+    es:{title:'MANNA — Cuarenta años en el desierto',text:'Guía a las doce tribus, construye el campamento y sobrevive en el desierto. Juega gratis a MANNA.',share:'Compartir juego',facebook:'Compartir en Facebook',twitter:'Compartir en X',copied:'Enlace del juego copiado.',fallback:'Copia el enlace de abajo.'},
+    he:{title:'MANNA — ארבעים שנה במדבר',text:'הנהיגו את שנים עשר השבטים, בנו את המחנה ושרדו במדבר. שחקו ב-MANNA בחינם.',share:'שיתוף המשחק',facebook:'שיתוף בפייסבוק',twitter:'שיתוף ב-X',copied:'קישור המשחק הועתק.',fallback:'העתיקו את הקישור שלהלן.'},
+    ar:{title:'MANNA — أربعون سنة في البرية',text:'قد الأسباط الاثني عشر، وابنِ المحلّة، وابقَ على قيد الحياة في البرية. العب MANNA مجانًا.',share:'مشاركة اللعبة',facebook:'مشاركة على فيسبوك',twitter:'مشاركة على إكس',copied:'تم نسخ رابط اللعبة.',fallback:'انسخ الرابط أدناه.'}
+  };
+  const language=()=>{const l=typeof I18N!=='undefined'?I18N.locale:document.documentElement?.lang;return Object.hasOwn(copy,l)?l:'en';};
+  // Use crawler-visible pages, not a query string on the English game shell.
+  const urlFor=(mobile,lang=language())=>root+(mobile?(lang==='en'?'share-portrait.html':'share-portrait-'+lang+'.html'):lang+'.html');
   const portrait=()=>window.matchMedia?.('(max-width:700px) and (orientation:portrait)').matches===true;
-  const shareUrl=()=>root+(portrait()?'share-portrait.html':'');
+  const shareUrl=()=>urlFor(portrait());
   const all=sel=>[...document.querySelectorAll(sel)];
   let deferredInstall=null;
   const mobileStandalone=()=>navigator.standalone===true||window.matchMedia?.('(display-mode:standalone)').matches||window.matchMedia?.('(display-mode:fullscreen)').matches;
   const installSupported=()=>['https:','http:'].includes(location.protocol)&&window.isSecureContext&&!mobileStandalone();
-  const translate=key=>typeof t==='function'?t(key):key;
+  const translate=key=>key==='Game link copied.'?copy[language()].copied:key==='Copy the link below.'?copy[language()].fallback:typeof t==='function'?t(key):key;
   function syncLinks(){
-    const u=encodeURIComponent(shareUrl());
-    all('[data-manna-facebook]').forEach(a=>a.href='https://www.facebook.com/sharer/sharer.php?u='+u);
-    all('[data-manna-twitter]').forEach(a=>a.href='https://twitter.com/intent/tweet?url='+u+'&text='+encodeURIComponent(title));
+    const c=copy[language()],u=encodeURIComponent(shareUrl());
+    const label=(el,text)=>{el.setAttribute('aria-label',text);el.title=text;};
+    all('[data-manna-share]').forEach(b=>label(b,c.share));
+    all('[data-manna-facebook]').forEach(a=>{a.href='https://www.facebook.com/sharer/sharer.php?u='+u;label(a,c.facebook);});
+    all('[data-manna-twitter]').forEach(a=>{a.href='https://twitter.com/intent/tweet?url='+u+'&text='+encodeURIComponent(c.title+'. '+c.text);label(a,c.twitter);});
     all('[data-manna-install]').forEach(b=>b.hidden=!installSupported());
   }
   function status(button,key,link){
@@ -24,9 +34,9 @@
     out.hidden=false;
   }
   all('[data-manna-share]').forEach(button=>button.addEventListener('click',async()=>{
-    const url=shareUrl();
+    const url=shareUrl(),c=copy[language()];
     if(navigator.share){
-      try{await navigator.share({title,url});return;}catch(err){if(err?.name==='AbortError')return;}
+      try{await navigator.share({title:c.title,text:c.text,url});return;}catch(err){if(err?.name==='AbortError')return;}
     }
     try{await navigator.clipboard.writeText(url);status(button,'Game link copied.');}
     catch(_){status(button,'Copy the link below.',url);}
@@ -44,5 +54,6 @@
   window.addEventListener('resize',syncLinks);
   window.addEventListener('orientationchange',syncLinks);
   syncLinks();
-  window.MannaPublicShare=Object.freeze({urlFor:n=>root+(n?'share-portrait.html':'')});
+  if(typeof I18N!=='undefined'){I18N.ready.then(syncLinks);I18N.onChange(()=>{syncLinks();all('[data-manna-platform-status]').forEach(el=>{el.hidden=true;el.textContent='';});});}
+  window.MannaPublicShare=Object.freeze({urlFor});
 })();

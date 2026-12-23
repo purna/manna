@@ -38,7 +38,7 @@
 
     const CSS = `
 .cgw-root,.cgw-actions{--cgw-gold:#e8b84a;--cgw-dim:#cbb894;--cgw-ink:#f6e9d0;--cgw-sage:#9dbb74;--cgw-red:#e05a4a;--cgw-line:rgba(232,184,74,.34)}
-.cgw-root{height:100%;display:flex;flex-direction:column;text-align:left;color:var(--cgw-ink);
+.cgw-root{height:100%;display:flex;flex-direction:column;text-align:start;color:var(--cgw-ink);
   font-family:'EB Garamond','Cormorant Garamond',Georgia,serif;-webkit-font-smoothing:antialiased}
 .cgw-root *{box-sizing:border-box}
 .cgw-bar{flex:0 0 auto;display:flex;align-items:center;gap:10px;padding:2px 0 8px;flex-wrap:wrap}
@@ -63,10 +63,10 @@
 .cgw-rail span.is-done{color:var(--cgw-sage)}
 .cgw-rail span.can-go{cursor:pointer}
 .cgw-rail span.can-go:hover{border-color:var(--cgw-line);background:rgba(232,184,74,.16)}
-.cgw-guide{flex:none;margin:0 0 8px;padding:7px 10px;border-left:3px solid var(--cgw-gold);background:#e8b84a14;color:var(--cgw-ink);font-size:calc(13px * var(--manna-text-scale, 1))}
+.cgw-guide{flex:none;margin:0 0 8px;padding:7px 10px;border-inline-start:3px solid var(--cgw-gold);background:#e8b84a14;color:var(--cgw-ink);font-size:calc(13px * var(--manna-text-scale, 1))}
 .cgw-root .cgw-disclosure{margin:8px 0;color:var(--cgw-dim)}
 .cgw-root .cgw-disclosure summary{cursor:pointer;color:var(--cgw-gold)}
-.cgw-register-list{max-height:14rem;overflow:auto;padding-left:24px;font-size:calc(12.5px * var(--manna-text-scale, 1))}
+.cgw-register-list{max-height:14rem;overflow:auto;padding-inline-start:24px;font-size:calc(12.5px * var(--manna-text-scale, 1))}
 .cgw-register-list li{margin:3px 0}
 .cgw-register-search{padding:4px 8px;background:#2b1d12;color:var(--cgw-ink);border:1px solid var(--cgw-line);border-radius:6px}
 .cgw-ruling-label{margin:12px 0 0;color:var(--cgw-gold);font-family:Cinzel,serif;font-size:calc(13px * var(--manna-text-scale, 1))}
@@ -88,7 +88,7 @@
 .cgw-timer.urgent{color:var(--cgw-red)}
 .cgw-options{display:grid;grid-template-columns:1fr;gap:7px;margin:9px 0}
 @media (min-width:700px){ .cgw-options{grid-template-columns:1fr 1fr} }
-.cgw-root .cgw-opt{display:flex;gap:8px;align-items:flex-start;text-align:left;width:100%;background:rgba(0,0,0,.25);
+.cgw-root .cgw-opt{display:flex;gap:8px;align-items:flex-start;text-align:start;width:100%;background:rgba(0,0,0,.25);
   border:1px solid var(--cgw-line);border-radius:10px;padding:7px 10px;color:var(--cgw-ink);font-family:inherit;
   font-size:calc(13.5px * var(--manna-text-scale, 1));letter-spacing:0;font-weight:400;line-height:1.35;text-transform:none}
 .cgw-opt > span:last-child{font-weight:700}
@@ -149,7 +149,7 @@
 .cgw-s-case .pill{font-family:Cinzel,serif;font-size:calc(10.5px * var(--manna-text-scale, 1));letter-spacing:.1em;text-transform:uppercase;padding:3px 11px;border-radius:999px;border:1px solid;white-space:nowrap}
 .cgw-s-case .pill.ok{color:var(--cgw-sage);border-color:rgba(157,187,116,.55);background:rgba(157,187,116,.1)}
 .cgw-s-case .pill.bad{color:var(--cgw-red);border-color:rgba(224,90,74,.55);background:rgba(224,90,74,.1)}
-.cgw-s-case .d{font-weight:700;min-width:40px;text-align:right}
+.cgw-s-case .d{font-weight:700;min-width:40px;text-align:end}
 .cgw-up{color:var(--cgw-sage);font-weight:700} .cgw-down{color:var(--cgw-red);font-weight:700}
 .cgw-stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin:10px 0}
 .cgw-stat{border:1px solid var(--cgw-line);border-radius:10px;padding:8px 10px;text-align:center;background:rgba(0,0,0,.28)}
@@ -324,7 +324,7 @@
           ? `Showing 30 of ${matches.length} entries. Narrow the search to see more.`
           : `${matches.length} entries`;
         $('p-register-list').innerHTML = matches.slice(0,30).map(law =>
-          `<li value="${law.number}"><b>${esc(CG.Locale?.reference(law.reading || law.reference) || law.reading || law.reference)}</b>${law.reading && law.reading !== law.reference ? ' · <small><span>' + esc(translate('Index reference:')) + '</span> ' + esc(CG.Locale?.reference(law.reference) || law.reference) + '</small>' : ''}${law.excerpt ? ' · ' + esc(CG.Locale?.scripture(law) || law.excerpt) + ' (' + (CG.Locale?.scriptureEdition(law) || 'KJV') + ')' : ' · <span>No source excerpt available.</span>'}<br><small>${law.examples.length} ${esc(translate('practice variants'))}</small></li>`
+          `<li value="${law.number}"><b>${esc(CG.Locale?.scriptureReference(law) || law.reading || law.reference)}</b>${law.reading && law.reading !== law.reference ? ' · <small><span>' + esc(translate('Index reference:')) + '</span> ' + esc(CG.Locale?.reference(law.reference) || law.reference) + '</small>' : ''}${law.excerpt ? ' · ' + esc(CG.Locale?.scripture(law) || law.excerpt) + ' (' + (CG.Locale?.scriptureEdition(law) || 'KJV') + ')' : ' · <span>No source excerpt available.</span>'}<br><small>${law.examples.length} ${esc(translate('practice variants'))}</small></li>`
         ).join('');
       };
       register.addEventListener('toggle', () => { if (register.open) renderRegister(); });
@@ -343,10 +343,10 @@
       }
       $('continue').classList.add('is-hidden');
     }
-    let legacyCase = false;
+    let legacyCase = null;
     const localize = () => {
       const note = $('p-language-note');
-      if (note) note.classList.toggle('is-hidden', !legacyCase || CG.Locale?.language() !== 'es');
+      if (note) note.classList.toggle('is-hidden', !legacyCase || CG.Locale?.language() === 'en' || CG.Locale?.registerCase(legacyCase));
       CG.Locale?.localizeTree(root);
       if (footer) CG.Locale?.localizeTree(footer);
     };
@@ -512,7 +512,8 @@
         hud();
         const s = engine.state.session; if (!s) return;
         const c = engine.currentCase(), u = engine.cur();
-        legacyCase = !/^(mitzvah-|torah-)/.test(c.templateId) && !CG.Locale?.registerCase(c);
+        legacyCase = !/^(mitzvah-|torah-)/.test(c.templateId) ? c : null;
+        if (legacyCase) CG.Locale?.registerCase(c);
         $('p-kicker').textContent = `Petition ${s.index + 1} of ${s.cases.length} · Year ${s.calendar.year}, Month ${s.calendar.month} · ${TIER[c.tier]}`;
         $('p-title').textContent = c.title;
         $('p-cat').textContent = c.category;

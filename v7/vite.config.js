@@ -7,7 +7,7 @@ export default defineConfig({
   cacheDir: '.vite-cache',
   resolve: { alias: { 'three/examples/jsm/shaders/VignetteShader.js': fileURLToPath(new URL('./js/libs/shaders/VignetteShader.js', import.meta.url)) } },
   plugins: [{ name: 'copy-game-assets', closeBundle() {
-    for (const path of ['assets/audio', 'assets/graphics', 'assets/maps', 'assets/social', 'assets/icons', 'assets/game-models', 'fonts', 'css', 'js/game', 'js/lore', 'js/i18n.js', 'locales', 'js/tribes.json', 'js/iso-core.js', 'js/siege.js', 'js/weekly.js', 'js/location-map.js', 'js/location-map.json', 'js/terrain-scene.js', 'js/location-terrain-scenes.js', 'js/locations-route.js', 'js/journey-geography.js', 'js/electricBorder.js', 'city-gate', 'plugins/howler.min.js', 'plugins/stats.module.js', 'plugins/three.min.js', 'plugins/chart.umd.js', 'plugins/localforage.min.js', 'plugins/gsap.min.js', 'favicon.ico', 'favicon.svg', 'apple-touch-icon.png', 'og-card.png', 'manifest.webmanifest', 'share-portrait.html', 'robots.txt', 'sitemap.xml', 'sw.js']) {
+    for (const path of ['assets/audio', 'assets/graphics', 'assets/maps', 'assets/social', 'assets/icons', 'assets/game-models', 'fonts', 'css', 'js/game', 'js/lore', 'js/i18n.js', 'locales', 'js/tribes.json', 'js/iso-core.js', 'js/siege.js', 'js/weekly.js', 'js/location-map.js', 'js/location-map.json', 'js/terrain-scene.js', 'js/location-terrain-scenes.js', 'js/locations-route.js', 'js/journey-geography.js', 'js/electricBorder.js', 'city-gate', 'plugins/howler.min.js', 'plugins/stats.module.js', 'plugins/three.min.js', 'plugins/chart.umd.js', 'plugins/localforage.min.js', 'plugins/gsap.min.js', 'favicon.ico', 'favicon.svg', 'apple-touch-icon.png', 'og-card.png', 'manifest.webmanifest', 'share-portrait.html', 'share-portrait-es.html', 'share-portrait-he.html', 'share-portrait-ar.html', 'robots.txt', 'sitemap.xml', 'sw.js']) {
       mkdirSync('dist/' + path.substring(0, path.lastIndexOf('/') + 1), { recursive: true });
       cpSync(path, 'dist/' + path, { recursive: true });
     }
@@ -18,7 +18,7 @@ export default defineConfig({
     // meaning of its relative icon URLs, start URL and install scope.
     const html = readFileSync(indexPath, 'utf8').replace(/<link\b[^>]*\brel="manifest"[^>]*>/,'<link rel="manifest" href="manifest.webmanifest">');
     const classicScripts=/(<script\b[^>]*?\bsrc=")((?:\.\/)?(?:js|plugins|city-gate)\/[^"?]+\.js)(")/g;
-    // Cache the complete game runtime (including both languages, models,
+    // Cache the complete game runtime (including all languages, models,
     // maps, audio, icons and hashed bundles) at first successful install.
     // Promo video and landing pages are copied afterwards and intentionally
     // excluded: they are not required for offline gameplay.

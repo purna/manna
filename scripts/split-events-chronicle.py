@@ -9,7 +9,7 @@ Instead of one big locales/events/<lang>.json, write:
 
 Each event belongs to the year of its `day` in STORY_SEQUENCE
 (12 months x 7 game days per year). All 40 year files are emitted;
-every year includes a bilingual planning summary and narrative geography.
+every year includes a translated planning summary and narrative geography.
 Regenerate after editing the events catalogues:  python3 scripts/split-events-chronicle.py
 """
 import json, re, pathlib, collections
@@ -17,7 +17,8 @@ import json, re, pathlib, collections
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 GAME = ROOT / json.loads((ROOT / 'scripts/game-version.json').read_text())['version']
 DATA = GAME / 'js/game/00-story-data.js'
-LANGS = ['en', 'es']
+LANGS = [lang for lang in json.loads((GAME / 'locales/locales.json').read_text())
+         if (GAME / f'locales/events/{lang}.json').is_file()]
 # Match the actual game calendar, not an ordinary 360-day calendar.
 BOOT = GAME / 'js/game/01-boot-core.js'
 def calendar_constant(name):

@@ -49,8 +49,9 @@ t('{name} approaches from the {dir}!', { name: 'Amalek', dir: 'north' });
 ## Languages
 
 - `en` — English (source).
-- `es` — Español (values translated; keys stay English). Select with
-  `localStorage.setItem('manna-locale', 'es')` or a Settings language picker.
+- `es` — Español (values translated; keys stay English).
+- `he` — עברית (Hebrew localization draft; right-to-left, locale code he). Runtime reads the same stable English keys, including court data and yearly narrative. Use the Settings language picker or `?lang=he`.
+- Missing localized strings fall back to English. Direct Hebrew Scripture excerpts use the original Hebrew source, not a translation of the KJV.
 
 ## Adding a language
 
@@ -110,3 +111,7 @@ a locale switch, when needed).
   the gameplay registry.
 - Do not put event prose inside `locales/fragments`. That folder remains the
   locale-independent extraction/refactoring worksheet described above.
+
+Hebrew review: `examples/text-qa-he.html`. The Hebrew source files and yearly story catalogues are reviewable independently from English and Spanish.
+
+Arabic (`ar`) is the fourth locale. See `ar/README.md` for source and review limitations; `examples/text-qa-ar.html` is the offline Arabic text reviewer.

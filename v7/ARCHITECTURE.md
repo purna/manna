@@ -146,3 +146,9 @@ story health effects. Both event languages are under `locales/events/`; the
 normal Vite asset copy and revision hashing include them. Legacy flags are
 preserved, earlier missed events become read-only recaps, and no historical
 reward or penalty is replayed.
+
+### Hebrew reading direction
+
+The locale registry adds `he` with direction `rtl`. `js/i18n.js` sets both HTML language and direction on startup/switch; `css/hebrew.css` supplies the bundled Noto Sans Hebrew font and handles directional controls. Geographic canvas coordinates, compass directions and key assignments are not mirrored. The City Gate display adapter keeps independent per-locale dictionaries and reconstructed case text, leaving saved decisions, IDs and scoring unchanged. Hebrew Bible references may use different verse numbering; the locale keeps a per-law reference map for displayed Hebrew excerpts.
+
+Arabic (`ar`) reuses the RTL layout and has a bundled Noto Sans Arabic font. The court adapter initializes independent locale dictionaries, including the Arabic Bible excerpt/reference records. Language changes affect rendered text and reading direction only, not campaign state, game controls or map coordinates.

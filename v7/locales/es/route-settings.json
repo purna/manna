@@ -53,5 +53,8 @@
   "Fit whole route": "Ver toda la ruta",
   "Select a region": "Selecciona una región",
   "Select a marker": "Selecciona un marcador",
-  "{a} of {b} campaign landmarks reached": "{a} de {b} hitos de la campaña alcanzados"
+  "{a} of {b} campaign landmarks reached": "{a} de {b} hitos de la campaña alcanzados",
+  "Red Sea": "Mar Rojo",
+  "Jordan River": "Río Jordán",
+  "Illustrative route with modern coastlines from Natural Earth. Game progress is unchanged.": "Ruta ilustrativa con costas modernas de Natural Earth. El progreso del juego no cambia."
 }

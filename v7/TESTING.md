@@ -229,3 +229,7 @@ The route reference displays all 42 atlas locations for both hypotheses and keep
 ### Battle deployment readability
 
 Real WebGL Chromium on a sampled coastal battlefield verified all six attack roster previews have transparent corner pixels and non-black model colours. Gold entry cells, green hover and invalid selection were verified through real pointer input; only a valid slot consumed points and the occupied tile ceased to be available. The guide remained visible with orders hidden and fit a 390×844 viewport.
+
+### Natural Earth journey geography
+
+Embedded 41 region-clipped land polygons, three lake polygons and five Nile/Jordan river lines. The source is the public-domain Natural Earth 1:50m physical-vector dataset; modern reservoirs and borders are not included. Verified the local compiled map in desktop and mobile Chromium with all 42 pins, route switching, hover, zoom, pan, reset and no horizontal overflow. Both geographical hypotheses still use the existing atlas coordinates.

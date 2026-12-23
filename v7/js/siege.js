@@ -17,7 +17,7 @@ let opts = null, onEnd = null, ended = false, running = false, raf = 0;
 #siegeOverlay.open{display:block}
 #sgStage{position:absolute;inset:0 var(--sg-panel) 0 0}
 #sgStage canvas{display:block;touch-action:none}
-#sgDeployGuide{position:absolute;top:12px;left:12px;z-index:3;pointer-events:none;display:grid;grid-template-columns:36px minmax(0,1fr);gap:8px;align-items:center;width:max-content;max-width:min(420px,calc(100% - 150px));padding:10px 14px;border:1px solid #ecc477;border-radius:10px;background:#302012f2;color:#f7e6c4;box-shadow:0 4px 15px #38251366;font-size:14px;line-height:1.25}
+#sgDeployGuide{position:absolute;top:12px;left:12px;z-index:3;pointer-events:none;display:grid;grid-template-columns:36px minmax(0,1fr);gap:8px;align-items:center;width:max-content;max-width:min(420px,calc(100% - 206px));padding:10px 14px;border:1px solid #ecc477;border-radius:10px;background:#302012f2;color:#f7e6c4;box-shadow:0 4px 15px #38251366;font-size:14px;line-height:1.25}
 #sgDeployGuide[hidden]{display:none}
 #sgDeployGuide svg{width:34px;height:34px;color:#ffe09b}
 #sgDeployGuide b{display:block;font:700 13px Cinzel,Georgia,serif;color:#ffda88;margin-bottom:3px}
@@ -42,6 +42,7 @@ let opts = null, onEnd = null, ended = false, running = false, raf = 0;
 #siegeOverlay .bar{height:6px;background:#503820;border-radius:4px;overflow:hidden;margin:4px 0}
 #siegeOverlay .bar i{display:block;height:100%;background:#d7a84b}
 #sgHud{position:absolute;z-index:2;left:62px;right:12px;bottom:14px;max-width:500px;pointer-events:none;color:#fff1d4;text-shadow:0 1px 3px #000;font-size:14px}
+#sgStatusRow{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
 #sgStat{display:inline-block;padding:4px 9px;background:#251910eb;border:1px solid #9e783d;border-radius:6px;font-variant-numeric:tabular-nums}
 #sgLog{margin:5px 0 0;padding:5px 9px;list-style:none;background:#251910d9;border-radius:6px}
 #sgLog:empty{display:none}
@@ -67,13 +68,20 @@ let opts = null, onEnd = null, ended = false, running = false, raf = 0;
 #siegeOverlay #pn small{display:block;color:#d9c5a2;margin-top:5px}
 #siegeOverlay #bn,#siegeOverlay #toast{position:absolute;top:12px;left:12px;padding:8px 12px;border:1px solid #8d6b39;border-radius:8px;display:none;color:#fff0ce;background:#382517;z-index:5;max-width:min(460px,65vw);pointer-events:none}
 #siegeOverlay #toast{top:55px}
-#siegeOverlay #wd{position:absolute;left:12px;bottom:14px;z-index:3;cursor:help}
-#siegeOverlay #wda{display:grid;place-items:center}
-#siegeOverlay #wdt{display:none}
-#siegeOverlay #pt[hidden]{display:none}
-#siegeOverlay #pt{position:absolute;right:calc(var(--sg-panel) + 12px);top:12px;z-index:4}
-#siegeOverlay #cb{right:auto;left:12px;bottom:64px;z-index:3}
+/* Only navigation belongs on the battlefield rail. Wind is information,
+   not a control; sound is a compact companion to the orders toggle. */
+#siegeOverlay #wd{position:static;display:inline-flex;align-items:center;gap:5px;width:auto;height:auto;max-width:100%;padding:4px 7px;border:1px solid #9e783d;border-radius:6px;background:#251910eb;color:#ecd6ad;box-shadow:none;cursor:default;font:inherit;line-height:1.15}
+#siegeOverlay #wda{display:grid;place-items:center;flex:none}
+#siegeOverlay #wda svg{width:15px;height:15px}
+#siegeOverlay #wdt{display:inline;overflow-wrap:anywhere}
+#siegeOverlay #pt[hidden],#siegeOverlay #cb button[hidden]{display:none}
+#siegeOverlay #sgTopTools{position:absolute;right:calc(var(--sg-panel) + 12px);top:12px;z-index:4;display:flex;align-items:center;gap:6px}
+#siegeOverlay #sgTopTools #mt{width:34px;height:34px;padding:6px;display:grid;place-items:center;background:#382517;border:1px solid #8d6b39;border-radius:8px;color:#f2cc6b;cursor:pointer}
+#siegeOverlay #sgTopTools #mt:hover{border-color:#e8b84a;background:#513719}
+#siegeOverlay #sgTopTools #mt svg{width:19px;height:19px}
+#siegeOverlay #cb{right:auto;left:12px;bottom:14px;z-index:3}
 #siegeOverlay .sg-view-control[aria-pressed="false"]{background:linear-gradient(135deg,#ddc694,#b59560);color:#624927}
+#siegeOverlay #sgTopTools #mt[aria-pressed="false"]{color:#bfa888;background:#2d2016}
 #mt[aria-pressed="true"] .sg-muted,#mt[aria-pressed="false"] .sg-audible{display:none}
 #siegeOverlay .sg-roster{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:8px}
 #siegeOverlay .sg-unit{display:grid;justify-items:center;gap:3px;text-align:center;padding:5px;min-height:72px}
@@ -98,21 +106,21 @@ let opts = null, onEnd = null, ended = false, running = false, raf = 0;
 #siegeOverlay .sg-actions{display:flex;flex-wrap:wrap;gap:6px;padding:9px 0;background:#1d130c;border-top:1px solid #785a31}
 #siegeOverlay.panel-closed #pn{display:none}
 #siegeOverlay.panel-closed #sgStage{inset:0}
-#siegeOverlay.panel-closed #pt{right:12px}
+#siegeOverlay.panel-closed #sgTopTools{right:12px}
 @media(max-width:740px),(max-height:500px) and (orientation:portrait){
   #sgStage{inset:0 0 46%}
   #sgHud{left:8px;right:8px;bottom:88px;font-size:12px}
+  #siegeOverlay.attack-view #sgHud{bottom:48px}
   #sgLog li:nth-child(n+4){display:none}
   #siegeOverlay #pn{inset:54% 0 0;width:auto;border-left:0;border-top:1px solid #9e783d}
-  #siegeOverlay #pt{right:8px;top:8px}
+  #siegeOverlay #sgTopTools{right:8px;top:8px}
   #siegeOverlay #cb{bottom:calc(46% + 8px);left:8px;flex-direction:row;flex-wrap:wrap;max-width:75vw}
-  #siegeOverlay #wd{left:auto;right:8px;bottom:calc(46% + 8px)}
   #siegeOverlay .sg-roster{grid-template-columns:repeat(3,minmax(0,1fr))}
-  #siegeOverlay.panel-closed #cb,#siegeOverlay.panel-closed #wd{bottom:8px}
+  #siegeOverlay.panel-closed #cb{bottom:8px}
   /* Outcome needs more room than the live controls; the field stays visible. */
   #siegeOverlay.outcome-open #sgStage{inset:0 0 62%}
   #siegeOverlay.outcome-open #pn{inset:38% 0 0}
-  #siegeOverlay.outcome-open #cb,#siegeOverlay.outcome-open #wd{bottom:calc(62% + 8px)}
+  #siegeOverlay.outcome-open #cb{bottom:calc(62% + 8px)}
   #siegeOverlay.outcome-open .sg-outcome-report{gap:6px;margin:8px 0}
   #siegeOverlay.outcome-open .sg-outcome-row{padding:4px 0}
   #siegeOverlay.outcome-open .sg-outcome-group{padding:7px 10px}
@@ -133,18 +141,17 @@ let opts = null, onEnd = null, ended = false, running = false, raf = 0;
     <div><b id="sgDeployTitle"></b><small id="sgDeployStatus"></small></div>
   </div>
   <div id="sgHud" aria-label="${t('Battlefield information')}" data-i18n-aria="Battlefield information">
-    <div id="sgStat"></div>
+    <div id="sgStatusRow"><div id="sgStat"></div><div class="sg-wind" id="wd" role="img" aria-label="${t('Wind direction')}" data-i18n-aria="Wind direction" title="${t('Wind direction')}" data-i18n-title="Wind direction"><div id="wda">${strokeIcon('<path d="M4 12h15m-6-6 6 6-6 6"/>')}</div><div id="wdt"></div></div></div>
     <ul id="sgLog" aria-label="${t('Recent battle events')}" data-i18n-aria="Recent battle events"></ul>
   </div>
 </div>
 <div id="pn"></div>
 <div id="toast"></div>
 <div id="bn"></div>
-<div class="sg-wind" id="wd" role="img" aria-label="${t('Wind direction')}" data-i18n-aria="Wind direction" title="${t('Wind direction')}" data-i18n-title="Wind direction"><div id="wda">${strokeIcon('<path d="M4 12h15m-6-6 6 6-6 6"/>')}</div><div id="wdt"></div></div>
-<button id="pt" data-i18n="Hide orders">${t("Hide orders")}</button>
+
+<div id="sgTopTools">${control('mt','Battle sound',strokeIcon('<path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor" stroke="none"/><path class="sg-audible" d="M15 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/><path class="sg-muted" d="m16 9 5 6m0-6-5 6"/>'),true)}<button id="pt" data-i18n="Hide orders">${t("Hide orders")}</button></div>
 <div class="view-panel" id="cb" role="toolbar" aria-label="${t('Battlefield view controls')}" data-i18n-aria="Battlefield view controls">
   ${control('cn','Cinematic camera',strokeIcon('<rect x="3" y="6" width="12" height="12" rx="2"/><path d="m15 10 6-3v10l-6-3"/>'),true)}
-  ${control('mt','Battle sound',strokeIcon('<path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor" stroke="none"/><path class="sg-audible" d="M15 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/><path class="sg-muted" d="m16 9 5 6m0-6-5 6"/>'),true)}
   ${control('sv','Sandstorm haze',strokeIcon('<path d="M3 8h12a2 2 0 1 0-2-2m-9 6h15a2 2 0 1 1-2 2M3 16h8a2 2 0 1 1-2 2"/>'),true)}
   ${control('rl','Turn view left',viewIcon('btnRotL'))}
   ${control('rr','Turn view right',viewIcon('btnRotR'))}
@@ -910,7 +917,7 @@ function syncViewToggles(){
 }
 $("sv").onclick=()=>{G.noHaze=!G.noHaze;syncViewToggles()};
 $("cn").onclick=()=>{G.cine=!G.cine;syncViewToggles()};
-$("sgRecenter").onclick=()=>{tgt.x=tgt.z=0;zoom=1;focus=null;userMoved=4;proj()};
+$("sgRecenter").onclick=()=>{tgt.x=tgt.z=0;zoom=1;yawT=PI/4;focus=null;userMoved=4;proj()};
 $("mt").onclick=()=>{mute=!mute;ac();syncViewToggles()};
 $("pt").onclick=()=>{const hidden=$("siegeOverlay").classList.toggle("panel-closed");$("pt").textContent=hidden?t("Show orders"):t("Hide orders");proj()};
 R.domElement.addEventListener("pointerleave",()=>{G.hov=null;});
@@ -1402,11 +1409,14 @@ function open(cfg, cb) {
   G.mps = opts.menPerSquad || SQ;
   G.day = opts.day || 1;
   G.lv = clampLevel(opts.level || 0);
-  G.spd = 1; G.pause = G.mode==="defend"; G.sel = null; G.tool = null; G.showW = false; G.cine = true;
+  G.spd = 1; G.pause = G.mode==="defend"; G.sel = null; G.tool = null; G.showW = false; G.cine = G.mode==="defend";
   syncViewToggles();
   const ov = document.getElementById('siegeOverlay');
   ov.classList.remove('panel-closed','outcome-open');
   ov.classList.add('open');
+  ov.classList.toggle('attack-view',G.mode==='attack');
+  $('cn').hidden=G.mode==='attack';
+  $('sv').hidden=G.mode==='attack';
   $('pt').hidden = false;
   $('pt').textContent = t('Hide orders');
   document.body.style.overflow = 'hidden';

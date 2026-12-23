@@ -1,5 +1,9 @@
 # MANNA — Changelog
 
+- The full Journey route uses an offline regional extract of Natural Earth 1:50m land, lakes and rivers. It shows the actual modern coastline of Egypt, the Sinai peninsula, both Red Sea gulfs, the Dead Sea and Jordan/Nile rivers, with a labelled proposed Sinai site for each hypothesis. No modern political borders or reservoirs are drawn; geography is illustrative, not an ancient reconstruction.
+
+- Simplified the attack field to five camera navigation controls: rotate left/right, zoom in/out, and reset view. Sound remains beside Hide orders; wind is a passive status readout. Automatic cinematic camera movement and the cosmetic haze toggle are no longer presented on attack screens; defense retains its warning-view options.
+
 - Battle deployment now shows high-contrast gold tiles aligned to terrain, green plus/red cross feedback on hover, and an on-field placement guide even with orders hidden. Roster previews use their own model materials and a transparent background instead of black silhouettes and opaque rectangles.
 
 - Journey route now depicts all 42 Numbers 33 reference locations, from Rameses to the plains of Moab, on a numbered geographical chart. Switch the illustrative Saudi/Midian and Traditional Sinai routes in the map. Saved visits alone earn progress markers; the Wilderness map retains the actual camp and terrain. Map pins and list rows cross-highlight with hover/focus, display localized tooltips, support zoom/pan and fit reset, and use duotone region navigation. The legend overlays the bottom-left map corner.

@@ -699,6 +699,7 @@ function renderMapNavigation(){
   const route = mapRegion === 'route';
   $('mapRouteLegend').hidden = !route;
   $('mapRouteStations').hidden = !route;
+  $('mapWrap').dataset.region=mapRegion;
   $('mapRouteOptions').hidden = !route;
   $('mapZoomTools').hidden = !route;
   updateMapZoomTools();

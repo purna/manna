@@ -53,5 +53,8 @@
   "Fit whole route": "عرض المسار الكامل",
   "Select a region": "اختر منطقة",
   "Select a marker": "اختر علامة",
-  "{a} of {b} campaign landmarks reached": "تم الوصول إلى {a} من {b} معالم رئيسية في الحملة"
+  "{a} of {b} campaign landmarks reached": "تم الوصول إلى {a} من {b} معالم رئيسية في الحملة",
+  "Red Sea": "البحر الأحمر",
+  "Jordan River": "نهر الأردن",
+  "Illustrative route with modern coastlines from Natural Earth. Game progress is unchanged.": "مسار توضيحي بسواحل حديثة من Natural Earth. لا يتغير تقدم اللعبة."
 }

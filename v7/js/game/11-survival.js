@@ -234,9 +234,10 @@ function renderJourneyMap(c = $('aboutMapCanvas'), inset = 0, selected = null){
   const w=c.width,h=c.height, u=Math.min(w/600,h/480);
   const view=c.id==='mapCanvas'?journeyAtlasView:{zoom:1,x:.5,y:.5};
   mg.setTransform(1,0,0,1,0,0);
-  // A north-up, uniformly scaled approximate regional chart. This is a
-  // schematic coastline, not the synthetic walkable game world or a survey.
-  const west=30.4,east=36.8,north=32.65,south=27.45,aspect=.87;
+  // The reference chart uses Natural Earth physical geography, not the
+  // synthetic playable terrain. Modern shorelines are illustrative, not a
+  // claim to reconstruct the Bronze Age shoreline or locate biblical halts.
+  const west=29.7,east=37.15,north=32.85,south=26.5,aspect=.87;
   const A=Math.min((w-36*u)/((east-west)*aspect),(h-46*u)/(north-south))*view.zoom;
   const ox=(w-(east-west)*aspect*A)/2+(.5-view.x)*w*view.zoom,oy=(h-(north-south)*A)/2+(.5-view.y)*h*view.zoom;
   const pt=(lat,lon)=>({x:ox+(lon-west)*aspect*A,y:oy+(north-lat)*A});
@@ -246,15 +247,19 @@ function renderJourneyMap(c = $('aboutMapCanvas'), inset = 0, selected = null){
     if(stroke){mg.strokeStyle=stroke;mg.lineWidth=width*u;mg.lineJoin='round';mg.lineCap='round';mg.stroke();}
   };
   mg.fillStyle='#e6d3af';mg.fillRect(0,0,w,h);
-  // Generalised Mediterranean coast, the two Red Sea gulfs, Dead Sea and Nile.
-  poly([[36,27],[36,40],[33.2,40],[32.7,35.1],[32.1,34.83],[31.65,34.42],[31.25,34.22],[31.12,33.75],[31.15,32.75],[31.35,32.28],[31.47,31.95],[31.55,31.1],[31.1,30.15],[31,29],[36,27]],'#c3d4cf','#9b876b',1.1);
-  poly([[29.99,32.55],[29.7,32.55],[29.2,32.67],[28.9,32.95],[28.4,33.28],[27.95,33.54],[27.67,33.78],[27.73,34.25],[28.05,34.55],[28.55,34.66],[29.15,34.86],[29.55,34.96],[29.37,35.03],[28.9,34.91],[28.32,34.80],[27.85,34.68],[27.45,34.9],[26.5,35.7],[26.4,31.8],[27.5,33.45],[28,33.28],[28.5,32.93],[29,32.63],[29.6,32.45],[29.99,32.55]],'#bed0cd','#9b876b',1.1);
-  poly([[31.78,35.49],[31.6,35.38],[31.25,35.46],[31.03,35.53],[31.22,35.59],[31.6,35.58]],'#bed0cd','#8f9b8d',.8);
-  poly([[27,30.95],[29.5,31.1],[30.2,31.24],[30.75,31.15],[31.32,31.0]],null,'#739e98',2.5);
-  poly([[30.2,31.24],[30.72,31.55],[31.35,31.9]],null,'#739e98',1.8);
+  // Borderless geographic extract, bundled locally for offline play.
+  const base=window.MannaJourneyGeography.basemap;
+  mg.fillStyle='#c3d4cf';mg.fillRect(0,0,w,h);
+  for(const ring of base.land)poly(ring,'#ead9b8','#a08a6c',.95);
+  for(const ring of base.lakes)poly(ring,'#b9d0cd','#839b8e',.9);
+  for(const line of base.rivers)poly(line,null,'#789e98',1.8);
+  // Nile Delta distributaries are a schematic annotation, not ancient
+  // surveyed waterways. Do not draw the modern canal or Lake Nasser.
+  poly([[30.1,31.24],[30.47,31.03],[30.83,30.86],[31.13,30.54],[31.44,30.36]],null,'#789e98',1.5);
+  poly([[30.1,31.24],[30.5,31.39],[30.82,31.43],[31.13,31.62],[31.43,31.81]],null,'#789e98',1.5);
   const label=(lat,lon,key,size=12,color='#765e45',italic=false)=>{
     const p=pt(lat,lon);mg.font=(italic?'italic ':'')+'600 '+size*u+'px Georgia, "Manna Hebrew", "Manna Arabic", serif';
-    mg.textAlign='center';mg.textBaseline='middle';mg.fillStyle=color;mg.fillText(t(key),p.x,p.y);
+    mg.textAlign='center';mg.textBaseline='middle';mg.strokeStyle='rgba(244,232,205,.70)';mg.lineWidth=2.4*u;mg.lineJoin='round';mg.strokeText(t(key),p.x,p.y);mg.fillStyle=color;mg.fillText(t(key),p.x,p.y);
   };
   // Muted mountain symbols and desert/oasis washes echo the example atlas.
   const ranges=[[28.5,33.92],[28.87,34.08],[29.23,33.75],[28.45,35.6],[28.88,35.69],[29.28,35.52],[30.06,35.65],[30.4,35.75],[31.1,35.86],[31.9,35.92]];
@@ -267,10 +272,13 @@ function renderJourneyMap(c = $('aboutMapCanvas'), inset = 0, selected = null){
     const p=pt(30.65+(isoHash(i,55)-.5)*.75,31.37+(isoHash(i,23)-.5)*1.1);
     mg.fillStyle='rgba(92,128,81,.32)';mg.beginPath();mg.arc(p.x,p.y,(3+isoHash(i,18)*5)*u,0,Math.PI*2);mg.fill();
   }
-  label(32.15,32.2,'Mediterranean Sea',13,'#527d77',true);
-  label(29.35,32.1,'Egypt',15);label(29.1,33.75,'Sinai Peninsula',12);
-  label(27.65,33.1,'Gulf of Suez',10,'#527d77',true);label(27.65,35.26,'Gulf of Aqaba',10,'#527d77',true);
-  label(32.45,35.4,'Canaan',14);label(31.35,36.35,'Moab',11);label(28.05,36.05,'Midian',12);
+  label(32.05,32.05,'Mediterranean Sea',14,'#426c68',true);
+  label(28.65,31.10,'Egypt',19,'#765e45');label(29.1,33.3,'Sinai Peninsula',12);
+  label(30.95,31.14,'Nile Delta',11,'#527d77',true);label(29.45,30.6,'Nile',11,'#527d77',true);
+  label(28.6,32.65,'Gulf of Suez',10,'#426c68',true);label(28.0,34.79,'Gulf of Aqaba',10,'#426c68',true);
+  label(27.29,34.52,'Red Sea',18,'#426c68',true);
+  label(32.5,34.75,'Canaan',15);label(31.25,36.32,'Moab',12);label(28.12,36.3,'Midian',14);
+  label(30.05,36.28,'Edom',12);label(30.9,33.48,'Wilderness of Shur',10);label(29.91,33.12,'Wilderness of Paran',11);
   // Fine warm paper and subdued relief, without obscuring route ink.
   const glow=mg.createRadialGradient(w*.48,h*.42,0,w*.48,h*.42,Math.max(w,h)*.72);
   glow.addColorStop(0,'rgba(255,247,220,.2)');glow.addColorStop(1,'rgba(106,77,46,.12)');
@@ -287,6 +295,19 @@ function renderJourneyMap(c = $('aboutMapCanvas'), inset = 0, selected = null){
     mg.setLineDash(completed?[]:[5*u,4*u]);poly(coords,null,completed?color:mode==='midian'?'#4a8478':'#b77956',completed?3:2.1);
   }
   mg.setLineDash([]);
+  // The Dead Sea, Jordan and proposed Sinai site stay legible among
+  // numbered route markers. Leader lines tie the labels to their features.
+  poly([[31.48,34.93],[31.48,35.44]],null,'#638781',.85);
+  label(31.48,34.75,'Dead Sea',12,'#426c68',true);
+  poly([[32.08,35.88],[32.08,35.55]],null,'#638781',.85);
+  label(32.08,36.04,'Jordan River',10,'#426c68',true);
+  const sinai=rows.find(r=>r.atlasOrder===12);
+  if(sinai){
+    const loc=mode==='traditional'?[28.08,33.9]:[27.79,35.94];
+    poly([[sinai.lat,sinai.lon],loc],null,'#8b6747',.85);
+    label(loc[0],loc[1],'Mount Sinai',13,'#71472d');
+    label(loc[0]-.15,loc[1],mode==='traditional'?'Traditional Sinai':'Saudi / Midian',9,'#805f42',true);
+  }
   // Number every station. In dense areas offset pins slightly and attach
   // fine leaders to their real reference points, so adjacent stops stay clickable.
   const pins=[], r=10*u;
@@ -326,6 +347,7 @@ function renderJourneyMap(c = $('aboutMapCanvas'), inset = 0, selected = null){
   mg.strokeStyle='rgba(90,60,30,.5)';mg.lineWidth=1.2*u;mg.strokeRect(5*u,5*u,w-10*u,h-10*u);
   mg.font='700 '+12*u+'px Georgia, "Manna Hebrew", "Manna Arabic", serif';mg.textAlign='center';mg.fillStyle='#69452d';
   mg.fillText(t('N'),w-22*u,17*u);
+  if((c.getBoundingClientRect?.().width||w)>500){mg.font='600 '+8.5*u+'px Georgia, serif';mg.textAlign='right';mg.fillStyle='#694f39';mg.fillText('Natural Earth · 1:50m',w-10*u,h-11*u);}
   mg.beginPath();mg.moveTo(w-22*u,25*u);mg.lineTo(w-26*u,40*u);mg.lineTo(w-18*u,40*u);mg.closePath();mg.fill();
   return pins;
 }

@@ -13,6 +13,8 @@
 
 - Integrated nine supplementary Numbers 33 camp dossiers into the active route registry, retaining the existing 35 runtime orders and eight landmark IDs. All 42 atlas entries have a precise passage reference and readable context when revealed. Named camp rests are recorded by stable ID rather than inferred from story progress; undated stops appear in a chronology group, not on invented historical days. The earlier scouting landmark at Kadesh cannot substitute for the late Numbers 33 return. [Numbers 33 (KJV)](https://ebible.org/eng-kjv2006/NUM33.htm) is the controlling itinerary; coordinates remain illustrative.
 
+- Added an expandable Biblical timing and passages card to story decisions and saved Chronicle entries, with all 66 stories linked in EN/ES/HE/AR. Distinguish the compressed game calendar from stated dates, narrative sequence and uncertain historical timing; the law-restatement story now cites Deuteronomy 5–26 rather than chapters 5–6 only. [Chronology QA](BIBLICAL_CHRONOLOGY_QA.md).
+
 ## Inherited 0.7.0 change history
 
 The following entries describe earlier work copied from v7; they are not newly delivered 0.8 features.

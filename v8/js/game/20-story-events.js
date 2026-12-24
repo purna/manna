@@ -118,12 +118,33 @@ function storyEffects(parent, record){
     storyNode('b', (delta > 0 ? '+' : '') + delta, chip, delta > 0 ? 'story-up' : delta < 0 ? 'story-down' : '');
   }
 }
+/* Narrative calendar and Scripture dates are deliberately separate.
+   Only the scheduled event's own references are revealed, never future ones. */
+function storySourceUrl(reference,locale){
+  if(locale==='he')return 'https://www.sefaria.org/'+reference.replace(' ','.').replaceAll(':','.')+'?lang=he';
+  return 'https://www.biblegateway.com/passage/?search='+encodeURIComponent(reference)+'&version='+({es:'RVA',ar:'AVD'}[locale]||'KJV');
+}
+function storySourceDetails(parent,ev){
+  if(!ev?.passages?.length)return;
+  const details=storyNode('details',null,parent,'story-source-details');
+  storyNode('summary',t('story.sourceHeading'),details);
+  storyNode('p',t('story.timing.'+(ev.biblicalTiming||'sequence')),details,'story-source-timing');
+  storyNode('p',t('story.sourceNote'),details,'story-muted');
+  const links=storyNode('div',null,details,'story-source-links');
+  const locale=typeof I18N==='undefined'?'en':I18N.locale;
+  for(const reference of ev.passages){
+    const split=reference.indexOf(' '),book=reference.slice(0,split),span=reference.slice(split+1);
+    const a=storyNode('a',t(book)+' '+span,links);
+    a.href=storySourceUrl(reference,locale);a.target='_blank';a.rel='noopener noreferrer';
+    a.setAttribute('dir','auto');
+  }
+}
 function storyRender(error){
   const ev = MannaStory.byId.get(state.story.pendingId);
   if (!ev) return;
   const record = state.story.completed[ev.id];
   const chapter = t('story.chapter.'+ev.chapter);
-  storyPanel(storyText(ev.id,'title'), chapter+' · '+storyDate(ev.day)+' · '+storyText(ev.id,'reference'), record ? '' : storyText(ev.id,'intro'), ev.icon);
+  storyPanel(storyText(ev.id,'title'), chapter+' · '+t('story.gameDateLabel')+': '+storyDate(ev.day), record ? '' : storyText(ev.id,'intro'), ev.icon);
   const body = $('eventList'), actions = $('eventChoices');
   if (error) storyNode('li', t('story.savedError'), body, 'story-down');
   if (record){
@@ -133,6 +154,7 @@ function storyRender(error){
     storyNode('p', t('story.decision')+': '+storyText(ev.id,record.choiceId), item);
     storyChoiceExplanation(item,ev,record);
     storyEffects(item, record);
+    storySourceDetails(item,ev);
     storyButton('story.continue','story:continue',actions,'primary');
   } else {
     const item = storyNode('li', null, body);
@@ -144,6 +166,7 @@ function storyRender(error){
       btn.setAttribute('aria-pressed', String(choice.id === storyChoice));
       btn.classList.toggle('selected',choice.id === storyChoice);
     }
+    storySourceDetails(item,ev);
     const confirm = storyButton('story.confirm','story:confirm',actions,'primary');
     confirm.disabled = !storyChoice;
   }
@@ -363,6 +386,7 @@ function storyYearSection(parent, year){
       storyNode('p',t('story.chapter.'+ev.chapter)+' · '+storyText(ev.id,'reference'),details,'story-muted');
       storyNode('p',storyText(ev.id,'intro'),details);
       storyNode('p',storyText(ev.id,'reveal'),details);
+      storySourceDetails(details,ev);
       if (record.choiceId) storyNode('p',t('story.decision')+': '+storyText(ev.id,record.choiceId),details);
       storyChoiceExplanation(details,ev,record);
       storyEffects(details,record);

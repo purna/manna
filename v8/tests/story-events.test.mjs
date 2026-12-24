@@ -460,3 +460,33 @@ test('outcome and Chronicle render the saved choice explanation, keep history se
     assert.equal(parent.length,3,'a recap without a chosen outcome must not fabricate one');
   }
 });
+
+test('every story has a source link and distinct biblical timing in four languages',()=>{
+ const source=src('js/game/20-story-events.js');
+ const a=source.indexOf('function storySourceUrl('),b=source.indexOf('function storySourceDetails(',a);
+ const ctx=vm.createContext({});vm.runInContext(source.slice(a,b),ctx);
+ for(const ev of story.events){
+  assert.ok(ev.passages?.length,ev.id);
+  for(const reference of ev.passages){
+   assert.match(reference,/^(Exodus|Leviticus|Numbers|Deuteronomy|Joshua) \d+(?::\d+)?(?:-\d+(?::\d+)?)?$/);
+   for(const lang of ['en','es','he','ar']){
+    const url=new URL(ctx.storySourceUrl(reference,lang));
+    assert.equal(url.protocol,'https:');
+    if(lang==='he')assert.equal(url.hostname,'www.sefaria.org');
+    else{assert.equal(url.hostname,'www.biblegateway.com');assert.equal(url.searchParams.get('search'),reference);assert.equal(url.searchParams.get('version'),{en:'KJV',es:'RVA',ar:'AVD'}[lang]);}
+   }
+  }
+  for(const lang of ['en','es','he','ar']){
+   const common=json('locales/events/'+lang+'/common.json');
+   assert.ok(common['story.timing.'+ev.biblicalTiming]?.trim(),ev.id+' '+lang);
+   assert.ok(common['story.sourceNote']&&common['story.gameDateLabel']&&common['story.sourceHeading']);
+  }
+ }
+ assert.equal(story.byId.get('korah-challenge').biblicalTiming,'undated');
+ assert.equal(story.byId.get('miriam-death').biblicalTiming,'miriam-month');
+ assert.equal(story.byId.get('aaron-death').biblicalTiming,'aaron-date');
+ assert.equal(story.byId.get('jordan-epilogue').biblicalTiming,'jordan-date');
+ assert.deepEqual(Array.from(story.byId.get('law-restated').passages),['Deuteronomy 5-26']);
+ assert.match(source,/storySourceDetails\(item,ev\)/);
+ assert.match(source,/storySourceDetails\(details,ev\)/);
+});

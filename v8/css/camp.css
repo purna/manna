@@ -707,3 +707,13 @@
 .defense-coverage-legend>span{display:inline-flex;align-items:center;gap:4px;min-width:0}
 .coverage-swatch{display:inline-block;width:15px;border-top:3px solid;flex:none}
 .coverage-swatch.tower{color:#82e1ff}.coverage-swatch.sentry{color:#ffe379}.coverage-swatch.damaged{color:#ff9a70}.coverage-swatch.unstaffed{color:#e1e5e9;border-top-style:dashed}
+
+/* Compact, optional reading panel separates Scripture from the game clock. */
+.story-source-details{margin:12px 0 4px;border:1px solid #d2aa5755;border-radius:8px;padding:9px 11px;min-width:0;text-align:start;background:#e8b84a06}
+.story-source-details summary{cursor:pointer;color:#f2cc6b;font-weight:600;overflow-wrap:anywhere}
+.story-source-details[open] summary{margin-bottom:8px}
+.story-source-details p{font-size:calc(13px * var(--manna-text-scale,1));line-height:1.5;margin:5px 0;overflow-wrap:anywhere}
+.story-source-timing{color:#f4e4ca}
+.story-source-links{display:flex;gap:6px;flex-wrap:wrap;min-width:0;margin:8px 0 2px}
+.story-source-links a{display:inline-flex;align-items:center;min-height:36px;max-width:100%;padding:5px 10px;border:1px solid #d2aa5788;border-radius:7px;color:#f2cc6b;text-decoration:none;overflow-wrap:anywhere}
+.story-source-links a:hover,.story-source-links a:focus-visible{background:#d2aa5722;border-color:#f2cc6b;text-decoration:underline}

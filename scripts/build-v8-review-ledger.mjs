@@ -33,7 +33,7 @@ function calendar(day){return day>0?{year:Math.floor((day-1)/84)+1,month:Math.fl
 function localized(prefix,fields){return Object.fromEntries(lang.map(l=>[l,Object.fromEntries(fields.map(f=>[f,catalogues[l][prefix+f]||'']))]));}
 for(const e of story){
  const p='story.'+e.id+'.',fields=['title','intro','prompt','reveal','reference',...e.choices.flatMap(c=>[c.id,c.id+'.consequence'])];
- record({id:'story:'+e.id,category:'Narrative decision',source:'js/game/00-story-data.js; locales/events/*/year-'+String(calendar(e.day).year).padStart(2,'0')+'.json',reference:catalogues.en[p+'reference'],gameDate:calendar(e.day),unlock:'Authored scheduled day and story acknowledgement',dateConfidence:'Compressed game date; Scripture date must be reviewed separately',sourceType:'Biblical narrative with simulated player choices',localized:localized(p,fields),choices:e.choices});
+ record({id:'story:'+e.id,category:'Narrative decision',source:'js/game/00-story-data.js; locales/events/*/year-'+String(calendar(e.day).year).padStart(2,'0')+'.json',reference:e.passages.join('; '),biblicalTiming:e.biblicalTiming,biblicalTimingNotes:Object.fromEntries(lang.map(l=>[l,catalogues[l]['story.timing.'+e.biblicalTiming]])),gameDate:calendar(e.day),unlock:'Authored scheduled day and story acknowledgement',dateConfidence:catalogues.en['story.timing.'+e.biblicalTiming],sourceType:'Biblical narrative with simulated player choices',localized:localized(p,fields),choices:e.choices});
 }
 for(let y=1;y<=40;y++){
  const n=String(y).padStart(2,'0'),p='story.year.'+n+'.';

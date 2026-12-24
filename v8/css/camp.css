@@ -715,5 +715,5 @@
 .story-source-details p{font-size:calc(13px * var(--manna-text-scale,1));line-height:1.5;margin:5px 0;overflow-wrap:anywhere}
 .story-source-timing{color:#f4e4ca}
 .story-source-links{display:flex;gap:6px;flex-wrap:wrap;min-width:0;margin:8px 0 2px}
-.story-source-links a{display:inline-flex;align-items:center;min-height:36px;max-width:100%;padding:5px 10px;border:1px solid #d2aa5788;border-radius:7px;color:#f2cc6b;text-decoration:none;overflow-wrap:anywhere}
+.story-source-links a{display:inline-flex;align-items:center;gap:5px;min-height:36px;max-width:100%;padding:5px 10px;border:1px solid #d2aa5788;border-radius:7px;color:#f2cc6b;text-decoration:none;overflow-wrap:anywhere}
 .story-source-links a:hover,.story-source-links a:focus-visible{background:#d2aa5722;border-color:#f2cc6b;text-decoration:underline}

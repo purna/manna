@@ -134,9 +134,10 @@ function storySourceDetails(parent,ev){
   const locale=typeof I18N==='undefined'?'en':I18N.locale;
   for(const reference of ev.passages){
     const split=reference.indexOf(' '),book=reference.slice(0,split),span=reference.slice(split+1);
-    const a=storyNode('a',t(book)+' '+span,links);
+    const a=storyNode('a',null,links);
     a.href=storySourceUrl(reference,locale);a.target='_blank';a.rel='noopener noreferrer';
-    a.setAttribute('dir','auto');
+    storyNode('span',t(book),a);
+    const number=storyNode('bdi',span,a);number.setAttribute('dir','ltr');
   }
 }
 function storyRender(error){

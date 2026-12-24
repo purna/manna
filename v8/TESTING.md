@@ -18,6 +18,10 @@ From the repository root, run `npm test`, `npm run test:viewer`, `npm run test:c
 
 After reconnecting the Mac, confirmed all v8 source changes survived. Added the nine missing map lore articles and matching four-language descriptions; both localization regressions were resolved. All **328** game tests passed, Pages build and entry validation passed, and the final distribution route, save code and lore data matched their source byte for byte. The favourable controlled campaign reached Day 3360 with all 66 story decisions and no shortages unrelated to travel or the following Sabbath. Manual physical-device and complete journey playthrough remain open.
 
+### 24 December 2026 — Biblical chronology and story source panels
+
+All 329 game tests passed; 26 story-specific tests include all 66 events, 75 checked passage spans, four edition link formats and date-note availability. Isolated Chromium loaded the actual game shell with substituted world renderer, checked three story dates in EN/ES/HE/AR at 320, 390 and 1280 px (36 layout combinations), no page errors or horizontal overflow. Review ledger was regenerated; 2,729 rows, 2,034 dialogue cards, 12,807 text QA rows, all 613 Scripture excerpt fields in four locales. These checks do not constitute full narrative/legal interpretation or native-language approval.
+
 ## Inherited v7 verification records
 
 - Single-scroll and crew-only gathering: isolated Chromium verified 66 panel/viewport checks per language (264 total) at desktop, phone, and short landscape with large text. Camp selection shows the matching tribe; All tribes reaches the final card and Return remains accessible at desktop. No nested or horizontal scrolling was found in the checked panels. Two new regression tests block personal campaign gathering and removed workshop buttons; all 283 pre-existing tests passed. The graphical world renderer was substituted for the layout checks.

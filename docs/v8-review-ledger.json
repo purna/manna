@@ -24,7 +24,14 @@
       "id": "story:exodus-passover",
       "category": "Narrative decision",
       "source": "js/game/00-story-data.js; locales/events/*/year-01.json",
-      "reference": "Ex 12–13",
+      "reference": "Exodus 12-13; Numbers 33:3-5",
+      "biblicalTiming": "passover",
+      "biblicalTimingNotes": {
+        "en": "Passover falls on the evening of the 14th day of the first month; Israel departs on the 15th (Exodus 12:6; Numbers 33:3). It is remembered after the crossing in this game.",
+        "es": "La Pascua se celebra al atardecer del día 14 del primer mes; Israel sale el día 15 (Éxodo 12:6; Números 33:3). En el juego se recuerda después del cruce.",
+        "he": "הפסח חל בערב יום ארבעה עשר בחודש הראשון; ישראל יוצא ביום החמישה עשר (שמות יב:ו; במדבר לג:ג). במשחק נזכרים באירוע לאחר חציית הים.",
+        "ar": "الفصح مساء اليوم الرابع عشر من الشهر الأول، وخروج إسرائيل في اليوم الخامس عشر (الخروج 12:6؛ العدد 33:3). تستذكره اللعبة بعد عبور البحر."
+      },
       "gameDate": {
         "year": 1,
         "month": 1,
@@ -32,7 +39,7 @@
         "absoluteDay": 1
       },
       "unlock": "Authored scheduled day and story acknowledgement",
-      "dateConfidence": "Compressed game date; Scripture date must be reviewed separately",
+      "dateConfidence": "Passover falls on the evening of the 14th day of the first month; Israel departs on the 15th (Exodus 12:6; Numbers 33:3). It is remembered after the crossing in this game.",
       "sourceType": "Biblical narrative with simulated player choices",
       "localized": {
         "en": {
@@ -94,18 +101,30 @@
           "faith": -3
         }
       ],
-      "fingerprint": "4da72ace4b0e985100ba2fa3",
+      "fingerprint": "9c83b1d05bac6478c08b096b",
       "status": "Pending review",
       "reviewer": "",
       "findings": "",
       "evidence": "",
-      "previousReview": null
+      "previousReview": {
+        "status": "Pending review",
+        "reviewer": "",
+        "findings": "",
+        "evidence": ""
+      }
     },
     {
       "id": "story:red-sea",
       "category": "Narrative decision",
       "source": "js/game/00-story-data.js; locales/events/*/year-01.json",
-      "reference": "Ex 14–15:21",
+      "reference": "Exodus 14:1-15:21",
+      "biblicalTiming": "crossing",
+      "biblicalTimingNotes": {
+        "en": "The sea crossing happens before the playable wilderness journey. Scripture does not give its precise date.",
+        "es": "El cruce del mar ocurre antes de la parte jugable del desierto. Las Escrituras no indican su fecha exacta.",
+        "he": "חציית הים קודמת למסע המדבר במשחק. המקרא אינו נותן לה תאריך מדויק.",
+        "ar": "عبور البحر يسبق رحلة البرية القابلة للعب. لا يذكر الكتاب المقدس تاريخه الدقيق."
+      },
       "gameDate": {
         "year": 1,
         "month": 1,
@@ -113,7 +132,7 @@
         "absoluteDay": 2
       },
       "unlock": "Authored scheduled day and story acknowledgement",
-      "dateConfidence": "Compressed game date; Scripture date must be reviewed separately",
+      "dateConfidence": "The sea crossing happens before the playable wilderness journey. Scripture does not give its precise date.",
       "sourceType": "Biblical narrative with simulated player choices",
       "localized": {
         "en": {
@@ -189,18 +208,30 @@
           "faith": 1
         }
       ],
-      "fingerprint": "1e5709d9fdc516dbde51c65e",
+      "fingerprint": "eb65923ba3b488fca105e733",
       "status": "Pending review",
       "reviewer": "",
       "findings": "",
       "evidence": "",
-      "previousReview": null
+      "previousReview": {
+        "status": "Pending review",
+        "reviewer": "",
+        "findings": "",
+        "evidence": ""
+      }
     },
     {
       "id": "story:marah",
       "category": "Narrative decision",
       "source": "js/game/00-story-data.js; locales/events/*/year-01.json",
-      "reference": "Ex 15:22–26",
+      "reference": "Exodus 15:22-26",
+      "biblicalTiming": "marah",
+      "biblicalTimingNotes": {
+        "en": "Israel travels three days in the wilderness after the crossing before reaching Marah (Exodus 15:22–23).",
+        "es": "Israel camina tres días por el desierto tras el cruce antes de llegar a Mara (Éxodo 15:22–23).",
+        "he": "ישראל הולך שלושה ימים במדבר לאחר החצייה לפני ההגעה למרה (שמות טו:כב–כג).",
+        "ar": "يسير إسرائيل ثلاثة أيام في البرية بعد العبور قبل الوصول إلى مارة (الخروج 15:22–23)."
+      },
       "gameDate": {
         "year": 1,
         "month": 1,
@@ -208,7 +239,7 @@
         "absoluteDay": 3
       },
       "unlock": "Authored scheduled day and story acknowledgement",
-      "dateConfidence": "Compressed game date; Scripture date must be reviewed separately",
+      "dateConfidence": "Israel travels three days in the wilderness after the crossing before reaching Marah (Exodus 15:22–23).",
       "sourceType": "Biblical narrative with simulated player choices",
       "localized": {
         "en": {
@@ -270,18 +301,30 @@
           "faith": 1
         }
       ],
-      "fingerprint": "747cc35260310ef7c7a5b62d",
+      "fingerprint": "bc30adcf1615bcaefc4723dd",
       "status": "Pending review",
       "reviewer": "",
       "findings": "",
       "evidence": "",
-      "previousReview": null
+      "previousReview": {
+        "status": "Pending review",
+        "reviewer": "",
+        "findings": "",
+        "evidence": ""
+      }
     },
     {
       "id": "story:elim",
       "category": "Narrative decision",
       "source": "js/game/00-story-data.js; locales/events/*/year-01.json",
-      "reference": "Ex 15:27",
+      "reference": "Exodus 15:27",
+      "biblicalTiming": "sequence",
+      "biblicalTimingNotes": {
+        "en": "The passage establishes the narrative sequence, but not an exact day for this event.",
+        "es": "El pasaje establece el orden del relato, pero no el día exacto del acontecimiento.",
+        "he": "הפסוקים קובעים את סדר הסיפור, אך לא יום מדויק לאירוע.",
+        "ar": "يحدد المقطع ترتيب الأحداث، لا اليوم الدقيق لهذا الحدث."
+      },
       "gameDate": {
         "year": 1,
         "month": 1,
@@ -289,7 +332,7 @@
         "absoluteDay": 4
       },
       "unlock": "Authored scheduled day and story acknowledgement",
-      "dateConfidence": "Compressed game date; Scripture date must be reviewed separately",
+      "dateConfidence": "The passage establishes the narrative sequence, but not an exact day for this event.",
       "sourceType": "Biblical narrative with simulated player choices",
       "localized": {
         "en": {
@@ -365,18 +408,30 @@
           "faith": 1
         }
       ],
-      "fingerprint": "ff5a7f6fbeed8ff7e4c57b17",
+      "fingerprint": "a03c9c663b0786b6f1969c52",
       "status": "Pending review",
       "reviewer": "",
       "findings": "",
       "evidence": "",
-      "previousReview": null
+      "previousReview": {
+        "status": "Pending review",
+        "reviewer": "",
+        "findings": "",
+        "evidence": ""
+      }
     },
     {
       "id": "story:manna",
       "category": "Narrative decision",
       "source": "js/game/00-story-data.js; locales/events/*/year-01.json",
-      "reference": "Ex 16:1–21",
+      "reference": "Exodus 16:1-21",
+      "biblicalTiming": "sin-month",
+      "biblicalTimingNotes": {
+        "en": "Israel reaches the wilderness of Sin on day 15 of the second month (Exodus 16:1); the manna follows.",
+        "es": "Israel llega al desierto de Sin el día 15 del segundo mes (Éxodo 16:1); después llega el maná.",
+        "he": "ישראל מגיע למדבר סין ביום החמישה עשר בחודש השני (שמות טז:א); המן מגיע לאחר מכן.",
+        "ar": "يصل إسرائيل إلى برية سين في اليوم الخامس عشر من الشهر الثاني (الخروج 16:1)، ثم يأتي المنّ."
+      },
       "gameDate": {
         "year": 1,
         "month": 2,
@@ -384,7 +439,7 @@
         "absoluteDay": 8
       },
       "unlock": "Authored scheduled day and story acknowledgement",
-      "dateConfidence": "Compressed game date; Scripture date must be reviewed separately",
+      "dateConfidence": "Israel reaches the wilderness of Sin on day 15 of the second month (Exodus 16:1); the manna follows.",
       "sourceType": "Biblical narrative with simulated player choices",
       "localized": {
         "en": {
@@ -460,18 +515,30 @@
           "faith": 1
         }
       ],
-      "fingerprint": "8fa94eda6e2d74d1f40dc168",
+      "fingerprint": "5ce80b7a2c2315caaad06acd",
       "status": "Pending review",
       "reviewer": "",
       "findings": "",
       "evidence": "",
-      "previousReview": null
+      "previousReview": {
+        "status": "Pending review",
+        "reviewer": "",
+        "findings": "",
+        "evidence": ""
+      }
     },
     {
       "id": "story:sabbath-manna",
       "category": "Narrative decision",
       "source": "js/game/00-story-data.js; locales/events/*/year-01.json",
-      "reference": "Ex 16:22–36",
+      "reference": "Exodus 16:22-36",
+      "biblicalTiming": "sabbath",
+      "biblicalTimingNotes": {
+        "en": "The passage describes the sixth-day double portion and seventh-day rest; the game teaches these rules before the next playable Sabbath.",
+        "es": "El pasaje describe la doble porción del sexto día y el reposo del séptimo; el juego enseña estas reglas antes del siguiente sábado jugable.",
+        "he": "הפסוקים מתארים מנה כפולה ביום השישי ומנוחה ביום השביעי; המשחק מלמד כללים אלה לפני השבת הבאה.",
+        "ar": "يصف المقطع الحصة المضاعفة في اليوم السادس والراحة في السابع؛ تعلّم اللعبة هذه القواعد قبل السبت التالي."
+      },
       "gameDate": {
         "year": 1,
         "month": 2,
@@ -479,7 +546,7 @@
         "absoluteDay": 9
       },
       "unlock": "Authored scheduled day and story acknowledgement",
-      "dateConfidence": "Compressed game date; Scripture date must be reviewed separately",
+      "dateConfidence": "The passage describes the sixth-day double portion and seventh-day rest; the game teaches these rules before the next playable Sabbath.",
       "sourceType": "Biblical narrative with simulated player choices",
       "localized": {
         "en": {
@@ -541,18 +608,30 @@
           "faith": -3
         }
       ],
-      "fingerprint": "641846a52afeff70d275c1a6",
+      "fingerprint": "dd520b6e8cdef1b983213af8",
       "status": "Pending review",
       "reviewer": "",
       "findings": "",
       "evidence": "",
-      "previousReview": null
+      "previousReview": {
+        "status": "Pending review",
+        "reviewer": "",
+        "findings": "",
+        "evidence": ""
+      }
     },
     {
       "id": "story:rephidim-rock",
       "category": "Narrative decision",
       "source": "js/game/00-story-data.js; locales/events/*/year-01.json",
-      "reference": "Ex 17:1–7",
+      "reference": "Exodus 17:1-7",
+      "biblicalTiming": "sequence",
+      "biblicalTimingNotes": {
+        "en": "The passage establishes the narrative sequence, but not an exact day for this event.",
+        "es": "El pasaje establece el orden del relato, pero no el día exacto del acontecimiento.",
+        "he": "הפסוקים קובעים את סדר הסיפור, אך לא יום מדויק לאירוע.",
+        "ar": "يحدد المقطع ترتيب الأحداث، لا اليوم الدقيق لهذا الحدث."
+      },
       "gameDate": {
         "year": 1,
         "month": 2,
@@ -560,7 +639,7 @@
         "absoluteDay": 11
       },
       "unlock": "Authored scheduled day and story acknowledgement",
-      "dateConfidence": "Compressed game date; Scripture date must be reviewed separately",
+      "dateConfidence": "The passage establishes the narrative sequence, but not an exact day for this event.",
       "sourceType": "Biblical narrative with simulated player choices",
       "localized": {
         "en": {
@@ -622,18 +701,30 @@
           "faith": -2
         }
       ],
-      "fingerprint": "8a0a30cb565ff79f22f3ed63",
+      "fingerprint": "35ae8747b797de521f589e2d",
       "status": "Pending review",
       "reviewer": "",
       "findings": "",
       "evidence": "",
-      "previousReview": null
+      "previousReview": {
+        "status": "Pending review",
+        "reviewer": "",
+        "findings": "",
+        "evidence": ""
+      }
     },
     {
       "id": "story:amalek",
       "category": "Narrative decision",
       "source": "js/game/00-story-data.js; locales/events/*/year-01.json",
-      "reference": "Ex 17:8–16",
+      "reference": "Exodus 17:8-16",
+      "biblicalTiming": "sequence",
+      "biblicalTimingNotes": {
+        "en": "The passage establishes the narrative sequence, but not an exact day for this event.",
+        "es": "El pasaje establece el orden del relato, pero no el día exacto del acontecimiento.",
+        "he": "הפסוקים קובעים את סדר הסיפור, אך לא יום מדויק לאירוע.",
+        "ar": "يحدد المقطع ترتيب الأحداث، لا اليوم الدقيق لهذا الحدث."
+      },
       "gameDate": {
         "year": 1,
         "month": 2,
@@ -641,7 +732,7 @@
         "absoluteDay": 12
       },
       "unlock": "Authored scheduled day and story acknowledgement",
-      "dateConfidence": "Compressed game date; Scripture date must be reviewed separately",
+      "dateConfidence": "The passage establishes the narrative sequence, but not an exact day for this event.",
       "sourceType": "Biblical narrative with simulated player choices",
       "localized": {
         "en": {
@@ -703,18 +794,30 @@
           "faith": 1
         }
       ],
-      "fingerprint": "289257a10bc980b9d613506a",
+      "fingerprint": "5c9bbb28205436073c2a892c",
       "status": "Pending review",
       "reviewer": "",
       "findings": "",
       "evidence": "",
-      "previousReview": null
+      "previousReview": {
+        "status": "Pending review",
+        "reviewer": "",
+        "findings": "",
+        "evidence": ""
+      }
     },
     {
       "id": "story:jethro",
       "category": "Narrative decision",
       "source": "js/game/00-story-data.js; locales/events/*/year-01.json",
-      "reference": "Ex 18",
+      "reference": "Exodus 18",
+      "biblicalTiming": "sequence",
+      "biblicalTimingNotes": {
+        "en": "The passage establishes the narrative sequence, but not an exact day for this event.",
+        "es": "El pasaje establece el orden del relato, pero no el día exacto del acontecimiento.",
+        "he": "הפסוקים קובעים את סדר הסיפור, אך לא יום מדויק לאירוע.",
+        "ar": "يحدد المقطع ترتيب الأحداث، لا اليوم الدقيق لهذا الحدث."
+      },
       "gameDate": {
         "year": 1,
         "month": 2,
@@ -722,7 +825,7 @@
         "absoluteDay": 14
       },
       "unlock": "Authored scheduled day and story acknowledgement",
-      "dateConfidence": "Compressed game date; Scripture date must be reviewed separately",
+      "dateConfidence": "The passage establishes the narrative sequence, but not an exact day for this event.",
       "sourceType": "Biblical narrative with simulated player choices",
       "localized": {
         "en": {
@@ -798,18 +901,30 @@
           "faith": 1
         }
       ],
-      "fingerprint": "559a58519931d0fbe0f78b69",
+      "fingerprint": "9507ac2ca9b44fef50bb7658",
       "status": "Pending review",
       "reviewer": "",
       "findings": "",
       "evidence": "",
-      "previousReview": null
+      "previousReview": {
+        "status": "Pending review",
+        "reviewer": "",
+        "findings": "",
+        "evidence": ""
+      }
     },
     {
       "id": "story:sinai-arrival",
       "category": "Narrative decision",
       "source": "js/game/00-story-data.js; locales/events/*/year-01.json",
-      "reference": "Ex 19",
+      "reference": "Exodus 19",
+      "biblicalTiming": "sinai-month",
+      "biblicalTimingNotes": {
+        "en": "Israel reaches Sinai in the third month after leaving Egypt (Exodus 19:1); no numbered day is specified.",
+        "es": "Israel llega al Sinaí en el tercer mes tras salir de Egipto (Éxodo 19:1); no se indica un día numerado.",
+        "he": "ישראל מגיע לסיני בחודש השלישי לצאתו ממצרים (שמות יט:א); לא מצוין יום ממוספר.",
+        "ar": "يصل إسرائيل إلى سيناء في الشهر الثالث بعد خروجه من مصر (الخروج 19:1)؛ لا يذكر رقم اليوم."
+      },
       "gameDate": {
         "year": 1,
         "month": 3,
@@ -817,7 +932,7 @@
         "absoluteDay": 15
       },
       "unlock": "Authored scheduled day and story acknowledgement",
-      "dateConfidence": "Compressed game date; Scripture date must be reviewed separately",
+      "dateConfidence": "Israel reaches Sinai in the third month after leaving Egypt (Exodus 19:1); no numbered day is specified.",
       "sourceType": "Biblical narrative with simulated player choices",
       "localized": {
         "en": {
@@ -879,18 +994,30 @@
           "faith": -3
         }
       ],
-      "fingerprint": "daebe822813fa09d66c1c675",
+      "fingerprint": "042d0013d84984089c11aaee",
       "status": "Pending review",
       "reviewer": "",
       "findings": "",
       "evidence": "",
-      "previousReview": null
+      "previousReview": {
+        "status": "Pending review",
+        "reviewer": "",
+        "findings": "",
+        "evidence": ""
+      }
     },
     {
       "id": "story:commandments",
       "category": "Narrative decision",
       "source": "js/game/00-story-data.js; locales/events/*/year-01.json",
-      "reference": "Ex 20",
+      "reference": "Exodus 20",
+      "biblicalTiming": "sequence",
+      "biblicalTimingNotes": {
+        "en": "The passage establishes the narrative sequence, but not an exact day for this event.",
+        "es": "El pasaje establece el orden del relato, pero no el día exacto del acontecimiento.",
+        "he": "הפסוקים קובעים את סדר הסיפור, אך לא יום מדויק לאירוע.",
+        "ar": "يحدد المقطع ترتيب الأحداث، لا اليوم الدقيق لهذا الحدث."
+      },
       "gameDate": {
         "year": 1,
         "month": 3,
@@ -898,7 +1025,7 @@
         "absoluteDay": 16
       },
       "unlock": "Authored scheduled day and story acknowledgement",
-      "dateConfidence": "Compressed game date; Scripture date must be reviewed separately",
+      "dateConfidence": "The passage establishes the narrative sequence, but not an exact day for this event.",
       "sourceType": "Biblical narrative with simulated player choices",
       "localized": {
         "en": {
@@ -960,18 +1087,30 @@
           "faith": -3
         }
       ],
-      "fingerprint": "eff68c43d9910d6710fc0808",
+      "fingerprint": "6bb89fef338901e9c1db1904",
       "status": "Pending review",
       "reviewer": "",
       "findings": "",
       "evidence": "",
-      "previousReview": null
+      "previousReview": {
+        "status": "Pending review",
+        "reviewer": "",
+        "findings": "",
+        "evidence": ""
+      }
     },
     {
       "id": "story:covenant",
       "category": "Narrative decision",
       "source": "js/game/00-story-data.js; locales/events/*/year-01.json",
-      "reference": "Ex 24:1–11",
+      "reference": "Exodus 24:1-11",
+      "biblicalTiming": "sequence",
+      "biblicalTimingNotes": {
+        "en": "The passage establishes the narrative sequence, but not an exact day for this event.",
+        "es": "El pasaje establece el orden del relato, pero no el día exacto del acontecimiento.",
+        "he": "הפסוקים קובעים את סדר הסיפור, אך לא יום מדויק לאירוע.",
+        "ar": "يحدد المقطع ترتيب الأحداث، لا اليوم الدقيق لهذا الحدث."
+      },
       "gameDate": {
         "year": 1,
         "month": 3,
@@ -979,7 +1118,7 @@
         "absoluteDay": 17
       },
       "unlock": "Authored scheduled day and story acknowledgement",
-      "dateConfidence": "Compressed game date; Scripture date must be reviewed separately",
+      "dateConfidence": "The passage establishes the narrative sequence, but not an exact day for this event.",
       "sourceType": "Biblical narrative with simulated player choices",
       "localized": {
         "en": {
@@ -1041,18 +1180,30 @@
           "faith": -3
         }
       ],
-      "fingerprint": "274f5b6dda391329a843f21a",
+      "fingerprint": "31e22f66261b6374bb85bf92",
       "status": "Pending review",
       "reviewer": "",
       "findings": "",
       "evidence": "",
-      "previousReview": null
+      "previousReview": {
+        "status": "Pending review",
+        "reviewer": "",
+        "findings": "",
+        "evidence": ""
+      }
     },
     {
       "id": "story:first-tablets",
       "category": "Narrative decision",
       "source": "js/game/00-story-data.js; locales/events/*/year-01.json",
-      "reference": "Ex 24:12–18; 31:18",
+      "reference": "Exodus 24:12-18; Exodus 31:18",
+      "biblicalTiming": "forty-days",
+      "biblicalTimingNotes": {
+        "en": "The mountain stay lasts forty days and forty nights; the campaign compresses this interval.",
+        "es": "La estancia en el monte dura cuarenta días y cuarenta noches; la campaña comprime este intervalo.",
+        "he": "השהייה בהר נמשכת ארבעים יום וארבעים לילה; המשחק מקצר פרק זמן זה.",
+        "ar": "تستمر الإقامة على الجبل أربعين يوماً وأربعين ليلة؛ وتختصر اللعبة هذه الفترة."
+      },
       "gameDate": {
         "year": 1,
         "month": 3,
@@ -1060,7 +1211,7 @@
         "absoluteDay": 18
       },
       "unlock": "Authored scheduled day and story acknowledgement",
-      "dateConfidence": "Compressed game date; Scripture date must be reviewed separately",
+      "dateConfidence": "The mountain stay lasts forty days and forty nights; the campaign compresses this interval.",
       "sourceType": "Biblical narrative with simulated player choices",
       "localized": {
         "en": {
@@ -1122,18 +1273,30 @@
           "faith": -2
         }
       ],
-      "fingerprint": "d713c7f5bb4d6d8b2a563530",
+      "fingerprint": "430e5c022656adb6dc9e7a5f",
       "status": "Pending review",
       "reviewer": "",
       "findings": "",
       "evidence": "",
-      "previousReview": null
+      "previousReview": {
+        "status": "Pending review",
+        "reviewer": "",
+        "findings": "",
+        "evidence": ""
+      }
     },
     {
       "id": "story:golden-calf",
       "category": "Narrative decision",
       "source": "js/game/00-story-data.js; locales/events/*/year-01.json",
-      "reference": "Ex 32:1–14",
+      "reference": "Exodus 32:1-14",
+      "biblicalTiming": "sequence",
+      "biblicalTimingNotes": {
+        "en": "The passage establishes the narrative sequence, but not an exact day for this event.",
+        "es": "El pasaje establece el orden del relato, pero no el día exacto del acontecimiento.",
+        "he": "הפסוקים קובעים את סדר הסיפור, אך לא יום מדויק לאירוע.",
+        "ar": "يحدد المقطع ترتيب الأحداث، لا اليوم الدقيق لهذا الحدث."
+      },
       "gameDate": {
         "year": 1,
         "month": 4,
@@ -1141,7 +1304,7 @@
         "absoluteDay": 24
       },
       "unlock": "Authored scheduled day and story acknowledgement",
-      "dateConfidence": "Compressed game date; Scripture date must be reviewed separately",
+      "dateConfidence": "The passage establishes the narrative sequence, but not an exact day for this event.",
       "sourceType": "Biblical narrative with simulated player choices",
       "localized": {
         "en": {
@@ -1217,18 +1380,30 @@
           "faith": 4
         }
       ],
-      "fingerprint": "68b02a1a1734cbeb0187589e",
+      "fingerprint": "37877b6603591d1f4927e143",
       "status": "Pending review",
       "reviewer": "",
       "findings": "",
       "evidence": "",
-      "previousReview": null
+      "previousReview": {
+        "status": "Pending review",
+        "reviewer": "",
+        "findings": "",
+        "evidence": ""
+      }
     },
     {
       "id": "story:broken-tablets",
       "category": "Narrative decision",
       "source": "js/game/00-story-data.js; locales/events/*/year-01.json",
-      "reference": "Ex 32:15–29",
+      "reference": "Exodus 32:15-29",
+      "biblicalTiming": "sequence",
+      "biblicalTimingNotes": {
+        "en": "The passage establishes the narrative sequence, but not an exact day for this event.",
+        "es": "El pasaje establece el orden del relato, pero no el día exacto del acontecimiento.",
+        "he": "הפסוקים קובעים את סדר הסיפור, אך לא יום מדויק לאירוע.",
+        "ar": "يحدد المقطع ترتيب الأحداث، لا اليوم الدقيق لهذا الحدث."
+      },
       "gameDate": {
         "year": 1,
         "month": 4,
@@ -1236,7 +1411,7 @@
         "absoluteDay": 25
       },
       "unlock": "Authored scheduled day and story acknowledgement",
-      "dateConfidence": "Compressed game date; Scripture date must be reviewed separately",
+      "dateConfidence": "The passage establishes the narrative sequence, but not an exact day for this event.",
       "sourceType": "Biblical narrative with simulated player choices",
       "localized": {
         "en": {
@@ -1298,18 +1473,30 @@
           "faith": -3
         }
       ],
-      "fingerprint": "82c7fe6e59b9cf5280a56cf2",
+      "fingerprint": "409fb078fda9ead0c35e9d5b",
       "status": "Pending review",
       "reviewer": "",
       "findings": "",
       "evidence": "",
-      "previousReview": null
+      "previousReview": {
+        "status": "Pending review",
+        "reviewer": "",
+        "findings": "",
+        "evidence": ""
+      }
     },
     {
       "id": "story:intercession",
       "category": "Narrative decision",
       "source": "js/game/00-story-data.js; locales/events/*/year-01.json",
-      "reference": "Ex 32:30–35; 33",
+      "reference": "Exodus 32:30-35; Exodus 33",
+      "biblicalTiming": "sequence",
+      "biblicalTimingNotes": {
+        "en": "The passage establishes the narrative sequence, but not an exact day for this event.",
+        "es": "El pasaje establece el orden del relato, pero no el día exacto del acontecimiento.",
+        "he": "הפסוקים קובעים את סדר הסיפור, אך לא יום מדויק לאירוע.",
+        "ar": "يحدد المقطع ترتيب الأحداث، لا اليوم الدقيق لهذا الحدث."
+      },
       "gameDate": {
         "year": 1,
         "month": 4,
@@ -1317,7 +1504,7 @@
         "absoluteDay": 26
       },
       "unlock": "Authored scheduled day and story acknowledgement",
-      "dateConfidence": "Compressed game date; Scripture date must be reviewed separately",
+      "dateConfidence": "The passage establishes the narrative sequence, but not an exact day for this event.",
       "sourceType": "Biblical narrative with simulated player choices",
       "localized": {
         "en": {
@@ -1379,18 +1566,30 @@
           "faith": -3
         }
       ],
-      "fingerprint": "78c297e08d6eae685c6f752d",
+      "fingerprint": "c286795513ecc945fc623b13",
       "status": "Pending review",
       "reviewer": "",
       "findings": "",
       "evidence": "",
-      "previousReview": null
+      "previousReview": {
+        "status": "Pending review",
+        "reviewer": "",
+        "findings": "",
+        "evidence": ""
+      }
     },
     {
       "id": "story:second-tablets",
       "category": "Narrative decision",
       "source": "js/game/00-story-data.js; locales/events/*/year-01.json",
-      "reference": "Ex 34:1–28",
+      "reference": "Exodus 34:1-28",
+      "biblicalTiming": "forty-days",
+      "biblicalTimingNotes": {
+        "en": "The mountain stay lasts forty days and forty nights; the campaign compresses this interval.",
+        "es": "La estancia en el monte dura cuarenta días y cuarenta noches; la campaña comprime este intervalo.",
+        "he": "השהייה בהר נמשכת ארבעים יום וארבעים לילה; המשחק מקצר פרק זמן זה.",
+        "ar": "تستمر الإقامة على الجبل أربعين يوماً وأربعين ليلة؛ وتختصر اللعبة هذه الفترة."
+      },
       "gameDate": {
         "year": 1,
         "month": 5,
@@ -1398,7 +1597,7 @@
         "absoluteDay": 31
       },
       "unlock": "Authored scheduled day and story acknowledgement",
-      "dateConfidence": "Compressed game date; Scripture date must be reviewed separately",
+      "dateConfidence": "The mountain stay lasts forty days and forty nights; the campaign compresses this interval.",
       "sourceType": "Biblical narrative with simulated player choices",
       "localized": {
         "en": {
@@ -1460,18 +1659,30 @@
           "faith": 0
         }
       ],
-      "fingerprint": "9876ff6da4ef561b79a8bfce",
+      "fingerprint": "b7e1d10ff9e96a35c36ddea8",
       "status": "Pending review",
       "reviewer": "",
       "findings": "",
       "evidence": "",
-      "previousReview": null
+      "previousReview": {
+        "status": "Pending review",
+        "reviewer": "",
+        "findings": "",
+        "evidence": ""
+      }
     },
     {
       "id": "story:radiant-face",
       "category": "Narrative decision",
       "source": "js/game/00-story-data.js; locales/events/*/year-01.json",
-      "reference": "Ex 34:29–35",
+      "reference": "Exodus 34:29-35",
+      "biblicalTiming": "sequence",
+      "biblicalTimingNotes": {
+        "en": "The passage establishes the narrative sequence, but not an exact day for this event.",
+        "es": "El pasaje establece el orden del relato, pero no el día exacto del acontecimiento.",
+        "he": "הפסוקים קובעים את סדר הסיפור, אך לא יום מדויק לאירוע.",
+        "ar": "يحدد المقطع ترتيب الأحداث، لا اليوم الدقيق لهذا الحدث."
+      },
       "gameDate": {
         "year": 1,
         "month": 5,
@@ -1479,7 +1690,7 @@
         "absoluteDay": 32
       },
       "unlock": "Authored scheduled day and story acknowledgement",
-      "dateConfidence": "Compressed game date; Scripture date must be reviewed separately",
+      "dateConfidence": "The passage establishes the narrative sequence, but not an exact day for this event.",
       "sourceType": "Biblical narrative with simulated player choices",
       "localized": {
         "en": {
@@ -1541,18 +1752,30 @@
           "faith": -2
         }
       ],
-      "fingerprint": "66144985d35bc123bc331784",
+      "fingerprint": "5548a2e5f6a99fe61e60315e",
       "status": "Pending review",
       "reviewer": "",
       "findings": "",
       "evidence": "",
-      "previousReview": null
+      "previousReview": {
+        "status": "Pending review",
+        "reviewer": "",
+        "findings": "",
+        "evidence": ""
+      }
     },
     {
       "id": "story:tabernacle-instructions",
       "category": "Narrative decision",
       "source": "js/game/00-story-data.js; locales/events/*/year-01.json",
-      "reference": "Ex 25–31 (instructions received before the calf); 35",
+      "reference": "Exodus 25-31; Exodus 35",
+      "biblicalTiming": "instructions-earlier",
+      "biblicalTimingNotes": {
+        "en": "The sanctuary instructions precede the calf in Exodus 25–31. The preparations and construction follow covenant renewal in Exodus 35–40.",
+        "es": "Las instrucciones del santuario preceden al becerro en Éxodo 25–31. La preparación y construcción siguen a la renovación del pacto en Éxodo 35–40.",
+        "he": "ההוראות למשכן קודמות לעגל בשמות כה–לא. ההכנות והבנייה באות לאחר חידוש הברית בשמות לה–מ.",
+        "ar": "تسبق تعليمات المسكن حادثة العجل في الخروج 25–31، ويأتي الإعداد والبناء بعد تجديد العهد في الخروج 35–40."
+      },
       "gameDate": {
         "year": 1,
         "month": 6,
@@ -1560,7 +1783,7 @@
         "absoluteDay": 36
       },
       "unlock": "Authored scheduled day and story acknowledgement",
-      "dateConfidence": "Compressed game date; Scripture date must be reviewed separately",
+      "dateConfidence": "The sanctuary instructions precede the calf in Exodus 25–31. The preparations and construction follow covenant renewal in Exodus 35–40.",
       "sourceType": "Biblical narrative with simulated player choices",
       "localized": {
         "en": {
@@ -1622,18 +1845,30 @@
           "faith": -3
         }
       ],
-      "fingerprint": "a62aff646acf833eb96f1180",
+      "fingerprint": "7c7008a89dd44e42226d5f69",
       "status": "Pending review",
       "reviewer": "",
       "findings": "",
       "evidence": "",
-      "previousReview": null
+      "previousReview": {
+        "status": "Pending review",
+        "reviewer": "",
+        "findings": "",
+        "evidence": ""
+      }
     },
     {
       "id": "story:freewill-offerings",
       "category": "Narrative decision",
       "source": "js/game/00-story-data.js; locales/events/*/year-01.json",
-      "reference": "Ex 35:4–29; 36:2–7",
+      "reference": "Exodus 35:4-29; Exodus 36:2-7",
+      "biblicalTiming": "sequence",
+      "biblicalTimingNotes": {
+        "en": "The passage establishes the narrative sequence, but not an exact day for this event.",
+        "es": "El pasaje establece el orden del relato, pero no el día exacto del acontecimiento.",
+        "he": "הפסוקים קובעים את סדר הסיפור, אך לא יום מדויק לאירוע.",
+        "ar": "يحدد المقطع ترتيب الأحداث، لا اليوم الدقيق لهذا الحدث."
+      },
       "gameDate": {
         "year": 1,
         "month": 6,
@@ -1641,7 +1876,7 @@
         "absoluteDay": 38
       },
       "unlock": "Authored scheduled day and story acknowledgement",
-      "dateConfidence": "Compressed game date; Scripture date must be reviewed separately",
+      "dateConfidence": "The passage establishes the narrative sequence, but not an exact day for this event.",
       "sourceType": "Biblical narrative with simulated player choices",
       "localized": {
         "en": {
@@ -1717,18 +1952,30 @@
           "faith": 1
         }
       ],
-      "fingerprint": "36af58b1766d3a994a6e3997",
+      "fingerprint": "0f415af4a179a7813abbb26c",
       "status": "Pending review",
       "reviewer": "",
       "findings": "",
       "evidence": "",
-      "previousReview": null
+      "previousReview": {
+        "status": "Pending review",
+        "reviewer": "",
+        "findings": "",
+        "evidence": ""
+      }
     },
     {
       "id": "story:craftsmen",
       "category": "Narrative decision",
       "source": "js/game/00-story-data.js; locales/events/*/year-01.json",
-      "reference": "Ex 35:30–36:2; 36–39",
+      "reference": "Exodus 35:30-36:2; Exodus 36-39",
+      "biblicalTiming": "sequence",
+      "biblicalTimingNotes": {
+        "en": "The passage establishes the narrative sequence, but not an exact day for this event.",
+        "es": "El pasaje establece el orden del relato, pero no el día exacto del acontecimiento.",
+        "he": "הפסוקים קובעים את סדר הסיפור, אך לא יום מדויק לאירוע.",
+        "ar": "يحدد المقطع ترتيب الأحداث، لا اليوم الدقيق لهذا الحدث."
+      },
       "gameDate": {
         "year": 1,
         "month": 7,
@@ -1736,7 +1983,7 @@
         "absoluteDay": 43
       },
       "unlock": "Authored scheduled day and story acknowledgement",
-      "dateConfidence": "Compressed game date; Scripture date must be reviewed separately",
+      "dateConfidence": "The passage establishes the narrative sequence, but not an exact day for this event.",
       "sourceType": "Biblical narrative with simulated player choices",
       "localized": {
         "en": {
@@ -1798,18 +2045,30 @@
           "faith": 1
         }
       ],
-      "fingerprint": "de2b6c6fc73694f607cd5f5a",
+      "fingerprint": "28028f22beb75efeeeefbc33",
       "status": "Pending review",
       "reviewer": "",
       "findings": "",
       "evidence": "",
-      "previousReview": null
+      "previousReview": {
+        "status": "Pending review",
+        "reviewer": "",
+        "findings": "",
+        "evidence": ""
+      }
     },
     {
       "id": "story:ark",
       "category": "Narrative decision",
       "source": "js/game/00-story-data.js; locales/events/*/year-01.json",
-      "reference": "Ex 37–39",
+      "reference": "Exodus 37-39",
+      "biblicalTiming": "sequence",
+      "biblicalTimingNotes": {
+        "en": "The passage establishes the narrative sequence, but not an exact day for this event.",
+        "es": "El pasaje establece el orden del relato, pero no el día exacto del acontecimiento.",
+        "he": "הפסוקים קובעים את סדר הסיפור, אך לא יום מדויק לאירוע.",
+        "ar": "يحدد المقطع ترتيب الأحداث، لا اليوم الدقيق لهذا الحدث."
+      },
       "gameDate": {
         "year": 1,
         "month": 9,
@@ -1817,7 +2076,7 @@
         "absoluteDay": 57
       },
       "unlock": "Authored scheduled day and story acknowledgement",
-      "dateConfidence": "Compressed game date; Scripture date must be reviewed separately",
+      "dateConfidence": "The passage establishes the narrative sequence, but not an exact day for this event.",
       "sourceType": "Biblical narrative with simulated player choices",
       "localized": {
         "en": {
@@ -1879,18 +2138,30 @@
           "faith": -3
         }
       ],
-      "fingerprint": "179c6359112f5a9101e9a228",
+      "fingerprint": "363c3cd12ade2a86e0404055",
       "status": "Pending review",
       "reviewer": "",
       "findings": "",
       "evidence": "",
-      "previousReview": null
+      "previousReview": {
+        "status": "Pending review",
+        "reviewer": "",
+        "findings": "",
+        "evidence": ""
+      }
     },
     {
       "id": "story:tabernacle-raised",
       "category": "Narrative decision",
       "source": "js/game/00-story-data.js; locales/events/*/year-02.json",
-      "reference": "Ex 40:1–38",
+      "reference": "Exodus 40:1-38",
+      "biblicalTiming": "tabernacle-date",
+      "biblicalTimingNotes": {
+        "en": "The Tabernacle is erected on day 1 of month 1 of year 2 (Exodus 40:17).",
+        "es": "El tabernáculo se levanta el día 1 del mes 1 del año 2 (Éxodo 40:17).",
+        "he": "המשכן מוקם ביום הראשון בחודש הראשון בשנה השנייה (שמות מ:יז).",
+        "ar": "يقام المسكن في اليوم الأول من الشهر الأول من السنة الثانية (الخروج 40:17)."
+      },
       "gameDate": {
         "year": 2,
         "month": 1,
@@ -1898,7 +2169,7 @@
         "absoluteDay": 85
       },
       "unlock": "Authored scheduled day and story acknowledgement",
-      "dateConfidence": "Compressed game date; Scripture date must be reviewed separately",
+      "dateConfidence": "The Tabernacle is erected on day 1 of month 1 of year 2 (Exodus 40:17).",
       "sourceType": "Biblical narrative with simulated player choices",
       "localized": {
         "en": {
@@ -1960,18 +2231,30 @@
           "faith": -3
         }
       ],
-      "fingerprint": "794fe615e422ffdcc206238e",
+      "fingerprint": "957ced1e8f79fe2161994d0b",
       "status": "Pending review",
       "reviewer": "",
       "findings": "",
       "evidence": "",
-      "previousReview": null
+      "previousReview": {
+        "status": "Pending review",
+        "reviewer": "",
+        "findings": "",
+        "evidence": ""
+      }
     },
     {
       "id": "story:priesthood",
       "category": "Narrative decision",
       "source": "js/game/00-story-data.js; locales/events/*/year-02.json",
-      "reference": "Lev 8–9",
+      "reference": "Leviticus 8-9",
+      "biblicalTiming": "sequence",
+      "biblicalTimingNotes": {
+        "en": "The passage establishes the narrative sequence, but not an exact day for this event.",
+        "es": "El pasaje establece el orden del relato, pero no el día exacto del acontecimiento.",
+        "he": "הפסוקים קובעים את סדר הסיפור, אך לא יום מדויק לאירוע.",
+        "ar": "يحدد المقطع ترتيب الأحداث، لا اليوم الدقيق لهذا الحدث."
+      },
       "gameDate": {
         "year": 2,
         "month": 1,
@@ -1979,7 +2262,7 @@
         "absoluteDay": 86
       },
       "unlock": "Authored scheduled day and story acknowledgement",
-      "dateConfidence": "Compressed game date; Scripture date must be reviewed separately",
+      "dateConfidence": "The passage establishes the narrative sequence, but not an exact day for this event.",
       "sourceType": "Biblical narrative with simulated player choices",
       "localized": {
         "en": {
@@ -2041,18 +2324,30 @@
           "faith": -3
         }
       ],
-      "fingerprint": "966b93b493f1214049d4847c",
+      "fingerprint": "7d3f1cc3c41405301a8c3f8d",
       "status": "Pending review",
       "reviewer": "",
       "findings": "",
       "evidence": "",
-      "previousReview": null
+      "previousReview": {
+        "status": "Pending review",
+        "reviewer": "",
+        "findings": "",
+        "evidence": ""
+      }
     },
     {
       "id": "story:nadab-abihu",
       "category": "Narrative decision",
       "source": "js/game/00-story-data.js; locales/events/*/year-02.json",
-      "reference": "Lev 10",
+      "reference": "Leviticus 10",
+      "biblicalTiming": "sequence",
+      "biblicalTimingNotes": {
+        "en": "The passage establishes the narrative sequence, but not an exact day for this event.",
+        "es": "El pasaje establece el orden del relato, pero no el día exacto del acontecimiento.",
+        "he": "הפסוקים קובעים את סדר הסיפור, אך לא יום מדויק לאירוע.",
+        "ar": "يحدد المقطع ترتيب الأحداث، لا اليوم الدقيق لهذا الحدث."
+      },
       "gameDate": {
         "year": 2,
         "month": 1,
@@ -2060,7 +2355,7 @@
         "absoluteDay": 87
       },
       "unlock": "Authored scheduled day and story acknowledgement",
-      "dateConfidence": "Compressed game date; Scripture date must be reviewed separately",
+      "dateConfidence": "The passage establishes the narrative sequence, but not an exact day for this event.",
       "sourceType": "Biblical narrative with simulated player choices",
       "localized": {
         "en": {
@@ -2122,18 +2417,30 @@
           "faith": -2
         }
       ],
-      "fingerprint": "eff74f171243350f151226f6",
+      "fingerprint": "54d4c50028e8e95b97513758",
       "status": "Pending review",
       "reviewer": "",
       "findings": "",
       "evidence": "",
-      "previousReview": null
+      "previousReview": {
+        "status": "Pending review",
+        "reviewer": "",
+        "findings": "",
+        "evidence": ""
+      }
     },
     {
       "id": "story:second-passover",
       "category": "Narrative decision",
       "source": "js/game/00-story-data.js; locales/events/*/year-02.json",
-      "reference": "Num 9:1–14",
+      "reference": "Numbers 9:1-14",
+      "biblicalTiming": "second-passover-date",
+      "biblicalTimingNotes": {
+        "en": "The appointed annual Passover is day 14 of month 1 of year 2; an eligible person may observe it in month 2 (Numbers 9:1–14). The game compresses the interval.",
+        "es": "La Pascua anual corresponde al día 14 del mes 1 del año 2; una persona elegible puede celebrarla en el mes 2 (Números 9:1–14). El juego comprime el intervalo.",
+        "he": "הפסח השנתי חל ביום ארבעה עשר בחודש הראשון בשנה השנייה; מי שזכאי רשאי לקיימו בחודש השני (במדבר ט:א–יד). המשחק מקצר את המרווח.",
+        "ar": "الفصح السنوي في اليوم الرابع عشر من الشهر الأول من السنة الثانية؛ ويجوز للمؤهل أن يحتفل به في الشهر الثاني (العدد 9:1–14). تختصر اللعبة الفترة."
+      },
       "gameDate": {
         "year": 2,
         "month": 1,
@@ -2141,7 +2448,7 @@
         "absoluteDay": 88
       },
       "unlock": "Authored scheduled day and story acknowledgement",
-      "dateConfidence": "Compressed game date; Scripture date must be reviewed separately",
+      "dateConfidence": "The appointed annual Passover is day 14 of month 1 of year 2; an eligible person may observe it in month 2 (Numbers 9:1–14). The game compresses the interval.",
       "sourceType": "Biblical narrative with simulated player choices",
       "localized": {
         "en": {
@@ -2203,18 +2510,30 @@
           "faith": -3
         }
       ],
-      "fingerprint": "c9ee1e0f0af2547fcaf27510",
+      "fingerprint": "8313c9f8214d621e668668c3",
       "status": "Pending review",
       "reviewer": "",
       "findings": "",
       "evidence": "",
-      "previousReview": null
+      "previousReview": {
+        "status": "Pending review",
+        "reviewer": "",
+        "findings": "",
+        "evidence": ""
+      }
     },
     {
       "id": "story:first-census",
       "category": "Narrative decision",
       "source": "js/game/00-story-data.js; locales/events/*/year-02.json",
-      "reference": "Num 1–4",
+      "reference": "Numbers 1-4",
+      "biblicalTiming": "census-date",
+      "biblicalTimingNotes": {
+        "en": "The first wilderness census is commanded on day 1 of month 2 of year 2 (Numbers 1:1).",
+        "es": "El primer censo del desierto se ordena el día 1 del mes 2 del año 2 (Números 1:1).",
+        "he": "מפקד המדבר הראשון מצווה ביום הראשון בחודש השני של השנה השנייה (במדבר א:א).",
+        "ar": "يؤمر بالتعداد الأول في البرية في اليوم الأول من الشهر الثاني من السنة الثانية (العدد 1:1)."
+      },
       "gameDate": {
         "year": 2,
         "month": 2,
@@ -2222,7 +2541,7 @@
         "absoluteDay": 92
       },
       "unlock": "Authored scheduled day and story acknowledgement",
-      "dateConfidence": "Compressed game date; Scripture date must be reviewed separately",
+      "dateConfidence": "The first wilderness census is commanded on day 1 of month 2 of year 2 (Numbers 1:1).",
       "sourceType": "Biblical narrative with simulated player choices",
       "localized": {
         "en": {
@@ -2284,18 +2603,30 @@
           "faith": 1
         }
       ],
-      "fingerprint": "6400d69108cacab3cee33df5",
+      "fingerprint": "d8a896c695c6fcaed5d836ab",
       "status": "Pending review",
       "reviewer": "",
       "findings": "",
       "evidence": "",
-      "previousReview": null
+      "previousReview": {
+        "status": "Pending review",
+        "reviewer": "",
+        "findings": "",
+        "evidence": ""
+      }
     },
     {
       "id": "story:cloud-departs",
       "category": "Narrative decision",
       "source": "js/game/00-story-data.js; locales/events/*/year-02.json",
-      "reference": "Num 9:15–23; 10:11–36",
+      "reference": "Numbers 9:15-23; Numbers 10:11-36",
+      "biblicalTiming": "departure-date",
+      "biblicalTimingNotes": {
+        "en": "Israel leaves Sinai on day 20 of month 2 of year 2 (Numbers 10:11–12).",
+        "es": "Israel sale del Sinaí el día 20 del mes 2 del año 2 (Números 10:11–12).",
+        "he": "ישראל יוצא מסיני ביום העשרים בחודש השני בשנה השנייה (במדבר י:יא–יב).",
+        "ar": "يغادر إسرائيل سيناء في اليوم العشرين من الشهر الثاني من السنة الثانية (العدد 10:11–12)."
+      },
       "gameDate": {
         "year": 2,
         "month": 2,
@@ -2303,7 +2634,7 @@
         "absoluteDay": 94
       },
       "unlock": "Authored scheduled day and story acknowledgement",
-      "dateConfidence": "Compressed game date; Scripture date must be reviewed separately",
+      "dateConfidence": "Israel leaves Sinai on day 20 of month 2 of year 2 (Numbers 10:11–12).",
       "sourceType": "Biblical narrative with simulated player choices",
       "localized": {
         "en": {
@@ -2379,18 +2710,30 @@
           "faith": 1
         }
       ],
-      "fingerprint": "7f91943a7c92263a3194b323",
+      "fingerprint": "6c897ea3b2cfb65e6d1ac033",
       "status": "Pending review",
       "reviewer": "",
       "findings": "",
       "evidence": "",
-      "previousReview": null
+      "previousReview": {
+        "status": "Pending review",
+        "reviewer": "",
+        "findings": "",
+        "evidence": ""
+      }
     },
     {
       "id": "story:taberah",
       "category": "Narrative decision",
       "source": "js/game/00-story-data.js; locales/events/*/year-02.json",
-      "reference": "Num 11:1–3",
+      "reference": "Numbers 11:1-3",
+      "biblicalTiming": "sequence",
+      "biblicalTimingNotes": {
+        "en": "The passage establishes the narrative sequence, but not an exact day for this event.",
+        "es": "El pasaje establece el orden del relato, pero no el día exacto del acontecimiento.",
+        "he": "הפסוקים קובעים את סדר הסיפור, אך לא יום מדויק לאירוע.",
+        "ar": "يحدد المقطع ترتيب الأحداث، لا اليوم الدقيق لهذا الحدث."
+      },
       "gameDate": {
         "year": 2,
         "month": 3,
@@ -2398,7 +2741,7 @@
         "absoluteDay": 99
       },
       "unlock": "Authored scheduled day and story acknowledgement",
-      "dateConfidence": "Compressed game date; Scripture date must be reviewed separately",
+      "dateConfidence": "The passage establishes the narrative sequence, but not an exact day for this event.",
       "sourceType": "Biblical narrative with simulated player choices",
       "localized": {
         "en": {
@@ -2460,18 +2803,30 @@
           "faith": -2
         }
       ],
-      "fingerprint": "4ec8ad56fbbc6f7a8333a732",
+      "fingerprint": "a269c857ff9307817a9682ae",
       "status": "Pending review",
       "reviewer": "",
       "findings": "",
       "evidence": "",
-      "previousReview": null
+      "previousReview": {
+        "status": "Pending review",
+        "reviewer": "",
+        "findings": "",
+        "evidence": ""
+      }
     },
     {
       "id": "story:meat-demand",
       "category": "Narrative decision",
       "source": "js/game/00-story-data.js; locales/events/*/year-02.json",
-      "reference": "Num 11:4–15",
+      "reference": "Numbers 11:4-15",
+      "biblicalTiming": "sequence",
+      "biblicalTimingNotes": {
+        "en": "The passage establishes the narrative sequence, but not an exact day for this event.",
+        "es": "El pasaje establece el orden del relato, pero no el día exacto del acontecimiento.",
+        "he": "הפסוקים קובעים את סדר הסיפור, אך לא יום מדויק לאירוע.",
+        "ar": "يحدد المقطع ترتيب الأحداث، لا اليوم الدقيق لهذا الحدث."
+      },
       "gameDate": {
         "year": 2,
         "month": 3,
@@ -2479,7 +2834,7 @@
         "absoluteDay": 100
       },
       "unlock": "Authored scheduled day and story acknowledgement",
-      "dateConfidence": "Compressed game date; Scripture date must be reviewed separately",
+      "dateConfidence": "The passage establishes the narrative sequence, but not an exact day for this event.",
       "sourceType": "Biblical narrative with simulated player choices",
       "localized": {
         "en": {
@@ -2541,18 +2896,30 @@
           "faith": -2
         }
       ],
-      "fingerprint": "b27f2d46e15489ea87860409",
+      "fingerprint": "0bd441dceb064608be918228",
       "status": "Pending review",
       "reviewer": "",
       "findings": "",
       "evidence": "",
-      "previousReview": null
+      "previousReview": {
+        "status": "Pending review",
+        "reviewer": "",
+        "findings": "",
+        "evidence": ""
+      }
     },
     {
       "id": "story:seventy-elders",
       "category": "Narrative decision",
       "source": "js/game/00-story-data.js; locales/events/*/year-02.json",
-      "reference": "Num 11:16–30",
+      "reference": "Numbers 11:16-30",
+      "biblicalTiming": "sequence",
+      "biblicalTimingNotes": {
+        "en": "The passage establishes the narrative sequence, but not an exact day for this event.",
+        "es": "El pasaje establece el orden del relato, pero no el día exacto del acontecimiento.",
+        "he": "הפסוקים קובעים את סדר הסיפור, אך לא יום מדויק לאירוע.",
+        "ar": "يحدد المقطع ترتيب الأحداث، لا اليوم الدقيق لهذا الحدث."
+      },
       "gameDate": {
         "year": 2,
         "month": 3,
@@ -2560,7 +2927,7 @@
         "absoluteDay": 101
       },
       "unlock": "Authored scheduled day and story acknowledgement",
-      "dateConfidence": "Compressed game date; Scripture date must be reviewed separately",
+      "dateConfidence": "The passage establishes the narrative sequence, but not an exact day for this event.",
       "sourceType": "Biblical narrative with simulated player choices",
       "localized": {
         "en": {
@@ -2622,18 +2989,30 @@
           "faith": -2
         }
       ],
-      "fingerprint": "eff098e1c1e0119f210b17bf",
+      "fingerprint": "b5488c39d55cd958bbc786bf",
       "status": "Pending review",
       "reviewer": "",
       "findings": "",
       "evidence": "",
-      "previousReview": null
+      "previousReview": {
+        "status": "Pending review",
+        "reviewer": "",
+        "findings": "",
+        "evidence": ""
+      }
     },
     {
       "id": "story:quail-plague",
       "category": "Narrative decision",
       "source": "js/game/00-story-data.js; locales/events/*/year-02.json",
-      "reference": "Num 11:31–35",
+      "reference": "Numbers 11:31-35",
+      "biblicalTiming": "sequence",
+      "biblicalTimingNotes": {
+        "en": "The passage establishes the narrative sequence, but not an exact day for this event.",
+        "es": "El pasaje establece el orden del relato, pero no el día exacto del acontecimiento.",
+        "he": "הפסוקים קובעים את סדר הסיפור, אך לא יום מדויק לאירוע.",
+        "ar": "يحدد المقطع ترتيب الأحداث، لا اليوم الدقيق لهذا الحدث."
+      },
       "gameDate": {
         "year": 2,
         "month": 3,
@@ -2641,7 +3020,7 @@
         "absoluteDay": 102
       },
       "unlock": "Authored scheduled day and story acknowledgement",
-      "dateConfidence": "Compressed game date; Scripture date must be reviewed separately",
+      "dateConfidence": "The passage establishes the narrative sequence, but not an exact day for this event.",
       "sourceType": "Biblical narrative with simulated player choices",
       "localized": {
         "en": {
@@ -2717,18 +3096,30 @@
           "faith": 4
         }
       ],
-      "fingerprint": "e1034991198aeff4f3e26e4b",
+      "fingerprint": "2ed7248c411897f825f7de66",
       "status": "Pending review",
       "reviewer": "",
       "findings": "",
       "evidence": "",
-      "previousReview": null
+      "previousReview": {
+        "status": "Pending review",
+        "reviewer": "",
+        "findings": "",
+        "evidence": ""
+      }
     },
     {
       "id": "story:miriam-aaron",
       "category": "Narrative decision",
       "source": "js/game/00-story-data.js; locales/events/*/year-02.json",
-      "reference": "Num 12",
+      "reference": "Numbers 12",
+      "biblicalTiming": "sequence",
+      "biblicalTimingNotes": {
+        "en": "The passage establishes the narrative sequence, but not an exact day for this event.",
+        "es": "El pasaje establece el orden del relato, pero no el día exacto del acontecimiento.",
+        "he": "הפסוקים קובעים את סדר הסיפור, אך לא יום מדויק לאירוע.",
+        "ar": "يحدد المقطع ترتيب الأحداث، لا اليوم الدقيق لهذا الحدث."
+      },
       "gameDate": {
         "year": 2,
         "month": 4,
@@ -2736,7 +3127,7 @@
         "absoluteDay": 106
       },
       "unlock": "Authored scheduled day and story acknowledgement",
-      "dateConfidence": "Compressed game date; Scripture date must be reviewed separately",
+      "dateConfidence": "The passage establishes the narrative sequence, but not an exact day for this event.",
       "sourceType": "Biblical narrative with simulated player choices",
       "localized": {
         "en": {
@@ -2812,18 +3203,30 @@
           "faith": 3
         }
       ],
-      "fingerprint": "ab1393766f249bfaa0f54f54",
+      "fingerprint": "a9dd4b10c652a6ee0ece4f69",
       "status": "Pending review",
       "reviewer": "",
       "findings": "",
       "evidence": "",
-      "previousReview": null
+      "previousReview": {
+        "status": "Pending review",
+        "reviewer": "",
+        "findings": "",
+        "evidence": ""
+      }
     },
     {
       "id": "story:twelve-spies",
       "category": "Narrative decision",
       "source": "js/game/00-story-data.js; locales/events/*/year-02.json",
-      "reference": "Num 13:1–25",
+      "reference": "Numbers 13:1-25",
+      "biblicalTiming": "sequence",
+      "biblicalTimingNotes": {
+        "en": "The passage establishes the narrative sequence, but not an exact day for this event.",
+        "es": "El pasaje establece el orden del relato, pero no el día exacto del acontecimiento.",
+        "he": "הפסוקים קובעים את סדר הסיפור, אך לא יום מדויק לאירוע.",
+        "ar": "يحدد المقطع ترتيب الأحداث، لا اليوم الدقيق لهذا الحدث."
+      },
       "gameDate": {
         "year": 2,
         "month": 5,
@@ -2831,7 +3234,7 @@
         "absoluteDay": 113
       },
       "unlock": "Authored scheduled day and story acknowledgement",
-      "dateConfidence": "Compressed game date; Scripture date must be reviewed separately",
+      "dateConfidence": "The passage establishes the narrative sequence, but not an exact day for this event.",
       "sourceType": "Biblical narrative with simulated player choices",
       "localized": {
         "en": {
@@ -2893,18 +3296,30 @@
           "faith": -2
         }
       ],
-      "fingerprint": "ad06916db7616250ed1d1200",
+      "fingerprint": "3ecc3f2760c403db32780c47",
       "status": "Pending review",
       "reviewer": "",
       "findings": "",
       "evidence": "",
-      "previousReview": null
+      "previousReview": {
+        "status": "Pending review",
+        "reviewer": "",
+        "findings": "",
+        "evidence": ""
+      }
     },
     {
       "id": "story:spies-report",
       "category": "Narrative decision",
       "source": "js/game/00-story-data.js; locales/events/*/year-02.json",
-      "reference": "Num 13:26–33; 14:1–10",
+      "reference": "Numbers 13:26-33; Numbers 14:1-10",
+      "biblicalTiming": "sequence",
+      "biblicalTimingNotes": {
+        "en": "The passage establishes the narrative sequence, but not an exact day for this event.",
+        "es": "El pasaje establece el orden del relato, pero no el día exacto del acontecimiento.",
+        "he": "הפסוקים קובעים את סדר הסיפור, אך לא יום מדויק לאירוע.",
+        "ar": "يحدد المقطع ترتيب الأحداث، لا اليوم الدقيق لهذا الحدث."
+      },
       "gameDate": {
         "year": 2,
         "month": 5,
@@ -2912,7 +3327,7 @@
         "absoluteDay": 114
       },
       "unlock": "Authored scheduled day and story acknowledgement",
-      "dateConfidence": "Compressed game date; Scripture date must be reviewed separately",
+      "dateConfidence": "The passage establishes the narrative sequence, but not an exact day for this event.",
       "sourceType": "Biblical narrative with simulated player choices",
       "localized": {
         "en": {
@@ -2974,18 +3389,30 @@
           "faith": -3
         }
       ],
-      "fingerprint": "551eee2f949e86f93db1d280",
+      "fingerprint": "88391e67700518621bb3a0d1",
       "status": "Pending review",
       "reviewer": "",
       "findings": "",
       "evidence": "",
-      "previousReview": null
+      "previousReview": {
+        "status": "Pending review",
+        "reviewer": "",
+        "findings": "",
+        "evidence": ""
+      }
     },
     {
       "id": "story:forty-years",
       "category": "Narrative decision",
       "source": "js/game/00-story-data.js; locales/events/*/year-02.json",
-      "reference": "Num 14:11–38",
+      "reference": "Numbers 14:11-38",
+      "biblicalTiming": "forty-years",
+      "biblicalTimingNotes": {
+        "en": "The forty days of spying correspond to forty years of wandering in the judgement (Numbers 14:34); the game uses a compressed calendar.",
+        "es": "Los cuarenta días de exploración corresponden a cuarenta años de peregrinación en la sentencia (Números 14:34); el juego usa un calendario comprimido.",
+        "he": "ארבעים ימי הריגול מקבילים לארבעים שנות נדודים בגזר הדין (במדבר יד:לד); המשחק משתמש בלוח מקוצר.",
+        "ar": "تقابل أربعون يوماً من استطلاع الأرض أربعين سنة من التيه في الحكم (العدد 14:34)؛ تستخدم اللعبة تقويماً مختصراً."
+      },
       "gameDate": {
         "year": 2,
         "month": 5,
@@ -2993,7 +3420,7 @@
         "absoluteDay": 115
       },
       "unlock": "Authored scheduled day and story acknowledgement",
-      "dateConfidence": "Compressed game date; Scripture date must be reviewed separately",
+      "dateConfidence": "The forty days of spying correspond to forty years of wandering in the judgement (Numbers 14:34); the game uses a compressed calendar.",
       "sourceType": "Biblical narrative with simulated player choices",
       "localized": {
         "en": {
@@ -3069,18 +3496,30 @@
           "faith": 1
         }
       ],
-      "fingerprint": "9f3be0ee41ce44de1b11d968",
+      "fingerprint": "31cc88a5de729ba0fd4a0aa9",
       "status": "Pending review",
       "reviewer": "",
       "findings": "",
       "evidence": "",
-      "previousReview": null
+      "previousReview": {
+        "status": "Pending review",
+        "reviewer": "",
+        "findings": "",
+        "evidence": ""
+      }
     },
     {
       "id": "story:failed-invasion",
       "category": "Narrative decision",
       "source": "js/game/00-story-data.js; locales/events/*/year-02.json",
-      "reference": "Num 14:39–45",
+      "reference": "Numbers 14:39-45",
+      "biblicalTiming": "sequence",
+      "biblicalTimingNotes": {
+        "en": "The passage establishes the narrative sequence, but not an exact day for this event.",
+        "es": "El pasaje establece el orden del relato, pero no el día exacto del acontecimiento.",
+        "he": "הפסוקים קובעים את סדר הסיפור, אך לא יום מדויק לאירוע.",
+        "ar": "يحدد المقطع ترتيب الأحداث، لا اليوم الدقيق لهذا الحدث."
+      },
       "gameDate": {
         "year": 2,
         "month": 5,
@@ -3088,7 +3527,7 @@
         "absoluteDay": 116
       },
       "unlock": "Authored scheduled day and story acknowledgement",
-      "dateConfidence": "Compressed game date; Scripture date must be reviewed separately",
+      "dateConfidence": "The passage establishes the narrative sequence, but not an exact day for this event.",
       "sourceType": "Biblical narrative with simulated player choices",
       "localized": {
         "en": {
@@ -3150,18 +3589,30 @@
           "faith": -2
         }
       ],
-      "fingerprint": "8edca2302a747357ea5cf21c",
+      "fingerprint": "2bafab60e8d782c4592db13f",
       "status": "Pending review",
       "reviewer": "",
       "findings": "",
       "evidence": "",
-      "previousReview": null
+      "previousReview": {
+        "status": "Pending review",
+        "reviewer": "",
+        "findings": "",
+        "evidence": ""
+      }
     },
     {
       "id": "story:korah-challenge",
       "category": "Narrative decision",
       "source": "js/game/00-story-data.js; locales/events/*/year-10.json",
-      "reference": "Num 16:1–19",
+      "reference": "Numbers 16:1-19",
+      "biblicalTiming": "undated",
+      "biblicalTimingNotes": {
+        "en": "Numbers does not specify the year. Year 10 is an illustrative placement in the game, not a stated biblical date.",
+        "es": "Números no indica el año. El año 10 es una ubicación ilustrativa en el juego, no una fecha bíblica expresa.",
+        "he": "ספר במדבר אינו מציין את השנה. השנה העשירית היא מיקום להמחשה במשחק, ולא תאריך מפורש במקרא.",
+        "ar": "لا يحدد سفر العدد السنة. السنة العاشرة موضع توضيحي في اللعبة وليست تاريخاً كتابياً منصوصاً عليه."
+      },
       "gameDate": {
         "year": 10,
         "month": 6,
@@ -3169,7 +3620,7 @@
         "absoluteDay": 792
       },
       "unlock": "Authored scheduled day and story acknowledgement",
-      "dateConfidence": "Compressed game date; Scripture date must be reviewed separately",
+      "dateConfidence": "Numbers does not specify the year. Year 10 is an illustrative placement in the game, not a stated biblical date.",
       "sourceType": "Biblical narrative with simulated player choices",
       "localized": {
         "en": {
@@ -3231,18 +3682,30 @@
           "faith": -2
         }
       ],
-      "fingerprint": "2eb807289a3417b30758a10a",
+      "fingerprint": "5667c506abe0fac9989b1c13",
       "status": "Pending review",
       "reviewer": "",
       "findings": "",
       "evidence": "",
-      "previousReview": null
+      "previousReview": {
+        "status": "Pending review",
+        "reviewer": "",
+        "findings": "",
+        "evidence": ""
+      }
     },
     {
       "id": "story:ground-opens",
       "category": "Narrative decision",
       "source": "js/game/00-story-data.js; locales/events/*/year-10.json",
-      "reference": "Num 16:20–40",
+      "reference": "Numbers 16:20-40",
+      "biblicalTiming": "undated",
+      "biblicalTimingNotes": {
+        "en": "Numbers does not specify the year. Year 10 is an illustrative placement in the game, not a stated biblical date.",
+        "es": "Números no indica el año. El año 10 es una ubicación ilustrativa en el juego, no una fecha bíblica expresa.",
+        "he": "ספר במדבר אינו מציין את השנה. השנה העשירית היא מיקום להמחשה במשחק, ולא תאריך מפורש במקרא.",
+        "ar": "لا يحدد سفر العدد السنة. السنة العاشرة موضع توضيحي في اللعبة وليست تاريخاً كتابياً منصوصاً عليه."
+      },
       "gameDate": {
         "year": 10,
         "month": 6,
@@ -3250,7 +3713,7 @@
         "absoluteDay": 793
       },
       "unlock": "Authored scheduled day and story acknowledgement",
-      "dateConfidence": "Compressed game date; Scripture date must be reviewed separately",
+      "dateConfidence": "Numbers does not specify the year. Year 10 is an illustrative placement in the game, not a stated biblical date.",
       "sourceType": "Biblical narrative with simulated player choices",
       "localized": {
         "en": {
@@ -3326,18 +3789,30 @@
           "faith": 4
         }
       ],
-      "fingerprint": "6f1cac08cb71d7c20fde7773",
+      "fingerprint": "237ec248119a8481a72674b9",
       "status": "Pending review",
       "reviewer": "",
       "findings": "",
       "evidence": "",
-      "previousReview": null
+      "previousReview": {
+        "status": "Pending review",
+        "reviewer": "",
+        "findings": "",
+        "evidence": ""
+      }
     },
     {
       "id": "story:aaron-intercedes",
       "category": "Narrative decision",
       "source": "js/game/00-story-data.js; locales/events/*/year-10.json",
-      "reference": "Num 16:41–50",
+      "reference": "Numbers 16:41-50",
+      "biblicalTiming": "undated",
+      "biblicalTimingNotes": {
+        "en": "Numbers does not specify the year. Year 10 is an illustrative placement in the game, not a stated biblical date.",
+        "es": "Números no indica el año. El año 10 es una ubicación ilustrativa en el juego, no una fecha bíblica expresa.",
+        "he": "ספר במדבר אינו מציין את השנה. השנה העשירית היא מיקום להמחשה במשחק, ולא תאריך מפורש במקרא.",
+        "ar": "لا يحدد سفر العدد السنة. السنة العاشرة موضع توضيحي في اللعبة وليست تاريخاً كتابياً منصوصاً عليه."
+      },
       "gameDate": {
         "year": 10,
         "month": 6,
@@ -3345,7 +3820,7 @@
         "absoluteDay": 794
       },
       "unlock": "Authored scheduled day and story acknowledgement",
-      "dateConfidence": "Compressed game date; Scripture date must be reviewed separately",
+      "dateConfidence": "Numbers does not specify the year. Year 10 is an illustrative placement in the game, not a stated biblical date.",
       "sourceType": "Biblical narrative with simulated player choices",
       "localized": {
         "en": {
@@ -3421,18 +3896,30 @@
           "faith": 1
         }
       ],
-      "fingerprint": "c16656c3e82fe81bb0f72f46",
+      "fingerprint": "ab692c062c162d5406e3cbc2",
       "status": "Pending review",
       "reviewer": "",
       "findings": "",
       "evidence": "",
-      "previousReview": null
+      "previousReview": {
+        "status": "Pending review",
+        "reviewer": "",
+        "findings": "",
+        "evidence": ""
+      }
     },
     {
       "id": "story:budding-staff",
       "category": "Narrative decision",
       "source": "js/game/00-story-data.js; locales/events/*/year-10.json",
-      "reference": "Num 17",
+      "reference": "Numbers 17",
+      "biblicalTiming": "undated",
+      "biblicalTimingNotes": {
+        "en": "Numbers does not specify the year. Year 10 is an illustrative placement in the game, not a stated biblical date.",
+        "es": "Números no indica el año. El año 10 es una ubicación ilustrativa en el juego, no una fecha bíblica expresa.",
+        "he": "ספר במדבר אינו מציין את השנה. השנה העשירית היא מיקום להמחשה במשחק, ולא תאריך מפורש במקרא.",
+        "ar": "لا يحدد سفر العدد السنة. السنة العاشرة موضع توضيحي في اللعبة وليست تاريخاً كتابياً منصوصاً عليه."
+      },
       "gameDate": {
         "year": 10,
         "month": 6,
@@ -3440,7 +3927,7 @@
         "absoluteDay": 795
       },
       "unlock": "Authored scheduled day and story acknowledgement",
-      "dateConfidence": "Compressed game date; Scripture date must be reviewed separately",
+      "dateConfidence": "Numbers does not specify the year. Year 10 is an illustrative placement in the game, not a stated biblical date.",
       "sourceType": "Biblical narrative with simulated player choices",
       "localized": {
         "en": {
@@ -3502,18 +3989,30 @@
           "faith": -3
         }
       ],
-      "fingerprint": "e47165847a0679b01f4d2125",
+      "fingerprint": "2ea2ef3e96cc848bb37e64b9",
       "status": "Pending review",
       "reviewer": "",
       "findings": "",
       "evidence": "",
-      "previousReview": null
+      "previousReview": {
+        "status": "Pending review",
+        "reviewer": "",
+        "findings": "",
+        "evidence": ""
+      }
     },
     {
       "id": "story:miriam-death",
       "category": "Narrative decision",
       "source": "js/game/00-story-data.js; locales/events/*/year-40.json",
-      "reference": "Num 20:1",
+      "reference": "Numbers 20:1",
+      "biblicalTiming": "miriam-month",
+      "biblicalTimingNotes": {
+        "en": "Numbers 20:1 specifies the first month but not the year or day in that verse. The late-wilderness setting is inferred from the surrounding account.",
+        "es": "Números 20:1 indica el primer mes, pero no el año ni el día en ese versículo. El contexto sitúa el episodio al final del desierto.",
+        "he": "במדבר כ:א מציין את החודש הראשון, אך לא את השנה או היום בפסוק זה. מיקום האירוע בסוף הנדודים נלמד מן ההקשר.",
+        "ar": "يحدد العدد 20:1 الشهر الأول، لكنه لا يحدد السنة أو اليوم في تلك الآية. يُستدل على وقوع الحدث في أواخر التيه من سياق الرواية."
+      },
       "gameDate": {
         "year": 40,
         "month": 1,
@@ -3521,7 +4020,7 @@
         "absoluteDay": 3277
       },
       "unlock": "Authored scheduled day and story acknowledgement",
-      "dateConfidence": "Compressed game date; Scripture date must be reviewed separately",
+      "dateConfidence": "Numbers 20:1 specifies the first month but not the year or day in that verse. The late-wilderness setting is inferred from the surrounding account.",
       "sourceType": "Biblical narrative with simulated player choices",
       "localized": {
         "en": {
@@ -3583,18 +4082,30 @@
           "faith": -2
         }
       ],
-      "fingerprint": "bc9306b0ce673f31994836e0",
+      "fingerprint": "79c16aa2b78447000152a614",
       "status": "Pending review",
       "reviewer": "",
       "findings": "",
       "evidence": "",
-      "previousReview": null
+      "previousReview": {
+        "status": "Pending review",
+        "reviewer": "",
+        "findings": "",
+        "evidence": ""
+      }
     },
     {
       "id": "story:meribah-rock",
       "category": "Narrative decision",
       "source": "js/game/00-story-data.js; locales/events/*/year-40.json",
-      "reference": "Num 20:2–13",
+      "reference": "Numbers 20:2-13",
+      "biblicalTiming": "sequence",
+      "biblicalTimingNotes": {
+        "en": "The passage establishes the narrative sequence, but not an exact day for this event.",
+        "es": "El pasaje establece el orden del relato, pero no el día exacto del acontecimiento.",
+        "he": "הפסוקים קובעים את סדר הסיפור, אך לא יום מדויק לאירוע.",
+        "ar": "يحدد المقطع ترتيب الأحداث، لا اليوم الدقيق لهذا الحدث."
+      },
       "gameDate": {
         "year": 40,
         "month": 1,
@@ -3602,7 +4113,7 @@
         "absoluteDay": 3279
       },
       "unlock": "Authored scheduled day and story acknowledgement",
-      "dateConfidence": "Compressed game date; Scripture date must be reviewed separately",
+      "dateConfidence": "The passage establishes the narrative sequence, but not an exact day for this event.",
       "sourceType": "Biblical narrative with simulated player choices",
       "localized": {
         "en": {
@@ -3678,18 +4189,30 @@
           "faith": 0
         }
       ],
-      "fingerprint": "9bc4cbc67fcce2cb2517b3f4",
+      "fingerprint": "c38bd54023d774dac4d57225",
       "status": "Pending review",
       "reviewer": "",
       "findings": "",
       "evidence": "",
-      "previousReview": null
+      "previousReview": {
+        "status": "Pending review",
+        "reviewer": "",
+        "findings": "",
+        "evidence": ""
+      }
     },
     {
       "id": "story:edom-refusal",
       "category": "Narrative decision",
       "source": "js/game/00-story-data.js; locales/events/*/year-40.json",
-      "reference": "Num 20:14–21",
+      "reference": "Numbers 20:14-21",
+      "biblicalTiming": "sequence",
+      "biblicalTimingNotes": {
+        "en": "The passage establishes the narrative sequence, but not an exact day for this event.",
+        "es": "El pasaje establece el orden del relato, pero no el día exacto del acontecimiento.",
+        "he": "הפסוקים קובעים את סדר הסיפור, אך לא יום מדויק לאירוע.",
+        "ar": "يحدد المقطع ترتيب الأحداث، لا اليوم الدقيق لهذا الحدث."
+      },
       "gameDate": {
         "year": 40,
         "month": 3,
@@ -3697,7 +4220,7 @@
         "absoluteDay": 3291
       },
       "unlock": "Authored scheduled day and story acknowledgement",
-      "dateConfidence": "Compressed game date; Scripture date must be reviewed separately",
+      "dateConfidence": "The passage establishes the narrative sequence, but not an exact day for this event.",
       "sourceType": "Biblical narrative with simulated player choices",
       "localized": {
         "en": {
@@ -3759,18 +4282,30 @@
           "faith": 1
         }
       ],
-      "fingerprint": "efc49e56e1d4cffc04f9fe7e",
+      "fingerprint": "96683536c4f36357f3d70c8c",
       "status": "Pending review",
       "reviewer": "",
       "findings": "",
       "evidence": "",
-      "previousReview": null
+      "previousReview": {
+        "status": "Pending review",
+        "reviewer": "",
+        "findings": "",
+        "evidence": ""
+      }
     },
     {
       "id": "story:aaron-death",
       "category": "Narrative decision",
       "source": "js/game/00-story-data.js; locales/events/*/year-40.json",
-      "reference": "Num 20:22–29; 33:38",
+      "reference": "Numbers 20:22-29; Numbers 33:38",
+      "biblicalTiming": "aaron-date",
+      "biblicalTimingNotes": {
+        "en": "Aaron dies on day 1 of month 5 of year 40 (Numbers 33:38).",
+        "es": "Aarón muere el día 1 del mes 5 del año 40 (Números 33:38).",
+        "he": "אהרן מת ביום הראשון בחודש החמישי בשנה הארבעים (במדבר לג:לח).",
+        "ar": "يموت هارون في اليوم الأول من الشهر الخامس من السنة الأربعين (العدد 33:38)."
+      },
       "gameDate": {
         "year": 40,
         "month": 5,
@@ -3778,7 +4313,7 @@
         "absoluteDay": 3305
       },
       "unlock": "Authored scheduled day and story acknowledgement",
-      "dateConfidence": "Compressed game date; Scripture date must be reviewed separately",
+      "dateConfidence": "Aaron dies on day 1 of month 5 of year 40 (Numbers 33:38).",
       "sourceType": "Biblical narrative with simulated player choices",
       "localized": {
         "en": {
@@ -3840,18 +4375,30 @@
           "faith": -2
         }
       ],
-      "fingerprint": "760ba7448535cdf991c60b27",
+      "fingerprint": "992c68b1b6acbb7780b00374",
       "status": "Pending review",
       "reviewer": "",
       "findings": "",
       "evidence": "",
-      "previousReview": null
+      "previousReview": {
+        "status": "Pending review",
+        "reviewer": "",
+        "findings": "",
+        "evidence": ""
+      }
     },
     {
       "id": "story:arad",
       "category": "Narrative decision",
       "source": "js/game/00-story-data.js; locales/events/*/year-40.json",
-      "reference": "Num 21:1–3",
+      "reference": "Numbers 21:1-3",
+      "biblicalTiming": "sequence",
+      "biblicalTimingNotes": {
+        "en": "The passage establishes the narrative sequence, but not an exact day for this event.",
+        "es": "El pasaje establece el orden del relato, pero no el día exacto del acontecimiento.",
+        "he": "הפסוקים קובעים את סדר הסיפור, אך לא יום מדויק לאירוע.",
+        "ar": "يحدد المقطع ترتيب الأحداث، لا اليوم الدقيق لهذا الحدث."
+      },
       "gameDate": {
         "year": 40,
         "month": 6,
@@ -3859,7 +4406,7 @@
         "absoluteDay": 3312
       },
       "unlock": "Authored scheduled day and story acknowledgement",
-      "dateConfidence": "Compressed game date; Scripture date must be reviewed separately",
+      "dateConfidence": "The passage establishes the narrative sequence, but not an exact day for this event.",
       "sourceType": "Biblical narrative with simulated player choices",
       "localized": {
         "en": {
@@ -3921,18 +4468,30 @@
           "faith": -2
         }
       ],
-      "fingerprint": "39f30afed21b9fd258766cdc",
+      "fingerprint": "86c4d8327388b66fd107cf9d",
       "status": "Pending review",
       "reviewer": "",
       "findings": "",
       "evidence": "",
-      "previousReview": null
+      "previousReview": {
+        "status": "Pending review",
+        "reviewer": "",
+        "findings": "",
+        "evidence": ""
+      }
     },
     {
       "id": "story:bronze-serpent",
       "category": "Narrative decision",
       "source": "js/game/00-story-data.js; locales/events/*/year-40.json",
-      "reference": "Num 21:4–9",
+      "reference": "Numbers 21:4-9",
+      "biblicalTiming": "sequence",
+      "biblicalTimingNotes": {
+        "en": "The passage establishes the narrative sequence, but not an exact day for this event.",
+        "es": "El pasaje establece el orden del relato, pero no el día exacto del acontecimiento.",
+        "he": "הפסוקים קובעים את סדר הסיפור, אך לא יום מדויק לאירוע.",
+        "ar": "يحدد المقطع ترتيب الأحداث، لا اليوم الدقيق لهذا الحدث."
+      },
       "gameDate": {
         "year": 40,
         "month": 6,
@@ -3940,7 +4499,7 @@
         "absoluteDay": 3314
       },
       "unlock": "Authored scheduled day and story acknowledgement",
-      "dateConfidence": "Compressed game date; Scripture date must be reviewed separately",
+      "dateConfidence": "The passage establishes the narrative sequence, but not an exact day for this event.",
       "sourceType": "Biblical narrative with simulated player choices",
       "localized": {
         "en": {
@@ -4002,18 +4561,30 @@
           "faith": -4
         }
       ],
-      "fingerprint": "a17c6620f4f3386f672fefc6",
+      "fingerprint": "7c306ab20d20d31d2c366195",
       "status": "Pending review",
       "reviewer": "",
       "findings": "",
       "evidence": "",
-      "previousReview": null
+      "previousReview": {
+        "status": "Pending review",
+        "reviewer": "",
+        "findings": "",
+        "evidence": ""
+      }
     },
     {
       "id": "story:beer-well",
       "category": "Narrative decision",
       "source": "js/game/00-story-data.js; locales/events/*/year-40.json",
-      "reference": "Num 21:10–20",
+      "reference": "Numbers 21:10-20",
+      "biblicalTiming": "sequence",
+      "biblicalTimingNotes": {
+        "en": "The passage establishes the narrative sequence, but not an exact day for this event.",
+        "es": "El pasaje establece el orden del relato, pero no el día exacto del acontecimiento.",
+        "he": "הפסוקים קובעים את סדר הסיפור, אך לא יום מדויק לאירוע.",
+        "ar": "يحدد المقطع ترتيب الأحداث، لا اليوم الدقيق لهذا الحدث."
+      },
       "gameDate": {
         "year": 40,
         "month": 6,
@@ -4021,7 +4592,7 @@
         "absoluteDay": 3316
       },
       "unlock": "Authored scheduled day and story acknowledgement",
-      "dateConfidence": "Compressed game date; Scripture date must be reviewed separately",
+      "dateConfidence": "The passage establishes the narrative sequence, but not an exact day for this event.",
       "sourceType": "Biblical narrative with simulated player choices",
       "localized": {
         "en": {
@@ -4097,18 +4668,30 @@
           "faith": 1
         }
       ],
-      "fingerprint": "5d033a537af972575b54d69f",
+      "fingerprint": "f784fa1ebfe5fbdec73ed1f6",
       "status": "Pending review",
       "reviewer": "",
       "findings": "",
       "evidence": "",
-      "previousReview": null
+      "previousReview": {
+        "status": "Pending review",
+        "reviewer": "",
+        "findings": "",
+        "evidence": ""
+      }
     },
     {
       "id": "story:sihon",
       "category": "Narrative decision",
       "source": "js/game/00-story-data.js; locales/events/*/year-40.json",
-      "reference": "Num 21:21–31",
+      "reference": "Numbers 21:21-31",
+      "biblicalTiming": "sequence",
+      "biblicalTimingNotes": {
+        "en": "The passage establishes the narrative sequence, but not an exact day for this event.",
+        "es": "El pasaje establece el orden del relato, pero no el día exacto del acontecimiento.",
+        "he": "הפסוקים קובעים את סדר הסיפור, אך לא יום מדויק לאירוע.",
+        "ar": "يحدد المقطع ترتيب الأحداث، لا اليوم الدقيق لهذا الحدث."
+      },
       "gameDate": {
         "year": 40,
         "month": 7,
@@ -4116,7 +4699,7 @@
         "absoluteDay": 3319
       },
       "unlock": "Authored scheduled day and story acknowledgement",
-      "dateConfidence": "Compressed game date; Scripture date must be reviewed separately",
+      "dateConfidence": "The passage establishes the narrative sequence, but not an exact day for this event.",
       "sourceType": "Biblical narrative with simulated player choices",
       "localized": {
         "en": {
@@ -4178,18 +4761,30 @@
           "faith": -2
         }
       ],
-      "fingerprint": "026005cd0b94b45443362a0b",
+      "fingerprint": "c193180ea7f74d726df6e29c",
       "status": "Pending review",
       "reviewer": "",
       "findings": "",
       "evidence": "",
-      "previousReview": null
+      "previousReview": {
+        "status": "Pending review",
+        "reviewer": "",
+        "findings": "",
+        "evidence": ""
+      }
     },
     {
       "id": "story:og",
       "category": "Narrative decision",
       "source": "js/game/00-story-data.js; locales/events/*/year-40.json",
-      "reference": "Num 21:32–35",
+      "reference": "Numbers 21:32-35",
+      "biblicalTiming": "sequence",
+      "biblicalTimingNotes": {
+        "en": "The passage establishes the narrative sequence, but not an exact day for this event.",
+        "es": "El pasaje establece el orden del relato, pero no el día exacto del acontecimiento.",
+        "he": "הפסוקים קובעים את סדר הסיפור, אך לא יום מדויק לאירוע.",
+        "ar": "يحدد المقطع ترتيب الأحداث، لا اليوم الدقيق لهذا الحدث."
+      },
       "gameDate": {
         "year": 40,
         "month": 7,
@@ -4197,7 +4792,7 @@
         "absoluteDay": 3321
       },
       "unlock": "Authored scheduled day and story acknowledgement",
-      "dateConfidence": "Compressed game date; Scripture date must be reviewed separately",
+      "dateConfidence": "The passage establishes the narrative sequence, but not an exact day for this event.",
       "sourceType": "Biblical narrative with simulated player choices",
       "localized": {
         "en": {
@@ -4259,18 +4854,30 @@
           "faith": -2
         }
       ],
-      "fingerprint": "947bdcc51e563fc074b8f531",
+      "fingerprint": "39892b69cfcf5da91e05348f",
       "status": "Pending review",
       "reviewer": "",
       "findings": "",
       "evidence": "",
-      "previousReview": null
+      "previousReview": {
+        "status": "Pending review",
+        "reviewer": "",
+        "findings": "",
+        "evidence": ""
+      }
     },
     {
       "id": "story:balaam-donkey",
       "category": "Narrative decision",
       "source": "js/game/00-story-data.js; locales/events/*/year-40.json",
-      "reference": "Num 22",
+      "reference": "Numbers 22",
+      "biblicalTiming": "sequence",
+      "biblicalTimingNotes": {
+        "en": "The passage establishes the narrative sequence, but not an exact day for this event.",
+        "es": "El pasaje establece el orden del relato, pero no el día exacto del acontecimiento.",
+        "he": "הפסוקים קובעים את סדר הסיפור, אך לא יום מדויק לאירוע.",
+        "ar": "يحدد المقطع ترتيب الأحداث، لا اليوم الدقيق لهذا الحدث."
+      },
       "gameDate": {
         "year": 40,
         "month": 8,
@@ -4278,7 +4885,7 @@
         "absoluteDay": 3326
       },
       "unlock": "Authored scheduled day and story acknowledgement",
-      "dateConfidence": "Compressed game date; Scripture date must be reviewed separately",
+      "dateConfidence": "The passage establishes the narrative sequence, but not an exact day for this event.",
       "sourceType": "Biblical narrative with simulated player choices",
       "localized": {
         "en": {
@@ -4340,18 +4947,30 @@
           "faith": -3
         }
       ],
-      "fingerprint": "9274c87b5be3881d842f0219",
+      "fingerprint": "f4e3a9a49db7bcb5ec309055",
       "status": "Pending review",
       "reviewer": "",
       "findings": "",
       "evidence": "",
-      "previousReview": null
+      "previousReview": {
+        "status": "Pending review",
+        "reviewer": "",
+        "findings": "",
+        "evidence": ""
+      }
     },
     {
       "id": "story:balaam-blessing",
       "category": "Narrative decision",
       "source": "js/game/00-story-data.js; locales/events/*/year-40.json",
-      "reference": "Num 23–24",
+      "reference": "Numbers 23-24",
+      "biblicalTiming": "sequence",
+      "biblicalTimingNotes": {
+        "en": "The passage establishes the narrative sequence, but not an exact day for this event.",
+        "es": "El pasaje establece el orden del relato, pero no el día exacto del acontecimiento.",
+        "he": "הפסוקים קובעים את סדר הסיפור, אך לא יום מדויק לאירוע.",
+        "ar": "يحدد المقطع ترتيب الأحداث، لا اليوم الدقيق لهذا الحدث."
+      },
       "gameDate": {
         "year": 40,
         "month": 8,
@@ -4359,7 +4978,7 @@
         "absoluteDay": 3328
       },
       "unlock": "Authored scheduled day and story acknowledgement",
-      "dateConfidence": "Compressed game date; Scripture date must be reviewed separately",
+      "dateConfidence": "The passage establishes the narrative sequence, but not an exact day for this event.",
       "sourceType": "Biblical narrative with simulated player choices",
       "localized": {
         "en": {
@@ -4421,18 +5040,30 @@
           "faith": -3
         }
       ],
-      "fingerprint": "7399a057073baf1314a8be91",
+      "fingerprint": "38d913b00d5d3c90a0675ce1",
       "status": "Pending review",
       "reviewer": "",
       "findings": "",
       "evidence": "",
-      "previousReview": null
+      "previousReview": {
+        "status": "Pending review",
+        "reviewer": "",
+        "findings": "",
+        "evidence": ""
+      }
     },
     {
       "id": "story:baal-peor",
       "category": "Narrative decision",
       "source": "js/game/00-story-data.js; locales/events/*/year-40.json",
-      "reference": "Num 25",
+      "reference": "Numbers 25",
+      "biblicalTiming": "sequence",
+      "biblicalTimingNotes": {
+        "en": "The passage establishes the narrative sequence, but not an exact day for this event.",
+        "es": "El pasaje establece el orden del relato, pero no el día exacto del acontecimiento.",
+        "he": "הפסוקים קובעים את סדר הסיפור, אך לא יום מדויק לאירוע.",
+        "ar": "يحدد المقطع ترتيب الأحداث، لا اليوم الدقيق لهذا الحدث."
+      },
       "gameDate": {
         "year": 40,
         "month": 8,
@@ -4440,7 +5071,7 @@
         "absoluteDay": 3330
       },
       "unlock": "Authored scheduled day and story acknowledgement",
-      "dateConfidence": "Compressed game date; Scripture date must be reviewed separately",
+      "dateConfidence": "The passage establishes the narrative sequence, but not an exact day for this event.",
       "sourceType": "Biblical narrative with simulated player choices",
       "localized": {
         "en": {
@@ -4502,18 +5133,30 @@
           "faith": -2
         }
       ],
-      "fingerprint": "cc5a62f87528c0634fc43e65",
+      "fingerprint": "7c30c81519bd87549b2355a2",
       "status": "Pending review",
       "reviewer": "",
       "findings": "",
       "evidence": "",
-      "previousReview": null
+      "previousReview": {
+        "status": "Pending review",
+        "reviewer": "",
+        "findings": "",
+        "evidence": ""
+      }
     },
     {
       "id": "story:second-census",
       "category": "Narrative decision",
       "source": "js/game/00-story-data.js; locales/events/*/year-40.json",
-      "reference": "Num 26",
+      "reference": "Numbers 26",
+      "biblicalTiming": "sequence",
+      "biblicalTimingNotes": {
+        "en": "The passage establishes the narrative sequence, but not an exact day for this event.",
+        "es": "El pasaje establece el orden del relato, pero no el día exacto del acontecimiento.",
+        "he": "הפסוקים קובעים את סדר הסיפור, אך לא יום מדויק לאירוע.",
+        "ar": "يحدد المقطع ترتيب الأحداث، لا اليوم الدقيق لهذا الحدث."
+      },
       "gameDate": {
         "year": 40,
         "month": 9,
@@ -4521,7 +5164,7 @@
         "absoluteDay": 3333
       },
       "unlock": "Authored scheduled day and story acknowledgement",
-      "dateConfidence": "Compressed game date; Scripture date must be reviewed separately",
+      "dateConfidence": "The passage establishes the narrative sequence, but not an exact day for this event.",
       "sourceType": "Biblical narrative with simulated player choices",
       "localized": {
         "en": {
@@ -4583,18 +5226,30 @@
           "faith": -2
         }
       ],
-      "fingerprint": "386425fc354e9126d0ccdc00",
+      "fingerprint": "ebd8ace80e0162491a7ef5e7",
       "status": "Pending review",
       "reviewer": "",
       "findings": "",
       "evidence": "",
-      "previousReview": null
+      "previousReview": {
+        "status": "Pending review",
+        "reviewer": "",
+        "findings": "",
+        "evidence": ""
+      }
     },
     {
       "id": "story:zelophehad",
       "category": "Narrative decision",
       "source": "js/game/00-story-data.js; locales/events/*/year-40.json",
-      "reference": "Num 27:1–11",
+      "reference": "Numbers 27:1-11",
+      "biblicalTiming": "sequence",
+      "biblicalTimingNotes": {
+        "en": "The passage establishes the narrative sequence, but not an exact day for this event.",
+        "es": "El pasaje establece el orden del relato, pero no el día exacto del acontecimiento.",
+        "he": "הפסוקים קובעים את סדר הסיפור, אך לא יום מדויק לאירוע.",
+        "ar": "يحدد المقطع ترتيب الأحداث، لا اليوم الدقيق لهذا الحدث."
+      },
       "gameDate": {
         "year": 40,
         "month": 9,
@@ -4602,7 +5257,7 @@
         "absoluteDay": 3334
       },
       "unlock": "Authored scheduled day and story acknowledgement",
-      "dateConfidence": "Compressed game date; Scripture date must be reviewed separately",
+      "dateConfidence": "The passage establishes the narrative sequence, but not an exact day for this event.",
       "sourceType": "Biblical narrative with simulated player choices",
       "localized": {
         "en": {
@@ -4664,18 +5319,30 @@
           "faith": -2
         }
       ],
-      "fingerprint": "b40a1e2c7ce0ee771d355c02",
+      "fingerprint": "3463fae97dc4b4880399c1c5",
       "status": "Pending review",
       "reviewer": "",
       "findings": "",
       "evidence": "",
-      "previousReview": null
+      "previousReview": {
+        "status": "Pending review",
+        "reviewer": "",
+        "findings": "",
+        "evidence": ""
+      }
     },
     {
       "id": "story:joshua-appointed",
       "category": "Narrative decision",
       "source": "js/game/00-story-data.js; locales/events/*/year-40.json",
-      "reference": "Num 27:12–23",
+      "reference": "Numbers 27:12-23",
+      "biblicalTiming": "sequence",
+      "biblicalTimingNotes": {
+        "en": "The passage establishes the narrative sequence, but not an exact day for this event.",
+        "es": "El pasaje establece el orden del relato, pero no el día exacto del acontecimiento.",
+        "he": "הפסוקים קובעים את סדר הסיפור, אך לא יום מדויק לאירוע.",
+        "ar": "يحدد المقطع ترتيب الأحداث، لا اليوم الدقيق لهذا الحدث."
+      },
       "gameDate": {
         "year": 40,
         "month": 9,
@@ -4683,7 +5350,7 @@
         "absoluteDay": 3335
       },
       "unlock": "Authored scheduled day and story acknowledgement",
-      "dateConfidence": "Compressed game date; Scripture date must be reviewed separately",
+      "dateConfidence": "The passage establishes the narrative sequence, but not an exact day for this event.",
       "sourceType": "Biblical narrative with simulated player choices",
       "localized": {
         "en": {
@@ -4745,18 +5412,30 @@
           "faith": -2
         }
       ],
-      "fingerprint": "c4eab6057c8ead4a816f5452",
+      "fingerprint": "8a8d35b2a7c887a56bd96369",
       "status": "Pending review",
       "reviewer": "",
       "findings": "",
       "evidence": "",
-      "previousReview": null
+      "previousReview": {
+        "status": "Pending review",
+        "reviewer": "",
+        "findings": "",
+        "evidence": ""
+      }
     },
     {
       "id": "story:midian",
       "category": "Narrative decision",
       "source": "js/game/00-story-data.js; locales/events/*/year-40.json",
-      "reference": "Num 31",
+      "reference": "Numbers 31",
+      "biblicalTiming": "sequence",
+      "biblicalTimingNotes": {
+        "en": "The passage establishes the narrative sequence, but not an exact day for this event.",
+        "es": "El pasaje establece el orden del relato, pero no el día exacto del acontecimiento.",
+        "he": "הפסוקים קובעים את סדר הסיפור, אך לא יום מדויק לאירוע.",
+        "ar": "يحدد المقطع ترتيب الأحداث، لا اليوم الدقيق لهذا الحدث."
+      },
       "gameDate": {
         "year": 40,
         "month": 10,
@@ -4764,7 +5443,7 @@
         "absoluteDay": 3340
       },
       "unlock": "Authored scheduled day and story acknowledgement",
-      "dateConfidence": "Compressed game date; Scripture date must be reviewed separately",
+      "dateConfidence": "The passage establishes the narrative sequence, but not an exact day for this event.",
       "sourceType": "Biblical narrative with simulated player choices",
       "localized": {
         "en": {
@@ -4826,18 +5505,30 @@
           "faith": -2
         }
       ],
-      "fingerprint": "d294bf0fae14dc1b80987bbf",
+      "fingerprint": "94ff2c9b5325525a1f89ff00",
       "status": "Pending review",
       "reviewer": "",
       "findings": "",
       "evidence": "",
-      "previousReview": null
+      "previousReview": {
+        "status": "Pending review",
+        "reviewer": "",
+        "findings": "",
+        "evidence": ""
+      }
     },
     {
       "id": "story:moses-review",
       "category": "Narrative decision",
       "source": "js/game/00-story-data.js; locales/events/*/year-40.json",
-      "reference": "Deut 1–4",
+      "reference": "Deuteronomy 1-4",
+      "biblicalTiming": "review-date",
+      "biblicalTimingNotes": {
+        "en": "Moses begins his address on day 1 of month 11 of year 40 (Deuteronomy 1:3).",
+        "es": "Moisés comienza su discurso el día 1 del mes 11 del año 40 (Deuteronomio 1:3).",
+        "he": "משה פותח את נאומו ביום הראשון בחודש האחד עשר בשנה הארבעים (דברים א:ג).",
+        "ar": "يبدأ موسى خطابه في اليوم الأول من الشهر الحادي عشر من السنة الأربعين (التثنية 1:3)."
+      },
       "gameDate": {
         "year": 40,
         "month": 11,
@@ -4845,7 +5536,7 @@
         "absoluteDay": 3347
       },
       "unlock": "Authored scheduled day and story acknowledgement",
-      "dateConfidence": "Compressed game date; Scripture date must be reviewed separately",
+      "dateConfidence": "Moses begins his address on day 1 of month 11 of year 40 (Deuteronomy 1:3).",
       "sourceType": "Biblical narrative with simulated player choices",
       "localized": {
         "en": {
@@ -4907,18 +5598,30 @@
           "faith": -3
         }
       ],
-      "fingerprint": "4722a9af9764192153bdb14b",
+      "fingerprint": "95dfad3543e83ca43c85f82b",
       "status": "Pending review",
       "reviewer": "",
       "findings": "",
       "evidence": "",
-      "previousReview": null
+      "previousReview": {
+        "status": "Pending review",
+        "reviewer": "",
+        "findings": "",
+        "evidence": ""
+      }
     },
     {
       "id": "story:law-restated",
       "category": "Narrative decision",
       "source": "js/game/00-story-data.js; locales/events/*/year-40.json",
-      "reference": "Deut 5–6",
+      "reference": "Deuteronomy 5-26",
+      "biblicalTiming": "review-sequence",
+      "biblicalTimingNotes": {
+        "en": "These teachings follow the opening of Moses’ address in the eleventh month of year 40. Individual speeches are not assigned precise dates.",
+        "es": "Estas enseñanzas siguen al inicio del discurso de Moisés en el mes 11 del año 40. No se asignan fechas exactas a cada discurso.",
+        "he": "דברים אלה באים לאחר פתיחת נאום משה בחודש האחד עשר בשנה הארבעים. לנאומים בודדים לא ניתנים תאריכים מדויקים.",
+        "ar": "تأتي هذه التعاليم بعد افتتاح خطاب موسى في الشهر الحادي عشر من السنة الأربعين. لا تُعطى لكل خطاب تواريخ دقيقة."
+      },
       "gameDate": {
         "year": 40,
         "month": 11,
@@ -4926,15 +5629,15 @@
         "absoluteDay": 3348
       },
       "unlock": "Authored scheduled day and story acknowledgement",
-      "dateConfidence": "Compressed game date; Scripture date must be reviewed separately",
+      "dateConfidence": "These teachings follow the opening of Moses’ address in the eleventh month of year 40. Individual speeches are not assigned precise dates.",
       "sourceType": "Biblical narrative with simulated player choices",
       "localized": {
         "en": {
           "title": "The commandments restated",
-          "intro": "Moses repeats the commandments and reminds the people of the covenant made at Horeb. He teaches the importance of loving the Lord and passing on his commands to children in everyday life. As Israel prepares for life in the land, the elders can help families understand how the law applies beyond the wilderness journey.",
+          "intro": "Moses repeats the commandments and teaches the people how to love the Lord and pass on his commands to their children. He also describes worship, justice, community responsibilities and laws for life in the land. The elders must help families distinguish what applies in the wilderness from what will apply after settlement.",
           "prompt": "How will you encourage households to pass on the covenant's teachings to the next generation?",
-          "reveal": "He restates the commandments and urges households to teach them to their children.",
-          "reference": "Deut 5–6",
+          "reveal": "Moses restates the commandments and teaches responsibilities for the camp and future life in the land.",
+          "reference": "Deut 5–26",
           "support": "Encourage instruction within every household",
           "support.consequence": "Instruction in every household helps children and adults understand what the covenant requires in everyday life. Shared understanding strengthens faith and mutual trust without directly increasing health.",
           "neglect": "Leave the next generation without instruction",
@@ -4942,10 +5645,10 @@
         },
         "es": {
           "title": "Los mandamientos reiterados",
-          "intro": "Moisés repite los mandamientos y recuerda al pueblo el pacto hecho en Horeb. Enseña la importancia de amar al Señor y transmitir sus mandamientos a los hijos en la vida diaria. Mientras Israel se prepara para vivir en la tierra, los ancianos pueden ayudar a las familias a entender cómo se aplica la ley más allá del viaje por el desierto.",
+          "intro": "Moisés repite los mandamientos y enseña al pueblo a amar al Señor y transmitir sus mandatos a sus hijos. También explica la adoración, la justicia, las responsabilidades comunitarias y las leyes para la vida en la tierra. Los ancianos deben ayudar a las familias a distinguir lo que se aplica en el desierto de lo que se aplicará después del asentamiento.",
           "prompt": "¿Cómo animarás a los hogares a transmitir las enseñanzas del pacto a la siguiente generación?",
-          "reveal": "Reitera los mandamientos e insta a las familias a enseñarlos a sus hijos.",
-          "reference": "Deut 5–6",
+          "reveal": "Moisés vuelve a exponer los mandamientos y enseña las responsabilidades del campamento y de la vida futura en la tierra.",
+          "reference": "Deut 5–26",
           "support": "Fomentar la enseñanza en cada familia",
           "support.consequence": "La instrucción en cada hogar ayuda a niños y adultos a comprender lo que exige el pacto en la vida diaria. La comprensión mutua fortalece la fe y la confianza sin aumentar directamente la salud.",
           "neglect": "Dejar sin enseñanza a la próxima generación",
@@ -4953,10 +5656,10 @@
         },
         "he": {
           "title": "משה חוזר על המצוות",
-          "intro": "משה חוזר על מצוותיו ומזכיר לעם את הברית שנכרתה בחרב, והוא מלמד את החשיבות שבאהבתו לאדון, והעברתו על מצוותיו לילדים בחיי היומיום, כשעם ישראל מתכונן לחיים בארץ, יכולים הזקנים לעזור למשפחות להבין כיצד התורה חלה על מסעם במדבר.",
+          "intro": "משה חוזר על המצוות ומלמד את העם לאהוב את ה׳ ולהנחיל את מצוותיו לילדיהם. הוא גם מתאר את עבודת ה׳, המשפט, אחריות הקהילה והחוקים לחיים בארץ. על הזקנים לסייע למשפחות להבחין בין מה שחל במדבר לבין מה שיחול לאחר ההתיישבות.",
           "prompt": "איך תעודד את בני הבית להעביר את תורת הברית לדור הבא?",
-          "reveal": "הוא משיב את מצוותיו ומעודד את בני הבית ללמד אותם את ילדיהם.",
-          "reference": "דברים 5–6",
+          "reveal": "משה חוזר על המצוות ומלמד על אחריות המחנה ועל החיים העתידיים בארץ.",
+          "reference": "דברים 5–26",
           "support": "עודד הדרכה בכל בית",
           "support.consequence": "הדרכה בכל בית עוזרת לילדים ולמבוגרים להבין מה נדרש מן הברית בחיי היומיום.",
           "neglect": "השאר את הדור הבא ללא הדרכה",
@@ -4964,10 +5667,10 @@
         },
         "ar": {
           "title": "إعادة قراءة الوصايا",
-          "intro": "يكرر موسى الوصايا ويذكّر الشعب بالعهد الذي أقيم في حوريب. ويعلّم أهمية محبة الرب ونقل وصاياه إلى الأبناء في الحياة اليومية. بينما تستعد إسرائيل للحياة في الأرض، ساعد الأسر على فهم التعليم والعمل به.",
+          "intro": "يكرر موسى الوصايا ويعلّم الشعب أن يحب الرب وينقل أوامره إلى أبنائه. ويشرح أيضاً العبادة والعدل ومسؤوليات الجماعة وشرائع الحياة في الأرض. وعلى الشيوخ مساعدة الأسر على التمييز بين ما ينطبق في البرية وما ينطبق بعد الاستقرار.",
           "prompt": "كيف ستشجعون الأسر على نقل تعاليم العهد إلى الجيل القادم؟",
-          "reveal": "فهو يعيد ذكر الوصايا ويحثّ العائلات على تعليمها لأولادها .",
-          "reference": "التثنية 5–6",
+          "reveal": "يعيد موسى عرض الوصايا ويعلّم مسؤوليات المخيم والحياة المقبلة في الأرض.",
+          "reference": "التثنية 5–26",
           "support": "تشجيع التعليم في كل أسرة معيشية",
           "support.consequence": "فالتعليم في كل بيت يساعد الاولاد والراشدين على فهم ما يتطلبه العهد في الحياة اليومية .",
           "neglect": "اترك الجيل القادم بدون تعليمات",
@@ -4988,18 +5691,30 @@
           "faith": -3
         }
       ],
-      "fingerprint": "5eac4831da67dc50101ae9a7",
+      "fingerprint": "4207b6e7ead2e4a15c9c2baf",
       "status": "Pending review",
       "reviewer": "",
       "findings": "",
       "evidence": "",
-      "previousReview": null
+      "previousReview": {
+        "status": "Pending review",
+        "reviewer": "",
+        "findings": "",
+        "evidence": ""
+      }
     },
     {
       "id": "story:covenant-renewal",
       "category": "Narrative decision",
       "source": "js/game/00-story-data.js; locales/events/*/year-40.json",
-      "reference": "Deut 27–29",
+      "reference": "Deuteronomy 27-29",
+      "biblicalTiming": "sequence",
+      "biblicalTimingNotes": {
+        "en": "The passage establishes the narrative sequence, but not an exact day for this event.",
+        "es": "El pasaje establece el orden del relato, pero no el día exacto del acontecimiento.",
+        "he": "הפסוקים קובעים את סדר הסיפור, אך לא יום מדויק לאירוע.",
+        "ar": "يحدد المقطع ترتيب الأحداث، لا اليوم الدقيق لهذا الحدث."
+      },
       "gameDate": {
         "year": 40,
         "month": 11,
@@ -5007,7 +5722,7 @@
         "absoluteDay": 3349
       },
       "unlock": "Authored scheduled day and story acknowledgement",
-      "dateConfidence": "Compressed game date; Scripture date must be reviewed separately",
+      "dateConfidence": "The passage establishes the narrative sequence, but not an exact day for this event.",
       "sourceType": "Biblical narrative with simulated player choices",
       "localized": {
         "en": {
@@ -5069,18 +5784,30 @@
           "faith": -3
         }
       ],
-      "fingerprint": "09fef99fc80261411ad2626a",
+      "fingerprint": "123f47e477ec4fe21051a247",
       "status": "Pending review",
       "reviewer": "",
       "findings": "",
       "evidence": "",
-      "previousReview": null
+      "previousReview": {
+        "status": "Pending review",
+        "reviewer": "",
+        "findings": "",
+        "evidence": ""
+      }
     },
     {
       "id": "story:choose-life",
       "category": "Narrative decision",
       "source": "js/game/00-story-data.js; locales/events/*/year-40.json",
-      "reference": "Deut 30",
+      "reference": "Deuteronomy 30",
+      "biblicalTiming": "sequence",
+      "biblicalTimingNotes": {
+        "en": "The passage establishes the narrative sequence, but not an exact day for this event.",
+        "es": "El pasaje establece el orden del relato, pero no el día exacto del acontecimiento.",
+        "he": "הפסוקים קובעים את סדר הסיפור, אך לא יום מדויק לאירוע.",
+        "ar": "يحدد المقطع ترتيب الأحداث، لا اليوم الدقيق لهذا الحدث."
+      },
       "gameDate": {
         "year": 40,
         "month": 11,
@@ -5088,7 +5815,7 @@
         "absoluteDay": 3350
       },
       "unlock": "Authored scheduled day and story acknowledgement",
-      "dateConfidence": "Compressed game date; Scripture date must be reviewed separately",
+      "dateConfidence": "The passage establishes the narrative sequence, but not an exact day for this event.",
       "sourceType": "Biblical narrative with simulated player choices",
       "localized": {
         "en": {
@@ -5150,18 +5877,30 @@
           "faith": -3
         }
       ],
-      "fingerprint": "b5a3e9ad2eb29593020e3f67",
+      "fingerprint": "f110969b8fb2022400abfa18",
       "status": "Pending review",
       "reviewer": "",
       "findings": "",
       "evidence": "",
-      "previousReview": null
+      "previousReview": {
+        "status": "Pending review",
+        "reviewer": "",
+        "findings": "",
+        "evidence": ""
+      }
     },
     {
       "id": "story:joshua-commission",
       "category": "Narrative decision",
       "source": "js/game/00-story-data.js; locales/events/*/year-40.json",
-      "reference": "Deut 31",
+      "reference": "Deuteronomy 31",
+      "biblicalTiming": "sequence",
+      "biblicalTimingNotes": {
+        "en": "The passage establishes the narrative sequence, but not an exact day for this event.",
+        "es": "El pasaje establece el orden del relato, pero no el día exacto del acontecimiento.",
+        "he": "הפסוקים קובעים את סדר הסיפור, אך לא יום מדויק לאירוע.",
+        "ar": "يحدد المقطع ترتيب الأحداث، لا اليوم الدقيق لهذا الحدث."
+      },
       "gameDate": {
         "year": 40,
         "month": 12,
@@ -5169,7 +5908,7 @@
         "absoluteDay": 3354
       },
       "unlock": "Authored scheduled day and story acknowledgement",
-      "dateConfidence": "Compressed game date; Scripture date must be reviewed separately",
+      "dateConfidence": "The passage establishes the narrative sequence, but not an exact day for this event.",
       "sourceType": "Biblical narrative with simulated player choices",
       "localized": {
         "en": {
@@ -5231,18 +5970,30 @@
           "faith": -2
         }
       ],
-      "fingerprint": "45ce5f9c17206f3bb8eb7045",
+      "fingerprint": "f86048229234d4febdb64808",
       "status": "Pending review",
       "reviewer": "",
       "findings": "",
       "evidence": "",
-      "previousReview": null
+      "previousReview": {
+        "status": "Pending review",
+        "reviewer": "",
+        "findings": "",
+        "evidence": ""
+      }
     },
     {
       "id": "story:song-of-moses",
       "category": "Narrative decision",
       "source": "js/game/00-story-data.js; locales/events/*/year-40.json",
-      "reference": "Deut 32",
+      "reference": "Deuteronomy 32",
+      "biblicalTiming": "sequence",
+      "biblicalTimingNotes": {
+        "en": "The passage establishes the narrative sequence, but not an exact day for this event.",
+        "es": "El pasaje establece el orden del relato, pero no el día exacto del acontecimiento.",
+        "he": "הפסוקים קובעים את סדר הסיפור, אך לא יום מדויק לאירוע.",
+        "ar": "يحدد المقطع ترتيب الأحداث، لا اليوم الدقيق لهذا الحدث."
+      },
       "gameDate": {
         "year": 40,
         "month": 12,
@@ -5250,7 +6001,7 @@
         "absoluteDay": 3355
       },
       "unlock": "Authored scheduled day and story acknowledgement",
-      "dateConfidence": "Compressed game date; Scripture date must be reviewed separately",
+      "dateConfidence": "The passage establishes the narrative sequence, but not an exact day for this event.",
       "sourceType": "Biblical narrative with simulated player choices",
       "localized": {
         "en": {
@@ -5312,18 +6063,30 @@
           "faith": -3
         }
       ],
-      "fingerprint": "87b4e7ae1716cfc4e3eb9162",
+      "fingerprint": "cf2aec0fc10aaed121442f9e",
       "status": "Pending review",
       "reviewer": "",
       "findings": "",
       "evidence": "",
-      "previousReview": null
+      "previousReview": {
+        "status": "Pending review",
+        "reviewer": "",
+        "findings": "",
+        "evidence": ""
+      }
     },
     {
       "id": "story:final-blessings",
       "category": "Narrative decision",
       "source": "js/game/00-story-data.js; locales/events/*/year-40.json",
-      "reference": "Deut 33",
+      "reference": "Deuteronomy 33",
+      "biblicalTiming": "sequence",
+      "biblicalTimingNotes": {
+        "en": "The passage establishes the narrative sequence, but not an exact day for this event.",
+        "es": "El pasaje establece el orden del relato, pero no el día exacto del acontecimiento.",
+        "he": "הפסוקים קובעים את סדר הסיפור, אך לא יום מדויק לאירוע.",
+        "ar": "يحدد المقطع ترتيب الأحداث، لا اليوم الدقيق لهذا الحدث."
+      },
       "gameDate": {
         "year": 40,
         "month": 12,
@@ -5331,7 +6094,7 @@
         "absoluteDay": 3356
       },
       "unlock": "Authored scheduled day and story acknowledgement",
-      "dateConfidence": "Compressed game date; Scripture date must be reviewed separately",
+      "dateConfidence": "The passage establishes the narrative sequence, but not an exact day for this event.",
       "sourceType": "Biblical narrative with simulated player choices",
       "localized": {
         "en": {
@@ -5393,18 +6156,30 @@
           "faith": -2
         }
       ],
-      "fingerprint": "291f2ef5f8e7a87900a8df8e",
+      "fingerprint": "ab1f57700be890146c1bb3a0",
       "status": "Pending review",
       "reviewer": "",
       "findings": "",
       "evidence": "",
-      "previousReview": null
+      "previousReview": {
+        "status": "Pending review",
+        "reviewer": "",
+        "findings": "",
+        "evidence": ""
+      }
     },
     {
       "id": "story:mount-nebo",
       "category": "Narrative decision",
       "source": "js/game/00-story-data.js; locales/events/*/year-40.json",
-      "reference": "Deut 34",
+      "reference": "Deuteronomy 34",
+      "biblicalTiming": "sequence",
+      "biblicalTimingNotes": {
+        "en": "The passage establishes the narrative sequence, but not an exact day for this event.",
+        "es": "El pasaje establece el orden del relato, pero no el día exacto del acontecimiento.",
+        "he": "הפסוקים קובעים את סדר הסיפור, אך לא יום מדויק לאירוע.",
+        "ar": "يحدد المقطع ترتيب الأحداث، لا اليوم الدقيق لهذا الحدث."
+      },
       "gameDate": {
         "year": 40,
         "month": 12,
@@ -5412,7 +6187,7 @@
         "absoluteDay": 3358
       },
       "unlock": "Authored scheduled day and story acknowledgement",
-      "dateConfidence": "Compressed game date; Scripture date must be reviewed separately",
+      "dateConfidence": "The passage establishes the narrative sequence, but not an exact day for this event.",
       "sourceType": "Biblical narrative with simulated player choices",
       "localized": {
         "en": {
@@ -5488,18 +6263,30 @@
           "faith": 5
         }
       ],
-      "fingerprint": "1f1e914abe119d5876bd96c1",
+      "fingerprint": "e585350d14c7347b78a90414",
       "status": "Pending review",
       "reviewer": "",
       "findings": "",
       "evidence": "",
-      "previousReview": null
+      "previousReview": {
+        "status": "Pending review",
+        "reviewer": "",
+        "findings": "",
+        "evidence": ""
+      }
     },
     {
       "id": "story:jordan-epilogue",
       "category": "Narrative decision",
       "source": "js/game/00-story-data.js; locales/events/*/year-40.json",
-      "reference": "Josh 1–4",
+      "reference": "Joshua 1-4",
+      "biblicalTiming": "jordan-date",
+      "biblicalTimingNotes": {
+        "en": "Joshua 4:19 dates the crossing to day 10 of the first month, after Moses’ death and the wilderness journey. The game shows it as an epilogue.",
+        "es": "Josué 4:19 fecha el cruce el día 10 del primer mes, después de la muerte de Moisés y del viaje por el desierto. El juego lo presenta como epílogo.",
+        "he": "יהושע ד:יט מתארך את החצייה ליום העשירי בחודש הראשון, לאחר מות משה ומסע המדבר. המשחק מציג אותה כאפילוג.",
+        "ar": "يؤرخ يشوع 4:19 العبور باليوم العاشر من الشهر الأول، بعد موت موسى ورحلة البرية. تعرضه اللعبة كخاتمة."
+      },
       "gameDate": {
         "year": 40,
         "month": 12,
@@ -5507,7 +6294,7 @@
         "absoluteDay": 3360
       },
       "unlock": "Authored scheduled day and story acknowledgement",
-      "dateConfidence": "Compressed game date; Scripture date must be reviewed separately",
+      "dateConfidence": "Joshua 4:19 dates the crossing to day 10 of the first month, after Moses’ death and the wilderness journey. The game shows it as an epilogue.",
       "sourceType": "Biblical narrative with simulated player choices",
       "localized": {
         "en": {
@@ -5569,12 +6356,17 @@
           "faith": -2
         }
       ],
-      "fingerprint": "9d69312ab299367228ef53cb",
+      "fingerprint": "2add0ae6cbde031b2784d492",
       "status": "Pending review",
       "reviewer": "",
       "findings": "",
       "evidence": "",
-      "previousReview": null
+      "previousReview": {
+        "status": "Pending review",
+        "reviewer": "",
+        "findings": "",
+        "evidence": ""
+      }
     },
     {
       "id": "year:01",
@@ -7452,7 +8244,7 @@
       "id": "year:40",
       "category": "Annual Chronicle",
       "source": "locales/events/*/year-40.json",
-      "reference": "Num 20:1; Num 20:2–13; Num 20:14–21; Num 20:22–29; 33:38; Num 21:1–3; Num 21:4–9; Num 21:10–20; Num 21:21–31; Num 21:32–35; Num 22; Num 23–24; Num 25; Num 26; Num 27:1–11; Num 27:12–23; Num 31; Deut 1–4; Deut 5–6; Deut 27–29; Deut 30; Deut 31; Deut 32; Deut 33; Deut 34; Josh 1–4",
+      "reference": "Num 20:1; Num 20:2–13; Num 20:14–21; Num 20:22–29; 33:38; Num 21:1–3; Num 21:4–9; Num 21:10–20; Num 21:21–31; Num 21:32–35; Num 22; Num 23–24; Num 25; Num 26; Num 27:1–11; Num 27:12–23; Num 31; Deut 1–4; Deut 5–26; Deut 27–29; Deut 30; Deut 31; Deut 32; Deut 33; Deut 34; Josh 1–4",
       "gameDate": {
         "year": 40
       },
@@ -7489,12 +8281,17 @@
           "timetable": "مجلس القضاء: جلسات شهرية بمستوى قاضٍ؛ وقد تحدث غارات عادية. المواجهات المقررة: الشهر 6، اليوم 1 · معركة هورما الثانية; الشهر 7، اليوم 1 · معركة ياهاز; الشهر 7، اليوم 3 · معركة إدري; الشهر 10، اليوم 1 · الحرب مع مديان. تُفتح المواجهات القصصية عند حلول يوم الحدث وتأكيده. يمكن لعبها لاحقًا. تسرد القائمة فرص المواجهة، لا الانتصارات."
         }
       },
-      "fingerprint": "5a80cc5d9a34a173386d6eae",
+      "fingerprint": "9a713567c722eaa3a85bcc35",
       "status": "Pending review",
       "reviewer": "",
       "findings": "",
       "evidence": "",
-      "previousReview": null
+      "previousReview": {
+        "status": "Pending review",
+        "reviewer": "",
+        "findings": "",
+        "evidence": ""
+      }
     },
     {
       "id": "itinerary:1",

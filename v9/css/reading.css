@@ -41,3 +41,25 @@ html:is([data-text-size="120"],[data-text-size="140"]) .sheet .settings-row > sp
   html:is([data-text-size="120"],[data-text-size="140"]) #eventOverlay.chronicle-open > .sheet{display:flex;flex-direction:column;overflow:hidden}
   html:is([data-text-size="120"],[data-text-size="140"]) #eventOverlay.chronicle-open .sheet > .panel-body{flex:1 1 auto;min-height:0;max-height:none;overflow:auto}
 }
+
+/* At phone widths or short landscape, let the court instructions, status
+   and petition scroll together. The former nested stage could shrink to a
+   26px strip at 140% text size, leaving almost no swipable area. */
+@media(max-width:760px),(max-height:470px){
+ #gateOverlay .sheet.gate-sheet{display:flex;flex-direction:column;overflow:hidden}
+ #gateOverlay #cityGateRoot.cgw-root{display:block;height:auto;flex:1 1 auto;min-height:0;max-height:none;overflow-y:auto;overflow-x:hidden;touch-action:pan-y pinch-zoom;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+ #gateOverlay #cityGateRoot .cgw-stage{flex:none;min-height:0;overflow:visible}
+ #gateOverlay #cityGateRoot .cgw-register-list{max-height:none;overflow:visible}
+}
+
+/* The assignment title and tabs can consume almost an entire short
+   landscape screen at large text sizes. Use one sheet scroller there,
+   with the Begin the day footer pinned inside it, rather than a tiny body. */
+@media(max-height:470px){
+ #rolesOverlay .roles-sheet{display:block;overflow-y:auto;overflow-x:hidden;touch-action:pan-y pinch-zoom;-webkit-overflow-scrolling:touch}
+ #rolesOverlay .roles-body{flex:none;min-height:0;max-height:none;overflow:visible}
+ #rolesOverlay .roles-footer{position:sticky;bottom:0;z-index:2;padding:4px 0;background:linear-gradient(#291c11,#1d130c)}
+ #rolesOverlay .roles-footer .return-divider{display:none}
+ #rolesOverlay .roles-footer .share-row{margin:0}
+ #rolesOverlay #rolesConfirm{margin:0;min-height:44px;padding:8px 16px}
+}

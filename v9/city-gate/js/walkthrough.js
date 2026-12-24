@@ -406,7 +406,7 @@
         return false;
       }
       function show(n) {
-        if (step !== n) $('stage').scrollTop = 0;
+        if (step !== n) { $('stage').scrollTop = 0; root.scrollTop = 0; }
         step = n;
         options.onStep?.(n);
         $('task').textContent = [
@@ -653,7 +653,7 @@
         startSession: (o) => {
           selected = null; wager = 'cautious';
           $('p-wager-wrap').open = false;
-          $('stage').scrollTop = 0;
+          $('stage').scrollTop = 0; root.scrollTop = 0;
           syncDifficulty(o && o.round);
           if (!engine.startSession(o || {})) return false;
           CG.Locale?.registerCases(engine.state.session?.cases);

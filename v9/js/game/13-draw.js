@@ -1175,12 +1175,12 @@ function drawRock(x, z, cx, cz){
     box(gB,.16*s,.12,.14*s,c2,cx+.03,GROUND_Y+.22,cz-.02,ry+.7);
   }
 }
-function igniteTents(count = 1, reason = 'A tent is burning after the raid. It will smoulder for a while.'){
+function igniteTents(count = 1, reason = 'A tent is burning after the raid. It will smoulder for a while.',targets=null){
   const now = performance.now()/1000;
   const candidates = [];
   for (const st of structures) if (st.kind === 'tent') candidates.push({ ref:st, x:st.x, y:st.y });
   for (const d of campTents) candidates.push({ ref:d, x:d.x, y:d.y });
-  const free = candidates.filter(c => !tentFires.some(f => f.ref === c.ref));
+  const free = candidates.filter(c => (!targets||targets.includes(c.ref))&&!tentFires.some(f => f.ref === c.ref));
   let lit = 0;
   for (let i=0;i<count && free.length;i++){
     const pick = free.splice(Math.floor(Math.random()*free.length), 1)[0];

@@ -1950,6 +1950,7 @@ function renderDefenseTools(){
   renderSelectedDefense();
   const cover = coverageSummary();
   const damaged = structures.filter(st => CAMP_DEFENSE_RANGE[st.kind] && defenseCondition(st) < 1).length;
+  if($('defendRaidReport'))$('defendRaidReport').hidden=!state.lastRaidReceipt;
   $('defendSummary').textContent = `${t("Protection covers")} ${cover.covered.length} ${t("of {n} approaches.",{n:cover.totalApproaches||4})} ` +
     (cover.weak[0] === 'none' ? t('All approaches covered.') : `${t("Open approaches:")} ${cover.weak.join(', ')}.`) +
     ` ${t("Deployed:")} ${cover.towers} ${t("watchtowers and")} ${cover.sentries} ${t("sentry posts.")} ` +
@@ -2005,6 +2006,7 @@ function openDefendMenu(focusCamp=true){
 function closeDefendMenu(){
   if (!defenseDockOpen()) return;
   $('defendOverlay').classList.remove('open');
+  state.inspectRaidDamage=false;
   state.defenseSelection=null;state.recentDefense=null;
   if (state.buildMode || state.clickMode === 'pan') cancelBuild();
   else updateStageMenu();

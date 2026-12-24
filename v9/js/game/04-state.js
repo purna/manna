@@ -26,7 +26,7 @@ const state = {
   duskDone:false, nightDone:false, mannaSpawned:false,
   interaction:null, lastHud:0, started:false, endShown:false,
   focusStation:null,
-  worldSeed: DEFAULT_WORLD_SEED, worldN: N0, blueprints:[null,null,null], raidLog:[], raidSeed:1, dayLog:[], dayAttacks:[], lastHaltOrder:0, haltScene:null,
+  worldSeed: DEFAULT_WORLD_SEED, worldN: N0, blueprints:[null,null,null], raidLog:[], lastRaidReceipt:null, pendingRaidReceipt:false, inspectRaidDamage:false, raidSeed:1, dayLog:[], dayAttacks:[], lastHaltOrder:0, haltScene:null,
   tribeRoles: seedTribeRoles(), watchDuty:{}, roleDay: 0, weekly:null,
   layoutEdit:null, layoutUndo:[], layoutRedo:[], trial:null, haptics:true, sharedJourney:null
 };
@@ -281,7 +281,7 @@ function resetState(){
   $('tutorialPanel').hidden = true;
   $('trialPanel').hidden = true;
   state.trial = null; state.layoutEdit = null; state.layoutUndo = []; state.layoutRedo = [];
-  state.blueprints = [null, null, null]; state.raidLog = []; state.raidSeed = 1; state.dayLog = []; state.dayAttacks = []; state.lastHaltOrder = 0; state.haltScene = null;
+  state.blueprints = [null, null, null]; state.raidLog = []; state.lastRaidReceipt=null;state.pendingRaidReceipt=false;state.inspectRaidDamage=false; state.raidSeed = 1; state.dayLog = []; state.dayAttacks = []; state.lastHaltOrder = 0; state.haltScene = null;
   state.tribeRoles = seedTribeRoles(); state.watchDuty={}; state.roleDay = 0; state.leviBlessDay = 0; state.judgesYear = 0; state.pendingJudges = false;
   state.weekly = window.MannaWeekly ? MannaWeekly.createWeeklyState() : null;
   state.worldSeed = state.sharedJourney?.seed || DEFAULT_WORLD_SEED;

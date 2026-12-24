@@ -535,27 +535,29 @@ function launchSiegeRaid(){
 }
 
 function applyRaidDefenseDamage(results,buildingLosses=[],baseTentLosses=[]){
-  const ruined = new Set();
+  const ruined = new Set(),damage={camp:{x:CAMP.x,y:CAMP.y},tents:0,pens:0,stores:0,postsDestroyed:0,postsDamaged:0,markers:[]};
+  const mark=(st,kind)=>damage.markers.push({x:st.x,y:st.y,kind});
   for (const result of results || []){
     const st = structures[result.index];
     if (!st || !CAMP_DEFENSE_RANGE[st.kind] || !Number.isFinite(result.integrity)) continue;
-    if (result.integrity <= 0) ruined.add(result.index);
-    else st.integrity = clamp(result.integrity, 0, 1);
+    if (result.integrity <= 0){if(!ruined.has(result.index)){damage.postsDestroyed++;mark(st,"destroyed");}ruined.add(result.index);}
+    else {if(result.integrity<defenseCondition(st)-.001){damage.postsDamaged++;mark(st,"damaged");}st.integrity = clamp(result.integrity, 0, 1);}
   }
   for(const r of buildingLosses){
     const st=structures[r.index];
-    if(st&&['tent','pen','granary'].includes(st.kind)&&r.destroyed)ruined.add(r.index);
+    if(st&&['tent','pen','granary'].includes(st.kind)&&r.destroyed&&!ruined.has(r.index)){ruined.add(r.index);damage[{tent:'tents',pen:'pens',granary:'stores'}[st.kind]]++;mark(st,'destroyed');}
   }
   if(baseTentLosses.length&&typeof campTents!=='undefined'){
     const keys=new Set(baseTentLosses.filter(k=>typeof k==='string'));
     state.ruinedCampTents=[...new Set([...(state.ruinedCampTents||[]),...keys])].slice(0,240);
-    campTents=campTents.filter(st=>!keys.has(Math.round(st.x)+','+Math.round(st.y)));
+    campTents=campTents.filter(st=>{if(!keys.has(Math.round(st.x)+','+Math.round(st.y)))return true;damage.tents++;mark(st,"destroyed");return false;});
     markRebuild();
   }
   if (ruined.size){
     structures = structures.filter((st,index) => !ruined.has(index));
     markRebuild();
   }
+  return damage;
 }
 
 // Largest remainders assign whole units with no loss or duplication from
@@ -679,8 +681,10 @@ function applyPerimeterRaidResult(res){
     if(raiders.length)openRaidDefense(raiders[0],state.raidAlarm);
     return;
   }
+  const deployment=state.perimeterDeployment||{};
   state.perimeterDeployment=null;
-  applyRaidDefenseDamage(res.defenses,res.buildingLosses,res.baseTentLosses);
+  const burningTargets=(res.burningTentSites||[]).map(b=>b.campTentKey?campTents.find(st=>Math.round(st.x)+","+Math.round(st.y)===b.campTentKey):structures[b.structureIndex]).filter(Boolean);
+  const damage=applyRaidDefenseDamage(res.defenses,res.buildingLosses,res.baseTentLosses);
   const won = !!res.win;
   const {manna:mannaStolen, silver:silverStolen, flocks:flocksStolen} = takeRaidPlunder(res.savedPct,res.storeLoss,res.exposure);
   const fallen = tacticalBattleFallen(res);
@@ -717,15 +721,16 @@ function applyPerimeterRaidResult(res){
   } else {
     state.faith = clamp(state.faith - 2, 0, 100);
     clearRaiders('The raiders slip away with their plunder.');
-    igniteTents(Math.max(0,res.tactical?.tentsBurning||0));
     say(t('The line breaks — raiders take {m} manna, {s} silver and {f} flocks.{fallen}', { m: mannaGone, s: silverGone, f: flocksStolen.toLocaleString(), fallen: fallen ? ' '+t('{n} men fell.', { n: fallen.toLocaleString() }) : '' }));
     playSfx('hurt', 0.35);
   }
   state.raidSpawned=true;
-  if(won&&res.tactical?.tentsBurning)igniteTents(res.tactical.tentsBurning);
-  recordRaid({ label:monthly?'monthly raid':'night raid', success:won, stolen:mannaGone+prior.manna, silver:silverGone+prior.silver, flocks:flocksStolen+prior.flocks });
-  updateHud(true);
-  updateCampUI();
+  const oldFires=new Set(tentFires);
+  const tentsLit=igniteTents(burningTargets.length,undefined,burningTargets);
+  for(const f of tentFires)if(!oldFires.has(f))damage.markers.push({x:f.x,y:f.y,kind:'burning'});
+  const label=monthly?'monthly raid':'night raid';
+  recordRaid({ label, success:won, stolen:mannaGone+prior.manna, silver:silverGone+prior.silver, flocks:flocksStolen+prior.flocks });
+  renderQuickRaidOutcome({label,success:won,stolen:mannaGone+prior.manna,silverLost:silverGone+prior.silver,flocksLost:flocksStolen+prior.flocks,recoveredManna:won?carried:0,recoveredSilver:won?carriedSilver:0,mannaSpent:deployment.manna,waterSpent:deployment.water,soulsLost:fallen,tentsLit,damage,recoverable:{manna:stolen.manna+prior.manna+(won?0:carried),silver:stolen.silver+prior.silver+(won?0:carriedSilver),flocks:stolen.flocks+prior.flocks}});
 }
 
 /* Raiders pitch their camp nearby with the loot from a raid. */

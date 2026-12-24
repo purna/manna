@@ -59,7 +59,7 @@ function savePayload(){
     explored:[...state.explored],
     monthTracking:state.monthTracking, yearTracking:state.yearTracking, dayTracking:state.dayTracking,
     monthOffenders:state.monthOffenders,
-    blueprints:state.blueprints, raidLog:state.raidLog, raidSeed:state.raidSeed,
+    blueprints:state.blueprints, raidLog:state.raidLog, lastRaidReceipt:state.lastRaidReceipt, pendingRaidReceipt:!!state.pendingRaidReceipt, raidSeed:state.raidSeed,
     lastHaltOrder:state.lastHaltOrder || 0, haltSceneId:state.haltScene?.id || null,
     dayLog:state.dayLog,   // daily summaries with attack outcomes — localStorage save
     tribeRoles:state.tribeRoles, watchDuty:state.watchDuty, roleDay:state.roleDay, leviBlessDay:state.leviBlessDay,
@@ -369,6 +369,7 @@ function applySaveData(data){
   state.blueprints = Array.isArray(data.blueprints) ? data.blueprints.slice(0,3) : [null,null,null];
   while (state.blueprints.length < 3) state.blueprints.push(null);
   state.raidLog = Array.isArray(data.raidLog) ? data.raidLog.slice(0,20) : [];
+  state.lastRaidReceipt=normalizeRaidReceipt(data.lastRaidReceipt);state.pendingRaidReceipt=!!data.pendingRaidReceipt&&!!state.lastRaidReceipt;state.inspectRaidDamage=false;
   state.lastHaltOrder = Math.min(35, Math.max(0, Number(data.lastHaltOrder) || 0));
   state.haltScene = (window.MANNA_ROUTE && MANNA_ROUTE.halts.find(h => h.id === data.haltSceneId)) || null;
   if (state.haltScene && !haltChronologyAllows(state.haltScene)){
@@ -444,6 +445,7 @@ function applySaveData(data){
   document.body.classList.remove('menu-open');
   if (restorePendingStationDeparture()){ updateHud(true); return; }
   if (state.raidAlarm&&raiders.length){openRaidDefense(raiders[0],state.raidAlarm);updateHud(true);return;}
+  if(state.pendingRaidReceipt&&state.lastRaidReceipt){renderQuickRaidOutcome(state.lastRaidReceipt,true);return;}
   updateHud(true);
   if (!maybeOpenStory()){
     syncNamedEncounterCamps();

@@ -1433,6 +1433,7 @@ function endBattle(reason) {
     // animal in the nation. Larger raiding bands threaten a greater share.
     if(opts.raidApproach?.length)result.exposure=Math.min(1,.12+.09*opts.raidApproach.length);
     result.baseTentLosses=s.bl.filter(b=>b.dead&&b.campTentKey).map(b=>b.campTentKey);
+    result.burningTentSites=s.bl.filter(b=>b.t==='tent'&&!b.dead&&b.fire>0).map(b=>({campTentKey:b.campTentKey,structureIndex:b.structureIndex}));
     result.buildingLosses=s.bl.filter(b=>Number.isInteger(b.structureIndex)).map(b=>({index:b.structureIndex,destroyed:!!b.dead}));
     result.defenses = s.bl.filter(b => Number.isInteger(b.defenseIndex)).map(b => ({
       index: b.defenseIndex, integrity: b.dead ? 0 : Math.max(0, Math.min(1, b.hp / b.max))

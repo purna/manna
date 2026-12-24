@@ -1379,6 +1379,18 @@ function drawLabels(){
     g.font = '700 9.5px Georgia, serif';
     g.fillText(t(foe.name).toUpperCase(), p.x, p.y-47);
   }
+  // Mark recorded damage at the actual affected sites while inspecting the camp.
+  const damage=state.lastRaidReceipt?.damage;
+  if(state.inspectRaidDamage&&damage?.camp?.x===CAMP.x&&damage.camp.y===CAMP.y){
+    for(const m of damage.markers){
+      const p=W2S(m.x,m.y);if(p.x<0||p.x>W||p.y<0||p.y>H)continue;
+      const color=m.kind==='destroyed'?'#ff8a6a':'#f2cc6b';
+      g.strokeStyle=color;g.lineWidth=2;g.beginPath();g.ellipse(p.x,p.y,15,7,0,0,PI*2);g.stroke();
+      const text=t(m.kind==='destroyed'?'Destroyed':m.kind==='damaged'?'Damaged':'Tents set alight');
+      g.font='700 11px Georgia,serif';g.textAlign='center';const w=g.measureText(text).width+10;
+      g.fillStyle='rgba(25,13,8,.9)';g.fillRect(p.x-w/2,p.y-31,w,17);g.fillStyle=color;g.fillText(text,p.x,p.y-19);
+    }
+  }
   // Raider markers: alert ring, exclamation, health bar.
   for (const r of raiders){
     const p = W2S(r.x, r.y);

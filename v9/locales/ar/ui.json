@@ -751,5 +751,7 @@
   "Choose a simpler font for dialogue, menus and instructions.": "اختر خطًا أبسط للحوار والقوائم والتعليمات.",
   "Classic": "تقليدي",
   "Simple": "بسيط",
-  "System follows your device. Full, Quiet or Off override it.": "يتبع خيار النظام إعدادات جهازك. يمكنك اختيار كامل أو هادئ أو إيقاف لتجاوزها."
+  "System follows your device. Full, Quiet or Off override it.": "يتبع خيار النظام إعدادات جهازك. يمكنك اختيار كامل أو هادئ أو إيقاف لتجاوزها.",
+  "Inspect camp damage": "تفقد أضرار المحلة",
+  "Destroyed": "مدمر"
 }

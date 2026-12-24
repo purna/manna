@@ -751,5 +751,7 @@
   "Choose a simpler font for dialogue, menus and instructions.": "Elige una fuente más sencilla para diálogos, menús e instrucciones.",
   "Classic": "Clásica",
   "Simple": "Sencilla",
-  "System follows your device. Full, Quiet or Off override it.": "Sistema sigue tu dispositivo. Completo, Suave o Desactivado lo sustituyen."
+  "System follows your device. Full, Quiet or Off override it.": "Sistema sigue tu dispositivo. Completo, Suave o Desactivado lo sustituyen.",
+  "Inspect camp damage": "Inspeccionar daños del campamento",
+  "Destroyed": "Destruido"
 }

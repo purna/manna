@@ -751,5 +751,7 @@
   "Choose a simpler font for dialogue, menus and instructions.": "בחרו גופן פשוט יותר לדיאלוגים, לתפריטים ולהוראות.",
   "Classic": "קלאסי",
   "Simple": "פשוט",
-  "System follows your device. Full, Quiet or Off override it.": "מערכת משתמשת בהגדרות המכשיר. מלא, שקט או כבוי מחליפים אותן."
+  "System follows your device. Full, Quiet or Off override it.": "מערכת משתמשת בהגדרות המכשיר. מלא, שקט או כבוי מחליפים אותן.",
+  "Inspect camp damage": "בדיקת נזקי המחנה",
+  "Destroyed": "נהרס"
 }

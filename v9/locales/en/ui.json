@@ -751,5 +751,7 @@
   "Choose a simpler font for dialogue, menus and instructions.": "Choose a simpler font for dialogue, menus and instructions.",
   "Classic": "Classic",
   "Simple": "Simple",
-  "System follows your device. Full, Quiet or Off override it.": "System follows your device. Full, Quiet or Off override it."
+  "System follows your device. Full, Quiet or Off override it.": "System follows your device. Full, Quiet or Off override it.",
+  "Inspect camp damage": "Inspect camp damage",
+  "Destroyed": "Destroyed"
 }

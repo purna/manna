@@ -386,6 +386,14 @@ $('defendTools').addEventListener('click', e => {
   if (button && !button.disabled) selectDefenseTool(button.dataset.defenseTool);
 });
 $('raidRetreat').addEventListener('click', closeRaidDefense);
+$('raidInspect').addEventListener('click',()=>{
+  if(state.mode!=='raid-result')return;
+  closeRaidDefense();openDefendMenu();state.inspectRaidDamage=true;selectDefenseTab('overview');zoomT3=1.1;
+});
+$('defendRaidReport').addEventListener('click',()=>{
+  if(!state.lastRaidReceipt)return;
+  closeDefendMenu();renderQuickRaidOutcome(state.lastRaidReceipt,true);
+});
 // The floating raider marker is the always-visible "the camp is being
 // raided" button: clicking it (or pressing Enter on it) opens the defense
 // council. Opening it pauses the world, so the player can decide calmly.

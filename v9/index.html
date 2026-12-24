@@ -310,6 +310,7 @@
       </div>
       <section id="defendOverview" role="tabpanel" aria-labelledby="defendTabOverview" hidden>
         <p id="defendSummary"></p>
+        <button type="button" class="ghost" id="defendRaidReport" hidden data-i18n="Raid report">Raid report</button>
         <p class="defend-placement" id="defendInstruction" data-i18n="Place a defense on suitable ground anywhere in the playable wilderness. Click an existing defense to inspect its detection radius, upgrade or repair it.">Place a defense on suitable ground anywhere in the playable wilderness. Click an existing defense to inspect its detection radius, upgrade or repair it.</p>
       </section>
     </div>
@@ -319,17 +320,18 @@
 <div class="overlay" id="raidOverlay">
   <div class="sheet wide raid-sheet">
     <div class="kicker" id="raidKicker" data-i18n="Night raid">Night raid</div>
-    <h2 class="raid-title"><span class="raid-metric-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m12 2 8 3v6.5c0 5-3.5 8.3-8 10.5-4.5-2.2-8-5.5-8-10.5V5z" fill="#e8b84a" opacity=".35"/><path d="m12 2 8 3v6.5c0 5-3.5 8.3-8 10.5-4.5-2.2-8-5.5-8-10.5V5zM8 12l3 3 5-6" fill="none" stroke="#f2cc6b" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span data-i18n="Defend the camp">Defend the camp</span></h2>
+    <h2 class="raid-title"><span class="raid-metric-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m12 2 8 3v6.5c0 5-3.5 8.3-8 10.5-4.5-2.2-8-5.5-8-10.5V5z" fill="#e8b84a" opacity=".35"/><path d="m12 2 8 3v6.5c0 5-3.5 8.3-8 10.5-4.5-2.2-8-5.5-8-10.5V5zM8 12l3 3 5-6" fill="none" stroke="#f2cc6b" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span id="raidHeading" data-i18n="Defend the camp">Defend the camp</span></h2>
     <div class="panel-body">
-      <p id="raidIntro" class="raid-intro"></p>
-      <div id="raidSpecials" class="raid-specials"></div>
-      <div id="raidScout" class="raid-scout"></div>
       <div class="raid-label"><span class="raid-metric-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><g fill="#e8b84a" opacity=".35"><circle cx="6" cy="6" r="3"/><circle cx="18" cy="6" r="3"/><path d="M1 18v-3c0-3 2-5 5-5s5 2 5 5v3zm12 0v-3c0-3 2-5 5-5s5 2 5 5v3z"/></g><circle cx="12" cy="8" r="3.2" fill="#f2cc6b"/><path d="M6 21v-4c0-3.2 2.7-5.5 6-5.5s6 2.3 6 5.5v4z" fill="#f2cc6b"/></svg></span><span data-i18n="Choose a tribe to defend">Choose a tribe to defend</span></div>
       <div id="raidCards" class="raid-cards"></div>
+      <div id="raidSpecials" class="raid-specials"></div>
+      <p id="raidIntro" class="raid-intro"></p>
+      <div id="raidScout" class="raid-scout"></div>
       <p id="raidHint" class="raid-hint"></p>
       <div id="raidLog" class="raid-log"></div>
     </div>
     <footer class="panel-footer">
+      <button class="ghost" id="raidInspect" type="button" hidden data-i18n="Inspect camp damage">Inspect camp damage</button>
       <button class="ghost" id="raidRetreat" data-i18n="Fall back">Fall back</button>
     </footer>
   </div>

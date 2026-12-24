@@ -10,7 +10,7 @@ test('raid damage carries back to defenses and repairs charge only for a damaged
   const context = createContext({placementGroundSafe:()=>true,decor:[],woodNodes:[],rockNodes:[],
     t:(s, v) => v ? Object.entries(v).reduce((acc, [k, val]) => acc.split('{' + k + '}').join(val), s) : s,    $:() => null,
     SVG:inner=>inner, IK:'#2b1a0c', IC:'#f7e8bf', IG:'#f2cc6b', IW:'#7fc4e8', IO:'#c99a5a', IR:'#e0584a',
-    structures:[tower, post, tent],
+    structures:[tower, post, tent], CAMP:{x:4,y:4},
     state:{ wood:1, stone:1 },
     BUILD_LABELS:{ tower:'Watchtower', sentry:'Sentry post' },
     dist:(a,b) => Math.hypot(a.x-b.x,a.y-b.y),
@@ -20,7 +20,8 @@ test('raid damage carries back to defenses and repairs charge only for a damaged
   for (const file of ['06-encounters.js','10-muster.js']){
     runInContext(readFileSync(new URL('../js/game/' + file, import.meta.url), 'utf8'), context);
   }
-  runInContext('cancelBuild = () => {}; applyRaidDefenseDamage([{index:0,integrity:.5},{index:1,integrity:0}]);', context);
+  const damage=runInContext('cancelBuild = () => {}; applyRaidDefenseDamage([{index:0,integrity:.5},{index:1,integrity:0}]);', context);
+  assert.equal(damage.postsDamaged,1);assert.equal(damage.postsDestroyed,1);assert.deepEqual(JSON.parse(JSON.stringify(damage.markers)),[{x:4,y:4,kind:'damaged'},{x:8,y:4,kind:'destroyed'}]);
   assert.equal(tower.integrity, .5);
   assert.deepEqual([...context.structures], [tower,tent]);
   runInContext('repairCampDefense(4,4); repairCampDefense(4,4);', context);
@@ -193,15 +194,16 @@ test('defense levels, confirmed company staffing, exact upgrades, migration stor
 });
 
 test('ruined placed flock pens and tents are removed alongside ruined defenses without shifting indices',()=>{
- const ctx=createContext({placementGroundSafe:()=>true,decor:[],woodNodes:[],rockNodes:[],structures:[{kind:'tower'},{kind:'pen'},{kind:'tent'},{kind:'granary'}],
+ const ctx=createContext({placementGroundSafe:()=>true,decor:[],woodNodes:[],rockNodes:[],structures:[{kind:'tower',x:1,y:1},{kind:'pen',x:2,y:2},{kind:'tent',x:3,y:3},{kind:'granary',x:4,y:4}],CAMP:{x:0,y:0},
    CAMP_DEFENSE_RANGE:{tower:8},clamp:(n,a,b)=>Math.max(a,Math.min(b,n)),markRebuild(){}});
  runInContext(readFileSync(new URL('../js/game/06-encounters.js',import.meta.url),'utf8'),ctx);
- runInContext('applyRaidDefenseDamage([{index:0,integrity:0}],[{index:1,destroyed:true},{index:2,destroyed:true},{index:3,destroyed:false}]);',ctx);
+ const damage=runInContext('applyRaidDefenseDamage([{index:0,integrity:0}],[{index:1,destroyed:true},{index:2,destroyed:true},{index:3,destroyed:false}]);',ctx);
+ assert.equal(damage.postsDestroyed,1);assert.equal(damage.pens,1);assert.equal(damage.tents,1);assert.equal(damage.stores,0);
  assert.deepEqual(Array.from(ctx.structures,s=>s.kind),['granary']);
 });
 
 test('ruined tribal tents remain removed from the active camp and have a stable saved key',()=>{
- const ctx=createContext({placementGroundSafe:()=>true,decor:[],woodNodes:[],rockNodes:[],state:{ruinedCampTents:[]},structures:[],campTents:[{x:4,y:5},{x:7,y:9}],CAMP_DEFENSE_RANGE:{},markRebuild(){}});
+ const ctx=createContext({placementGroundSafe:()=>true,decor:[],woodNodes:[],rockNodes:[],state:{ruinedCampTents:[]},CAMP:{x:0,y:0},structures:[],campTents:[{x:4,y:5},{x:7,y:9}],CAMP_DEFENSE_RANGE:{},markRebuild(){}});
  runInContext(readFileSync(new URL('../js/game/06-encounters.js',import.meta.url),'utf8'),ctx);
  runInContext('applyRaidDefenseDamage([],[],["4,5"]);',ctx);
  assert.deepEqual(Array.from(ctx.campTents,t=>[t.x,t.y]),[[7,9]]);

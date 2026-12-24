@@ -33,3 +33,7 @@ Short Apple M1 Metal render-only measurements confirmed high-performance mode ne
 ## Local distribution promotion
 
 Root package and selector now target v9; fixed two inherited terrain test fixtures that incorrectly depended on v8. Fresh root regression 359/359, `npm run build:pages` and `node scripts/test-pages-entry.mjs` passed. Root `dist/game.html` declares software version 0.9.0; all four language routes and precache entries validated.
+
+## Raid feedback follow-up (24 December)
+
+Scheduled raid council now places defender selection first. Tactical replay and a separate actual campaign receipt distinguish losses, recoverable supplies, expenditure, casualties and actual damaged/destroyed sites. Report persists across reload until acknowledged; Defend → Overview opens the latest report and Inspect camp damage highlights recorded locations without advancing time. Smoke tests exercised standing-watch and muster paths, replay and one settlement, save reload and inspection on desktop and 390px viewport. In one phone-sized fixture two actual tents were destroyed; both exact locations were recorded and the supply debits matched the tactical preview. 359 unit tests passed; this is automated browser fixture coverage, not a physical-device playthrough.

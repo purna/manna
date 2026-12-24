@@ -1117,6 +1117,7 @@ function raidBriefHeading(kind,label){
 }
 function renderRaidDefense(){
   updateStageMenu();
+  $('raidHeading').dataset.i18n='Defend the camp';$('raidHeading').textContent=t('Defend the camp');
   const kicker=$('raidKicker');if(kicker){const label=state.raidAlarm?.monthly?'Monthly raid':'Night raid';kicker.dataset.i18n=label;kicker.textContent=t(label);}
   const { count, foe } = raidPressure();
   const protection=raidEncounterProtection();
@@ -1135,6 +1136,7 @@ function renderRaidDefense(){
     `${t('The camp may lose further supplies, buildings and lives during the defense.')}` +
     (foe ? ` <br><span style="color:#a8916a">${t(foe.text)}</span>` : '');
   $('raidRetreat').hidden=true;
+  $('raidInspect').hidden=true;
   $('raidRetreat').classList.remove('primary');
   $('raidRetreat').classList.add('ghost');
   if($('raidCards').previousElementSibling)$('raidCards').previousElementSibling.hidden=false;
@@ -1234,10 +1236,13 @@ function closeRaidDefense(force=false){
   // Dismissing an unresolved alarm cannot unpause the camp. Only battle
   // transition or an actual outcome may release this screen.
   if(force!==true&&state.raidAlarm&&raiders.length)return false;
+  const acknowledging=state.mode==='raid-result'&&state.pendingRaidReceipt;
+  state.pendingRaidReceipt=false;
   $('raidOverlay').classList.remove('open');
   if (state.mode === 'raid'||state.mode==='raid-result') state.mode = 'playing';
   state.raidDefense = null;
   updateStageMenu();
+  if(acknowledging)saveGame();
 }
 
 function finishRaid(){
@@ -1268,7 +1273,7 @@ function raidOutcomeHTML(result){
     ['Manna lost',result.stolen,'manna'],['Silver stolen',result.silverLost,'silver'],['Flocks lost',result.flocksLost,'flocks']
   ])+group('Recovered goods','silverGained','recovery',[
     ['Manna recovered',result.recoveredManna,'manna'],['Silver recovered',result.recoveredSilver,'silverGained']
-  ])+group('Defence expenditure','defend','expense',[
+  ])+(result.recoverable?group('Recoverable from the raider camp','flocks','recovery',[['Manna',result.recoverable.manna,'manna'],['Silver',result.recoverable.silver,'silver'],['Flocks',result.recoverable.flocks,'flocks']]):'')+group('Defence expenditure','defend','expense',[
     ['Manna spent on defense',result.mannaSpent,'manna'],['Water spent on defense',result.waterSpent,'water'],['Wood spent on defense',result.woodSpent,'wood'],['Tribute paid in silver',result.tribute,'silver']
   ])+group('Damage and casualties','wellbeing','damage',[
     ['Moses’s health lost',result.healthLost,'wellbeing'],['Tents set alight',result.tentsLit,'fire'],['Men lost',0,'souls']
@@ -1277,8 +1282,25 @@ function raidOutcomeHTML(result){
 
 /* Quick choices still settle real resources immediately, but the campaign
    stays paused while a player reads the actual result. */
-function renderQuickRaidOutcome(result){
+function normalizeRaidReceipt(raw){
+  if(!raw||typeof raw!=='object')return null;
+  const n=v=>Math.max(0,Math.min(100000000,Math.round(Number(v)||0)));
+  const keys=['stolen','silverLost','flocksLost','recoveredManna','recoveredSilver','mannaSpent','waterSpent','woodSpent','tribute','healthLost','tentsLit','soulsLost'];
+  const out={label:['night raid','monthly raid','Tribute','Stationed clans','Moses','The watchtower',...((typeof TRIBES!=='undefined'?TRIBES:[]).map(t=>t.name))].includes(raw.label)?raw.label:'Defense',success:!!raw.success};
+  for(const k of keys)out[k]=n(raw[k]);
+  if(raw.recoverable)out.recoverable=Object.fromEntries(["manna","silver","flocks"].map(k=>[k,n(raw.recoverable[k])]));
+  const d=raw.damage;
+  if(d&&typeof d==='object'){
+    out.damage=Object.fromEntries(['tents','pens','stores','postsDestroyed','postsDamaged'].map(k=>[k,n(d[k])]));
+    if(Number.isFinite(d.camp?.x)&&Number.isFinite(d.camp?.y))out.damage.camp={x:d.camp.x,y:d.camp.y};
+    out.damage.markers=Array.isArray(d.markers)?d.markers.filter(m=>m&&Number.isFinite(m.x)&&Number.isFinite(m.y)&&['destroyed','damaged','burning'].includes(m.kind)).slice(0,240).map(m=>({x:m.x,y:m.y,kind:m.kind})): [];
+  }
+  return out;
+}
+function renderQuickRaidOutcome(result,review=false){
+  if(!review){state.lastRaidReceipt=normalizeRaidReceipt(result);state.pendingRaidReceipt=true;}
   state.mode='raid-result';
+  $('raidHeading').dataset.i18n='Raid report';$('raidHeading').textContent=t('Raid report');
   $('raidIntro').innerHTML='<span class="raid-result-banner '+(result.tribute?'expense':result.success?'recovery':'loss')+'">'+
     raidOutcomeIcon(result.tribute?'silver':'defend')+'<span><b>'+t(result.tribute?'Tribute paid':result.success?'Raid held':'The camp was breached')+'</b><span class="raid-result-subtitle">'+
     t('Defense: {name}',{name:t(result.label)})+' · '+t('Review the results before returning to camp.')+'</span></span></span>';
@@ -1289,11 +1311,12 @@ function renderQuickRaidOutcome(result){
   $('raidScout').classList.add('raid-outcome-grid');
   $('raidScout').innerHTML=raidOutcomeHTML(result);
   $('raidHint').textContent=t('These are the actual campaign changes. The clock resumes when you return to camp.');
+  $('raidInspect').hidden=!(result.damage?.camp&&typeof CAMP!=='undefined'&&result.damage.camp.x===CAMP.x&&result.damage.camp.y===CAMP.y);
   $('raidRetreat').hidden=false;$('raidRetreat').textContent=t('Return to camp');
   $('raidRetreat').dataset.i18n='Return to camp';
   $('raidRetreat').classList.remove('ghost');$('raidRetreat').classList.add('primary');
   $('raidOverlay').classList.add('open');
-  renderRaidLog();updateStageMenu();updateHud(true);updateCampUI();saveGame();
+  renderRaidLog();updateStageMenu();updateHud(true);updateCampUI();if(!review)saveGame();
 }
 
 function resolveRaidDefense(action, tribeName){

@@ -10,6 +10,7 @@ The authoritative player entry is `v8/index.html`, with classic scripts in `js/g
 |---|---|
 | Game clock, state and world | `01-boot-core.js`, `03-world.js`, `04-state.js`, `07-time.js` |
 | Story content/scheduler and UI | `00-story-data.js`, `00-story-core.js`, `20-story-events.js`, `locales/events/`; fixed IDs/days, acknowledgement and saved effects |
+| Recurring appointed times | `00-story-core.js`, `20-story-events.js`, `07-time.js`, `locales/*/observances.json` | Known dates after priesthood; compact annual schedule and idempotent dusk outcomes |
 | Camp and resource management | `05-havens.js`, `09-gameplay.js`, `10-muster.js`, `19-muster.js`; daily deliveries and bounded collection history |
 | Station progression and objectives | `04-state.js`, `11-survival.js`, `21-journey-tasks.js`; objective readiness from live state, real outcomes on dusk/arrival; `12-save.js` persists bounded `journeyDayOutcomes` and `pendingStationDeparture` |
 | Court / raids | `08-trials.js`, `city-gate/`, `06-encounters.js`, `js/siege.js`, `js/weekly.js`; story-based legal and combat eligibility |

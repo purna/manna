@@ -163,6 +163,10 @@ function duskMeal(){
     state.faith = clamp(state.faith + 5, 0, 100);
     say(t('Sabbath rest restores the people.'));
   }
+  if (!state.trial && typeof MannaObservances !== 'undefined'){
+    const result=MannaObservances.settle(state,state.crewHarvest?.day===state.day?state.crewHarvest.counts:null,campTravelDay(),state.campFed);
+    if(result) say(t('observance.result.'+result.status)+(result.faith?' · +'+result.faith+' '+t('story.faith'):''));
+  }
   if (!state.trial) recordSupplyHistory(quota,foodShort,waterNeed,waterShort);
   state.score += Math.round(state.faith);
   recordJourneyDayOutcome();

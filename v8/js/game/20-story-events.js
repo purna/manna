@@ -402,6 +402,7 @@ function storyYearSection(parent, year){
       storyEffects(details,record);
     }
   }
+  renderObservanceHistory(section,year.year);
   storyNode('h4',t('story.annualDailyLog'),section,'chron-month-head');
   storyNode('p',t('story.annualDailyNote'),section,'story-muted');
   if (!year.diary.length) storyNode('p',t('story.annualNoDailyLog'),section,'story-muted');
@@ -421,6 +422,7 @@ function storyYearSection(parent, year){
 async function renderStoryChronicle(){
   storyPanel(t('story.chronicle'), '', '');
   const body = $('eventList');
+  renderObservanceCalendar(body);
   const {years,undated,current} = storyChronicleData(state);
   const lang = I18N.locale;
   for (const year of years){
@@ -470,7 +472,7 @@ function storyModalKey(e){
     return true;
   }
   const overlay = $('eventOverlay');
-  const focusable = [...overlay.querySelectorAll('button:not(:disabled), summary')].filter(el => el.getClientRects().length);
+  const focusable = [...overlay.querySelectorAll('button:not(:disabled), summary, a[href]')].filter(el => el.getClientRects().length);
   if (e.key === 'Tab'){
     const n = focusable.indexOf(document.activeElement);
     if (!focusable.length){ e.preventDefault(); return true; }
@@ -487,4 +489,69 @@ function storyModalKey(e){
   }
   // Let native Space/Enter activate focused buttons, never gameplay shortcuts.
   return true;
+}
+
+
+function observanceDetails(parent,item){
+  const row=storyNode('div',null,parent,'observance-row');
+  storyNode('h4',t('observance.'+item.id+'.title'),row);
+  storyNode('p',t('observance.'+item.id+'.date'),row,'observance-date');
+  storyNode('p',t('observance.'+item.id+'.body'),row);
+  const links=storyNode('div',null,row,'story-source-links');
+  for(const reference of item.reference){
+    const a=storyNode('a',null,links);a.href=storySourceUrl(reference,I18N.locale);a.target='_blank';a.rel='noopener noreferrer';
+    const split=reference.indexOf(' '); storyNode('span',t(reference.slice(0,split)),a);
+    storyNode('bdi',reference.slice(split+1),a).dir='ltr';
+  }
+}
+function renderMusterObservances(totals){
+  const holder=$('musterObservances');if(!holder)return;
+  const snapshot=musterAssignmentSnapshot();
+  const previous=new Map([...holder.querySelectorAll('details')].map(d=>[d.dataset.day,d.open]));
+  const snapshots=snapshot.day===state.day?[snapshot]:[state,snapshot];
+  holder.replaceChildren();holder.hidden=true;
+  for(const date of snapshots){
+    const items=MannaObservances.today(date);
+    if(!items.length)continue;
+    holder.hidden=false;
+    const details=storyNode('details',null,holder,'observance-card');details.dataset.day=String(date.day);
+    details.open=previous.get(details.dataset.day)??false;
+    const summary=storyNode('summary',items.map(i=>t('observance.'+i.id+'.title')).join(' · '),details);storyIcon('scroll',summary);
+    storyNode('p',t('observance.calendarNote'),details,'story-muted');
+    if(date.day!==state.day)storyNode('p',t('observance.tomorrow'),details,'observance-date');
+    items.forEach(item=>observanceDetails(details,item));
+    const record=state.observances?.[date.day];
+    if(record)storyNode('span',t('observance.result.'+record.status),summary,'observance-summary-status '+(record.status==='observed'?'observance-good':'observance-date'));
+    else{
+      const confirmed=date.day===state.day&&snapshot.day!==state.day;
+      const counts=confirmed?(state.crewHarvest?.day===state.day?state.crewHarvest.counts:null):totals;
+      const context=autoMusterPlanningContext(), projection=autoMusterProjection(state.tribeRoles,context);
+      const fed=confirmed?(state.duskDone?state.campFed:true):projection.food>=context.meal&&projection.water>=context.waterTarget;
+      const status=MannaObservances.plan(items,counts,campTravelDay(date),fed);
+      storyNode('span',t('observance.plan.'+status),summary,'observance-summary-status '+(status==='observed'?'observance-good':'observance-date'));
+    }
+    storyNode('p',t('observance.simulation'),details,'story-muted');
+  }
+}
+function renderObservanceCalendar(parent){
+  if(!MannaObservances.sacredReady(state))return;
+  const item=storyNode('li',null,parent);
+  const details=storyNode('details',null,item,'chron-year');
+  storyNode('summary',t('observance.calendarTitle'),details);
+  const section=storyNode('div',null,details,'chron-annual');
+  storyNode('p',t('observance.calendarNote'),section,'story-muted');
+  for(const definition of MannaObservances.definitions)observanceDetails(section,definition);
+  storyNode('p',t('observance.sabbath'),section);
+  storyNode('p',t('observance.simulation'),section,'story-muted');
+}
+function renderObservanceHistory(section,year){
+  if(!MannaObservances.sacredReady(state)||year<2)return;
+  const history=Object.entries(state.observances||{}).filter(([day])=>storyYearOf(Number(day))===year).sort((a,b)=>Number(a[0])-Number(b[0]));
+  const details=storyNode('details',null,section,'story-source-details');
+  storyNode('summary',t('observance.history'),details);
+  if(!history.length)storyNode('p',t('observance.noRecords'),details,'story-muted');
+  for(const [day,r] of history){
+    const names=r.ids.map(id=>t('observance.'+id+'.title')).join(' · ');
+    storyNode('p',storyDate(Number(day))+' · '+names+' · '+t('observance.result.'+r.status)+(r.faith?' · +'+r.faith+' '+t('story.faith'):''),details);
+  }
 }

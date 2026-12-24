@@ -705,3 +705,7 @@ v5 uses authored camp tents, market stalls, towers and Tabernacle assets. Raider
 - Voluntary camp movement confirms the loss of unused camp and tribal wood/stone, retains packed structures and carried food/water, and blocks an entire day of gathering. A late move after delivery commits the following day to travel. The muster shows success or unavailable-site feedback in place; the HUD exposes live gathered and remaining stores. Ordinary provisions keep, daily manna is consumed first, and sixth-day manna carries into Sabbath after a normal evening meal.
 
 - Fully supplied weeks now restore food security gradually, so occasional voluntary travel shortages need not compound into an unavoidable long-campaign failure. Shortage penalties and repeated-starvation failure are unchanged.
+
+### 24 December 2026 — annual appointed times
+
+- Recurring wilderness observance calendar introduced after the priesthood story. Morning muster shows biblical dates, linked passages, readiness, and the next day’s plan; auto-assign pauses optional materials on sacred assembly days. Dusk records the confirmed plan once; observing adequately supports faith and morale. Chronicle keeps the calendar and each year’s recorded outcomes. Existing weekly Sabbath, manna and ordinary ration accounting are unchanged; land harvest rites and conditional Second Passover are readings, not automatic whole-camp rituals.

@@ -40,7 +40,7 @@ function savePayload(){
     v:4, grid9:true, geo2:true, chronologicalStations:true, windowGX,windowGZ, gridSeen:[...(state.gridSeen||[])],
     worldSeed:state.worldSeed, worldN:N, day:state.day, hour:state.hour, stationIndex:state.stationIndex,
     camp:{ x:CAMP.x, y:CAMP.y },
-    tribeStats:state.tribeStats, events:state.events, story:state.story,
+    tribeStats:state.tribeStats, events:state.events, story:state.story, observances:state.observances,
     visited:[...state.visited], routeLog:[...(state.routeLog||[])], player:{ x:state.player.x, y:state.player.y },
     health:state.health, hunger:state.hunger, hydration:state.hydration, wellbeingHistory:normalizeWellbeingHistory(state.wellbeingHistory,state.day),
     warmth:state.warmth, stamina:state.stamina, faith:state.faith,
@@ -276,6 +276,7 @@ function applySaveData(data){
   state.pendingJudges = false;
   state.events = { rock:false, law:false, calf:false, jordan:false, ...(data.events || {}) };
   state.story = MannaStory.hydrate(data.story, state.day, state.events);
+  state.observances = MannaObservances.normalise(data.observances,state.day);
   if (!campaignCourtAvailable()) state.judgesYear = 0;
   MannaStory.initialiseHealth(state.tribeStats, data.health ?? 100);
   state.stationIndex = clamp(data.stationIndex ?? 0, 0, STATIONS.length);
@@ -326,7 +327,7 @@ function applySaveData(data){
   state.crewHarvest=harvest?.day===state.day && harvest.materials &&
     ['manna','water','wood','stone','wool','householdManna','householdWater'].every(k=>Number.isFinite(harvest.materials[k]) && harvest.materials[k]>=0)
       ? {day:state.day,materials:{...harvest.materials},
-        ...(harvest.counts&&typeof harvest.counts==='object'?{counts:Object.fromEntries(GATHER_ROLES.map(k=>[k,Math.max(0,Math.floor(Number(harvest.counts[k])||0))]))}:{}),
+        ...(harvest.counts&&typeof harvest.counts==='object'?{counts:Object.fromEntries([...GATHER_ROLES,...['camp','watch'].filter(k=>Object.hasOwn(harvest.counts,k))].map(k=>[k,Math.max(0,Math.floor(Number(harvest.counts[k])||0))]))}:{}),
         startHour:Number.isFinite(harvest.startHour)?clamp(harvest.startHour,0,23.99):6} : null;
   const recordedToday=(state.collectionHistory||[]).find(row=>row[0]===state.day);
   if(recordedToday)GATHER_ROLES.forEach((k,i)=>state.dayTracking[k]=Math.max(Number(state.dayTracking[k])||0,recordedToday[i+1]||0));

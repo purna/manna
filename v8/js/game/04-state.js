@@ -19,7 +19,7 @@ const state = {
   gateBand:null, harvestMod:1, courtNeglect:0, courtNeglectDay:0,
   tribeStats: seedTribeStats(),
   monthTracking:null, yearTracking:null, dayTracking:null, lastReport:null,
-  events:{ rock:false, law:false, calf:false, jordan:false }, story:MannaStory.newProgress(),
+  events:{ rock:false, law:false, calf:false, jordan:false }, story:MannaStory.newProgress(), observances:{},
   tutorialStep:-1, tutorialDone:false, tutorialCampSeen:false,
   ruinedCampTents:[], buildMode:null, defenseDraft:null, defenseSelection:null, recentDefense:null, clickMode:'walk', mouseWorld:null, raidDefense:null, raidAlarm:null, activeDefenseBattle:null, perimeterDeployment:null,
   keys:{}, log:[], explored:new Set(), exploreTimer:0,
@@ -275,7 +275,7 @@ function resetState(){
   state.campFed = false; state.lastFoodShort = 0; state.lastWaterShort = 0; state.stationWarnCd = 0;
   state.tribeStats = seedTribeStats();
   state.events = { rock:false, law:false, calf:false, jordan:false };
-  state.story = MannaStory.newProgress();
+  state.story = MannaStory.newProgress(); state.observances = {};
   state.monthTracking = null; state.yearTracking = null; state.lastReport = null;
   state.tutorialStep = -1; state.tutorialDone = false; state.tutorialCampSeen = false;
   $('tutorialPanel').hidden = true;

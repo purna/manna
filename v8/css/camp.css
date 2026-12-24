@@ -724,3 +724,17 @@
 
 /* Keep the programmatically focused story title in the gold theme. */
 #eventTitle:focus-visible{outline:2px solid #e8b84a;outline-offset:3px;border-radius:6px}
+
+/* Recurring appointed times: inside the muster/Chronicle's single scroll body. */
+.observance-card {border:1px solid #ae8540;border-radius:12px;padding:.65rem .85rem;margin:.4rem 0 .7rem;background:linear-gradient(120deg,#503b20,#261b10);overflow-wrap:anywhere}
+.observance-card summary {cursor:pointer;color:#f4cd76;font-weight:700;line-height:1.4}
+.observance-card summary .story-icon {width:1.25em;height:1.25em;vertical-align:middle;margin-inline-end:.4em}
+.observance-card p,.observance-row p {margin:.35rem 0;line-height:1.4}
+.observance-row {border-top:1px solid #765b3288;padding:.55rem 0}
+.observance-row h4 {color:#f4cd76;margin:.2rem 0}
+.observance-date {color:#dcc18a;font-weight:600}
+.observance-good {color:#bad994;font-weight:600}
+.observance-row .story-source-links {display:flex;flex-wrap:wrap;gap:.35rem;min-width:0}
+.observance-row .story-source-links a {max-width:100%;overflow-wrap:anywhere}
+
+.observance-summary-status {display:block;font:inherit;font-size:.83em;font-weight:400;margin:.25rem 0 0;line-height:1.35}

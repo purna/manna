@@ -625,7 +625,9 @@ function buildAutoMusterPlan(){
     const a=roles[tr.name];if(!a.camp&&roleAllocationTotal(a)<tribeCrewCap(tr.name)&&canAssignRole(tr.name,'camp'))a.camp++;
   }
   totals=laborTotals(roles);
+  const appointedRest=typeof MannaObservances!=='undefined'&&MannaObservances.today(context.snapshot).some(i=>i.rest);
   for(const kind of BUILD_MATERIALS){
+    if(appointedRest&&['wood','stone'].includes(kind))continue;
     const target=Math.max(0,...CAMP_BUILDINGS.map(k=>costOf(k)[kind]||0),nextDefenseMaterialNeed(kind));
     const buffer=target*2;
     while(projection[kind]<buffer&&add(kind,kind,buffer)){}
@@ -871,6 +873,7 @@ function renderRoleMuster(){
       : sixth
         ? `<span>${t("The sixth day — double manna falls tonight. Set twice the gatherers for the Sabbath table.")}</span>`
         : !mannaEnabled() ? `<span>${t('The camp survives on supplies brought from Egypt and scarce foraged food. Manna has not yet appeared.')}</span>` : '';
+  if(typeof renderMusterObservances==='function')renderMusterObservances(totals);
   // The whole camp's reading — tonight's yields and every need — belongs to
   // the All tribes overview only; a single tribe's page stays clean.
   const overview = (musterView || 'overview') === 'overview';

@@ -287,3 +287,10 @@ Embedded 41 region-clipped land polygons, three lake polygons and five Nile/Jord
 - Check mobile Add and Controls tabs, Overview, fold/unfold, touch cancel for armed tools, preview confirmation, selected-defense actions, navigation/camera clearance, and shared survival/collection toggle; include EN/ES/HE/AR at 390/320px and enlarged text.
 
 - Verify a confirmed voluntary move discards loose camp/tribal wood and stone, transfers packed defenses without a new charge, and blocks a full collection day across saves. Cancel and unavailable sites leave stores/location unchanged. Sixth-day gathering preserves the second ration after one evening meal; ordinary provisions remain durable. Verify current stores versus gross daily collection in all four languages.
+
+### 24 December 2026 — recurring appointed times
+
+- Added five focused tests for 40-year slots, chronological gate, plan and rest/meal outcomes, overlapping-date idempotence, reload normalisation and four locale catalogues. Full suite passed 335/335.
+- Controlled favourable and mixed simulations both won on day 3360, with all 66 story events, 478 court sessions and no ordinary food/water shortage days (131 travel-related days). These are simulated campaign checks, not manual gameplay.
+- Checked actual built game layout with substituted WebGL renderer in isolated Chromium: Passover/Unleavened Bread, Atonement and Tabernacles across EN/ES/HE/AR at 320, 390 and 1280 px; no horizontal overflow or page errors. Physical mobile testing remains outstanding.
+- Text QA regenerated (12,994 entries), four language entry / local Pages build and offline inventory checked. Biblical source links and compressed gameplay rules documented in ANNUAL_OBSERVANCES.md.

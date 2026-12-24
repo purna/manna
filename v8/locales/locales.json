@@ -26,7 +26,8 @@
       "sanctuary-chronology",
       "journey-tasks",
       "muster-priority",
-      "reading"
+      "reading",
+      "observances"
     ],
     "events": "events/en/common.json",
     "eventsDir": "events/en"
@@ -58,7 +59,8 @@
       "sanctuary-chronology",
       "journey-tasks",
       "muster-priority",
-      "reading"
+      "reading",
+      "observances"
     ],
     "events": "events/es/common.json",
     "eventsDir": "events/es"
@@ -90,7 +92,8 @@
       "sanctuary-chronology",
       "journey-tasks",
       "muster-priority",
-      "reading"
+      "reading",
+      "observances"
     ],
     "events": "events/he/common.json",
     "eventsDir": "events/he",
@@ -123,7 +126,8 @@
       "sanctuary-chronology",
       "journey-tasks",
       "muster-priority",
-      "reading"
+      "reading",
+      "observances"
     ],
     "events": "events/ar/common.json",
     "eventsDir": "events/ar",

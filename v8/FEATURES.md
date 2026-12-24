@@ -10,6 +10,7 @@ Status: started; implementation, review and local verification are ongoing. The 
 |---|---|---|
 | Active source/build | In progress | Root dev, tests, review tools, terrain and distribution use v8; fresh local package and save checks |
 | Scriptural/educational review | Open | 66 events, 40 annual summaries, 42 itinerary references, 613 laws and associated cases signed off with citations |
+| Annual observances | Implemented locally | Passover, Unleavened Bread, Firstfruits, Weeks, Trumpets, Atonement, Tabernacles, eighth day, New Moon, conditional Second Passover; four languages and Chronicle history |
 | Campaign progression | Open | Nine remaining editor-only waypoints assessed/integrated as appropriate; no future-location spoilers or duplicate rewards |
 | Economy and defense balance | Open | Three mixed seeds plus favourable/severe/neglect, live store reconciliation, defense staffing and manual raid outcomes |
 | Localisation and access | Open | Four-language source-key and chronology QA, native-language review and mobile RTL checks |

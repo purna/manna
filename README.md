@@ -11,7 +11,7 @@ MANNA is a single-player, Exodus-inspired wilderness survival, settlement-manage
 
 [![MANNA promotional video poster](promo/manna-promo-poster.jpg)](promo/manna-promo.mp4)
 
-**Current development milestone: v8 (game version 0.8.0), started 23 December 2026.** The 0.8 implementation is complete locally as a verified release candidate. Independent content review, physical-phone testing and public deployment remain outstanding. [Local release report](docs/MANNA_0_8_RELEASE_REPORT.md). [Milestone acceptance plan](docs/MANNA_0_8_ACCEPTANCE.md). The default Pages build exports the game directly to `dist/`, with no version subdirectory. The illustrated landing page is now the default (`dist/index.html`), linking to English, Spanish, Hebrew and Arabic information pages. The playable shell is `dist/game.html`; old `landing.html` and direct language links remain compatible. The public site will update only after a successful GitHub Pages deployment. Versions v1–v7 remain historical; all new development targets v8. The local 0.7.0 baseline and its verification evidence are retained.
+**Current development milestone: v9 (game version 0.9.0), promoted to the default local distribution on 24 December 2026.** [Final local QA](v9/FINAL_0_9_QA.md). The owner requested the local promotion; the root Pages build now exports v9 directly to `dist/`, with the illustrated landing at `dist/index.html` and playable shell at `dist/game.html`. English, Spanish, Hebrew and Arabic pages and legacy landing links remain compatible. V8 is retained as the rollback source. The original soundtrack is deferred, and physical-device, continuous manual campaign and long-duration stability acceptance remain open. The public site changes only after a successful GitHub Pages deployment; no remote push or deployment has been made.
 
 **Share and install:** the game has landscape and portrait screenshot cards, Facebook/X sharing links, search metadata and a complete offline web-app cache. The normal site, a local unpacked Chrome extension, and a Facebook Instant Games upload candidate are built separately. See [installation and sharing](docs/INSTALL_AND_SHARE.md), [Chrome extension](extensions/chrome/README.md) and [Facebook packaging](docs/FACEBOOK_INSTANT_GAMES.md).
 
@@ -40,11 +40,11 @@ From the repository root:
 
 ```bash
 npm install
-npm run dev          # develop v8 with Vite
-npm test             # v8 game regression tests
+npm run dev          # develop v9 with Vite
+npm test             # v9 game regression tests
 npm run test:viewer  # WFC viewer, coast lock and voxel tests
 npm run test:campaign
-npm run build:pages  # v8 production build → dist/
+npm run build:pages  # v9 production build → dist/
 python3 -m http.server 5500 --directory dist
 ```
 
@@ -52,7 +52,7 @@ Open [http://localhost:5500/](http://localhost:5500/) to choose a language and l
 
 The geographical atlas contains both 42-station Numbers 33 route hypotheses. The terrain editor now includes all 42 Numbers 33 camps in canonical order plus Arnon and Paran, seven battle scenes and 16 practice scenes. Nine of the Numbers 33 sites are new exportable editor terrain scenes; the simulation still uses the previous 35 authored halts (including eight interactive story stations) until those additional halts are integrated into the campaign. The route preference changes the illustrated geography, not the stable synthetic terrain coordinates or existing campaign saves.
 
-The inherited v7 regression and controlled accelerated campaign are described below. The v8 results will be recorded separately in its [testing guide](v8/TESTING.md). These checks do not represent a complete real-device graphical playthrough.
+The inherited v7 regression and controlled accelerated campaign are described below. Current v9 results are recorded in [final candidate QA](v9/FINAL_0_9_QA.md). These checks do not represent a complete real-device graphical playthrough.
 
 - A documented v7 regression pass covers the game and registered terrain scenes: 268/268 game tests pass in the latest pass; 19/19 viewer tests passed in the previous terrain pass. The controlled 40-year accelerated campaign also validates story-gated landmark and court progression.
 - The controlled accelerated campaign reached Year 40, day 3,360, resolved all 66 story events, verified the six named encounter unlock days, all eight chronological landmark-arrival fixtures and exercised 479 regular raid transitions and 478 court sessions (956 petitions, with the pre-Jethro court skipped) without food or water shortages. Tactical outcomes, walking and arrival resource thresholds were fixtures, not AI combat victories or a graphical playthrough.
@@ -64,7 +64,7 @@ Both night and monthly raids pause the campaign and open a defense council. The 
 
 ### Terrain and timeline authoring
 
-Open the [Locations Viewer v3](examples/location/), edit a site and export terrain JSON. Preview or apply the export against the **v8** registry:
+Open the [Locations Viewer v3](examples/location/), edit a site and export terrain JSON. Preview or apply the export against the **v9** registry:
 
 ```bash
 npm run terrain:import -- ~/Downloads/manna-terrain-yam-suf.json --dry-run
@@ -73,7 +73,7 @@ npm run terrain:list
 npm run build
 ```
 
-Import changes only the tracked v8 terrain override registry; conflicting overlapping edits are rejected. The authored geography remains intact. See the [terrain import guide](docs/patches/MANNA_TERRAIN_SCENE_IMPORT.md).
+Import changes only the tracked v9 terrain override registry; conflicting overlapping edits are rejected. The authored geography remains intact. See the [terrain import guide](docs/patches/MANNA_TERRAIN_SCENE_IMPORT.md).
 
 After editing source story translations or location dossiers, update the current source with:
 
@@ -88,7 +88,7 @@ Then rebuild normally rather than editing generated files in `dist/`.
 
 The 0.8 biblical/gameplay review ledger is available as [JSON](docs/v8-review-ledger.json) and [CSV](docs/v8-review-ledger.csv). It contains 2,729 source-linked review items (66 story events, 40 years, 42 stations, 613 laws, 1,914 generated legal variants, plus encounter and UI records). Rebuild via `npm run review:ledger`. Pending review is not a verified biblical claim.
 
-Open [Dialogue review & timeline](examples/dialogue-review.html) directly in a browser. Browse the active v8 dialogue catalogue by gameplay group, read every generated court variant and story choice, reveal feedback in English or Spanish, and examine exact repetitions in one controlled 40-year mixed-strategy sample. Conditional encounters are distinguished from authored dates. Review notes stay local and can be exported. Refresh with `npm run review:dialogues` and validate with `npm run test:dialogues`.
+Open [Dialogue review & timeline](examples/dialogue-review.html) directly in a browser. Browse the active v9 dialogue catalogue by gameplay group, read every generated court variant and story choice, reveal feedback in English or Spanish, and examine exact repetitions in one controlled 40-year mixed-strategy sample. Conditional encounters are distinguished from authored dates. Review notes stay local and can be exported. Refresh with `npm run review:dialogues` and validate with `npm run test:dialogues`.
 
 ## Examples and studies
 
@@ -118,11 +118,11 @@ Open these pages over HTTP (e.g. `npm run dev`'s server or `python3 -m http.serv
 
 ## Project structure
 
-- [v8 source](v8/) · [feature tracker](v8/FEATURES.md) · [architecture](v8/ARCHITECTURE.md) · [testing guide](v8/TESTING.md) · [0.8 acceptance plan](docs/MANNA_0_8_ACCEPTANCE.md)
+- [v9 source](v9/) · [feature tracker](v9/FEATURES.md) · [architecture](v9/ARCHITECTURE.md) · [testing guide](v9/TESTING.md) · [final 0.9 QA](v9/FINAL_0_9_QA.md)
 - [Story events implementation plan](docs/patches/MANNA_STORY_EVENTS_IMPLEMENTATION_PLAN.md)
 - [Mosaic Law study](examples/judgements/mosaic-law/)
 - [Earlier project direction](docs/SOURCE_OF_TRUTH.md) and [campaign plan](docs/IMPLEMENTATION_PLAN.md)
-- `v1/` → `v7/`: historical development versions retained; v8 is the active source for new work.
+- `v1/` → `v8/`: historical development versions retained; v9 is the active source for new work.
 
 ## Bilingual text QA
 

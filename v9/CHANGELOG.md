@@ -4,7 +4,7 @@
 
 - Accessibility, mobile navigation, brand and performance refinements; soundtrack deferred.
 - Fixed large outpost roster initialization and crowded named encounter availability, added transparent roster images from existing models, and verified six named tactical result/replay/settlement paths.
-- Added separate v9 Pages, Chrome and Facebook preview build/test commands; 359 game tests passed. Active release stays v8. See [final local QA](FINAL_0_9_QA.md) for remaining acceptance gates.
+- Added separate v9 Pages, Chrome and Facebook preview build/test commands; 359 game tests passed. V9 now builds to root dist; v8 is retained. See [final local QA](FINAL_0_9_QA.md) for remaining acceptance gates.
 
 ## 0.8.0 — development milestone started (23 December 2026)
 

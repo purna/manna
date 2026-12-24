@@ -2,7 +2,7 @@
 
 ## v9 mobile-polish preview
 
-Journey tap routes, target approach, drag/pinch/recenter, survival touch actions and optional analog controller implemented. See [MOBILE_JOURNEY.md](MOBILE_JOURNEY.md). Root v8 remains the completed local release candidate.
+Journey tap routes, target approach, drag/pinch/recenter, survival touch actions and optional analog controller implemented. See [MOBILE_JOURNEY.md](MOBILE_JOURNEY.md). V8 is retained for rollback; v9 is the default local candidate.
 
 v8 inherits the same model pack in the main camp and tactical scenes. Early targets use tents and supplies. Named city targets use fortified walls, gates and masonry.
 

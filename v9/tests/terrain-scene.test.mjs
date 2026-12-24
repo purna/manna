@@ -5,10 +5,10 @@ import { fileURLToPath } from 'node:url';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import vm from 'node:vm';
-import '../../v8/js/terrain-scene.js';
+import '../../v9/js/terrain-scene.js';
 import { parseRegistry, formatRegistry, validateAuthoredSite, snapSite, changeRegistry } from '../../scripts/import-terrain-scene.mjs';
 const api=globalThis.MannaTerrainScene, root=fileURLToPath(new URL('../../',import.meta.url));
-const base=JSON.parse(readFileSync(path.join(root,'v8/js/location-map.json'),'utf8'));
+const base=JSON.parse(readFileSync(path.join(root,'v9/js/location-map.json'),'utf8'));
 const registry=scenes=>({schema:api.REGISTRY,scenes});
 const wet=c=>c==='S'||c==='s';
 const clone=o=>JSON.parse(JSON.stringify(o));
@@ -91,17 +91,17 @@ test('all registered authored viewer sites accept exact snapped centers but reje
 test('CLI dry-run/import/replace/list/remove work in an isolated copy and never touch authored map',()=>{
   const tmp=mkdtempSync(path.join(tmpdir(),'manna-terrain-fixture-'));
   try{
-    mkdirSync(path.join(tmp,'v8/js'),{recursive:true});
-    cpSync(path.join(root,'v8/js/location-map.json'),path.join(tmp,'v8/js/location-map.json'));
+    mkdirSync(path.join(tmp,'v9/js'),{recursive:true});
+    cpSync(path.join(root,'v9/js/location-map.json'),path.join(tmp,'v9/js/location-map.json'));
     mkdirSync(path.join(tmp,'examples'),{recursive:true});
     cpSync(path.join(root,'examples/locations'),path.join(tmp,'examples/locations'),{recursive:true});
-    const file=path.join(tmp,'v8/js/location-terrain-scenes.js'),authored=path.join(tmp,'v8/js/location-map.json');
+    const file=path.join(tmp,'v9/js/location-terrain-scenes.js'),authored=path.join(tmp,'v9/js/location-map.json');
     writeFileSync(file,formatRegistry(registry([])));
     const original=readFileSync(authored,'utf8');
     const dossier=JSON.parse(read('examples/locations/camp-sinai.json'));
     const s=scene('sinai',snapSite(base,dossier)),[x,z,code]=changeDryCell(s);
     const input=path.join(tmp,'export.json');writeFileSync(input,JSON.stringify(s));
-    const run=args=>changeRegistry({root:tmp,...args});
+    const run=args=>changeRegistry({root:tmp,version:'v9',...args});
     assert.equal(run({command:'import',file:input,dryRun:true}).changes,1);
     assert.equal(parseRegistry(readFileSync(file,'utf8')).scenes.length,0);
     run({command:'import',file:input});
@@ -119,19 +119,19 @@ test('CLI dry-run/import/replace/list/remove work in an isolated copy and never 
 });
 test('game geographic lookup, normal terrain generation and load order use merged grid',()=>{
   const s=scene('fixture'),[x,z,code]=changeDryCell(s),context=vm.createContext({window:{MANNA_LOCATION_MAP:base,MANNA_TERRAIN_SCENES:registry([s])}});
-  const world=read('v8/js/game/03-world.js');
+  const world=read('v9/js/game/03-world.js');
   const fragment=world.slice(world.indexOf('const GEO = '),world.indexOf('function fmtDist'));
-  vm.runInContext(read('v8/js/terrain-scene.js')+'\n'+fragment,context);
+  vm.runInContext(read('v9/js/terrain-scene.js')+'\n'+fragment,context);
   assert.equal(vm.runInContext('geoCharAt('+String(x*4+3)+','+String(z*4+3)+')',context),code);
   assert.equal(vm.runInContext('geoCharAt(0,0)',context),base.grid[0][0]);
   assert.equal(vm.runInContext('GEO_GRID.length',context),108);
   assert.match(world,/const ch = geoCharAt\(absTileX\(x\), absTileY\(y\)\)/);
-  const html=read('v8/index.html');
+  const html=read('v9/index.html');
   assert.ok(html.indexOf('js/location-terrain-scenes.js')<html.indexOf('js/game/03-world.js'));
-  assert.match(read('v8/location-map.html'),/MannaTerrainScene.resolveMap/);
-  assert.match(read('v8/sw.js'),/js\/location-terrain-scenes.js/);
-  assert.match(read('v8/vite.config.js'),/js\/location-terrain-scenes.js/);
-  assert.doesNotThrow(()=>api.merge(base,parseRegistry(read('v8/js/location-terrain-scenes.js'))),'the tracked registry is valid even after the author imports scenes');
+  assert.match(read('v9/location-map.html'),/MannaTerrainScene.resolveMap/);
+  assert.match(read('v9/sw.js'),/js\/location-terrain-scenes.js/);
+  assert.match(read('v9/vite.config.js'),/js\/location-terrain-scenes.js/);
+  assert.doesNotThrow(()=>api.merge(base,parseRegistry(read('v9/js/location-terrain-scenes.js'))),'the tracked registry is valid even after the author imports scenes');
 });
 
 test('optional height levels are canonical, validated, and reject water edits',()=>{
@@ -179,17 +179,17 @@ test('explicit heights merge deterministically, clip at edge, and reject conflic
 test('height-only imports and replacements round trip and report changed cells',()=>{
   const tmp=mkdtempSync(path.join(tmpdir(),'manna-height-fixture-'));
   try{
-    mkdirSync(path.join(tmp,'v8/js'),{recursive:true});
-    cpSync(path.join(root,'v8/js/location-map.json'),path.join(tmp,'v8/js/location-map.json'));
+    mkdirSync(path.join(tmp,'v9/js'),{recursive:true});
+    cpSync(path.join(root,'v9/js/location-map.json'),path.join(tmp,'v9/js/location-map.json'));
     mkdirSync(path.join(tmp,'examples'),{recursive:true});
     cpSync(path.join(root,'examples/locations'),path.join(tmp,'examples/locations'),{recursive:true});
-    const file=path.join(tmp,'v8/js/location-terrain-scenes.js'),input=path.join(tmp,'export.json');
+    const file=path.join(tmp,'v9/js/location-terrain-scenes.js'),input=path.join(tmp,'export.json');
     writeFileSync(file,formatRegistry(registry([])));
     const s=scene('sinai',snapSite(base,JSON.parse(read('examples/locations/camp-sinai.json'))));
     s.heightLevels=Array(784).fill(null);
     const i=s.grid.join('').split('').findIndex(c=>!wet(c));
     s.heightLevels[i]=8;writeFileSync(input,JSON.stringify(s));
-    const run=args=>changeRegistry({root:tmp,...args});
+    const run=args=>changeRegistry({root:tmp,version:'v9',...args});
     const dry=run({command:'import',file:input,dryRun:true});
     assert.equal(dry.changes,1);assert.equal(dry.heightChanges,1);
     assert.equal(parseRegistry(readFileSync(file,'utf8')).scenes.length,0);
@@ -211,9 +211,9 @@ test('game window terrain selection applies imported levels and respects safe gr
     entries.push([s.origin.x+x,s.origin.z+z]);s.heightLevels[z*28+x]=entries.length===1?4:0;
   }
   assert.equal(entries.length,2);
-  const world=read('v8/js/game/03-world.js');
+  const world=read('v9/js/game/03-world.js');
   const context=vm.createContext({window:{MANNA_LOCATION_MAP:base,MANNA_TERRAIN_SCENES:registry([s])}});
-  vm.runInContext(read('v8/js/terrain-scene.js')+'\n'+world.slice(world.indexOf('const GEO = '),world.indexOf('function fmtDist'))+'\n'+
+  vm.runInContext(read('v9/js/terrain-scene.js')+'\n'+world.slice(world.indexOf('const GEO = '),world.indexOf('function fmtDist'))+'\n'+
     `let windowGX=2,windowGZ=2, GSIZE=48, N=144, campX=-100, campY=-100, sin=0;
      let CAMP={x:campX,y:campY}, STATIONS=[], POOL_SITES=[];
      let gtype=Array.from({length:N},()=>Array(N).fill(0)),ter=Array.from({length:N},()=>Array(N).fill(0));

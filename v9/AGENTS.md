@@ -1,14 +1,14 @@
 # Mana — AI instructions
 
 ## Scope
-`v9/` is the isolated 0.9.0 mobile-polish preview of MANNA, a static Three.js browser game. It was copied from completed v8 (0.8.0) on 24 December 2026. Work in v9 for the approved Journey-controls preview; keep v8 and root dist intact. Do not promote or publish v9 until the owner asks. See MOBILE_JOURNEY.md.
+`v9/` is the active 0.9.0 local release candidate of MANNA, a static Three.js browser game. It was copied from completed v8 (0.8.0) on 24 December 2026. Work in v9; the owner approved promotion to root dist on 24 December 2026. Keep v8 intact. Do not commit, push or publish remotely unless explicitly requested. See MOBILE_JOURNEY.md.
 
 ## Context loading
 Read this file first. Open `ARCHITECTURE.md` for runtime/asset structure, `FEATURES.md` for current feature status, `TESTING.md` for verification, and `IMPROVEMENTS.md` for backlog items. Avoid loading the large minified bundle except when searching for a specific symbol.
 
 ## Implement
 - Preserve published paths and runtime behavior: `index.html`, `assets/index-*.js`, `assets/index-*.css`, `js/tribes.json`, `plugins/*`, `assets/audio/*`, and fonts.
-- The game has a local Vite + Three.js source under `js/` and `styles/`. Edit the source and rebuild (`../node_modules/.bin/vite build` inside v9; root Pages build only after explicit v9 promotion); do not hand-patch generated bundles in `dist/` or stale `assets/index-*.js` files.
+- The game has a local Vite + Three.js source under `js/` and `styles/`. Edit the source and rebuild (`../node_modules/.bin/vite build` inside v9; root Pages build for active v9); do not hand-patch generated bundles in `dist/` or stale `assets/index-*.js` files.
 - 3D model assets live in `models/blender/` (`.blend`) and `models/glb/` (`.glb`). Keep names stable, origins grounded, scale consistent, and export GLBs with transforms applied.
 - Gameplay/state changes must preserve save/load compatibility where practical (`localforage` save data), accessibility controls, audio behavior, and tribe/household tuning data in `js/tribes.json`.
 

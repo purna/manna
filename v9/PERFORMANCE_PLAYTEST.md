@@ -1,6 +1,6 @@
 # MANNA 0.9 performance and campaign playtesting
 
-24 December 2026, local v9 only. Root release selector remains v8. The soundtrack is unchanged and deferred.
+24 December 2026, local v9 only. V9 is the active local distribution; v8 is retained for rollback. The soundtrack is unchanged and deferred.
 
 ## Performance changes
 

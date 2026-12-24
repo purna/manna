@@ -2,7 +2,7 @@
 24 December 2026. Local implementation and private package verification; not public release acceptance.
 
 ## Candidate status
-- Active default remains v8 (0.8.0). V9 source and preview packages are separate. No commit, push, release promotion or deployment.
+- The owner requested local promotion on 24 December: v9 (0.9.0) is now the default root distribution. V8 source is intact. No commit, remote push or deployment.
 - Original soundtrack explicitly deferred; no soundtrack was created or replaced. Existing audio remains subject to clearance before public distribution.
 - See [performance and campaign evidence](PERFORMANCE_PLAYTEST.md), [brand identity](BRAND_IDENTITY.md) and [private playtest reports](playtest/reports/).
 
@@ -22,10 +22,14 @@ Run from repository root: `npm run build:v9:preview` and `npm run test:v9:previe
 - `v9/release-preview/dist/`: flat Pages site, four locales, PWA entry points, brand, landing and trailers.
 - `v9/release-preview/chrome/dist/`: 0.9.0 MV3 unpacked package; clean browser profile opened the game, loaded the Spanish locale and local Torah data, with no external requests or page/console errors.
 - `v9/release-preview/facebook/dist/manna-facebook-0.9.0.zip`: 615 files, about 22 MB; ZIP validation and all four package/adapter checks passed. Browser SDK mock initialized and started Spanish game; actual Meta sandbox/review still pending.
-- See [package validation](playtest/reports/packages-final.txt), [Chrome verification](playtest/reports/chrome-preview-final.txt), [Facebook verification](playtest/reports/facebook-preview-final.txt). Preview outputs are generated, ignored dist folders; rebuilding them does not change the active v8 release selector.
+- See [package validation](playtest/reports/packages-final.txt), [Chrome verification](playtest/reports/chrome-preview-final.txt), [Facebook verification](playtest/reports/facebook-preview-final.txt). Preview outputs are generated, ignored dist folders; rebuilding them does not change the active release selector.
 
 ## Performance and remaining release gates
 Short Apple M1 Metal render-only measurements confirmed high-performance mode near 58 FPS on tested viewports. The 20-minute capped render-only soak initially stopped when its isolated browser closed before the first sample; this is not a passing soak. A single independent retry also lost its isolated browser after approximately 27 seconds, before the first sample. Both attempts stopped at approximately the same elapsed time. Cause unverified; neither is evidence of a MANNA rendering failure or a successful soak. See [attempt 1](playtest/reports/metal-soak-attempt1.json) and [retry](playtest/reports/metal-soak-final.json). Run the bounded test locally in a persistent browser environment to pursue this acceptance gate.
 - Physical iOS/Android and Windows testing, real assistive technology and participant accessibility checks, 20–30 minute actual gameplay/thermal/memory validation.
 - One uninterrupted manual campaign with actual hands-on key events, battle balance and recorded results, preferably with independent reviewers and native-language editorial checks.
 - Original/cleared soundtrack, actual Meta SDK validation if shipping that package, final capture and public release acceptance.
+
+## Local distribution promotion
+
+Root package and selector now target v9; fixed two inherited terrain test fixtures that incorrectly depended on v8. Fresh root regression 359/359, `npm run build:pages` and `node scripts/test-pages-entry.mjs` passed. Root `dist/game.html` declares software version 0.9.0; all four language routes and precache entries validated.

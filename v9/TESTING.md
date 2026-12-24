@@ -2,7 +2,7 @@
 
 ## 0.9.0 private candidate (24 December 2026)
 
-See [final candidate QA](FINAL_0_9_QA.md) for actual results, package paths and outstanding physical/manual acceptance. Use `npm run build:v9:preview` and `npm run test:v9:preview` for version-local packages; root release remains v8.
+See [final candidate QA](FINAL_0_9_QA.md) for actual results, package paths and outstanding physical/manual acceptance. Use `npm run build:v9:preview` and `npm run test:v9:preview` for version-local packages; root release now selects v9.
 
 ## Active 0.8.0 baseline verification (23 December 2026)
 

@@ -236,6 +236,7 @@ document.addEventListener('keydown', e => {
   }
   if (state.mode === 'playing' && ['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key)) e.preventDefault();
   if (key === 'Escape'){
+    if ($('restartOverlay')?.classList.contains('open')){cancelRestartConfirmation();return;}
     if (state.mode === 'event') return;
     if (state.mode === 'story-chronicle'){ void handleEventAction('story:close-chronicle'); return; }
     // The tribal muster panel floats above whatever opened it: Esc closes
@@ -358,7 +359,7 @@ function endPointer(e){
   const w = screenToWorld(e.clientX - r.left, e.clientY - r.top);
   const x = clamp(w.x, 1, N-2);
   const y = clamp(w.y, 1, N-2);
-  if(!state.layoutEdit&&!activeDefenseDraft()&&!['repair','upgrade'].includes(state.buildMode)){
+  if(!state.layoutEdit&&!activeDefenseDraft()&&!['repair','upgrade','granary'].includes(state.buildMode)){
     const selected=screenDefenseAt(e.clientX-r.left,e.clientY-r.top,w);
     if(selected){selectPlacedDefense(selected);return;}
   }

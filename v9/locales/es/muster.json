@@ -374,5 +374,7 @@
   "Closing reserve": "Reserva final",
   "Recorded after the evening meal, before overnight spoilage. Reserves show the last recorded balance, not a sum.": "Registrado después de la cena, antes de que se estropeen las provisiones durante la noche. Las reservas muestran el último saldo registrado, no una suma.",
   "{n} game days recorded.": "{n} días de juego registrados.",
-  "View exact balances": "Ver balances exactos"
+  "View exact balances": "Ver balances exactos",
+  "Tap the highlighted clear tile or choose another clear site.": "Toca la casilla libre resaltada o elige otro lugar despejado.",
+  "No clear site for a grain store near this camp.": "No hay un lugar despejado para un granero cerca del campamento."
 }

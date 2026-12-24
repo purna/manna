@@ -758,5 +758,7 @@
   "Show more verses": "عرض المزيد من الآيات",
   "The passage is temporarily unavailable.": "المقطع غير متاح مؤقتًا.",
   "Open source website": "فتح موقع المصدر",
-  "Retry": "إعادة المحاولة"
+  "Retry": "إعادة المحاولة",
+  "Start again from Year 1, Day 1? Your current journey and its local backup will be replaced. Export your save first if you want to keep it.": "هل تبدأ من جديد من السنة الأولى، اليوم الأول؟ ستُستبدل رحلتك الحالية ونسختها الاحتياطية المحلية. صدّر ملف الحفظ أولًا إذا أردت الاحتفاظ به.",
+  "Confirm": "تأكيد"
 }

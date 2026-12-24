@@ -3,6 +3,12 @@
 ## 0.9.0 — private release candidate (24 December 2026)
 
 - Accessibility, mobile navigation, brand and performance refinements; soundtrack deferred.
+- Removed Wilderness Trials from the normal pause menu; New Journey now requires a separate confirmation with Cancel focused by default and a warning about replacing saved progress.
+- Journey overview, Egypt and Red Sea Crossing have four-language Read more dossiers and offline Scripture passages.
+- Shortened automatic crew assignment to Assign with a compact, labelled undo icon and touch-friendly spacing.
+- Watch and muster presets use matching duotone scales, clan group and crossed-out clan icons alongside concise localized labels.
+- Grain store placement now follows the growing camp footprint, starts on a suggested clear tile, matches the snapped preview, and shows the rejection reason and a touch Cancel control.
+- Court at the City Gate keeps the ruling and leave-hearing buttons side by side at phone widths, with accessible wrapping labels and a centred return at adjournment.
 - Fixed large outpost roster initialization and crowded named encounter availability, added transparent roster images from existing models, and verified six named tactical result/replay/settlement paths.
 - Added separate v9 Pages, Chrome and Facebook preview build/test commands; 359 game tests passed. V9 now builds to root dist; v8 is retained. See [final local QA](FINAL_0_9_QA.md) for remaining acceptance gates.
 

@@ -189,6 +189,7 @@ function openPause(){
     saveGame();
     $('pauseOverlay').classList.add('open');
   } else if (state.mode === 'paused'){
+    if($('restartOverlay')?.classList.contains('open')){cancelRestartConfirmation();return;}
     closePause();
   }
 }

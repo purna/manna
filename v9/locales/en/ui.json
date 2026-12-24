@@ -758,5 +758,7 @@
   "Show more verses": "Show more verses",
   "The passage is temporarily unavailable.": "The passage is temporarily unavailable.",
   "Open source website": "Open source website",
-  "Retry": "Retry"
+  "Retry": "Retry",
+  "Start again from Year 1, Day 1? Your current journey and its local backup will be replaced. Export your save first if you want to keep it.": "Start again from Year 1, Day 1? Your current journey and its local backup will be replaced. Export your save first if you want to keep it.",
+  "Confirm": "Confirm"
 }

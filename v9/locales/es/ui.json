@@ -758,5 +758,7 @@
   "Show more verses": "Mostrar más versículos",
   "The passage is temporarily unavailable.": "El pasaje no está disponible temporalmente.",
   "Open source website": "Abrir sitio de referencia",
-  "Retry": "Reintentar"
+  "Retry": "Reintentar",
+  "Start again from Year 1, Day 1? Your current journey and its local backup will be replaced. Export your save first if you want to keep it.": "¿Empezar de nuevo desde el año 1, día 1? Se reemplazarán tu viaje actual y su copia de seguridad local. Exporta la partida primero si quieres conservarla.",
+  "Confirm": "Confirmar"
 }

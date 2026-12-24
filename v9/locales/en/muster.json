@@ -365,5 +365,7 @@
   "Closing reserve": "Closing reserve",
   "Recorded after the evening meal, before overnight spoilage. Reserves show the last recorded balance, not a sum.": "Recorded after the evening meal, before overnight spoilage. Reserves show the last recorded balance, not a sum.",
   "{n} game days recorded.": "{n} game days recorded.",
-  "View exact balances": "View exact balances"
+  "View exact balances": "View exact balances",
+  "Tap the highlighted clear tile or choose another clear site.": "Tap the highlighted clear tile or choose another clear site.",
+  "No clear site for a grain store near this camp.": "No clear site for a grain store near this camp."
 }

@@ -665,7 +665,7 @@
  #roleNeeds .need-actions button{flex:1 1 auto}
 }
 
-#roleSummary .auto-muster-actions{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-inline-end:auto}
+#roleSummary .auto-muster-actions{display:flex;flex-wrap:nowrap;align-items:stretch;gap:6px;margin-inline-end:auto}
 #roleSummary .auto-muster-actions button{display:inline-flex;align-items:center;gap:7px;padding:7px 12px;font-size:calc(12px * var(--manna-text-scale,1));white-space:normal;text-align:start}
 #roleSummary [data-auto-muster="assign"]{border-color:#d7ac53;background:linear-gradient(#604824,#372715);color:#ffe3a1;font-weight:700}
 #roleSummary .auto-muster-notice{flex:1 0 100%;margin:0;padding:5px 8px;color:#e8d9b9;border-inline-start:2px solid #d7ac53;text-align:start;font-size:calc(11px * var(--manna-text-scale,1))}
@@ -685,13 +685,20 @@
 .muster-toolbar:has(>#musterBanner[hidden]):has(>#roleSummary[hidden]){display:none}
 .muster-toolbar #musterBanner{grid-column:2;grid-row:1;min-width:0;margin:0;padding:3px 5px;border:0;border-radius:0;background:none;overflow-wrap:anywhere}
 .muster-toolbar #roleSummary:not([hidden]){display:contents}
-.muster-toolbar #roleSummary .auto-muster-actions{grid-column:1;grid-row:1;min-width:0;margin:0;max-width:100%;gap:4px}
-.muster-toolbar #roleSummary .auto-muster-actions button{min-height:40px;padding:5px 9px;justify-content:center;overflow-wrap:anywhere}
+.muster-toolbar #roleSummary .auto-muster-actions{grid-column:1;grid-row:1;min-width:0;margin:0;max-width:100%;gap:7px}
+.muster-toolbar #roleSummary .auto-muster-actions button{min-height:44px;min-width:0;padding:5px 9px;justify-content:center;overflow-wrap:anywhere;text-align:center;line-height:1.2}
+.muster-toolbar #roleSummary [data-auto-muster="undo"]{flex:0 0 44px;width:44px;min-width:44px;padding:0}
+.muster-toolbar #roleSummary [data-auto-muster="undo"] .sum-icon,.muster-toolbar #roleSummary [data-auto-muster="undo"] svg{width:22px;height:22px}
+html[dir="rtl"] #roleSummary [data-auto-muster="undo"] svg{transform:scaleX(-1)}
+@media(max-width:500px){
+ .muster-toolbar #roleSummary [data-auto-muster="assign"] .sum-icon{display:none}
+ .muster-toolbar #roleSummary [data-auto-muster="assign"]{padding-inline:5px}
+}
 .muster-toolbar #roleSummary .muster-attack-host{grid-column:3;grid-row:1;margin:0;justify-content:center;align-self:center;min-height:36px;max-width:100%;padding:5px 9px;overflow-wrap:anywhere}
 .muster-toolbar #roleSummary .auto-muster-notice{grid-row:2;grid-column:1/-1}
 .muster-toolbar:has(>#roleSummary[hidden]) #musterBanner{grid-column:1/-1}
 @media(max-width:800px){
- .muster-toolbar{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ .muster-toolbar{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:7px}
  .muster-toolbar #musterBanner{grid-column:1/-1;grid-row:1}
  .muster-toolbar #roleSummary .auto-muster-actions{grid-column:1;grid-row:2;width:100%}
  .muster-toolbar #roleSummary .muster-attack-host{grid-column:2;grid-row:2;text-align:center}

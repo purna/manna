@@ -275,7 +275,10 @@
 .muster-sheet .modal-actions{padding-top:2px}
 .muster-sheet .modal-actions button{margin:0}
 .muster-quick{display:flex;gap:6px;margin:10px 0 2px}
-.muster-quick button{flex:1;padding:7px 8px;font-size:calc(11px * var(--manna-text-scale, 1))}
+.muster-quick button{flex:1 1 0;min-width:0;min-height:44px;display:flex;align-items:center;justify-content:center;gap:6px;padding:6px 5px;font-size:calc(11px * var(--manna-text-scale, 1));line-height:1.2}
+.muster-quick button svg{width:21px;height:21px;flex:none}
+.muster-quick button span{min-width:0;overflow-wrap:anywhere;text-align:center}
+@media(max-width:430px){.muster-quick button{flex-direction:column;gap:3px;padding:5px 4px}.muster-quick button svg{width:19px;height:19px}}
 .muster-rows{display:flex;flex-direction:column;gap:5px;max-height:none;overflow:visible;padding:2px 3px 4px 1px;text-align:start}
 .muster-row{
   display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:6px 8px;
@@ -308,7 +311,7 @@
 .map-info .mi-action:hover{background:linear-gradient(180deg,rgba(224,88,74,.34),rgba(0,0,0,.2))}
 @media (max-width:620px){
   .mr-step input{width:72px}
-  .muster-quick button{min-height:44px;font-size:calc(12px * var(--manna-text-scale, 1))}
+  .muster-quick button{min-height:44px;font-size:calc(11.5px * var(--manna-text-scale, 1))}
 }
 
 .event-list{text-align:start;font-size:calc(12.5px * var(--manna-text-scale, 1));line-height:1.55;color:#e8dcc4;padding-left:22px;margin:8px 0 12px}
@@ -809,3 +812,21 @@
 }
 @media(max-width:420px){.report-stat,.report-condition-card{padding:6px}.report-stat i{width:17px;height:17px}}
 @media(max-width:350px){.report-stat-grid,.report-condition-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Civic placement feedback stays readable and dismissible with touch. */
+.build-banner.civic-armed{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:3px 10px;white-space:normal;width:max-content;max-width:calc(100vw - 24px);pointer-events:auto;text-align:start}
+.build-banner.civic-armed[hidden]{display:none}
+.build-banner.civic-armed .granary-placement-status{grid-column:1;color:#e8dcc4;line-height:1.25}
+.build-banner.civic-armed .granary-placement-status.invalid{color:#ff9b83}
+.build-banner.civic-armed button{display:block;grid-column:2;grid-row:1/3;min-height:44px}
+@media(max-width:760px){
+ .build-banner.civic-armed{bottom:max(calc(env(safe-area-inset-bottom,0px) + 80px),var(--mobile-field-bottom-clearance,80px));padding:7px 9px}
+}
+
+/* Confirming a restart must be deliberate and remain accessible on phones. */
+.restart-warning{padding:11px 13px;border:1px solid #d97b5366;border-inline-start:3px solid #d97b53;border-radius:7px;background:#d97b5315}
+.restart-actions{display:flex;gap:8px;justify-content:center;align-items:stretch}
+.restart-sheet .restart-actions button{margin:0;min-width:0;min-height:44px;padding:10px 15px;white-space:normal;overflow-wrap:anywhere}
+.restart-sheet #restartConfirm{background:linear-gradient(#823f2b,#53261c);border:1px solid #d97b53;color:#ffe5c8}
+.restart-sheet #restartConfirm:hover{background:#974c34}
+@media(max-width:620px){.restart-actions button{flex:1}}

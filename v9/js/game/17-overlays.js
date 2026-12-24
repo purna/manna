@@ -3,7 +3,6 @@
 $('menuBegin').addEventListener('click', startGame);
 $('menuContinue').addEventListener('click', loadGame);
 $('menuSettings').addEventListener('click', openSettings);
-$('pauseTrials').addEventListener('click', openTrials);
 $('trialsClose').addEventListener('click', closeTrials);
 $('trialList').addEventListener('click', e => {
   const btn = e.target.closest('[data-trial]');
@@ -11,7 +10,6 @@ $('trialList').addEventListener('click', e => {
 });
 $('trialLeave').addEventListener('click', () => leaveTrial(false));
 $('trialResultClose').addEventListener('click', () => $('trialResultOverlay').classList.remove('open'));
-$('pauseTrials').addEventListener('click', openTrials);
 $('pauseShare').addEventListener('click', openShare);
 $('saveImport').addEventListener('change', e => {
   const file = e.target.files && e.target.files[0];
@@ -423,12 +421,32 @@ document.querySelectorAll('#buildButtons button[data-build]').forEach(btn => {
 });
 $('pauseResume').addEventListener('click', closePause);
 $('pauseSave').addEventListener('click', () => { saveGame(); $('saveHint').textContent = t('Journey saved.'); closePause(); });
-$('pauseRestart').addEventListener('click', () => {
+function openRestartConfirmation(){
+  if(state.mode!=='paused'||!$('pauseOverlay').classList.contains('open'))return;
   $('pauseOverlay').classList.remove('open');
+  $('restartOverlay').classList.add('open');
+  if(typeof MannaAccessibility!=='undefined')MannaAccessibility.sync();
+  $('restartCancel').focus();
+}
+function cancelRestartConfirmation(){
+  if(!$('restartOverlay').classList.contains('open'))return;
+  $('restartOverlay').classList.remove('open');
+  if(state.mode==='paused'){
+    $('pauseOverlay').classList.add('open');
+    if(typeof MannaAccessibility!=='undefined')MannaAccessibility.sync();
+    $('pauseRestart').focus();
+  }
+}
+function confirmRestart(){
+  if(state.mode!=='paused'||!$('restartOverlay').classList.contains('open'))return;
+  $('restartOverlay').classList.remove('open');
   try { localStorage.removeItem(SAVE_KEY); localStorage.removeItem(SAVE_BACKUP_KEY); } catch (_) {}
   state.sharedJourney = null;
   startGame();
-});
+}
+$('pauseRestart').addEventListener('click',openRestartConfirmation);
+$('restartCancel').addEventListener('click',cancelRestartConfirmation);
+$('restartConfirm').addEventListener('click',confirmRestart);
 $('endRestart').addEventListener('click', () => { $('endOverlay').classList.remove('open'); startGame(); });
 
 $('mSell').addEventListener('click', () => {

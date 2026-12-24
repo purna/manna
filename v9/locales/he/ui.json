@@ -758,5 +758,7 @@
   "Show more verses": "הצגת פסוקים נוספים",
   "The passage is temporarily unavailable.": "הקטע אינו זמין זמנית.",
   "Open source website": "פתיחת אתר המקור",
-  "Retry": "נסה שוב"
+  "Retry": "נסה שוב",
+  "Start again from Year 1, Day 1? Your current journey and its local backup will be replaced. Export your save first if you want to keep it.": "להתחיל מחדש בשנה 1, ביום 1? המסע הנוכחי והגיבוי המקומי שלו יוחלפו. כדי לשמור אותם, יש לייצא תחילה את השמירה.",
+  "Confirm": "אישור"
 }

@@ -26,6 +26,8 @@ function setup(){
   runInContext(war.slice(war.indexOf('function tribeRawLevy'),war.indexOf('/* How much harder')),ctx);
   const boot=read('js/game/01-boot-core.js');
   runInContext(boot.slice(boot.indexOf('function campTravelDay'),boot.indexOf('// Only finite survival resources')),ctx);
+  const havens=read('js/game/05-havens.js');
+  runInContext(havens.slice(havens.indexOf('function escapeHtml('),havens.indexOf('function loadAppSettings(')),ctx);
   runInContext(read('js/game/10-muster.js'),ctx);
   ctx.updateCampUI=()=>{};
   return {ctx,state,$};

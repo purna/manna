@@ -54,6 +54,7 @@ const FORECAST_ICONS={
   forecast:SVG('<path d="M4 4h16v17H4z" fill="#d3a55e" opacity=".38"/><path d="M7 16l4-5 4 2 4-6m-4 0h4v4M3 21h18" stroke="#e8b84a" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'),
   build:SVG('<path d="m3 19 12-12 3 3L6 22z" fill="#d3a55e" opacity=".5"/><path d="m12 5 3-3 7 7-3 3z" fill="#e8b84a"/><path d="M3 19 6 22" stroke="#e8b84a" stroke-width="1.5"/>'),
   priority:SVG('<path d="M5 3h14v18H5z" fill="#d3a55e" opacity=".38"/><path d="m8 8 2 2 4-4M8 15h8M8 18h5" stroke="#e8b84a" stroke-width="1.8" fill="none" stroke-linecap="round"/>'),
+  undo:SVG('<path d="M3 10h10a5.5 5.5 0 0 1 0 11" fill="none" stroke="#d3a55e" stroke-width="3.5" opacity=".38" stroke-linecap="round"/><path d="M9 4 3 10l6 6M3 10h10a5.5 5.5 0 0 1 0 11h-3" fill="none" stroke="#e8b84a" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>'),
   sentry:NEED_ICONS.defend,tower:NEED_ICONS.watch
 };
 const forecastIcon=id=>'<span class="forecast-icon" aria-hidden="true">'+(FORECAST_ICONS[id]||needIcon(id))+'</span>';
@@ -903,8 +904,8 @@ function renderRoleMuster(){
     // Only the attack host is a cross-role summary. The six role outputs
     // belong in their column headers (and in the mobile assignment cards).
     $('roleSummary').innerHTML =
-      (!state.trial?'<div class="auto-muster-actions"><button type="button" data-auto-muster="assign"><i class="sum-icon" aria-hidden="true">'+FORECAST_ICONS.priority+'</i>'+t('Auto assign')+'</button>'+
-      (autoMusterUndo?'<button type="button" data-auto-muster="undo">'+t('Undo auto assign')+'</button>':'')+'</div>':'')+
+      (!state.trial?'<div class="auto-muster-actions"><button type="button" data-auto-muster="assign" title="'+escapeHtml(t('Auto assign'))+'" aria-label="'+escapeHtml(t('Auto assign'))+'"><i class="sum-icon" aria-hidden="true">'+FORECAST_ICONS.priority+'</i>'+t('Assign')+'</button>'+
+      (autoMusterUndo?'<button type="button" data-auto-muster="undo" title="'+escapeHtml(t('Undo auto assign'))+'" aria-label="'+escapeHtml(t('Undo auto assign'))+'"><i class="sum-icon" aria-hidden="true">'+FORECAST_ICONS.undo+'</i></button>':'')+'</div>':'')+
       '<span class="muster-attack-host"><i class="sum-icon" aria-hidden="true">'+(LABOR_ROLES.find(r=>r.id==='watch')?.icon||'')+'</i>'+t('Projected attack host')+' <b>'+
       companyHostLabel(musterPoolTotal('attack',Object.fromEntries(TRIBES.map(tribe=>[tribe.name,state.tribeRoles?.[tribe.name]?.watch||0]))))+'</b></span>';
     if(autoMusterNotice) $('roleSummary').innerHTML+='<p class="auto-muster-notice" role="status">'+escapeHtml(autoMusterNotice)+'</p>';
@@ -1460,16 +1461,23 @@ function updateCampUI(){
   });
 }
 
-function showBuildBanner(){
+function showBuildBanner(placementIssue = ''){
   updateBuildBar();
   const banner = $('buildBanner');
   const draft=activeDefenseDraft();
   banner.classList.toggle('placement-review',!!draft);
   banner.classList.toggle('defense-armed',!!state.buildMode&&defenseDockOpen()&&['tower','sentry','repair','upgrade'].includes(state.buildMode));
+  banner.classList.toggle('civic-armed',state.buildMode==='granary');
   document.body.classList.toggle('defense-draft-open',!!draft);
   if (!state.buildMode){ banner.hidden = true; return; }
   banner.hidden = false;
   const kind = state.buildMode;
+  if (kind === 'granary'){
+    banner.innerHTML='<div><b>'+escapeHtml(t('Placing'))+' '+escapeHtml(t(BUILD_LABELS[kind]))+'</b> · '+escapeHtml(costLabel(kind))+'</div>'+
+      '<div class="granary-placement-status'+(placementIssue?' invalid':'')+'" role="status">'+escapeHtml(t(placementIssue||'Tap the highlighted clear tile or choose another clear site.'))+'</div>'+
+      '<button type="button" class="defense-tool-cancel" data-defense-preview="cancel">'+escapeHtml(t('Cancel'))+'</button>';
+    return;
+  }
   if (kind === 'repair'){
     banner.textContent = t('Repair · select a damaged defense · Esc to cancel');
     appendDefenseToolCancel(banner);
@@ -2063,6 +2071,17 @@ function startBuild(kind, tribe = null){
   state.clickMode = 'build';
   if(campPlanningPaused())haltForCampPlanning();
   closeCamp();
+  if(kind==='granary'&&typeof nearestPlacementGround==='function'){
+    // Show the player a known, affordable, dry pitch rather than an
+    // arbitrary tile at Moses' current (possibly distant) position.
+    const spot=nearestPlacementGround(CAMP.x,CAMP.y,.65,(x,y)=>!structurePlacementIssue(x,y,kind),campCivicPlacementRadius());
+    if(!spot){
+      cancelBuild();say(t('No clear site for a grain store near this camp.'));return;
+    }
+    state.mouseWorld=spot;
+    camX=spot.x-state.player.x;camY=spot.y-state.player.y;
+    if(typeof zoomT3!=='undefined')zoomT3=.85;
+  }
   showBuildBanner();
   updateBuildBar();
   updateHud(true);
@@ -2084,14 +2103,29 @@ function activeDefenseDraft(){
   const d=state.defenseDraft;
   return state.mode==='playing' && d && d.kind===state.buildMode && ['sentry','tower'].includes(d.kind)?d:null;
 }
+// Civic placements follow the same expanding camp footprint as the
+// tribal pitches. Keep a small margin for a clear store beside the tents.
+function campCivicPlacementRadius(){
+  return !state.trial&&typeof campAutoPlacementRadius==='function'?Math.max(CAMP_RADIUS,campAutoPlacementRadius()+2):CAMP_RADIUS;
+}
+function granaryGridIssue(x,y,ignoreIndex=-1){
+  const cx=Math.round(x),cy=Math.round(y);
+  // The packed grid uses level-zero ground for civic structures and
+  // reserves the assembly/sanctuary even while it is walkable.
+  if(typeof ter!=='undefined'&&ter[cx]?.[cy]!==0)return 'You cannot build on rock or water.';
+  const original=structures[ignoreIndex],same=original&&Math.round(original.x)===cx&&Math.round(original.y)===cy;
+  if(typeof kind!=='undefined'&&kind[cx]?.[cy]&&!same)return 'Something already stands there.';
+  return '';
+}
 function structurePlacementIssue(x,y,kind,ignoreIndex=-1){
   if(!Number.isFinite(x)||!Number.isFinite(y)||x<1||y<1||x>N-2||y>N-2)return 'Choose a tile in the playable wilderness.';
-  if(!defenseProfile(kind)&&Math.hypot(x-CAMP.x,y-CAMP.y)>CAMP_RADIUS)return 'Build closer to the camp.';
+  if(!defenseProfile(kind)&&Math.hypot(x-CAMP.x,y-CAMP.y)>campCivicPlacementRadius())return 'Build closer to the camp.';
   if(Math.hypot(x-CAMP.x,y-CAMP.y)<TABERNACLE_RADIUS+.8)return sanctuaryReady()?'The Tabernacle court is sacred ground — build no shelter there.':'Keep the central assembly site clear — build no shelter there.';
   const issue=defensePlacementIssue(x,y,kind,ignoreIndex);if(issue)return issue;
   const original=structures[ignoreIndex],sameTile=original&&Math.round(original.x)===Math.round(x)&&Math.round(original.y)===Math.round(y);
   if(!placementGroundSafe(Math.round(x),Math.round(y),.65)||(!sameTile&&blocked(x,y)))return 'You cannot build on rock or water.';
   if(sinaiG[Math.floor(x)]?.[Math.floor(y)])return 'The mountain of God is sacred ground — build no shelter there.';
+  if(kind==='granary'){const gridIssue=granaryGridIssue(x,y,ignoreIndex);if(gridIssue)return gridIssue;}
   if(structures.some((s,i)=>i!==ignoreIndex&&Math.hypot(s.x-x,s.y-y)<1))return 'Something already stands there.';
   if(campTents.some(s=>Math.hypot(s.x-x,s.y-y)<.9))return 'A tent already stands there.';
   if([...decor,...woodNodes,...rockNodes].some(s=>Math.hypot(s.x-x,s.y-y)<1))return 'Something already stands there.';
@@ -2169,8 +2203,11 @@ function placeStructure(x,y){
     cancelBuild();
     return true;
   }
+  // Grain store previews and placement must validate exactly the same
+  // snapped tile; a tap on the edge must not disagree with its highlight.
+  if(kind==='granary'&&Number.isFinite(x)&&Number.isFinite(y)){x=Math.round(x);y=Math.round(y);state.mouseWorld={x,y};}
   const placementIssue=structurePlacementIssue(x,y,kind);
-  if(placementIssue){say(t(placementIssue));return true;}
+  if(placementIssue){say(t(placementIssue));if(kind==='granary')showBuildBanner(placementIssue);return true;}
 
   const storedInfo=storedDefenseInfo(kind);
   const fromStore=!!storedInfo;
@@ -2197,7 +2234,7 @@ function placeStructure(x,y){
   const builtLabel=t(BUILD_LABELS[kind])+(tribe?' '+t('for {tribe}',{tribe:t(tribe)}):'');
   say(fromStore?t('Placed from storage: {structure}.',{structure:builtLabel}):t('Construction completed: {structure} ({cost}).',{structure:builtLabel,cost:costLabel(kind)}));
   if(sabbathViolation)applySabbathPlague();
-  if (!canAfford(kind)) cancelBuild();
+  if (kind==='granary'||!canAfford(kind)) cancelBuild();
   else { showBuildBanner(); updateHud(true); }
   updateCampUI();
   saveGame();
@@ -2215,9 +2252,10 @@ function structureAt(x,y){
 }
 
 function layoutSpotOk(x,y,ignore,kind=structures[ignore]?.kind){
-  if (!defenseProfile(kind)&&Math.hypot(x-CAMP.x,y-CAMP.y) > CAMP_RADIUS) return 'Build closer to the camp.';
+  if (!defenseProfile(kind)&&Math.hypot(x-CAMP.x,y-CAMP.y) > campCivicPlacementRadius()) return 'Build closer to the camp.';
   if (Math.hypot(x-CAMP.x,y-CAMP.y) < TABERNACLE_RADIUS + 0.8) return sanctuaryReady() ? 'The Tabernacle court is sacred ground.' : 'The central assembly site is reserved.';
   if (!placementGroundSafe(Math.round(x),Math.round(y),.65)) return 'You cannot build on rock or water.';
+  if(kind==='granary'){const gridIssue=granaryGridIssue(x,y,ignore);if(gridIssue)return gridIssue;}
   const defenseIssue=defensePlacementIssue(x,y,kind,ignore);
   if(defenseIssue)return defenseIssue;
   for (let i=0;i<structures.length;i++){

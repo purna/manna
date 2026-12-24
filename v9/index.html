@@ -365,9 +365,9 @@
       <p id="musterIntro" class="raid-intro"></p>
       <div id="musterSummary" class="raid-scout"></div>
       <div class="muster-quick" role="group" aria-label="Quick muster" data-i18n-aria="Quick muster">
-        <button type="button" id="musterQuickEven" data-i18n="Even share">Even share</button>
-        <button type="button" id="musterQuickAll" data-i18n="All clans">All clans</button>
-        <button type="button" id="musterQuickNone" data-i18n="None">None</button>
+        <button type="button" id="musterQuickEven" title="Even share" data-i18n-title="Even share" aria-label="Even share" data-i18n-aria="Even share"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#e8b84a" opacity=".32" d="M2 14h8a4 4 0 0 1-8 0m12 0h8a4 4 0 0 1-8 0"/><path d="M12 3v17M5 6h14M6 6l-4 8h8L6 6m12 0-4 8h8l-4-8M8 21h8" fill="none" stroke="#e8b84a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="Even share">Even share</span></button>
+        <button type="button" id="musterQuickAll" title="All clans" data-i18n-title="All clans" aria-label="All clans" data-i18n-aria="All clans"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="#e8b84a" opacity=".5"><circle cx="5" cy="8" r="3"/><circle cx="19" cy="8" r="3"/><path d="M1 19v-3a4 4 0 0 1 8 0v3zm14 0v-3a4 4 0 0 1 8 0v3z"/></g><g fill="#e8b84a"><circle cx="12" cy="6" r="3.5"/><path d="M6.5 21v-5a5.5 5.5 0 0 1 11 0v5z"/></g></svg><span data-i18n="All clans">All clans</span></button>
+        <button type="button" id="musterQuickNone" title="None" data-i18n-title="None" aria-label="None" data-i18n-aria="None"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="#e8b84a" opacity=".38"><circle cx="5" cy="8" r="3"/><circle cx="19" cy="8" r="3"/><path d="M1 19v-3a4 4 0 0 1 8 0v3zm14 0v-3a4 4 0 0 1 8 0v3z"/><circle cx="12" cy="6" r="3.5"/><path d="M6.5 21v-5a5.5 5.5 0 0 1 11 0v5z"/></g><path d="M3 3l18 18" stroke="#e8b84a" stroke-width="2.4" stroke-linecap="round"/></svg><span data-i18n="None">None</span></button>
       </div>
       <div class="raid-label" id="musterListLabel" data-i18n="Clans from each tribe">Clans from each tribe</div>
       <div id="musterRows" class="muster-rows" aria-label="Tribal clans" data-i18n-aria="Tribal clans"></div>
@@ -542,7 +542,6 @@
         <button id="pauseSave" data-i18n="Save the journey">Save the journey</button>
         <button id="pauseControls" data-i18n="Controls guide">Controls guide</button>
         <button id="pauseTutorial" data-i18n="Replay tutorial">Replay tutorial</button>
-        <button id="pauseTrials" data-i18n="Wilderness trials">Wilderness trials</button>
         <button id="pauseShare" data-i18n="Share / load">Share / load</button>
         <button id="pauseRestart" data-i18n="New journey">New journey</button>
       </div>
@@ -561,6 +560,24 @@
     </footer>
   </div>
 </div>
+<!-- A fresh journey is destructive only after the player confirms it. -->
+<div class="overlay" id="restartOverlay" role="alertdialog" aria-describedby="restartWarning">
+  <div class="sheet restart-sheet">
+    <div class="kicker" data-i18n="The Journey Paused">The Journey Paused</div>
+    <h2 data-i18n="New journey">New journey</h2>
+    <div class="panel-body">
+      <p id="restartWarning" class="restart-warning" data-i18n="Start again from Year 1, Day 1? Your current journey and its local backup will be replaced. Export your save first if you want to keep it.">Start again from Year 1, Day 1? Your current journey and its local backup will be replaced. Export your save first if you want to keep it.</p>
+    </div>
+    <footer class="panel-footer">
+      <div class="return-divider" aria-hidden="true"></div>
+      <div class="restart-actions">
+        <button id="restartCancel" type="button" data-i18n="Cancel">Cancel</button>
+        <button id="restartConfirm" type="button" class="primary" data-i18n="Confirm">Confirm</button>
+      </div>
+    </footer>
+  </div>
+</div>
+
 
 <!-- Camp / colony -->
 <div class="overlay" id="campOverlay">

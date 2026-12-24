@@ -374,5 +374,7 @@
   "Closing reserve": "מלאי בסוף היום",
   "Recorded after the evening meal, before overnight spoilage. Reserves show the last recorded balance, not a sum.": "נרשם לאחר ארוחת הערב, לפני קלקול המן בלילה. המלאי מציג את היתרה האחרונה שנרשמה, ולא סכום מצטבר.",
   "{n} game days recorded.": "תועדו {n} ימי משחק.",
-  "View exact balances": "הצגת יתרות מדויקות"
+  "View exact balances": "הצגת יתרות מדויקות",
+  "Tap the highlighted clear tile or choose another clear site.": "געו במשבצת הפנויה המסומנת או בחרו מקום פנוי אחר.",
+  "No clear site for a grain store near this camp.": "אין מקום פנוי לאסם ליד המחנה הזה."
 }

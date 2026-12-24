@@ -416,7 +416,7 @@ function syncGrid(){
         if (Math.max(Math.abs(i), Math.abs(j)) !== rr) continue;
         const tx = clamp(sx+i, 1, N-2), ty = clamp(sy+j, 1, N-2);
         if (!kind[tx][ty] && !taken.has(tx+','+ty) && placementGroundSafe(tx,ty,.65) && (defense||ter[tx][ty]===0)
-          && (defense||Math.hypot(tx-CAMP.x, ty-CAMP.y) < campAutoPlacementRadius()+1)){
+          && (defense||Math.hypot(tx-CAMP.x,ty-CAMP.y)<=(k===K_GRANARY?campCivicPlacementRadius():campAutoPlacementRadius()+.999))){
           kind[tx][ty] = k; lvl[tx][ty] = l; taken.add(tx+','+ty);
           return [tx, ty];
         }

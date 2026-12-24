@@ -271,6 +271,28 @@ const MAP_REGIONS = {
   },
   wilderness: { name:'Wilderness', subtitle:'Following the pillar' }
 };
+/* Region dossiers are available from the start, just like the historical
+   prologue stations. They do not unlock future playable stops. */
+const REGION_LORE = {
+  "overview": {
+    "name": "From Egypt to the Wilderness",
+    "scripture": "Exodus 13:17-22; Numbers 33:1-2",
+    "summary": "Israel leaves Egypt under the leadership of Moses and Aaron. God leads the people with a pillar of cloud by day and fire by night.",
+    "history": "Rather than taking the shorter road through the land of the Philistines, Israel travels toward the wilderness. Moses carries Joseph’s bones as promised and records the stages of the journey. In MANNA, the departure and sea crossing form the prologue; the wilderness stations are revealed as the camp progresses. The illustrated maps show one possible route, not a confirmed historical reconstruction."
+  },
+  "egypt": {
+    "name": "Egypt",
+    "scripture": "Exodus 1:8-14; Exodus 12:1-14; Exodus 12:31-42",
+    "summary": "A new Pharaoh enslaves the Israelites, forcing them to build store cities and work in the fields. God gives Moses and Aaron instructions for the Passover before the people leave Egypt.",
+    "history": "At the Passover, households mark their doorposts with the lamb’s blood and eat the meal ready to depart. Pharaoh then calls for Moses and Aaron and tells Israel to leave. The people travel from Rameses to Succoth, carrying their unleavened dough. The map illustrates the Nile Delta and the beginning of the Exodus; it does not claim an exact ancient route."
+  },
+  "crossing": {
+    "name": "Red Sea Crossing",
+    "scripture": "Exodus 14:5-31; Exodus 15:1-21",
+    "summary": "Pharaoh pursues Israel after the departure. When the people are afraid, Moses assures them that God will deliver them. God opens a way through the sea, and Israel crosses on dry ground.",
+    "history": "Moses stretches out his hand over the sea, and a strong east wind drives the water back. The Egyptians follow, but the waters return after Israel crosses. Moses and the Israelites sing in thanksgiving, and Miriam leads the women with tambourines and dancing. The precise location of the crossing is debated; the map is an artistic illustration of the biblical account."
+  }
+};
 let mapRegion = 'route';
 let mapPurpose = 'journey';
 let mapPassageInquiry = null;
@@ -1454,11 +1476,11 @@ function loreArticleHTML(key, showBack=true){
   const art = key === 'halts'
     ? { name:'The halts of Israel', scripture:'Numbers 33:1-49',
         summary:LORE.intro, history:'The roll of the journeys is the plainest record in the Bible: station after station, forty years measured in place names. The places you have reached gather their own accounts here as the pillar leads the camp through them.' }
-    : LORE.byId[key] || null;
+    : key.startsWith('region:') ? REGION_LORE[key.slice(7)] || null : LORE.byId[key] || null;
   if (!art) return '';
   // These four stops happened before playable wilderness travel. Their
   // references are separate links, not a new mission or a claim of a visit.
-  const historical=['loc:rameses','loc:succoth','loc:etham','loc:pihahirot'].includes(key);
+  const historical=key.startsWith('region:')||['loc:rameses','loc:succoth','loc:etham','loc:pihahirot'].includes(key);
   const locale=typeof I18N==='undefined'?'en':I18N.locale;
   let book='';
   const passages=historical?art.scripture.split(';').map(part=>{
@@ -1472,7 +1494,7 @@ function loreArticleHTML(key, showBack=true){
     return `<a href="${href}" target="_blank" rel="noopener noreferrer" data-scripture="${ref}" data-scripture-locale="${locale}"><bdi>${label}</bdi></a>`;
   }).filter(Boolean).join(''):'';
   return `<div class="lore-article">` +
-    `<div class="mi-kicker">${t(art.scripture || 'The wilderness')}</div>` +
+    `<div class="mi-kicker">${key.startsWith('region:')?art.scripture.replace(/\b(Exodus|Numbers)\b/g,book=>t(book)):t(art.scripture || 'The wilderness')}</div>` +
     `<h4>${t(art.name)}</h4>` +
     (art.also ? `<div class="mi-title">${t(art.also)}</div>` : '') +
     `<div class="mi-title">${t('Bible summary (not a direct quotation)')}</div>` +
@@ -1491,7 +1513,7 @@ function renderMapInfo(){
   if(mapSelection?.kind==='foe'&&mapPurpose!=='attack') {mapSelection=null;mapLoreOpen=null;}
   if (mapLoreOpen){ box.innerHTML = loreArticleHTML(mapLoreOpen); return; }
   if (mapRegion === 'overview'){
-    box.innerHTML = `<h4>${t('From Egypt to the Wilderness')}</h4><p>${t('Follow the route from the Nile Delta through the Red Sea. Select a region to see it up close, or open the wilderness chart to revisit the stations and camps you have reached.')}</p>`;
+    box.innerHTML = `<h4>${t('From Egypt to the Wilderness')}</h4><p>${t('Follow the route from the Nile Delta through the Red Sea. Select a region to see it up close, or open the wilderness chart to revisit the stations and camps you have reached.')}</p><button type="button" class="mi-more region-more" data-lore="region:overview">${t('Read more')}</button>`;
     return;
   }
   if (mapRegion === 'route'){
@@ -1524,7 +1546,7 @@ function renderMapInfo(){
   }
   if (mapRegion !== 'wilderness' && mapRegion !== 'route'){
     const region = MAP_REGIONS[mapRegion];
-    box.innerHTML = `<div class="mi-kicker">${t(region.scripture)}</div><h4>${t(region.name)}</h4><div class="mi-title">${t(region.subtitle)}</div><p>${t(region.text)}</p><div class="mi-visit">${t('Earlier in the journey')}</div>`;
+    box.innerHTML = `<div class="mi-kicker">${t(region.scripture)}</div><h4>${t(region.name)}</h4><div class="mi-title">${t(region.subtitle)}</div><p>${t(region.text)}</p><div class="mi-visit">${t('Earlier in the journey')}</div><button type="button" class="mi-more region-more" data-lore="region:${mapRegion}">${t('Read more')}</button>`;
     return;
   }
   if (!mapSelection && mapPurpose === 'attack'){
@@ -1660,8 +1682,19 @@ window.addEventListener('resize', () => { if (state.mode==='map') requestAnimati
 /* Resolve inquiries on the map before sending the host. */
 $('mapInfo').addEventListener('click', e => {
   const more = e.target.closest('[data-lore]');
-  if (more){ mapLoreOpen = more.dataset.lore; renderMapInfo(); return; }
-  if (e.target.closest('[data-lore-back]')){ mapLoreOpen = null; renderMapInfo(); return; }
+  if (more){
+    mapLoreOpen = more.dataset.lore;renderMapInfo();
+    if(mapLoreOpen.startsWith('region:')){
+      const heading=$('mapInfo').querySelector('.lore-article h4');
+      if(heading){heading.tabIndex=-1;heading.focus();}
+    }
+    return;
+  }
+  if (e.target.closest('[data-lore-back]')){
+    const previous=mapLoreOpen;mapLoreOpen=null;renderMapInfo();
+    if(previous?.startsWith('region:'))$('mapInfo').querySelector('.region-more')?.focus();
+    return;
+  }
   if (e.target.closest('#mapInquirePassage') && mapSelection?.kind === 'passage'){
     mapPassageInquiry = mapSelection.i;
     renderMapInfo();

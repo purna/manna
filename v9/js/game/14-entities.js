@@ -1017,7 +1017,7 @@ function updateGhost(){
       if (defense){ gx = defense.x; gz = defense.y; }
     } else {
       invalid = draft?!!defenseDraftIssue(draft):!!structurePlacementIssue(Math.round(x),Math.round(y),state.buildMode);
-      if(['tower','sentry'].includes(state.buildMode)){gx=Math.round(x);gz=Math.round(y);}
+      if(['tower','sentry','granary'].includes(state.buildMode)){gx=Math.round(x);gz=Math.round(y);}
     }
     ghostTile.visible = true;
     ghostTile.material.color.set(invalid ? 0xe0584a : 0xf2cc6b);

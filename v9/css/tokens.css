@@ -139,13 +139,22 @@ button kbd{font-family:inherit;font-size:calc(10px * var(--manna-text-scale, 1))
 .sheet button.primary{background:linear-gradient(180deg,#e8b84a,#c9932f);color:#241708;border:0;font-family:Cinzel,serif;font-weight:700;letter-spacing:.06em;font-size:calc(14px * var(--manna-text-scale, 1));padding:13px 24px;margin:8px 5px 0;text-transform:uppercase}
 .sheet button.primary:hover{background:linear-gradient(180deg,#f4c95e,#d6a13a)}
 .sheet button.ghost{margin:8px 5px 0;padding:11px 18px}
-/* Leaving the court is not the court's primary act: the gate sheet closes
-   with a small quiet pill, not the gold trumpets of the primary action. */
-.gate-footer{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;flex:none;margin-top:6px}
+/* Keep the ruling/next action and Leave hearing together. On narrow
+   screens the labels may wrap inside equal-height touch targets, never
+   onto separate button rows. A lone Return remains centred at adjournment. */
+.gate-footer{display:flex;align-items:stretch;justify-content:center;flex-wrap:nowrap;gap:8px;flex:none;margin-top:6px;min-width:0}
+.gate-footer #gateActions{display:flex;min-width:0;flex:0 1 auto}
+.gate-footer #gateActions > div:not([hidden]){display:flex;align-items:stretch;min-width:0;width:100%}
 .gate-footer #gateActions:empty,.gate-footer #gateActions:not(:has(> div:not([hidden]) > button:not(.is-hidden))){display:none}
 .gate-footer #gateActions [hidden]{display:none}
-.gate-footer button.gate-close{margin:0;padding:8px 18px;font-size:calc(12.5px * var(--manna-text-scale, 1));font-weight:400;letter-spacing:.04em;text-transform:uppercase;opacity:.85}
+.gate-footer :is(#gateActions button,button.gate-close){box-sizing:border-box;min-width:0;max-width:100%;min-height:44px;margin:0;white-space:normal;overflow-wrap:anywhere;line-height:1.2;text-align:center}
+.gate-footer #gateActions button{flex:1;padding:10px 18px}
+.gate-footer button.gate-close{padding:8px 18px;font-size:calc(12.5px * var(--manna-text-scale, 1));font-weight:400;letter-spacing:.04em;text-transform:uppercase;opacity:.85}
 .gate-sheet .gate-close:hover{opacity:1}
+@media(max-width:760px){
+  .gate-footer:has(#gateActions > div:not([hidden]) > button:not(.is-hidden)) > :is(#gateActions,.gate-close){flex:1 1 0}
+  .gate-footer #gateActions button,.gate-footer button.gate-close{padding:8px 6px}
+}
 .sheet .menuBtns{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:12px}
 .sheet .menuBtns button{margin:0}
 .sheet .menuBtns #menuContinue{order:-1}   /* with a save present, Continue leads */
@@ -357,3 +366,6 @@ html:is([data-text-size="120"],[data-text-size="140"]) .map-sheet{overflow-x:hid
 .scripture-verse-number{display:inline-block;font-family:Cinzel,serif;color:#d4e8b3;font-size:.85em;margin-inline-end:4px;vertical-align:baseline}
 .scripture-inline button,.scripture-inline a{margin:6px 5px 0 0;min-height:38px}
 .scripture-inline button[hidden]{display:none!important}
+
+/* Region readings share the same accessible in-panel lore navigation. */
+.map-info .region-more{min-height:44px}

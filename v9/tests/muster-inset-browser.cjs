@@ -42,13 +42,24 @@ const root=path.resolve(__dirname,'../dist');
       return {all,bar,overlap:all.some((r,i)=>all.slice(i+1).some(s=>overlap(r,s))),inside:all.every(r=>r.x>=bar.x-1&&r.r<=bar.r+1&&r.y>=bar.y-1&&r.b<=bar.b+1),overflow:body.scrollWidth>body.clientWidth+3,oneRow:width<=800||all.every(r=>r.y<all[0].b&&r.b>all[0].y)};
     },{scale,width});
     assert.ok(!result.overlap&&result.inside&&!result.overflow&&result.oneRow,JSON.stringify({lang,width,height,scale,result}));count++;
-    if(lang==='en'&&scale==='100'&&[1440,390].includes(width))await page.screenshot({path:'/tmp/manna-muster-inset-'+width+'.png'});
-    // Auto-assign still works in the relocated bar (and Undo appears there).
+    // Verify the expanded toolbar in every locale and viewport, not just the
+    // initial Assign-only state. Undo must restore the exact previous plan.
+    const before=await page.evaluate(()=>JSON.stringify(state.tribeRoles));
+    await page.locator('[data-auto-muster=assign]').evaluate(e=>e.click());
+    assert.ok(await page.locator('[data-auto-muster=undo]').isVisible());
+    const expanded=await page.evaluate(()=>{
+      const toolbar=document.querySelector('.muster-toolbar'),assign=toolbar.querySelector('[data-auto-muster=assign]'),undo=toolbar.querySelector('[data-auto-muster=undo]'),host=toolbar.querySelector('.muster-attack-host');
+      const box=e=>{const r=e.getBoundingClientRect();return {x:r.x,y:r.y,r:r.right,b:r.bottom,w:r.width,h:r.height,sw:e.scrollWidth,cw:e.clientWidth}};
+      const a=box(assign),u=box(undo),h=box(host),bar=box(toolbar);
+      const overlap=(a,b)=>Math.min(a.r,b.r)-Math.max(a.x,b.x)>1&&Math.min(a.b,b.b)-Math.max(a.y,b.y)>1;
+      return {a,u,h,bar,correctLabel:assign.textContent.trim()===t('Assign'),accessible:assign.getAttribute('aria-label')===t('Auto assign')&&undo.getAttribute('aria-label')===t('Undo auto assign'),undoIcon:!!undo.querySelector('svg')&&!undo.textContent.trim(),sameRow:Math.abs(a.y-u.y)<1&&Math.abs(a.b-u.b)<1,inside:[a,u,h].every(r=>r.x>=bar.x-1&&r.r<=bar.r+1),overlap:overlap(a,u)||overlap(a,h)||overlap(u,h)};
+    });
+    assert.ok(expanded.correctLabel&&expanded.accessible&&expanded.undoIcon&&expanded.sameRow&&expanded.inside&&!expanded.overlap&&expanded.u.w>=44&&expanded.u.h>=44&&expanded.a.h>=44&&expanded.a.sw<=expanded.a.cw+2,JSON.stringify({lang,width,height,scale,expanded}));
+    if(lang==='en'&&scale==='100'&&[1440,390].includes(width))await page.screenshot({path:'/tmp/manna-muster-compact-'+width+'.png'});
+    await page.locator('[data-auto-muster=undo]').evaluate(e=>e.click());
+    assert.equal(await page.locator('[data-auto-muster=undo]').count(),0);
+    assert.equal(await page.evaluate(()=>JSON.stringify(state.tribeRoles)),before);
     if(lang==='en'&&width===1440&&scale==='100'){
-      await page.locator('[data-auto-muster=assign]').click();
-      assert.ok(await page.locator('[data-auto-muster=undo]').isVisible());
-      await page.locator('[data-auto-muster=undo]').click();
-      assert.equal(await page.locator('[data-auto-muster=undo]').count(),0);
       await page.locator('#musterOverviewTab-needs').click();
       assert.equal(await page.locator('[data-auto-muster=assign]').isVisible(),false);
       await page.locator('#musterOverviewTab-tribes').click();
@@ -56,7 +67,7 @@ const root=path.resolve(__dirname,'../dist');
     }
    }
  }
- console.log('Verified',count,'assignment bar layouts, real Auto assign and Undo, tab visibility; errors',errors);
+ console.log('Verified',count,'assignment bar layouts, compact Assign and Undo with exact restoration, tab visibility; errors',errors);
  assert.deepEqual(errors,[]);
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1});

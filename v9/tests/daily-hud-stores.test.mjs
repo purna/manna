@@ -37,5 +37,5 @@ test('daily stock and gathered counts have separate column descriptions and tran
     const hud=JSON.parse(read('locales/'+lang+'/hud.json'));
     for(const key of ['Gathered today and camp stores','In store'])assert.ok(hud[key],lang+key);
   }
-  assert.match(read('css/base.css'),/#hudPanel\.is-min\s*~\s*#dailyHud\{display:none\}/);
+  assert.match(read('css/base.css'),/#hudPanel\.is-min\s+#dailyHud\{display:none\}/);
 });

@@ -49,7 +49,7 @@ test('tab selection, fold and selected-defense inspector preserve accessible sta
 
 test('one survival chevron controls both panels, and mobile placement can be cancelled by touch',()=>{
   assert.match(source('index.html'),/aria-controls="hudDetails dailyHud"/);
-  assert.match(source('css/base.css'),/#hudPanel\.is-min\s*~\s*#dailyHud\{display:none\}/);
+  assert.match(source('css/base.css'),/#hudPanel\.is-min\s+#dailyHud\{display:none\}/);
   assert.match(source('js/game/10-muster.js'),/button\.dataset\.defensePreview='cancel'/);
   assert.match(source('js/game/17-overlays.js'),/action==='cancel'\)cancelBuild\(\)/);
   assert.match(source('css/camp.css'),/body:has\(#buildBanner\.defense-armed:not\(\[hidden\]\)\) \.defend-dock\.open\{visibility:hidden;pointer-events:none\}/);

@@ -5,7 +5,7 @@ let mobileCameraOpen=false,mobileGuideExpanded=false,lastMobileLayout=0,cameraFo
 const mobileTop=document.createElement('div'),mobileBottom=document.createElement('div'),mobileHudStack=document.createElement('div');
 mobileTop.id='mobileFieldTop';mobileBottom.id='mobileFieldBottom';mobileHudStack.id='mobileHudStack';
 const fieldHud=$('hud');
-for(const [wrapper,ids] of [[mobileTop,['journeyHud','topBtns']],[mobileHudStack,['hudPanel','dailyHud']],[mobileBottom,['resources','log','contextNote','tutorialPanel','trialPanel','journeyTouchControls','viewPanel','stageMenu']]]){
+for(const [wrapper,ids] of [[mobileTop,['journeyHud','topBtns']],[mobileHudStack,['hudPanel']],[mobileBottom,['resources','log','contextNote','tutorialPanel','trialPanel','journeyTouchControls','viewPanel','stageMenu']]]){
   fieldHud.append(wrapper);
   for(const id of ids){const el=$(id);if(el)wrapper.append(el);}
 }

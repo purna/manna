@@ -32,10 +32,13 @@ const root=path.resolve(__dirname,'../dist');
         const r=await page.evaluate(({expanded,mode,tutorial,guide,camera,scale})=>{
           document.documentElement.dataset.textSize=scale;
           document.documentElement.style.setProperty('--manna-text-scale',String(Number(scale)/100));
-          $('hudPanel').classList.toggle('is-min',!expanded);stackDailyHud();
+          $('hudPanel').classList.toggle('is-min',!expanded);
           setJourneyTouchMode(mode);state.interaction={type:'fire'};syncJourneyTouchControls();
           $('contextNote').textContent=t('The campfire — warm yourself and recover.');
           $('tutorialPanel').hidden=!tutorial;if(tutorial){state.tutorialStep=0;renderTutorial();}setMobileGuide(guide);setMobileCamera(camera);layoutMobileField(true);
+          const inner=$('dailyHud'),outer=$('hudPanel'),details=$('hudDetails');
+          const i=inner.getBoundingClientRect(),d=details.getBoundingClientRect();
+          if(!outer.contains(inner)||!details.contains(inner)||expanded&&(Math.abs(i.width-d.width)>2||i.left<d.left-1||i.right>d.right+1||inner.scrollWidth>inner.clientWidth+2)||!expanded&&i.width>0)throw Error('Gathered Today panel is not contained or folded correctly');
           const names=['journeyHud','mobileHudStack','resources','contextNote','tutorialPanel','log'];
           const visible=e=>{const r=e.getBoundingClientRect(),s=getComputedStyle(e);return r.width>1&&r.height>1&&s.visibility!=='hidden'&&s.display!=='none'&&s.opacity!=='0';};
           const elems=names.map(n=>[n,document.getElementById(n)]).concat([...document.querySelectorAll('#topBtns button,#viewPanel button,#stageMenu button,#journeyTouchControls button,#journeyStick')].map((e,i)=>[e.id||'stage:'+e.dataset.stage,e]));

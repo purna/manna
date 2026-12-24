@@ -98,17 +98,19 @@
       <div class="vital" id="vitalStamina" data-vital="stamina"><span data-i18n="Energy">Energy</span><div class="bar"><i id="bStamina"></i></div><b class="vital-val" id="vStaminaVal">100</b></div>
       </div>
       <div class="hud-extra"><span><span data-i18n="Waterskin">Waterskin</span> <b id="rSkin">0</b>/3</span></div>
+
+      <div id="dailyHud" class="panel" aria-label="Gathered today and camp stores" data-i18n-aria="Gathered today and camp stores">
+        <div class="dh-title" data-i18n="Gathered today">Gathered today</div>
+        <div class="dh-heading"><span class="dh-resource-heading" aria-hidden="true"></span><span id="dhTodayHead" class="dh-colheading" data-i18n="Today">Today</span><span id="dhStoreHead" class="dh-colheading" data-i18n="In store">In store</span></div>
+        <div class="dh-row"><span class="dh-dot manna" aria-hidden="true"></span><span data-i18n="Manna">Manna</span><b id="dhManna" aria-describedby="dhTodayHead">0</b><b id="dhMannaStore" class="dh-stock" aria-describedby="dhStoreHead">0</b><small class="dh-crew-status" id="dhMannaCrews" hidden></small></div>
+        <div class="dh-row"><span class="dh-dot water" aria-hidden="true"></span><span data-i18n="Water">Water</span><b id="dhWater" aria-describedby="dhTodayHead">0</b><b id="dhWaterStore" class="dh-stock" aria-describedby="dhStoreHead">0</b><small class="dh-crew-status" id="dhWaterCrews" hidden></small></div>
+        <div class="dh-row"><span class="dh-dot wood" aria-hidden="true"></span><span data-i18n="Wood">Wood</span><b id="dhWood" aria-describedby="dhTodayHead">0</b><b id="dhWoodStore" class="dh-stock" aria-describedby="dhStoreHead">0</b><small class="dh-crew-status" id="dhWoodCrews" hidden></small></div>
+        <div class="dh-row"><span class="dh-dot stone" aria-hidden="true"></span><span data-i18n="Stone">Stone</span><b id="dhStone" aria-describedby="dhTodayHead">0</b><b id="dhStoneStore" class="dh-stock" aria-describedby="dhStoreHead">0</b><small class="dh-crew-status" id="dhStoneCrews" hidden></small></div>
+      </div>
     </div>
   </div>
 
-  <div id="dailyHud" class="panel" aria-label="Gathered today and camp stores" data-i18n-aria="Gathered today and camp stores">
-    <div class="dh-title" data-i18n="Gathered today">Gathered today</div>
-    <div class="dh-heading"><span class="dh-resource-heading" aria-hidden="true"></span><span id="dhTodayHead" class="dh-colheading" data-i18n="Today">Today</span><span id="dhStoreHead" class="dh-colheading" data-i18n="In store">In store</span></div>
-    <div class="dh-row"><span class="dh-dot manna" aria-hidden="true"></span><span data-i18n="Manna">Manna</span><b id="dhManna" aria-describedby="dhTodayHead">0</b><b id="dhMannaStore" class="dh-stock" aria-describedby="dhStoreHead">0</b><small class="dh-crew-status" id="dhMannaCrews" hidden></small></div>
-    <div class="dh-row"><span class="dh-dot water" aria-hidden="true"></span><span data-i18n="Water">Water</span><b id="dhWater" aria-describedby="dhTodayHead">0</b><b id="dhWaterStore" class="dh-stock" aria-describedby="dhStoreHead">0</b><small class="dh-crew-status" id="dhWaterCrews" hidden></small></div>
-    <div class="dh-row"><span class="dh-dot wood" aria-hidden="true"></span><span data-i18n="Wood">Wood</span><b id="dhWood" aria-describedby="dhTodayHead">0</b><b id="dhWoodStore" class="dh-stock" aria-describedby="dhStoreHead">0</b><small class="dh-crew-status" id="dhWoodCrews" hidden></small></div>
-    <div class="dh-row"><span class="dh-dot stone" aria-hidden="true"></span><span data-i18n="Stone">Stone</span><b id="dhStone" aria-describedby="dhTodayHead">0</b><b id="dhStoneStore" class="dh-stock" aria-describedby="dhStoreHead">0</b><small class="dh-crew-status" id="dhStoneCrews" hidden></small></div>
-  </div>
+
 
   <div id="journeyHud" aria-label="Pillar guidance" data-i18n-aria="Pillar guidance">
     <div class="journey-station">

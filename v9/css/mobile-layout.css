@@ -29,12 +29,11 @@
   width:min(245px,calc(100vw - 68px));max-height:var(--mobile-hud-height,36dvh);overflow:auto;overscroll-behavior:contain;
   touch-action:pan-y;pointer-events:auto;z-index:34;scrollbar-width:thin;scrollbar-color:#bd9d63 #251b11;
 }
-.mobile-field-layout #hudPanel,.mobile-field-layout #dailyHud{
+.mobile-field-layout #hudPanel{
   position:relative!important;inset:auto!important;top:auto!important;left:auto!important;right:auto!important;width:100%!important;max-width:none!important;
   margin:0;flex:none;min-width:0
 }
 .mobile-field-layout #hudPanel .hud-details{max-height:none;overflow:visible}
-.mobile-field-layout #hudPanel.is-min ~ #dailyHud{display:none!important}
 .mobile-field-layout #hudPanel .hud-collapse{width:38px;height:38px;min-height:38px;right:5px;left:auto}
 .mobile-field-layout #hudPanel .hud-year,.mobile-field-layout #hudPanel .hud-mana{padding-inline-end:40px}
 .mobile-field-layout #hudPanel .hud-year{white-space:normal;flex-wrap:wrap}

@@ -137,8 +137,6 @@ function updateHud(force){
     if (val) val.textContent = Math.round(v.value);
   }
   renderDailyHud();
-  /* Stack the left rail under the survival card. */
-  stackDailyHud();
   /* Faith belongs to the community, so it sits with the camp chips. */
   /* The five camp condition tracks from the weekly campaign core. */
   const rTracks = $('rTracks');
@@ -1632,13 +1630,6 @@ $('mapCanvas').addEventListener('click', e => {
 
 window.addEventListener('resize', () => { if (state.mode==='map') requestAnimationFrame(drawMap); });
 
-/* Keep the daily tally directly under the survival card, whatever size the
-   card currently is when expanded. */
-function stackDailyHud(){
-  const hp = $('hudPanel'), daily = $('dailyHud');
-  if (hp && daily) daily.style.top = (hp.offsetTop + hp.offsetHeight + 6) + 'px';
-}
-
 /* Minimise/maximise the survival and gathered-today cards together: the chevron folds the details away
    and, when open, they scroll inside a bounded column. The choice survives
    reloads (localStorage, like the key bindings). */
@@ -1656,7 +1647,6 @@ function stackDailyHud(){
     btn.dataset.i18nTitle=key;btn.dataset.i18nAria=key;
     btn.title=t(key);
     btn.setAttribute('aria-label', btn.title);
-    if (typeof stackDailyHud === 'function') stackDailyHud();
   };
   btn.addEventListener('click', () => {
     min = !min;

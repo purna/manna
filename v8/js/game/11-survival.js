@@ -70,7 +70,8 @@ function waitHour(){
 }
 
 function setSpeed(speed){
-  state.speed = speed;
+  state.speed = [1,2,4,8].includes(Number(speed)) ? Number(speed) : 1;
+  const control=$('setGamePace');if(control)control.value=String(state.speed);
 }
 
 /* ---------------------------- interactions --------------------------- */

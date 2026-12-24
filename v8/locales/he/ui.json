@@ -713,5 +713,8 @@
   "— pace ×1 / ×2 / ×4": "— מהירות ×1 / ×2 / ×4",
   "{label}: {value}. {hint}": "{label}: {value}. {hint}",
   "🌾 The grain is lost!": "התבואה אבדה!",
-  "drives": "מגרש"
+  "drives": "מגרש",
+  "Journey pace": "קצב המסע",
+  "Faster pace advances the camp and survival together. Decisions and alarms still pause the game. Critical shortages slow fast pace to normal.": "קצב מהיר מאיץ את המחנה ואת ההישרדות יחד. החלטות ואזעקות עדיין משהות את המשחק. מחסור חמור מחזיר לקצב הרגיל.",
+  "Fast pace returned to normal because the camp needs attention.": "קצב המשחק חזר לרגיל מפני שהמחנה זקוק לתשומת לב."
 }

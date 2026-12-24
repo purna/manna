@@ -95,6 +95,7 @@ I18N.onChange(lang => {
   if (state.mode === 'about'){ clearTribeAction(); renderTribeStats(); renderJourneyTasks(); renderJourneyStations(); }
   if (defenseDockOpen()) renderDefenseTools();
 });
+$('setGamePace').addEventListener('change',e=>{setSpeed(e.target.value);saveGame();});
 $('setRouteMode').value = mapRouteMode;
 $('setRouteMode').addEventListener('change', e => setMapRouteMode(e.target.value));
 I18N.onChange(() => { $('setRouteMode').value = mapRouteMode; });

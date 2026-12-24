@@ -162,6 +162,9 @@
       $('case-witness').textContent = c.witness;
       $('case-petition').textContent = caseReading(c, c.petition);
       $('case-evidence').textContent = c.evidence ? 'Evidence note: ' + c.evidence : '';
+      let context=$('case-reading-context');
+      if(!context){context=document.createElement('details');context.dataset.cg='case-reading-context';context.className='cg-reading-context';$('case-petition').after(context);}
+      CG.Locale?.renderLawContext(context,c);
       const pr = $('pressure');
       if (c.pressure) { pr.innerHTML = '<strong>A whisper at your ear.</strong> ' + esc(c.pressure.text); setHidden(pr, false); } else setHidden(pr, true);
 

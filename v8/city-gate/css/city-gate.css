@@ -274,3 +274,11 @@ html.cg-law-modal-open, html.cg-law-modal-open body { overflow: hidden !importan
 
 /* Law modal keeps its sheet-style dark panel. */
 .cg-root .cg-law-modal-backdrop { background: rgb(10 6 3 / 0.6); }
+
+.cg-root .cg-reading-context {border:1px solid var(--outline-variant);border-radius:8px;padding:.65rem;margin:.5rem 0;overflow-wrap:anywhere}
+.cg-root .cg-reading-context[hidden] {display:none}
+.cg-root .cg-reading-context summary {cursor:pointer;color:var(--on-primary-container);font-weight:600}
+.cg-root .cg-reading-context p {margin:.4rem 0}
+.cg-root .cg-reading-context a {color:var(--on-primary-container);text-decoration:underline}
+.cg-root .cg-context-chip {display:inline-block;border:1px solid var(--outline-variant);border-radius:7px;margin:.15rem;padding:.15rem .4rem}
+.cg-root .cg-context-ref {display:inline-block;margin:.2rem}

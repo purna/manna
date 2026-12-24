@@ -713,5 +713,8 @@
   "MANNA is installed.": "تم تثبيت اللعبة.",
   "Copy the link below.": "انسخ الرابط أدناه.",
   "Install available after loading the game online.": "تثبيت متوفّر بعد تحميل اللعبة على الإنترنت.",
-  "Monthly raid": "غارة شهرية"
+  "Monthly raid": "غارة شهرية",
+  "Journey pace": "سرعة الرحلة",
+  "Faster pace advances the camp and survival together. Decisions and alarms still pause the game. Critical shortages slow fast pace to normal.": "تسرّع الوتيرة المخيم والبقاء معًا. لا تزال القرارات والإنذارات توقف اللعبة. يعيد النقص الحرج الوتيرة إلى وضعها الطبيعي.",
+  "Fast pace returned to normal because the camp needs attention.": "عادت الوتيرة إلى وضعها الطبيعي لأن المخيم يحتاج إلى الاهتمام."
 }

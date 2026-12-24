@@ -709,3 +709,10 @@ v5 uses authored camp tents, market stalls, towers and Tabernacle assets. Raider
 ### 24 December 2026 — annual appointed times
 
 - Recurring wilderness observance calendar introduced after the priesthood story. Morning muster shows biblical dates, linked passages, readiness, and the next day’s plan; auto-assign pauses optional materials on sacred assembly days. Dusk records the confirmed plan once; observing adequately supports faith and morale. Chronicle keeps the calendar and each year’s recorded outcomes. Existing weekly Sabbath, manna and ordinary ration accounting are unchanged; land harvest rites and conditional Second Passover are readings, not automatic whole-camp rituals.
+
+### 24 December 2026 — 0.8 local release candidate
+
+- Finished local campaign and release regression checks; retained prior versions. Context cards distinguish traditional register reading drills from actual camp rulings, with 58 exact draft source-context associations.
+- Added touch-accessible journey speed up to ×8; substeps preserve the original simulation and stop for modal decisions and alarms, slowing to normal for critical shortages.
+- Hardened service-worker update announcements and durable pre-update checkpoints; verified an actual v7 save migration, damaged-save fallback and cold offline entry in four languages with a separate test profile.
+- Corrected the provisions HUD selector after the RTL numeric wrapper change and revised Hebrew/Arabic early food terms and feedback. Regenerated review inventories and rebuilt local Pages, Chrome and Facebook packages. No publication.

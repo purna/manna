@@ -14,6 +14,7 @@ const dialogue=JSON.parse(fs.readFileSync(path.join(root,'examples/dialogue-revi
 if(dialogue.version!==version)throw Error('Regenerate dialogue review first: npm run review:dialogues');
 const ctx=vm.createContext({});
 vm.runInContext(read('js/game/00-story-data.js'),ctx);
+vm.runInContext(read('js/game/00-story-core.js'),ctx);
 vm.runInContext(read('js/journey-geography.js'),ctx);
 const story=vm.runInContext('STORY_SEQUENCE',ctx).map(x=>JSON.parse(JSON.stringify(x)));
 const storyById=new Map(story.map(e=>[e.id,e]));
@@ -54,14 +55,20 @@ for(const f of fs.readdirSync(path.join(game,'city-gate/data/laws')).filter(f=>f
  for(const law of json('city-gate/data/laws/'+f).laws||[]){
   const reference=law.reading||law.reference,unlock=vm.runInContext('courtCitationMilestone('+JSON.stringify(reference)+')',ctx);
   const day=Math.max(storyById.get('jethro').day,storyById.get(unlock)?.day||0);
-  record({id:'law:'+law.id,category:'Law register',source:'city-gate/data/laws/'+f,reference,gameDate:unlock===null?null:calendar(day),unlock:unlock===null?'Unmapped citation — review':'Jethro + '+(unlock||'ancestral source'),dateConfidence:'Eligibility gate, not an applicability ruling',sourceType:'Traditional 613-commandment index and Scripture excerpt',localized:{en:{excerpt:law.excerpt},...Object.fromEntries(lang.slice(1).map(l=>[l,{excerpt:scripture[l][law.id]||''}]))},indexReference:law.reference});
+  record({id:'law:'+law.id,category:'Law register',source:'city-gate/data/laws/'+f,reference,gameDate:unlock===null?null:calendar(day),unlock:unlock===null?'Unmapped citation — review':'Jethro + '+(unlock||'ancestral source'),dateConfidence:'Eligibility gate, not an applicability ruling',sourceType:'Traditional 613-commandment index and Scripture excerpt',localized:{en:{excerpt:law.excerpt},...Object.fromEntries(lang.slice(1).map(l=>[l,{excerpt:scripture[l][law.id]||''}]))},indexReference:law.reference,readingContext:law.readingContext||null});
  }
+}
+const observances=JSON.parse(JSON.stringify(vm.runInContext('MannaObservances.definitions',ctx)));
+const observanceCopy=Object.fromEntries(lang.map(l=>[l,json('locales/'+l+'/observances.json')]));
+for(const ev of observances){
+ const prefix='observance.'+ev.id+'.';
+ record({id:'observance:'+ev.id,category:'Recurring appointed time',source:'js/game/00-story-core.js; locales/*/observances.json',reference:ev.reference.join('; '),gameDate:{month:ev.month||'every month',slots:ev.slots},unlock:'Priesthood acknowledged from year 2',dateConfidence:'Compressed calendar; biblical dates are displayed separately',sourceType:'Biblical observance with simulated or study-only treatment',localized:Object.fromEntries(lang.map(l=>[l,Object.fromEntries(['title','date','body'].map(k=>[k,observanceCopy[l][prefix+k]]))])),kind:ev.kind});
 }
 for(const card of dialogue.cards.filter(c=>!c.id.startsWith('story:'))){
  record({id:card.id,category:card.type,source:card.source,reference:card.reference?.en||'',gameDate:calendar(card.earliest),unlock:card.schedule||'',dateConfidence:'Gameplay scheduling; verify against cited source',sourceType:card.type==='Practice encounter'||card.type==='Raid council'?'Fictional gameplay':card.type==='City Gate case'?'Simulated legal exercise':'Review classification',localized:Object.fromEntries(['en','es'].map(l=>[l,Object.fromEntries(['title','intro','prompt','reference','reveal','evidence','hint'].map(f=>[f,card[f]?.[l]||'']))])),template:card.template||null,choices:card.options||[]});
 }
 const coverage=Object.fromEntries([...new Set(entries.map(r=>r.category))].map(k=>[k,entries.filter(r=>r.category===k).length]));
-for(const [key,count] of Object.entries({'Narrative decision':66,'Annual Chronicle':40,'Numbers 33 itinerary':42,'Law register':613,'Landmark arrival':8,'Named encounter':6,'City Gate case':dialogue.meta.variantCount}))if(coverage[key]!==count)throw Error('Unexpected coverage '+key+': '+coverage[key]);
+for(const [key,count] of Object.entries({'Narrative decision':66,'Annual Chronicle':40,'Numbers 33 itinerary':42,'Law register':613,'Recurring appointed time':10,'Landmark arrival':8,'Named encounter':6,'City Gate case':dialogue.meta.variantCount}))if(coverage[key]!==count)throw Error('Unexpected coverage '+key+': '+coverage[key]);
 const result={version,appVersion:dialogue.appVersion,policy:'Pending review is not verified. Game dates and choices are simulated. Review original Scripture, context, translations, eligibility and source confidence. Edit reviewer/status/findings/evidence in this JSON; changes to source reset status and retain previous review.',coverage,rows:entries};
 fs.writeFileSync(output,JSON.stringify(result,null,2)+'\n');
 const columns=['id','category','reference','gameDate','unlock','dateConfidence','sourceType','source','en','es','he','ar','status','reviewer','findings','evidence','fingerprint'];

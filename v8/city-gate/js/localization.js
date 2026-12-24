@@ -267,5 +267,34 @@
       }
     }
   }
-  CG.Locale = {load, text, reference, readingReference, caseReadingText, scripture, scriptureReference, legacyView, registerCase, registerCases, scriptureEdition: law => translations.get(language())?.excerpts[law.id] ? (language() === "he" ? "תנ״ך" : language() === "ar" ? "فاندايك" : "Reina-Valera") : "KJV", language, localizeTree, onChange, setLanguage};
+  // Shared between the campaign walkthrough and standalone City Gate.
+  // This is a reading guide only; the generator and saved rulings are unchanged.
+  function renderLawContext(context,c){
+      const law=register.get(c?.templateId);
+      if(!context)return;
+      if(context.dataset.caseId!==c?.templateId){context.open=false;context.dataset.caseId=c?.templateId||'';}
+      context.hidden=!law;
+      context.replaceChildren();
+      if(law){
+        const node=(tag,value,parent=context)=>{const el=document.createElement(tag);el.textContent=value;parent.append(el);return el;};
+        node('summary','Scripture study, not a camp ruling');
+        node('p','This exercise practises finding the cited text or hearing evidence. It does not establish that this law applies to the present camp, nor impose its biblical penalty.');
+        const names={'land':'Land or settlement condition','sanctuary':'Sanctuary service','role':'Named role or office','exception':'Conditional exception','recurring':'Recurring observance','camp':'Wilderness camp practice','one-off':'One-off instruction','king':'Kingship condition','situation':'Situation-specific instruction','study':'Historical study only'};
+        const notes=law.readingContext?.relatedPassages||[];
+        if(notes.length){
+          node('strong','Related passage context (reading guide, not a verdict)');
+          for(const note of notes){
+            const row=node('p','');
+            for(const scope of note.scope)if(names[scope])node('span',names[scope],row).className='cg-context-chip';
+            const ref=node('span',reference(note.reference),row);ref.className='cg-context-ref';
+          }
+        }else node('p','Applicability has not been individually assessed. Read the whole passage before drawing a conclusion.');
+        const a=node('a','Read the controlling verses');a.target='_blank';a.rel='noopener noreferrer';
+        const ref=law.reading||law.reference,lang=language();
+        a.href=lang==='he'?'https://www.sefaria.org/'+ref.replace(' ','.').replaceAll(':','.')+'?lang=he':
+          'https://www.biblegateway.com/passage/?search='+encodeURIComponent(ref)+'&version='+({es:'RVA',ar:'AVD'}[lang]||'KJV');
+      }
+
+  }
+  CG.Locale = {renderLawContext,load, text, reference, readingReference, caseReadingText, scripture, scriptureReference, legacyView, registerCase, registerCases, scriptureEdition: law => translations.get(language())?.excerpts[law.id] ? (language() === "he" ? "תנ״ך" : language() === "ar" ? "فاندايك" : "Reina-Valera") : "KJV", language, localizeTree, onChange, setLanguage};
 })(typeof globalThis !== 'undefined' ? globalThis : window);

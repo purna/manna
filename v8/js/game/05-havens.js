@@ -522,6 +522,7 @@ function updateSettingsUI(){
     const language = $(id);
     if (language) language.value = I18N.locale;
   }
+  const pace=$('setGamePace');if(pace)pace.value=String(state.speed);
   const route = $('setRouteMode');
   if (route) route.value = mapRouteMode;
   const full = $('setFullscreen');

@@ -19,7 +19,20 @@
           "answer": "hear"
         }
       ],
-      "excerpt": "This month shall be unto you the beginning of months: it shall be the first month of the year to you."
+      "excerpt": "This month shall be unto you the beginning of months: it shall be the first month of the year to you.",
+      "readingContext": {
+        "type": "procedural-study",
+        "relatedPassages": [
+          {
+            "sourceId": "EXO-12-1-14",
+            "reference": "Exodus 12:1–14",
+            "scope": [
+              "one-off",
+              "recurring"
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "mitzvah-004",
@@ -38,7 +51,20 @@
           "answer": "hear"
         }
       ],
-      "excerpt": "And ye shall keep it up until the fourteenth day of the same month: and the whole assembly of the congregation of Israel shall kill it in the evening."
+      "excerpt": "And ye shall keep it up until the fourteenth day of the same month: and the whole assembly of the congregation of Israel shall kill it in the evening.",
+      "readingContext": {
+        "type": "procedural-study",
+        "relatedPassages": [
+          {
+            "sourceId": "EXO-12-1-14",
+            "reference": "Exodus 12:1–14",
+            "scope": [
+              "one-off",
+              "recurring"
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "mitzvah-005",
@@ -57,7 +83,20 @@
           "answer": "hear"
         }
       ],
-      "excerpt": "And they shall eat the flesh in that night, roast with fire, and unleavened bread; and with bitter herbs they shall eat it."
+      "excerpt": "And they shall eat the flesh in that night, roast with fire, and unleavened bread; and with bitter herbs they shall eat it.",
+      "readingContext": {
+        "type": "procedural-study",
+        "relatedPassages": [
+          {
+            "sourceId": "EXO-12-1-14",
+            "reference": "Exodus 12:1–14",
+            "scope": [
+              "one-off",
+              "recurring"
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "mitzvah-006",
@@ -76,7 +115,20 @@
           "answer": "hear"
         }
       ],
-      "excerpt": "Eat not of it raw, nor sodden at all with water, but roast with fire; his head with his legs, and with the purtenance thereof."
+      "excerpt": "Eat not of it raw, nor sodden at all with water, but roast with fire; his head with his legs, and with the purtenance thereof.",
+      "readingContext": {
+        "type": "procedural-study",
+        "relatedPassages": [
+          {
+            "sourceId": "EXO-12-1-14",
+            "reference": "Exodus 12:1–14",
+            "scope": [
+              "one-off",
+              "recurring"
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "mitzvah-007",
@@ -95,7 +147,20 @@
           "answer": "hear"
         }
       ],
-      "excerpt": "And ye shall let nothing of it remain until the morning; and that which remaineth of it until the morning ye shall burn with fire."
+      "excerpt": "And ye shall let nothing of it remain until the morning; and that which remaineth of it until the morning ye shall burn with fire.",
+      "readingContext": {
+        "type": "procedural-study",
+        "relatedPassages": [
+          {
+            "sourceId": "EXO-12-1-14",
+            "reference": "Exodus 12:1–14",
+            "scope": [
+              "one-off",
+              "recurring"
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "mitzvah-008",
@@ -114,7 +179,11 @@
           "answer": "hear"
         }
       ],
-      "excerpt": "Seven days shall ye eat unleavened bread; even the first day ye shall put away leaven out of your houses: for whosoever eateth leavened bread from the first day until the seventh day, that soul shall be cut off from Israel."
+      "excerpt": "Seven days shall ye eat unleavened bread; even the first day ye shall put away leaven out of your houses: for whosoever eateth leavened bread from the first day until the seventh day, that soul shall be cut off from Israel.",
+      "readingContext": {
+        "type": "procedural-study",
+        "relatedPassages": []
+      }
     },
     {
       "id": "mitzvah-009",
@@ -133,7 +202,11 @@
           "answer": "hear"
         }
       ],
-      "excerpt": "In the first month , on the fourteenth day of the month at even, ye shall eat unleavened bread, until the one and twentieth day of the month at even."
+      "excerpt": "In the first month , on the fourteenth day of the month at even, ye shall eat unleavened bread, until the one and twentieth day of the month at even.",
+      "readingContext": {
+        "type": "procedural-study",
+        "relatedPassages": []
+      }
     },
     {
       "id": "mitzvah-010",
@@ -152,7 +225,11 @@
           "answer": "hear"
         }
       ],
-      "excerpt": "Seven days shall there be no leaven found in your houses: for whosoever eateth that which is leavened, even that soul shall be cut off from the congregation of Israel, whether he be a stranger, or born in the land."
+      "excerpt": "Seven days shall there be no leaven found in your houses: for whosoever eateth that which is leavened, even that soul shall be cut off from the congregation of Israel, whether he be a stranger, or born in the land.",
+      "readingContext": {
+        "type": "procedural-study",
+        "relatedPassages": []
+      }
     },
     {
       "id": "mitzvah-011",
@@ -171,7 +248,11 @@
           "answer": "hear"
         }
       ],
-      "excerpt": "Ye shall eat nothing leavened; in all your habitations shall ye eat unleavened bread."
+      "excerpt": "Ye shall eat nothing leavened; in all your habitations shall ye eat unleavened bread.",
+      "readingContext": {
+        "type": "procedural-study",
+        "relatedPassages": []
+      }
     },
     {
       "id": "mitzvah-012",
@@ -190,7 +271,11 @@
           "answer": "hear"
         }
       ],
-      "excerpt": "And the LORD said unto Moses and Aaron, This is the ordinance of the passover: There shall no stranger eat thereof:"
+      "excerpt": "And the LORD said unto Moses and Aaron, This is the ordinance of the passover: There shall no stranger eat thereof:",
+      "readingContext": {
+        "type": "procedural-study",
+        "relatedPassages": []
+      }
     },
     {
       "id": "mitzvah-013",
@@ -209,7 +294,11 @@
           "answer": "hear"
         }
       ],
-      "excerpt": "A foreigner and an hired servant shall not eat thereof."
+      "excerpt": "A foreigner and an hired servant shall not eat thereof.",
+      "readingContext": {
+        "type": "procedural-study",
+        "relatedPassages": []
+      }
     },
     {
       "id": "mitzvah-014",
@@ -228,7 +317,11 @@
           "answer": "hear"
         }
       ],
-      "excerpt": "In one house shall it be eaten; thou shalt not carry forth ought of the flesh abroad out of the house; neither shall ye break a bone thereof."
+      "excerpt": "In one house shall it be eaten; thou shalt not carry forth ought of the flesh abroad out of the house; neither shall ye break a bone thereof.",
+      "readingContext": {
+        "type": "procedural-study",
+        "relatedPassages": []
+      }
     },
     {
       "id": "mitzvah-015",
@@ -247,7 +340,11 @@
           "answer": "hear"
         }
       ],
-      "excerpt": "In one house shall it be eaten; thou shalt not carry forth ought of the flesh abroad out of the house; neither shall ye break a bone thereof."
+      "excerpt": "In one house shall it be eaten; thou shalt not carry forth ought of the flesh abroad out of the house; neither shall ye break a bone thereof.",
+      "readingContext": {
+        "type": "procedural-study",
+        "relatedPassages": []
+      }
     },
     {
       "id": "mitzvah-016",
@@ -266,7 +363,11 @@
           "answer": "hear"
         }
       ],
-      "excerpt": "And when a stranger shall sojourn with thee, and will keep the passover to the LORD , let all his males be circumcised, and then let him come near and keep it; and he shall be as one that is born in the land: for no uncircumcised person shall eat thereof."
+      "excerpt": "And when a stranger shall sojourn with thee, and will keep the passover to the LORD , let all his males be circumcised, and then let him come near and keep it; and he shall be as one that is born in the land: for no uncircumcised person shall eat thereof.",
+      "readingContext": {
+        "type": "procedural-study",
+        "relatedPassages": []
+      }
     },
     {
       "id": "mitzvah-017",
@@ -285,7 +386,11 @@
           "answer": "hear"
         }
       ],
-      "excerpt": "And when a stranger shall sojourn with thee, and will keep the passover to the LORD , let all his males be circumcised, and then let him come near and keep it; and he shall be as one that is born in the land: for no uncircumcised person shall eat thereof."
+      "excerpt": "And when a stranger shall sojourn with thee, and will keep the passover to the LORD , let all his males be circumcised, and then let him come near and keep it; and he shall be as one that is born in the land: for no uncircumcised person shall eat thereof.",
+      "readingContext": {
+        "type": "procedural-study",
+        "relatedPassages": []
+      }
     },
     {
       "id": "mitzvah-018",
@@ -304,7 +409,11 @@
           "answer": "hear"
         }
       ],
-      "excerpt": "And Moses said unto the people, Remember this day, in which ye came out from Egypt, out of the house of bondage; for by strength of hand the LORD brought you out from this place: there shall no leavened bread be eaten."
+      "excerpt": "And Moses said unto the people, Remember this day, in which ye came out from Egypt, out of the house of bondage; for by strength of hand the LORD brought you out from this place: there shall no leavened bread be eaten.",
+      "readingContext": {
+        "type": "procedural-study",
+        "relatedPassages": []
+      }
     },
     {
       "id": "mitzvah-019",
@@ -323,7 +432,11 @@
           "answer": "hear"
         }
       ],
-      "excerpt": "Unleavened bread shall be eaten seven days; and there shall no leavened bread be seen with thee, neither shall there be leaven seen with thee in all thy quarters."
+      "excerpt": "Unleavened bread shall be eaten seven days; and there shall no leavened bread be seen with thee, neither shall there be leaven seen with thee in all thy quarters.",
+      "readingContext": {
+        "type": "procedural-study",
+        "relatedPassages": []
+      }
     },
     {
       "id": "mitzvah-020",
@@ -342,7 +455,11 @@
           "answer": "hear"
         }
       ],
-      "excerpt": "And thou shalt shew thy son in that day, saying, This is done because of that which the LORD did unto me when I came forth out of Egypt."
+      "excerpt": "And thou shalt shew thy son in that day, saying, This is done because of that which the LORD did unto me when I came forth out of Egypt.",
+      "readingContext": {
+        "type": "procedural-study",
+        "relatedPassages": []
+      }
     },
     {
       "id": "mitzvah-021",
@@ -361,7 +478,11 @@
           "answer": "hear"
         }
       ],
-      "excerpt": "That thou shalt set apart unto the LORD all that openeth the matrix, and every firstling that cometh of a beast which thou hast; the males shall be the LORD’s ."
+      "excerpt": "That thou shalt set apart unto the LORD all that openeth the matrix, and every firstling that cometh of a beast which thou hast; the males shall be the LORD’s .",
+      "readingContext": {
+        "type": "procedural-study",
+        "relatedPassages": []
+      }
     },
     {
       "id": "mitzvah-022",
@@ -380,7 +501,11 @@
           "answer": "hear"
         }
       ],
-      "excerpt": "And every firstling of an ass thou shalt redeem with a lamb; and if thou wilt not redeem it, then thou shalt break his neck: and all the firstborn of man among thy children shalt thou redeem."
+      "excerpt": "And every firstling of an ass thou shalt redeem with a lamb; and if thou wilt not redeem it, then thou shalt break his neck: and all the firstborn of man among thy children shalt thou redeem.",
+      "readingContext": {
+        "type": "procedural-study",
+        "relatedPassages": []
+      }
     },
     {
       "id": "mitzvah-023",
@@ -399,7 +524,11 @@
           "answer": "hear"
         }
       ],
-      "excerpt": "And every firstling of an ass thou shalt redeem with a lamb; and if thou wilt not redeem it, then thou shalt break his neck: and all the firstborn of man among thy children shalt thou redeem."
+      "excerpt": "And every firstling of an ass thou shalt redeem with a lamb; and if thou wilt not redeem it, then thou shalt break his neck: and all the firstborn of man among thy children shalt thou redeem.",
+      "readingContext": {
+        "type": "procedural-study",
+        "relatedPassages": []
+      }
     },
     {
       "id": "mitzvah-024",
@@ -418,7 +547,11 @@
           "answer": "hear"
         }
       ],
-      "excerpt": "See, for that the LORD hath given you the sabbath, therefore he giveth you on the sixth day the bread of two days; abide ye every man in his place, let no man go out of his place on the seventh day."
+      "excerpt": "See, for that the LORD hath given you the sabbath, therefore he giveth you on the sixth day the bread of two days; abide ye every man in his place, let no man go out of his place on the seventh day.",
+      "readingContext": {
+        "type": "procedural-study",
+        "relatedPassages": []
+      }
     },
     {
       "id": "mitzvah-025",
@@ -437,7 +570,11 @@
           "answer": "hear"
         }
       ],
-      "excerpt": "I am the LORD thy God, which have brought thee out of the land of Egypt, out of the house of bondage."
+      "excerpt": "I am the LORD thy God, which have brought thee out of the land of Egypt, out of the house of bondage.",
+      "readingContext": {
+        "type": "procedural-study",
+        "relatedPassages": []
+      }
     },
     {
       "id": "mitzvah-026",
@@ -456,7 +593,11 @@
           "answer": "hear"
         }
       ],
-      "excerpt": "Thou shalt have no other gods before me."
+      "excerpt": "Thou shalt have no other gods before me.",
+      "readingContext": {
+        "type": "procedural-study",
+        "relatedPassages": []
+      }
     },
     {
       "id": "mitzvah-027",
@@ -475,7 +616,11 @@
           "answer": "hear"
         }
       ],
-      "excerpt": "Thou shalt not make unto thee any graven image, or any likeness of any thing that is in heaven above, or that is in the earth beneath, or that is in the water under the earth:"
+      "excerpt": "Thou shalt not make unto thee any graven image, or any likeness of any thing that is in heaven above, or that is in the earth beneath, or that is in the water under the earth:",
+      "readingContext": {
+        "type": "procedural-study",
+        "relatedPassages": []
+      }
     },
     {
       "id": "mitzvah-028",
@@ -494,7 +639,11 @@
           "answer": "hear"
         }
       ],
-      "excerpt": "Thou shalt not bow down thyself to them, nor serve them: for I the LORD thy God am a jealous God, visiting the iniquity of the fathers upon the children unto the third and fourth generation of them that hate me;"
+      "excerpt": "Thou shalt not bow down thyself to them, nor serve them: for I the LORD thy God am a jealous God, visiting the iniquity of the fathers upon the children unto the third and fourth generation of them that hate me;",
+      "readingContext": {
+        "type": "procedural-study",
+        "relatedPassages": []
+      }
     },
     {
       "id": "mitzvah-029",
@@ -513,7 +662,11 @@
           "answer": "hear"
         }
       ],
-      "excerpt": "Thou shalt not bow down thyself to them, nor serve them: for I the LORD thy God am a jealous God, visiting the iniquity of the fathers upon the children unto the third and fourth generation of them that hate me;"
+      "excerpt": "Thou shalt not bow down thyself to them, nor serve them: for I the LORD thy God am a jealous God, visiting the iniquity of the fathers upon the children unto the third and fourth generation of them that hate me;",
+      "readingContext": {
+        "type": "procedural-study",
+        "relatedPassages": []
+      }
     },
     {
       "id": "mitzvah-030",
@@ -532,7 +685,11 @@
           "answer": "hear"
         }
       ],
-      "excerpt": "Thou shalt not take the name of the LORD thy God in vain; for the LORD will not hold him guiltless that taketh his name in vain."
+      "excerpt": "Thou shalt not take the name of the LORD thy God in vain; for the LORD will not hold him guiltless that taketh his name in vain.",
+      "readingContext": {
+        "type": "procedural-study",
+        "relatedPassages": []
+      }
     },
     {
       "id": "mitzvah-031",
@@ -551,7 +708,19 @@
           "answer": "hear"
         }
       ],
-      "excerpt": "Remember the sabbath day, to keep it holy."
+      "excerpt": "Remember the sabbath day, to keep it holy.",
+      "readingContext": {
+        "type": "procedural-study",
+        "relatedPassages": [
+          {
+            "sourceId": "EXO-31-12-17",
+            "reference": "Exodus 20:8–11",
+            "scope": [
+              "recurring"
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "mitzvah-032",
@@ -570,7 +739,19 @@
           "answer": "hear"
         }
       ],
-      "excerpt": "But the seventh day is the sabbath of the LORD thy God: in it thou shalt not do any work, thou, nor thy son, nor thy daughter, thy manservant, nor thy maidservant, nor thy cattle, nor thy stranger that is within thy gates:"
+      "excerpt": "But the seventh day is the sabbath of the LORD thy God: in it thou shalt not do any work, thou, nor thy son, nor thy daughter, thy manservant, nor thy maidservant, nor thy cattle, nor thy stranger that is within thy gates:",
+      "readingContext": {
+        "type": "procedural-study",
+        "relatedPassages": [
+          {
+            "sourceId": "EXO-31-12-17",
+            "reference": "Exodus 20:8–11",
+            "scope": [
+              "recurring"
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "mitzvah-033",
@@ -589,7 +770,11 @@
           "answer": "hear"
         }
       ],
-      "excerpt": "Thou shalt not kill."
+      "excerpt": "Thou shalt not kill.",
+      "readingContext": {
+        "type": "procedural-study",
+        "relatedPassages": []
+      }
     },
     {
       "id": "mitzvah-034",
@@ -608,7 +793,11 @@
           "answer": "hear"
         }
       ],
-      "excerpt": "Honour thy father and thy mother: that thy days may be long upon the land which the LORD thy God giveth thee."
+      "excerpt": "Honour thy father and thy mother: that thy days may be long upon the land which the LORD thy God giveth thee.",
+      "readingContext": {
+        "type": "procedural-study",
+        "relatedPassages": []
+      }
     },
     {
       "id": "mitzvah-035",
@@ -627,7 +816,11 @@
           "answer": "hear"
         }
       ],
-      "excerpt": "Thou shalt not steal."
+      "excerpt": "Thou shalt not steal.",
+      "readingContext": {
+        "type": "procedural-study",
+        "relatedPassages": []
+      }
     },
     {
       "id": "mitzvah-036",
@@ -646,7 +839,11 @@
           "answer": "hear"
         }
       ],
-      "excerpt": "Thou shalt not bear false witness against thy neighbour."
+      "excerpt": "Thou shalt not bear false witness against thy neighbour.",
+      "readingContext": {
+        "type": "procedural-study",
+        "relatedPassages": []
+      }
     },
     {
       "id": "mitzvah-037",
@@ -665,7 +862,11 @@
           "answer": "hear"
         }
       ],
-      "excerpt": "Thou shalt not covet thy neighbour’s house, thou shalt not covet thy neighbour’s wife, nor his manservant, nor his maidservant, nor his ox, nor his ass, nor any thing that is thy neighbour’s."
+      "excerpt": "Thou shalt not covet thy neighbour’s house, thou shalt not covet thy neighbour’s wife, nor his manservant, nor his maidservant, nor his ox, nor his ass, nor any thing that is thy neighbour’s.",
+      "readingContext": {
+        "type": "procedural-study",
+        "relatedPassages": []
+      }
     },
     {
       "id": "mitzvah-038",
@@ -684,7 +885,11 @@
           "answer": "hear"
         }
       ],
-      "excerpt": "Ye shall not make with me gods of silver, neither shall ye make unto you gods of gold."
+      "excerpt": "Ye shall not make with me gods of silver, neither shall ye make unto you gods of gold.",
+      "readingContext": {
+        "type": "procedural-study",
+        "relatedPassages": []
+      }
     },
     {
       "id": "mitzvah-039",
@@ -703,7 +908,11 @@
           "answer": "hear"
         }
       ],
-      "excerpt": "And if thou wilt make me an altar of stone, thou shalt not build it of hewn stone: for if thou lift up thy tool upon it, thou hast polluted it."
+      "excerpt": "And if thou wilt make me an altar of stone, thou shalt not build it of hewn stone: for if thou lift up thy tool upon it, thou hast polluted it.",
+      "readingContext": {
+        "type": "procedural-study",
+        "relatedPassages": []
+      }
     },
     {
       "id": "mitzvah-040",
@@ -722,7 +931,11 @@
           "answer": "hear"
         }
       ],
-      "excerpt": "Neither shalt thou go up by steps unto mine altar, that thy nakedness be not discovered thereon."
+      "excerpt": "Neither shalt thou go up by steps unto mine altar, that thy nakedness be not discovered thereon.",
+      "readingContext": {
+        "type": "procedural-study",
+        "relatedPassages": []
+      }
     },
     {
       "id": "mitzvah-041",
@@ -741,7 +954,11 @@
           "answer": "hear"
         }
       ],
-      "excerpt": "If thou buy an Hebrew servant, six years he shall serve: and in the seventh he shall go out free for nothing."
+      "excerpt": "If thou buy an Hebrew servant, six years he shall serve: and in the seventh he shall go out free for nothing.",
+      "readingContext": {
+        "type": "procedural-study",
+        "relatedPassages": []
+      }
     },
     {
       "id": "mitzvah-042",
@@ -760,7 +977,11 @@
           "answer": "hear"
         }
       ],
-      "excerpt": "If she please not her master, who hath betrothed her to himself, then shall he let her be redeemed: to sell her unto a strange nation he shall have no power, seeing he hath dealt deceitfully with her."
+      "excerpt": "If she please not her master, who hath betrothed her to himself, then shall he let her be redeemed: to sell her unto a strange nation he shall have no power, seeing he hath dealt deceitfully with her.",
+      "readingContext": {
+        "type": "procedural-study",
+        "relatedPassages": []
+      }
     },
     {
       "id": "mitzvah-043",
@@ -779,7 +1000,11 @@
           "answer": "hear"
         }
       ],
-      "excerpt": "If she please not her master, who hath betrothed her to himself, then shall he let her be redeemed: to sell her unto a strange nation he shall have no power, seeing he hath dealt deceitfully with her."
+      "excerpt": "If she please not her master, who hath betrothed her to himself, then shall he let her be redeemed: to sell her unto a strange nation he shall have no power, seeing he hath dealt deceitfully with her.",
+      "readingContext": {
+        "type": "procedural-study",
+        "relatedPassages": []
+      }
     },
     {
       "id": "mitzvah-044",
@@ -798,7 +1023,11 @@
           "answer": "hear"
         }
       ],
-      "excerpt": "If she please not her master, who hath betrothed her to himself, then shall he let her be redeemed: to sell her unto a strange nation he shall have no power, seeing he hath dealt deceitfully with her."
+      "excerpt": "If she please not her master, who hath betrothed her to himself, then shall he let her be redeemed: to sell her unto a strange nation he shall have no power, seeing he hath dealt deceitfully with her.",
+      "readingContext": {
+        "type": "procedural-study",
+        "relatedPassages": []
+      }
     },
     {
       "id": "mitzvah-045",
@@ -817,7 +1046,11 @@
           "answer": "hear"
         }
       ],
-      "excerpt": "If he take him another wife; her food, her raiment, and her duty of marriage, shall he not diminish."
+      "excerpt": "If he take him another wife; her food, her raiment, and her duty of marriage, shall he not diminish.",
+      "readingContext": {
+        "type": "procedural-study",
+        "relatedPassages": []
+      }
     },
     {
       "id": "mitzvah-046",
@@ -836,7 +1069,11 @@
           "answer": "hear"
         }
       ],
-      "excerpt": "And he that smiteth his father, or his mother, shall be surely put to death."
+      "excerpt": "And he that smiteth his father, or his mother, shall be surely put to death.",
+      "readingContext": {
+        "type": "procedural-study",
+        "relatedPassages": []
+      }
     },
     {
       "id": "mitzvah-047",
@@ -855,7 +1092,11 @@
           "answer": "hear"
         }
       ],
-      "excerpt": "And he that curseth his father, or his mother, shall surely be put to death."
+      "excerpt": "And he that curseth his father, or his mother, shall surely be put to death.",
+      "readingContext": {
+        "type": "procedural-study",
+        "relatedPassages": []
+      }
     },
     {
       "id": "mitzvah-048",
@@ -874,7 +1115,11 @@
           "answer": "hear"
         }
       ],
-      "excerpt": "And if men strive together, and one smite another with a stone, or with his fist, and he die not, but keepeth his bed:"
+      "excerpt": "And if men strive together, and one smite another with a stone, or with his fist, and he die not, but keepeth his bed:",
+      "readingContext": {
+        "type": "procedural-study",
+        "relatedPassages": []
+      }
     },
     {
       "id": "mitzvah-049",
@@ -893,7 +1138,11 @@
           "answer": "hear"
         }
       ],
-      "excerpt": "And if a man smite his servant, or his maid, with a rod, and he die under his hand; he shall be surely punished."
+      "excerpt": "And if a man smite his servant, or his maid, with a rod, and he die under his hand; he shall be surely punished.",
+      "readingContext": {
+        "type": "procedural-study",
+        "relatedPassages": []
+      }
     },
     {
       "id": "mitzvah-050",
@@ -912,7 +1161,11 @@
           "answer": "hear"
         }
       ],
-      "excerpt": "If an ox gore a man or a woman, that they die: then the ox shall be surely stoned, and his flesh shall not be eaten; but the owner of the ox shall be quit."
+      "excerpt": "If an ox gore a man or a woman, that they die: then the ox shall be surely stoned, and his flesh shall not be eaten; but the owner of the ox shall be quit.",
+      "readingContext": {
+        "type": "procedural-study",
+        "relatedPassages": []
+      }
     },
     {
       "id": "mitzvah-051",
@@ -931,7 +1184,11 @@
           "answer": "hear"
         }
       ],
-      "excerpt": "If an ox gore a man or a woman, that they die: then the ox shall be surely stoned, and his flesh shall not be eaten; but the owner of the ox shall be quit."
+      "excerpt": "If an ox gore a man or a woman, that they die: then the ox shall be surely stoned, and his flesh shall not be eaten; but the owner of the ox shall be quit.",
+      "readingContext": {
+        "type": "procedural-study",
+        "relatedPassages": []
+      }
     },
     {
       "id": "mitzvah-052",
@@ -950,7 +1207,11 @@
           "answer": "hear"
         }
       ],
-      "excerpt": "And if a man shall open a pit, or if a man shall dig a pit, and not cover it, and an ox or an ass fall therein;"
+      "excerpt": "And if a man shall open a pit, or if a man shall dig a pit, and not cover it, and an ox or an ass fall therein;",
+      "readingContext": {
+        "type": "procedural-study",
+        "relatedPassages": []
+      }
     },
     {
       "id": "mitzvah-053",
@@ -969,7 +1230,11 @@
           "answer": "hear"
         }
       ],
-      "excerpt": "If a man shall steal an ox, or a sheep, and kill it, or sell it; he shall restore five oxen for an ox, and four sheep for a sheep."
+      "excerpt": "If a man shall steal an ox, or a sheep, and kill it, or sell it; he shall restore five oxen for an ox, and four sheep for a sheep.",
+      "readingContext": {
+        "type": "procedural-study",
+        "relatedPassages": []
+      }
     },
     {
       "id": "mitzvah-054",
@@ -988,7 +1253,11 @@
           "answer": "hear"
         }
       ],
-      "excerpt": "If a man shall cause a field or vineyard to be eaten, and shall put in his beast, and shall feed in another man’s field; of the best of his own field, and of the best of his own vineyard, shall he make restitution."
+      "excerpt": "If a man shall cause a field or vineyard to be eaten, and shall put in his beast, and shall feed in another man’s field; of the best of his own field, and of the best of his own vineyard, shall he make restitution.",
+      "readingContext": {
+        "type": "procedural-study",
+        "relatedPassages": []
+      }
     },
     {
       "id": "mitzvah-055",
@@ -1007,7 +1276,11 @@
           "answer": "hear"
         }
       ],
-      "excerpt": "If fire break out, and catch in thorns, so that the stacks of corn, or the standing corn, or the field, be consumed therewith; he that kindled the fire shall surely make restitution."
+      "excerpt": "If fire break out, and catch in thorns, so that the stacks of corn, or the standing corn, or the field, be consumed therewith; he that kindled the fire shall surely make restitution.",
+      "readingContext": {
+        "type": "procedural-study",
+        "relatedPassages": []
+      }
     },
     {
       "id": "mitzvah-056",
@@ -1026,7 +1299,11 @@
           "answer": "hear"
         }
       ],
-      "excerpt": "If a man shall deliver unto his neighbour money or stuff to keep, and it be stolen out of the man’s house; if the thief be found, let him pay double. If the thief be not found, then the master of the house shall be brought unto the judges, to see whether he have put his hand unto his neighbour’s goods."
+      "excerpt": "If a man shall deliver unto his neighbour money or stuff to keep, and it be stolen out of the man’s house; if the thief be found, let him pay double. If the thief be not found, then the master of the house shall be brought unto the judges, to see whether he have put his hand unto his neighbour’s goods.",
+      "readingContext": {
+        "type": "procedural-study",
+        "relatedPassages": []
+      }
     },
     {
       "id": "mitzvah-057",
@@ -1045,7 +1322,11 @@
           "answer": "hear"
         }
       ],
-      "excerpt": "For all manner of trespass, whether it be for ox, for ass, for sheep, for raiment, or for any manner of lost thing, which another challengeth to be his, the cause of both parties shall come before the judges; and whom the judges shall condemn, he shall pay double unto his neighbour."
+      "excerpt": "For all manner of trespass, whether it be for ox, for ass, for sheep, for raiment, or for any manner of lost thing, which another challengeth to be his, the cause of both parties shall come before the judges; and whom the judges shall condemn, he shall pay double unto his neighbour.",
+      "readingContext": {
+        "type": "procedural-study",
+        "relatedPassages": []
+      }
     },
     {
       "id": "mitzvah-058",
@@ -1064,7 +1345,11 @@
           "answer": "hear"
         }
       ],
-      "excerpt": "If a man deliver unto his neighbour an ass, or an ox, or a sheep, or any beast, to keep; and it die, or be hurt, or driven away, no man seeing it: Then shall an oath of the LORD be between them both, that he hath not put his hand unto his neighbour’s goods; and the owner of it shall accept thereof, and he shall not make it good. And if it be stolen from him, he shall make restitution unto the owner thereof. If it be torn in pieces, then let him bring it for witness, and he shall not make good that which was torn."
+      "excerpt": "If a man deliver unto his neighbour an ass, or an ox, or a sheep, or any beast, to keep; and it die, or be hurt, or driven away, no man seeing it: Then shall an oath of the LORD be between them both, that he hath not put his hand unto his neighbour’s goods; and the owner of it shall accept thereof, and he shall not make it good. And if it be stolen from him, he shall make restitution unto the owner thereof. If it be torn in pieces, then let him bring it for witness, and he shall not make good that which was torn.",
+      "readingContext": {
+        "type": "procedural-study",
+        "relatedPassages": []
+      }
     },
     {
       "id": "mitzvah-059",
@@ -1083,7 +1368,11 @@
           "answer": "hear"
         }
       ],
-      "excerpt": "And if a man borrow ought of his neighbour, and it be hurt, or die, the owner thereof being not with it, he shall surely make it good. But if the owner thereof be with it, he shall not make it good: if it be an hired thing, it came for his hire."
+      "excerpt": "And if a man borrow ought of his neighbour, and it be hurt, or die, the owner thereof being not with it, he shall surely make it good. But if the owner thereof be with it, he shall not make it good: if it be an hired thing, it came for his hire.",
+      "readingContext": {
+        "type": "procedural-study",
+        "relatedPassages": []
+      }
     },
     {
       "id": "mitzvah-060",
@@ -1102,7 +1391,11 @@
           "answer": "hear"
         }
       ],
-      "excerpt": "And if a man entice a maid that is not betrothed, and lie with her, he shall surely endow her to be his wife. If her father utterly refuse to give her unto him, he shall pay money according to the dowry of virgins."
+      "excerpt": "And if a man entice a maid that is not betrothed, and lie with her, he shall surely endow her to be his wife. If her father utterly refuse to give her unto him, he shall pay money according to the dowry of virgins.",
+      "readingContext": {
+        "type": "procedural-study",
+        "relatedPassages": []
+      }
     },
     {
       "id": "mitzvah-061",
@@ -1121,7 +1414,11 @@
           "answer": "hear"
         }
       ],
-      "excerpt": "Thou shalt not suffer a witch to live."
+      "excerpt": "Thou shalt not suffer a witch to live.",
+      "readingContext": {
+        "type": "procedural-study",
+        "relatedPassages": []
+      }
     },
     {
       "id": "mitzvah-062",
@@ -1140,7 +1437,11 @@
           "answer": "hear"
         }
       ],
-      "excerpt": "Thou shalt neither vex a stranger, nor oppress him: for ye were strangers in the land of Egypt."
+      "excerpt": "Thou shalt neither vex a stranger, nor oppress him: for ye were strangers in the land of Egypt.",
+      "readingContext": {
+        "type": "procedural-study",
+        "relatedPassages": []
+      }
     },
     {
       "id": "mitzvah-063",
@@ -1159,7 +1460,11 @@
           "answer": "hear"
         }
       ],
-      "excerpt": "Thou shalt neither vex a stranger, nor oppress him: for ye were strangers in the land of Egypt."
+      "excerpt": "Thou shalt neither vex a stranger, nor oppress him: for ye were strangers in the land of Egypt.",
+      "readingContext": {
+        "type": "procedural-study",
+        "relatedPassages": []
+      }
     },
     {
       "id": "mitzvah-064",
@@ -1178,7 +1483,11 @@
           "answer": "hear"
         }
       ],
-      "excerpt": "Ye shall not afflict any widow, or fatherless child."
+      "excerpt": "Ye shall not afflict any widow, or fatherless child.",
+      "readingContext": {
+        "type": "procedural-study",
+        "relatedPassages": []
+      }
     },
     {
       "id": "mitzvah-065",
@@ -1197,7 +1506,11 @@
           "answer": "hear"
         }
       ],
-      "excerpt": "If thou lend money to any of my people that is poor by thee, thou shalt not be to him as an usurer, neither shalt thou lay upon him usury."
+      "excerpt": "If thou lend money to any of my people that is poor by thee, thou shalt not be to him as an usurer, neither shalt thou lay upon him usury.",
+      "readingContext": {
+        "type": "procedural-study",
+        "relatedPassages": []
+      }
     },
     {
       "id": "mitzvah-066",
@@ -1216,7 +1529,11 @@
           "answer": "hear"
         }
       ],
-      "excerpt": "If thou lend money to any of my people that is poor by thee, thou shalt not be to him as an usurer, neither shalt thou lay upon him usury."
+      "excerpt": "If thou lend money to any of my people that is poor by thee, thou shalt not be to him as an usurer, neither shalt thou lay upon him usury.",
+      "readingContext": {
+        "type": "procedural-study",
+        "relatedPassages": []
+      }
     },
     {
       "id": "mitzvah-067",
@@ -1235,7 +1552,11 @@
           "answer": "hear"
         }
       ],
-      "excerpt": "If thou lend money to any of my people that is poor by thee, thou shalt not be to him as an usurer, neither shalt thou lay upon him usury."
+      "excerpt": "If thou lend money to any of my people that is poor by thee, thou shalt not be to him as an usurer, neither shalt thou lay upon him usury.",
+      "readingContext": {
+        "type": "procedural-study",
+        "relatedPassages": []
+      }
     },
     {
       "id": "mitzvah-068",
@@ -1254,7 +1575,11 @@
           "answer": "hear"
         }
       ],
-      "excerpt": "Thou shalt not revile the gods, nor curse the ruler of thy people."
+      "excerpt": "Thou shalt not revile the gods, nor curse the ruler of thy people.",
+      "readingContext": {
+        "type": "procedural-study",
+        "relatedPassages": []
+      }
     },
     {
       "id": "mitzvah-069",
@@ -1273,7 +1598,11 @@
           "answer": "hear"
         }
       ],
-      "excerpt": "Thou shalt not revile the gods, nor curse the ruler of thy people."
+      "excerpt": "Thou shalt not revile the gods, nor curse the ruler of thy people.",
+      "readingContext": {
+        "type": "procedural-study",
+        "relatedPassages": []
+      }
     },
     {
       "id": "mitzvah-070",
@@ -1292,7 +1621,11 @@
           "answer": "hear"
         }
       ],
-      "excerpt": "Thou shalt not revile the gods, nor curse the ruler of thy people."
+      "excerpt": "Thou shalt not revile the gods, nor curse the ruler of thy people.",
+      "readingContext": {
+        "type": "procedural-study",
+        "relatedPassages": []
+      }
     },
     {
       "id": "mitzvah-071",
@@ -1311,7 +1644,11 @@
           "answer": "hear"
         }
       ],
-      "excerpt": "Thou shalt not delay to offer the first of thy ripe fruits, and of thy liquors: the firstborn of thy sons shalt thou give unto me."
+      "excerpt": "Thou shalt not delay to offer the first of thy ripe fruits, and of thy liquors: the firstborn of thy sons shalt thou give unto me.",
+      "readingContext": {
+        "type": "procedural-study",
+        "relatedPassages": []
+      }
     },
     {
       "id": "mitzvah-072",
@@ -1330,7 +1667,11 @@
           "answer": "hear"
         }
       ],
-      "excerpt": "And ye shall be holy men unto me: neither shall ye eat any flesh that is torn of beasts in the field; ye shall cast it to the dogs."
+      "excerpt": "And ye shall be holy men unto me: neither shall ye eat any flesh that is torn of beasts in the field; ye shall cast it to the dogs.",
+      "readingContext": {
+        "type": "procedural-study",
+        "relatedPassages": []
+      }
     },
     {
       "id": "mitzvah-073",
@@ -1349,7 +1690,11 @@
           "answer": "hear"
         }
       ],
-      "excerpt": "Thou shalt not raise a false report: put not thine hand with the wicked to be an unrighteous witness."
+      "excerpt": "Thou shalt not raise a false report: put not thine hand with the wicked to be an unrighteous witness.",
+      "readingContext": {
+        "type": "procedural-study",
+        "relatedPassages": []
+      }
     },
     {
       "id": "mitzvah-074",
@@ -1368,7 +1713,11 @@
           "answer": "hear"
         }
       ],
-      "excerpt": "Thou shalt not raise a false report: put not thine hand with the wicked to be an unrighteous witness."
+      "excerpt": "Thou shalt not raise a false report: put not thine hand with the wicked to be an unrighteous witness.",
+      "readingContext": {
+        "type": "procedural-study",
+        "relatedPassages": []
+      }
     },
     {
       "id": "mitzvah-075",
@@ -1387,7 +1736,11 @@
           "answer": "hear"
         }
       ],
-      "excerpt": "Thou shalt not follow a multitude to do evil; neither shalt thou speak in a cause to decline after many to wrest judgment:"
+      "excerpt": "Thou shalt not follow a multitude to do evil; neither shalt thou speak in a cause to decline after many to wrest judgment:",
+      "readingContext": {
+        "type": "procedural-study",
+        "relatedPassages": []
+      }
     },
     {
       "id": "mitzvah-076",
@@ -1406,7 +1759,11 @@
           "answer": "hear"
         }
       ],
-      "excerpt": "Thou shalt not follow a multitude to do evil; neither shalt thou speak in a cause to decline after many to wrest judgment:"
+      "excerpt": "Thou shalt not follow a multitude to do evil; neither shalt thou speak in a cause to decline after many to wrest judgment:",
+      "readingContext": {
+        "type": "procedural-study",
+        "relatedPassages": []
+      }
     },
     {
       "id": "mitzvah-077",
@@ -1425,7 +1782,11 @@
           "answer": "hear"
         }
       ],
-      "excerpt": "Thou shalt not follow a multitude to do evil; neither shalt thou speak in a cause to decline after many to wrest judgment:"
+      "excerpt": "Thou shalt not follow a multitude to do evil; neither shalt thou speak in a cause to decline after many to wrest judgment:",
+      "readingContext": {
+        "type": "procedural-study",
+        "relatedPassages": []
+      }
     },
     {
       "id": "mitzvah-078",
@@ -1444,7 +1805,11 @@
           "answer": "hear"
         }
       ],
-      "excerpt": "If thou see the ass of him that hateth thee lying under his burden, and wouldest forbear to help him, thou shalt surely help with him."
+      "excerpt": "If thou see the ass of him that hateth thee lying under his burden, and wouldest forbear to help him, thou shalt surely help with him.",
+      "readingContext": {
+        "type": "procedural-study",
+        "relatedPassages": []
+      }
     },
     {
       "id": "mitzvah-079",
@@ -1463,7 +1828,11 @@
           "answer": "hear"
         }
       ],
-      "excerpt": "Thou shalt not wrest the judgment of thy poor in his cause."
+      "excerpt": "Thou shalt not wrest the judgment of thy poor in his cause.",
+      "readingContext": {
+        "type": "procedural-study",
+        "relatedPassages": []
+      }
     },
     {
       "id": "mitzvah-080",
@@ -1482,7 +1851,11 @@
           "answer": "hear"
         }
       ],
-      "excerpt": "Keep thee far from a false matter; and the innocent and righteous slay thou not: for I will not justify the wicked."
+      "excerpt": "Keep thee far from a false matter; and the innocent and righteous slay thou not: for I will not justify the wicked.",
+      "readingContext": {
+        "type": "procedural-study",
+        "relatedPassages": []
+      }
     },
     {
       "id": "mitzvah-081",
@@ -1501,7 +1874,11 @@
           "answer": "hear"
         }
       ],
-      "excerpt": "And thou shalt take no gift: for the gift blindeth the wise, and perverteth the words of the righteous."
+      "excerpt": "And thou shalt take no gift: for the gift blindeth the wise, and perverteth the words of the righteous.",
+      "readingContext": {
+        "type": "procedural-study",
+        "relatedPassages": []
+      }
     },
     {
       "id": "mitzvah-082",
@@ -1520,7 +1897,11 @@
           "answer": "hear"
         }
       ],
-      "excerpt": "But the seventh year thou shalt let it rest and lie still; that the poor of thy people may eat: and what they leave the beasts of the field shall eat. In like manner thou shalt deal with thy vineyard, and with thy oliveyard."
+      "excerpt": "But the seventh year thou shalt let it rest and lie still; that the poor of thy people may eat: and what they leave the beasts of the field shall eat. In like manner thou shalt deal with thy vineyard, and with thy oliveyard.",
+      "readingContext": {
+        "type": "procedural-study",
+        "relatedPassages": []
+      }
     },
     {
       "id": "mitzvah-083",
@@ -1539,7 +1920,11 @@
           "answer": "hear"
         }
       ],
-      "excerpt": "Six days thou shalt do thy work, and on the seventh day thou shalt rest: that thine ox and thine ass may rest, and the son of thy handmaid, and the stranger, may be refreshed."
+      "excerpt": "Six days thou shalt do thy work, and on the seventh day thou shalt rest: that thine ox and thine ass may rest, and the son of thy handmaid, and the stranger, may be refreshed.",
+      "readingContext": {
+        "type": "procedural-study",
+        "relatedPassages": []
+      }
     },
     {
       "id": "mitzvah-084",
@@ -1558,7 +1943,11 @@
           "answer": "hear"
         }
       ],
-      "excerpt": "And in all things that I have said unto you be circumspect: and make no mention of the name of other gods, neither let it be heard out of thy mouth."
+      "excerpt": "And in all things that I have said unto you be circumspect: and make no mention of the name of other gods, neither let it be heard out of thy mouth.",
+      "readingContext": {
+        "type": "procedural-study",
+        "relatedPassages": []
+      }
     },
     {
       "id": "mitzvah-085",
@@ -1577,7 +1966,11 @@
           "answer": "hear"
         }
       ],
-      "excerpt": "Three times thou shalt keep a feast unto me in the year."
+      "excerpt": "Three times thou shalt keep a feast unto me in the year.",
+      "readingContext": {
+        "type": "procedural-study",
+        "relatedPassages": []
+      }
     },
     {
       "id": "mitzvah-086",
@@ -1596,7 +1989,11 @@
           "answer": "hear"
         }
       ],
-      "excerpt": "Thou shalt not offer the blood of my sacrifice with leavened bread; neither shall the fat of my sacrifice remain until the morning."
+      "excerpt": "Thou shalt not offer the blood of my sacrifice with leavened bread; neither shall the fat of my sacrifice remain until the morning.",
+      "readingContext": {
+        "type": "procedural-study",
+        "relatedPassages": []
+      }
     },
     {
       "id": "mitzvah-087",
@@ -1615,7 +2012,11 @@
           "answer": "hear"
         }
       ],
-      "excerpt": "Thou shalt not offer the blood of my sacrifice with leavened bread; neither shall the fat of my sacrifice remain until the morning."
+      "excerpt": "Thou shalt not offer the blood of my sacrifice with leavened bread; neither shall the fat of my sacrifice remain until the morning.",
+      "readingContext": {
+        "type": "procedural-study",
+        "relatedPassages": []
+      }
     },
     {
       "id": "mitzvah-088",
@@ -1634,7 +2035,11 @@
           "answer": "hear"
         }
       ],
-      "excerpt": "The first of the firstfruits of thy land thou shalt bring into the house of the LORD thy God. Thou shalt not seethe a kid in his mother’s milk."
+      "excerpt": "The first of the firstfruits of thy land thou shalt bring into the house of the LORD thy God. Thou shalt not seethe a kid in his mother’s milk.",
+      "readingContext": {
+        "type": "procedural-study",
+        "relatedPassages": []
+      }
     },
     {
       "id": "mitzvah-089",
@@ -1653,7 +2058,11 @@
           "answer": "hear"
         }
       ],
-      "excerpt": "The first of the firstfruits of thy land thou shalt bring into the house of the LORD thy God. Thou shalt not seethe a kid in his mother’s milk."
+      "excerpt": "The first of the firstfruits of thy land thou shalt bring into the house of the LORD thy God. Thou shalt not seethe a kid in his mother’s milk.",
+      "readingContext": {
+        "type": "procedural-study",
+        "relatedPassages": []
+      }
     },
     {
       "id": "mitzvah-090",
@@ -1672,7 +2081,11 @@
           "answer": "hear"
         }
       ],
-      "excerpt": "And ye shall serve the LORD your God, and he shall bless thy bread, and thy water; and I will take sickness away from the midst of thee."
+      "excerpt": "And ye shall serve the LORD your God, and he shall bless thy bread, and thy water; and I will take sickness away from the midst of thee.",
+      "readingContext": {
+        "type": "procedural-study",
+        "relatedPassages": []
+      }
     },
     {
       "id": "mitzvah-091",
@@ -1691,7 +2104,11 @@
           "answer": "hear"
         }
       ],
-      "excerpt": "They shall not dwell in thy land, lest they make thee sin against me: for if thou serve their gods, it will surely be a snare unto thee."
+      "excerpt": "They shall not dwell in thy land, lest they make thee sin against me: for if thou serve their gods, it will surely be a snare unto thee.",
+      "readingContext": {
+        "type": "procedural-study",
+        "relatedPassages": []
+      }
     },
     {
       "id": "mitzvah-092",
@@ -1710,7 +2127,11 @@
           "answer": "hear"
         }
       ],
-      "excerpt": "And let them make me a sanctuary; that I may dwell among them."
+      "excerpt": "And let them make me a sanctuary; that I may dwell among them.",
+      "readingContext": {
+        "type": "procedural-study",
+        "relatedPassages": []
+      }
     },
     {
       "id": "mitzvah-093",
@@ -1729,7 +2150,11 @@
           "answer": "hear"
         }
       ],
-      "excerpt": "The staves shall be in the rings of the ark: they shall not be taken from it."
+      "excerpt": "The staves shall be in the rings of the ark: they shall not be taken from it.",
+      "readingContext": {
+        "type": "procedural-study",
+        "relatedPassages": []
+      }
     },
     {
       "id": "mitzvah-094",
@@ -1748,7 +2173,11 @@
           "answer": "hear"
         }
       ],
-      "excerpt": "And thou shalt set upon the table shewbread before me alway."
+      "excerpt": "And thou shalt set upon the table shewbread before me alway.",
+      "readingContext": {
+        "type": "procedural-study",
+        "relatedPassages": []
+      }
     },
     {
       "id": "mitzvah-095",
@@ -1767,7 +2196,11 @@
           "answer": "hear"
         }
       ],
-      "excerpt": "In the tabernacle of the congregation without the vail, which is before the testimony, Aaron and his sons shall order it from evening to morning before the LORD : it shall be a statute for ever unto their generations on the behalf of the children of Israel."
+      "excerpt": "In the tabernacle of the congregation without the vail, which is before the testimony, Aaron and his sons shall order it from evening to morning before the LORD : it shall be a statute for ever unto their generations on the behalf of the children of Israel.",
+      "readingContext": {
+        "type": "procedural-study",
+        "relatedPassages": []
+      }
     },
     {
       "id": "mitzvah-096",
@@ -1786,7 +2219,11 @@
           "answer": "hear"
         }
       ],
-      "excerpt": "And thou shalt make holy garments for Aaron thy brother for glory and for beauty."
+      "excerpt": "And thou shalt make holy garments for Aaron thy brother for glory and for beauty.",
+      "readingContext": {
+        "type": "procedural-study",
+        "relatedPassages": []
+      }
     },
     {
       "id": "mitzvah-097",
@@ -1805,7 +2242,11 @@
           "answer": "hear"
         }
       ],
-      "excerpt": "And they shall bind the breastplate by the rings thereof unto the rings of the ephod with a lace of blue, that it may be above the curious girdle of the ephod, and that the breastplate be not loosed from the ephod."
+      "excerpt": "And they shall bind the breastplate by the rings thereof unto the rings of the ephod with a lace of blue, that it may be above the curious girdle of the ephod, and that the breastplate be not loosed from the ephod.",
+      "readingContext": {
+        "type": "procedural-study",
+        "relatedPassages": []
+      }
     },
     {
       "id": "mitzvah-098",
@@ -1824,7 +2265,11 @@
           "answer": "hear"
         }
       ],
-      "excerpt": "And there shall be an hole in the top of it, in the midst thereof: it shall have a binding of woven work round about the hole of it, as it were the hole of an habergeon, that it be not rent."
+      "excerpt": "And there shall be an hole in the top of it, in the midst thereof: it shall have a binding of woven work round about the hole of it, as it were the hole of an habergeon, that it be not rent.",
+      "readingContext": {
+        "type": "procedural-study",
+        "relatedPassages": []
+      }
     },
     {
       "id": "mitzvah-099",
@@ -1843,7 +2288,11 @@
           "answer": "hear"
         }
       ],
-      "excerpt": "And they shall eat those things wherewith the atonement was made, to consecrate and to sanctify them: but a stranger shall not eat thereof , because they are holy."
+      "excerpt": "And they shall eat those things wherewith the atonement was made, to consecrate and to sanctify them: but a stranger shall not eat thereof , because they are holy.",
+      "readingContext": {
+        "type": "procedural-study",
+        "relatedPassages": []
+      }
     },
     {
       "id": "mitzvah-100",
@@ -1862,7 +2311,11 @@
           "answer": "hear"
         }
       ],
-      "excerpt": "And they shall eat those things wherewith the atonement was made, to consecrate and to sanctify them: but a stranger shall not eat thereof , because they are holy."
+      "excerpt": "And they shall eat those things wherewith the atonement was made, to consecrate and to sanctify them: but a stranger shall not eat thereof , because they are holy.",
+      "readingContext": {
+        "type": "procedural-study",
+        "relatedPassages": []
+      }
     },
     {
       "id": "mitzvah-101",
@@ -1881,7 +2334,11 @@
           "answer": "hear"
         }
       ],
-      "excerpt": "And Aaron shall burn thereon sweet incense every morning: when he dresseth the lamps, he shall burn incense upon it."
+      "excerpt": "And Aaron shall burn thereon sweet incense every morning: when he dresseth the lamps, he shall burn incense upon it.",
+      "readingContext": {
+        "type": "procedural-study",
+        "relatedPassages": []
+      }
     },
     {
       "id": "mitzvah-102",
@@ -1900,7 +2357,11 @@
           "answer": "hear"
         }
       ],
-      "excerpt": "Ye shall offer no strange incense thereon, nor burnt sacrifice, nor meat offering; neither shall ye pour drink offering thereon."
+      "excerpt": "Ye shall offer no strange incense thereon, nor burnt sacrifice, nor meat offering; neither shall ye pour drink offering thereon.",
+      "readingContext": {
+        "type": "procedural-study",
+        "relatedPassages": []
+      }
     },
     {
       "id": "mitzvah-103",
@@ -1919,7 +2380,11 @@
           "answer": "hear"
         }
       ],
-      "excerpt": "This they shall give, every one that passeth among them that are numbered, half a shekel after the shekel of the sanctuary: (a shekel is twenty gerahs:) an half shekel shall be the offering of the LORD ."
+      "excerpt": "This they shall give, every one that passeth among them that are numbered, half a shekel after the shekel of the sanctuary: (a shekel is twenty gerahs:) an half shekel shall be the offering of the LORD .",
+      "readingContext": {
+        "type": "procedural-study",
+        "relatedPassages": []
+      }
     },
     {
       "id": "mitzvah-104",
@@ -1938,7 +2403,11 @@
           "answer": "hear"
         }
       ],
-      "excerpt": "For Aaron and his sons shall wash their hands and their feet thereat:"
+      "excerpt": "For Aaron and his sons shall wash their hands and their feet thereat:",
+      "readingContext": {
+        "type": "procedural-study",
+        "relatedPassages": []
+      }
     },
     {
       "id": "mitzvah-105",
@@ -1957,7 +2426,11 @@
           "answer": "hear"
         }
       ],
-      "excerpt": "And thou shalt speak unto the children of Israel, saying, This shall be an holy anointing oil unto me throughout your generations."
+      "excerpt": "And thou shalt speak unto the children of Israel, saying, This shall be an holy anointing oil unto me throughout your generations.",
+      "readingContext": {
+        "type": "procedural-study",
+        "relatedPassages": []
+      }
     },
     {
       "id": "mitzvah-106",
@@ -1976,7 +2449,11 @@
           "answer": "hear"
         }
       ],
-      "excerpt": "Upon man’s flesh shall it not be poured, neither shall ye make any other like it, after the composition of it: it is holy, and it shall be holy unto you."
+      "excerpt": "Upon man’s flesh shall it not be poured, neither shall ye make any other like it, after the composition of it: it is holy, and it shall be holy unto you.",
+      "readingContext": {
+        "type": "procedural-study",
+        "relatedPassages": []
+      }
     },
     {
       "id": "mitzvah-107",
@@ -1995,7 +2472,11 @@
           "answer": "hear"
         }
       ],
-      "excerpt": "Upon man’s flesh shall it not be poured, neither shall ye make any other like it, after the composition of it: it is holy, and it shall be holy unto you."
+      "excerpt": "Upon man’s flesh shall it not be poured, neither shall ye make any other like it, after the composition of it: it is holy, and it shall be holy unto you.",
+      "readingContext": {
+        "type": "procedural-study",
+        "relatedPassages": []
+      }
     },
     {
       "id": "mitzvah-108",
@@ -2014,7 +2495,11 @@
           "answer": "hear"
         }
       ],
-      "excerpt": "And as for the perfume which thou shalt make, ye shall not make to yourselves according to the composition thereof: it shall be unto thee holy for the LORD ."
+      "excerpt": "And as for the perfume which thou shalt make, ye shall not make to yourselves according to the composition thereof: it shall be unto thee holy for the LORD .",
+      "readingContext": {
+        "type": "procedural-study",
+        "relatedPassages": []
+      }
     },
     {
       "id": "mitzvah-109",
@@ -2033,7 +2518,11 @@
           "answer": "hear"
         }
       ],
-      "excerpt": "Six days thou shalt work, but on the seventh day thou shalt rest: in earing time and in harvest thou shalt rest."
+      "excerpt": "Six days thou shalt work, but on the seventh day thou shalt rest: in earing time and in harvest thou shalt rest.",
+      "readingContext": {
+        "type": "procedural-study",
+        "relatedPassages": []
+      }
     },
     {
       "id": "mitzvah-110",
@@ -2052,7 +2541,11 @@
           "answer": "hear"
         }
       ],
-      "excerpt": "The first of the firstfruits of thy land thou shalt bring unto the house of the LORD thy God. Thou shalt not seethe a kid in his mother’s milk."
+      "excerpt": "The first of the firstfruits of thy land thou shalt bring unto the house of the LORD thy God. Thou shalt not seethe a kid in his mother’s milk.",
+      "readingContext": {
+        "type": "procedural-study",
+        "relatedPassages": []
+      }
     },
     {
       "id": "mitzvah-111",
@@ -2071,7 +2564,11 @@
           "answer": "hear"
         }
       ],
-      "excerpt": "Ye shall kindle no fire throughout your habitations upon the sabbath day."
+      "excerpt": "Ye shall kindle no fire throughout your habitations upon the sabbath day.",
+      "readingContext": {
+        "type": "procedural-study",
+        "relatedPassages": []
+      }
     }
   ]
 }

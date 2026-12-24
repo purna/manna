@@ -1,6 +1,22 @@
 /* -------------------------------- loop ------------------------------- */
 
 let lastGridCheck = 0;
+function advanceFieldFrame(dt){
+  if (state.mode === 'playing'){
+    // At fast pace use the existing normal simulation steps, never skip days
+    // or advance a second step after a decision/raid has stopped the clock.
+    let remaining=dt;
+    while(remaining>0.00001 && state.mode==='playing' && !campPlanningPaused() && !musterState){
+      const step=Math.min(remaining,.2/Math.max(1,state.speed));
+      update(step);remaining-=step;
+      if(state.mode!=='playing'||state.raidAlarm||raiders.length)break;
+      if(state.speed>4&&(state.health<=35||state.hunger<=25||state.hydration<=25||(state.duskDone&&!state.campFed))){
+        setSpeed(1);say(t('Fast pace returned to normal because the camp needs attention.'));break;
+      }
+    }
+  }
+}
+
 function frame(ts){
   syncScreenWake();
   const dt = Math.min(0.05, (ts - last) / 1000 || 0);
@@ -13,7 +29,7 @@ function frame(ts){
   }
   // Camp life only advances while the field is played: every UI panel
   // (camp, muster, report, pause, map …) freezes the world behind it.
-  if (state.mode === 'playing') update(dt);
+  advanceFieldFrame(dt);
   // Map panels freeze the world; selection, hover, opening and resizing
   // already redraw the static chart. Avoid repainting a full atlas every frame.
   draw(dt);
@@ -104,17 +120,33 @@ function boot(){
       }).catch(()=>{});
     }else{
       let hadController=!!navigator.serviceWorker.controller,accepted=false,reloading=false;
-      const reload=()=>{if(reloading)return;reloading=true;saveGame();location.reload()};
+      // Preserve the real campaign before accepting an updated worker. Menu,
+      // trial and unresolved tactical battle must not replace the valid save.
+      const checkpoint=async()=>{
+        if(['menu','end'].includes(state.mode)||state.trial||(state.mode==='siege'&&state.activeDefenseBattle))return true;
+        if(typeof navigator.locks?.request==='function'){
+          try{return await navigator.locks.request('manna-iso-save',()=>writeSaveData(savePayload()));}catch{return false;}
+        }
+        return writeSaveData(savePayload());
+      };
+      const reload=async()=>{if(reloading)return;reloading=true;if(!accepted&&!(await checkpoint())){reloading=false;return;}location.reload()};
       navigator.serviceWorker.addEventListener('controllerchange',()=>{
         if(hadController||accepted)reload();
         hadController=true; // first offline install does not interrupt play
       });
       navigator.serviceWorker.register('sw.js',{scope:'./'}).then(reg=>{
-        const announce=()=>{if(reg.waiting&&navigator.serviceWorker.controller){const box=$('swUpdate');if(box)box.hidden=false;}};
-        announce();
-        reg.addEventListener('updatefound',()=>{const w=reg.installing;w?.addEventListener('statechange',()=>{if(w.state==='installed')announce()})});
-        window.__acceptSwUpdate=()=>{
+        const announce=()=>{if(!accepted&&reg.waiting&&navigator.serviceWorker.controller){const box=$('swUpdate');if(box)box.hidden=false;}};
+        const observe=()=>{const w=reg.installing;w?.addEventListener('statechange',()=>{if(w.state==='installed'){announce();setTimeout(announce,250);}})};
+        announce();observe();
+        reg.addEventListener('updatefound',observe);
+        // Some browsers notify the installed state before exposing reg.waiting.
+        // Recheck after focus/reconnect and periodically while this page is open.
+        window.addEventListener('focus',announce);document.addEventListener('visibilitychange',announce);
+        setInterval(announce,2000);
+        window.__acceptSwUpdate=async()=>{
           if(accepted||!reg.waiting)return;accepted=true;
+          if(!(await checkpoint())){accepted=false;announce();return;}
+          if(!reg.waiting){accepted=false;return;}
           const box=$('swUpdate');if(box){box.hidden=true;box.dataset.reloading='true';}
           reg.waiting.postMessage('SKIP_WAITING');
           setTimeout(()=>{if(reg.waiting){reg.waiting.postMessage('SKIP_WAITING');accepted=false;announce();}},1800);

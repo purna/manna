@@ -1,6 +1,6 @@
 # MANNA v8 — Game source
 
-This is the active 0.8.0 development source, created from the v7 (0.7.0) baseline on 23 December 2026. The milestone is underway, not accepted or published. See the [root README](../README.md) for game status, build instructions, play links and remaining work.
+This is the active 0.8.0 development source, created from the v7 (0.7.0) baseline on 23 December 2026. The local implementation milestone is complete; the release candidate is verified locally, not yet independently accepted or published. See the [root README](../README.md) for game status, build instructions, play links and remaining work.
 
 - [Play MANNA](https://purna.github.io/manna/)
 - [GitHub repository](https://github.com/purna/manna)

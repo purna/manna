@@ -4,7 +4,7 @@ v8 inherits the same model pack in the main camp and tactical scenes. Early targ
 
 ## Current v8 milestone (23 December 2026)
 
-Status: started; implementation, review and local verification are ongoing. The copied 0.7.0 mechanics are the baseline, not newly completed 0.8.0 features.
+Status: local implementation complete and release candidate regression-tested on 24 December 2026; independent content and real-device review remain outstanding. The copied 0.7.0 mechanics are the baseline, not newly completed 0.8.0 features.
 
 | Workstream | Status | Exit evidence |
 |---|---|---|

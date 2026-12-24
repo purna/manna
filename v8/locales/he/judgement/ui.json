@@ -537,5 +537,20 @@
   "Cap the Beating at Forty Stripes": "הגבילו את ההלקאה לארבעים מלקות",
   "Petition {n} of {total} awaits.": "פנייה {n} מתוך {total} ממתינה.",
   "An officer proposes sending a man on campaign duty during the first year of his marriage. Witnesses establish that he married eleven months ago.": "מפקד מציע לשלוח אדם למילוי תפקיד צבאי בשנה הראשונה לנישואיו. העדים מעידים כי נישא לפני אחד עשר חודשים.",
-  "{hint} (−{n} Standing, ×{mult} reward)": "{hint} (מעמד −{n}, גמול ×{mult})"
+  "{hint} (−{n} Standing, ×{mult} reward)": "{hint} (מעמד −{n}, גמול ×{mult})",
+  "Scripture study, not a camp ruling": "לימוד כתובים, לא פסק דין במחנה",
+  "This exercise practises finding the cited text or hearing evidence. It does not establish that this law applies to the present camp, nor impose its biblical penalty.": "תרגיל זה מתרגל איתור פסוק או שמיעת ראיות. אין הוא קובע שהחוק חל במחנה הנוכחי ואינו מטיל את עונשו המקראי.",
+  "Related passage context (reading guide, not a verdict)": "הקשר של קטע קשור (מדריך קריאה, לא פסק דין)",
+  "Land or settlement condition": "תנאי הארץ או ההתיישבות",
+  "Sanctuary service": "עבודת המקדש",
+  "Named role or office": "תפקיד או משרה מסוימים",
+  "Conditional exception": "חריג מותנה",
+  "Recurring observance": "מועד או מצווה חוזרים",
+  "Wilderness camp practice": "נוהג במחנה המדבר",
+  "One-off instruction": "הוראה חד-פעמית",
+  "Kingship condition": "תנאי המלוכה",
+  "Situation-specific instruction": "הוראה למצב מסוים",
+  "Historical study only": "לימוד היסטורי בלבד",
+  "Read the controlling verses": "קראו את הפסוקים הנוגעים לעניין",
+  "Applicability has not been individually assessed. Read the whole passage before drawing a conclusion.": "תחולת הדין לא נבדקה בנפרד. קראו את הקטע כולו לפני הסקת מסקנה."
 }

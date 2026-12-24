@@ -209,6 +209,7 @@
 [data-w="p-question"]::before,[data-w="p-hint-btn"]::before{color:var(--cgw-gold)}
 .cgw-opt .cgw-letter{display:grid;place-items:center;min-width:1.65em;height:1.65em;border-radius:50%;border:1px solid currentColor;background:rgba(232,184,74,.15);font-size:.9em;line-height:1}
 .cgw-opt.is-correct .cgw-letter{color:var(--cgw-sage)}.cgw-opt.is-wrong .cgw-letter{color:var(--cgw-red)}
+.cgw-reading-context[hidden]{display:none}.cgw-reading-context{overflow-wrap:anywhere}.cgw-reading-context a{color:var(--cgw-gold);text-decoration:underline}.cgw-reading-context .cg-context-chip{display:inline-block;padding:.15em .4em;border:1px solid var(--cgw-line);border-radius:7px;margin:.1em}.cgw-context-ref{display:inline-block;margin-inline-start:.4em}
 .cgw-timer{font-variant-numeric:tabular-nums}
 @media(max-width:450px){.cgw-rail span::before{display:none}}
 `;
@@ -242,6 +243,7 @@
     <p class="cgw-small cgw-muted is-hidden" data-w="p-language-note">Spanish narrative unavailable for this saved case.</p>
     <p class="cgw-small cgw-muted" data-w="p-witness" style="margin:2px 0"></p>
     <div class="cgw-petition"><p data-w="p-petition" style="margin:0"></p><p class="cgw-small cgw-muted" data-w="p-evidence2" style="margin:4px 0 0"></p></div>
+    <details class="cgw-disclosure cgw-reading-context" data-w="p-reading-context" hidden></details>
     <div class="cgw-pressure is-hidden" data-w="p-pressure"></div>
     <div class="cgw-hint is-hidden" data-w="p-hint"></div>
     <div class="cgw-row is-hidden" data-w="p-tools" style="margin:5px 0">
@@ -357,6 +359,7 @@
     }
     CG.Locale?.onChange(() => {
       if ($('p-register')?.open) renderRegister?.();
+      if($('p-reading-context')?.dataset.caseId) CG.Locale?.renderLawContext($('p-reading-context'),{templateId:$('p-reading-context').dataset.caseId});
       localize();
     });
     localize();
@@ -526,6 +529,7 @@
         $('p-petition').textContent = caseReading(c, c.petition);
         $('p-question').textContent = translate(c.question || 'What ruling should the elders give?');
         $('p-evidence2').textContent = c.evidence ? 'Evidence note: ' + c.evidence : '';
+        CG.Locale?.renderLawContext($('p-reading-context'),c);
         const pr = $('p-pressure');
         if (c.pressure) { pr.innerHTML = '<strong>A whisper at your ear.</strong> ' + esc(c.pressure.text); pr.classList.remove('is-hidden'); }
         else pr.classList.add('is-hidden');

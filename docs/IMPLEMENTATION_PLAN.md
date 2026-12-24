@@ -1,14 +1,14 @@
 # MANNA — Implementation plan
 
 Updated: 23 December 2026
-Current development source: `v8/` · game version **0.8.0 (in progress)** · flat Pages output: `dist/`.
+Current development source: `v8/` · game version **0.8.0 (local release candidate)** · flat Pages output: `dist/`.
 Design authority: [Source of Truth](SOURCE_OF_TRUTH.md); current verification: [Testing guide](../v8/TESTING.md).
 
 **Release sequencing:** see the [final roadmap to 1.0 Beta](MANNA_BETA_ROADMAP.md) for milestone scope, acceptance criteria, audio/branding and public release tasks. This plan retains the detailed engineering record.
 
 ## Current position
 
-The owner created v8 from the 0.7.0 baseline on 23 December 2026 and approved starting the 0.8 milestone. All new implementation belongs in v8. The active [0.8 acceptance plan](MANNA_0_8_ACCEPTANCE.md) supersedes outdated task status below; inherited evidence is retained as a baseline, not proof of a completed 0.8 release.
+The owner created v8 from the 0.7.0 baseline on 23 December 2026 and approved starting the 0.8 milestone. All new implementation belongs in v8. The active [0.8 acceptance plan](MANNA_0_8_ACCEPTANCE.md) supersedes outdated task status below; the [release report](MANNA_0_8_RELEASE_REPORT.md) records the completed local implementation checks and outstanding external acceptance.
 
 The complete 40-year story sequence and core settlement loop are implemented. The game has an internally consistent, story-gated opening, functional daily crew management, judgement, migration, seasonal and tactical systems, bilingual narrative decisions and an illustrated journey map. The latest local build has expanded 5×5 visible terrain and a Journey objective checklist. The remaining work is **balance, hands-on gameplay quality, fuller geographical and educational coverage, and release verification**, not another rebuild of the campaign engine.
 

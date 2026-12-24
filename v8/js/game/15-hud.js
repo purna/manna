@@ -50,7 +50,7 @@ function updateHud(force){
 
   const {sabbath,sixth}=musterDayInfo();
   const quota = sixth ? dailyQuota()*2 : dailyQuota();
-  const foodHudLabel = $('hudManna').parentElement.querySelector('span[data-i18n]');
+  const foodHudLabel = $('hudManna').closest('.hud-mana-count')?.querySelector('span[data-i18n]');
   if(foodHudLabel){foodHudLabel.dataset.i18n=mannaEnabled()?'MANNA:':'PROVISIONS:';foodHudLabel.textContent=t(foodHudLabel.dataset.i18n); }
   const remaining = Math.max(0, Math.ceil((24 - state.hour) / 24 * DAY_LENGTH / Math.max(1, state.speed)));
   $('hudManna').textContent = state.manna;

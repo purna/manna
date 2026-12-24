@@ -713,5 +713,8 @@
   "MANNA is installed.": "MANNA está instalado.",
   "Copy the link below.": "Copia el enlace de abajo.",
   "Install available after loading the game online.": "La instalación estará disponible después de cargar el juego en línea.",
-  "Monthly raid": "Incursión mensual"
+  "Monthly raid": "Incursión mensual",
+  "Journey pace": "Ritmo del viaje",
+  "Faster pace advances the camp and survival together. Decisions and alarms still pause the game. Critical shortages slow fast pace to normal.": "El ritmo rápido acelera el campamento y la supervivencia juntos. Las decisiones y alarmas siguen pausando el juego. La escasez crítica restaura el ritmo normal.",
+  "Fast pace returned to normal because the camp needs attention.": "El ritmo volvió a la normalidad porque el campamento necesita atención."
 }

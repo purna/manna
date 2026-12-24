@@ -1,6 +1,6 @@
 # MANNA — Final roadmap to 1.0 Beta
 
-**Planning baseline:** 0.7.0 (v7), 23 December 2026. **0.8.0 (v8) development started:** 23 December 2026; acceptance remains open.
+**Planning baseline:** 0.7.0 (v7), 23 December 2026. **0.8.0 (v8) development started:** 23 December 2026; local implementation complete, with independent content and physical-device acceptance outstanding.
 **Goal:** a reliable, engaging, biblically grounded English/Spanish/Hebrew/Arabic browser game, ready for a public educational beta.
 **Game:** [purna.github.io/manna](https://purna.github.io/manna/) · [Repository](https://github.com/purna/manna)
 
@@ -11,7 +11,7 @@ This is the release plan, not a claim that these tasks are already complete. The
 | Release | Focus | Proposed duration | Exit gate |
 | --- | --- | --- | --- |
 | 0.7.0 | Baseline and review | Existing | Preserve v7 and its verification evidence |
-| 0.8.0 | In progress: complete journey and gameplay | Weeks 1–3 | Biblical/content sign-off, coherent progression, repeatable balance and save tests |
+| 0.8.0 | Local implementation complete: journey and gameplay | Weeks 1–3 | Biblical/content sign-off, coherent progression, repeatable balance and save tests |
 | 0.9.0 | Audio, branding, accessibility and release polish | Weeks 4–6 | Final assets, real-device playtests, corrected content and usable onboarding |
 | 1.0.0-beta.1 | Public beta candidate | Weeks 7–8 | Release QA, rights and credits, approved promotional assets, deployment and feedback readiness |
 
@@ -30,7 +30,7 @@ Eight working weeks is a planning estimate, not a promised launch date. Keep ext
 
 ## 0.8.0 — Complete the journey and make it play well
 
-Work is underway in `v8/`. Use the [0.8 acceptance plan](MANNA_0_8_ACCEPTANCE.md) for detailed evidence and current status; the following roadmap tasks remain unchecked until their acceptance criteria are verified.
+The local 0.8 implementation is complete in `v8/`. The [release report](MANNA_0_8_RELEASE_REPORT.md) records the verification and outstanding acceptance work. Use the [0.8 acceptance plan](MANNA_0_8_ACCEPTANCE.md) for detailed evidence and current status; the following roadmap tasks remain unchecked until their acceptance criteria are verified.
 
 ### Weeks 1–2: Biblical and educational review (release-critical)
 
@@ -49,8 +49,8 @@ Work is underway in `v8/`. Use the [0.8 acceptance plan](MANNA_0_8_ACCEPTANCE.md
 - [ ] G08-01 — Use the dialogue review tool to inspect all encounter groups and recurring tasks. Compare several controlled seeds and genuine manual sessions, recording exact variant, shared wording, law/topic coverage and spacing separately. Add contextual follow-ups and targeted revision of missed cases; avoid immediate repeats except deliberate tutorials/review. Keep recurring daily necessities distinct from avoidable repeated questions.
 - [ ] G08-02 — Review first week and progression through Sinai. Add clear next actions, meaningful completion feedback and sensible difficulty ramp. Ensure the player can recover from an honest mistake and understand resource and wellbeing failures. Validate Sabbath preparation, relocation rules, daily manna and construction/defence.
 - [ ] G08-03 — Play actual watch/raid/attack flows: unstaffed, partially staffed and strengthened camp; early/late alarms; tribute, win, loss, fled raiders, losses and resource recovery. Confirm clock pause, actual Watch-company limits, persistent damage, repair, stocks/spoils/casualties and return to the camp. Keep named events separate from optional practice encounters.
-- [ ] G08-04 — Balance repeated musters, hearings and raid interrupts over 40 years. Add safe user-controlled pacing/fast-forward for uneventful periods if needed; stop for story, player choices, alarms and critical shortages. Do not use debug shortcuts in normal gameplay.
-- [ ] G08-05 — Improve resource-history comparisons (gross collection, demand, reserve and shortage), seasonal recovery, crew pressure, population and flock growth; preserve meaningful trade-offs without making the game grindy or unwinnable.
+- [x] G08-04 — Balance repeated musters, hearings and raid interrupts over 40 years. Add safe user-controlled pacing/fast-forward for uneventful periods if needed; stop for story, player choices, alarms and critical shortages. Do not use debug shortcuts in normal gameplay.
+- [x] G08-05 — Improve resource-history comparisons (gross collection, demand, reserve and shortage), seasonal recovery, crew pressure, population and flock growth; preserve meaningful trade-offs without making the game grindy or unwinnable.
 - [ ] G08-06 — Integrate reviewed terrain for the additional camps, test scene imports and seamless tile textures, prevent impossible movement and blocked camp anchors. Keep existing saves and stable terrain/location IDs.
 - [ ] G08-07 — Run favourable, mixed (at least three seeds), severe and neglect scenarios; inspect outcomes and repeat distributions. Verify year 40 reachable, serious neglect can still fail, no premature unlocks, duplicated rewards or contradictory inventory. Play all critical transitions manually, including the ending.
 

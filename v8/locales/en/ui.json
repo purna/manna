@@ -713,5 +713,8 @@
   "MANNA is installed.": "MANNA is installed.",
   "Copy the link below.": "Copy the link below.",
   "Install available after loading the game online.": "Install available after loading the game online.",
-  "Monthly raid": "Monthly raid"
+  "Monthly raid": "Monthly raid",
+  "Journey pace": "Journey pace",
+  "Faster pace advances the camp and survival together. Decisions and alarms still pause the game. Critical shortages slow fast pace to normal.": "Faster pace advances the camp and survival together. Decisions and alarms still pause the game. Critical shortages slow fast pace to normal.",
+  "Fast pace returned to normal because the camp needs attention.": "Fast pace returned to normal because the camp needs attention."
 }

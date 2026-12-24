@@ -4,10 +4,12 @@ import path from 'node:path';
 import vm from 'node:vm';
 import {fileURLToPath} from 'node:url';
 
-const dir = fileURLToPath(new URL('../extensions/chrome/dist/',import.meta.url));
+const preview=process.argv.includes('--preview-v9');
+const dir = fileURLToPath(new URL(preview?'../v9/release-preview/chrome/dist/':'../extensions/chrome/dist/',import.meta.url));
 const read = name => fs.readFileSync(path.join(dir,name),'utf8');
 const manifest=JSON.parse(read('manifest.json'));
 assert.equal(manifest.manifest_version,3);
+if(preview){assert.equal(manifest.version,'0.9.0');for(const size of [16,32,48,128])assert.deepEqual(fs.readFileSync(path.join(dir,'icons/icon-'+size+'.png')),fs.readFileSync(path.join(dir,'assets/graphics/brand/icon-'+size+'.png')));}
 assert.ok(/^\d+(\.\d+){1,3}$/.test(manifest.version));
 assert.equal(manifest.permissions,undefined);
 assert.equal(manifest.host_permissions,undefined);

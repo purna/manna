@@ -1,6 +1,9 @@
 /* -------------------------------- loop ------------------------------- */
 
-let lastGridCheck = 0;
+let lastGridCheck = 0, lastSceneDraw = -Infinity, lastDrawMode = null, wasPerfSampling = false;
+function shouldDrawWorld(now,mode,hidden,lastDraw,previousMode,dirty){
+  return !hidden&&(mode==='playing'||mode!==previousMode||dirty||now-lastDraw>=200);
+}
 function advanceFieldFrame(dt){
   if (state.mode === 'playing'){
     // At fast pace use the existing normal simulation steps, never skip days
@@ -19,9 +22,13 @@ function advanceFieldFrame(dt){
 
 function frame(ts){
   syncScreenWake();
-  const dt = Math.min(0.05, (ts - last) / 1000 || 0);
+  const wallDt = Math.max(0,(ts-last)/1000||0);
+  const dt = Math.min(0.05,wallDt);
   last = ts;
-  perfFrame(dt);
+  const sampling=state.mode==='playing'&&!document.hidden;
+  if(sampling&&wasPerfSampling)perfFrame(wallDt);
+  else if(!sampling||!wasPerfSampling){perfFpsAcc=0;perfFpsFrames=0;perfFpsTimer=0;perfLowStreak=0;perfHighStreak=0;}
+  wasPerfSampling=sampling;
   if (state.mode === 'playing' && !campPlanningPaused() && !musterState && ts - lastGridCheck > 700){
     lastGridCheck = ts;
     const pg = playerGridAbs();
@@ -33,7 +40,12 @@ function frame(ts){
   if(typeof MannaAudio!=='undefined'&&MannaAudio)MannaAudio.step(dt);
   // Map panels freeze the world; selection, hover, opening and resizing
   // already redraw the static chart. Avoid repainting a full atlas every frame.
-  draw(dt);
+  // Dialogs already pause the simulation. Repaint the frozen backdrop at
+  // most 5 Hz; immediately redraw on transition, rebuild, or return.
+  // A hidden tab needs no GPU work; resume at the next animation frame.
+  if(shouldDrawWorld(ts,state.mode,document.hidden,lastSceneDraw,lastDrawMode,gridDirty)){
+    draw(dt);lastSceneDraw=ts;lastDrawMode=state.mode;
+  }
   requestAnimationFrame(frame);
 }
 

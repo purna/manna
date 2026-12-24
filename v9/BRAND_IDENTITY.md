@@ -15,7 +15,7 @@ Three alternative vector treatments are saved in `assets/graphics/brand/concepts
 - The app install icon, Apple touch icon and ICO have been regenerated from the source mark. The maskable icon has a dark full-bleed background and safe-area inset for OS cropping.
 - Palette: gold `#E8B84A`, cream `#F0E2C4`, deep brown `#23180F`, darkest `#18100B`, parchment `#F5E8CA`. Use the full two-tone mark against dark brown; use the dark variant on parchment. No added glow required for standalone transparent assets. Wordmark outlines use bundled Cinzel 700 (OFL); subtitle uses Cinzel 600. Body text retains EB Garamond and Noto scripts.
 - Menu and credits use the transparent mark; survival HUD uses the exact tile, so it reads on light parchment. The main menu retains a real accessible heading and translated subtitle. Compact landscape entry uses the wordmark alone if vertical space is limited.
-- Four language landing pages and the landing selector use the new brand. Eight social cards (1200×630 and 1080×1350) retain genuine existing gameplay screenshots with localized copy. The screenshot library and trailers remain unchanged.
+- Four language landing pages and the landing selector use the new brand. Eight social cards (1200×630 and 1080×1350) retain genuine existing gameplay screenshots with localized copy. The screenshot library is unchanged; v9 has rebranded local trailer previews and posters for every language.
 
 ## Reproduction
 
@@ -27,7 +27,7 @@ PLAYWRIGHT_PATH=/Users/nigelmorris/node_modules/playwright node v9/scripts/rende
 (cd v9 && ../node_modules/.bin/vite build)
 PLAYWRIGHT_PATH=/Users/nigelmorris/node_modules/playwright node v9/tests/brand-browser.cjs
 ```
-Use a Python interpreter with fontTools and a local Playwright installation. The source script will stop if the owner's SVG paths change format, rather than silently overwrite the edited mark. The standalone game build includes the new assets; root Pages, installed extension packages and trailer media are not promoted or replaced in this phase. Rebrand trailer end cards later with the final soundtrack and release build.
+Use a Python interpreter with fontTools and a local Playwright installation. The source script will stop if the owner's SVG paths change format, rather than silently overwrite the edited mark. The standalone v9 build includes the new assets and accessible landing pages. The four v9 trailers have owner-mark end cards, with exact original embedded audio streams retained. Root v8 Pages, extension packages and promo files are not promoted or replaced. See [trailer source](promo/source/README.md).
 
 No original music, narration or new sound assets were created or modified during branding.
 

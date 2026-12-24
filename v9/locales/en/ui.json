@@ -741,5 +741,15 @@
   "Narration level": "Narration level",
   "Voice loudness for optional read aloud.": "Voice loudness for optional read aloud.",
   "Audio starts only after you interact. The speaker button mutes every channel. Read aloud lowers music and wind while speaking.": "Audio starts only after you interact. The speaker button mutes every channel. Read aloud lowers music and wind while speaking.",
-  "The current music is a development preview; final soundtrack approval is pending.": "The current music is a development preview; final soundtrack approval is pending."
+  "The current music is a development preview; final soundtrack approval is pending.": "The current music is a development preview; final soundtrack approval is pending.",
+  "Choose English, Spanish, Hebrew or Arabic.": "Choose English, Spanish, Hebrew or Arabic.",
+  "High contrast": "High contrast",
+  "Brighter text and stronger panel edges without changing the terrain.": "Brighter text and stronger panel edges without changing the terrain.",
+  "System": "System",
+  "High": "High",
+  "Reading font": "Reading font",
+  "Choose a simpler font for dialogue, menus and instructions.": "Choose a simpler font for dialogue, menus and instructions.",
+  "Classic": "Classic",
+  "Simple": "Simple",
+  "System follows your device. Full, Quiet or Off override it.": "System follows your device. Full, Quiet or Off override it."
 }

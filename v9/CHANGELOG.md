@@ -728,3 +728,7 @@ v5 uses authored camp tents, market stalls, towers and Tabernacle assets. Raider
 - v9 audio-polish preview: audited existing 13 local audio assets, introduced user-activated separate music/ambience/effect/narration controls, fade and ducking, master mute and background pause. Existing sources and v8 untouched; original track creation and rights clearance pending.
 
 - v9 brand: preserve the owner-edited favicon; original vector concept studies, outlined wordmarks, transparent / app icon exports, mobile menu and localized landing branding, eight updated social cards. See [BRAND_IDENTITY.md](BRAND_IDENTITY.md).
+
+- v9 accessibility: title Settings, contrast and readable-font preferences, OS-aware motion, dialog focus and native keyboard handling, improved mobile input targets. Landing skip navigation and accessible visual trailer transcripts; all four logo-updated trailers retain their exact existing audio streams.
+
+- v9 performance: render-only coarse terrain with dense picking, preserved seam vertices, lightweight low-detail fragment path, frozen-panel redraw pacing and Auto quality hysteresis. Six controlled full campaigns and all 66 actual story UI decisions, six named councils and offline upgrade passed; private bilingual playtest pack and Mac Metal benchmark report added.

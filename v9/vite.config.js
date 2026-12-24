@@ -36,6 +36,13 @@ export default defineConfig({
     writeFileSync('dist/sw.js',readFileSync('dist/sw.js','utf8')
       .replace(/const CACHE = '[^']+';/,`const CACHE = 'manna-iso-${hash}';`)
       .replace('const PRECACHE = [];','const PRECACHE = '+JSON.stringify([...precache].sort())+';'));
+    for (const file of ['landing.html','en.html','es.html','he.html','ar.html','landing.css','landing-gallery.js']) cpSync(file,'dist/'+file);
+    // Promo previews are version-local; no media is generated during builds.
+    mkdirSync('dist/promo',{recursive:true});
+    for(const suffix of ['','-es','-he','-ar'])for(const ext of ['.mp4','-poster.jpg']){
+      const file='manna-promo'+suffix+ext;cpSync('promo/'+file,'dist/promo/'+file);
+    }
+
   } }],
   build: { rollupOptions: { external: id => id.startsWith('https://') } }
 });

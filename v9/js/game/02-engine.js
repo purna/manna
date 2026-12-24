@@ -80,6 +80,8 @@ function screenToWorld(sx, sy){
   _ray.setFromCamera(_nd, CAM);
   let p = null;
   if (groundMeshes.length){
+    // Only the exact dense ground meshes are pickable; the separate low
+    // visual meshes never alter cursor/terrain intersection or constraints.
     const hit = _ray.intersectObjects(groundMeshes, false);
     if (hit.length) p = hit[0].point;
   }

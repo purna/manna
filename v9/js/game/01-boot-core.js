@@ -40,7 +40,7 @@ let mapRouteMode = 'midian';
 /* Performance & animation settings (keep the save from line-weighting the
    governor): motionMode 'full' | 'quiet' | 'off'; perfMode 'auto' | 'on' | 'off';
    perfActive is the auto/forced engage state read by every frame. */
-let motionMode = 'full', perfMode = 'auto', perfActive = false, perfFpsTimer = 0, perfFpsFrames = 0, perfFpsAcc = 0, perfFpsShown = 0, perfLowStreak = 0;
+let motionPreference = 'system', motionMode = 'full', perfMode = 'auto', perfActive = false, perfFpsTimer = 0, perfFpsFrames = 0, perfFpsAcc = 0, perfFpsShown = 0, perfLowStreak = 0, perfHighStreak = 0;
 const DEFAULT_WORLD_SEED = 20261115;
 const CORE = window.MannaCore;
 

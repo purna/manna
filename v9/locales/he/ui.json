@@ -741,5 +741,15 @@
   "Narration level": "עוצמת הקריינות",
   "Voice loudness for optional read aloud.": "עוצמת הקול בהקראה האופציונלית.",
   "Audio starts only after you interact. The speaker button mutes every channel. Read aloud lowers music and wind while speaking.": "השמע מתחיל רק לאחר פעולה. כפתור הרמקול משתיק את כל הערוצים. ההקראה מנמיכה את המוזיקה והרוח.",
-  "The current music is a development preview; final soundtrack approval is pending.": "המוזיקה הנוכחית היא גרסת פיתוח; אישור הפסקול הסופי עדיין ממתין."
+  "The current music is a development preview; final soundtrack approval is pending.": "המוזיקה הנוכחית היא גרסת פיתוח; אישור הפסקול הסופי עדיין ממתין.",
+  "Choose English, Spanish, Hebrew or Arabic.": "בחרו אנגלית, ספרדית, עברית או ערבית.",
+  "High contrast": "ניגודיות גבוהה",
+  "Brighter text and stronger panel edges without changing the terrain.": "טקסט בהיר יותר וגבולות ברורים יותר, בלי לשנות את השטח.",
+  "System": "מערכת",
+  "High": "גבוהה",
+  "Reading font": "גופן לקריאה",
+  "Choose a simpler font for dialogue, menus and instructions.": "בחרו גופן פשוט יותר לדיאלוגים, לתפריטים ולהוראות.",
+  "Classic": "קלאסי",
+  "Simple": "פשוט",
+  "System follows your device. Full, Quiet or Off override it.": "מערכת משתמשת בהגדרות המכשיר. מלא, שקט או כבוי מחליפים אותן."
 }

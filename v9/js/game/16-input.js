@@ -220,7 +220,6 @@ document.addEventListener('keydown', e => {
   if (key !== 'Escape' && e.target.closest?.('#defendOverlay button, #btnPan, #buildBanner button')) return;
   if (state.mode === 'siege' && e.target.closest?.('#siegeOverlay button')) return;
   if (state.mode === 'playing' && key === ' ' && e.target.closest?.('#hudCollapse')) return;
-  if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key)) e.preventDefault();
   // Waiting for a new binding: capture the next key and stop there.
   if (keymapListening){
     if (key !== 'Escape') assignKey(keymapListening, key);
@@ -229,6 +228,13 @@ document.addEventListener('keydown', e => {
     e.preventDefault();
     return;
   }
+  // Native keyboard activation and input editing must not become game shortcuts.
+  if (key !== 'Escape'){
+    const editable=e.target.closest?.('input,select,textarea,[contenteditable="true"]');
+    const control=e.target.closest?.('button,a[href],summary,[role="tab"],[role="button"]');
+    if(e.defaultPrevented||e.isComposing||editable||(control&&(state.mode!=='playing'||key==='Enter'||key===' ')))return;
+  }
+  if (state.mode === 'playing' && ['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key)) e.preventDefault();
   if (key === 'Escape'){
     if (state.mode === 'event') return;
     if (state.mode === 'story-chronicle'){ void handleEventAction('story:close-chronicle'); return; }

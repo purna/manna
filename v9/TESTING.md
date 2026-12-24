@@ -306,3 +306,11 @@ See [release report](../docs/MANNA_0_8_RELEASE_REPORT.md) for completed regressi
 ### v9 audio mix and availability
 
 351 game tests passed; 40 additional Audio settings browser layouts passed in four languages with fake media (no audible output). Existing 1,008 field/panel layout checks still pass. Audio rights inventory and original-music/physical-device limitations: [AUDIO_POLISH.md](AUDIO_POLISH.md).
+
+### v9 accessibility and logo consistency
+
+353 game tests; 56 access settings, 91 brand/landing, 40 audio, 624 field and 384 panel cases passed. Real desktop WebGL opening progression and all five built landing video players passed. See [ACCESSIBILITY.md](ACCESSIBILITY.md). Physical assistive technology/device testing remains outstanding.
+
+### v9 performance and campaign verification
+
+356 game tests passed. See [PERFORMANCE_PLAYTEST.md](PERFORMANCE_PLAYTEST.md) for exact simulated progression vs actual UI coverage, M1 measurements, recovery/offline checks and remaining physical-device/manual campaign limits.

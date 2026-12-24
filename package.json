@@ -9,6 +9,8 @@
     "preview": "vite preview v8",
     "test": "node --test v8/tests/*.test.mjs",
     "build:pages": "node scripts/build-pages.mjs",
+    "build:v9:preview": "node scripts/build-pages.mjs --preview-v9 && node scripts/build-chrome-extension.mjs --preview-v9 && node scripts/build-facebook-game.mjs --preview-v9",
+    "test:v9:preview": "node scripts/test-pages-entry.mjs --preview-v9 && node scripts/test-chrome-extension.mjs --preview-v9 && MANNA_PREVIEW_V9=1 node --test integrations/facebook/instant-platform.test.mjs",
     "test:campaign": "node v8/tests/campaign-fast-forward.cjs",
     "terrain:editor": "node scripts/terrain-editor.mjs",
     "terrain:import": "node scripts/import-terrain-scene.mjs import",

@@ -2,6 +2,7 @@
 
 $('menuBegin').addEventListener('click', startGame);
 $('menuContinue').addEventListener('click', loadGame);
+$('menuSettings').addEventListener('click', openSettings);
 $('pauseTrials').addEventListener('click', openTrials);
 $('trialsClose').addEventListener('click', closeTrials);
 $('trialList').addEventListener('click', e => {
@@ -115,8 +116,8 @@ $('setHaptics').addEventListener('click', () => {
   updateSettingsUI(); saveAppSettings();
   if (state.haptics) haptic(12);
 });
-$('setMotion').addEventListener('click', () => {
-  cycleMotionMode();
+$('setMotion').addEventListener('change', e => {
+  setMotionMode(e.target.value);
   if (state.sfxOn) playSfx('click', 0.2);
 });
 $('setPerf').addEventListener('click', () => {

@@ -741,5 +741,15 @@
   "Narration level": "Volumen de narración",
   "Voice loudness for optional read aloud.": "Volumen de la voz de lectura opcional.",
   "Audio starts only after you interact. The speaker button mutes every channel. Read aloud lowers music and wind while speaking.": "El audio empieza al interactuar. El altavoz silencia todos los canales. La lectura reduce la música y el viento mientras habla.",
-  "The current music is a development preview; final soundtrack approval is pending.": "La música actual es una versión de desarrollo; queda pendiente aprobar la banda sonora definitiva."
+  "The current music is a development preview; final soundtrack approval is pending.": "La música actual es una versión de desarrollo; queda pendiente aprobar la banda sonora definitiva.",
+  "Choose English, Spanish, Hebrew or Arabic.": "Elige inglés, español, hebreo o árabe.",
+  "High contrast": "Alto contraste",
+  "Brighter text and stronger panel edges without changing the terrain.": "Texto más brillante y bordes más definidos sin cambiar el terreno.",
+  "System": "Sistema",
+  "High": "Alto",
+  "Reading font": "Fuente de lectura",
+  "Choose a simpler font for dialogue, menus and instructions.": "Elige una fuente más sencilla para diálogos, menús e instrucciones.",
+  "Classic": "Clásica",
+  "Simple": "Sencilla",
+  "System follows your device. Full, Quiet or Off override it.": "Sistema sigue tu dispositivo. Completo, Suave o Desactivado lo sustituyen."
 }

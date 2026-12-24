@@ -6,10 +6,17 @@
   const slides=[...track.querySelectorAll('.gallery-slide')];
   const dots=[...gallery.querySelectorAll('[data-slide]')];
   const count=gallery.querySelector('.gallery-count');
-  let active=0, timer=0;
+  let active=-1, timer=0;
   const rtl=()=>getComputedStyle(track).direction==='rtl';
   function mark(index){
+   if(active===index)return;
+   const focused=document.activeElement;
+   if(active>=0&&slides[active]?.contains(focused)&&active!==index)track.focus({preventScroll:true});
    active=index;
+   slides.forEach((slide,i)=>{
+    slide.setAttribute('aria-hidden',String(i!==index));
+    slide.querySelectorAll('a[href]').forEach(a=>a.tabIndex=i===index?0:-1);
+   });
    count.textContent=(index+1)+' / '+slides.length;
    dots.forEach((dot,i)=>i===index?dot.setAttribute('aria-current','true'):dot.removeAttribute('aria-current'));
   }

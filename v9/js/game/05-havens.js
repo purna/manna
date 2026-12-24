@@ -431,8 +431,9 @@ function loadAppSettings(){
     if (typeof saved.haptics === 'boolean') state.haptics = saved.haptics;
     if (typeof saved.reducedMotion === 'boolean') state.reducedMotion = saved.reducedMotion;
     if (typeof saved.muted === 'boolean') state.muted = saved.muted;
-    if (saved.motionMode === 'full' || saved.motionMode === 'quiet' || saved.motionMode === 'off') motionMode = saved.motionMode;
-    else if (typeof saved.reducedMotion === 'boolean') motionMode = saved.reducedMotion ? 'quiet' : 'full';
+    if (['system','full','quiet','off'].includes(saved.motionPreference)) motionPreference = saved.motionPreference;
+    else if (['full','quiet','off'].includes(saved.motionMode)) motionPreference = saved.motionMode;
+    else if (typeof saved.reducedMotion === 'boolean') motionPreference = saved.reducedMotion ? 'quiet' : 'full';
     if (saved.perfMode === 'auto' || saved.perfMode === 'on' || saved.perfMode === 'off') perfMode = saved.perfMode;
   } catch (_) {}
   // legacy flag kept in sync for old checks; state.reducedMotion = quiet or off
@@ -449,7 +450,7 @@ function saveAppSettings(){
     localStorage.setItem(SETTINGS_KEY, JSON.stringify({
       music:state.musicOn, sfx:state.sfxOn, haptics:state.haptics,
       audioMix:typeof MannaAudio!=='undefined'&&MannaAudio?MannaAudio.preferences():undefined,
-      reducedMotion:state.reducedMotion, motionMode, perfMode, muted:state.muted,
+      reducedMotion:state.reducedMotion, motionMode, motionPreference, perfMode, muted:state.muted,
       mapRouteMode, journeyTouchMode:typeof journeyTouchMode==='undefined'?'tap':journeyTouchMode
     }));
   } catch (_) {}
@@ -460,6 +461,7 @@ function setMapRouteMode(value){
   saveAppSettings();
 }
 function applyReducedMotion(){
+  motionMode = motionPreference === 'system' ? (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'quiet' : 'full') : motionPreference;
   state.reducedMotion = motionMode !== 'full';
   document.body.classList.toggle('reduced-motion', state.reducedMotion);
   document.body.classList.toggle('animations-off', motionMode === 'off');
@@ -468,6 +470,7 @@ function applyPerfMode(){
   const pr = perfActive ? 1 : Math.min(2, window.devicePixelRatio || 1);
   if (perfActive !== !!R3._perfOn){ R3._perfOn = perfActive; R3.setPixelRatio(pr); }
   resize(); // rebuilds both canvases at the right resolution
+  if(typeof applyTerrainDetail==='function')applyTerrainDetail(perfActive);
   sunL.castShadow = !perfActive;
   sunL.shadow.mapSize.set(perfActive ? 512 : 2048, perfActive ? 512 : 2048);
   if (sunL.shadow.map) { sunL.shadow.map.dispose(); sunL.shadow.map = null; }
@@ -476,13 +479,20 @@ function applyPerfMode(){
   updateSettingsUI();
 }
 function setMotionMode(mode){
-  motionMode = mode; applyReducedMotion(); saveAppSettings(); updateSettingsUI();
+  motionPreference = ['system','full','quiet','off'].includes(mode) ? mode : 'system'; applyReducedMotion(); saveAppSettings(); updateSettingsUI();
 }
 function cycleMotionMode(){ setMotionMode(motionMode === 'full' ? 'quiet' : motionMode === 'quiet' ? 'off' : 'full'); }
 function cyclePerfMode(){
   perfMode = perfMode === 'auto' ? 'on' : perfMode === 'on' ? 'off' : 'auto';
   if (perfMode !== 'auto') perfActive = perfMode === 'on';
-  perfLowStreak = 0; applyPerfMode(); saveAppSettings();
+  perfLowStreak = perfHighStreak = 0; applyPerfMode(); saveAppSettings();
+}
+/* Auto engages after two slow samples but restores expensive effects only
+   after ten consecutive strong samples. Avoid toggling every other second
+   on borderline hardware; manual On/Off remains immediate. */
+function performanceQualityStep(active,fps,low=0,high=0){
+  if(!active){low=fps<24?low+1:0;return low>=2?{active:true,low:0,high:0}:{active:false,low,high:0};}
+  high=fps>=45?high+1:0;return high>=10?{active:false,low:0,high:0}:{active:true,low:0,high};
 }
 function perfFrame(dt){
   perfFpsAcc += dt; perfFpsFrames++; perfFpsTimer += dt;
@@ -496,10 +506,12 @@ function perfFrame(dt){
       fpsEl.style.color = perfFpsShown < 24 ? '#f87171' : perfActive ? '#f6c453' : '#f6e9d0';
     }
     if (perfMode === 'auto'){
-      const low = perfFpsShown < 24;
-      perfLowStreak = low ? perfLowStreak + 1 : 0;
-      if (!perfActive && perfLowStreak >= 2){ perfActive = true; applyPerfMode(); say(t('High performance on — keeping the frame rate smooth.')); }
-      else if (perfActive && perfFpsShown > 34 && perfLowStreak === 0){ perfActive = false; applyPerfMode(); }
+      const decision=performanceQualityStep(perfActive,perfFpsShown,perfLowStreak,perfHighStreak);
+      perfLowStreak=decision.low;perfHighStreak=decision.high;
+      if(perfActive!==decision.active){
+        perfActive=decision.active;applyPerfMode();
+        if(perfActive)say(t('High performance on — keeping the frame rate smooth.'));
+      }
     }
   }
 }
@@ -514,17 +526,17 @@ function updateSettingsUI(){
     ['setMusic', state.musicOn ? 'On' : 'Off'],
     ['setSfx', state.sfxOn !== false ? 'On' : 'Off'],
     ['setHaptics', state.haptics ? 'On' : 'Off'],
-    ['setMotion', motionMode === 'full' ? 'Full' : motionMode === 'quiet' ? 'Quiet' : 'Off'],
     ['setPerf', perfMode === 'auto' ? (perfActive ? 'Auto · on' : 'Auto') : perfMode === 'on' ? 'On' : 'Off'],
   ];
   for (const [id, label] of pairs){
     const el = $(id);
-    if (el) el.textContent = t(label);
+    if (el) { el.textContent = t(label); if (['setMusic','setSfx','setHaptics'].includes(id)) el.setAttribute('aria-pressed',String(label==='On')); }
   }
   for (const id of ['setLang']) {
     const language = $(id);
     if (language) language.value = I18N.locale;
   }
+  const motion=$('setMotion');if(motion)motion.value=motionPreference;
   const touch=$('setJourneyTouchMode');if(touch&&typeof journeyTouchMode!=='undefined')touch.value=journeyTouchMode;
   const pace=$('setGamePace');if(pace)pace.value=String(state.speed);
   const route = $('setRouteMode');

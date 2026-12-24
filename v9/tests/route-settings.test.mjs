@@ -14,13 +14,13 @@ function settingsFixture(saved){
   const nodes=new Map();
   const state={musicOn:true,sfxOn:true,haptics:true,reducedMotion:false,muted:false};
   const ctx=vm.createContext({state,t:s=>s,I18N:{locale:'en'},localStorage:{getItem:k=>records.get(k)||null,setItem:(k,v)=>records.set(k,v)},SETTINGS_KEY:'settings',
-    $:id=>{if(!nodes.has(id))nodes.set(id,{value:'',textContent:'',querySelector:()=>true});return nodes.get(id)},
+    $:id=>{if(!nodes.has(id))nodes.set(id,{value:'',textContent:'',querySelector:()=>true,setAttribute(){}});return nodes.get(id)},
     document:{fullscreenElement:null},ICON_MUTED:'muted',ICON_SPEAKER:'speaker',ICON_GEAR:'gear',
     applyReducedMotion(){},applyPerfMode(){},updateMusicToggle(){},paintTopIcons(){}});
   ctx.window=ctx;
   const pref=havens.slice(havens.indexOf('function loadAppSettings('),havens.indexOf('function applyReducedMotion('));
   const ui=havens.slice(havens.indexOf('function updateSettingsUI('),havens.indexOf('function paintTopIcons('));
-  vm.runInContext(geo+'\n'+route+'\n'+boot.match(/let mapRouteMode = '[^']+';/)[0]+'\nlet motionMode="full",perfMode="auto",perfActive=false;\n'+pref+'\n'+ui,ctx);
+  vm.runInContext(geo+'\n'+route+'\n'+boot.match(/let mapRouteMode = '[^']+';/)[0]+'\nlet motionPreference="system",motionMode="full",perfMode="auto",perfActive=false;\n'+pref+'\n'+ui,ctx);
   const run=code=>vm.runInContext(code,ctx);
   return {ctx,state,records,nodes,run,api:ctx.MannaJourneyGeography};
 }

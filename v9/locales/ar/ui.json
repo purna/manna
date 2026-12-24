@@ -741,5 +741,15 @@
   "Narration level": "مستوى السرد",
   "Voice loudness for optional read aloud.": "شدة صوت القراءة الاختيارية.",
   "Audio starts only after you interact. The speaker button mutes every channel. Read aloud lowers music and wind while speaking.": "يبدأ الصوت بعد التفاعل فقط. يكتم زر مكبر الصوت كل القنوات. تخفض القراءة صوت الموسيقى والرياح أثناء الكلام.",
-  "The current music is a development preview; final soundtrack approval is pending.": "الموسيقى الحالية نسخة تطويرية؛ لا تزال الموافقة على الموسيقى النهائية معلقة."
+  "The current music is a development preview; final soundtrack approval is pending.": "الموسيقى الحالية نسخة تطويرية؛ لا تزال الموافقة على الموسيقى النهائية معلقة.",
+  "Choose English, Spanish, Hebrew or Arabic.": "اختر الإنجليزية أو الإسبانية أو العبرية أو العربية.",
+  "High contrast": "تباين عالٍ",
+  "Brighter text and stronger panel edges without changing the terrain.": "نص أوضح وحدود أقوى للوحات دون تغيير التضاريس.",
+  "System": "النظام",
+  "High": "عالٍ",
+  "Reading font": "خط القراءة",
+  "Choose a simpler font for dialogue, menus and instructions.": "اختر خطًا أبسط للحوار والقوائم والتعليمات.",
+  "Classic": "تقليدي",
+  "Simple": "بسيط",
+  "System follows your device. Full, Quiet or Off override it.": "يتبع خيار النظام إعدادات جهازك. يمكنك اختيار كامل أو هادئ أو إيقاف لتجاوزها."
 }

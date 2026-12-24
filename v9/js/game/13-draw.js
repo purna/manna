@@ -207,6 +207,32 @@ function buildSceneHorizon(innerSample,mat,innerRim){
     // edge of the active window and streams these regions in when allowed.
   }
 }
+/* Coarser render indices reuse exact full-resolution positions, normals,
+   UVs and vertex colours. Full boundary vertices remain connected so
+   adjacent chunks and horizon seams do not crack. Picking uses full indices. */
+function terrainLowDetailIndices(segments){
+  if(!Number.isInteger(segments)||segments<2||segments%2)throw new RangeError('Even terrain segment count required');
+  const side=segments+1,idx=[],v=(x,z)=>z*side+x;
+  for(let z=0;z<segments;z+=2)for(let x=0;x<segments;x+=2){
+    const a=v(x,z),b=v(x+2,z),c=v(x,z+2),d=v(x+2,z+2);
+    if(x!==0&&z!==0&&x+2!==segments&&z+2!==segments){idx.push(a,c,b,b,c,d);continue}
+    const rim=[a];if(x===0)rim.push(v(x,z+1));rim.push(c);
+    if(z+2===segments)rim.push(v(x+1,z+2));rim.push(d);
+    if(x+2===segments)rim.push(v(x+2,z+1));rim.push(b);
+    if(z===0)rim.push(v(x+1,z));
+    const centre=v(x+1,z+1);
+    for(let i=0;i<rim.length;i++)idx.push(centre,rim[i],rim[(i+1)%rim.length]);
+  }
+  return new Uint32Array(idx);
+}
+const terrainLowUniform={value:0};
+function applyTerrainDetail(low){
+  terrainLowUniform.value=low?1:0;
+  for(const mesh of groundMeshes){
+    const alternate=mesh.userData.mannaLowMesh;
+    if(alternate){mesh.visible=!low;alternate.visible=!!low;}
+  }
+}
 function rebuildGround(){
   // Ground meshes use owned geometries; dispose them on repeated stream loads.
   const materials = new Set();
@@ -265,12 +291,13 @@ function rebuildGround(){
   gmat.userData.terrainTextureOffset=textureOffset;
   gmat.onBeforeCompile = sh => {
     sh.uniforms.mannaTerrainOffset={value:textureOffset};
+    sh.uniforms.mannaLowDetail=terrainLowUniform;
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', '#include <common>\nvarying vec3 vWP;varying vec3 vWN;uniform vec2 mannaTerrainOffset;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvWP=(modelMatrix*vec4(position,1.0)).xyz;vWP.xz+=mannaTerrainOffset;vWN=normalize(mat3(modelMatrix)*normal);');
     sh.fragmentShader = sh.fragmentShader
-      .replace('#include <common>', '#include <common>\nvarying vec3 vWP;varying vec3 vWN;\nfloat h21(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}\nfloat vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(h21(i),h21(i+vec2(1.0,0.0)),f.x),mix(h21(i+vec2(0.0,1.0)),h21(i+vec2(1.0,1.0)),f.x),f.y);}')
-      .replace('#include <color_fragment>', '#include <color_fragment>\nfloat slp=1.0-clamp(normalize(vWN).y,0.0,1.0);float flatW=1.0-smoothstep(0.10,0.38,slp);\nfloat rp=sin((vWP.x*0.85+vWP.z*0.53)*15.0+vn(vWP.xz*1.6)*5.5)*0.5+0.5;\nfloat rip=mix(0.975,1.025,rp*rp)*mix(0.97,1.03,vn(vWP.xz*0.3));\nfloat grain=0.985+0.03*h21(floor(vWP.xz*70.0));\nfloat st=sin(vWP.y*30.0+vn(vec2((vWP.x+vWP.z)*2.5,vWP.y*5.0))*3.0)*0.5+0.5;\nfloat streak=vn(vec2((vWP.x+vWP.z)*6.0,vWP.y*1.5));\nfloat rock=mix(0.80,1.07,st)*mix(0.86,1.04,streak);\ndiffuseColor.rgb*=mix(rock,rip*grain,flatW);');
+      .replace('#include <common>', '#include <common>\nvarying vec3 vWP;varying vec3 vWN;uniform float mannaLowDetail;\nfloat h21(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}\nfloat vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(h21(i),h21(i+vec2(1.0,0.0)),f.x),mix(h21(i+vec2(0.0,1.0)),h21(i+vec2(1.0,1.0)),f.x),f.y);}')
+      .replace('#include <color_fragment>', '#include <color_fragment>\nif(mannaLowDetail<0.5){float slp=1.0-clamp(normalize(vWN).y,0.0,1.0);float flatW=1.0-smoothstep(0.10,0.38,slp);\nfloat rp=sin((vWP.x*0.85+vWP.z*0.53)*15.0+vn(vWP.xz*1.6)*5.5)*0.5+0.5;\nfloat rip=mix(0.975,1.025,rp*rp)*mix(0.97,1.03,vn(vWP.xz*0.3));\nfloat grain=0.985+0.03*h21(floor(vWP.xz*70.0));\nfloat st=sin(vWP.y*30.0+vn(vec2((vWP.x+vWP.z)*2.5,vWP.y*5.0))*3.0)*0.5+0.5;\nfloat streak=vn(vec2((vWP.x+vWP.z)*6.0,vWP.y*1.5));\nfloat rock=mix(0.80,1.07,st)*mix(0.86,1.04,streak);\ndiffuseColor.rgb*=mix(rock,rip*grain,flatW);}');
   };
   for (let gzi=0; gzi<WINDOW_GRIDS; gzi++) for (let gxi=0; gxi<WINDOW_GRIDS; gxi++){
     const tx0 = gxi*GSIZE, tz0 = gzi*GSIZE;            // window-local tile range
@@ -322,6 +349,7 @@ function rebuildGround(){
     gg.setAttribute('color', new THREE.BufferAttribute(cols, 3));
     gg.setAttribute('uv', new THREE.BufferAttribute(terrainGroundUVs(pos), 2));
     gg.setIndex(new THREE.BufferAttribute(idx, 1));
+    // Compute normals from the exact existing mesh before selecting visual LOD.
     gg.computeVertexNormals();
     const normals=gg.attributes.normal.array;
     for(let iz=0;iz<NV;iz++)for(let ix=0;ix<NV;ix++){
@@ -332,6 +360,16 @@ function rebuildGround(){
     const gm = new THREE.Mesh(gg, gmat);
     gm.receiveShadow = true; gm.castShadow = true;
     GR3.add(gm);
+    // A separate visual mesh shares immutable attributes and owns only its
+    // coarse index. The dense mesh always remains in groundMeshes for picking,
+    // even when invisible to the renderer. Both geometries are disposed on
+    // streaming rebuild, including whichever index was actually uploaded.
+    const lowGeo=new THREE.BufferGeometry();
+    for(const key of Object.keys(gg.attributes))lowGeo.setAttribute(key,gg.attributes[key]);
+    lowGeo.setIndex(new THREE.BufferAttribute(terrainLowDetailIndices(NS6),1));
+    const lowMesh=new THREE.Mesh(lowGeo,gmat);
+    lowMesh.castShadow=lowMesh.receiveShadow=true;
+    lowMesh.visible=false;gm.userData.mannaLowMesh=lowMesh;GR3.add(lowMesh);
     groundMeshes.push(gm);
     // sand skirt only along the loaded window's outer edge
     const west = gxi === 0, east = gxi === WINDOW_GRIDS-1, north = gzi === 0, south = gzi === WINDOW_GRIDS-1;
@@ -353,6 +391,7 @@ function rebuildGround(){
     sgg.computeVertexNormals();
     GR3.add(new THREE.Mesh(sgg, new THREE.MeshStandardMaterial({ vertexColors:true, roughness:1, side:THREE.DoubleSide })));
   }
+  applyTerrainDetail(perfActive);
   buildSceneHorizon((x,z)=>courtGround(x+N/2,z+N/2)?GROUND_Y:tileV(x,z)+2*LV*smstep(.36,.64,mesaField(x,z)),gmat,(x,z)=>rimVertices.get(Math.round(x*S6)+','+Math.round(z*S6)));
 }
 

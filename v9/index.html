@@ -58,14 +58,15 @@
 <link rel="stylesheet" href="css/reading.css">
 <link rel="stylesheet" href="css/hebrew.css">
 <link rel="stylesheet" href="css/mobile-layout.css">
+<link rel="stylesheet" href="css/accessibility.css">
 </head>
 <body class="menu-open">
 
 <!-- Boot loader: painted before any heavy script finishes parsing, dismissed by
      boot() once the camp is ready. Styled here so it needs no further CSS. -->
 <div id="bootLoader" style="position:fixed;inset:0;z-index:60;background:#23180f;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;transition:opacity .45s;padding:20px;text-align:center">
-  <img alt="" width="84" height="84" style="border-radius:19px;box-shadow:0 6px 26px #000a, 0 0 34px rgba(232,184,74,.22);margin-bottom:6px" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='1' y='1' width='62' height='62' rx='14' fill='%232f2014'/%3E%3Ccircle cx='32' cy='38' r='24' fill='%23e8b84a' fill-opacity='.15'/%3E%3Cpath fill='%23e8b84a' d='M35 8 C 47 24 53 33.5 53 43.5 A 15.5 15.5 0 0 1 11 43.5 C 11 35 16.5 25.5 26.5 11.5 C 28.5 9 31.5 9 35 8 Z'/%3E%3Ccircle cx='32' cy='16' r='3.4' fill='%23e8b84a'/%3E%3Cpath fill='%23f0e2c4' d='M32.5 32 C 37.5 38.5 41 43 41 46.6 A 8.6 8.6 0 0 1 23.6 46.6 C 23.6 43 27 38.5 31.5 32 C 31.9 31.4 32.1 31.4 32.5 32 Z'/%3E%3C/svg%3E">
-  <div style="font-family:Cinzel,serif;font-size:clamp(30px,7vw,52px);color:#e8b84a;letter-spacing:.08em;text-shadow:0 0 24px rgba(232,184,74,.28)">MANNA</div>
+  <img alt="" width="84" height="84" style="border-radius:19px;box-shadow:0 6px 26px #000a, 0 0 34px rgba(232,184,74,.22);margin-bottom:6px" src="assets/graphics/ui/logo.svg">
+  <img src="assets/graphics/brand/wordmark.svg" alt="MANNA" width="260" height="56" style="max-width:72vw;height:auto">
   <div style="font-size:calc(11px * var(--manna-text-scale, 1));letter-spacing:.22em;text-transform:uppercase;color:#cbb894" data-i18n="Forty Years in the Wilderness">Forty Years in the Wilderness</div>
   <div style="width:min(260px,72vw);height:5px;border-radius:3px;background:rgba(0,0,0,.5);border:1px solid rgba(232,184,74,.28);overflow:hidden">
     <div id="bootLoaderBar" style="width:36%;height:100%;border-radius:3px;background:linear-gradient(90deg,#b98c34,#f4c95e);animation:bootbar 1.15s ease-in-out infinite alternate"></div>
@@ -74,7 +75,7 @@
   <style>@keyframes bootbar{from{transform:translateX(-90%)}to{transform:translateX(210%)}}</style>
 </div>
 <canvas id="gl" aria-hidden="true"></canvas>
-<canvas id="c" aria-label="The wilderness camp" data-i18n-aria="The wilderness camp"></canvas>
+<canvas id="c" tabindex="0" aria-label="The wilderness camp" data-i18n-aria="The wilderness camp"></canvas>
 <input id="saveImport" type="file" accept="application/json,.json" hidden>
 <div id="vignette" aria-hidden="true"></div>
 
@@ -221,6 +222,7 @@
       <div class="menuBtns">
         <button class="primary" id="menuBegin" data-i18n="Begin the Exodus">Begin the Exodus</button>
         <button class="ghost" id="menuContinue" hidden data-i18n="Continue Year 1">Continue Year 1</button>
+        <button type="button" class="ghost menu-settings" id="menuSettings" data-i18n="Settings">Settings</button>
       </div>
       <div id="saveHint"></div>
       <div class="manna-public-controls" data-manna-public-controls aria-label="Share or install MANNA" data-i18n-aria="Share or install MANNA">
@@ -748,24 +750,26 @@
     <div class="panel-body">
       <div class="settings-panel" id="settingsPanel-access" role="tabpanel" aria-label="Accessibility" data-i18n-aria="Accessibility">
         <div class="settings-list">
-          <div class="settings-row"><span><span data-i18n="Language">Language</span><small data-i18n="Reads the wilderness in English or Spanish.">Reads the wilderness in English or Spanish.</small></span><select id="setLang" class="settings-select"><option value="en" data-i18n="English">English</option><option value="es" lang="es">Español</option><option value="he" lang="he" dir="rtl">עברית</option><option value="ar" lang="ar" dir="rtl">العربية</option></select></div>
+          <div class="settings-row"><span><label for="setLang" data-i18n="Language">Language</label><small data-i18n="Choose English, Spanish, Hebrew or Arabic.">Choose English, Spanish, Hebrew or Arabic.</small></span><select id="setLang" class="settings-select"><option value="en" data-i18n="English">English</option><option value="es" lang="es">Español</option><option value="he" lang="he" dir="rtl">עברית</option><option value="ar" lang="ar" dir="rtl">العربية</option></select></div>
           <div class="settings-row"><span><label for="setTextSize" data-i18n="Text size">Text size</label><small data-i18n="Enlarge story, court and management panel text.">Enlarge story, court and management panel text.</small></span><select id="setTextSize" class="settings-select"><option value="100">100%</option><option value="120">120%</option><option value="140">140%</option></select></div>
+          <div class="settings-row"><span><label for="setContrast" data-i18n="High contrast">High contrast</label><small data-i18n="Brighter text and stronger panel edges without changing the terrain.">Brighter text and stronger panel edges without changing the terrain.</small></span><select id="setContrast" class="settings-select"><option value="system" data-i18n="System">System</option><option value="normal" data-i18n="Normal">Normal</option><option value="high" data-i18n="High">High</option></select></div>
+          <div class="settings-row"><span><label for="setReadableFont" data-i18n="Reading font">Reading font</label><small data-i18n="Choose a simpler font for dialogue, menus and instructions.">Choose a simpler font for dialogue, menus and instructions.</small></span><select id="setReadableFont" class="settings-select"><option value="classic" data-i18n="Classic">Classic</option><option value="simple" data-i18n="Simple">Simple</option></select></div>
           <div class="settings-row"><span><label for="setReadAloud" data-i18n="Read aloud">Read aloud</label><small data-i18n="Show a listening button on story, court and journey panels.">Show a listening button on story, court and journey panels.</small></span><button type="button" id="setReadAloud" aria-pressed="false" data-i18n="Off">Off</button></div>
           <div class="settings-row" id="speechSpeedRow"><span><label for="setSpeechSpeed" data-i18n="Speech speed">Speech speed</label><small data-i18n="Use your device’s voice in the selected game language.">Use your device’s voice in the selected game language.</small></span><select id="setSpeechSpeed" class="settings-select"><option value="normal" data-i18n="Normal">Normal</option><option value="slow" data-i18n="Slow">Slow</option></select></div>
           <div class="settings-row" id="speechSampleRow"><span><span data-i18n="Voice preview">Voice preview</span><small id="speechStatus" role="status" aria-live="polite"></small></span><button type="button" id="speechSample" data-i18n="Listen">Listen</button></div>
           <div class="settings-row"><span><label for="setRouteMode" data-i18n="Journey map route">Journey map route</label><small data-i18n="Choose an illustrative geographical hypothesis; your camp, saved journey and story dates are unchanged.">Choose an illustrative geographical hypothesis; your camp, saved journey and story dates are unchanged.</small></span><select id="setRouteMode" class="settings-select" aria-label="Journey map route" data-i18n-aria="Journey map route"><option value="midian" selected data-i18n="Saudi / Midian">Saudi / Midian</option><option value="traditional" data-i18n="Traditional Sinai">Traditional Sinai</option></select></div>
-          <div class="settings-row"><span><span data-i18n="Vibration">Vibration</span><small data-i18n="Short pulses on raids and building.">Short pulses on raids and building.</small></span><button id="setHaptics" data-i18n="On">On</button></div>
-          <div class="settings-row"><span><span data-i18n="Animations">Animations</span><small data-i18n="Full — everything animated. Quiet — fewer, softer effects (the old reduced-motion look). Off — a completely still world, HUD and movement only.">Full — everything animated. Quiet — fewer, softer effects (the old reduced-motion look). Off — a completely still world, HUD and movement only.</small></span><button id="setMotion" data-i18n="Full">Full</button></div>
-   <div class="settings-row"><span><span data-i18n="High performance">High performance</span><small data-i18n="Cuts shadows, render resolution and fancy VFX so the game stays responsive on a struggling computer. Auto steps in by itself when the frame rate sits below 24 fps; Off restores full quality.">Cuts shadows, render resolution and fancy VFX so the game stays responsive on a struggling computer. Auto steps in by itself when the frame rate sits below 24 fps; Off restores full quality.</small></span><button id="setPerf" data-i18n="Auto">Auto</button></div>
+          <div class="settings-row"><span><label for="setHaptics" data-i18n="Vibration">Vibration</label><small data-i18n="Short pulses on raids and building.">Short pulses on raids and building.</small></span><button id="setHaptics" data-i18n="On">On</button></div>
+          <div class="settings-row"><span><label for="setMotion" data-i18n="Animations">Animations</label><small data-i18n="System follows your device. Full, Quiet or Off override it.">System follows your device. Full, Quiet or Off override it.</small></span><select id="setMotion" class="settings-select"><option value="system" data-i18n="System">System</option><option value="full" data-i18n="Full">Full</option><option value="quiet" data-i18n="Quiet">Quiet</option><option value="off" data-i18n="Off">Off</option></select></div>
+   <div class="settings-row"><span><label for="setPerf" data-i18n="High performance">High performance</label><small data-i18n="Cuts shadows, render resolution and fancy VFX so the game stays responsive on a struggling computer. Auto steps in by itself when the frame rate sits below 24 fps; Off restores full quality.">Cuts shadows, render resolution and fancy VFX so the game stays responsive on a struggling computer. Auto steps in by itself when the frame rate sits below 24 fps; Off restores full quality.</small></span><button id="setPerf" data-i18n="Auto">Auto</button></div>
    <div class="settings-row"><span><span data-i18n="Frame rate">Frame rate</span><small data-i18n="Reads around 60 fps on a healthy machine. If High performance is on Auto it engages itself below 24 fps (shown as “On”).">Reads around 60 fps on a healthy machine. If High performance is on Auto it engages itself below 24 fps (shown as “On”).</small></span><span class="perf-fps" id="perfFps">—</span></div>
-          <div class="settings-row"><span><span data-i18n="Fullscreen">Fullscreen</span><small data-i18n="Use the whole display.">Use the whole display.</small></span><button id="setFullscreen" data-i18n="Enter fullscreen">Enter fullscreen</button></div>
+          <div class="settings-row"><span><label for="setFullscreen" data-i18n="Fullscreen">Fullscreen</label><small data-i18n="Use the whole display.">Use the whole display.</small></span><button id="setFullscreen" data-i18n="Enter fullscreen">Enter fullscreen</button></div>
         </div>
         <p class="settings-note" data-i18n="The speaker button is a master mute. Settings here stay independent of the journey and are stored in this browser.">The speaker button is a master mute. Settings here stay independent of the journey and are stored in this browser.</p>
       </div>
       <div class="settings-panel" id="settingsPanel-audio" role="tabpanel" aria-label="Audio" data-i18n-aria="Audio" hidden>
         <div class="settings-list audio-mix-list">
-          <div class="settings-row"><span><span data-i18n="Music">Music</span><small data-i18n="The desert ambience.">The desert ambience.</small></span><button id="setMusic" data-i18n="On">On</button></div>
-          <div class="settings-row"><span><span data-i18n="Sound effects">Sound effects</span><small data-i18n="Pickups, water, coins and raids.">Pickups, water, coins and raids.</small></span><button id="setSfx" data-i18n="On">On</button></div>
+          <div class="settings-row"><span><label for="setMusic" data-i18n="Music">Music</label><small data-i18n="The desert ambience.">The desert ambience.</small></span><button id="setMusic" data-i18n="On">On</button></div>
+          <div class="settings-row"><span><label for="setSfx" data-i18n="Sound effects">Sound effects</label><small data-i18n="Pickups, water, coins and raids.">Pickups, water, coins and raids.</small></span><button id="setSfx" data-i18n="On">On</button></div>
           <div class="settings-row audio-level-row"><span><label for="audioLevel-music" data-i18n="Music level">Music level</label><small data-i18n="Prototype menu and desert tracks, with gentle transitions.">Prototype menu and desert tracks, with gentle transitions.</small></span><div class="audio-level-control"><input id="audioLevel-music" data-audio-level="music" type="range" min="0" max="100" step="5" value="70"><output for="audioLevel-music" data-audio-value="music">70%</output></div></div>
           <div class="settings-row audio-level-row"><span><label for="audioLevel-ambience" data-i18n="Ambience level">Ambience level</label><small data-i18n="Desert wind during the journey and camp.">Desert wind during the journey and camp.</small></span><div class="audio-level-control"><input id="audioLevel-ambience" data-audio-level="ambience" type="range" min="0" max="100" step="5" value="70"><output for="audioLevel-ambience" data-audio-value="ambience">70%</output></div></div>
           <div class="settings-row audio-level-row"><span><label for="audioLevel-effects" data-i18n="Effects level">Effects level</label><small data-i18n="Actions, pickups, water and battle sounds.">Actions, pickups, water and battle sounds.</small></span><div class="audio-level-control"><input id="audioLevel-effects" data-audio-level="effects" type="range" min="0" max="100" step="5" value="70"><output for="audioLevel-effects" data-audio-value="effects">70%</output></div></div>
@@ -808,7 +812,7 @@
           <div class="settings-credits-title" data-i18n="Desert Winds">Desert Winds</div>
           <p class="settings-note" data-i18n="MANNA — Forty Years in the Wilderness. Built from the v1 Three.js journey as a 2D isometric adaptation. Music and sound effects are from the MANNA audio library; the wilderness is generated procedurally from the Wadi Rum palette.">MANNA — Forty Years in the Wilderness. Built from the v1 Three.js journey as a 2D isometric adaptation. Music and sound effects are from the MANNA audio library; the wilderness is generated procedurally from the Wadi Rum palette.</p>
           <p class="settings-note" style="color:var(--dim);font-style:italic" data-i18n="“And the LORD went before them by day in a pillar of a cloud, to lead them the way; and by night in a pillar of fire, to give them light; to go by day and night:” — Exodus 13:21 (KJV)">“And the LORD went before them by day in a pillar of a cloud, to lead them the way; and by night in a pillar of fire, to give them light; to go by day and night:” — Exodus 13:21 (KJV)</p>
-          <div class="settings-row"><span><span data-i18n="Music">Music</span><small data-i18n="The desert ambience.">The desert ambience.</small></span><button id="creditsMusicToggle" data-i18n="On">On</button></div>
+          <div class="settings-row"><span><label for="setMusic" data-i18n="Music">Music</label><small data-i18n="The desert ambience.">The desert ambience.</small></span><button id="creditsMusicToggle" data-i18n="On">On</button></div>
         </div>
       </div>
     </div>
@@ -985,6 +989,7 @@
 <script src="js/game/22-public-platform.js"></script>
 <script src="js/game/26-mobile-layout.js"></script>
 <script src="js/game/27-audio-mixer.js"></script>
+<script src="js/game/28-accessibility.js"></script>
 <script src="js/game/18-loop.js"></script>
 <script src="js/game/19-muster.js"></script>
 <script src="js/game/23-scroll-cues.js"></script>

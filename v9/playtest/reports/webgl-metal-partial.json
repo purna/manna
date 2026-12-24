@@ -1,0 +1,131 @@
+{
+  "note": "Actual Mac Apple M1 Metal hardware; 6s stationary render-only windows. Browser closed during fourth case; reason unknown. Results partial, not sustained 20\u201330m verification.",
+  "rows": [
+    {
+      "label": "desktop",
+      "low": false,
+      "viewport": [
+        1280,
+        900
+      ],
+      "dpr": 1,
+      "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+      "medianMs": 15.800000071525574,
+      "p90Ms": 17.600000023841858,
+      "calls": 2031,
+      "triangles": 1714272,
+      "geometries": 399,
+      "textures": 42,
+      "contextLost": false,
+      "groundMeshes": 9,
+      "points": [
+        {
+          "x": 60.70299801956202,
+          "y": 75.94276071136392
+        },
+        {
+          "x": 71.7999870989679,
+          "y": 75.79998709896795
+        },
+        {
+          "x": 84.26383456655394,
+          "y": 77.02407187475214
+        },
+        {
+          "x": 72.33064063902624,
+          "y": 80.82654571574702
+        }
+      ],
+      "raf": {
+        "seconds": 6.021000000023841,
+        "frames": 257,
+        "fps": 42.683939544757074,
+        "p95Ms": 33.400000000000546
+      }
+    },
+    {
+      "label": "desktop",
+      "low": true,
+      "viewport": [
+        1280,
+        900
+      ],
+      "dpr": 1,
+      "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+      "medianMs": 11.600000023841858,
+      "p90Ms": 19.799999952316284,
+      "calls": 2046,
+      "triangles": 855430,
+      "geometries": 406,
+      "textures": 41,
+      "contextLost": false,
+      "groundMeshes": 9,
+      "points": [
+        {
+          "x": 60.70299801956202,
+          "y": 75.94276071136392
+        },
+        {
+          "x": 71.7999870989679,
+          "y": 75.79998709896795
+        },
+        {
+          "x": 84.26383456655394,
+          "y": 77.02407187475214
+        },
+        {
+          "x": 72.33064063902624,
+          "y": 80.82654571574702
+        }
+      ],
+      "raf": {
+        "seconds": 6.010000000047683,
+        "frames": 351,
+        "fps": 58.40266222915394,
+        "p95Ms": 16.80000000000109
+      }
+    },
+    {
+      "label": "phone-sized",
+      "low": false,
+      "viewport": [
+        390,
+        844
+      ],
+      "dpr": 1,
+      "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+      "medianMs": 16.100000023841858,
+      "p90Ms": 17.199999928474426,
+      "calls": 552,
+      "triangles": 1317372,
+      "geometries": 406,
+      "textures": 42,
+      "contextLost": false,
+      "groundMeshes": 9,
+      "points": [
+        {
+          "x": 63.56415356903217,
+          "y": 71.21599441694991
+        },
+        {
+          "x": 71.7999870989679,
+          "y": 75.79998709896795
+        },
+        {
+          "x": 80.86985640350098,
+          "y": 81.21801555558332
+        },
+        {
+          "x": 74.22060097695885,
+          "y": 79.68133731612598
+        }
+      ],
+      "raf": {
+        "seconds": 6.004000000071526,
+        "frames": 299,
+        "fps": 49.80013324391039,
+        "p95Ms": 33.39999999999782
+      }
+    }
+  ]
+}

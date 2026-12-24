@@ -399,7 +399,8 @@ function selectSettingsTab(id){
   for (const t of SETTINGS_TABS){
     const btn = document.querySelector(`[data-settings-tab="${t}"]`);
     const panel = $('settingsPanel-' + t);
-    if (btn) btn.setAttribute('aria-selected', t === id ? 'true' : 'false');
+    if (btn) { btn.id='settingTab-'+t; btn.setAttribute('aria-controls','settingsPanel-'+t); btn.setAttribute('aria-selected',t===id?'true':'false');btn.tabIndex=t===id?0:-1; }
+    if (panel) panel.setAttribute('aria-labelledby','settingTab-'+t);
     if (panel) panel.hidden = t !== id;
   }
 }

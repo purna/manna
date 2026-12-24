@@ -3,16 +3,18 @@ import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
-const source = path.join(root,'dist');
+const preview=process.argv.includes('--preview-v9');
+const source=preview?path.join(root,'v9','release-preview','dist'):path.join(root,'dist');
 const template = path.join(root,'extensions','chrome');
-const output = path.join(template,'dist');
+const output = preview?path.join(root,'v9','release-preview','chrome','dist'):path.join(template,'dist');
+fs.mkdirSync(path.dirname(output),{recursive:true});
 const versionFile = path.join(source,'js','game','04-state.js');
 if (!fs.existsSync(versionFile) || !fs.existsSync(path.join(source,'game.html'))) {
   throw Error('Build the game first: npm run build');
 }
 const version = fs.readFileSync(versionFile,'utf8').match(/const APP_VERSION\s*=\s*['"](\d+(?:\.\d+){1,3})['"]/);
 if (!version) throw Error('Game version not found');
-const staging = fs.mkdtempSync(path.join(template,'.stage-'));
+const staging = fs.mkdtempSync(path.join(path.dirname(output),'.stage-'));
 const canonical = 'https://purna.github.io/manna/';
 const copy = (from,to) => fs.cpSync(from,to,{recursive:true,filter:p=>path.basename(p)!=='.DS_Store'});
 try {
@@ -20,6 +22,12 @@ try {
     copy(path.join(source,entry==='index.html'?'game.html':entry),path.join(staging,entry));
   }
   for (const entry of ['icons','launch.js']) copy(path.join(template,entry),path.join(staging,entry));
+  // The version's own logo is the authoritative source, never stale template artwork.
+  for(const size of [16,32,48,128]){
+    const brandIcon=path.join(source,'assets','graphics','brand','icon-'+size+'.png');
+    if(fs.existsSync(brandIcon))copy(brandIcon,path.join(staging,'icons','icon-'+size+'.png'));
+    else if(preview)throw Error('Missing v9 brand icon '+size);
+  }
   const manifest = JSON.parse(fs.readFileSync(path.join(template,'manifest.json'),'utf8'));
   manifest.version = version[1];
   fs.writeFileSync(path.join(staging,'manifest.json'),JSON.stringify(manifest,null,2)+'\n');

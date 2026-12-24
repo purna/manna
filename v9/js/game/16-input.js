@@ -120,7 +120,7 @@ $('stageMenu').addEventListener('click', e => {
   const btn = e.target.closest('.stage-btn[data-stage]');
   if (!btn || btn.hidden) return;
   if(btn.dataset.stage==='walk'){
-    if(state.mode==='about'){closeAbout();focusPlayer();return;}
+    if(state.mode==='about'&&activeAboutTab==='journey'){closeAbout();focusPlayer();return;}
     setStage('walk');
     if(state.mode==='playing')openAbout();
   }else setStage(btn.dataset.stage);

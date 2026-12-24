@@ -29,7 +29,7 @@ $('stationContinue').addEventListener('click', closeStation);
 $('btnPause').addEventListener('click', openPause);
 $('btnMute').addEventListener('click', () => setMuted(!state.muted));
 $('btnMap').addEventListener('click', () => state.mode === 'playing' && openMap());
-$('btnAbout').addEventListener('click', openAbout);
+$('btnAbout').addEventListener('click', () => openAbout('all'));
 $('aboutPanel-journey').addEventListener('click', e=>{
   const button=e.target.closest('[data-journey-action]');
   if(!button||button.hidden||state.mode!=='about')return;
@@ -93,7 +93,7 @@ I18N.onChange(lang => {
   updateMusicToggle(); updateSettingsUI(); renderKeymapUI();
   state.log = []; renderLog(); // old transient notices were generated in the previous language
   updateHud(true);
-  if (state.mode === 'about'){ clearTribeAction(); renderTribeStats(); renderJourneyTasks(); renderJourneyStations(); }
+  if (state.mode === 'about'){ clearTribeAction(); if(activeAboutTab==='journey'){renderJourneyTasks();renderJourneyStations();selectAboutTab('journey');}else renderTribeStats(); }
   if (defenseDockOpen()) renderDefenseTools();
 });
 $('setGamePace').addEventListener('change',e=>{setSpeed(e.target.value);saveGame();});

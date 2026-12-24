@@ -191,11 +191,11 @@
   </div>
 
   <div class="controls-top-right" id="topBtns">
-    <button class="icon-btn" id="btnPause" title="Pause (Esc)" data-i18n-title="Pause (Esc)" aria-label="Pause" data-i18n-aria="Pause"></button>
     <button class="icon-btn" id="btnMap" title="Wilderness Map (M)" data-i18n-title="Wilderness Map (M)" aria-label="Wilderness map" data-i18n-aria="Wilderness map"></button>
-    <button class="icon-btn" id="btnMute" title="Toggle audio" data-i18n-title="Toggle audio" aria-label="Toggle audio" data-i18n-aria="Toggle audio"></button>
+    <button class="icon-btn" id="btnAbout" title="The Twelve Tribes" data-i18n-title="The Twelve Tribes" aria-label="The Twelve Tribes" data-i18n-aria="The Twelve Tribes"></button>
+    <button class="icon-btn" id="btnPause" title="Pause (Esc)" data-i18n-title="Pause (Esc)" aria-label="Pause" data-i18n-aria="Pause"></button>
     <button class="icon-btn" id="btnSettings" title="Settings" data-i18n-title="Settings" aria-label="Settings" data-i18n-aria="Settings"></button>
-    <button class="icon-btn" id="btnAbout" title="Journey objectives" data-i18n-title="Journey objectives" aria-label="Journey objectives" data-i18n-aria="Journey objectives"></button>
+    <button class="icon-btn" id="btnMute" title="Toggle audio" data-i18n-title="Toggle audio" aria-label="Toggle audio" data-i18n-aria="Toggle audio"></button>
   </div>
 </div>
 
@@ -222,15 +222,17 @@
       <div class="menuBtns">
         <button class="primary" id="menuBegin" data-i18n="Begin the Exodus">Begin the Exodus</button>
         <button class="ghost" id="menuContinue" hidden data-i18n="Continue Year 1">Continue Year 1</button>
-        <button type="button" class="ghost menu-settings" id="menuSettings" data-i18n="Settings">Settings</button>
       </div>
       <div id="saveHint"></div>
-      <div class="manna-public-controls" data-manna-public-controls aria-label="Share or install MANNA" data-i18n-aria="Share or install MANNA">
+      <div class="manna-public-controls menu-secondary-actions">
+        <button type="button" class="ghost menu-settings" id="menuSettings" aria-label="Settings" title="Settings" data-i18n-aria="Settings" data-i18n-title="Settings"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M10 3h4l.6 2.6 2 .9L19 5l2 3.5-1.8 2v3L21 15.5 19 19l-2.4-1.5-2 .9L14 21h-4l-.6-2.6-2-.9L5 19l-2-3.5 1.8-2v-3L3 8.5 5 5l2.4 1.5 2-.9L10 3Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.7"/></svg></button>
+        <div class="menu-public-links" data-manna-public-controls aria-label="Share or install MANNA" data-i18n-aria="Share or install MANNA">
         <button type="button" class="ghost" data-manna-share data-i18n-aria="Share game" aria-label="Share game" title="Share game"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M8 10H6a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-2M12 14V3M8.5 6.5 12 3l3.5 3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
         <a data-manna-facebook href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fpurna.github.io%2Fmanna%2F" target="_blank" rel="noopener noreferrer" aria-label="Facebook" title="Facebook"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M13.5 21v-7h2.4l.4-2.8h-2.8V9.3c0-.8.3-1.4 1.5-1.4h1.4V5.4c-.3 0-1.1-.1-2-.1-2 0-3.4 1.2-3.4 3.5v2.4H8.5V14H11v7z" fill="currentColor"/></svg></a>
         <a data-manna-twitter href="https://twitter.com/intent/tweet?url=https%3A%2F%2Fpurna.github.io%2Fmanna%2F" target="_blank" rel="noopener noreferrer" aria-label="X / Twitter" title="X / Twitter"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 4l7.1 9.3L4.4 20h2.2l5.4-5.5L16.5 20H20l-7.4-9.7L18.9 4h-2.2l-4.8 5L8 4z" fill="currentColor"/></svg></a>
         <button type="button" class="ghost" data-manna-install data-i18n-aria="Install game" aria-label="Install game" title="Install game" hidden><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 3v10M8.5 9.5 12 13l3.5-3.5M6 17h12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-        <p data-manna-platform-status role="status" hidden></p>
+          <p data-manna-platform-status role="status" hidden></p>
+        </div>
       </div>
 
     </footer>
@@ -673,23 +675,22 @@
 </div>
 
 <!-- About -->
-<div class="overlay" id="aboutOverlay">
+<div class="overlay journey-only" id="aboutOverlay">
   <div class="sheet wide about-sheet">
-    <div class="kicker" data-i18n="The Journey">The Journey</div>
-    <h2 id="aboutHeading" data-i18n="Follow the Pillar">Follow the Pillar</h2>
+    <div class="kicker" id="aboutKicker">The Journey</div>
+    <h2 id="aboutHeading">Follow the Pillar</h2>
     <div class="panel-body">
       <div id="aboutTribeWarning" class="tribe-warning" hidden></div>
       <div class="about-layout">
-        <label class="about-mobile-picker" for="aboutMobileTab"><span data-i18n="Guide and tribes">Guide and tribes</span><select id="aboutMobileTab" aria-label="Guide and tribes" data-i18n-aria="Guide and tribes"></select></label>
-        <div class="about-rail" role="tablist" aria-orientation="vertical" aria-label="Guide and tribes" data-i18n-aria="Guide and tribes">
-          <button class="about-tab" role="tab" id="aboutTab-journey" aria-controls="aboutPanel-journey" aria-selected="true" tabindex="0" data-about-tab="journey" data-i18n="The Journey">The Journey</button>
+        <label class="about-mobile-picker" for="aboutMobileTab"><span data-i18n="The Twelve Tribes">The Twelve Tribes</span><select id="aboutMobileTab" aria-label="The Twelve Tribes" data-i18n-aria="The Twelve Tribes"></select></label>
+        <div class="about-rail" role="tablist" aria-orientation="vertical" aria-label="The Twelve Tribes" data-i18n-aria="The Twelve Tribes">
           <button class="about-tab" role="tab" id="aboutTab-all" aria-controls="aboutPanel-all" aria-selected="false" tabindex="-1" data-about-tab="all" data-i18n="All tribes">All tribes</button>
           <div class="about-rail-label" aria-hidden="true" data-i18n="The Twelve Tribes">The Twelve Tribes</div>
           <div id="aboutTribeTabs" class="about-tribe-tabs" role="presentation"></div>
           <div id="aboutTribeTotals" class="about-tribe-totals"></div>
         </div>
         <div class="about-content">
-          <section class="about-panel active" role="tabpanel" id="aboutPanel-journey" aria-labelledby="aboutTab-journey" tabindex="0">
+          <section class="about-panel active" role="region" id="aboutPanel-journey" aria-labelledby="aboutHeading" tabindex="0">
             <div id="journeyTaskSummary" class="journey-task-summary"></div>
             <div id="journeyTaskCards" class="journey-task-cards"></div>
             <div id="journeyExtra" class="journey-extra"></div>

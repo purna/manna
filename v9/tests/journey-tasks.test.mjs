@@ -91,7 +91,7 @@ test('the browser entry point loads the task module before boot, and Journey foo
  const html=read('index.html'),input=read('js/game/16-input.js'),survival=read('js/game/11-survival.js');
  assert.ok(html.indexOf('js/game/21-journey-tasks.js')<html.indexOf('js/game/18-loop.js'));
  for(const id of ['journeyTaskSummary','journeyTaskCards','journeyTaskActions','journeyTaskHistory','stationTaskComplete'])assert.ok(html.includes('id="'+id+'"'));
- assert.match(survival,/function openAbout\(\)\{[\s\S]*?renderJourneyTasks\(\)/);
+ assert.match(survival,/function openAbout\(view='journey'\)\{[\s\S]*?renderJourneyTasks\(\)/);
  assert.match(input,/if\(btn.dataset.stage==='walk'\)\{[\s\S]*?if\(state.mode==='playing'\)openAbout\(\)/);
  assert.match(input,/if \(stage === 'walk'\)\{\s*cancelBuild\(\);\s*focusPlayer\(\);/);
 });

@@ -197,14 +197,18 @@ function closePause(){
   if (state.mode === 'paused') state.mode = 'playing';
 }
 
-function openAbout(){
+function openAbout(view='journey'){
   if (state.mode !== 'playing') return;
   state.mode = 'about';
-  renderTribeStats();
-  renderJourneyMap();
-  renderJourneyStations();
-  renderJourneyTasks();
-  selectAboutTab('journey');
+  if(view==='journey'){
+    renderJourneyMap();
+    renderJourneyStations();
+    renderJourneyTasks();
+    selectAboutTab('journey');
+  }else{
+    renderTribeStats();
+    selectAboutTab('all');
+  }
   $('aboutOverlay').classList.add('open');
 }
 

@@ -421,8 +421,11 @@ button.jm-row:hover{border-color:rgba(232,184,74,.45)}
 /* Public links and installation are separate from private save sharing. */
 .manna-public-controls{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:7px;margin:10px auto 2px;font-size:calc(12px * var(--manna-text-scale, 1));max-width:100%}
 .manna-public-controls button,.manna-public-controls a{margin:0;min-height:32px;min-width:32px;padding:5px 8px;text-decoration:none;border:1px solid #e8b84a55;border-radius:7px;color:#e8dcc4;background:rgba(38,29,16,.55);font:inherit;line-height:1.3;display:inline-flex;align-items:center;justify-content:center}
+/* The public links participate in the same flex row as the settings icon.
+   Keep their own container so standalone platform packages can remove sharing without removing Settings. */
+.menu-public-links{display:contents}
 /* Buttons and links use identical geometry, overriding generic .ghost padding. */
-#menuOverlay .manna-public-controls > :is(button,a),#pauseOverlay .manna-public-controls > :is(button,a){
+#menuOverlay .manna-public-controls > :is(button,a),#menuOverlay .menu-public-links > :is(button,a),#pauseOverlay .manna-public-controls > :is(button,a){
   flex:0 0 44px;width:44px;height:44px;min-width:44px;min-height:44px;max-width:44px;max-height:44px;padding:0;margin:0;box-sizing:border-box;
 }
 .manna-public-controls svg{width:18px;height:18px;display:block}
@@ -518,3 +521,8 @@ button.jm-row:hover{border-color:rgba(232,184,74,.45)}
 /* Enlarged text wraps normal settings rows; the mixer already has an explicit
    column layout, so wrapping would incorrectly create a second wide column. */
 @media(max-width:560px){#settingsPanel-audio .audio-level-row{flex-wrap:nowrap!important}.audio-level-row>span:first-child{flex:0 1 auto!important;width:100%;min-width:0}.audio-level-control{min-width:0;max-width:100%}}
+
+/* Journey objectives and tribal dossiers share a shell, not a navigation rail. */
+#aboutOverlay.journey-only .about-layout{grid-template-columns:minmax(0,1fr)}
+#aboutOverlay.journey-only :is(.about-rail,.about-mobile-picker,#aboutTribeWarning){display:none!important}
+#aboutOverlay.journey-only .about-content{padding-inline-end:0}

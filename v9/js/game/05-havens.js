@@ -66,14 +66,17 @@ function showQuest(s){
 
 let activeAboutTab = 'journey';
 const ABOUT_TRIBES = TRIBES.map((_, i) => `tribe-${i}`);
-const ABOUT_TABS = ['journey', 'all', ...ABOUT_TRIBES];
+const ABOUT_TABS = ['all', ...ABOUT_TRIBES];
 
 function selectAboutTab(name, focus){
-  if (!ABOUT_TABS.includes(name)) name = 'journey';
+  if (name !== 'journey' && !ABOUT_TABS.includes(name)) name = 'all';
   const changed = name !== activeAboutTab;
   activeAboutTab = name;
+  const journey = name === 'journey';
+  $('aboutOverlay').classList.toggle('journey-only', journey);
+  $('aboutKicker').textContent = t(journey ? 'The Journey' : 'The Twelve Tribes');
   const mobilePicker = $('aboutMobileTab');
-  if (mobilePicker) mobilePicker.value = name;
+  if (mobilePicker) mobilePicker.value = journey ? "all" : name;
   if (changed){
     clearTribeAction();
     const overlay=$('aboutOverlay');
@@ -85,13 +88,12 @@ function selectAboutTab(name, focus){
   if(heading) heading.textContent=name.startsWith('tribe-')
     ? t('Tribe of {tribe}',{tribe:t(TRIBES[Number(name.slice(6))].name)})
     : t(name==='all'?'All tribes':'Follow the Pillar');
-  for (const id of ABOUT_TABS){
+  for (const id of ['journey', ...ABOUT_TABS]){
     const tab = $('aboutTab-' + id);
     const panel = $('aboutPanel-' + id);
-    if (!tab || !panel) continue;
+    if (!panel) continue;
     const on = id === name;
-    tab.setAttribute('aria-selected', on ? 'true' : 'false');
-    tab.tabIndex = on ? 0 : -1;
+    if (tab){ tab.setAttribute('aria-selected', on ? 'true' : 'false'); tab.tabIndex = on ? 0 : -1; }
     panel.classList.toggle('active', on);
     panel.hidden = !on;
     panel.setAttribute('aria-hidden',String(!on));
@@ -321,8 +323,8 @@ function renderTribeStats(){
   }
   const mobilePicker = $('aboutMobileTab');
   if (mobilePicker) {
-    mobilePicker.replaceChildren(...ABOUT_TABS.map(id => new Option(t(id === 'journey' ? 'The Journey' : id === 'all' ? 'All tribes' : TRIBES[Number(id.slice(6))].name), id)));
-    mobilePicker.value = activeAboutTab;
+    mobilePicker.replaceChildren(...ABOUT_TABS.map(id => new Option(t(id === 'all' ? 'All tribes' : TRIBES[Number(id.slice(6))].name), id)));
+    mobilePicker.value = activeAboutTab === 'journey' ? 'all' : activeAboutTab;
   }
   rail.innerHTML = TRIBES.map((tribe, i) => {
     const st = state.tribeStats[tribe.name] || { population:tribe.population, livestock:0 };

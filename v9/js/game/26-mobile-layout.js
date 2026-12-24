@@ -25,7 +25,7 @@ cameraToggle.dataset.i18nAria='Camera controls';cameraToggle.dataset.i18nTitle='
 cameraToggle.setAttribute('aria-label','Camera controls');cameraToggle.title='Camera controls';
 cameraToggle.setAttribute('aria-controls','viewPanel');cameraToggle.setAttribute('aria-expanded','false');
 cameraToggle.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8V3h5m8 0h5v5M3 16v5h5m8 0h5v-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
-$('topBtns').append(cameraToggle);
+$('topBtns').insertBefore(cameraToggle,$('btnPause'));
 const guideToggle=document.createElement('button');guideToggle.type='button';guideToggle.id='mobileGuideToggle';
 guideToggle.setAttribute('aria-controls','tutorialText');guideToggle.setAttribute('aria-expanded','false');
 guideToggle.innerHTML='<span data-i18n="Show guidance">Show guidance</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>';

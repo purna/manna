@@ -130,8 +130,9 @@ html[dir=rtl] .mobile-field-layout #hudPanel .hud-collapse{right:auto;left:5px}
 /* At narrow widths five stage buttons always stay on one line. Icons
    identify the stages while longer translated labels truncate, never split. */
 .mobile-field-layout #stageMenu .stage-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
-.mobile-stage-icon{display:none}
-.mobile-field-layout .mobile-stage-icon{display:block;width:17px;height:17px;flex:none}
+#stageMenu .stage-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:48px}
+.mobile-stage-icon{display:block;width:17px;height:17px;flex:none}
+.mobile-field-layout #stageMenu .stage-btn{min-height:44px}
 .mobile-field-layout #stageMenu .stage-btn b{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal}
 @media(max-width:430px){.mobile-field-layout #stageMenu .stage-btn b{font-size:clamp(9px,2.7vw,11px)}}
 /* Open guidance in the otherwise unused right side of short landscape.
@@ -168,3 +169,11 @@ html[dir=rtl] .mobile-field-layout #hudPanel .hud-collapse{right:auto;left:5px}
    has the current objective in the permanent Journey guidance strip, so do
    not display a second large transient card over the playable field. */
 body:has(.overlay.open) #questBanner,body.mobile-field-layout #questBanner{display:none!important}
+
+/* In portrait the round controls start at the top-right immediately below
+   the compass banner. Very short landscape keeps the compact row. */
+@media(orientation:portrait){
+ .mobile-field-layout #topBtns{position:absolute!important;inset:auto!important;top:calc(100% + 5px)!important;right:0!important;left:auto!important;flex-direction:column!important;align-items:flex-end;justify-content:flex-start;align-self:auto;width:48px;max-height:calc(100dvh - var(--mobile-field-top-clearance,100px) - var(--mobile-field-bottom-clearance,100px) - 4px);overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;pointer-events:auto;touch-action:pan-y;scrollbar-width:none;padding:1px 2px}
+ .mobile-field-layout #topBtns::-webkit-scrollbar{display:none}
+ .mobile-field-layout #mobileHudStack{width:min(245px,calc(100vw - 68px))}
+}

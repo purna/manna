@@ -265,11 +265,6 @@ function updateMusterSummary(){
   if (!musterState || !musterDraft) return;
   const total = musterDraftTotal(musterDraft);
   const kind = musterState.kind;
-  const moses = $('musterMoses');
-  if (moses){
-    moses.hidden = kind !== 'defend-raid';
-    if (!moses.hidden) moses.textContent = `${t("Defend as Moses · Free ·")} ${Math.round(mosesDefenseChance() * 100)}%`;
-  }
   const chips = [];
   chips.push(`<div><b>${t("Committed")}</b>${companyHostLabel(total)}</div>`);
   if(kind!=='attack'&&typeof campDefenseGarrison==='function')chips.push(`<div><b>${t('Already stationed at camp posts')}</b>${companyHostLabel(campDefenseGarrison().total)}</div>`);
@@ -382,10 +377,5 @@ function musteredDefenseOption(muster){
   $('musterQuickAll')?.addEventListener('click', () => musterQuickFill('all'));
   $('musterQuickNone')?.addEventListener('click', () => musterQuickFill('none'));
   $('musterGo')?.addEventListener('click', () => { playSfx('click', 0.15); confirmMuster(); });
-  $('musterMoses')?.addEventListener('click', () => {
-    if (musterState?.kind !== 'defend-raid' || state.mode !== 'raid' || !raiders.length) return;
-    closeMusterModal();
-    resolveRaidDefense('moses');
-  });
   $('musterNo')?.addEventListener('click', () => { playSfx('click', 0.12); closeMusterModal(); });
 })();

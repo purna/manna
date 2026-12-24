@@ -754,5 +754,9 @@
   "System follows your device. Full, Quiet or Off override it.": "يتبع خيار النظام إعدادات جهازك. يمكنك اختيار كامل أو هادئ أو إيقاف لتجاوزها.",
   "Inspect camp damage": "تفقد أضرار المحلة",
   "Destroyed": "مدمر",
-  "Loading the passage…": "جارٍ تحميل المقطع…"
+  "Loading the passage…": "جارٍ تحميل المقطع…",
+  "Show more verses": "عرض المزيد من الآيات",
+  "The passage is temporarily unavailable.": "المقطع غير متاح مؤقتًا.",
+  "Open source website": "فتح موقع المصدر",
+  "Retry": "إعادة المحاولة"
 }

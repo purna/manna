@@ -906,64 +906,79 @@ const lerp = (a,b,t) => a + (b-a)*t;
 const dist = (a,b) => Math.hypot(a.x-b.x, a.y-b.y);
 const hash = (x,y) => { const h = Math.sin(x*127.1 + y*311.7) * 43758.5453; return h - Math.floor(h); };
 
-/* ---- Inline scripture loading ----
-   Passage links load the actual text from public-domain APIs instead of only
-   deep-linking out: Hebrew reads Sefaria's keyless API, every other locale
-   reads the King James Version from bible-api.com (CORS open, no key; the
-   site is static so no proxy is needed). The external BibleGateway/Sefaria
-   link stays on each passage as the fallback for localised translations. */
-const SCRIPTURE_TEXT_CACHE = new Map();
-function scriptureApiUrl(reference, locale){
-  if(locale === 'he'){
-    const m = reference.match(/^(\S+)\s+(\d+):(\d+)(?:-(\d+))?$/);
-    const span = m ? (m[4] ? m[1]+'.'+m[2]+'.'+m[3]+'-'+m[1]+'.'+m[2]+'.'+m[4] : m[1]+'.'+m[2]+'.'+m[3])
-                   : reference.replace(' ','.').replaceAll(':','.');
-    return 'https://www.sefaria.org/api/texts/'+encodeURIComponent(span)+'?lang=he';
-  }
-  return 'https://bible-api.com/'+encodeURIComponent(reference)+'?translation=kjv';
+/* Inline Scripture reader. Actual public-domain Bible API text is mirrored
+   locally for the six books used by MANNA, so the game works without a
+   third-party connection. No API key, pop-up, or silent English substitution. */
+const SCRIPTURE_TEXT_CACHE=new Map();
+const SCRIPTURE_BOOKS={Genesis:'GEN',Exodus:'EXO',Leviticus:'LEV',Numbers:'NUM',Deuteronomy:'DEU',Joshua:'JOS'};
+const SCRIPTURE_EDITION={en:'eng_kjv',es:'spa_r09',he:'hbo_wlc',ar:'arb_vdv'};
+function parseScriptureReference(reference){
+ const m=String(reference).trim().match(/^(Genesis|Exodus|Leviticus|Numbers|Deuteronomy|Joshua)\s+(\d+)(?::(\d+))?(?:[-–](\d+)(?::(\d+))?)?$/);
+ if(!m)return null;
+ const chapter=Number(m[2]),first=m[3]?Number(m[3]):1;
+ const lastChapter=m[5]?Number(m[4]):m[3]?chapter:m[4]?Number(m[4]):chapter;
+ const lastVerse=m[5]?Number(m[5]):m[3]?Number(m[4]||m[3]):Infinity;
+ if(chapter<1||first<1||lastChapter<chapter||lastVerse<1||lastChapter===chapter&&lastVerse<first)return null;
+ return {book:SCRIPTURE_BOOKS[m[1]],chapter,first,lastChapter,lastVerse};
 }
-function scripturePlain(text){
-  return String(text||'').replace(/<[^>]*>/g,'').replace(/\s+/g,' ').trim();
+async function scriptureCorpus(locale){
+ const lang=Object.hasOwn(SCRIPTURE_EDITION,locale)?locale:'en';
+ if(!SCRIPTURE_TEXT_CACHE.has(lang)){
+  const pending=fetch('assets/scripture/'+lang+'.json').then(async r=>{if(!r.ok)throw Error('Scripture HTTP '+r.status);const d=await r.json();if(d.edition!==SCRIPTURE_EDITION[lang]||!d.books)throw Error('Unexpected edition');return d;});
+  SCRIPTURE_TEXT_CACHE.set(lang,pending);
+  pending.catch(()=>SCRIPTURE_TEXT_CACHE.delete(lang));
+ }
+ return SCRIPTURE_TEXT_CACHE.get(lang);
 }
-async function fetchScriptureText(reference, locale){
-  const key = locale+':'+reference;
-  if (SCRIPTURE_TEXT_CACHE.has(key)) return SCRIPTURE_TEXT_CACHE.get(key);
-  const res = await fetch(scriptureApiUrl(reference, locale));
-  if (!res.ok) throw new Error('scripture HTTP '+res.status);
-  const data = await res.json();
-  let text = '';
-  if (locale === 'he') text = scripturePlain(Array.isArray(data.he) ? data.he.flat(9).join(' ') : data.he || data.text);
-  else text = scripturePlain(data.text);
-  if (!text) throw new Error('scripture empty');
-  SCRIPTURE_TEXT_CACHE.set(key, text);
-  return text;
+function scriptureFromCorpus(corpus,reference){
+ const range=parseScriptureReference(reference);
+ if(!range||!corpus.books[range.book])throw Error('Unknown passage');
+ const book=corpus.books[range.book],rows=[];
+ for(let ch=range.chapter;ch<=range.lastChapter;ch++){
+  const verses=book[String(ch)];if(!Array.isArray(verses))throw Error('Missing chapter');
+  const start=ch===range.chapter?range.first:1,end=ch===range.lastChapter?range.lastVerse:Infinity;
+  const found=verses.filter(([v])=>v>=start&&v<=end);
+  if(!found.length||found[0][0]!==start||(Number.isFinite(end)&&found.at(-1)[0]!==end))throw Error('Missing verses');
+  for(const [,texts] of found)for(const [label,text] of texts)rows.push({label,text});
+ }
+ return {title:corpus.title,source:corpus.source,rows};
+}
+async function fetchScriptureText(reference,locale){
+ const corpus=await scriptureCorpus(locale);
+ return scriptureFromCorpus(corpus,reference);
 }
 function scriptureToggle(a){
-  const existing = a.nextElementSibling;
-  if (existing && existing.classList && existing.classList.contains('scripture-inline')){ existing.remove(); return; }
-  const reference = a.dataset.scripture, locale = a.dataset.scriptureLocale || 'en';
-  const box = document.createElement('blockquote');
-  box.className = 'scripture-inline';
-  if (locale === 'he') box.setAttribute('dir','rtl');
-  box.textContent = t('Loading the passage…');
-  a.after(box);
-  fetchScriptureText(reference, locale).then(text => {
-    if (!box.isConnected) return;
-    box.textContent = '“'+text+'”';
-    const note = document.createElement('span');
-    note.className = 'scripture-inline-note';
-    note.textContent = t(locale==='he' ? 'Sefaria' : 'KJV · bible-api.com');
-    box.appendChild(note);
-  }).catch(() => {
-    if (!box.isConnected) return;
-    box.remove();
-    /* API unreachable — fall back to the external source page. */
-    a.removeAttribute('data-scripture');
-    a.removeAttribute('data-scripture-locale');
-    window.open(a.href, '_blank', 'noopener');
-  });
+ const existing=a.nextElementSibling;
+ if(existing?.classList.contains('scripture-inline')){existing.remove();a.setAttribute('aria-expanded','false');return;}
+ const reference=a.dataset.scripture,locale=a.dataset.scriptureLocale||'en';
+ const box=document.createElement('div');box.className='scripture-inline';
+ box.dir=['he','ar'].includes(locale)?'rtl':'ltr';box.setAttribute('aria-live','polite');
+ box.textContent=t('Loading the passage…');a.setAttribute('aria-expanded','true');a.after(box);
+ fetchScriptureText(reference,locale).then(result=>{
+  if(!box.isConnected)return;
+  box.replaceChildren();
+  const title=document.createElement('div');title.className='scripture-inline-note';title.textContent=result.title;box.append(title);
+  const list=document.createElement('div');list.className='scripture-verses';box.append(list);
+  const more=document.createElement('button');more.type='button';more.className='scripture-more ghost';
+  let shown=0;
+  const render=()=>{
+   for(const v of result.rows.slice(shown,shown+40)){
+    const p=document.createElement('p'),number=document.createElement('bdi');number.className='scripture-verse-number';number.dir='ltr';number.textContent=v.label;
+    p.append(number,document.createTextNode(' '+v.text));list.append(p);
+   }
+   shown=Math.min(shown+40,result.rows.length);
+   more.hidden=shown>=result.rows.length;more.textContent=t('Show more verses')+' ('+shown+'/'+result.rows.length+')';
+  };
+  more.addEventListener('click',render);box.append(more);render();
+  const note=document.createElement('div');note.className='scripture-inline-note';note.textContent='Free Use Bible API';box.append(note);
+ }).catch(()=>{
+  if(!box.isConnected)return;
+  box.textContent=t('The passage is temporarily unavailable.');
+  const retry=document.createElement('button');retry.type='button';retry.className='ghost';retry.textContent=t('Retry');retry.addEventListener('click',()=>{box.remove();scriptureToggle(a);});box.append(retry);
+  const link=document.createElement('a');link.href=a.href;link.target='_blank';link.rel='noopener noreferrer';link.textContent=t('Open source website');box.append(link);
+ });
 }
-if (typeof document !== 'undefined' && document.addEventListener) document.addEventListener('click', e => {
+document.addEventListener('click', e => {
   const a = e.target.closest('a[data-scripture]');
   if (!a || !a.href) return;
   e.preventDefault();

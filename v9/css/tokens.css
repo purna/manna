@@ -348,7 +348,12 @@ html:is([data-text-size="120"],[data-text-size="140"]) .map-sheet{overflow-x:hid
 .mi-scripture-links>div:last-child{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .mi-scripture-links a{display:inline-flex;align-items:center;min-width:0;max-width:100%;padding:6px 9px;border-radius:7px;border:1px solid #9dbb7455;background:#9dbb7415;color:#d4e8b3;font-size:calc(12px * var(--manna-text-scale,1));line-height:1.35;overflow-wrap:anywhere;text-decoration:underline;touch-action:manipulation}
 .mi-scripture-links a:hover,.mi-scripture-links a:focus-visible{background:#9dbb742e;color:#f6e9d0;outline:2px solid #9dbb74;outline-offset:-2px}
-/* Inline scripture: the passage text loads from the public-domain APIs
-   (bible-api.com KJV, Sefaria for Hebrew) instead of navigating away. */
+/* Scripture API mirror: passage reading stays in the existing scroll panel. */
 .scripture-inline{display:block;margin:8px 0 4px;padding:9px 12px;border-radius:8px;border:1px solid #9dbb7455;background:#2b1a0cd9;color:#f6e9d0;font-size:calc(12.5px * var(--manna-text-scale,1));line-height:1.55;max-width:100%;overflow-wrap:anywhere;white-space:normal}
 .scripture-inline-note{display:block;margin-top:6px;font-size:calc(9.5px * var(--manna-text-scale,1));letter-spacing:.07em;text-transform:uppercase;color:#c8b58c}
+
+.scripture-inline{flex:1 0 100%;width:100%;min-width:0;text-align:start;box-sizing:border-box}
+.scripture-inline .scripture-verses p{margin:0 0 7px;line-height:1.55;overflow-wrap:anywhere;user-select:text}
+.scripture-verse-number{display:inline-block;font-family:Cinzel,serif;color:#d4e8b3;font-size:.85em;margin-inline-end:4px;vertical-align:baseline}
+.scripture-inline button,.scripture-inline a{margin:6px 5px 0 0;min-height:38px}
+.scripture-inline button[hidden]{display:none!important}

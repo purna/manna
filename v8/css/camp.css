@@ -1,0 +1,709 @@
+/* ---------- Colony / camp slice ---------- */
+.camp-summary{
+  display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:12px 0 16px
+}
+.camp-summary span{
+  border:1px solid rgba(232,184,74,.35);border-radius:7px;padding:5px 9px;
+  font-size:calc(11.5px * var(--manna-text-scale, 1));color:#cbb894;background:rgba(255,255,255,.035)
+}
+.camp-summary b{color:#f2cc6b;font-family:Cinzel,serif;font-size:calc(13px * var(--manna-text-scale, 1))}
+.camp-columns{display:grid;grid-template-columns:1fr 1fr;gap:12px;text-align:start}
+.camp-block h3,.camp-build-title{
+  font-family:Cinzel,serif;font-size:calc(13px * var(--manna-text-scale, 1));letter-spacing:.12em;text-transform:uppercase;
+  color:#f2cc6b;text-align:center;margin:0 0 8px
+}
+.camp-trait-list,.camp-store-list{display:grid;gap:5px}
+.camp-trait,.camp-store{
+  display:flex;align-items:center;gap:7px;padding:5px 8px;border:1px solid rgba(232,184,74,.22);
+  border-radius:6px;background:rgba(255,255,255,.03);font-size:calc(12px * var(--manna-text-scale, 1));color:#e8dcc4
+}
+.camp-trait i,.camp-store i{width:9px;height:9px;border-radius:50%;flex:none;border:1px solid #0006}
+.camp-trait b,.camp-store b{margin-left:auto;color:#f2cc6b;font-family:Cinzel,serif}
+.camp-build-title{margin-top:16px}
+.camp-workshop{margin-top:18px;padding:16px;border:1px solid #e8b84a44;border-radius:12px;background:#ffffff04;text-align:start}
+.camp-workshop h3,.camp-build-card h4{margin:0;color:#f2cc6b;font-family:Cinzel,serif}
+.camp-workshop h3{font-size:calc(16px * var(--manna-text-scale, 1));letter-spacing:.04em}
+.camp-workshop-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:4px}
+#campBuildNote{margin:2px 0 10px;color:#a8916a;font-size:calc(12px * var(--manna-text-scale, 1));line-height:1.45}
+.camp-materials,.camp-supply-actions{display:flex;flex-wrap:wrap;gap:7px}
+.camp-materials span{padding:4px 9px;border:1px solid #e8b84a44;border-radius:999px;color:#e8dcc4;font-size:calc(12px * var(--manna-text-scale, 1))}
+.camp-materials b{color:#f2cc6b}
+.build-buttons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-bottom:12px}
+.camp-build-card{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:12px;border:1px solid #e8b84a33;border-radius:10px;background:#0002}
+.camp-build-icon{width:42px;height:42px;display:grid;place-items:center;border:1px solid #e8b84a3d;border-radius:9px;background:#e8b84a12}
+.camp-build-icon svg{width:26px;height:26px;display:block}
+.camp-build-card h4{font-size:calc(13px * var(--manna-text-scale, 1))}
+.camp-build-card p{margin:0;color:#cbb894;font-size:calc(12px * var(--manna-text-scale, 1));line-height:1.35}
+.camp-build-card .camp-build-cost{display:flex;flex-wrap:wrap;gap:4px;margin-top:auto;padding-top:2px}
+.camp-build-cost i{font-style:normal;padding:2px 7px;border-radius:999px;border:1px solid #e8b84a44;font-size:calc(11px * var(--manna-text-scale, 1));color:#f1d395}
+.camp-build-cost i.lack{border-color:#e0584a88;color:#ffb3a3;background:#e0584a14}
+.camp-build-card button{width:100%;padding:8px 6px;font-size:calc(12px * var(--manna-text-scale, 1))}
+.camp-build-card button:not(:disabled){border-color:#e8b84a88;background:#553c1c}
+.camp-build-card button.selected{background:linear-gradient(135deg,#ffe9a8,#f2cc6b 60%,#d9a844);border-color:#4a2f12;color:#3a2410;font-weight:700}
+/* Defenses: the one card that opens another panel — accent it. */
+.camp-defend-card{border-color:#e8b84a66;background:linear-gradient(160deg,#4a352080,#2e211340)}
+.camp-defend-card button{background:linear-gradient(#e8c76a,#d9a83c);border-color:#ffe097;color:#3a2508;font-weight:700}
+.camp-defend-card button:hover{background:linear-gradient(#f5d67e,#e8b84a)}
+.camp-supply-actions{margin-top:2px}
+.camp-supply-actions button{font-size:calc(12px * var(--manna-text-scale, 1))}
+
+.build-banner{
+  position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 118px);transform:translateX(-50%);
+  z-index:38;pointer-events:none;background:linear-gradient(180deg,rgba(48,36,20,.97),rgba(28,20,11,.95));
+  border:1px solid #e8b84a;border-radius:9px;padding:7px 12px;font-size:calc(11.5px * var(--manna-text-scale, 1));color:#f7e8bf;
+  box-shadow:0 6px 18px #0009;white-space:nowrap
+}
+.build-banner b{color:#f2cc6b;font-family:Cinzel,serif}
+.sw-update[hidden]{display:none !important}
+.sw-update{
+  position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 8px);transform:translateX(-50%);
+  z-index:200;display:flex;align-items:center;justify-content:center;gap:12px;
+  background:linear-gradient(180deg,rgba(38,29,16,.97),rgba(24,18,10,.94));
+  border:1px solid rgba(224,173,79,.5);border-radius:14px;padding:8px 14px;font-size:calc(11.5px * var(--manna-text-scale, 1));color:#f7e8bf;
+  box-shadow:0 12px 34px #0008, inset 0 1px rgba(255,242,196,.12);
+  max-width:calc(100vw - 20px);pointer-events:auto
+}
+.sw-update button{padding:9px 16px;font-size:calc(11.5px * var(--manna-text-scale, 1));pointer-events:auto}
+.raid-banner{
+  position:absolute;left:50%;top:calc(env(safe-area-inset-top,0px) + 142px);transform:translateX(-50%);
+  z-index:40;pointer-events:none;background:rgba(120,24,18,.94);border:1px solid #ff8a6a;
+  border-radius:8px;padding:8px 16px;font-family:Cinzel,serif;font-size:calc(13px * var(--manna-text-scale, 1));letter-spacing:.08em;
+  color:#ffe6d8;text-transform:uppercase;box-shadow:0 0 24px #e0584a88;animation:raidPulse 0.8s infinite alternate
+}
+@keyframes raidPulse{from{box-shadow:0 0 12px #e0584a55}to{box-shadow:0 0 30px #e0584aaa}}
+@media (max-width:560px){
+  .camp-columns{grid-template-columns:1fr}
+  .build-buttons{grid-template-columns:1fr}
+  .build-banner{font-size:calc(10.5px * var(--manna-text-scale, 1));bottom:calc(env(safe-area-inset-bottom,0px) + 150px)}
+  .raid-banner{top:calc(env(safe-area-inset-top,0px) + 220px);font-size:calc(11px * var(--manna-text-scale, 1))}
+}
+
+.camp-layout{display:flex;gap:12px;align-items:stretch;text-align:start}
+.camp-main{flex:1;min-width:0}
+#campTribeRail{max-height:none;overflow:visible}
+.camp-rail-totals{padding:8px 9px 0;font-size:calc(10px * var(--manna-text-scale, 1));color:#cbb894;line-height:1.5}
+.camp-rail-totals b{color:#f2cc6b}
+.camp-tribe-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:0 0 4px}
+.camp-tribe-card{border:1px solid rgba(232,184,74,.26);border-radius:8px;padding:9px 11px;background:rgba(255,255,255,.03);text-align:start}
+.camp-tribe-head{display:flex;align-items:center;gap:6px}
+.camp-tribe-head i{width:9px;height:9px;border-radius:50%;flex:none;border:1px solid #0006}
+.camp-tribe-head b{font-family:Cinzel,serif;font-size:calc(14px * var(--manna-text-scale, 1));color:#f2cc6b}
+.camp-tribe-head span{margin-left:auto;font-family:Cinzel,serif;font-size:calc(12px * var(--manna-text-scale, 1));color:#e8dcc4;white-space:nowrap}
+.camp-tribe-line{font-size:calc(11px * var(--manna-text-scale, 1));color:#cbb894;margin-top:4px;line-height:1.35}
+.camp-tribe-line b{color:#e8dcc4}
+.camp-tribe-traits{display:flex;flex-wrap:wrap;gap:4px 8px;font-size:calc(10.5px * var(--manna-text-scale, 1));color:#cbb894;margin-top:4px}
+.camp-tribe-traits span{white-space:nowrap}
+.camp-tribe-traits b{font-family:Cinzel,serif;font-size:calc(11px * var(--manna-text-scale, 1));color:#e8dcc4}
+.camp-all-tribes{display:grid;gap:8px;text-align:start;min-width:0;max-height:none;overflow:visible;padding-inline-end:4px}
+.camp-tribe-card.sel{border-color:#f2cc6b;background:rgba(242,204,107,.07);box-shadow:0 0 0 1px rgba(242,204,107,.35)}
+.camp-block h4{font-family:Cinzel,serif;font-size:calc(10px * var(--manna-text-scale, 1));letter-spacing:.12em;text-transform:uppercase;color:#cbb894;margin:2px 0 5px;text-align:start}
+.camp-card-cols{margin-top:8px;gap:8px}
+.camp-stores-strip{margin:0 0 8px}
+.camp-stores-strip span{font-size:calc(10.5px * var(--manna-text-scale, 1));padding:4px 7px}
+.camp-stores-strip b{font-size:calc(11.5px * var(--manna-text-scale, 1))}
+@media (max-width:760px){
+  .camp-tribe-grid{grid-template-columns:1fr}
+  .camp-layout{flex-direction:column}
+  #campTribeRail{width:auto;flex-direction:row;flex-wrap:wrap;max-height:none;padding:0 0 8px;border-bottom:1px solid rgba(232,184,74,.2)}
+  .camp-rail-totals{display:none}
+  /* Scope the 3-per-row camp rail to the camp: the muster rail keeps its
+     full-width rows (the old bare .rail-item rule squeezed its rows to a
+     third of the rail on narrow screens). */
+  #campTribeRail .rail-item{width:calc(33% - 4px)}
+}
+
+/* The camp sheet fits the screen: the body scrolls, and the Return footer
+   is pinned below it — nothing scrolls behind the button any more. */
+#campOverlay .sheet{display:flex;flex-direction:column;overflow:hidden;padding-bottom:16px}
+#campOverlay .camp-scroll{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#e8b84a55 transparent;padding-right:2px}
+#campOverlay .camp-return{flex:none;margin-top:10px;padding-top:1px;background:none}
+
+.app-version{position:fixed;left:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 4px);z-index:35;
+  font-family:Cinzel,serif;font-size:calc(9px * var(--manna-text-scale, 1));letter-spacing:.12em;color:rgba(232,220,196,.42);
+  pointer-events:none;user-select:none;text-transform:uppercase}
+
+/* Scene vignette */
+#vignette{
+  position:fixed;inset:0;z-index:5;pointer-events:none;
+  background:radial-gradient(ellipse at 50% 44%, rgba(0,0,0,0) 40%, rgba(22,13,7,.20) 70%, rgba(8,4,2,.64) 100%);
+  box-shadow:inset 0 0 160px 50px rgba(8,4,2,.55);
+}
+#hud{z-index:10}
+
+/* Vitals are always on the survival card; the classes only colour them. */
+.vital{grid-template-columns:64px 1fr 26px}
+.vital-val{font-family:Cinzel,serif;font-size:calc(10.5px * var(--manna-text-scale, 1));color:#cbb894;text-align:end;font-weight:700}
+.vital.low .vital-val{color:#f2cc6b}
+.vital.critical span{color:#ff8a6a}
+.vital.critical .vital-val{color:#ff8a6a}
+.vital.critical .bar{box-shadow:0 0 8px rgba(224,88,74,.7)}
+.vital.critical .bar i{animation:vitalPulse .8s infinite alternate}
+@keyframes vitalPulse{from{opacity:.65}to{opacity:1}}
+@media (max-width:760px){.vital{grid-template-columns:54px 1fr 24px}.vital-val{font-size:calc(10px * var(--manna-text-scale, 1))}}
+#bCampWater{background:linear-gradient(90deg,#2f6f94,#6fb6d8);box-shadow:0 0 6px rgba(111,182,216,.25)}
+/* Contextual gather tools dim until their resource is nearby. */
+.raid-indicator{
+  position:absolute;z-index:39;transform:translate(-50%,-50%);display:flex;align-items:center;gap:6px;
+  padding:5px 9px;border-radius:999px;background:rgba(100,22,16,.94);border:1px solid #ff8a6a;
+  color:#ffe6d8;font-family:Cinzel,serif;font-size:calc(10.5px * var(--manna-text-scale, 1));letter-spacing:.05em;white-space:nowrap;
+  box-shadow:0 0 18px rgba(224,88,74,.65);cursor:pointer;transition:box-shadow .15s
+}
+.raid-indicator:hover{box-shadow:0 0 24px rgba(255,138,106,.9);border-color:#ffb257}
+.raid-indicator:focus-visible{outline:2px solid #ffb257;outline-offset:2px}
+.raid-indicator[hidden]{display:none;pointer-events:none}
+.raid-arrow{display:inline-block;width:15px;height:15px;line-height:1;transition:transform .08s linear}
+.raid-arrow svg{width:15px;height:15px;display:block}
+.raid-text{font-weight:600}
+
+/* Monthly leadership report */
+.report-summary{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:10px 0}
+.report-summary span{border:1px solid rgba(232,184,74,.3);border-radius:6px;padding:4px 8px;font-size:calc(11px * var(--manna-text-scale, 1));color:#cbb894;background:rgba(255,255,255,.03)}
+.report-summary b{color:#f2cc6b;font-family:Cinzel,serif;font-size:calc(12px * var(--manna-text-scale, 1))}
+.report-annual{font-size:calc(12px * var(--manna-text-scale, 1));color:#f2cc6b;text-align:center;border:1px solid rgba(232,184,74,.28);border-radius:7px;padding:7px 10px;margin:0 0 10px;background:rgba(232,184,74,.05)}
+.report-block{text-align:start;margin:0 0 10px}
+.report-block h3{font-family:Cinzel,serif;font-size:calc(13px * var(--manna-text-scale, 1));letter-spacing:.1em;text-transform:uppercase;color:#f2cc6b;margin:0 0 5px}
+.report-block ul{margin:0;padding-left:18px;font-size:calc(12px * var(--manna-text-scale, 1));line-height:1.45;color:#e8dcc4}
+.report-block li{margin:0 0 3px}
+
+/* Report tabs */
+.report-tabs{display:flex;gap:4px;flex-wrap:wrap;margin:2px 0 12px;border-bottom:1px solid rgba(232,184,74,.22);overflow:visible}
+.report-tabs::-webkit-scrollbar{display:none}
+.report-tab{
+  appearance:none;background:none;border:0;border-bottom:2px solid transparent;border-radius:6px 6px 0 0;
+  color:#cbb894;font-family:Cinzel,serif;font-size:calc(11px * var(--manna-text-scale, 1));letter-spacing:.08em;text-transform:uppercase;
+  padding:9px 11px;margin-bottom:-1px;cursor:pointer;white-space:nowrap;
+  display:flex;align-items:center;gap:6px;transition:color .15s,background .15s,border-color .15s
+}
+.report-tab:hover{color:#f2cc6b;background:rgba(232,184,74,.07)}
+.report-tab[aria-selected="true"]{color:#f2cc6b;border-bottom-color:#e8b84a;text-shadow:0 0 12px rgba(232,184,74,.4)}
+.report-tab:focus-visible{outline:1px solid #e8b84a;outline-offset:-2px}
+.report-tab .tab-count{
+  font-family:Cinzel,serif;font-size:calc(9.5px * var(--manna-text-scale, 1));line-height:1.5;min-width:17px;padding:0 5px;border-radius:999px;
+  background:rgba(232,184,74,.12);border:1px solid rgba(232,184,74,.3);color:#cbb894
+}
+.report-tab[aria-selected="true"] .tab-count{background:rgba(232,184,74,.24);border-color:rgba(232,184,74,.55);color:#f2cc6b}
+.report-tab.tab-failures[aria-selected="true"]{color:#ffb4a4;border-bottom-color:#e0584a;text-shadow:0 0 12px rgba(224,88,74,.4)}
+.report-panel{display:none;text-align:start;min-height:132px}
+.report-panel.active{display:block;animation:reportPanelIn .18s ease-out}
+@keyframes reportPanelIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.report-panel .report-block{margin-bottom:0}
+#reportSuccess li::marker{color:#9dbb74}
+#reportFailures li::marker{color:#e0584a}
+#reportFixes li::marker{color:#f2cc6b}
+.report-offender{display:flex;align-items:center;gap:8px;padding:5px 7px;border-bottom:1px solid rgba(232,184,74,.18);font-size:calc(12px * var(--manna-text-scale, 1));color:#e8dcc4}
+.report-offender span{flex:1;min-width:0}
+.report-offender em{color:#cbb894;font-size:calc(10.5px * var(--manna-text-scale, 1));font-style:normal;white-space:nowrap}
+.report-offender button{padding:4px 8px;font-size:calc(10.5px * var(--manna-text-scale, 1))}
+.report-empty{font-size:calc(12px * var(--manna-text-scale, 1));color:#9dbb74;padding:5px 0}
+.report-return{position:sticky;bottom:0;z-index:3;margin-top:8px;padding-top:1px;background:#21160e}
+@media (max-width:620px){
+  .report-tab{flex:1;justify-content:center;padding:8px 5px;font-size:calc(9px * var(--manna-text-scale, 1));letter-spacing:.02em;gap:3px}
+  .report-panel{min-height:118px}
+  .report-offender{flex-wrap:wrap}
+}
+
+.tutorial-panel{
+  position:absolute;right:10px;top:calc(env(safe-area-inset-top,0px) + 62px);width:270px;
+  z-index:37;pointer-events:auto;padding:10px 12px;border:1px solid rgba(232,184,74,.5);border-radius:10px;
+  background:linear-gradient(180deg,rgba(48,36,20,.97),rgba(28,20,11,.96));
+  box-shadow:0 10px 26px #0009,inset 0 0 0 1px rgba(255,242,196,.1)
+}
+.tutorial-kicker{font-family:Cinzel,serif;font-size:calc(9px * var(--manna-text-scale, 1));letter-spacing:.14em;text-transform:uppercase;color:#e8b84a;margin-bottom:4px}
+.tutorial-text{font-size:calc(11.5px * var(--manna-text-scale, 1));line-height:1.4;color:#e8dcc4}
+.tutorial-text b{color:#f2cc6b;font-family:Cinzel,serif}
+.tutorial-actions{display:flex;gap:6px;margin-top:7px}
+.tutorial-actions button{flex:1;padding:6px 8px;font-size:calc(11px * var(--manna-text-scale, 1))}
+.tutorial-actions button.ghost{flex:.7;opacity:.75}
+@media (max-width:820px){
+  .tutorial-panel{top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 118px);left:8px;right:8px;width:auto}
+}
+
+.discipline-hint{font-size:calc(10.5px * var(--manna-text-scale, 1));color:#cbb894;margin:0 0 6px;line-height:1.35}
+.report-offender-actions{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+.report-offender-actions button{padding:4px 7px;font-size:calc(10px * var(--manna-text-scale, 1));line-height:1.1}
+.report-offender-actions button.danger{border-color:#e0584a88;color:#ffb4a4}
+.report-offender-actions button.calm{border-color:#7fc4e888;color:#bfe8ff}
+.report-offender-actions button.mercy{border-color:#9dbb7488;color:#d6e8b8}
+.report-result{font-size:calc(10.5px * var(--manna-text-scale, 1));color:#9dbb74;text-align:end;white-space:normal;max-width:160px}
+
+/* Raid defense — tribe cards */
+.raid-sheet{max-width:780px}
+.raid-intro{font-size:calc(12.5px * var(--manna-text-scale, 1));line-height:1.5;color:#d8c8ab;margin:0 0 6px}
+.raid-intro b{color:#f2cc6b;font-family:Cinzel,serif}
+.raid-specials{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:12px 0 10px;text-align:start}
+.raid-specials button{display:flex;flex-direction:column;gap:2px;padding:8px 9px;font-size:calc(11px * var(--manna-text-scale, 1));line-height:1.25}
+.raid-specials button b{font-family:Cinzel,serif;font-size:calc(11.5px * var(--manna-text-scale, 1));color:#f2cc6b}
+.raid-specials button span{font-size:calc(9.5px * var(--manna-text-scale, 1));color:#a8916a}
+.raid-specials button:disabled{opacity:.42;cursor:not-allowed}
+/* Gold-gradient primary buttons must not inherit the card's gold text */
+.raid-specials button{max-width:260px}
+.raid-specials button.primary{padding:9px 10px;font-size:calc(13px * var(--manna-text-scale, 1));margin:0}
+.raid-specials button.primary b{color:#241708}
+.raid-specials button.primary span{color:#4a3413}
+.raid-label{font-family:Cinzel,serif;font-size:calc(10px * var(--manna-text-scale, 1));letter-spacing:.14em;text-transform:uppercase;color:#e8b84a;text-align:start;margin:12px 0 6px}
+.raid-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;text-align:start;max-height:none;overflow:visible;padding:1px 3px 3px 1px}
+.raid-card{
+  appearance:none;display:flex;flex-direction:column;gap:2px;padding:8px 9px;border-radius:8px;
+  border:1px solid rgba(232,184,74,.25);border-left:4px solid var(--tribe,#e8b84a);
+  background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(0,0,0,.2));color:#e8dcc4;
+  font-family:inherit;cursor:pointer;text-align:start;transition:background .15s,border-color .15s,transform .15s
+}
+.raid-card:hover:not(:disabled){background:linear-gradient(180deg,rgba(232,184,74,.16),rgba(0,0,0,.18));border-color:rgba(232,184,74,.65);transform:translateY(-1px)}
+.raid-card:disabled{opacity:.42;cursor:not-allowed}
+.raid-card-name{font-family:Cinzel,serif;font-size:calc(13px * var(--manna-text-scale, 1));color:#f2cc6b;line-height:1.15}
+.raid-card-epithet{font-size:calc(8.5px * var(--manna-text-scale, 1));letter-spacing:.06em;text-transform:uppercase;color:#a8916a;line-height:1.2}
+.raid-card-stats{display:flex;align-items:baseline;justify-content:space-between;gap:4px;margin-top:3px}
+.raid-card-chance{font-family:Cinzel,serif;font-size:calc(15px * var(--manna-text-scale, 1));color:#9dbb74}
+.raid-card-chance.low{color:#e0584a}
+.raid-card-chance.mid{color:#e8b84a}
+.raid-card-cost{font-size:calc(9.5px * var(--manna-text-scale, 1));color:#cbb894;text-align:end}
+.raid-card-note{font-size:calc(9px * var(--manna-text-scale, 1));color:#a8916a;line-height:1.25;margin-top:1px}
+.raid-hint{font-size:calc(10.5px * var(--manna-text-scale, 1));color:#cbb894;line-height:1.4;margin:9px 0 0}
+.raid-hint b{color:#f2cc6b}
+@media (max-width:620px){
+  .raid-cards{grid-template-columns:repeat(2,minmax(0,1fr));max-height:42dvh}
+  .raid-specials{grid-template-columns:1fr}
+  .raid-card{padding:7px 8px}
+}
+
+/* ---- Tribal muster popup (attack & defend troop choice) ---- */
+/* The muster sheet fits the screen: the tribe list is the scrollable
+   area, and the trumpet footer stays fixed at the bottom. */
+.muster-sheet{max-width:780px;display:flex;flex-direction:column;overflow:hidden}
+.muster-sheet .muster-rows{flex:1 1 auto;min-height:0;max-height:none;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#e8b84a55 transparent}
+#musterOverlay .panel-body .muster-rows{overflow:visible;max-height:none}
+.muster-sheet .modal-actions{padding-top:2px}
+.muster-sheet .modal-actions button{margin:0}
+.muster-quick{display:flex;gap:6px;margin:10px 0 2px}
+.muster-quick button{flex:1;padding:7px 8px;font-size:calc(11px * var(--manna-text-scale, 1))}
+.muster-rows{display:flex;flex-direction:column;gap:5px;max-height:none;overflow:visible;padding:2px 3px 4px 1px;text-align:start}
+.muster-row{
+  display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:6px 8px;
+  border:1px solid rgba(232,184,74,.16);border-radius:9px;
+  background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(0,0,0,.16))
+}
+.muster-row.exempt{opacity:.72;border-style:dashed}
+.mr-id{display:flex;align-items:center;gap:9px;min-width:0}
+.mr-name{font-family:Cinzel,serif;font-size:calc(12.5px * var(--manna-text-scale, 1));color:#f2cc6b;line-height:1.15;letter-spacing:.03em}
+.mr-name small{display:block;font-family:system-ui, sans-serif;font-size:calc(8.5px * var(--manna-text-scale, 1));letter-spacing:.05em;color:#a8916a;text-transform:uppercase}
+.mr-step{display:flex;gap:4px;align-items:center}
+.mr-step button{width:32px;height:34px;padding:0;font-size:calc(16px * var(--manna-text-scale, 1));line-height:1;border-radius:7px;flex:none}
+.mr-step input{
+  width:86px;text-align:center;font:600 12.5px/1.2 system-ui, sans-serif;color:#f7e8bf;
+  background:rgba(0,0,0,.32);border:1px solid rgba(232,184,74,.32);border-radius:7px;padding:8px 4px
+}
+.mr-step input:focus{outline:none;border-color:rgba(232,184,74,.7)}
+.mr-exempt{font-size:calc(9.5px * var(--manna-text-scale, 1));letter-spacing:.06em;text-transform:uppercase;color:#a8916a;text-align:end}
+.modal-actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;align-items:center}
+.modal-actions button{margin:8px 4px 0}
+/* The muster call card in the raid sheet spans the row of tribe cards */
+.raid-card.muster-call{grid-column:1 / -1;padding:10px 12px}
+.raid-card.muster-call .raid-card-name{font-size:calc(14px * var(--manna-text-scale, 1))}
+/* Muster button on the map dossier card */
+.map-info .mi-action{
+  display:block;width:100%;margin:10px 0 2px;padding:11px 14px;border-radius:8px;
+  border:1px solid rgba(224,88,74,.55);background:linear-gradient(180deg,rgba(224,88,74,.22),rgba(0,0,0,.2));
+  color:#ffd9ce;font-family:Cinzel,serif;font-weight:700;letter-spacing:.08em;font-size:calc(13px * var(--manna-text-scale, 1));text-transform:uppercase;cursor:pointer
+}
+.map-info .mi-action:hover{background:linear-gradient(180deg,rgba(224,88,74,.34),rgba(0,0,0,.2))}
+@media (max-width:620px){
+  .mr-step input{width:72px}
+  .muster-quick button{min-height:44px;font-size:calc(12px * var(--manna-text-scale, 1))}
+}
+
+.event-list{text-align:start;font-size:calc(12.5px * var(--manna-text-scale, 1));line-height:1.55;color:#e8dcc4;padding-left:22px;margin:8px 0 12px}
+.event-list li{margin:0 0 4px}
+/* Long decrees (the Ten Commandments) read as two tablets: 1–5 left, 6–10
+   right, with a gold seam between. Falls to one column on narrow screens. */
+.event-list.split{columns:2;column-gap:44px;column-fill:balance;column-rule:1px solid rgba(232,184,74,.22);padding-left:30px}
+.event-list.split li{break-inside:avoid}
+@media(max-width:640px){.event-list.split{columns:1;column-rule:none}}
+.event-choices{display:grid;gap:7px;margin-top:12px}
+.event-choices button{padding:11px 14px;font-size:calc(13px * var(--manna-text-scale, 1))}
+.event-choices button.primary{font-family:Cinzel,serif;font-weight:700}
+.event-choices button.danger{border-color:#e0584a88;color:#ffb4a4}
+.event-choices button.calm{border-color:#7fc4e888;color:#bfe8ff}
+.event-note{font-size:calc(11px * var(--manna-text-scale, 1));color:#cbb894;margin:8px 0 0}
+
+
+#viewPanel #btnPan[aria-pressed="true"]{background:#73501e;color:#fff4d2;border-color:#f2cc6b}
+#c.pan-mode{cursor:grab}
+#c.pan-mode:active{cursor:grabbing}
+.defend-tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:8px;text-align:start}
+.defend-tools button{display:grid;gap:4px;text-align:start;padding:9px 12px}
+.defend-tools b{font-family:Cinzel,serif;color:#f2cc6b}
+.defend-tools span,#defendSummary{color:#e8dcc4;line-height:1.4}
+.defend-tools button[aria-pressed="true"]{border-color:#f2cc6b;background:#553c1c}
+.defend-placement{color:#cbb894;font-size:calc(13px * var(--manna-text-scale, 1));line-height:1.4}
+
+
+#campOverlay .camp-tabs{
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:center;
+  gap:8px;
+  margin:0 0 14px;
+}
+#campOverlay .camp-tabs button{
+  border:1px solid #e8b84a55;
+  background:#1e150e;
+  color:#e8dcc4;
+}
+#campOverlay .camp-tabs button:hover,
+#campOverlay .camp-tabs button[aria-selected="true"]{
+  border-color:#e8b84a;
+  background:linear-gradient(#e8b84a35,#e8b84a1a);
+  color:#ffe197;
+}
+#campOverlay .camp-tabs button:focus-visible{
+  outline:2px solid #ffe197;
+  outline-offset:2px;
+}
+#campOverlay .camp-workshop{margin-top:0}
+#campOverlay [role="tabpanel"][hidden]{display:none}
+
+#campOverlay .camp-tribe-actions{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  margin:10px 0;
+}
+#campOverlay .camp-tribe-actions button{
+  border:1px solid #e8b84a66;
+  background:linear-gradient(#4a351e,#2d2014);
+  color:#ffe197;
+}
+#campOverlay .camp-tribe-actions button:hover:not(:disabled){
+  border-color:#e8b84a;
+  background:linear-gradient(#5b4224,#3a2a18);
+}
+#campOverlay .camp-tribe-actions button:disabled{opacity:.55}
+
+/* Overview tab: a prominent link into the daily work muster. */
+.camp-overview-actions{display:flex;justify-content:center;margin:-6px 0 12px}
+.camp-overview-actions button{
+  display:flex;flex-direction:column;align-items:center;gap:2px;
+  padding:7px 22px;border:1px solid rgba(232,184,74,.5);border-radius:9px;
+  background:linear-gradient(#4a3520,#2e2113);cursor:pointer;
+}
+.camp-overview-actions button b{font-family:Cinzel,serif;font-size:calc(13px * var(--manna-text-scale, 1));color:#f2cc6b;letter-spacing:.04em}
+.camp-overview-actions button span{font-size:calc(10.5px * var(--manna-text-scale, 1));color:#cbb894}
+.camp-overview-actions button:hover{border-color:#e8b84a;background:linear-gradient(#5b4224,#3a2a18)}
+
+.defend-dock{display:none;position:fixed;right:58px;bottom:62px;z-index:19;width:min(320px,calc(100vw - 66px))}
+.defend-dock.open{display:block}
+.defend-dock .sheet{display:flex;flex-direction:column;width:100%;max-height:min(68dvh,520px);overflow:hidden;padding:12px;background:linear-gradient(#2b1d12f5,#1d130cf5)}
+.defend-dock .kicker,.defend-dock h2,.defend-dock .panel-footer{flex:none}
+.defend-dock h2::after{display:none}
+.defend-dock .panel-body{padding-right:3px}
+.defend-dock .defend-tools{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+.defend-dock .defend-tools button{padding:5px 7px;font-size:calc(11px * var(--manna-text-scale, 1))}
+.defend-dock .defend-tools span,.defend-dock #defendSummary,.defend-dock .defend-placement{font-size:calc(11px * var(--manna-text-scale, 1));line-height:1.3}
+@media(max-width:760px){
+  .defend-dock{width:min(275px,72vw);right:7px;bottom:57px}
+  .defend-dock .sheet{max-height:55dvh}
+}
+
+/* Compact construction workshop: keep options and material actions visible
+   above the fixed Return footer, with full-width controls on mobile. */
+#campOverlay #campWorkshop{padding:12px 14px;max-width:1120px;width:100%;margin-inline:auto;box-sizing:border-box}
+#campWorkshop .camp-workshop-head{gap:8px;margin:0 0 6px}
+#campWorkshop #campBuildNote{margin:0 0 9px;line-height:1.35}
+#campWorkshop .camp-build-tribe{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:0 0 10px}
+#campWorkshop .camp-build-tribe select{min-width:150px;max-width:100%;padding:6px 10px}
+#campWorkshop .build-buttons{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));align-items:stretch;gap:10px;margin:0 0 12px}
+#campWorkshop .camp-build-card{display:grid;grid-template-columns:34px minmax(0,1fr);grid-template-rows:auto 1fr auto auto;align-items:center;gap:7px 9px;padding:10px;min-width:0}
+#campWorkshop .camp-build-icon{grid-column:1;grid-row:1;width:34px;height:34px;border-radius:7px}
+#campWorkshop .camp-build-icon svg{width:21px;height:21px}
+#campWorkshop .camp-build-card h4{grid-column:2;grid-row:1;font-size:calc(13px * var(--manna-text-scale, 1));line-height:1.25}
+#campWorkshop .camp-build-card > p:not(.camp-build-cost){grid-column:1/-1;grid-row:2;align-self:start;font-size:calc(12px * var(--manna-text-scale, 1));line-height:1.35}
+#campWorkshop .camp-build-card .camp-build-cost{grid-column:1/-1;grid-row:3;gap:4px;padding:0;margin:0}
+#campWorkshop .camp-build-card .camp-build-cost i{font-size:calc(11px * var(--manna-text-scale, 1));white-space:normal}
+#campWorkshop .camp-build-card > button{grid-column:1/-1;grid-row:4;min-height:34px;padding:6px;align-self:end}
+#campWorkshop .camp-build-card > button:not(:disabled){background:linear-gradient(135deg,#ffe6a2,#e8b84a);color:#332312;border-color:#e8b84a;font-weight:700}
+#campWorkshop .camp-build-card > button:not(:disabled):hover{background:linear-gradient(135deg,#fff1c1,#f2cc6b)}
+#campWorkshop .camp-build-card > button:disabled{opacity:.55;color:#cbb894;background:#281b10;border-color:#e8b84a33}
+#campWorkshop .camp-supply-actions{display:flex;flex-wrap:wrap;justify-content:flex-start;align-items:center;gap:8px;margin-top:0;padding-top:9px;border-top:1px solid #e8b84a33}
+#campWorkshop .camp-supply-actions button{flex:1 1 125px;min-height:34px;padding:6px 10px}
+@media(max-width:500px){#campOverlay #campWorkshop{padding:10px}#campWorkshop .build-buttons{grid-template-columns:1fr}#campWorkshop .camp-build-card{gap:6px 9px}}
+
+/* Story Chronicle uses the existing story modal and the same duotone palette. */
+#eventOverlay .sheet{width:min(850px,95vw);max-height:92dvh}
+#eventOverlay .panel-body{min-height:0;overflow:auto}
+#eventOverlay .event-list{list-style:none;padding-left:0;font-size:inherit}
+#eventOverlay .event-list h3{color:#edc575;margin:12px 0 8px}
+#eventOverlay .event-list p{margin:8px 0;line-height:1.55}
+.story-choice-grid{display:grid;gap:8px}
+.story-option{width:100%;text-align:start;padding:14px;border:1px solid #957139;border-radius:9px;background:#251b12;color:#efdfbf}
+.story-option.selected{border-color:#e8b84a;background:#493419;box-shadow:inset 3px 0 #e8b84a}
+.story-option:focus-visible,#eventChoices button:focus-visible{outline:2px solid #f3ce7e;outline-offset:3px}
+.story-effects{display:flex;flex-wrap:wrap;gap:8px}
+.story-effect{display:flex;gap:12px;align-items:center;border:1px solid #93794166;padding:8px 12px;border-radius:8px;background:#332515}
+.story-effect b{font-variant-numeric:tabular-nums}
+.story-up{color:#c4dc98}.story-down{color:#f6a59b}.story-muted{color:#c2ad8e;font-size:.9em}
+.story-chronicle-item{padding:12px;border-bottom:1px solid #93794166}
+.story-chronicle-item summary{cursor:pointer;color:#edc575}
+/* Chronicle periods: one collapsible year, month headings inside. */
+.chron-year{margin:6px 0;border:1px solid #93794155;border-radius:9px;background:#00000018}
+.chron-year > summary{cursor:pointer;padding:9px 12px;font-family:Cinzel,Georgia,serif;font-weight:700;letter-spacing:.06em;color:#f2cc6b;list-style:none;display:flex;align-items:center;gap:8px}
+.chron-year > summary::before{content:"";width:0;height:0;border-left:.42em solid #c9a45e;border-top:.3em solid transparent;border-bottom:.3em solid transparent;transition:transform .15s}
+.chron-year[open] > summary::before{transform:rotate(90deg)}
+.chron-month{padding:2px 12px 8px}
+.chron-annual{padding:3px 12px 12px}
+.chron-annual > p{margin:5px 0 9px}
+.chron-annual > h3{margin:5px 0 8px;color:#f2cc6b}
+.chron-month-head{margin:10px 0 2px;font-family:Cinzel,Georgia,serif;font-size:.85em;letter-spacing:.08em;color:#c2ad8e;border-bottom:1px solid #93794133;padding-bottom:4px}
+.chron-month .story-chronicle-item:last-child{border-bottom:none}
+.story-icon{display:inline-block;width:1.3em;height:1.3em;vertical-align:-.2em;color:#a67b39;flex:none}
+#eventTitle .story-icon{margin-right:.4em}
+
+/* Readable long-form story cards, with scrolling body and fixed decision footer. */
+#eventText{text-align:start;line-height:1.65;margin:10px 0 17px;color:#efdfbf;white-space:pre-line}
+#eventText[hidden]{display:none}
+#eventOverlay .sheet > .kicker{line-height:1.5;overflow-wrap:anywhere}
+#eventOverlay .event-list{margin-top:0}
+#eventOverlay .story-option{line-height:1.45;min-height:44px;white-space:normal;overflow-wrap:anywhere}
+#eventOverlay .story-chronicle-item summary{line-height:1.5;cursor:pointer}
+#eventOverlay summary:focus-visible{outline:2px solid #f3ce7e;outline-offset:3px}
+#eventOverlay summary .story-icon{margin:0 6px}
+@media(max-width:500px){#eventOverlay .sheet{width:100%;padding-inline:14px}#eventOverlay .story-option{padding:11px}#eventOverlay .event-list h3{font-size:calc(1rem * var(--manna-text-scale, 1))}#eventOverlay .story-effects{gap:5px}/* effect pills each fill their own row */#eventOverlay .story-effect{width:100%}}
+
+/* Practical story choices present their benefit and cost before confirmation. */
+.story-choice-tradeoff{display:block;margin-top:6px;color:#cbb894;font-size:calc(12px * var(--manna-text-scale,1));line-height:1.4;font-weight:400;letter-spacing:0;text-transform:none}
+.story-option.selected .story-choice-tradeoff{color:#f0dfbd}
+.story-choice-consequence{margin:12px 0 16px;padding:12px 14px;border-left:3px solid #d2aa57;border-radius:0 8px 8px 0;background:#e8b84a0c;text-align:start;line-height:1.55;overflow-wrap:anywhere}
+#eventOverlay .story-choice-consequence h3{margin:0 0 6px;color:#efc772}
+#eventOverlay .story-choice-consequence p{margin:0 0 8px}
+#eventOverlay .story-choice-consequence p:last-child{margin-bottom:0}
+
+/* Outcome report: patterned after the resource dashboard, without changing
+   the separate raid briefing's scout cards. Zero outcomes remain readable. */
+.raid-result-banner{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid #c8a56a66;border-radius:10px;background:#38291b;text-align:start}
+.raid-result-banner .raid-metric-icon{width:42px;height:42px;background:#120c0766;border-radius:8px;padding:5px}
+.raid-result-banner b{display:block;font-size:calc(17px * var(--manna-text-scale,1));line-height:1.25}
+.raid-result-subtitle{display:block;color:#ddc9a4;margin-top:4px;font-size:calc(12px * var(--manna-text-scale,1));line-height:1.4}
+.raid-result-banner.loss{border-color:#d46b5e;background:#42251b}
+.raid-result-banner.recovery{border-color:#9dbb7488;background:#2a3021}
+.raid-result-banner.expense{border-color:#e8b84a88;background:#432f1c}
+#raidScout.raid-outcome-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:start;margin:10px 0}
+#raidScout .raid-outcome-group{border:1px solid #c8a56a55;border-radius:9px;padding:10px 12px;min-width:0;background:linear-gradient(155deg,#35271a,#20160f)}
+#raidScout .raid-outcome-group h3{display:flex;align-items:center;gap:8px;min-width:0;font-family:Cinzel,serif;font-size:calc(13px * var(--manna-text-scale,1));color:#f2cc6b;line-height:1.3;margin:0 0 6px;overflow-wrap:break-word}
+.raid-metric-icon{width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.raid-metric-icon svg{width:100%;height:100%;display:block}
+#raidScout .raid-outcome-values{margin:0;display:grid;gap:4px}
+#raidScout .raid-outcome-metric{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;min-width:0;padding:6px 7px;border:1px solid #e8b84a24;border-radius:6px;background:#120c0755}
+#raidScout .raid-outcome-metric dt{display:flex;align-items:center;gap:6px;min-width:0;color:#e7d8bb;font-size:calc(12px * var(--manna-text-scale,1));line-height:1.3}
+#raidScout .raid-outcome-metric dt>span:last-child{min-width:0;overflow-wrap:break-word}
+#raidScout .raid-outcome-metric dd{color:#f2cc6b;font-size:calc(20px * var(--manna-text-scale,1));font-variant-numeric:tabular-nums;font-weight:700;line-height:1.15;margin:0;text-align:end}
+#raidScout .raid-outcome-metric.zero dd{color:#a99779;font-weight:400}
+#raidScout .raid-outcome-metric.zero .raid-metric-icon{opacity:.65}
+#raidScout .raid-outcome-group.loss .changed,#raidScout .raid-outcome-group.damage .changed{border-color:#d46b5e88;background:#572c2255}
+#raidScout .raid-outcome-group.loss .changed dd,#raidScout .raid-outcome-group.damage .changed dd{color:#ffb0a1}
+#raidScout .raid-outcome-group.recovery .changed{border-color:#9dbb7488;background:#33402c55}
+#raidScout .raid-outcome-group.recovery .changed dd{color:#b9d18f}
+#raidScout .raid-outcome-group.expense .changed{border-color:#e8b84a88;background:#62451e44}
+#raidOverlay .raid-specials:empty,#raidOverlay .raid-cards:empty{display:none}
+#raidOverlay .panel-footer #raidRetreat.primary{min-height:44px;padding-inline:18px}
+@media(max-width:620px){#raidScout.raid-outcome-grid{grid-template-columns:minmax(0,1fr)}.raid-result-banner{padding:8px 10px}.raid-result-banner .raid-metric-icon{width:34px;height:34px}#raidScout .raid-outcome-group{padding:8px}#raidScout .raid-outcome-metric dt .raid-metric-icon{width:20px;height:20px}}
+
+/* Camp overview navigation starts alongside the summary, immediately below
+   the tabs. Compact dashboard labels sit above their values rather than
+   forcing one long row of chips to wrap with a lone orphaned chip. */
+#campOverview .camp-layout{align-items:flex-start;margin-top:0}
+#campOverview #campTribeRail{position:static;max-height:none;overflow:visible;align-self:flex-start}
+#campTribeRail .rail-item:focus-visible{outline:2px solid #ffe097;outline-offset:-2px}
+#campOverview #campSummary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0 0 9px}
+#campSummary .camp-stat{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto;gap:2px 5px;min-width:0;align-content:center;padding:6px 7px;text-align:start;border-radius:7px}
+#campSummary .camp-stat-icon{grid-column:1;grid-row:1/3;width:20px;height:20px;align-self:center}
+#campSummary .camp-stat-icon svg{display:block;width:100%;height:100%}
+#campSummary small{font-size:calc(10px * var(--manna-text-scale,1));line-height:1.2;color:#cbb894;min-width:0;overflow-wrap:break-word}
+#campSummary b{font-size:calc(13px * var(--manna-text-scale,1));line-height:1.2;min-width:0;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+#campOverview .camp-overview-actions{margin:0 0 12px;justify-content:stretch}
+#campOverview .camp-overview-actions button{width:100%;max-width:none;padding:8px 12px}
+#campOverview .camp-build-title{text-align:start}
+#campOverview .camp-stores-strip{justify-content:flex-start;gap:5px}
+#campOverview .camp-stores-strip span{min-width:0;white-space:normal;overflow-wrap:break-word}
+.camp-mobile-tribe{display:none}
+@media(max-width:760px){
+  #campOverview #campTribeRail{display:none}
+  #campOverview .camp-layout{display:flex;flex-direction:column;align-items:stretch;gap:8px}
+  #campOverview .camp-main{width:100%;min-width:0}
+  #campOverview #campSummary{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .camp-mobile-tribe{display:grid;gap:4px;text-align:start;color:#f2cc6b;font-size:calc(12px * var(--manna-text-scale,1))}
+  .camp-mobile-tribe select{width:100%;min-width:0;min-height:44px;border:1px solid #e8b84a88;border-radius:7px;background:#362619;color:#f7e8bf;font:inherit;padding:7px 9px}
+  #campOverview .camp-tribe-head{flex-wrap:wrap}
+  #campOverview .camp-tribe-head span{white-space:normal}
+  #campOverview .camp-card-cols{grid-template-columns:minmax(0,1fr)}
+}
+@media(min-width:761px) and (max-width:1020px){#campOverview #campSummary{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* War council shares the raid receipt visual language, while keeping the
+   two force comparisons and conditional rewards distinct. */
+#battleStats{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;align-items:stretch}
+#battleStats .council-stat{min-width:0;border:1px solid #c8a56a55;border-radius:9px;background:linear-gradient(155deg,#38291b,#21170f);padding:10px 12px}
+#battleStats .council-stat h3{display:flex;align-items:center;gap:7px;color:#f2cc6b;font-size:calc(13px * var(--manna-text-scale,1));font-family:Cinzel,serif;margin:0 0 5px;line-height:1.3;min-width:0;overflow-wrap:break-word}
+.council-icon{display:inline-flex;width:26px;height:26px;flex:none;align-items:center;justify-content:center;vertical-align:middle}
+.council-icon svg{width:100%;height:100%;display:block}
+#battleStats .council-stat>strong{display:block;color:#f7e8bf;font-size:calc(18px * var(--manna-text-scale,1));line-height:1.3;font-variant-numeric:tabular-nums;overflow-wrap:break-word}
+#battleStats .council-stat>small{display:block;color:#cbb894;font-size:calc(11px * var(--manna-text-scale,1));line-height:1.4;margin-top:4px}
+#battleStats .council-stat.short{border-color:#cc746566}
+#battleStats .council-stat.short .council-status{color:#ffab9e;font-weight:700}
+#battleStats .council-stat.ready .council-status{color:#b9d18f;font-weight:700}
+#battleStats .council-stat.council-spoils{grid-column:1/-1}
+#battleStats .council-rewards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;border:0;padding:0}
+.council-reward{display:flex;min-width:0;gap:6px;align-items:center;padding:6px;border:1px solid #e8b84a33;background:#120c0755;border-radius:7px;overflow-wrap:break-word}
+.council-reward>span{min-width:0}
+.council-reward small{display:block;color:#cbb894;font-size:calc(10.5px * var(--manna-text-scale,1))}
+.council-reward strong{display:block;color:#b9d18f;font-size:calc(18px * var(--manna-text-scale,1));font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#battleActions{max-width:none;width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#battleActions button{max-width:none;min-width:0;width:100%;min-height:48px;align-items:center;justify-content:center}
+#battleActions button:only-of-type{grid-column:1/-1;max-width:280px;justify-self:center}
+#battleActions button b{display:flex;align-items:center;justify-content:center;gap:6px;min-width:0}
+#battleActions button.primary .council-icon{filter:brightness(.65)}
+#battleHint{display:grid;gap:6px;margin-top:10px}
+#battleHint[hidden]{display:none}
+.council-guidance{display:flex;align-items:flex-start;gap:7px;text-align:start;padding:8px 10px;border:1px solid #c8a56a44;border-radius:7px;line-height:1.4;color:#d8c8ab;background:#120c0733;font-size:calc(12px * var(--manna-text-scale,1))}
+.council-guidance.attention{border-color:#e8b84a88;color:#ffe097;background:#4a351c66}
+.council-guidance.danger{border-color:#e0584a88;color:#ffb7a7;background:#4c251d88}
+@media(max-width:560px){#battleStats{grid-template-columns:minmax(0,1fr)}#battleStats .council-stat{padding:8px 10px}#battleActions{grid-template-columns:minmax(0,1fr)}.council-reward{flex-direction:column;align-items:flex-start;gap:3px}}
+
+/* Tool artwork stays in the DOM when changing languages; localized title
+   text is a separate span, so each icon survives dynamic note updates. */
+.defend-dock .defend-tools button{min-width:0;gap:6px;padding:7px;align-content:start}
+.defend-dock .defend-tool-head{display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0;line-height:1.2;text-align:center}
+.defend-dock .defend-tool-head>span{font-family:Cinzel,serif;color:#f2cc6b;font-size:calc(11px * var(--manna-text-scale,1));line-height:1.25;overflow-wrap:break-word;white-space:normal}
+.defend-dock .defend-tool-icon{display:flex;align-items:center;justify-content:center;width:34px;height:34px;background:#130d08aa;border:1px solid #e8b84a44;border-radius:7px;flex:none}
+.defend-dock .defend-tool-icon svg{display:block;width:26px;height:26px}
+.defend-dock .defend-tools button[data-defense-tool="tower"] .defend-tool-icon,.defend-dock .defend-tools button[data-defense-tool="sentry"] .defend-tool-icon{width:40px;height:40px;background:#e8b84a0d}
+.defend-dock .defend-tools button[data-defense-tool="tower"] .defend-tool-icon svg,.defend-dock .defend-tools button[data-defense-tool="sentry"] .defend-tool-icon svg{width:31px;height:31px}
+.defend-dock .defend-tools button[aria-pressed="true"] .defend-tool-icon{border-color:#ffe197;background:#e8b84a22}
+.defend-dock .defend-tools button:disabled .defend-tool-icon{opacity:.55}
+.defend-dock .defend-tools button>span{white-space:normal;overflow-wrap:break-word}
+.defend-dock .defend-tools button:focus-visible{outline:2px solid #ffe197;outline-offset:-2px}
+@media(max-width:760px){html:is([data-text-size="120"],[data-text-size="140"]) .defend-dock .defend-tools{grid-template-columns:minmax(0,1fr)}}
+
+/* Raid alarm: shared duotone headings, responsive and independent of results. */
+#raidOverlay .raid-title{text-align:center}
+#raidOverlay .raid-title .raid-metric-icon{width:1.15em;height:1.15em;vertical-align:-.19em;margin-right:.35em}
+#raidOverlay .raid-brief-heading,#raidOverlay .raid-label{display:flex;align-items:center;gap:7px;min-width:0;line-height:1.3}
+#raidOverlay .raid-brief-heading>span:last-child,#raidOverlay .raid-label>span:last-child{min-width:0;overflow-wrap:break-word}
+#raidOverlay .raid-label[hidden]{display:none}
+#raidOverlay .raid-intro>.raid-brief-heading{padding:7px 9px;border:1px solid #e8b84a55;border-radius:8px;background:#48361e66;margin-bottom:7px}
+#raidOverlay .raid-brief-line{display:flex;align-items:flex-start;gap:8px;margin:5px 0;padding:6px 8px;border:1px solid #e8b84a22;border-radius:7px;background:#20160f66;line-height:1.4}
+#raidOverlay .raid-brief-line>span:last-child{min-width:0;overflow-wrap:break-word}
+#raidOverlay .raid-brief-loss{border-color:#d46b5e66;background:#572c2244;color:#ffcab7}
+#raidOverlay .raid-specials{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#raidOverlay .raid-specials button{width:100%;max-width:none;min-width:0;min-height:54px;align-items:center;justify-content:center}
+#raidOverlay .raid-specials .raid-brief-heading>span:last-child{color:inherit;font:inherit}
+#raidOverlay .raid-specials .raid-metric-icon{width:26px;height:26px}
+#raidScout.raid-brief-grid>div{min-width:0;background:linear-gradient(155deg,#35271a,#20160f);padding:8px 10px}
+#raidScout.raid-brief-grid>div:last-child{grid-column:1/-1}
+#raidScout.raid-brief-grid .raid-brief-heading{margin-bottom:4px}
+#raidOverlay .raid-card-stats{flex-wrap:wrap}
+#raidOverlay .raid-card.muster-call:disabled{opacity:.65}
+@media(max-width:620px){
+  #raidOverlay .raid-specials,#raidScout.raid-brief-grid{grid-template-columns:minmax(0,1fr)}
+  #raidOverlay .raid-metric-icon{width:22px;height:22px}
+  #raidOverlay .raid-title .raid-metric-icon{width:1.05em;height:1.05em}
+}
+
+/* Campaign civic buildings are automatic; manual shelter tools are trial-only. */
+#campWorkshop [data-trial-build][hidden],#campTrialBuildTribe[hidden],#campAutoBuildings[hidden]{display:none!important}
+#campAutoBuildings{margin:0 0 12px;padding:10px 12px;border:1px solid #e8b84a44;border-radius:9px;color:#d9c6a0;line-height:1.4}
+
+.build-banner.placement-review{pointer-events:auto;white-space:normal;width:min(380px,calc(100vw - 22px));text-align:start;bottom:calc(env(safe-area-inset-bottom,0px) + 72px);padding:10px 12px;display:grid;gap:5px}
+.build-banner.placement-review[hidden]{display:none}
+.placement-review-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:5px}
+.placement-review-head span{color:#cfb47b;font-size:calc(10.5px * var(--manna-text-scale,1))}
+.placement-review-info,.placement-review-meta{line-height:1.35;color:#dfcca7}
+.placement-review-status{color:#b9ce8f;font-weight:600;line-height:1.35}
+.placement-review-status.invalid{color:#ffb3a3}
+.placement-review-actions{display:flex;gap:7px;margin-top:3px;flex-wrap:wrap}
+.placement-review-actions button{flex:1 1 120px;min-height:40px;padding:7px 9px}
+.placement-review-actions button:disabled{opacity:.45;cursor:not-allowed}
+@media(max-width:760px){
+  body.defense-draft-open .defend-dock.open{visibility:hidden;pointer-events:none}
+  .build-banner.placement-review{bottom:calc(env(safe-area-inset-bottom,0px) + 57px)}
+}
+
+.build-banner .placement-review-actions [data-defense-preview="confirm"]:not(:disabled){background:linear-gradient(#f2cc6b,#d9a744);border-color:#ffe3a1;color:#39270d;font-weight:700}
+
+#defendOverlay [hidden]{display:none!important}
+.defense-selected h3{font-family:Cinzel,serif;color:#f2cc6b;margin:0 0 8px;text-align:center}
+.defense-selected-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.defense-selected-metrics>div{border:1px solid #e8b84a44;background:#1c140c;border-radius:7px;padding:7px}
+.defense-selected-metrics small,.defense-selected-metrics b{display:block;overflow-wrap:anywhere}
+.defense-selected-metrics b{color:#f2cc6b;margin-top:3px}
+.defense-selected p{line-height:1.35;margin:8px 0;color:#d6c3a0}
+.defense-selected .defense-selected-warning{color:#ffc28c}
+.defense-selected-actions{display:grid;gap:6px}
+.defense-selected-actions button{text-align:start;min-height:36px;padding:7px 10px}
+.defense-selected-actions button small{display:block;color:#cbb894;margin-top:4px;line-height:1.3}
+.defense-selected-actions button:disabled{opacity:.5}
+
+/* A blocked tool is visibly inactive, but its explanation must remain legible. */
+.defend-dock .defend-tools button:disabled{opacity:1;cursor:not-allowed;background:#1b130d;border-color:#e8b84a24}
+.defend-dock .defend-tools button:disabled .defend-tool-head{opacity:.52}
+.defend-dock .defend-tools button:disabled>span{color:#d8bc93}
+.defense-selected-actions button:disabled{opacity:1;cursor:not-allowed;color:#a8916a;background:#1b130d;border-color:#e8b84a24}
+.defense-selected-actions button:disabled small{color:#d8bc93}
+
+/* Defense planning is a dock, not a modal. Keep the scene and camera accessible. */
+.defend-dock .sheet{padding:9px;gap:7px}
+.defend-dock-head{display:flex;align-items:center;gap:6px;text-align:start;min-width:0}
+.defend-dock-heading{flex:1;min-width:0}
+.defend-dock .defend-dock-heading h2{font-size:calc(16px * var(--manna-text-scale,1));line-height:1.15;margin:0;text-align:start;overflow-wrap:anywhere}
+.defend-dock .defend-dock-heading p{font-size:calc(10px * var(--manna-text-scale,1));margin:3px 0 0;color:#cbb894;text-align:start}
+.defend-dock-head button{min-height:40px;flex:none;padding:6px 9px;font-size:calc(12px * var(--manna-text-scale,1))}
+#defendFold{width:40px;display:grid;place-items:center;padding:0}
+#defendFold svg{width:19px;height:19px}
+#defendFold[aria-expanded="false"] svg{transform:rotate(180deg)}
+.defend-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+.defend-tabs button{padding:5px 4px;min-height:40px;min-width:0;font-size:calc(12px * var(--manna-text-scale,1));line-height:1.15;overflow-wrap:anywhere}
+.defend-tabs button[aria-selected="true"]{border-color:#f2cc6b;background:#553c1c;color:#ffe197}
+.defend-dock .sheet>#defendBody{flex:1 1 auto;min-height:0;overflow:auto;touch-action:pan-y;scrollbar-gutter:auto;padding-inline-end:2px}
+.defend-dock #defendSummary,.defend-dock #defendInstruction{margin:0 0 7px;text-align:start;line-height:1.45}
+.defend-dock .defend-tool-head{flex-direction:row;text-align:start;gap:6px}
+.defend-dock .defend-tool-head>span{font-size:calc(11.5px * var(--manna-text-scale,1))}
+.defend-dock .defend-tool-icon,.defend-dock .defend-tools button:is([data-defense-tool="tower"],[data-defense-tool="sentry"]) .defend-tool-icon{width:30px;height:30px}
+.defend-dock .defend-tool-icon svg,.defend-dock .defend-tools button:is([data-defense-tool="tower"],[data-defense-tool="sentry"]) .defend-tool-icon svg{width:23px;height:23px}
+.defense-tool-cancel{display:none}
+@media(max-width:820px), (max-height:500px) and (pointer:coarse){
+  .defend-dock{left:8px;right:52px;width:auto;bottom:max(calc(env(safe-area-inset-bottom,0px) + 58px),var(--defend-stage-clearance,0px))}
+  .defend-dock .sheet{max-height:38dvh;padding:7px;gap:5px;border-radius:10px}
+  .defend-dock .defend-tools{gap:4px}
+  .defend-dock .defend-tools button{gap:3px;padding:6px;min-height:44px}
+  .defend-dock .defend-tool-head{flex-direction:row}
+  .defend-dock .defend-tool-head>span{font-size:calc(11px * var(--manna-text-scale,1))}
+  .defend-dock .defend-tools button>span{font-size:calc(11px * var(--manna-text-scale,1));line-height:1.2}
+  .defend-dock #defendControls button:is([data-defense-tool="protection"],[data-defense-tool="watch"])>span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .defend-dock .defense-selected-metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+  .defend-dock .defense-selected-metrics>div{padding:4px;font-size:calc(11px * var(--manna-text-scale,1))}
+  .defend-dock .defense-selected h3{font-size:calc(13px * var(--manna-text-scale,1));margin:0 0 5px}
+  .defend-dock .defense-selected p{font-size:calc(11px * var(--manna-text-scale,1));margin:5px 0}
+  .defend-dock .defense-selected-actions button{min-height:44px}
+  body:has(#buildBanner.defense-armed:not([hidden])) .defend-dock.open{visibility:hidden;pointer-events:none}
+  body:has(.defend-dock.open) #resources,body:has(.defend-dock.open) #log{display:none}
+  body:has(.defend-dock.open) #stageMenu{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+  body:has(.defend-dock.open) #stageMenu .stage-btn{min-width:0;max-width:none;padding:4px 2px;overflow-wrap:anywhere}
+
+  .build-banner.defense-armed{pointer-events:auto;left:8px;right:52px;transform:none;width:auto;bottom:max(calc(env(safe-area-inset-bottom,0px) + 58px),var(--defend-stage-clearance,0px));max-height:38dvh;overflow:auto;touch-action:pan-y;white-space:normal;text-align:start;padding:8px}
+  .build-banner.defense-armed:not(.placement-review) .defense-tool-cancel{display:block;margin-top:6px;min-height:44px;width:100%;font-size:calc(12px * var(--manna-text-scale,1))}
+}
+@media(max-width:360px), (max-width:820px) and (max-height:480px){
+  .defend-dock .defend-tool-head{flex-direction:column;align-items:center;text-align:center}
+  .defend-dock .sheet{max-height:40dvh}
+  .defend-dock .defend-dock-heading h2{font-size:calc(14px * var(--manna-text-scale,1))}
+}
+@media(max-width:820px){
+  html:is([data-text-size="120"],[data-text-size="140"]) .defend-dock .sheet{max-height:45dvh}
+  html:is([data-text-size="120"],[data-text-size="140"]) .defend-dock .sheet>#defendBody{flex:1 1 auto;min-height:0;overflow:auto}
+  html:is([data-text-size="120"],[data-text-size="140"]) .defend-dock .defend-tools{grid-template-columns:repeat(2,minmax(0,1fr))}
+  html:is([data-text-size="120"],[data-text-size="140"]) .defend-dock .defend-tool-head{flex-direction:column;align-items:center;text-align:center}
+}
+
+/* Small persistent map key, separate from the dock's scrolling tools. */
+.defense-coverage-legend{position:absolute;inset-inline:0;bottom:calc(100% + 5px);display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;justify-content:center;padding:5px 7px;border:1px solid #e8b84a77;background:#20160deb;border-radius:7px;font-size:calc(10.5px * var(--manna-text-scale,1));line-height:1.1;color:#f6e9d0;pointer-events:none}
+.defense-coverage-legend>span{display:inline-flex;align-items:center;gap:4px;min-width:0}
+.coverage-swatch{display:inline-block;width:15px;border-top:3px solid;flex:none}
+.coverage-swatch.tower{color:#82e1ff}.coverage-swatch.sentry{color:#ffe379}.coverage-swatch.damaged{color:#ff9a70}.coverage-swatch.unstaffed{color:#e1e5e9;border-top-style:dashed}

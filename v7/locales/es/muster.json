@@ -349,5 +349,21 @@
   "Assign {n} more Watch crews to redeploy all stored sentry posts.": "Asigna {n} cuadrillas de guardia más para desplegar todos los puestos de centinela almacenados.",
   "Protection ranges": "Alcances de protección",
   "Damaged": "Dañada",
-  "Unstaffed": "Sin guardia"
+  "Unstaffed": "Sin guardia",
+  "Travelling — no collection": "En camino: sin recolección",
+  "Travel day: no food, water, wood or stone is gathered. The camp must use its remaining supplies. Assign gathering crews for tomorrow.": "Día de viaje: no se recoge comida, agua, madera ni piedra. El campamento debe usar las reservas restantes. Asigna cuadrillas de recolección para mañana.",
+  "Travel tomorrow: no supplies will be gathered. Prepare enough food and water in the camp store.": "Mañana es día de viaje: no se recogerán provisiones. Prepara suficiente comida y agua en el almacén.",
+  "Moving camp leaves {wood} wood and {stone} stone behind. No supplies are gathered on the travel day.": "Al trasladar el campamento se abandonan {wood} de madera y {stone} de piedra. No se recogen suministros el día de viaje.",
+  "Moving abandons {wood} wood and {stone} stone, including tribal reserves. Stored food and water travel with the camp, but no supplies are gathered on the travel day.": "El traslado deja atrás {wood} de madera y {stone} de piedra, incluidas las reservas de las tribus. La comida y el agua almacenadas viajan con el campamento, pero no se recogen suministros el día de viaje.",
+  "Travel takes today. Move camp?": "El viaje ocupa todo el día de hoy. ¿Trasladar el campamento?",
+  "Today’s deliveries are complete. Tomorrow is the travel day. Move camp?": "Las entregas de hoy ya se han completado. Mañana se dedicará al viaje. ¿Trasladar el campamento?",
+  "{n} manna short of the two-day supply": "Faltan {n} de maná para los dos días",
+  "Confirm move": "Confirmar traslado",
+  "Moving camp is not available today.": "Hoy no se puede trasladar el campamento.",
+  "No suitable camp with water and wood was found. Stay here, or review the need again later.": "No se ha encontrado un lugar adecuado con agua y madera. Permanece aquí o vuelve a comprobarlo más tarde.",
+  "Camp moved to fresh ground. {water} water, {wood} wood and {stone} stone are available at the new site.": "El campamento se ha trasladado a otro lugar. Hay {water} de agua, {wood} de madera y {stone} de piedra disponibles.",
+  "The camp travels today; no supplies are gathered.": "El campamento viaja hoy; no se recogen suministros.",
+  "The camp will miss tomorrow’s collection.": "El campamento perderá la recolección de mañana.",
+  "Currently in store: {food} food and {water} water. Travel-day needs: {needFood} food and {needWater} water.": "En el almacén: {food} de comida y {water} de agua. El día de viaje requiere {needFood} de comida y {needWater} de agua.",
+  "Travelling on the sixth day prevents gathering manna for the Sabbath.": "Viajar el sexto día impide recoger maná para el sábado."
 }

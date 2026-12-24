@@ -2,6 +2,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 const root=fileURLToPath(new URL('../',import.meta.url));
+const version=JSON.parse(readFileSync(root+'scripts/game-version.json','utf8')).version;
 const photos=['wilderness','camp','duties','map','story','judgement','council','attack','defences','raid','defend'];
 const labels={
  en:{title:'Gameplay gallery',previous:'Previous screenshot',next:'Next screenshot',hint:'Swipe or use the arrows. Select an image to enlarge.',sample:'Screenshots from the English game.',names:['Explore the wilderness','Manage the tribes','Assign daily duties','Follow the journey map','Make story decisions','Judge at the city gate','Consult the war council','Attack a raider camp','Build camp defences','Respond to a raid','Defend the camp']},
@@ -18,7 +19,7 @@ for(const file of ['index','en','es','he','ar']){
       <h2 class="gallery-heading">${l.title}</h2>
       <div class="gallery-viewport" tabindex="0" aria-label="${esc(l.title)}">
         ${photos.map((name,i)=>`<figure class="gallery-slide" aria-label="${i+1} / ${photos.length}: ${esc(l.names[i])}">
-          <a href="v7/assets/social/gallery/${lang}-${name}.jpg" target="_blank" rel="noopener" aria-label="${esc(l.names[i])}"><img src="v7/assets/social/gallery/${lang}-${name}.jpg" width="${width}" height="${height}" alt="${esc(l.names[i])}" ${i?'loading="lazy"':'fetchpriority="high"'}></a>
+          <a href="${version}/assets/social/gallery/${lang}-${name}.jpg" target="_blank" rel="noopener" aria-label="${esc(l.names[i])}"><img src="${version}/assets/social/gallery/${lang}-${name}.jpg" width="${width}" height="${height}" alt="${esc(l.names[i])}" ${i?'loading="lazy"':'fetchpriority="high"'}></a>
           <figcaption>${l.names[i]}</figcaption>
         </figure>`).join('\n        ')}
       </div>

@@ -129,3 +129,12 @@ test('repeated severe defeats are fatal even with full rations and fair rulings'
   assert.ok(reports.length>1);
   assert.equal(state.tracks.food,100);
 });
+
+test('an occasional travel-day shortage can be recovered by several well-fed weeks',()=>{
+ const weeks=Array.from({length:12},(_,i)=>({daysShort:i%4===0?1:0}));
+ const result=WEEKLY.advanceWeeks(WEEKLY.createWeeklyState(),weeks).state;
+ assert.equal(result.gameOver,null);
+ assert.equal(result.tracks.food,100);
+ const repeated=WEEKLY.advanceWeeks(WEEKLY.createWeeklyState(),Array(20).fill({daysShort:1})).state;
+ assert.ok(repeated.gameOver,'repeated weekly shortage is still fatal');
+});

@@ -5,10 +5,11 @@ import { readFileSync, existsSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
-const assets=resolve(root,'v7/assets/social');
+const version=JSON.parse(readFileSync(resolve(root,'scripts/game-version.json'),'utf8')).version;
+const assets=resolve(root,version,'assets/social');
 const data=(name,mime)=>'data:'+mime+';base64,'+readFileSync(resolve(root,name)).toString('base64');
 const screenshot=data('promo/source/shot2.png','image/png');
-const face=(name,file)=>`@font-face{font-family:${name};src:url(${data('v7/fonts/'+file,'font/ttf')}) format('truetype');font-weight:100 900}`;
+const face=(name,file)=>`@font-face{font-family:${name};src:url(${data(version+'/fonts/'+file,'font/ttf')}) format('truetype');font-weight:100 900}`;
 const fonts=face('Brand','Cinzel-900-normal.ttf')+face('Latin','EB-Garamond-600-normal.ttf')+face('Hebrew','NotoSansHebrew-variable.ttf')+face('Arabic','NotoSansArabic-variable.ttf');
 const copy={
  es:{dir:'ltr',font:'Latin',title:'Cuarenta años en el desierto',line:'Guía a las doce tribus · Construye · Sobrevive',play:'JUEGA GRATIS'},

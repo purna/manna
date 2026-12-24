@@ -63,13 +63,17 @@
 
 /* Daily collection counters: what the camp gathered since dawn. Sits below
    the vitals card when alerts are showing, else directly under the HUD. */
-#dailyHud{position:absolute;left:8px;top:calc(env(safe-area-inset-top,0px) + 104px);width:206px;
+#dailyHud{position:absolute;left:8px;top:calc(env(safe-area-inset-top,0px) + 104px);width:236px;display:grid;grid-template-columns:9px minmax(0,1fr) minmax(3ch,max-content) minmax(3ch,max-content);gap:4px 7px;align-items:center;
   padding:7px 10px 6px;background:linear-gradient(180deg,rgba(38,29,16,.94),rgba(22,16,9,.92));
   border:1px solid rgba(224,173,79,.4);border-radius:10px;box-shadow:0 10px 26px #0007}
-#dailyHud .dh-title{font-family:Cinzel,serif;font-size:calc(10px * var(--manna-text-scale, 1));letter-spacing:.14em;text-transform:uppercase;color:#cbb894;margin-bottom:3px}
-.dh-row{display:grid;grid-template-columns:12px 1fr auto;gap:7px;align-items:center;font-size:calc(11.5px * var(--manna-text-scale, 1));margin:2.5px 0;color:#e8dcc4}
-.dh-row span:nth-child(2){font-variant:small-caps;color:#e0cfa8}
-.dh-row b{font-family:Cinzel,serif;color:#f2cc6b;font-size:calc(11.5px * var(--manna-text-scale, 1))}
+#dailyHud .dh-title{grid-column:1/-1;font-family:Cinzel,serif;font-size:calc(10px * var(--manna-text-scale, 1));letter-spacing:.14em;text-transform:uppercase;color:#cbb894;margin-bottom:3px}
+.dh-row,.dh-heading{display:contents}
+.dh-resource-heading{grid-column:1/3}
+.dh-colheading{font-size:calc(9px * var(--manna-text-scale,1));max-width:8ch;line-height:1.15;text-align:end;color:#cbb894;overflow-wrap:anywhere;border-bottom:1px solid #e8b84a44;padding-bottom:3px;align-self:end}
+.dh-row>span,.dh-row>b{font-size:calc(11.5px * var(--manna-text-scale,1));min-width:0;color:#e8dcc4}
+.dh-row span:nth-child(2){font-variant:small-caps;color:#e0cfa8;overflow-wrap:anywhere}
+.dh-row b{font-family:Cinzel,serif;color:#f2cc6b;font-size:calc(11.5px * var(--manna-text-scale, 1));font-variant-numeric:tabular-nums;text-align:end;unicode-bidi:isolate;white-space:nowrap}
+.dh-row b.dh-stock{color:#f6e2bd}
 .dh-dot{width:9px;height:9px;border-radius:3px;box-shadow:inset 0 0 3px #0006}
 .dh-dot.manna{background:linear-gradient(135deg,#ffe27a,#e8b84a)}
 .dh-dot.water{background:linear-gradient(135deg,#6fb6d8,#2f6f94)}
@@ -148,9 +152,10 @@
      compass panel, so they never cover the survival card. */
   #topBtns{top:calc(env(safe-area-inset-top,0px) + 88px) !important;right:8px !important;flex-direction:column;align-items:flex-end}
   /* Gathered-today panel at half width so it hides less of the camp */
-  #dailyHud{width:min(103px,50vw);top:calc(env(safe-area-inset-top,0px) + 250px);padding:6px 6px 5px}
+  #dailyHud{width:min(216px,63vw);top:calc(env(safe-area-inset-top,0px) + 250px);padding:6px 6px 5px}
   #dailyHud .dh-title{font-size:calc(9px * var(--manna-text-scale, 1));letter-spacing:.1em}
-  .dh-row{grid-template-columns:9px 1fr auto;gap:5px;font-size:calc(10.5px * var(--manna-text-scale, 1))}
+  #dailyHud{gap:4px 5px;grid-template-columns:7px minmax(0,1fr) minmax(3ch,max-content) minmax(3ch,max-content)}
+  .dh-row>span,.dh-row>b{font-size:calc(10.5px * var(--manna-text-scale,1))}
   .dh-dot{width:7px;height:7px}
   #log{bottom:calc(env(safe-area-inset-bottom,0px) + 186px)}
   #resources{bottom:calc(env(safe-area-inset-bottom,0px) + 122px)}
@@ -475,7 +480,7 @@ button.jm-row:hover{border-color:rgba(232,184,74,.45)}
 .dh-crew-status[hidden]{display:none}
 .dh-crew-status.delivered{color:#bed798}
 .dh-crew-status.no-yield{color:#f0ba78}
-@media(max-width:560px){#dailyHud{width:min(150px,45vw)}.dh-row{gap:3px 5px}.dh-crew-status{font-size:calc(8.5px * var(--manna-text-scale,1))}}
+@media(max-width:560px){#dailyHud{width:min(205px,64vw);gap:3px 5px}.dh-crew-status{font-size:calc(8.5px * var(--manna-text-scale,1))}}
 
 /* The existing survival chevron also folds the separate daily collection card. */
 #hudPanel.is-min ~ #dailyHud{display:none}

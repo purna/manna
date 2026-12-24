@@ -231,7 +231,7 @@ test('rations, water and the sixth-day Sabbath reserve are protected',()=>{
   assert.equal(run('previewMusterPriority("water").from'),'idle');
   run('state.tribeRoles.Dan.camp++;');
   assert.equal(run('previewMusterPriority("water").status'),'noGain','must not worsen food to cover water');
-  run('state.campWater=4;state.day=13;state.manna=2;');
+  run('state.campWater=4;state.day=13;state.manna=0;');
   assert.equal(run('musterStoreProjection().sabbathShort'),0);
   assert.equal(run('previewMusterPriority("wood").status'),'noGain','moving a manna crew would use up saved Sabbath food');
   run('state.day=14');
@@ -253,21 +253,21 @@ test('stone is only an optional construction limitation and never permits a reso
   const need=id=>run("musterNeeds().find(n=>n.id==='"+id+"')");
   assert.equal(need('stone').met,true);
   assert.equal(need('stone').relocate,false);
-  run('state.stone=0;resolveCampWaterChoice("move");');
+  run('state.stone=0;resolveCampWaterChoice("move");resolveCampWaterChoice("confirm-move");');
   assert.equal(need('stone').met,true); // no current paid stone upgrade
   assert.equal(need('stone').urgent,false);
   assert.equal(need('stone').relocate,false);
   assert.match(need('stone').note,/limits construction/);
   assert.deepEqual(sites,[]);
-  run('state.campSupply.wood=0;resolveCampWaterChoice("move");');
+  run('state.campSupply.wood=0;resolveCampWaterChoice("move");resolveCampWaterChoice("confirm-move");');
   assert.equal(need('wood').met,true);
   assert.equal(need('wood').relocate,false);
   assert.deepEqual(sites,[]);
-  run('state.wood=0;resolveCampWaterChoice("move");');
-  assert.equal(need('wood').relocate,true);
+  run('state.wood=0;resolveCampWaterChoice("move");resolveCampWaterChoice("confirm-move");');
+  assert.equal(need('wood').relocate,false); // already travelling today
   assert.equal(need('wood').urgent,false);
   assert.deepEqual(sites,[[true,true]]);
-  run('state.campSupply.water=0;resolveCampWaterChoice("move");');
+  run('state.day++;state.campSupply.water=0;resolveCampWaterChoice("move");resolveCampWaterChoice("confirm-move");');
   assert.equal(need('water').relocate,true);
   assert.equal(need('wood').relocate,false); // one primary relocation reason
   assert.deepEqual(sites,[[true,true],[true,false]]);
@@ -316,21 +316,21 @@ test('stone is required only for camp defenses; a fresh source never grants inve
   assert.equal(run("defenseProfile('sentry',3).cost.stone"),2);
   assert.equal(run("costOf('tower').stone"),0);
   assert.equal(run("defenseProfile('tower',3).cost.stone"),4);
-  run('resolveCampWaterChoice("move");');
-  assert.equal(ctx.state.stone,2);
-  assert.equal(ctx.state.wood,6);
+  run('resolveCampWaterChoice("move");resolveCampWaterChoice("confirm-move");');
+  assert.equal(ctx.state.stone,0);
+  assert.equal(ctx.state.wood,0);
   assert.equal(run("availableCampResource('stone')"),24);
-  assert.ok(notices.some(text=>text.includes('24 uncollected stone; 2 gathered stone')));
+  assert.ok(notices.some(text=>text.includes('24 uncollected stone; 0 gathered stone')));
   const need=run("musterNeeds().find(n=>n.id==='stone')");
   assert.match(need.note,/24 uncollected stone/);
-  assert.match(need.text,/2 gathered in camp/);
-  assert.deepEqual(Array.from(run('defenseBuildAvailability()')),['tower']);
+  assert.match(need.text,/0 gathered in camp/);
+  assert.deepEqual(Array.from(run('defenseBuildAvailability()')),[]);
   run('state.watchDuty={Reuben:1}');
-  assert.deepEqual(Array.from(run('defenseBuildAvailability()')),['tower','sentry']);
-  run('state.tribeStats.Dan.familyMaterials={stone:4};sendReservedStoneToCamp("Dan");sendReservedStoneToCamp("Dan");');
-  assert.equal(ctx.state.stone,6);
+  assert.deepEqual(Array.from(run('defenseBuildAvailability()')),['sentry']);
+  run('state.day++;state.tribeStats.Dan.familyMaterials={stone:4};sendReservedStoneToCamp("Dan");sendReservedStoneToCamp("Dan");');
+  assert.equal(ctx.state.stone,4);
   assert.equal(run('state.tribeStats.Dan.familyMaterials.stone'),0);
-  assert.deepEqual(Array.from(run('defenseBuildAvailability()')),['tower','sentry']);
+  assert.deepEqual(Array.from(run('defenseBuildAvailability()')),['sentry']);
 });
 
 test('confirmed gathering crews credit every available resource once and explain actual zero yields',()=>{
@@ -439,4 +439,29 @@ test('pre-manna automatic plans are modest, and shifting crews from other jobs y
  assert.equal(Object.values(after).reduce((a,b)=>a+b,0),Object.values(before).reduce((a,b)=>a+b,0));
  assert.equal(run('laborYields().manna'),3);
  assert.equal(before.wood+before.water+before.stone+before.watch+before.camp-(after.wood+after.water+after.stone+after.watch+after.camp),3);
+});
+
+test('voluntary travel discards communal and reserved materials, blocks one daily receipt and preserves stored food/water',()=>{
+ const run=priorityFixture();
+ run(`state.day=10;state.hour=6;state.travelDay=null;state.crewHarvest=null;state.duskDone=false;
+ state.manna=8;state.campWater=10;state.wood=7;state.stone=5;state.tribeStats.Dan.familyMaterials={wood:2,stone:3,wool:4};
+ state.dayTracking={manna:0,water:0,wood:0,stone:0};state.collectionHistory=[];
+ state.campSupply={water:20,wood:20,stone:20};state.tribeRoles=emptyTribeRoles();
+ state.tribeRoles.Judah.manna=2;state.tribeRoles.Reuben.water=2;state.tribeRoles.Dan.wood=2;state.tribeRoles.Gad.stone=2;`);
+ assert.equal(run('voluntaryMoveTravelDay()'),10);
+ assert.equal(run('applyVoluntaryMoveCosts().wood'),9);
+ assert.equal(run('state.wood+state.stone'),0);
+ assert.equal(run('state.tribeStats.Dan.familyMaterials.wood+state.tribeStats.Dan.familyMaterials.stone'),0);
+ assert.equal(run('state.tribeStats.Dan.familyMaterials.wool'),4);
+ assert.equal(run('state.manna'),8);assert.equal(run('state.campWater'),10);
+ assert.equal(run('laborYields().manna+laborYields().water+laborYields().wood+laborYields().stone'),0);
+ assert.equal(run('deliverDailyCrewHarvest().manna+deliverDailyCrewHarvest().water'),0);
+ assert.equal(run('state.collectionHistory[0][1]+state.collectionHistory[0][2]+state.collectionHistory[0][3]+state.collectionHistory[0][4]'),0);
+ assert.equal(run('state.campWater'),10);assert.equal(run('state.manna'),8);
+ assert.equal(run('campTravelPending()'),true);
+ run('state.day++;state.crewHarvest=null;');
+ assert.equal(run('campTravelPending()'),false);
+ assert.ok(run('deliverDailyCrewHarvest().water')>0);
+ assert.ok(run('deliverDailyCrewHarvest().wood')>0);
+ assert.equal(run('voluntaryMoveTravelDay()'),12,'after delivery, travel must occupy the following day');
 });

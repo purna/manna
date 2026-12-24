@@ -1,17 +1,17 @@
 # MANNA — Final roadmap to 1.0 Beta
 
-**Planning baseline:** 0.7.0 (v7), 23 December 2026  
-**Goal:** a reliable, engaging, biblically grounded English/Spanish browser game, ready for a public educational beta.  
+**Planning baseline:** 0.7.0 (v7), 23 December 2026. **0.8.0 (v8) development started:** 23 December 2026; acceptance remains open.
+**Goal:** a reliable, engaging, biblically grounded English/Spanish/Hebrew/Arabic browser game, ready for a public educational beta.
 **Game:** [purna.github.io/manna](https://purna.github.io/manna/) · [Repository](https://github.com/purna/manna)
 
-This is the release plan, not a claim that these tasks are already complete. The [implementation plan](IMPLEMENTATION_PLAN.md) and [testing guide](../v7/TESTING.md) retain the detailed engineering history. Do not start a new engine or a Unity conversion before this web beta. Finish and verify each milestone before promoting the next source folder.
+This is the release plan, not a claim that these tasks are already complete. The [implementation plan](IMPLEMENTATION_PLAN.md) and [testing guide](../v8/TESTING.md) retain the detailed engineering history. Do not start a new engine or a Unity conversion before this web beta. Finish and verify each milestone before promoting the next source folder.
 
 ## Release sequence
 
 | Release | Focus | Proposed duration | Exit gate |
 | --- | --- | --- | --- |
 | 0.7.0 | Baseline and review | Existing | Preserve v7 and its verification evidence |
-| 0.8.0 | Complete the journey and gameplay | Weeks 1–3 | Biblical/content sign-off, coherent progression, repeatable balance and save tests |
+| 0.8.0 | In progress: complete journey and gameplay | Weeks 1–3 | Biblical/content sign-off, coherent progression, repeatable balance and save tests |
 | 0.9.0 | Audio, branding, accessibility and release polish | Weeks 4–6 | Final assets, real-device playtests, corrected content and usable onboarding |
 | 1.0.0-beta.1 | Public beta candidate | Weeks 7–8 | Release QA, rights and credits, approved promotional assets, deployment and feedback readiness |
 
@@ -30,15 +30,17 @@ Eight working weeks is a planning estimate, not a promised launch date. Keep ext
 
 ## 0.8.0 — Complete the journey and make it play well
 
+Work is underway in `v8/`. Use the [0.8 acceptance plan](MANNA_0_8_ACCEPTANCE.md) for detailed evidence and current status; the following roadmap tasks remain unchecked until their acceptance criteria are verified.
+
 ### Weeks 1–2: Biblical and educational review (release-critical)
 
-- [ ] B08-01 — Build a review ledger from the real story scheduler, annual Chronicles, station and battle definitions, law register and dialogue reviewer. For each entry record stable ID, EN/ES copy, Scripture reference, source event order/date confidence, game year/month/day, unlock condition, source type and review status. Include reviewer, findings and correction evidence. Verify every citation against the passage rather than relying on generated descriptions.
+- [ ] B08-01 — Build a review ledger from the real story scheduler, annual Chronicles, station and battle definitions, law register and dialogue reviewer. For each entry record stable ID, EN/ES/HE/AR copy, Scripture reference, source event order/date confidence, game year/month/day, unlock condition, source type and review status. Include reviewer, findings and correction evidence. Verify every citation against the passage rather than relying on generated descriptions.
 - [ ] B08-02 — Review all 66 narrative decisions and their choices/consequences; cross-check all 40 annual summaries. Check the departure and crossing, Marah/Elim, manna and Sabbath, Rephidim, Jethro, Sinai/covenant/tablets/golden calf, Tabernacle, census, spies, rebellion, Aaron's staff, bronze serpent, final encounters, Moses' final instructions, succession and Nebo. Check significant omissions and reconcile apparent differences between accounts. Preserve the narrative outcome even when the player's decisions differ.
 - [ ] B08-03 — Review the Numbers 33 itinerary and relevant Exodus/Numbers/Deuteronomy passages. Distinguish explicitly dated events from inferred sequence and unknown dates. Integrate the nine currently editor-only canonical waypoints as meaningful journey camps/transitions without inventing dates, breaking save IDs, or making all 42 camps major story missions. Review Arad/First Hormah distinction and all six named encounter schedules. Confirm late campaign travel and final ending are consistent.
 - [ ] B08-04 — Review chronology gates: provisions before manna, sixth-day reserve and Sabbath, early missions before Sinai, judges before eligible hearings, law applicability after introduction, priesthood and sanctuary dates, census and named battles. Verify future content is not revealed on the map or in instructions. The 84-day game year is a pacing abstraction, not a Biblical calendar.
 - [ ] B08-05 — Audit all 613 law register entries and underlying legal case templates, including battle exemptions, exceptions, institutional/land-dependent laws and evidence requirements. Check the controlling reference, correct ruling, alternate answers and feedback; validate all generated variants programmatically. Keep ancient law distinct from modern legal advice and make sensitive passages age-appropriate without misrepresenting them. Do not imply the 613-commandment enumeration is a list stated verbatim in Scripture.
 - [ ] B08-06 — Review route maps and terrain sources: Saudi/Midian default and Traditional Sinai optional are geographical hypotheses, not proven sites. Validate labels, source links, coast orientation, landscape and historical-period visual references. Mark fictional practice camps, synthetic geography and speculative reconstructions as such.
-- [ ] B08-07 — Bilingual editorial pass over story, legal and camp feedback, maps, tooltips, tutorial, ending and accessibility text. Maintain consistent names and references, identify English fallback in Spanish, and obtain a fluent Spanish reader's review. Use paraphrased text or properly licensed translations; document attribution and quotations.
+- [ ] B08-07 — Four-language editorial pass over story, legal and camp feedback, maps, tooltips, tutorial, ending and accessibility text. Maintain consistent names and references, identify English fallback in Spanish, and obtain fluent Spanish, Hebrew and Arabic reader reviews. Use paraphrased text or properly licensed translations; document attribution and quotations.
 
 **Accuracy policy:** Label each reviewed entry as scripturally stated, inferred/uncertain, or fictional gameplay. Game statistics, company sizes, supply costs, illness penalties, raid frequency and alternative player choices are simulations; examples must not be presented as Biblical facts. Independent Biblical/educational review should resolve high-priority issues before 0.8 is accepted.
 
@@ -132,7 +134,7 @@ npm run build:pages
 python3 -m http.server 5500 --directory dist
 ```
 
-Maintain [implementation plan](IMPLEMENTATION_PLAN.md), [feature tracker](../v7/FEATURES.md), testing guide and changelog as the active version changes. Record actual test evidence, not just checklist ticks. Automated success does not substitute for content, real-device or player sign-off.
+Maintain [implementation plan](IMPLEMENTATION_PLAN.md), [feature tracker](../v8/FEATURES.md), testing guide and changelog as the active version changes. Record actual test evidence, not just checklist ticks. Automated success does not substitute for content, real-device or player sign-off.
 
 ## First work to start
 

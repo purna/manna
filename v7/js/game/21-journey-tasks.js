@@ -84,7 +84,7 @@ function journeyObjectiveData(){
   if(!state.trial){
     const task=journeyCampTask();
     const {sabbath,sixth}=musterDayInfo();
-    const quota=sabbath?Math.max(2,Math.round(dailyQuota()*.6)):dailyQuota()*(sixth?2:1);
+    const quota=dailyMealQuota();
     const water=dailyWaterNeed();
     const materials=state.crewHarvest?.day===state.day?state.crewHarvest.materials:{};
     const plan=result?result.plan:state.roleDay===state.day;

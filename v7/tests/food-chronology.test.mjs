@@ -35,3 +35,30 @@ test('more provision crews increase food at a rising labour cost until the scarc
  state.day=8;state.story.completed.manna={acknowledged:true};
  assert.equal(run('foodCrewHarvest(5)'),5,'manna requires one crew per ration rather than five');
 });
+
+test('sixth-day manna gathers double but feeds just one meal, with the balance available on Sabbath',()=>{
+ const {state,run}=fixture();
+ state.day=13;state.story.completed.manna={acknowledged:true};state.story.completed['sabbath-manna']={acknowledged:true};
+ state.manna=0;state.departureProvisions=0;
+ const quota=run('dailyQuota()');
+ assert.equal(run('dailyGatherFoodTarget()'),quota*2);
+ assert.equal(run('dailyMealQuota()'),quota);
+ state.manna=run('mannaCrewHarvest(dailyQuota())');
+ assert.equal(run('consumeCampFood(dailyMealQuota())'),quota);
+ assert.equal(state.manna,quota);
+ state.day=14;assert.equal(run('mannaCrewHarvest(20)'),0);
+ assert.equal(run('consumeCampFood(dailyMealQuota())'),run('dailyMealQuota()'));
+ assert.ok(state.manna>=0);
+ assert.equal(run('spoilBasketFood()'),state.departureProvisions===0?quota-run('dailyMealQuota()'):0);
+ assert.equal(state.manna,0);
+});
+
+test('use daily manna before durable provisions; ordinary food accumulates and non-Sabbath manna spoils',()=>{
+ const {state,run}=fixture();
+ state.manna=15;assert.equal(state.departureProvisions,15);
+ assert.equal(run('spoilBasketFood()'),0);assert.equal(state.manna,15);
+ state.day=8;state.story.completed.manna={acknowledged:true};
+ state.manna+=5;
+ assert.equal(run('consumeCampFood(3)'),3);assert.equal(state.departureProvisions,15);
+ assert.equal(run('spoilBasketFood()'),2);assert.equal(state.manna,15);
+});

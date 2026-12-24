@@ -11,7 +11,7 @@ const state = {
   score:0, speed:1, muted:false, musicOn:true, sfxOn:true, reducedMotion:false,
   wood:0, stone:0, wool:0, sick:0, rot:0, calf:0, raidSpawned:false, order:'Optimal',
   campFed:false, lastFoodShort:0, lastWaterShort:0, stationWarnCd:0,
-  defenseStore:{ sentry:0, tower:0 }, defenseStoreLevels:{ sentry:[], tower:[] }, areaHarvest:0, campSupply:null, crewHarvest:null, collectionHistory:[], battleCollectionHistory:[], campSites:[], armyCasualties:0, foeCamp:null, foesDefeated:[],
+  defenseStore:{ sentry:0, tower:0 }, defenseStoreLevels:{ sentry:[], tower:[] }, areaHarvest:0, campSupply:null, crewHarvest:null, travelDay:null, collectionHistory:[], battleCollectionHistory:[], campSites:[], armyCasualties:0, foeCamp:null, foesDefeated:[],
   stationVisits:{}, journeyDayOutcomes:[], journeyBuildGoals:{}, pendingStationDeparture:null,
   raiderCamp:null, pendingSiegeRaid:false,
   lastMuster:null,   // the last tribal muster the player drafted { byTribe }
@@ -266,7 +266,7 @@ function resetState(){
   state.wood = BUILD_COSTS.tower.wood; state.stone = 0; state.wool = 0; state.sick = 0; state.rot = 0; state.calf = 0;
   state.dayTracking = { manna:0, water:0, wood:0, stone:0 };
   felled = new Set();
-  state.defenseStore = { sentry:0, tower:0 }; state.defenseStoreLevels={sentry:[],tower:[]}; state.areaHarvest = 0; state.campSupply = null; state.crewHarvest = null; state.collectionHistory = []; state.battleCollectionHistory = []; state.campSites = [];
+  state.defenseStore = { sentry:0, tower:0 }; state.defenseStoreLevels={sentry:[],tower:[]}; state.areaHarvest = 0; state.campSupply = null; state.crewHarvest = null; state.travelDay=null; state.collectionHistory = []; state.battleCollectionHistory = []; state.campSites = [];
   state.stationVisits = {}; state.journeyDayOutcomes = []; state.journeyBuildGoals = {}; state.pendingStationDeparture = null;
   state.armyCasualties = 0; state.foeCamp = null; state.foesDefeated = [];
   state.raiderCamp = null; state.pendingSiegeRaid = false; state.lastMuster = null; state.watchOrder = null;

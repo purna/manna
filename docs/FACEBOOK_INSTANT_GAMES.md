@@ -1,6 +1,6 @@
-# MANNA 0.7.0 — Facebook Instant Games upload candidate
+# MANNA — Facebook Instant Games local upload candidate
 
-This is a separate **local upload candidate**, not a published or approved Facebook game.
+This is a separate **local upload candidate**, not a published or approved Facebook game. The active development milestone is 0.8.0 (v8); rebuild and validate before producing a new candidate. The earlier 0.7.0 package remains historical evidence.
 The standard browser/PWA build in `dist/` is unchanged by the Facebook packaging process. Sharing the ordinary game at https://purna.github.io/manna/ on Facebook is separate from hosting and playing an Instant Game in Facebook.
 
 ## Build
@@ -13,13 +13,13 @@ node scripts/build-facebook-game.mjs
 node --test integrations/facebook/instant-platform.test.mjs
 ```
 
-Upload artifact: `integrations/facebook/dist/manna-facebook-0.7.0.zip` (the filename follows the game version).
+Upload artifact: `integrations/facebook/dist/manna-facebook-0.8.0.zip` (the filename follows the game version).
 A loose copy is also in `integrations/facebook/dist/bundle/`. The ZIP has `index.html` and `fbapp-config.json` directly at its root, not an enclosing folder.
 Output directories are ignored by Git and can be regenerated. The packager uses the standard macOS/Linux `zip` and `unzip` commands.
 
 ## What's included
 
-- Manna v7 game, local game assets, English/Spanish locale files, models, audio, maps and game logic.
+- Active Manna game, local game assets, English/Spanish/Hebrew/Arabic locale files, models, audio, maps and game logic.
 - Meta Instant Games SDK 8.0 and Zero Permissions initialization in `instant-platform.js`. Manna waits for initialization and locale readiness before booting, then signals 100% and starts the SDK game session.
 - Required `NAV_BAR` navigation setting in `fbapp-config.json`. Orientation is left unspecified because the web game adapts to desktop and mobile.
 - No Meta identity, player name, data collection, permissions, ads, purchases, or external game-player link is implemented.

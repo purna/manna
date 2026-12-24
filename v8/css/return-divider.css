@@ -1,0 +1,30 @@
+/* Match the heading and action ornaments to the existing Return dividers. */
+.return-divider,
+.overlay .sheet > :is(h1,h2)::after{
+  content:"";
+  display:block;
+  flex:none;
+  width:min(280px,84%);
+  height:16px;
+  margin:10px auto 2px;
+  background:url('../assets/graphics/ui/return-divider.svg') center / contain no-repeat;
+  pointer-events:none;
+}
+.return-action{
+  min-width:0;
+  text-align:center;
+}
+.return-action .return-divider{
+  width:100%;
+  margin-top:0;
+  margin-bottom:5px;
+}
+
+.overlay .sheet > :is(h1,h2)::after{
+  margin:8px auto 0;
+}
+:is(#battleActions,.event-choices):has(> button.primary:not([hidden])),
+.cg-root .action-row:has(> button.btn-primary:not(.is-hidden)){
+  padding-top:24px;
+  background:url('../assets/graphics/ui/return-divider.svg') center top 3px / min(280px,84%) 16px no-repeat;
+}

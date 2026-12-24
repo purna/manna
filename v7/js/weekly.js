@@ -36,6 +36,7 @@
      playable validation, not final balancing commitments. */
   const DEFAULTS = {
     foodLossPerShortDay: 6, // hunger per day the camp was not fed
+    foodGainFedWeek: 3, // recovery during fully supplied weeks after a travel shortage
     waterLossPerThirstyWeek: 10, // thirst per week the wells ran dry
     healthLossPerSick: 0.8, // wellbeing per sick person each week
     healthLossPerFailingTrack: 9, // wellbeing when food/water collapse below 25
@@ -132,6 +133,7 @@
 
     // Hunger / food security
     deltas.food = -e.daysShort * options.foodLossPerShortDay
+      + (e.daysShort === 0 ? options.foodGainFedWeek : 0)
       + (thriving ? 1 : 0)
       - (e.daysShort === 0 ? 0 : 1);
 

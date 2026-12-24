@@ -1,9 +1,9 @@
-# Manna v7 terrain scene import workflow
+# Manna v8 terrain scene import workflow
 
 The locations viewer v3 exports a **manna-terrain-scene/1** JSON scene with an
 absolute coordinate frame. The import tool registers it as an explicit terrain
-override for Manna v7; it never rewrites the existing geographical source map.
-The initial registry is empty.
+override for the active Manna v8 development source; it never rewrites the existing geographical source map.
+The inherited registry may already contain overrides; inspect it before replacing entries.
 
 ## Direct export into the local game (22 December 2026)
 
@@ -50,7 +50,7 @@ npm run build
 ```
 
 Use the scene ID shown by `terrain:list` rather than the display title.
-The tool only changes the tracked `v7/js/location-terrain-scenes.js` registry;
+The tool only changes the tracked `v8/js/location-terrain-scenes.js` registry;
 a dry run does not write it. Import does not push or publish anything.
 
 ## Regional navigation and batch download
@@ -118,7 +118,7 @@ an automatic publish.
   before adopting a terrain patch for ongoing gameplay.
 - A malformed registry causes the game to use the authored base map rather
   than applying a partial change. The source map files
-  `v7/js/location-map.json` and `v7/js/location-map.js` stay untouched.
+  `v8/js/location-map.json` and `v8/js/location-map.js` stay untouched.
 
 ## What is integrated
 

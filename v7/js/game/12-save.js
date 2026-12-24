@@ -46,7 +46,7 @@ function savePayload(){
     warmth:state.warmth, stamina:state.stamina, faith:state.faith,
     manna:state.manna, departureProvisions:state.departureProvisions, waterskin:state.waterskin, campWater:state.campWater,
     silver:state.silver, wood:state.wood, stone:state.stone, wool:state.wool, sick:state.sick, rot:state.rot, calf:state.calf,
-    defenseStore:state.defenseStore, defenseStoreLevels:state.defenseStoreLevels, areaHarvest:state.areaHarvest, campSupply:state.campSupply, crewHarvest:state.crewHarvest, collectionHistory:state.collectionHistory, battleCollectionHistory:state.battleCollectionHistory, campSites:state.campSites,
+    defenseStore:state.defenseStore, defenseStoreLevels:state.defenseStoreLevels, areaHarvest:state.areaHarvest, campSupply:state.campSupply, crewHarvest:state.crewHarvest, travelDay:state.travelDay, collectionHistory:state.collectionHistory, battleCollectionHistory:state.battleCollectionHistory, campSites:state.campSites,
     stationVisits:state.stationVisits, journeyDayOutcomes:state.journeyDayOutcomes, journeyBuildGoals:state.journeyBuildGoals, pendingStationDeparture:state.pendingStationDeparture,
     gateBand:state.gateBand, harvestMod:state.harvestMod,
     courtNeglect:state.courtNeglect, courtNeglectDay:state.courtNeglectDay,
@@ -316,6 +316,7 @@ function applySaveData(data){
   const supply = data.campSupply;
   state.campSupply = supply && ['water','wood','stone'].every(k=>Number.isFinite(supply[k]) && supply[k]>=0)
     ? {water:Math.floor(supply.water),wood:Math.floor(supply.wood),stone:Math.floor(supply.stone),prayed:!!supply.prayed} : null;
+  state.travelDay=Number.isInteger(data.travelDay)&&data.travelDay>=state.day&&data.travelDay<=state.day+1?data.travelDay:null;
   const harvest=data.crewHarvest;
   state.crewHarvest=harvest?.day===state.day && harvest.materials &&
     ['manna','water','wood','stone','wool','householdManna','householdWater'].every(k=>Number.isFinite(harvest.materials[k]) && harvest.materials[k]>=0)

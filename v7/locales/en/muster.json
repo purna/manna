@@ -340,5 +340,21 @@
   "Assign {n} more Watch crews to redeploy all stored sentry posts.": "Assign {n} more Watch crews to redeploy all stored sentry posts.",
   "Protection ranges": "Protection ranges",
   "Damaged": "Damaged",
-  "Unstaffed": "Unstaffed"
+  "Unstaffed": "Unstaffed",
+  "Travelling — no collection": "Travelling — no collection",
+  "Travel day: no food, water, wood or stone is gathered. The camp must use its remaining supplies. Assign gathering crews for tomorrow.": "Travel day: no food, water, wood or stone is gathered. The camp must use its remaining supplies. Assign gathering crews for tomorrow.",
+  "Travel tomorrow: no supplies will be gathered. Prepare enough food and water in the camp store.": "Travel tomorrow: no supplies will be gathered. Prepare enough food and water in the camp store.",
+  "Moving camp leaves {wood} wood and {stone} stone behind. No supplies are gathered on the travel day.": "Moving camp leaves {wood} wood and {stone} stone behind. No supplies are gathered on the travel day.",
+  "Moving abandons {wood} wood and {stone} stone, including tribal reserves. Stored food and water travel with the camp, but no supplies are gathered on the travel day.": "Moving abandons {wood} wood and {stone} stone, including tribal reserves. Stored food and water travel with the camp, but no supplies are gathered on the travel day.",
+  "Travel takes today. Move camp?": "Travel takes today. Move camp?",
+  "Today’s deliveries are complete. Tomorrow is the travel day. Move camp?": "Today’s deliveries are complete. Tomorrow is the travel day. Move camp?",
+  "{n} manna short of the two-day supply": "{n} manna short of the two-day supply",
+  "Confirm move": "Confirm move",
+  "Moving camp is not available today.": "Moving camp is not available today.",
+  "No suitable camp with water and wood was found. Stay here, or review the need again later.": "No suitable camp with water and wood was found. Stay here, or review the need again later.",
+  "Camp moved to fresh ground. {water} water, {wood} wood and {stone} stone are available at the new site.": "Camp moved to fresh ground. {water} water, {wood} wood and {stone} stone are available at the new site.",
+  "The camp travels today; no supplies are gathered.": "The camp travels today; no supplies are gathered.",
+  "The camp will miss tomorrow’s collection.": "The camp will miss tomorrow’s collection.",
+  "Currently in store: {food} food and {water} water. Travel-day needs: {needFood} food and {needWater} water.": "Currently in store: {food} food and {water} water. Travel-day needs: {needFood} food and {needWater} water.",
+  "Travelling on the sixth day prevents gathering manna for the Sabbath.": "Travelling on the sixth day prevents gathering manna for the Sabbath."
 }

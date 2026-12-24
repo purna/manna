@@ -257,3 +257,5 @@ Embedded 41 region-clipped land polygons, three lake polygons and five Nile/Jord
 - Seeded 480-week schedule checks quiet weeks, one/two-raid majority, occasional three-raid weeks and at most one scheduled raid per night. Check grew camp bounds, 1–4 crew requirement, partial staffing, and post reinforcement budgets.
 
 - Check mobile Add and Controls tabs, Overview, fold/unfold, touch cancel for armed tools, preview confirmation, selected-defense actions, navigation/camera clearance, and shared survival/collection toggle; include EN/ES/HE/AR at 390/320px and enlarged text.
+
+- Verify a confirmed voluntary move discards loose camp/tribal wood and stone, transfers packed defenses without a new charge, and blocks a full collection day across saves. Cancel and unavailable sites leave stores/location unchanged. Sixth-day gathering preserves the second ration after one evening meal; ordinary provisions remain durable. Verify current stores versus gross daily collection in all four languages.

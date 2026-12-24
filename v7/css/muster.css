@@ -670,3 +670,11 @@
 #roleSummary [data-auto-muster="assign"]{border-color:#d7ac53;background:linear-gradient(#604824,#372715);color:#ffe3a1;font-weight:700}
 #roleSummary .auto-muster-notice{flex:1 0 100%;margin:0;padding:5px 8px;color:#e8d9b9;border-inline-start:2px solid #d7ac53;text-align:start;font-size:calc(11px * var(--manna-text-scale,1))}
 @media(max-width:600px){#roleSummary .auto-muster-actions{width:100%}#roleSummary .auto-muster-actions button{flex:1;justify-content:center}}
+
+/* Voluntary relocation is an explicit choice with feedback in the same card. */
+.muster-move-confirm{display:grid;gap:7px;min-width:0;padding:9px;border:1px solid #d7a96c;border-radius:8px;background:#5a352155;color:#f5dfb4}
+.muster-move-confirm p{margin:0;line-height:1.4;overflow-wrap:anywhere}
+.muster-resource-actions .muster-move-confirm{flex:1 1 100%}
+.muster-move-buttons{display:flex;flex-wrap:wrap;gap:6px}
+.muster-move-buttons button{flex:1 1 105px;min-height:44px}
+#roleNeeds #musterMoveNotice{padding:10px;margin:0 0 10px;border:1px solid #d7a96c;border-radius:8px;color:#ffe0ad;background:#55402070;text-align:start;overflow-wrap:anywhere}

@@ -349,5 +349,21 @@
   "Assign {n} more Watch crews to redeploy all stored sentry posts.": "عيّن {n} فرق حراسة إضافية لإعادة نشر جميع نقاط الحراسة المخزّنة.",
   "Protection ranges": "نطاقات الحماية",
   "Damaged": "متضرّرة",
-  "Unstaffed": "بلا حراسة"
+  "Unstaffed": "بلا حراسة",
+  "Travelling — no collection": "يوم ترحال — لا جمع",
+  "Travel day: no food, water, wood or stone is gathered. The camp must use its remaining supplies. Assign gathering crews for tomorrow.": "يوم ترحال: لا يُجمع طعام أو ماء أو خشب أو حجر. يعتمد المخيّم على مؤنه المتبقية. عيّن فرق الجمع ليوم غد.",
+  "Travel tomorrow: no supplies will be gathered. Prepare enough food and water in the camp store.": "غدًا يوم ترحال: لن تُجمع المؤن. جهّز ما يكفي من الطعام والماء في مخزن المخيّم.",
+  "Moving camp leaves {wood} wood and {stone} stone behind. No supplies are gathered on the travel day.": "يترك المخيّم وراءه {wood} من الخشب و{stone} من الحجر عند الانتقال. لا تُجمع المؤن في يوم الترحال.",
+  "Moving abandons {wood} wood and {stone} stone, including tribal reserves. Stored food and water travel with the camp, but no supplies are gathered on the travel day.": "يترك الانتقال {wood} من الخشب و{stone} من الحجر، بما في ذلك احتياطي الأسباط. يُنقل الطعام والماء المخزّنان مع المخيّم، لكن لا تُجمع المؤن في يوم الترحال.",
+  "Travel takes today. Move camp?": "يستغرق الترحال اليوم كله. هل تنقل المخيّم؟",
+  "Today’s deliveries are complete. Tomorrow is the travel day. Move camp?": "اكتملت عمليات جمع اليوم. غدًا يوم الترحال. هل تنقل المخيّم؟",
+  "{n} manna short of the two-day supply": "ينقص {n} من المنّ لتلبية مؤن اليومين",
+  "Confirm move": "تأكيد الانتقال",
+  "Moving camp is not available today.": "لا يمكن نقل المخيّم اليوم.",
+  "No suitable camp with water and wood was found. Stay here, or review the need again later.": "لم يُعثر على موقع مناسب فيه ماء وخشب. ابقَ هنا أو أعد المحاولة لاحقًا.",
+  "Camp moved to fresh ground. {water} water, {wood} wood and {stone} stone are available at the new site.": "انتقل المخيّم إلى أرض جديدة. يتوفر فيها {water} من الماء و{wood} من الخشب و{stone} من الحجر.",
+  "The camp travels today; no supplies are gathered.": "المخيّم في رحلة اليوم؛ لا تُجمع المؤن.",
+  "The camp will miss tomorrow’s collection.": "سيفوّت المخيّم جمع المؤن غدًا.",
+  "Currently in store: {food} food and {water} water. Travel-day needs: {needFood} food and {needWater} water.": "في المخزن حاليًا: {food} من الطعام و{water} من الماء. يتطلب يوم الترحال {needFood} من الطعام و{needWater} من الماء.",
+  "Travelling on the sixth day prevents gathering manna for the Sabbath.": "الترحال في اليوم السادس يمنع جمع المنّ للسبت."
 }

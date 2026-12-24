@@ -8,13 +8,17 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const { version } = JSON.parse(readFileSync(path.join(root, 'scripts/game-version.json'), 'utf8'));
 if (!/^v\d+$/.test(version)) throw new Error('Invalid project version');
 const game = path.join(root, version);
+const release = JSON.parse(readFileSync(path.join(root,'package.json'),'utf8')).version;
+const runtimeRelease = readFileSync(path.join(game,'js/game/04-state.js'),'utf8').match(/const APP_VERSION\s*=\s*'([^']+)'/)?.[1];
+const sourceRelease = JSON.parse(readFileSync(path.join(game,'package.json'),'utf8')).version;
+if (release !== runtimeRelease || release !== sourceRelease) throw Error('Release versions disagree: '+[release,runtimeRelease,sourceRelease].join(', '));
 const vite = path.join(root, 'node_modules', '.bin', process.platform === 'win32' ? 'vite.cmd' : 'vite');
 const pages = ['index.html','en.html','es.html','he.html','ar.html'];
 const sourceHtml = file => readFileSync(path.join(root, file), 'utf8');
 const localPaths = html => html.replaceAll(version+'/', '');
 
 // Keep an editable preview of the landing and language pages beside the game.
-// Root pages remain authoritative, and the game itself still uses v7/index.html.
+// Root pages remain authoritative, and the selected version supplies the game shell.
 for (const file of pages) {
   const html = localPaths(sourceHtml(file))
     .replaceAll('href="index.html"', 'href="landing.html"')

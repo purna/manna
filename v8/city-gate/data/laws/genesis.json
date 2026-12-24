@@ -1,0 +1,44 @@
+{
+  "book": "Genesis",
+  "enumeration": "Maimonides, canonical-order reference index",
+  "laws": [
+    {
+      "id": "mitzvah-001",
+      "number": 1,
+      "reference": "Genesis 1:28",
+      "reading": "Genesis 1:28",
+      "examples": [
+        {
+          "id": "instruction",
+          "question": "A household asks where it can read the instruction cited by a messenger. The law register points to Genesis 1:28. What should the scribe or elder consult for the wording?",
+          "answer": "source"
+        },
+        {
+          "id": "application",
+          "question": "A claimant presents the citation, but the accused disputes what happened. The petition cites Genesis 1:28. How should the elders proceed?",
+          "answer": "hear"
+        }
+      ],
+      "excerpt": "And God blessed them, and God said unto them, Be fruitful, and multiply, and replenish the earth, and subdue it: and have dominion over the fish of the sea, and over the fowl of the air, and over every living thing that moveth upon the earth."
+    },
+    {
+      "id": "mitzvah-002",
+      "number": 2,
+      "reference": "Genesis 32:33",
+      "reading": "Genesis 32:32",
+      "examples": [
+        {
+          "id": "instruction",
+          "question": "A teacher wants to check a rule before recording it for the next generation. The law register points to Genesis 32:33. What should the scribe or elder consult for the wording?",
+          "answer": "source"
+        },
+        {
+          "id": "application",
+          "question": "The council has heard an accusation citing this law. A witness who could clarify the facts has yet to be heard. The petition cites Genesis 32:33. How should the elders proceed?",
+          "answer": "hear"
+        }
+      ],
+      "excerpt": "Therefore the children of Israel eat not of the sinew which shrank, which is upon the hollow of the thigh, unto this day: because he touched the hollow of Jacob’s thigh in the sinew that shrank."
+    }
+  ]
+}

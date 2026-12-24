@@ -20,7 +20,7 @@ test('an advancing archer routes around a cliff toward an off-centre objective',
     G.sim.go = true;
     for(let i=0;i<120;i++) step(.025);
   `, {
-    G, squad, objective, C:3, N:5, PI:Math.PI, BATTLE_LIMIT:240,
+    G, squad, objective, C:3, N:5, PI:Math.PI, BATTLE_LIMIT:240,replay:null,battleFrames:[],battleIds:new WeakMap(),nextBattleId:1,
     hgAt:() => 0, S:{ palace:{ blk:1 } },
     T:{ archer:{ sp:1.6, r:1, d:1 } }, BM:{ archer:1 }, nn:() => 1
   });
@@ -35,7 +35,7 @@ test('battle render loop can translate the wind and render its first frame', () 
   const $ = id => { if (!elements.has(id)) elements.set(id,{style:{},textContent:'',setAttribute(){}}); return elements.get(id); };
   let rendered=0, queued=0;
   runInNewContext(loop+';loop();', {
-    $, running:true,raf:0, WIND:[0,0],WINDV:[1,0],WS:1,yaw:0,PI:Math.PI,G:{sim:null,spd:1,hov:null,sel:null},
+    $, running:true,raf:0,replay:null, WIND:[0,0],WINDV:[1,0],WS:1,yaw:0,PI:Math.PI,G:{sim:null,spd:1,hov:null,sel:null},
     t:(s,v={})=>s.replace(/\{(\w+)\}/g,(_,k)=>v[k]??''),clk:{getDelta:()=>.01,elapsedTime:3},
     slowT:0,slow:1,gt:0,userMoved:0,toastT:1,acc:0,step(){},cam(){},syncB(){},syncQ(n){assert.equal(n,3)},animFx(){},
     rngF:[],rngL:[],hovM:{},zone:{},deployHover:{},selM:{},arrM:[],dsp:[],updateBattleHud(){},updateDeploymentGuide(){},positionDeploymentNotices(){},R:{domElement:{style:{}},render(){rendered++}},SC:{},CAM:{},requestAnimationFrame(){queued++;return 1}

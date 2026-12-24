@@ -22,7 +22,7 @@ function fixture(lang='en'){
    document:{getElementById:()=>null,createElement:make,body:{append:node=>toasts.push(node)}},setTimeout(){}
  });
  const src=read('js/game/04-state.js'),boot=read('js/game/01-boot-core.js');
- vm.runInContext(read('js/game/00-story-data.js')+'\n'+read('js/game/00-story-core.js')+'\n'+piece(boot,'const STATIONS =','const TRIBES =')+'\n'+piece(src,'const JOURNEY_STATION_EVENTS =',"/* A day's march")+'\n'+piece(src,'function stationRequirements','function resetState')+'\n'+piece(src,'function mannaEnabled','function spoilBasketFood')+'\n'+read('js/game/21-journey-tasks.js'),ctx);
+ vm.runInContext(read('js/game/00-story-data.js')+'\n'+read('js/game/00-story-core.js')+'\n'+piece(boot,'const STATIONS =','const TRIBES =')+'\n'+piece(src,'const JOURNEY_STATION_EVENTS =',"/* A day's march")+'\n'+piece(src,'function stationRequirements','function resetState')+'\n'+piece(src,'function mannaEnabled','function spoilBasketFood')+'\n'+piece(boot,'function campTravelDay','// Only finite survival resources')+'\n'+read('js/game/21-journey-tasks.js'),ctx);
  return {ctx,run:s=>vm.runInContext(s,ctx),state,$,toasts,saves,feedback};
 }
 test('actual Journey entry point renders truthful Day 1 tasks, in English and Spanish, and does not reveal future Sinai',()=>{

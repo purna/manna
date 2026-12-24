@@ -1,0 +1,278 @@
+{
+  "lost-property": {
+    "title": "A stray animal at the tents",
+    "ruling": "Return the animal to its owner",
+    "alternative": "Let the finder keep the animal",
+    "reason": "The mark identifies the owner. Finding the animal does not transfer ownership.",
+    "examples": [
+      "A herder finds a stray ox and recognises the brand of a family in the next row of tents.",
+      "A shepherd brings a stray sheep into her pen. Its ear mark identifies a neighbour.",
+      "Two children bring a loose goat to the elders. Its owner is named on the herd tally."
+    ],
+    "wrongReason": "The owner is already known, so keeping the animal would mean taking someone else's property. Safekeeping is appropriate only when the owner cannot be found.",
+    "rulingSummary": "Returning it builds trust; arranging the return takes the elders’ time and energy.",
+    "alternativeSummary": "Allowing the finder to keep it settles the matter quickly, but undermines neighbours’ trust."
+  },
+  "unknown-owner": {
+    "title": "Property without a known owner",
+    "ruling": "Keep it safe until the owner comes forward",
+    "alternative": "Give it to the person who found it",
+    "reason": "When the owner cannot be found, the finder keeps the property safe until it can be returned.",
+    "examples": [
+      "A donkey arrives at the camp without a mark. Nobody knows who owns it.",
+      "A traveller finds a cloak on the road. Nobody at the nearest camp recognises it.",
+      "A labourer picks up a lost tool after the market. No one can identify the owner."
+    ],
+    "wrongReason": "Not knowing the owner is a reason to safeguard the property, not to award it to the finder.",
+    "rulingSummary": "Safekeeping protects confidence in the elders, but recording and guarding the item takes effort.",
+    "alternativeSummary": "Handing the item to the finder avoids that work, but makes others worry about their lost property."
+  },
+  "wages": {
+    "title": "A day’s wages",
+    "ruling": "Pay the agreed wage before sundown",
+    "alternative": "Wait and pay on the next market day",
+    "reason": "The passage protects a poor hired worker, including a resident foreigner, and sets a same-day deadline.",
+    "examples": [
+      "A poor labourer finishes work shortly before sundown. The employer has the wage in hand but asks to pay tomorrow.",
+      "A resident foreigner finishes a day carrying water. The employer wants to hold the agreed wage overnight.",
+      "A worker finishes unloading grain. The employer proposes keeping the day’s pay until the market opens."
+    ],
+    "wrongReason": "The worker depends on that day’s wage. The next market does not replace the stated deadline.",
+    "rulingSummary": "Same-day payment protects the worker’s household; following up the payment costs time and effort.",
+    "alternativeSummary": "Putting off payment avoids that immediate work, but leaves the vulnerable household without its wage tonight."
+  },
+  "gleanings": {
+    "title": "What remains after harvest",
+    "ruling": "Leave the fallen grain, grapes or field edges for poor people and resident foreigners",
+    "alternative": "Collect the remaining produce for the landowner",
+    "reason": "The law tells landowners to leave fallen produce and the edges of their fields for poor people and resident foreigners.",
+    "examples": [
+      "The main grain harvest is finished. The steward asks whether the crew should make a second pass for fallen stalks.",
+      "A vineyard owner wants the crew to gather fallen grapes for sale.",
+      "The crew has cut the main field. Only the outer strip is left uncut."
+    ],
+    "wrongReason": "The instruction is to leave these portions rather than gather them for the owner.",
+    "rulingSummary": "Leaving the remaining produce helps vulnerable families. Making sure the rule is followed takes time.",
+    "alternativeSummary": "Allowing another collection avoids supervision now, but leaves the poor with less food."
+  },
+  "weights": {
+    "title": "The trader’s measure",
+    "ruling": "Require the trader to use an honest measure",
+    "alternative": "Let the trader keep using the marked measure",
+    "reason": "The passage calls for honest weights and measures. A stamped mark does not make an inaccurate measure honest.",
+    "examples": [
+      "A grain trader’s selling measure holds less than the buying measure, though both bear the same mark.",
+      "A trader’s marked weight is found to be lighter than the camp standard.",
+      "An inspector tests two jars sold as the same measure. The jar a merchant uses for sales holds less."
+    ],
+    "wrongReason": "The court has evidence of an inaccurate measure; its stamp is not a substitute for checking it.",
+    "rulingSummary": "Checking the measure restores trust in trade, but inspections take the elders’ time.",
+    "alternativeSummary": "Allowing the marked measure saves an immediate inspection, but confidence in the market falls."
+  },
+  "bribe": {
+    "title": "A gift before the hearing",
+    "ruling": "Refuse the offer and hear the case fairly",
+    "alternative": "Accept the offer before hearing the case",
+    "reason": "A gift offered to influence a verdict compromises the hearing.",
+    "examples": [
+      "Before the hearing, a claimant offers silver if the judge rules in his favour.",
+      "A household offers grain to an elder in exchange for a favourable ruling.",
+      "A merchant promises a delivery of supplies if the elders dismiss a complaint."
+    ],
+    "wrongReason": "The offer is tied to a favourable outcome. Hearing the case afterward does not remove that conflict."
+  },
+  "pledge": {
+    "title": "A cloak held as security for a loan",
+    "ruling": "Return the sleeping garment by sunset",
+    "alternative": "Hold the sleeping garment until morning",
+    "reason": "The law says a lender must return a poor borrower's cloak before sunset if it is needed for warmth at night.",
+    "examples": [
+      "A poor borrower has pledged his only cloak. Sunset approaches and the lender still has it.",
+      "A lender asks to keep a poor neighbour’s sleeping garment overnight to secure payment.",
+      "A borrower comes to the court before dusk. The garment held by the lender is the borrower’s only covering for the night."
+    ],
+    "wrongReason": "The next morning is too late under the passage. The garment is needed that night.",
+    "rulingSummary": "Returning the garment protects the borrower overnight; arranging its return takes effort.",
+    "alternativeSummary": "Holding the pledge saves that effort for now, but the borrower loses their covering."
+  },
+  "parapet": {
+    "title": "An unguarded roof",
+    "ruling": "Require a protective barrier on the new roof",
+    "alternative": "Leave the accessible roof without a barrier",
+    "reason": "The passage calls for a parapet when building a new house; the aim is to prevent a fall.",
+    "examples": [
+      "A builder asks the elders to approve a new house. People can use its flat roof, but it has no protective barrier.",
+      "A family wants to receive guests on a new roof before adding a safety barrier.",
+      "An owner says no one has fallen from the new roof, so the edge can stay unguarded."
+    ],
+    "wrongReason": "The passage does not wait for someone to fall before requiring a barrier.",
+    "rulingSummary": "Requiring the barrier protects people from injury, but checking that the work is done costs effort.",
+    "alternativeSummary": "Ignoring the hazard avoids follow-up work, but leaves people exposed to preventable injury."
+  },
+  "witnesses": {
+    "title": "A disputed accusation",
+    "ruling": "Do not treat the charge as established by one witness",
+    "alternative": "Treat the one witness as enough to establish the charge",
+    "reason": "The cited passage does not establish a charge on the testimony of one witness alone.",
+    "examples": [
+      "One witness accuses a neighbour of wrongdoing. There is no second witness.",
+      "A traveller reports an offence, which the other party disputes. No one else has testified.",
+      "A claimant supplies a single witness and asks for a finding without further testimony."
+    ],
+    "wrongReason": "The passage requires at least two witnesses to establish a charge, not just one person's account.",
+    "rulingSummary": "More careful investigation builds trust, but takes time and effort while the dispute remains unresolved.",
+    "alternativeSummary": "A quick decision closes the hearing sooner, but an unproven accusation damages confidence in justice."
+  },
+  "impartiality": {
+    "title": "A claim before the elders",
+    "ruling": "Judge the claim on its evidence",
+    "alternative": "Decide according to the parties’ status",
+    "reason": "The passage prohibits favouring either side because of poverty or rank.",
+    "examples": [
+      "A prominent elder asks for a favourable finding because his family is important.",
+      "A claimant says the court should accept her story without proof because she is poor.",
+      "The crowd favours a well-known trader. The record and witnesses have not yet been heard."
+    ],
+    "wrongReason": "Neither sympathy nor social influence establishes what happened."
+  },
+  "battle-exemption-house-valid": {
+    "title": "The undedicated house",
+    "ruling": "Recognise the exemption and dismiss the complaint",
+    "alternative": "Require him to fight despite the exemption",
+    "reason": "Deuteronomy 20:5 directs the officers to release a man whose newly built house has not been dedicated. His stated ground is established; leaving under that provision is not an offence.",
+    "examples": [
+      "In a practice case about a future army muster, an officer accuses a man of leaving the ranks. The man has built a new house but has not yet dedicated it, as the witnesses confirm.",
+      "A man reports for military service and asks to return to his new house before dedicating it. The officer brings a complaint before the elders.",
+      "A builder is accused of failing to join the army. His family confirms that he has built a new house and has not yet dedicated it."
+    ],
+    "wrongReason": "A new house alone is not the issue: the relevant fact is that it has not yet been dedicated. The witnesses establish that condition.",
+    "question": "Does the man qualify for this exemption?",
+    "hint": "Deuteronomy 20:5: the condition is a newly built house whose dedication has not yet occurred. Compare that condition with the testimony."
+  },
+  "battle-exemption-house-invalid": {
+    "title": "The house already dedicated",
+    "ruling": "Reject this exemption; refer him to the officers",
+    "alternative": "Grant the exemption despite the evidence",
+    "reason": "The house exemption in Deuteronomy 20:5 concerns a house not yet dedicated. Here that condition is not met. Hear any other lawful grounds separately; the passage does not specify a penalty for this claim.",
+    "examples": [
+      "In a practice case, a man asks to leave military service because he has built a house. He and his neighbours confirm that he dedicated it last month. He gives no other reason.",
+      "An officer brings a builder before the elders. The builder asks to be excused because his house is new, but he admits he has already dedicated it.",
+      "A man leaves the army muster because he has a new home. Witnesses confirm it was dedicated last season. He gives no other reason."
+    ],
+    "wrongReason": "The evidence establishes that the dedication has already taken place. A completed dedication cannot be treated as an undedicated house.",
+    "question": "Does the man qualify for this exemption?",
+    "hint": "Deuteronomy 20:5: the condition is a newly built house whose dedication has not yet occurred. Compare that condition with the testimony."
+  },
+  "battle-exemption-vineyard-valid": {
+    "title": "The first fruits of a vineyard",
+    "ruling": "Recognise the exemption and dismiss the complaint",
+    "alternative": "Require him to fight despite the exemption",
+    "reason": "Deuteronomy 20:6 releases the man who planted a vineyard but has not yet enjoyed its fruit. The officers should recognise his established exemption.",
+    "examples": [
+      "In a practice case about a future army muster, a man asks to leave the ranks. He has planted a vineyard but has not yet enjoyed any of its fruit.",
+      "An officer complains about a man who planted a new vineyard. His family confirms that he has never eaten any of its fruit.",
+      "A man asks to return to his newly planted vineyard before military service begins. Witnesses confirm he has not yet enjoyed its first harvest."
+    ],
+    "wrongReason": "The man planted the vineyard and has not yet enjoyed its fruit. That is the stated condition; he need not finish the battle first.",
+    "question": "Does the man qualify for this exemption?",
+    "hint": "Deuteronomy 20:6: the planter may return when he has not yet enjoyed the fruit of his vineyard. Consider whether this is true of the claimant."
+  },
+  "battle-exemption-vineyard-invalid": {
+    "title": "A vineyard whose fruit has been enjoyed",
+    "ruling": "Reject this exemption; refer him to the officers",
+    "alternative": "Grant the exemption despite the evidence",
+    "reason": "Deuteronomy 20:6 concerns the planter who has not yet enjoyed the vineyard’s fruit. The established facts do not satisfy that condition. Do not invent a punishment or assume no other exemption exists.",
+    "examples": [
+      "In a practice case, a vineyard owner asks to be excused from military service because another harvest is near. He admits he has already eaten fruit from the vineyard.",
+      "A man claims the vineyard exemption when called for military service. Witnesses confirm he harvested and ate its grapes last season.",
+      "A vineyard owner asks to stay home until the next grape harvest. He admits he has already enjoyed the first harvest and gives no other reason."
+    ],
+    "wrongReason": "Waiting for a later harvest is not the same as never having enjoyed the fruit. The claimed condition has already ended.",
+    "question": "Does the man qualify for this exemption?",
+    "hint": "Deuteronomy 20:6: the planter may return when he has not yet enjoyed the fruit of his vineyard. Consider whether this is true of the claimant."
+  },
+  "battle-exemption-betrothal-valid": {
+    "title": "Betrothed before the muster",
+    "ruling": "Recognise the exemption and dismiss the complaint",
+    "alternative": "Require him to fight despite the exemption",
+    "reason": "Deuteronomy 20:7 directs officers to release a man who is betrothed but has not yet married. The witnesses establish the betrothal and that the marriage has not taken place.",
+    "examples": [
+      "The elders consider a practice case about a future army muster. A man is accused of leaving the ranks. Witnesses confirm that he is engaged to be married, but his wedding has not yet taken place.",
+      "An officer disputes a man's request to return to his fiancée. Both families confirm that the couple has formally agreed to marry, but the wedding has not taken place.",
+      "A man is accused of avoiding military service. Witnesses confirm he is engaged to be married and has not yet had his wedding."
+    ],
+    "wrongReason": "The passage recognises the betrothal itself before marriage. There is no requirement to marry first in order to claim this exemption.",
+    "question": "Does the man qualify for this exemption?",
+    "hint": "Deuteronomy 20:7: the relevant condition is an established betrothal before marriage, rather than a general intention to marry."
+  },
+  "battle-exemption-betrothal-invalid": {
+    "title": "An intention, not a betrothal",
+    "ruling": "Reject this exemption; refer him to the officers",
+    "alternative": "Grant the exemption despite the evidence",
+    "reason": "Deuteronomy 20:7 concerns an actual betrothal before marriage. A hope or intention to marry without a betrothal does not establish this exemption.",
+    "examples": [
+      "In a practice case, a man asks to be excused from military service because he hopes to marry someday. He confirms that he is not engaged.",
+      "A man plans to look for a wife after harvest and claims the exemption for an engaged man. Both families confirm that no formal promise of marriage has been made.",
+      "An officer questions a man's claim to be engaged. The man admits he has only discussed marriage as a possibility and has not formally promised to marry anyone."
+    ],
+    "wrongReason": "A wish to marry someday is not evidence of a betrothal. The elders should reject this particular claim while hearing any other grounds.",
+    "question": "Does the man qualify for this exemption?",
+    "hint": "Deuteronomy 20:7: the relevant condition is an established betrothal before marriage, rather than a general intention to marry."
+  },
+  "battle-exemption-fear-valid": {
+    "title": "The fearful man at the muster",
+    "ruling": "Recognise the exemption and dismiss the complaint",
+    "alternative": "Require him to fight despite the exemption",
+    "reason": "Deuteronomy 20:8 tells the officers to send the fearful or disheartened man home so that others do not lose heart. The law does not make the established fear a ground for punishment.",
+    "examples": [
+      "In a practice case about army service, a man openly admits he is deeply afraid. The officer accuses him of asking to be excused, and nobody disputes his fear.",
+      "A soldier asks the elders to condemn a man for requesting to go home. The man has lost heart and tells the officers he cannot face battle.",
+      "When officers ask who is afraid, a man reports his genuine fear. A neighbour accuses him of wrongdoing solely because he asked to be excused."
+    ],
+    "wrongReason": "Shaming or forcing a man who is genuinely afraid disregards the provision and its purpose of protecting the courage of the others.",
+    "question": "Does the man qualify for this exemption?",
+    "hint": "Deuteronomy 20:8: the officers release the fearful and disheartened to protect the courage of the others. Consider the stated and established facts, not outward appearance."
+  },
+  "battle-exemption-fear-invalid": {
+    "title": "A different reason disguised as fear",
+    "ruling": "Reject this exemption; refer him to the officers",
+    "alternative": "Grant the exemption despite the evidence",
+    "reason": "Deuteronomy 20:8 concerns genuine fear or disheartening. In this fictional case the man himself admits the claim is not true. Deny this specific exemption, not other possible grounds; the passage establishes no penalty for the false claim.",
+    "examples": [
+      "In a practice case, a man claims to be afraid but admits that he invented the claim so he could visit the market. He gives no other reason.",
+      "An officer brings a man before the elders after he claimed to have lost heart. The man withdraws the claim and says he only wanted the afternoon free for a personal errand.",
+      "A man admits at the hearing that he knowingly pretended to be afraid and has not lost heart. He asks to be excused anyway but gives no other reason."
+    ],
+    "wrongReason": "The court must not infer dishonesty from a man’s outward appearance. Here the claim is expressly withdrawn by the man himself, so this particular ground is not established.",
+    "question": "Does the man qualify for this exemption?",
+    "hint": "Deuteronomy 20:8: the officers release the fearful and disheartened to protect the courage of the others. Consider the stated and established facts, not outward appearance."
+  },
+  "battle-exemption-newlywed-valid": {
+    "title": "A newly married man",
+    "ruling": "Recognise the exemption and dismiss the complaint",
+    "alternative": "Require him to fight despite the exemption",
+    "reason": "Deuteronomy 24:5 provides that a newly married man is free at home for a year, exempt from war and public obligations during that period. His marriage falls within the year.",
+    "examples": [
+      "In a practice case about future military service, a man is accused of not fighting. Both families confirm he married three months ago.",
+      "A man asks to be excused from military service because he married six months ago. The captain nevertheless brings him before the elders.",
+      "An officer proposes sending a recently married man on campaign duty. Witnesses establish that he married eleven months ago."
+    ],
+    "wrongReason": "The one-year exemption applies to a man already married, distinct from the betrothal exemption before marriage.",
+    "question": "Does the man qualify for this exemption?",
+    "hint": "Deuteronomy 24:5: the newly married man has a year free at home. Compare the established marriage date with the one-year exemption."
+  },
+  "battle-exemption-newlywed-invalid": {
+    "title": "The first year has passed",
+    "ruling": "Reject this exemption; refer him to the officers",
+    "alternative": "Grant the exemption despite the evidence",
+    "reason": "Deuteronomy 24:5 grants a particular one-year exemption for the recently married man. This man’s first year has ended. Other lawful grounds must still be considered individually.",
+    "examples": [
+      "In a practice case, a man claims the exemption for newly married men. His family confirms he married two years ago, and he gives no other reason.",
+      "A man asks to remain home because he is married. He married eighteen months ago and claims no other exemption.",
+      "A man married for three years claims that the marriage exemption should last forever. The dates are agreed and he gives no other legal reason."
+    ],
+    "wrongReason": "Being married does not make the one-year exemption permanent. No punishment is specified here for an invalid claim; the elders should simply reject that ground.",
+    "question": "Does the man qualify for this exemption?",
+    "hint": "Deuteronomy 24:5: the newly married man has a year free at home. Compare the established marriage date with the one-year exemption."
+  }
+}

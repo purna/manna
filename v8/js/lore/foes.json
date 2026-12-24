@@ -1,0 +1,55 @@
+{
+  "id": "manna-lore-foes",
+  "name": "Conflicts along Israel’s journey",
+  "intro": "These accounts summarise the biblical conflicts encountered during Israel’s journey. Practice encounters in the game are fictional.",
+  "foes": [
+    {
+      "id": "egypt",
+      "name": "Egypt and the host of Pharaoh",
+      "scripture": "Exodus 14:1-31; 15:1-21",
+      "game": null,
+      "summary": "Pharaoh's army pursued Israel and was overwhelmed when the sea returned.",
+      "history": "After Pharaoh let Israel leave Egypt, he changed his mind and pursued the people. God opened a passage through the sea, allowing Israel to cross on dry ground. The Egyptian army followed and the waters returned. Exodus 15 records the song of thanksgiving afterwards."
+    },
+    {
+      "id": "amalek",
+      "name": "The Amalekites",
+      "scripture": "Exodus 17:8-16; Deuteronomy 25:17-19; Numbers 24:20",
+      "game": "amalek",
+      "summary": "Amalek attacked Israel at Rephidim.",
+      "history": "Joshua led the Israelite fighters while Moses stood on a hill. Aaron and Hur supported Moses' hands when he grew tired, and Israel prevailed. Deuteronomy remembers Amalek attacking those who lagged behind. The game's recurring raider camps are practice encounters, not separately recorded biblical battles."
+    },
+    {
+      "id": "arad",
+      "name": "The Canaanite king of Arad",
+      "scripture": "Numbers 14:44-45; 21:1-3",
+      "game": "arad",
+      "summary": "The king of Arad attacked Israel and took some people captive.",
+      "history": "Numbers 14 records a failed attempt to enter Canaan at Hormah. Later, Numbers 21 records the Canaanite king of Arad attacking Israel and taking captives. Israel made a vow to God, defeated the Canaanites and named the place Hormah. The game represents these distinct events through its timeline."
+    },
+    {
+      "id": "sihon",
+      "name": "Sihon king of the Amorites, of Heshbon",
+      "scripture": "Numbers 21:21-31; Deuteronomy 2:24-37",
+      "game": "sihon",
+      "summary": "Sihon refused Israel passage through his territory and fought them at Jahaz.",
+      "history": "Israel requested peaceful passage, promising to stay on the main road. Sihon refused and came out to fight. Israel defeated him and occupied his territory, including Heshbon. Deuteronomy 2 also records the request to buy food and water."
+    },
+    {
+      "id": "og",
+      "name": "Og king of Bashan, of Ashtaroth and Edrei",
+      "scripture": "Numbers 21:33-35; Deuteronomy 3:1-13",
+      "game": "og",
+      "summary": "Og, king of Bashan, confronted Israel at Edrei.",
+      "history": "God encouraged Moses not to fear Og. Israel defeated Og and took his kingdom. Deuteronomy 3 describes sixty fortified cities in the region of Argob and identifies Og as a survivor of the Rephaim. The text does not specify the duration of the battle."
+    },
+    {
+      "id": "midian",
+      "name": "The Midianites and their five kings",
+      "scripture": "Numbers 25:1-18; 31:1-12",
+      "game": "midian",
+      "summary": "Numbers records a conflict with Midian after Israel's sin at Baal-peor.",
+      "history": "At Shittim, Israelites joined in the worship of Baal-peor, and a plague followed. Numbers 25 connects Midian to the incident. Later, God instructed Moses to act against Midian, and a contingent from each tribe took part. Numbers 31 records the campaign against the five kings of Midian and Balaam's death."
+    }
+  ]
+}

@@ -11,7 +11,7 @@ MANNA is a single-player, Exodus-inspired wilderness survival, settlement-manage
 
 [![MANNA promotional video poster](promo/manna-promo-poster.jpg)](promo/manna-promo.mp4)
 
-**Current development build: v7 (game version 0.7.0).** The default Pages build exports the game directly to `dist/`, with no version subdirectory. The illustrated landing page is now the default (`dist/index.html`), linking to English, Spanish, Hebrew and Arabic information pages. The playable shell is `dist/game.html`; old `landing.html` and direct language links remain compatible. The public site will update only after a successful GitHub Pages deployment. Versions v1–v6 remain historical; all new development targets v7.
+**Current development milestone: v8 (game version 0.8.0), started 23 December 2026.** This is work in progress, not a completed 0.8 release. [Milestone acceptance plan](docs/MANNA_0_8_ACCEPTANCE.md). The default Pages build exports the game directly to `dist/`, with no version subdirectory. The illustrated landing page is now the default (`dist/index.html`), linking to English, Spanish, Hebrew and Arabic information pages. The playable shell is `dist/game.html`; old `landing.html` and direct language links remain compatible. The public site will update only after a successful GitHub Pages deployment. Versions v1–v7 remain historical; all new development targets v8. The local 0.7.0 baseline and its verification evidence are retained.
 
 **Share and install:** the game has landscape and portrait screenshot cards, Facebook/X sharing links, search metadata and a complete offline web-app cache. The normal site, a local unpacked Chrome extension, and a Facebook Instant Games upload candidate are built separately. See [installation and sharing](docs/INSTALL_AND_SHARE.md), [Chrome extension](extensions/chrome/README.md) and [Facebook packaging](docs/FACEBOOK_INSTANT_GAMES.md).
 
@@ -31,7 +31,7 @@ MANNA is a single-player, Exodus-inspired wilderness survival, settlement-manage
 | Story Chronicle | 66 scheduled narrative decisions across the campaign, with translated English and Spanish introductions, choices and outcomes. All 40 years have bilingual summaries, geography, gameplay focus and timetable; actual recorded station visits appear separately from narrative settings. |
 | Named tactical encounters | Six encounters follow their story milestones: Rephidim, First Hormah, Arad, Jahaz, Edrei and Midian. First Hormah has its own foe ID; Jahaz and Edrei can both occur in the same month. Ordinary raids remain separate. |
 | Sanctuary and census | The camp begins with an ordinary assembly area. Tabernacle preparations, the complete sanctuary, priestly blessings and the first formal census appear only at their acknowledged narrative milestones. Population estimates are shown before the census. |
-| Localisation and saves | English/Spanish/Hebrew launch options, local browser saves, JSON import/export, rolling backups, retained pre-Chronicle save and compatibility with earlier saves. |
+| Localisation and saves | English/Spanish/Hebrew/Arabic launch options, local browser saves, JSON import/export, rolling backups, retained pre-Chronicle save and compatibility with earlier saves. |
 | Terrain authoring | The [Locations Viewer v3](examples/location/) provides 67 sourced location/encounter cards, full terrain thumbnails, sea-locked 40×40 WFC generation, pan/rotate/zoom, continuous raise/lower/smooth/sharpen and biome painting, graduated foothills and source-linked summits, 0–8 height levels, undo, individual JSON and all-scene ZIP export, with Egypt / Red Sea Crossing / Wilderness filters. Imported biome and elevation edits feed the game’s procedural terrain; water and fixed gameplay landmarks are protected. See [Examples and studies](#examples-and-studies) for the other working demos. |
 
 ## Development and verification
@@ -40,11 +40,11 @@ From the repository root:
 
 ```bash
 npm install
-npm run dev          # develop v7 with Vite
-npm test             # v7 game regression tests
+npm run dev          # develop v8 with Vite
+npm test             # v8 game regression tests
 npm run test:viewer  # WFC viewer, coast lock and voxel tests
 npm run test:campaign
-npm run build:pages  # v7 production build → dist/
+npm run build:pages  # v8 production build → dist/
 python3 -m http.server 5500 --directory dist
 ```
 
@@ -52,9 +52,9 @@ Open [http://localhost:5500/](http://localhost:5500/) to choose a language and l
 
 The geographical atlas contains both 42-station Numbers 33 route hypotheses. The terrain editor now includes all 42 Numbers 33 camps in canonical order plus Arnon and Paran, seven battle scenes and 16 practice scenes. Nine of the Numbers 33 sites are new exportable editor terrain scenes; the simulation still uses the previous 35 authored halts (including eight interactive story stations) until those additional halts are integrated into the campaign. The route preference changes the illustrated geography, not the stable synthetic terrain coordinates or existing campaign saves.
 
-The latest local regression pass and controlled accelerated campaign are described below. These checks do not represent a complete real-device graphical playthrough.
+The inherited v7 regression and controlled accelerated campaign are described below. The v8 results will be recorded separately in its [testing guide](v8/TESTING.md). These checks do not represent a complete real-device graphical playthrough.
 
-- The latest integrated local regression pass covers the game and registered terrain scenes: 268/268 game tests pass in the latest pass; 19/19 viewer tests passed in the previous terrain pass. The controlled 40-year accelerated campaign also validates story-gated landmark and court progression.
+- A documented v7 regression pass covers the game and registered terrain scenes: 268/268 game tests pass in the latest pass; 19/19 viewer tests passed in the previous terrain pass. The controlled 40-year accelerated campaign also validates story-gated landmark and court progression.
 - The controlled accelerated campaign reached Year 40, day 3,360, resolved all 66 story events, verified the six named encounter unlock days, all eight chronological landmark-arrival fixtures and exercised 479 regular raid transitions and 478 court sessions (956 petitions, with the pre-Jethro court skipped) without food or water shortages. Tactical outcomes, walking and arrival resource thresholds were fixtures, not AI combat victories or a graphical playthrough.
 - Isolated browser tests checked the story/Chronicle, Spanish mobile layouts, collection history, terrain sculpting and export. Actual physical-phone performance and full graphical combat still need a dedicated playtest.
 
@@ -64,7 +64,7 @@ Both night and monthly raids pause the campaign and open a defense council. The 
 
 ### Terrain and timeline authoring
 
-Open the [Locations Viewer v3](examples/location/), edit a site and export terrain JSON. Preview or apply the export against the **v7** registry:
+Open the [Locations Viewer v3](examples/location/), edit a site and export terrain JSON. Preview or apply the export against the **v8** registry:
 
 ```bash
 npm run terrain:import -- ~/Downloads/manna-terrain-yam-suf.json --dry-run
@@ -73,7 +73,7 @@ npm run terrain:list
 npm run build
 ```
 
-Import changes only the tracked v7 terrain override registry; conflicting overlapping edits are rejected. The authored geography remains intact. See the [terrain import guide](docs/patches/MANNA_TERRAIN_SCENE_IMPORT.md).
+Import changes only the tracked v8 terrain override registry; conflicting overlapping edits are rejected. The authored geography remains intact. See the [terrain import guide](docs/patches/MANNA_TERRAIN_SCENE_IMPORT.md).
 
 After editing source story translations or location dossiers, update the current source with:
 
@@ -86,7 +86,9 @@ Then rebuild normally rather than editing generated files in `dist/`.
 
 ## Dialogue review
 
-Open [Dialogue review & timeline](examples/dialogue-review.html) directly in a browser. Browse the v7 dialogue catalogue by gameplay group, read every generated court variant and story choice, reveal feedback in English or Spanish, and examine exact repetitions in one controlled 40-year mixed-strategy sample. Conditional encounters are distinguished from authored dates. Review notes stay local and can be exported. Refresh with `npm run review:dialogues` and validate with `npm run test:dialogues`.
+The 0.8 biblical/gameplay review ledger is available as [JSON](docs/v8-review-ledger.json) and [CSV](docs/v8-review-ledger.csv). It contains 2,729 source-linked review items (66 story events, 40 years, 42 stations, 613 laws, 1,914 generated legal variants, plus encounter and UI records). Rebuild via `npm run review:ledger`. Pending review is not a verified biblical claim.
+
+Open [Dialogue review & timeline](examples/dialogue-review.html) directly in a browser. Browse the active v8 dialogue catalogue by gameplay group, read every generated court variant and story choice, reveal feedback in English or Spanish, and examine exact repetitions in one controlled 40-year mixed-strategy sample. Conditional encounters are distinguished from authored dates. Review notes stay local and can be exported. Refresh with `npm run review:dialogues` and validate with `npm run test:dialogues`.
 
 ## Examples and studies
 
@@ -112,28 +114,28 @@ Open these pages over HTTP (e.g. `npm run dev`'s server or `python3 -m http.serv
 - Complete real graphical tactical battles, full keyboard/touch and physical mobile playtesting, and longer mixed-strategy campaigns.
 - Review educational content and disputed biblical geographical identifications. Candidate map links are not proof of exact historical locations.
 - Author more varied law-specific hearing scenarios and continue checking English/Spanish content coverage.
-- Verify GitHub Pages deployment and the live site after publishing the v7 build.
+- Verify GitHub Pages deployment and the live site after the owner publishes the accepted build.
 
 ## Project structure
 
-- [v7 source](v7/) · [feature tracker](v7/FEATURES.md) · [architecture](v7/ARCHITECTURE.md) · [testing guide](v7/TESTING.md)
+- [v8 source](v8/) · [feature tracker](v8/FEATURES.md) · [architecture](v8/ARCHITECTURE.md) · [testing guide](v8/TESTING.md) · [0.8 acceptance plan](docs/MANNA_0_8_ACCEPTANCE.md)
 - [Story events implementation plan](docs/patches/MANNA_STORY_EVENTS_IMPLEMENTATION_PLAN.md)
 - [Mosaic Law study](examples/judgements/mosaic-law/)
 - [Earlier project direction](docs/SOURCE_OF_TRUTH.md) and [campaign plan](docs/IMPLEMENTATION_PLAN.md)
-- `v1/` → `v6/`: historical development versions retained; v7 is the default source for new work.
+- `v1/` → `v7/`: historical development versions retained; v8 is the active source for new work.
 
 ## Bilingual text QA
 
 Open [MANNA text QA](examples/text-qa.html) directly in a browser. Review the effective English and Spanish text, grouped by feature, with file/key provenance and links to Bible references. Mark an entry as reviewed, needs improvement, translation issue, or Scripture check; add notes or proposed wording and export the review as JSON/CSV. Marks stay in this browser and are not game edits. Use `npm run review:text` to refresh the inventory after editing; run `npm run test:text` to validate it. The dialogue timeline remains available separately.
 
-See [Scripture QA](v7/SCRIPTURE_QA.md) for the checked Bible editions, citation counts and remaining interpretation review.
+See [Inherited Scripture QA](v8/SCRIPTURE_QA.md) for the checked Bible editions, citation counts and remaining interpretation review.
 
-### Hebrew language preview (v7)
+### Hebrew language preview
 
 Use **Settings → Accessibility → Language → עברית**, or open [the Hebrew game information page](he.html). The game uses right-to-left reading order, a bundled Noto Sans Hebrew font, and Hebrew speech when the device supplies a Hebrew voice. The Hebrew text is a localization draft for review, not an approved native-speaker edition. English and Spanish remain unchanged as language options.
 
 Open [Hebrew text QA](examples/text-qa-he.html) to compare English against Hebrew, mark missing or unclear translations, check the original Tanakh excerpts and references, and export review notes. No review marks change gameplay or locale files. Run `npm run review:text && npm run test:text` after editing catalogues.
 
-### Arabic language preview (v7)
+### Arabic language preview
 
 Select **Settings → Accessibility → Language → العربية**, or open [Arabic landing page](ar.html). Review English/Arabic side-by-side via [Arabic text QA](examples/text-qa-ar.html). The Arabic version uses the shared right-to-left layout, local Arabic font and the device's Arabic voice when available. All source game keys and yearly files are present; Arabic prose is a machine-assisted review draft. The Arabic Bible readings use the public-domain Smith–Van Dyck edition, not machine-generated quotes.

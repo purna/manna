@@ -122,5 +122,7 @@
   "Awaiting confirmation": "بانتظار التأكيد",
   "Delivered": "تم التسليم",
   "No recorded delivery": "لا توجد دفعة مسجلة",
-  "No resource available": "لا يوجد مورد متاح"
+  "No resource available": "لا يوجد مورد متاح",
+  "Gathered today and camp stores": "ما جُمع اليوم ومخزون المحلّة",
+  "In store": "في المخزن"
 }

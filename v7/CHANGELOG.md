@@ -678,3 +678,9 @@ v5 uses authored camp tents, market stalls, towers and Tabernacle assets. Raider
 - Stored-defense warnings link to the Add defenses tab after confirming the crew plan; if sentry redeployment lacks Watch crews, they show the exact shortage and jump to Watch assignments without ending the muster.
 
 - Highlight protection draws terrain-projected, fixed-pixel contrasting coverage outlines, dashed inactive ranges, center markers and readable distance tags with a compact legend.
+
+- Battle results now offer a replay of the recorded engagement, with a full-field view, playback pause/restart, scrub timeline, action-following zoom, manual pan/rotation and return to the unchanged outcome. Camera buttons retain a circular 44px mobile touch target. Replay is session-only and never reruns the battle or reapplies campaign spoils.
+
+- Voluntary camp movement confirms the loss of unused camp and tribal wood/stone, retains packed structures and carried food/water, and blocks an entire day of gathering. A late move after delivery commits the following day to travel. The muster shows success or unavailable-site feedback in place; the HUD exposes live gathered and remaining stores. Ordinary provisions keep, daily manna is consumed first, and sixth-day manna carries into Sabbath after a normal evening meal.
+
+- Fully supplied weeks now restore food security gradually, so occasional voluntary travel shortages need not compound into an unavoidable long-campaign failure. Shortage penalties and repeated-starvation failure are unchanged.

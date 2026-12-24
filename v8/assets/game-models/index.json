@@ -1,0 +1,20 @@
+{
+  "shelter": "shelter.gltf",
+  "family": "family.gltf",
+  "tribal": "tribal.gltf",
+  "market": "market.gltf",
+  "tower": "tower.gltf",
+  "fortressTower": "fortressTower.gltf",
+  "wall": "wall.gltf",
+  "cityWall": "cityWall.gltf",
+  "gate": "gate.gltf",
+  "fortifiedGate": "fortifiedGate.gltf",
+  "ground_wall_a_desert": "ground_wall_a_desert.gltf",
+  "top_trim_desert": "top_trim_desert.gltf",
+  "ground_wall_c_desert": "ground_wall_c_desert.gltf",
+  "ground_wall_b_desert": "ground_wall_b_desert.gltf",
+  "ground_floor_pillar_CV_desert": "ground_floor_pillar_CV_desert.gltf",
+  "roof_material_holder": "roof_material_holder.gltf",
+  "tabernacle": "tabernacle.gltf",
+  "clothFence": "clothFence.gltf"
+}

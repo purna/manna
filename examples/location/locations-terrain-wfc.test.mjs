@@ -168,7 +168,7 @@ test('the editor includes the complete 42-site Numbers 33 atlas while the game h
  assert.deepEqual(added.map(s=>s.atlasOrder),[7,18,19,20,21,29,30,31,32]);
  assert.ok(added.every(s=>s.order===null&&s.game===null));
  const ctx=vm.createContext({window:{}});
- vm.runInContext(read('../../v7/js/journey-geography.js'),ctx);
+ vm.runInContext(read('../../v8/js/journey-geography.js'),ctx);
  vm.runInContext(read('locations-viewer-sources.js'),ctx);
  const geo=ctx.window.MannaJourneyGeography;
  for(const site of camps.filter(s=>s.atlasOrder)){

@@ -3,11 +3,11 @@
 Updated: 22 December 2026
 Live game: https://purna.github.io/manna/
 Repository: https://github.com/purna/manna
-Active implementation: `v7/` (game version 0.7.0; Pages builds into flat `dist/`).
+Active development implementation: `v8/` (game version 0.8.0 in progress; Pages builds into flat `dist/`). v7 (0.7.0) is the retained baseline.
 
-> This document defines the current product direction. `v7/FEATURES.md` is the current implementation inventory; [Implementation plan](IMPLEMENTATION_PLAN.md) records progress, evidence and remaining priorities. A feature marked Planned here is not shipped merely because an older prototype or experiment exists. This replaces the previous daily, solo-wanderer game loop as the active design.
+> This document defines the current product direction. `v8/FEATURES.md` is the current implementation inventory; [Implementation plan](IMPLEMENTATION_PLAN.md) records progress, evidence and remaining priorities. A feature marked Planned here is not shipped merely because an older prototype or experiment exists. This replaces the previous daily, solo-wanderer game loop as the active design.
 
-## Current v7 design decisions — 21 December 2026
+## Inherited v7 design decisions — 21 December 2026
 
 The biblical sequence is fixed; player leadership responses and camp consequences vary. Sixty-six story decisions are scheduled across the compressed 40 years. Release of landmarks, named battles, manna, Sabbath, judges and law, sanctuary, priesthood and census requires the relevant story acknowledgement. The narrative epilogue, not early station arrival, determines final victory.
 
@@ -246,7 +246,7 @@ The following table records the earlier design baseline, not v7 status. See the 
 | Raids/battles | Tactical raids, recovery and named battles exist | Make results depend on shared population, flocks, faith, supplies and defences |
 | Destination | Eight stations and year-40 campaign ending exist | Make final victory explicitly mean taking possession of the Holy Land |
 
-Do not mark a target feature as implemented until code and tests demonstrate it. `v7/FEATURES.md` is the detailed status tracker.
+Do not mark a target feature as implemented until code and tests demonstrate it. `v8/FEATURES.md` is the detailed status tracker.
 
 ## 13. Technical and data principles
 

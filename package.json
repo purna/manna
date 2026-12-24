@@ -1,15 +1,15 @@
 {
   "name": "mana-collector-game",
   "private": true,
-  "version": "0.7.0",
+  "version": "0.8.0",
   "type": "module",
   "scripts": {
-    "dev": "vite v7",
+    "dev": "vite v8",
     "build": "node scripts/build-pages.mjs",
-    "preview": "vite preview v7",
-    "test": "node --test v7/tests/*.test.mjs",
+    "preview": "vite preview v8",
+    "test": "node --test v8/tests/*.test.mjs",
     "build:pages": "node scripts/build-pages.mjs",
-    "test:campaign": "node v7/tests/campaign-fast-forward.cjs",
+    "test:campaign": "node v8/tests/campaign-fast-forward.cjs",
     "terrain:editor": "node scripts/terrain-editor.mjs",
     "terrain:import": "node scripts/import-terrain-scene.mjs import",
     "terrain:list": "node scripts/import-terrain-scene.mjs list",
@@ -19,7 +19,10 @@
     "review:dialogues": "node scripts/build-dialogue-review.mjs",
     "test:dialogues": "node scripts/test-dialogue-review.mjs",
     "review:text": "node scripts/build-text-qa.mjs",
-    "test:text": "node scripts/test-text-qa.mjs"
+    "test:text": "node scripts/test-text-qa.mjs",
+    "review:ledger": "npm run review:dialogues && node scripts/build-v8-review-ledger.mjs",
+    "build:facebook": "npm run build && node scripts/build-facebook-game.mjs",
+    "test:facebook": "node --test integrations/facebook/instant-platform.test.mjs"
   },
   "dependencies": {
     "react": "^18.2.0",

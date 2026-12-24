@@ -461,9 +461,33 @@ function musterDayInfo(snapshot=state){
   return { day, sabbath: sabbathMannaEnabled(snapshot) && day === 0, sixth: sabbathMannaEnabled(snapshot) && day === 6 };
 }
 
+// A voluntary relocation spends one entire game day travelling. A move after
+// the day's crews delivered uses tomorrow instead, so a late move cannot bypass
+// the lost collection day or retrospectively duplicate/remove already-used food.
+function campTravelDay(snapshot=state){return !snapshot.trial&&Number.isInteger(snapshot.travelDay)&&snapshot.travelDay===snapshot.day;}
+function campTravelPending(snapshot=state){return !snapshot.trial&&Number.isInteger(snapshot.travelDay)&&snapshot.travelDay>=snapshot.day;}
+function dailyMealQuota(snapshot=state){
+  const {sabbath,sixth}=musterDayInfo(snapshot),quota=dailyQuota(snapshot.day);
+  // Standalone trials retain their historical scoring. In the campaign the
+  // extra sixth-day gathering is for tomorrow, not a double evening meal.
+  return sabbath?Math.max(2,Math.round(quota*.6)):snapshot.trial&&sixth?quota*2:quota;
+}
+function dailyGatherFoodTarget(snapshot=state){
+  return musterDayInfo(snapshot).sixth?dailyQuota(snapshot.day)*2:dailyMealQuota(snapshot);
+}
+function consumeCampFood(amount){
+  const food=Math.min(Math.max(0,amount),state.manna||0);
+  const provisions=Math.min(state.manna||0,state.departureProvisions||0);
+  const fresh=Math.max(0,(state.manna||0)-provisions);
+  state.manna-=food;
+  // Eat perishable manna first; keep ordinary provisions that can travel.
+  if(!state.trial)state.departureProvisions=Math.min(state.manna,Math.max(0,provisions-Math.max(0,food-fresh)));
+  return food;
+}
+
 // Only finite survival resources justify a resource-driven camp move.
 function campRelocationReason(supply = localCampSupply()){
-  if (!supply) return null;
+  if (!supply||campTravelPending()) return null;
   if (supply.water === 0) return 'water';
   // Wood is optional: do not uproot a well-stocked camp just because nearby
   // trees have been harvested. Stone is for construction, not survival.
@@ -476,14 +500,12 @@ function campRelocationReason(supply = localCampSupply()){
 // manna falls at all.
 function musterNeeds(){
   const { sabbath, sixth } = musterDayInfo();
-  let quota = dailyQuota();
-  if (sixth) quota *= 2;
-  if (sabbath) quota = Math.max(2, Math.round(dailyQuota()*0.6));
+  const quota = dailyGatherFoodTarget(),travelling=campTravelDay();
   const totals = laborTotals();
   const yields = laborYields(totals);
   const needs = [];
   const contributions = campMaterialPlan();
-  const foodShort = Math.max(0, Math.ceil(quota - state.manna - contributions.manna - contributions.householdManna));
+  const foodShort = Math.max(0, Math.ceil(quota - state.manna - contributions.manna - Math.min(dailyMealQuota(),contributions.householdManna)));
   // Match laborYields' rounding so the assignment adds only the crews needed.
   const needed = (target, divisor, multiplier, assigned) =>
     Math.max(0, Math.ceil((Math.ceil(target) - .5)*divisor/multiplier) - assigned);
@@ -491,7 +513,7 @@ function musterNeeds(){
   const mannaCap = TRIBES.reduce((sum,tribe) => sum + (canAssignRole(tribe.name,'manna') ? tribeCrewCap(tribe.name) : 0),0);
   let mannaCrews = 0;
   const delivered = state.crewHarvest?.day === state.day && !state.trial;
-  if (foodShort > 0 && !sabbath && !delivered){
+  if (foodShort > 0 && !sabbath && !delivered && !travelling){
     const limit=mannaEnabled()?mannaCap:Math.min(mannaCap,provisionsForageLimit()*provisionsForageCrewCost());
     while (totals.manna + mannaCrews < limit && state.manna + foodCrewHarvest(totals.manna + mannaCrews) < quota) mannaCrews++;
   }
@@ -501,9 +523,9 @@ function musterNeeds(){
   });
   needs.push({
     id:'manna', label: sabbath ? t('Sabbath') : (sixth ? t('Sabbath table ×2') : t('Food')),
-    text: foodShort > 0 ? foodSentence('{n} manna short of tonight’s table','{n} provisions short of tonight’s table', { n: foodShort })
+    text: foodShort > 0 ? (sixth?t('{n} manna short of the two-day supply',{n:foodShort}):foodSentence('{n} manna short of tonight’s table','{n} provisions short of tonight’s table', { n: foodShort }))
       : t('the table is set'),
-    note: !mannaEnabled() ? t('Foraging needs {c} crews per ration, up to {n} rations today. More food means fewer crews for other duties.',{c:provisionsForageCrewCost(),n:provisionsForageLimit()})
+    note: travelling ? t('Travelling — no collection') : !mannaEnabled() ? t('Foraging needs {c} crews per ration, up to {n} rations today. More food means fewer crews for other duties.',{c:provisionsForageCrewCost(),n:provisionsForageLimit()})
       : sabbath ? (foodShort > 0 ? foodNote+' · ' : '')+t('no manna falls today')
       : (foodShort > 0 ? foodNote+' · ' : '')+t('Manna is renewed each gathering day; assign crews to collect it.'),
     crews: mannaCrews,
@@ -518,7 +540,7 @@ function musterNeeds(){
     id:'water', label:t('Water'),
     text: waterShort > 0 ? t('{n} water short', { n: waterShort }) : dry ? t('Water source exhausted') : t('enough water for today'),
     note: Number.isFinite(source) ? t('{n} water remaining at this site',{n:source}) + (dry ? ' · '+t('Choose fresh ground or ask God for water.') : '') : '',
-    crews: waterShort > 0 && !dry && !delivered ? needed(Math.min(waterTarget,source), 1, 1, totals.water) : 0,
+    crews: waterShort > 0 && !dry && !delivered && !travelling ? needed(Math.min(waterTarget,source), 1, 1, totals.water) : 0,
     met: waterShort === 0 && !dry,
     urgent: waterShort > 0,
     dry, relocate: dry
@@ -541,7 +563,7 @@ function musterNeeds(){
         (material === 'stone' ? ' · '+t('Stone is for defense upgrades and repairs. Holding spare stone is optional.') : '') +
         (depleted && material === 'stone' ? ' · '+t('No local stone. This limits construction, not the camp’s ability to stay.') : '') +
         (relocate ? ' · '+t('Wood supplies are exhausted. Moving is optional if more wood is needed.') : ''),
-      crews:delivered ? 0 : crews, met:short === 0, urgent:false, depleted, relocate
+      crews:delivered||travelling ? 0 : crews, met:short === 0, urgent:false, depleted, relocate
     });
   }
   const raidRecent = (state.raidLog || []).some(r => state.day - (r.day || 0) <= 10);
@@ -672,7 +694,7 @@ function availableCampResource(kind){
   return supply ? supply[kind] : Infinity;
 }
 function mannaCrewHarvest(crews,snapshot=state){
-  if (!mannaEnabled(snapshot)) return 0;
+  if (!mannaEnabled(snapshot)||campTravelDay(snapshot)) return 0;
   const { sabbath, sixth } = musterDayInfo(snapshot);
   // A crew provides one unit at normal yield; Sabbath rules and court modifiers remain.
   const base = sabbath ? 0 : Math.round(crews * (sixth ? 2 : 1));
@@ -682,18 +704,19 @@ function mannaCrewHarvest(crews,snapshot=state){
 // Scarce ordinary food is a gameplay abstraction, not manna. The same
 // per-day receipt bounds it across relocation, reload and revising plans.
 function provisionsForageLimit(snapshot=state){
-  return mannaEnabled(snapshot)?0:snapshot.day<=3?5:4;
+  return mannaEnabled(snapshot)||campTravelDay(snapshot)?0:snapshot.day<=3?5:4;
 }
 function provisionsForageCrewCost(snapshot=state){return snapshot.day<=3?3:5;}
 function foodCrewHarvest(crews,snapshot=state){
   return mannaEnabled(snapshot)?mannaCrewHarvest(crews,snapshot):Math.min(provisionsForageLimit(snapshot),Math.max(0,Math.floor((crews||0)/provisionsForageCrewCost(snapshot))));
 }
 function laborYields(totals = laborTotals(),snapshot=state){
+  const travelling=campTravelDay(snapshot);
   return {
     manna:foodCrewHarvest(totals.manna,snapshot),
-    water: Math.min(availableCampResource("water"),Math.round(totals.water)),
-    wood: Math.min(availableCampResource("wood"),totals.wood || 0),
-    stone: Math.min(availableCampResource("stone"),totals.stone || 0),
+    water: travelling?0:Math.min(availableCampResource("water"),Math.round(totals.water)),
+    wood: travelling?0:Math.min(availableCampResource("wood"),totals.wood || 0),
+    stone: travelling?0:Math.min(availableCampResource("stone"),totals.stone || 0),
     faith: Math.min(3, totals.camp / 8),
     watch: totals.watch
   };

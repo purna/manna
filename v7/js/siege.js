@@ -127,7 +127,7 @@ let battleFrames=[],battleIds=new WeakMap(),nextBattleId=1,replay=null;
 #siegeOverlay.panel-closed #sgTopTools{right:12px}
 @media(max-width:740px),(max-height:500px) and (orientation:portrait){
   #sgStage{inset:0 0 46%}
-  #sgHud{left:8px;right:8px;bottom:88px;font-size:12px}
+  #sgHud{left:8px;right:8px;bottom:104px;font-size:12px}
   #siegeOverlay.attack-view #sgHud{bottom:56px}
   #siegeOverlay.replay-open #sgHud{bottom:104px}
   #siegeOverlay.replay-open.attack-view #sgHud{bottom:56px}
@@ -252,7 +252,7 @@ function captureBattleFrame(s,force=false){
  if(!s||replay||(!s.go&&!force))return;
  const last=battleFrames[battleFrames.length-1];
  if(!force&&last&&s.t-last.t<.2-1e-5)return;
- const frame={t:s.t,bl:s.bl.map(b=>({id:replayId(b),...replayFields(b)})),sq:s.sq.map(q=>({id:replayId(q),...replayFields(q)})),
+ const frame={t:s.t,bl:s.bl.map(b=>({...replayFields(b),id:replayId(b)})),sq:s.sq.map(q=>({...replayFields(q),id:replayId(q)})),
   arr:s.arr.slice(0,90).map(replayFields),dust:s.dust.slice(0,45).map(replayFields),log:s.log.slice(0,5),
   storm:!!s.storm,warn:s.warn,wind:[WA,WS],res:s.res};
  if(last&&Math.abs(last.t-s.t)<1e-6)battleFrames[battleFrames.length-1]=frame;
@@ -265,7 +265,7 @@ function newSim(bl,sq,mode,res){battleFrames=[];battleIds=new WeakMap();nextBatt
  }
 }
 const noEmo=t=>String(t).replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}]/gu,"").replace(/\s{2,}/g," ").trim();
-const say=m=>{const s=G.sim;s.log.unshift(s.t.toFixed(0)+"s "+noEmo(m));s.log.length=Math.min(s.log.length,40)};
+const say=m=>{if(replay)return;const s=G.sim;s.log.unshift(s.t.toFixed(0)+"s "+noEmo(m));s.log.length=Math.min(s.log.length,40)};
 function routeStep(x,y,a,b){
   if (!cellOK(a,b) || !stepOK(x,y,a,b)) return false;
   return x===a || y===b ||
@@ -728,7 +728,7 @@ function animFx(dt,now){for(let i=DYING.length-1;i>=0;i--){const d=DYING[i],u=(n
  if(sm0)sm0.sq.forEach(q=>{if(q.wat&&q.hp>0){const x=Wc(q.x),z=Wc(q.y),tx=Wc(q.wtx),tz=Wc(q.wty),y=H(x,z)+.4;for(let i=0;i<2;i++)sp(SMK,x,y,z,(tx-x)*1.8+rr()*.3,1.4+Math.random()*.6,(tz-z)*1.8+rr()*.3,.6,.1,.2,.75,cW,cW2);if(Math.random()<.5)sp(SMK,tx,H(tx,tz)+.3,tz,rr()*.2,.7,rr()*.2,1.3,.2,.9,.5,cSt,cD)}});
  if(sm0)sm0.bl.forEach(b=>{if(b.oil&&b.hp>0&&b.pour>0){const x=W(b.x),z=W(b.y),fx=b.fo[0],fz=b.fo[1];b.of2=(b.of2||0)+34*dt;while(b.of2>=1){b.of2--;const out=Math.random()*2.8,lat=rr()*2.2,px=x+fx*out+fz*lat,pz=z+fz*out-fx*lat;
    sp(SMK,x+fx*.25+fz*rr()*.4,H(x,z)+1.3,z+fz*.25-fx*rr()*.4,(px-x)*.5,-1.2,(pz-z)*.5,.7,.07,.11,.9,cS,cS);if(Math.random()<.35)sp(EMB,px,H(px,pz)+.12,pz,rr()*.2,.6,rr()*.2,.6,.4,.1,.85,cF,cF2)}}});
- const stm=sm0&&sm0.storm&&!sm0.over&&!G.noHaze;SC.fog=stm?fogS:null;sun.intensity+=((stm?.8:.95)-sun.intensity)*.05;if(stm){stA+=32*dt;while(stA>=1){stA--;sp(SMK,tgt.x+rr()*44-10,.6+Math.random()*5,tgt.z+rr()*34,10+Math.random()*4,0,3+Math.random()*2,2.2,.5,1.1,.16,cD,cD2)}}
+ const stm=sm0&&sm0.storm&&(!sm0.over||replay)&&!G.noHaze;SC.fog=stm?fogS:null;sun.intensity+=((stm?.8:.95)-sun.intensity)*.05;if(stm){stA+=32*dt;while(stA>=1){stA--;sp(SMK,tgt.x+rr()*44-10,.6+Math.random()*5,tgt.z+rr()*34,10+Math.random()*4,0,3+Math.random()*2,2.2,.5,1.1,.16,cD,cD2)}}
  if(sm0)sm0.sq.forEach(q=>{if(q.hp>0&&q.mvg&&(q.t=="siege"||q.t=="ram")){const sg=q.t=="siege";q.tr=(q.tr||0)+(sg?30:18)*dt;const x=Wc(q.x),z=Wc(q.y),fx=Math.sin(q.fa),fz=Math.cos(q.fa),y=H(x,z),hz=sm0.storm&&!sm0.over&&!G.noHaze;
   while(q.tr>=1){q.tr--;const b=.7+Math.random()*.9;sp(TRL,x-fx*b+rr()*.6,y+.12,z-fz*b+rr()*.6,rr()*.3+WIND[0]*.3,.3+Math.random()*.3,rr()*.3+WIND[1]*.3,2.8,.3,sg?1.5:1.1,hz?.75:.5,cD,cD2);
    if(sg&&Math.random()<.5)sp(TRL,x-fx*.2+rr()*.5,y+1.4+Math.random()*1.4,z-fz*.2+rr()*.5,WIND[0]*.5,.5,WIND[1]*.5,2.2,.4,1.6,hz?.6:.35,cD,cE)}}});
@@ -947,9 +947,9 @@ $("pn").onclick=e=>{const b=e.target.closest("button");if(!b)return;const d=b.da
    if(d.a=="done"){finish(s.result);return}if(d.a=="retreat"){if(!s.go&&s.mode==="attack")finish(null);else if(!s.over)endBattle("retreat");return}
    if(d.a==="launch"&&s.mode==="defend"){s.go=true;say(t("The horn sounds. Hold the camp."));}
    if(d.a=="launch"&&s.mode==="attack"&&s.sq.some(q=>q.side==="A"&&q.hp>0)){s.go=true;s.sq.forEach(q=>{if(q.side==="A"){q.adv=true;q.ot=null}})}if(d.a=="fireall"){const on=!s.fireAll;s.fireAll=on;s.sq.forEach(q=>{if(q.side=="A"&&q.t=="archer")q.fire=on})}if(d.a=="adv"){s.go=true;s.sq.forEach(q=>{if(q.side=="A"){q.adv=true;q.ot=null}})}if(d.a=="pause"){s.paused=!s.paused;if(!s.paused)s.contactPaused=false}if(d.a=="speed")G.spd=G.spd%3+1;if(d.a=="showw")G.showW=!G.showW;if(d.a=="auto")G.pause=!G.pause;ui()};
-$("rl").onclick=()=>yawT-=PI/4;$("rr").onclick=()=>yawT+=PI/4;$("zi").onclick=()=>{zoom=Math.min(4,zoom*1.2);proj()};$("zo").onclick=()=>{zoom=Math.max(.45,zoom/1.2);proj()};
+$("rl").onclick=()=>yawT-=PI/4;$("rr").onclick=()=>yawT+=PI/4;$("zi").onclick=()=>{zoom=Math.min(5,zoom*1.2);proj()};$("zo").onclick=()=>{zoom=Math.max(.45,zoom/1.2);proj()};
 addEventListener("keydown",e=>{if(!running||e.target.closest?.("button,input,select"))return;if(e.key=="q")yawT-=PI/4;if(e.key=="e")yawT+=PI/4;if(e.key==" "&&G.sim&&G.sim.go&&!G.sim.over){G.sim.paused=!G.sim.paused;if(!G.sim.paused)G.sim.contactPaused=false;ui();e.preventDefault()}});
-R.domElement.addEventListener("wheel",e=>{zoom=Math.max(.45,Math.min(4,zoom*(e.deltaY<0?1.1:.9)));proj();e.preventDefault()},{passive:false});
+R.domElement.addEventListener("wheel",e=>{zoom=Math.max(.45,Math.min(5,zoom*(e.deltaY<0?1.1:.9)));proj();e.preventDefault()},{passive:false});
 const ray=new THREE.Raycaster(),pl=new THREE.Plane(new THREE.Vector3(0,1,0),0),v3=new THREE.Vector3();
 function ground(e){const st=document.getElementById("sgStage"),rc=st?st.getBoundingClientRect():{},w=rc.width||innerWidth,h=rc.height||innerHeight;ray.setFromCamera(new THREE.Vector2((e.clientX-(rc.left||0))/w*2-1,-((e.clientY-(rc.top||0))/h)*2+1),CAM);const hp=terrainHit(ray.ray);return hp?[hp.x+N/2,hp.z+N/2]:null}
 let dn=null,pz0=0;const ptr=new Map(),pd=()=>{const a=[...ptr.values()];return Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)},clearPtr=()=>{ptr.clear();dn=null;pz0=0};
@@ -958,7 +958,7 @@ R.domElement.addEventListener("pointerdown",e=>{ac();if(AC&&AC.state=="suspended
  const now=performance.now();ptr.forEach((v,k)=>{if(now-v.t>4000)ptr.delete(k)});ptr.set(e.pointerId,{x:e.clientX,y:e.clientY,t:now});
  if(ptr.size==1)dn={x:e.clientX,y:e.clientY,lx:e.clientX,ly:e.clientY,mv:0,b:0,tp:1};else{if(dn)dn.mv=1;pz0=pd()}});
 addEventListener("pointermove",e=>{if(!running)return;G.hov=e.target===R.domElement?ground(e):null;if(e.pointerType!="mouse"&&ptr.has(e.pointerId))ptr.set(e.pointerId,{x:e.clientX,y:e.clientY,t:performance.now()});
- if(ptr.size>=2){const d=pd();if(pz0>0){zoom=Math.max(.45,Math.min(4,zoom*d/pz0));proj()}pz0=d;return}
+ if(ptr.size>=2){const d=pd();if(pz0>0){zoom=Math.max(.45,Math.min(5,zoom*d/pz0));proj()}pz0=d;return}
  if(!dn)return;if(Math.hypot(e.clientX-dn.x,e.clientY-dn.y)>(dn.tp?14:6))dn.mv=1;
  if(dn.mv){if(replay)replay.follow=false;userMoved=6;const sc=2*CAM.top/document.getElementById("sgStage").clientHeight,dx=e.clientX-dn.lx,dy=e.clientY-dn.ly,rx=Math.sin(yaw),rz=-Math.cos(yaw),fx=-Math.cos(yaw),fz=-Math.sin(yaw);tgt.x+=-dx*rx*sc+dy*fx*sc*1.22;tgt.z+=-dx*rz*sc+dy*fz*sc*1.22}dn.lx=e.clientX;dn.ly=e.clientY});
 const pu=e=>{const mouse=e.pointerType=="mouse",was=ptr.size;if(!mouse)ptr.delete(e.pointerId);
@@ -1118,7 +1118,7 @@ function replayFocusPoint(s){
  return q?{x:Wc(q.x),z:Wc(q.y)}:{x:0,z:0};
 }
 function focusBattleReplay(){
- if(!replay)return;replay.follow=true;zoom=2.7;focus=null;userMoved=0;
+ if(!replay)return;replay.follow=true;zoom=3.2;focus=null;userMoved=0;
  const p=replayFocusPoint(G.sim);tgt.x=p.x;tgt.z=p.z;proj();
 }
 function applyReplayFrame(time,reset=false){

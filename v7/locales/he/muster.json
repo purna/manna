@@ -349,5 +349,21 @@
   "Assign {n} more Watch crews to redeploy all stored sentry posts.": "הקצו עוד {n} צוותי שמירה כדי לפרוס את כל עמדות השמירה המאוחסנות.",
   "Protection ranges": "טווחי הגנה",
   "Damaged": "פגוע",
-  "Unstaffed": "ללא צוות"
+  "Unstaffed": "ללא צוות",
+  "Travelling — no collection": "בדרך — אין איסוף",
+  "Travel day: no food, water, wood or stone is gathered. The camp must use its remaining supplies. Assign gathering crews for tomorrow.": "יום מסע: אין איסוף מזון, מים, עצים או אבן. המחנה חייב להסתמך על האספקה שנותרה. הקצו צוותי איסוף למחר.",
+  "Travel tomorrow: no supplies will be gathered. Prepare enough food and water in the camp store.": "מחר יום מסע: לא תיאסף אספקה. הכינו מספיק מזון ומים במחסן המחנה.",
+  "Moving camp leaves {wood} wood and {stone} stone behind. No supplies are gathered on the travel day.": "בעת מעבר המחנה נשארים מאחור {wood} עצים ו־{stone} אבנים. ביום המסע אין איסוף אספקה.",
+  "Moving abandons {wood} wood and {stone} stone, including tribal reserves. Stored food and water travel with the camp, but no supplies are gathered on the travel day.": "המעבר משאיר מאחור {wood} עצים ו־{stone} אבנים, כולל עתודות השבטים. המזון והמים המאוחסנים נישאים עם המחנה, אך ביום המסע אין איסוף אספקה.",
+  "Travel takes today. Move camp?": "המסע יימשך כל היום. להעביר את המחנה?",
+  "Today’s deliveries are complete. Tomorrow is the travel day. Move camp?": "המשלוחים להיום כבר הושלמו. מחר יהיה יום המסע. להעביר את המחנה?",
+  "{n} manna short of the two-day supply": "חסרות {n} מנות מן לאספקה ליומיים",
+  "Confirm move": "אישור המעבר",
+  "Moving camp is not available today.": "היום לא ניתן להעביר את המחנה.",
+  "No suitable camp with water and wood was found. Stay here, or review the need again later.": "לא נמצא מקום מתאים עם מים ועצים. הישארו כאן או בדקו שוב בהמשך.",
+  "Camp moved to fresh ground. {water} water, {wood} wood and {stone} stone are available at the new site.": "המחנה עבר למקום חדש. באתר החדש יש {water} מים, {wood} עצים ו־{stone} אבנים.",
+  "The camp travels today; no supplies are gathered.": "המחנה במסע היום; אין איסוף אספקה.",
+  "The camp will miss tomorrow’s collection.": "המחנה יפסיד את האיסוף של מחר.",
+  "Currently in store: {food} food and {water} water. Travel-day needs: {needFood} food and {needWater} water.": "במחסן כעת: {food} מזון ו־{water} מים. ליום המסע נדרשים {needFood} מזון ו־{needWater} מים.",
+  "Travelling on the sixth day prevents gathering manna for the Sabbath.": "מסע ביום השישי מונע איסוף מן לשבת."
 }

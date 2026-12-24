@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Bundle the Israelites' route (Numbers 33) for the current game.
 
-Reads examples/locations/camp-*.json (the 35 named halts, each with a
-marchOrder, coordinates and camp qualities) and writes:
+Reads examples/locations/camp-*.json (named halts with coordinates and camp qualities; the nine supplementary
+Numbers 33 dossiers receive stable appended runtime orders) and writes:
 
   <current>/js/locations-route.js   window.MANNA_ROUTE = { halts: [...] }
 The regular build stages the deployed copy.
@@ -25,6 +25,10 @@ def station_coords():
         out[m.group(1)] = (int(m.group(3)), int(m.group(4)))
     return out
 
+# Preserve the original 35 runtime order numbers for saves/editor references.
+# The geographic atlas uses canonical Numbers 33 order, not this legacy index.
+SUPPLEMENTARY = ['by-red-sea','rissah','kehelathah','mount-shapher','haradah','hor-haggidgad','jotbathah','abronah','ezion-geber']
+
 def main():
     stations = station_coords()
     halts = []
@@ -37,12 +41,12 @@ def main():
             ax, ay = stations[sid]          # keep the route on the station pins
         q = j.get('campQualities') or {}
         halts.append({
-            'order': j.get('marchOrder'), 'id': j.get('id'), 'name': j.get('name'),
+            'order': j.get('marchOrder') or (36+SUPPLEMENTARY.index(j['id']) if j['id'] in SUPPLEMENTARY else None), 'id': j.get('id'), 'name': j.get('name'),
             'ax': ax, 'ay': ay, 'station': sid or None,
             'biome': (j.get('terrain') or {}).get('biome'),
             'qualities': {k: q.get(k, 0) for k in ('water','pasture','wood','stone','shelter') if q.get(k) is not None},
             'capacity': j.get('capacitySouls'), 'region': j.get('region'),
-            'summary': j.get('summary')
+            'summary': j.get('summary'), 'scripture': j.get('scripture')
         })
     halts = [h for h in halts if h['order'] and h['ax'] is not None]
     halts.sort(key=lambda h: h['order'])

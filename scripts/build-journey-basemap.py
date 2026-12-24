@@ -9,7 +9,9 @@ Modern physical geography is illustrative; no modern political boundaries or res
 import json, sys
 from pathlib import Path
 src=Path(sys.argv[1])
-target=Path(__file__).resolve().parents[1]/'v7/js/journey-geography.js'
+root=Path(__file__).resolve().parents[1]
+version=json.loads((root/'scripts/game-version.json').read_text())['version']
+target=root/version/'js/journey-geography.js'
 # Extra margin permits tall/landscape windows and pan without artificial edges.
 WEST,EAST,SOUTH,NORTH=20,45,18,40
 def clip_ring(ring):

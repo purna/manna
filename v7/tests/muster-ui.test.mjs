@@ -24,6 +24,8 @@ function setup(){
     buildOffenders:()=>[],musterCaseVerdicts:[],clearMusterCaseVerdicts(){},saveGame(){},say(){},playSfx(){},updateHud(){}});
   const war=read('js/game/19-muster.js');
   runInContext(war.slice(war.indexOf('function tribeRawLevy'),war.indexOf('/* How much harder')),ctx);
+  const boot=read('js/game/01-boot-core.js');
+  runInContext(boot.slice(boot.indexOf('function campTravelDay'),boot.indexOf('// Only finite survival resources')),ctx);
   runInContext(read('js/game/10-muster.js'),ctx);
   ctx.updateCampUI=()=>{};
   return {ctx,state,$};

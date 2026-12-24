@@ -9,6 +9,7 @@ let musterHistoryRange = 'days';
 let musterPriority = '';
 let musterPriorityNotice = '';
 let mobileMusterNotice = '';
+let musterMovePrompt=null,musterMoveNotice='';
 
 /* ---- Duotone icons for the camp-needs panel: a translucent base shape
    (the resource at a glance) under a full-strength gold accent. Same hue as
@@ -76,7 +77,7 @@ const CONSTRUCTION_MATERIALS = [...BUILD_MATERIALS,'wool'];
 const CAMP_BUILDINGS = ['tent','pen','granary','sentry','tower'];
 
 const TRIBE_RESOURCES = ['manna','water','wood','stone','wool'];
-function musterAssignmentSnapshot(){return !state.trial&&state.crewHarvest?.day===state.day?{...state,day:state.day+1}:state;}
+function musterAssignmentSnapshot(){return !state.trial&&(state.crewHarvest?.day===state.day||campTravelDay())?{...state,day:state.day+1}:state;}
 function mannaCrewLocked(){const snapshot=musterAssignmentSnapshot();return musterDayInfo(snapshot).sabbath;}
 function musterRoleLabel(role){return role.id==='manna'?foodLabel():t(role.label);}
 function musterRoleHint(role){
@@ -97,7 +98,7 @@ function tribeHarvests(roles = state.tribeRoles,snapshot=state){
   const totals = laborYields(laborTotals(roles),snapshot);
   const manna = totals.manna;
   const harvests = Object.fromEntries(TRIBES.map(t => [t.name, {}]));
-  for (const [kind,amount] of [['manna',manna],['water',totals.water],['wood',totals.wood || 0],['stone',totals.stone || 0],['wool',flockWoolYield()]]){
+  for (const [kind,amount] of [['manna',manna],['water',totals.water],['wood',totals.wood || 0],['stone',totals.stone || 0],['wool',flockWoolYield(snapshot)]]){
     const weights = TRIBES.map(t => kind === 'wool' ? state.tribeStats?.[t.name]?.livestock || 0 : roles?.[t.name]?.[kind] || 0);
     const weight = weights.reduce((sum,n) => sum+n,0);
     let seen = 0, issued = 0;
@@ -207,7 +208,8 @@ function dailyCrewReadings(){
     const gathered=Math.max(0,Number(state.dayTracking?.[kind])||0,Number(recorded?.[i+1])||0,receipt);
     const next=!!known&&planned[kind]!==count;
     let status='';
-    if(kind==='manna'&&musterDayInfo().sabbath)status='Sabbath rest';
+    if(campTravelDay())status='Travelling — no collection';
+    else if(kind==='manna'&&musterDayInfo().sabbath)status='Sabbath rest';
     else if(!today)status=count?'Awaiting confirmation':'No crews assigned';
     else if(count===null)status=gathered?'Delivered':'No recorded delivery';
     else if(!count)status='No crews assigned';
@@ -355,9 +357,9 @@ function advanceTribeProjects(row){
   return strained;
 }
 
-function flockWoolYield(){
+function flockWoolYield(snapshot=state){
   const flocks = totalLivestock();
-  return musterDayInfo().sabbath || flocks <= 0 ? 0 : Math.ceil(flocks / 100);
+  return campTravelDay(snapshot)||musterDayInfo(snapshot).sabbath || flocks <= 0 ? 0 : Math.ceil(flocks / 100);
 }
 
 function defenseBuildAvailability(stock=state,duty=state.watchDuty){
@@ -494,15 +496,15 @@ function musterStoreProjection(roles = state.tribeRoles){
   const {sabbath,sixth} = musterDayInfo();
   const quota = dailyQuota();
   const sabbathMeal = Math.max(2,Math.round(quota*.6));
-  const foodTarget = sabbath ? sabbathMeal : quota*(sixth?2:1);
+  const meal=dailyMealQuota(),foodTarget=dailyGatherFoodTarget();
   const waterTarget = dailyWaterNeed();
-  const food = projected.manna + incoming.householdManna;
+  const food = projected.manna + Math.min(meal,incoming.householdManna);
   const water = projected.water + incoming.householdWater;
   const foodShort = Math.max(0,Math.ceil(foodTarget-food));
   const waterShort = Math.max(0,Math.ceil(waterTarget-water));
   // Household food feeds this evening but does not go back into the basket
   // for tomorrow. Protect the actual stored Sabbath reserve on day six.
-  const sabbathShort = sixth ? Math.max(0,sabbathMeal-Math.max(0,projected.manna-Math.max(0,foodTarget-incoming.householdManna))) : 0;
+  const sabbathShort = sixth ? Math.max(0,sabbathMeal-Math.max(0,projected.manna-Math.max(0,meal-incoming.householdManna))) : 0;
   return {incoming,now,projected,foodTarget,waterTarget,foodShort,waterShort,sabbathShort,food,water};
 }
 
@@ -512,31 +514,34 @@ const MUSTER_PRIORITIES = ['manna','water','wood','stone'];
    caps, site limits and material levies as manual work. When a receipt
    already exists, forecast the next day rather than collecting twice. */
 function autoMusterPlanningContext(){
-  const delivered=state.crewHarvest?.day===state.day&&!state.trial;
+  const delivered=(state.crewHarvest?.day===state.day||campTravelDay())&&!state.trial;
   const snapshot=musterAssignmentSnapshot();
   let food=state.manna||0,water=state.campWater||0;
   if(delivered){
     const today=musterDayInfo();
-    const quota=today.sabbath?Math.max(2,Math.round(dailyQuota()*.6)):dailyQuota()*(today.sixth?2:1);
-    const receipt=state.crewHarvest.materials||{};
+    const quota=dailyMealQuota();
+    const receipt=state.crewHarvest?.materials||{};
+    let protectedFood=Math.min(food,state.departureProvisions||0);
     if(!state.duskDone){
-      food=Math.max(0,food-Math.max(0,quota-(receipt.householdManna||0)));
+      const used=Math.min(food,Math.max(0,quota-(receipt.householdManna||0)));
+      protectedFood=Math.max(0,protectedFood-Math.max(0,used-(food-protectedFood)));
+      food-=used;
       water=Math.max(0,water-Math.max(0,dailyWaterNeed()-(receipt.householdWater||0)));
     }
-    if(mannaEnabled(state)&&!today.sixth) food=Math.min(food,state.departureProvisions||0);
+    if(mannaEnabled(state)&&!today.sixth) food=Math.min(food,protectedFood);
   }
   const {sabbath,sixth}=musterDayInfo(snapshot), quota=dailyQuota(snapshot.day);
-  return {snapshot,delivered,food,water,foodTarget:sabbath?Math.max(2,Math.round(quota*.6)):quota*(sixth?2:1),
+  return {snapshot,delivered,food,water,meal:dailyMealQuota(snapshot),foodTarget:dailyGatherFoodTarget(snapshot),
     waterTarget:dailyWaterNeed(snapshot.day),reserve:sixth?Math.max(2,Math.round(quota*.6)):0,
-    mannaAllowed:!sabbath};
+    mannaAllowed:!sabbath&&!campTravelDay(snapshot)};
 }
 function autoMusterProjection(roles,context){
   const incoming=campMaterialPlan(roles,context.snapshot);
   // The same-day forecast ignores any receipt; a future-day projection
   // uses fresh planned contributions with the remaining finite supply.
-  const food=context.food+incoming.manna+incoming.householdManna;
+  const food=context.food+incoming.manna+Math.min(context.meal,incoming.householdManna);
   const water=Math.min(100,context.water+incoming.water)+incoming.householdWater;
-  const reserve=Math.max(0,context.food+incoming.manna-Math.max(0,context.foodTarget-incoming.householdManna));
+  const reserve=Math.max(0,context.food+incoming.manna-Math.max(0,context.meal-incoming.householdManna));
   return {food,water,wood:(state.wood||0)+incoming.wood,stone:(state.stone||0)+incoming.stone,reserve};
 }
 function buildAutoMusterPlan(){
@@ -587,7 +592,7 @@ function buildAutoMusterPlan(){
     const buffer=target*2;
     while(projection[kind]<buffer&&add(kind,kind,buffer)){}
   }
-  while(projection.water<context.waterTarget*2&&add('water','water',context.waterTarget*2)){}
+  while(projection.water<context.waterTarget*3&&add('water','water',context.waterTarget*3)){}
   while(add('camp')){}
   projection=autoMusterProjection(roles,context);
   return {roles,context,projection,totals:laborTotals(roles),capacity};
@@ -813,10 +818,14 @@ function renderRoleMuster(){
   const needs = musterNeeds();
   $('rolesKicker').textContent = t('Year {y} · Month {m} · Day {d} · morning muster', { y: yearOfMonth(), m: monthName(), d: dayOfMonth() });
   const delivered = state.crewHarvest?.day === state.day;
-  $('musterBanner').hidden = !sabbath && !sixth && !musterCopyFrom && !delivered && mannaEnabled();
+  $('musterBanner').hidden = !sabbath && !sixth && !musterCopyFrom && !delivered && !campTravelPending() && mannaEnabled();
   $('musterBanner').innerHTML = musterCopyFrom
     ? `<span>${escapeHtml(t("Copying the plan for {tribe}. Select Paste on another tribe.",{tribe:t(musterCopyFrom)}))}</span>` +
       `<button data-paste-idle>${t("Paste idle")}</button><button data-copy-cancel>${t('Done')}</button>`
+    : campTravelDay()
+      ? `<span>${t('Travel day: no food, water, wood or stone is gathered. The camp must use its remaining supplies. Assign gathering crews for tomorrow.')}</span>`
+    : campTravelPending()
+      ? `<span>${t('Travel tomorrow: no supplies will be gathered. Prepare enough food and water in the camp store.')}</span>`
     : delivered
       ? `<span>${t('Today’s crew deliveries are complete. Gathering changes apply tomorrow.')}</span>`
     : sabbath
@@ -870,7 +879,7 @@ function renderRoleMuster(){
           : '';
         const supply = typeof localCampSupply === 'function' ? localCampSupply() : null;
         const resourceActions = need.relocate && supply
-          ? `<div class="muster-resource-actions"><button type="button" data-water-choice="move">${t('Move camp')}</button>` +
+          ? `<div class="muster-resource-actions">${!campTravelPending()?(musterMovePrompt===need.id?moveCampConfirmationHTML():`<button type="button" data-water-choice="move">${t('Move camp')}</button>`):''}` +
               (need.dry ? `<button type="button" data-water-choice="pray" ${supply.prayed?'disabled':''}>${t('Ask God for water')}</button>` : '') +
               `</div>` + (need.dry && supply.prayed ? `<small>${t('Water has already been provided at this halt. Seek fresh ground.')}</small>` : '')
           : '';
@@ -884,7 +893,7 @@ function renderRoleMuster(){
       // quiet row of compact chips underneath.
       const active = needs.filter(n => !n.met).map(needCard).join('');
       const calm = needs.filter(n => n.met).sort((a,b)=>Number(a.id==="defend")-Number(b.id==="defend"));
-      return (active
+      return (musterMoveNotice?'<p id="musterMoveNotice" class="auto-muster-notice" role="status" tabindex="-1">'+escapeHtml(musterMoveNotice)+'</p>':'')+(active
         ? `<h3 class="need-group-title">${forecastIcon("priority")}${t("Needs attention")}</h3><div class="need-chips">${active}</div>`
         : `<p class="needs-none">${t('Every need is met — the camp is ready.')}</p>`) +
         (calm.length ? `<h3 class="need-group-title">${forecastIcon("defend")}${t("Needs met")}</h3><div class="need-chips calm">${calm.map(needCard).join('')}</div>` : '');
@@ -1070,7 +1079,7 @@ function openDailyRoles(force = false, tribe = null){
   if (!state.tribeRoles || !Object.keys(state.tribeRoles).length) state.tribeRoles = emptyTribeRoles();
   musterCopyFrom = null;
   autoMusterUndo=null;autoMusterNotice='';
-  mobileMusterNotice = '';
+  mobileMusterNotice = '';musterMovePrompt=null;musterMoveNotice='';
   state.rolesReturn = state.mode === 'camp' ? 'camp' : 'playing';
   state.raidDefense = null;
   musterView = TRIBES.some(t => t.name === tribe) ? tribe : 'overview';
@@ -1157,6 +1166,33 @@ function musterIdleCrews(roleId){
   }, 0);
 }
 
+function voluntaryMoveTravelDay(){
+  return state.duskDone||state.crewHarvest?.day===state.day?state.day+1:state.day;
+}
+function voluntaryMoveMaterials(){
+  return Object.fromEntries(['wood','stone'].map(k=>[k,(Number(state[k])||0)+Object.values(state.tribeStats||{}).reduce((n,row)=>n+(Number(row.familyMaterials?.[k])||0),0)]));
+}
+function applyVoluntaryMoveCosts(day=voluntaryMoveTravelDay()){
+  const lost=voluntaryMoveMaterials();
+  state.travelDay=day;state.wood=0;state.stone=0;
+  for(const row of Object.values(state.tribeStats||{}))if(row.familyMaterials){row.familyMaterials.wood=0;row.familyMaterials.stone=0;}
+  if(day===state.day){if(typeof manna!=='undefined')manna=[];state.mannaSpawned=true;}
+  say(t('Moving camp leaves {wood} wood and {stone} stone behind. No supplies are gathered on the travel day.',lost));
+  return lost;
+}
+function moveCampConfirmationHTML(){
+  const travel=voluntaryMoveTravelDay(),lost=voluntaryMoveMaterials();
+  const snapshot={...state,day:travel};
+  const warning=t('Moving abandons {wood} wood and {stone} stone, including tribal reserves. Stored food and water travel with the camp, but no supplies are gathered on the travel day.',lost)+' '+
+    t('Currently in store: {food} food and {water} water. Travel-day needs: {needFood} food and {needWater} water.',{food:state.manna||0,water:state.campWater||0,needFood:dailyMealQuota(snapshot),needWater:dailyWaterNeed(travel)})+' '+
+    (musterDayInfo(snapshot).sixth?t('Travelling on the sixth day prevents gathering manna for the Sabbath.')+' ':'')+
+    t(travel===state.day?'Travel takes today. Move camp?':'Today’s deliveries are complete. Tomorrow is the travel day. Move camp?');
+  return '<div class="muster-move-confirm" role="group"><p>'+escapeHtml(warning)+'</p><div class="muster-move-buttons"><button type="button" data-water-choice="confirm-move">'+t('Confirm move')+'</button><button type="button" data-water-choice="cancel-move">'+t('Cancel')+'</button></div></div>';
+}
+function showMusterMoveNotice(message){
+  musterMovePrompt=null;musterMoveNotice=message;renderRoleMuster();
+  const notice=typeof document!=='undefined'?$('musterMoveNotice'):null;if(notice){notice.focus?.({preventScroll:true});notice.scrollIntoView?.({block:'nearest'});}
+}
 function resolveCampWaterChoice(choice){
   if (state.mode !== 'roles' || state.trial) return;
   const supply = localCampSupply();
@@ -1166,18 +1202,28 @@ function resolveCampWaterChoice(choice){
     supply.prayed = true;
     supply.water = Math.max(12,dailyWaterNeed()*3);
     say(t('Water is provided: {n} units. Assign water crews to carry it to the camp.',{n:supply.water}));
-  }else if (choice === 'move'){
-    const reason = campRelocationReason(supply);
-    if (!reason) return;
-    // Wood is optional and must never lead the camp away from drinking water.
-    // Water-driven moves may follow the route if no nearby watered site exists.
-    const site = findCampSite(true, reason === 'wood') || (reason === 'water' ? marchSite() : null);
-    if (!site || !migrateCamp(site)){
-      say(t('No fresh camp site is within reach.'));return;
+  }else if(choice==='cancel-move'){
+    musterMovePrompt=null;renderRoleMuster();return;
+  }else if(choice==='move'){
+    const reason=campRelocationReason(supply);
+    if(!reason){showMusterMoveNotice(t('Moving camp is not available today.'));return;}
+    musterMovePrompt=reason;musterMoveNotice='';renderRoleMuster();
+    const confirm=typeof document!=='undefined'?$('roleNeeds')?.querySelector?.('[data-water-choice="confirm-move"]'):null;
+    confirm?.focus({preventScroll:true});confirm?.scrollIntoView?.({block:'nearest'});return;
+  }else if(choice==='confirm-move'){
+    const reason=campRelocationReason(supply);
+    if(!reason||musterMovePrompt!==reason){showMusterMoveNotice(t('Moving camp is not available today.'));return;}
+    const site=findCampSite(true,reason==='wood')||(reason==='water'?marchSite():null);
+    if(!site||!migrateCamp(site)){
+      showMusterMoveNotice(t(reason==='wood'?'No suitable camp with water and wood was found. Stay here, or review the need again later.':'No fresh camp site is within reach.'));
+      return;
     }
-    say(t('The camp moves to fresh ground. Review the new source before assigning crews.'));
-    const newSource=localCampSupply();
-    if(newSource)say(t('New site: {local} uncollected stone; {stored} gathered stone in the camp store. Moving itself grants no materials.',{local:newSource.stone,stored:state.stone||0}));
+    const travel=voluntaryMoveTravelDay();applyVoluntaryMoveCosts(travel);
+    if(state.haltScene)state.haltScene=null;
+    const fresh=localCampSupply();
+    if(fresh)say(t('New site: {local} uncollected stone; {stored} gathered stone in the camp store. Moving itself grants no materials.',{local:fresh.stone,stored:state.stone||0}));
+    showMusterMoveNotice(t('Camp moved to fresh ground. {water} water, {wood} wood and {stone} stone are available at the new site.',{water:fresh?.water||0,wood:fresh?.wood||0,stone:fresh?.stone||0})+' '+t(travel===state.day?'The camp travels today; no supplies are gathered.':'The camp will miss tomorrow’s collection.'));
+    updateHud(true);saveGame();return;
   }else return;
   renderRoleMuster();
   updateHud(true);

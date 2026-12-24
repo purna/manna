@@ -21,6 +21,28 @@ function campPlaceName(){
   }
   return bd <= 10 ? best : (!state.trial&&state.day<3?'The wilderness camp':'');
 }
+function renderDailyHud(){
+  const dt2 = state.dayTracking || { manna:0, water:0, wood:0, stone:0 };
+  const dailyFoodLabel=$('dhManna').previousElementSibling; if(dailyFoodLabel){dailyFoodLabel.dataset.i18n=mannaEnabled()?'Manna':'Provisions';dailyFoodLabel.textContent=foodLabel();}
+  const readings=state.trial?null:dailyCrewReadings();
+  // Current camp supplies are separate from gross daily collection. The
+  // live balance falls when food/water are consumed, or materials spent.
+  const stores={manna:state.manna,water:state.campWater,wood:state.wood,stone:state.stone};
+  for(const [kind,id] of [['manna','Manna'],['water','Water'],['wood','Wood'],['stone','Stone']]){
+    const value=$('dh'+id),stock=$('dh'+id+'Store'),status=$('dh'+id+'Crews'),r=readings?.[kind];
+    if(value)value.textContent=r?r.gathered:(dt2[kind]||0);
+    if(stock)stock.textContent=Math.max(0,Math.floor(Number(stores[kind])||0));
+    if(status){
+      status.hidden=!r;
+      if(r){
+        const count=r.count!==null&&r.count>0?t('{n} crews',{n:r.count})+' · ':'';
+        status.textContent=count+t(r.status)+(r.next?' · '+t('{n} crews tomorrow',{n:r.planned}):'');
+        status.classList.toggle('no-yield',r.count>0&&r.confirmed&&!r.gathered);
+        status.classList.toggle('delivered',r.gathered>0);
+      }
+    }
+  }
+}
 function updateHud(force){
   const now = performance.now();
   if (!force && now - state.lastHud < 110) return;
@@ -114,22 +136,7 @@ function updateHud(force){
     if (bar) bar.style.width = clamp(v.value,0,100) + '%';
     if (val) val.textContent = Math.round(v.value);
   }
-  const dt2 = state.dayTracking || { manna:0, water:0, wood:0, stone:0 };
-  const dailyFoodLabel=$('dhManna').previousElementSibling; if(dailyFoodLabel){dailyFoodLabel.dataset.i18n=mannaEnabled()?'Manna':'Provisions';dailyFoodLabel.textContent=foodLabel();}
-  const readings=state.trial?null:dailyCrewReadings();
-  for(const [kind,id] of [['manna','Manna'],['water','Water'],['wood','Wood'],['stone','Stone']]){
-    const value=$('dh'+id),status=$('dh'+id+'Crews'),r=readings?.[kind];
-    if(value)value.textContent=r?r.gathered:(dt2[kind]||0);
-    if(status){
-      status.hidden=!r;
-      if(r){
-        const count=r.count!==null&&r.count>0?t('{n} crews',{n:r.count})+' · ':'';
-        status.textContent=count+t(r.status)+(r.next?' · '+t('{n} crews tomorrow',{n:r.planned}):'');
-        status.classList.toggle('no-yield',r.count>0&&r.confirmed&&!r.gathered);
-        status.classList.toggle('delivered',r.gathered>0);
-      }
-    }
-  }
+  renderDailyHud();
   /* Stack the left rail under the survival card. */
   stackDailyHud();
   /* Faith belongs to the community, so it sits with the camp chips. */

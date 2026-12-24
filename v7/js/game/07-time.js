@@ -70,7 +70,7 @@ function dawn(){
 }
 
 function spawnManna(){
-  if (!mannaEnabled() || state.mannaSpawned) return;
+  if (!mannaEnabled() || state.mannaSpawned || campTravelDay()) return;
   state.mannaSpawned = true;
   const {sabbath,sixth} = musterDayInfo();
   if (sabbath) return;
@@ -119,13 +119,10 @@ function duskMeal(){
   if (yields.faith > 0.05){ state.faith = clamp(state.faith + yields.faith, 0, 100); yielded.push(`+${yields.faith.toFixed(1)} faith`); }
   if (yielded.length) say(t('The tribes finish their assigned work: {list}.', { list: yielded.join(', ') }));
   const {sabbath,sixth} = musterDayInfo();
-  let quota = dailyQuota();
-  if (sixth) quota *= 2;
-  if (sabbath) quota = Math.max(2, Math.round(dailyQuota()*0.6));
+  const quota=dailyMealQuota();
 
   const campFoodNeed = Math.max(0,quota-materials.householdManna);
-  const food = Math.min(campFoodNeed,state.manna);
-  state.manna -= food;
+  const food=consumeCampFood(campFoodNeed);
   const foodShort = campFoodNeed - food;
   const waterNeed = dailyWaterNeed();
   const campWaterNeed = Math.max(0,waterNeed-materials.householdWater);

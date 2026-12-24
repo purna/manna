@@ -1,11 +1,11 @@
 # MANNA — Source of Truth
 
-Updated: 22 December 2026
+Updated: 24 December 2026
 Live game: https://purna.github.io/manna/
 Repository: https://github.com/purna/manna
-Active development implementation: `v8/` (game version 0.8.0 in progress; Pages builds into flat `dist/`). v7 (0.7.0) is the retained baseline.
+Active development: `v10/` (1.0.0-beta.1, private beta). Stable Pages source: `v9/` (0.9.0), built into flat `dist/`. Earlier versions remain intact.
 
-> This document defines the current product direction. `v8/FEATURES.md` is the current implementation inventory; [Implementation plan](IMPLEMENTATION_PLAN.md) records progress, evidence and remaining priorities. A feature marked Planned here is not shipped merely because an older prototype or experiment exists. This replaces the previous daily, solo-wanderer game loop as the active design.
+> This document defines the current product direction. `v10/FEATURES.md` and [beta acceptance](../v10/BETA_ACCEPTANCE.md) are the current implementation inventory; [Implementation plan](IMPLEMENTATION_PLAN.md) records progress, evidence and remaining priorities. A feature marked Planned here is not shipped merely because an older prototype or experiment exists. This replaces the previous daily, solo-wanderer game loop as the active design.
 
 ## Inherited v7 design decisions — 21 December 2026
 

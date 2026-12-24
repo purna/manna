@@ -1,0 +1,22 @@
+Result and recording {
+  result: '{"mode":"attack","win":true,"reason":"The hall tent lies in ruins.","savedPct":100,"stolen":0,"stolenPct":0,"recovered":0,"recoveredPct":0,"structuresLost":1,"structuresTotal":8,"playerSquadsLost":0,"enemySquadsLost":0,"menPerSquad":100,"seconds":8,"blurb":"Victory! The attack succeeded. The hall tent lies in ruins. Battle duration: 8s."}',
+  frames: 44,
+  callbackCount: 0
+}
+Outcome controls [
+  [ 'rl', 44, 44 ],
+  [ 'rr', 44, 44 ],
+  [ 'zi', 44, 44 ],
+  [ 'zo', 44, 44 ],
+  [ 'sgRecenter', 44, 44 ]
+]
+Scrubbed {
+  time: 4.25,
+  live: [
+    [ 15.974389448963903, 16.29986981150895 ],
+    [ 9.862500000000006, 12.5 ],
+    [ 11.582814377344846, 14.5 ]
+  ],
+  outcome: '{"mode":"attack","win":true,"reason":"The hall tent lies in ruins.","savedPct":100,"stolen":0,"stolenPct":0,"recovered":0,"recoveredPct":0,"structuresLost":1,"structuresTotal":8,"playerSquadsLost":0,"enemySquadsLost":0,"menPerSquad":100,"seconds":8,"blurb":"Victory! The attack succeeded. The hall tent lies in ruins. Battle duration: 8s."}'
+}
+Verified actual recording, playback, seek, camera zoom, restore, and single identical settlement

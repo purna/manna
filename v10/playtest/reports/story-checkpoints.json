@@ -1,0 +1,157 @@
+{
+  "seen": [
+    "exodus-passover",
+    "red-sea",
+    "marah",
+    "elim",
+    "manna",
+    "sabbath-manna",
+    "rephidim-rock",
+    "amalek",
+    "jethro",
+    "sinai-arrival",
+    "commandments",
+    "covenant",
+    "first-tablets",
+    "golden-calf",
+    "broken-tablets",
+    "intercession",
+    "second-tablets",
+    "radiant-face",
+    "tabernacle-instructions",
+    "freewill-offerings",
+    "craftsmen",
+    "ark",
+    "tabernacle-raised",
+    "priesthood",
+    "nadab-abihu",
+    "second-passover",
+    "first-census",
+    "cloud-departs",
+    "taberah",
+    "meat-demand",
+    "seventy-elders",
+    "quail-plague",
+    "miriam-aaron",
+    "twelve-spies",
+    "spies-report",
+    "forty-years",
+    "failed-invasion",
+    "korah-challenge",
+    "ground-opens",
+    "aaron-intercedes",
+    "budding-staff",
+    "miriam-death",
+    "meribah-rock",
+    "edom-refusal",
+    "aaron-death",
+    "arad",
+    "bronze-serpent",
+    "beer-well",
+    "sihon",
+    "og",
+    "balaam-donkey",
+    "balaam-blessing",
+    "baal-peor",
+    "second-census",
+    "zelophehad",
+    "joshua-appointed",
+    "midian",
+    "moses-review",
+    "law-restated",
+    "covenant-renewal",
+    "choose-life",
+    "joshua-commission",
+    "song-of-moses",
+    "final-blessings",
+    "mount-nebo",
+    "jordan-epilogue"
+  ],
+  "councils": [
+    {
+      "id": "amalek",
+      "day": 12,
+      "title": "The Amalekites · Exodus 17:8-13",
+      "mode": "battle"
+    },
+    {
+      "id": "hormah-first",
+      "day": 116,
+      "title": "The Amalekites and Canaanites at Hormah · Numbers 14:39-45",
+      "mode": "battle"
+    },
+    {
+      "id": "arad",
+      "day": 3312,
+      "title": "Arad · Numbers 21:1-3",
+      "mode": "battle"
+    },
+    {
+      "id": "sihon",
+      "day": 3319,
+      "title": "Heshbon · Numbers 21:21-31",
+      "mode": "battle"
+    },
+    {
+      "id": "og",
+      "day": 3321,
+      "title": "Edrei · Numbers 21:33-35",
+      "mode": "battle"
+    },
+    {
+      "id": "midian",
+      "day": 3340,
+      "title": "The Midianites · Numbers 31:1-12",
+      "mode": "battle"
+    }
+  ],
+  "checkpoints": [
+    {
+      "label": "sinai-arrival",
+      "day": 15,
+      "completed": 10
+    },
+    {
+      "label": "failed-invasion",
+      "day": 116,
+      "completed": 37
+    },
+    {
+      "label": "second-census",
+      "day": 3333,
+      "completed": 54
+    },
+    {
+      "label": "midian",
+      "day": 3340,
+      "completed": 57
+    }
+  ],
+  "court": [
+    "torah-battle-exemption-betrothal-invalid",
+    "lex-pregnant"
+  ],
+  "observances": [
+    {
+      "id": "passover",
+      "day": 88
+    },
+    {
+      "id": "atonement",
+      "day": 129
+    },
+    {
+      "id": "tabernacles",
+      "day": 130
+    }
+  ],
+  "migrationCancel": true,
+  "saveRecovery": {
+    "source": "backup",
+    "day": 101,
+    "wood": 17,
+    "stone": 9,
+    "water": 42
+  },
+  "errors": []
+}

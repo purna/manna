@@ -1,0 +1,19 @@
+{
+  "Text size": "حجم النص",
+  "Enlarge story, court and management panel text.": "كبّر نصوص القصة والقضاء والإدارة.",
+  "Read aloud": "القراءة بصوت عالٍ",
+  "Show a listening button on story, court and journey panels.": "إظهار زر الاستماع في لوحات القصة والقضاء والرحلة.",
+  "Speech speed": "سرعة القراءة",
+  "Use your device’s voice in the selected game language.": "استخدم صوت جهازك بلغة اللعبة المختارة.",
+  "Normal": "عادية",
+  "Slow": "بطيئة",
+  "Voice preview": "عينة صوتية",
+  "Listen": "استمع",
+  "Stop reading": "إيقاف القراءة",
+  "Speech is unavailable in this browser.": "القراءة الصوتية غير متاحة في هذا المتصفح.",
+  "Unmute audio to listen.": "ألغِ كتم الصوت للاستماع.",
+  "Enable read aloud to listen.": "فعّل القراءة بصوت عالٍ للاستماع.",
+  "Follow the pillar and care for the people of Israel.": "اتبع العمود واعتنِ بشعب إسرائيل.",
+  "No voice is available for this language.": "لا يتوفر صوت بهذه اللغة على جهازك.",
+  "The device could not read this text. Try again.": "تعذرت قراءة النص على الجهاز. حاول مجددًا."
+}

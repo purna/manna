@@ -3,16 +3,17 @@ import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
-const preview=process.argv.includes('--preview-v9');
-const source=preview?path.join(root,'v9','release-preview','dist'):path.join(root,'dist');
+const previewVersion = process.argv.includes('--preview-v10') ? 'v10' : process.argv.includes('--preview-v9') ? 'v9' : null;
+const preview = Boolean(previewVersion);
+const source=preview?path.join(root,previewVersion,'release-preview','dist'):path.join(root,'dist');
 const template = path.join(root,'extensions','chrome');
-const output = preview?path.join(root,'v9','release-preview','chrome','dist'):path.join(template,'dist');
+const output = preview?path.join(root,previewVersion,'release-preview','chrome','dist'):path.join(template,'dist');
 fs.mkdirSync(path.dirname(output),{recursive:true});
 const versionFile = path.join(source,'js','game','04-state.js');
 if (!fs.existsSync(versionFile) || !fs.existsSync(path.join(source,'game.html'))) {
   throw Error('Build the game first: npm run build');
 }
-const version = fs.readFileSync(versionFile,'utf8').match(/const APP_VERSION\s*=\s*['"](\d+(?:\.\d+){1,3})['"]/);
+const version = fs.readFileSync(versionFile,'utf8').match(/const APP_VERSION\s*=\s*['"](\d+(?:\.\d+){1,3}(?:-beta\.\d+)?)['"]/);
 if (!version) throw Error('Game version not found');
 const staging = fs.mkdtempSync(path.join(path.dirname(output),'.stage-'));
 const canonical = 'https://purna.github.io/manna/';
@@ -26,10 +27,14 @@ try {
   for(const size of [16,32,48,128]){
     const brandIcon=path.join(source,'assets','graphics','brand','icon-'+size+'.png');
     if(fs.existsSync(brandIcon))copy(brandIcon,path.join(staging,'icons','icon-'+size+'.png'));
-    else if(preview)throw Error('Missing v9 brand icon '+size);
+    else if(preview)throw Error('Missing preview brand icon '+size);
   }
   const manifest = JSON.parse(fs.readFileSync(path.join(template,'manifest.json'),'utf8'));
-  manifest.version = version[1];
+  // Chrome requires a numeric version; beta versions remain below 1.0.0.
+  const beta = version[1].match(/^1\.0\.0-beta\.(\d+)$/);
+  if (version[1].includes('-') && !beta) throw Error('Unsupported extension prerelease');
+  manifest.version = beta ? '0.9.99.' + beta[1] : version[1];
+  if (beta) manifest.version_name = version[1];
   fs.writeFileSync(path.join(staging,'manifest.json'),JSON.stringify(manifest,null,2)+'\n');
 
   // A packaged game has its own extension origin and needs no website PWA

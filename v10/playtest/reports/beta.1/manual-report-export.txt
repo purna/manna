@@ -1,0 +1,1 @@
+PASS: real WebGL opening, first story and assignment, opt-out default, optional local JSON report, no save export or page errors. { samples: 2, elapsed: 9.5, active: 6 }

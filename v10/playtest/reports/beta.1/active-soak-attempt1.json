@@ -1,0 +1,103 @@
+{
+  "status": "failed",
+  "started": "2026-12-24T23:40:10.021Z",
+  "durationSeconds": 1200,
+  "operator": "automated UI interactions; real WebGL and campaign clock on fresh save",
+  "samples": [
+    {
+      "mode": "event",
+      "day": 1,
+      "hour": 5.25,
+      "story": "exodus-passover",
+      "faith": 68,
+      "health": 100,
+      "hunger": 100,
+      "hydration": 100,
+      "food": 12,
+      "water": 34,
+      "position": {
+        "x": 71.5,
+        "y": 75.5
+      },
+      "fps": 0,
+      "quality": "full",
+      "geometries": 769,
+      "textures": 42,
+      "triangles": 1722714,
+      "heapMB": 126,
+      "contextLost": false,
+      "elapsedSeconds": 0,
+      "playingSeconds": 0
+    }
+  ],
+  "actions": [
+    {
+      "at": "2026-12-24T23:40:14.590Z",
+      "action": "Begin new campaign"
+    },
+    {
+      "at": "2026-12-24T23:40:14.605Z",
+      "action": "Entered event",
+      "day": 1,
+      "hour": 5.25
+    },
+    {
+      "at": "2026-12-24T23:40:14.648Z",
+      "action": "Choose first narrative response"
+    },
+    {
+      "at": "2026-12-24T23:40:14.705Z",
+      "action": "Confirm narrative choice"
+    },
+    {
+      "at": "2026-12-24T23:40:15.644Z",
+      "action": "Acknowledge narrative"
+    },
+    {
+      "at": "2026-12-24T23:40:16.665Z",
+      "action": "Entered playing",
+      "day": 1,
+      "hour": 5.316680000000001
+    },
+    {
+      "at": "2026-12-24T23:40:16.944Z",
+      "action": "Dismiss onboarding after opening campaign"
+    },
+    {
+      "at": "2026-12-24T23:40:18.848Z",
+      "action": "Entered roles",
+      "day": 1,
+      "hour": 6.003320000000003
+    },
+    {
+      "at": "2026-12-24T23:40:18.940Z",
+      "action": "Assign work"
+    },
+    {
+      "at": "2026-12-24T23:40:18.977Z",
+      "action": "Begin day"
+    },
+    {
+      "at": "2026-12-24T23:40:19.893Z",
+      "action": "Entered playing",
+      "day": 1,
+      "hour": 6.3632800000000085
+    },
+    {
+      "at": "2026-12-24T23:40:20.281Z",
+      "action": "Short keyboard movement",
+      "key": "d"
+    },
+    {
+      "at": "2026-12-24T23:40:40.952Z",
+      "action": "Short keyboard movement",
+      "key": "a"
+    }
+  ],
+  "errors": [],
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "build": "9cf9d2c8bc42",
+  "runStarted": "2026-12-24T23:40:14.591Z",
+  "failure": "Error: page.waitForTimeout: Target page, context or browser has been closed",
+  "finished": "2026-12-24T23:40:42.373Z"
+}

@@ -1,0 +1,33 @@
+name: Validate MANNA beta (no deployment)
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'v10/**'
+      - 'scripts/**'
+      - 'integrations/facebook/**'
+      - 'extensions/chrome/**'
+      - 'package*.json'
+      - '.github/workflows/beta-validation.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  beta:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run test:beta
+      - run: npm run build:beta
+      - run: npm run test:beta:packages
+      - run: npm run test:beta:campaign
+      - run: node v10/tests/campaign-fast-forward.cjs --mixed --seed=4102
+      - run: node v10/tests/campaign-fast-forward.cjs --severe
+      - run: node v10/tests/campaign-fast-forward.cjs --neglect

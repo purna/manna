@@ -1,0 +1,44 @@
+v8 save fixture d05421f69b8e 101 17
+Accepted update d1246c0863b4 [ 'holy-week-test-keep', 'manna-iso-d1246c0863b4' ]
+Loaded v8 save in v9 {
+  day: 101,
+  wood: 17,
+  stone: 9,
+  water: 42,
+  observances: {},
+  mode: 'playing'
+}
+Corruption recovery { slot: 'backup', wood: 17, reject: true }
+Offline direct entry {
+  language: 'en',
+  manifest: './index.html?lang=en',
+  locale: true,
+  law: true,
+  save: 101,
+  events: true
+}
+Offline direct entry {
+  language: 'es',
+  manifest: './index.html?lang=es',
+  locale: true,
+  law: true,
+  save: 101,
+  events: true
+}
+Offline direct entry {
+  language: 'he',
+  manifest: './index.html?lang=he',
+  locale: true,
+  law: true,
+  save: 101,
+  events: true
+}
+Offline direct entry {
+  language: 'ar',
+  manifest: './index.html?lang=ar',
+  locale: true,
+  law: true,
+  save: 101,
+  events: true
+}
+Page errors []

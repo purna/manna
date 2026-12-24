@@ -1,0 +1,67 @@
+{
+  "questions": {
+    "life-premeditated": "Do the witnesses establish a deliberate killing, or is there too little evidence to convict?",
+    "life-accidental": "Was the death deliberate or accidental, according to the evidence?",
+    "life-unsolved": "What should the elders do, given whether anyone can identify the killer?",
+    "life-night-defense": "How does the time of the break-in affect the ruling?",
+    "life-refuge-breach": "How do the place of the killing and the High Priest's status affect the ruling?",
+    "theft-multiplier": "How much must the thief repay, given the type of animal and what happened to it?",
+    "theft-insolvent": "What is owed, and can the thief repay it?",
+    "theft-trust": "Who, if anyone, must repay the lost goods according to the evidence?",
+    "prop-damage": "What compensation is required for this damage?",
+    "prop-ox": "What ruling fits the injury or loss and the owner's responsibility?",
+    "prop-borrowed": "Who must pay for the loss of the animal, given the circumstances?",
+    "prop-lost": "What should the finder do with the property now?",
+    "lex-assault": "What remedy follows from the injury described?",
+    "lex-servant": "What does the cited law require given what happened to the servant?",
+    "lex-pregnant": "What ruling fits the harm described in the case?",
+    "lex-animal": "How should the court account for the loss of the animal?",
+    "jud-witness": "Is there enough testimony to find the accused guilty?",
+    "jud-perjury": "What should the court do about the false testimony?",
+    "jud-stripes": "What sentence respects the court's findings and the stated legal limit?",
+    "jud-impartial": "Should the court follow the evidence or favour one of the parties?",
+    "jud-weights": "What should the elders require of the trader?",
+    "jud-wages": "When must the worker be paid?",
+    "jud-interest": "May the lender charge interest on this loan?",
+    "jud-pledge": "What may the lender do with the item held as security for the loan?",
+    "fam-kidnap": "Does the evidence establish kidnapping?",
+    "fam-parents": "What ruling fits what happened between the child and the parents?",
+    "fam-servant": "Which release conditions apply to this servant?",
+    "fam-runaway": "How should the elders respond to the person seeking refuge?",
+    "fam-inheritance": "How does the family situation affect the inheritance?",
+    "sac-karet": "Was the offence unintentional or deliberate, and what does the law require?",
+    "sac-witnessed": "Does the evidence allow the court to convict, or is the judgement beyond its authority?",
+    "sac-second-passover": "Does this person qualify for the later observance?"
+  },
+  "defaultQuestions": [
+    "What ruling should the elders give?",
+    "Which decision fits the evidence?",
+    "How should the court decide?"
+  ],
+  "witness": "Case record",
+  "hint": "Read the facts. The Bible reference tells you which rule to consult. Check whether the rule applies before deciding.",
+  "sourceOpeners": [
+    "A family has heard two versions of an instruction.",
+    "A teacher wants to verify an instruction before teaching it.",
+    "A scribe is checking a rule before recording it."
+  ],
+  "evidenceOpeners": [
+    "The parties give different accounts of what happened.",
+    "A witness who could clarify the facts has not yet been heard.",
+    "The elders agree on the citation but disagree about what the evidence proves."
+  ],
+  "citation": "The entry cites {reference}.",
+  "title": "Torah register · Entry {number}",
+  "options": {
+    "source": "Read the cited passage in context",
+    "hear": "Hear the evidence before deciding",
+    "custom": "Use local custom without checking the passage",
+    "punish": "Decide now from the citation alone"
+  },
+  "sourceQuestion": "How should the elders check what the instruction actually says?",
+  "evidenceQuestion": "What should the elders do before ruling?",
+  "sourceRationale": "Read {reference} in context to check the instruction before teaching or recording it.",
+  "evidenceRationale": "The Bible reference identifies the rule, but the court still needs to hear the evidence and find out what happened. Only then can it decide whether the rule applies.",
+  "sourceWrong": "A local custom does not prove what the Bible passage says. Read the cited passage in context.",
+  "evidenceWrong": "A Bible reference alone does not prove what happened. Hear the evidence first and then check whether the rule applies."
+}

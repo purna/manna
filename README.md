@@ -11,7 +11,9 @@ MANNA is a single-player, Exodus-inspired wilderness survival, settlement-manage
 
 [![MANNA promotional video poster](promo/manna-promo-poster.jpg)](promo/manna-promo.mp4)
 
-**Current development milestone: v9 (game version 0.9.0), promoted to the default local distribution on 24 December 2026.** [Final local QA](v9/FINAL_0_9_QA.md). The owner requested the local promotion; the root Pages build now exports v9 directly to `dist/`, with the illustrated landing at `dist/index.html` and playable shell at `dist/game.html`. English, Spanish, Hebrew and Arabic pages and legacy landing links remain compatible. V8 is retained as the rollback source. The original soundtrack is deferred, and physical-device, continuous manual campaign and long-duration stability acceptance remain open. The public site changes only after a successful GitHub Pages deployment; no remote push or deployment has been made.
+**Current development milestone: [v10 / 1.0.0-beta.1](v10/README.md), private beta.** Use `npm run dev:beta`, `npm run test:beta` and `npm run build:beta`. The stable local distribution remains v9 until separately approved for promotion. See [beta acceptance](v10/BETA_ACCEPTANCE.md).
+
+**Stable local distribution: v9 (0.9.0), promoted on 24 December 2026.** [Final local QA](v9/FINAL_0_9_QA.md). The owner requested the local promotion; the root Pages build now exports v9 directly to `dist/`, with the illustrated landing at `dist/index.html` and playable shell at `dist/game.html`. English, Spanish, Hebrew and Arabic pages and legacy landing links remain compatible. V8 is retained as the rollback source. The original soundtrack is deferred, and physical-device, continuous manual campaign and long-duration stability acceptance remain open. The public site changes only after a successful GitHub Pages deployment; no remote push or deployment has been made.
 
 **Share and install:** the game has landscape and portrait screenshot cards, Facebook/X sharing links, search metadata and a complete offline web-app cache. The normal site, a local unpacked Chrome extension, and a Facebook Instant Games upload candidate are built separately. See [installation and sharing](docs/INSTALL_AND_SHARE.md), [Chrome extension](extensions/chrome/README.md) and [Facebook packaging](docs/FACEBOOK_INSTANT_GAMES.md).
 
@@ -122,7 +124,7 @@ Open these pages over HTTP (e.g. `npm run dev`'s server or `python3 -m http.serv
 - [Story events implementation plan](docs/patches/MANNA_STORY_EVENTS_IMPLEMENTATION_PLAN.md)
 - [Mosaic Law study](examples/judgements/mosaic-law/)
 - [Earlier project direction](docs/SOURCE_OF_TRUTH.md) and [campaign plan](docs/IMPLEMENTATION_PLAN.md)
-- `v1/` → `v8/`: historical development versions retained; v9 is the active source for new work.
+- `v1/` → `v8/`: historical development versions retained; v9 is the stable distribution source; v10 is the beta development source.
 
 ## Bilingual text QA
 

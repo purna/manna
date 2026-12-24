@@ -4,15 +4,16 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
-const preview=process.argv.includes('--preview-v9');
-const source=preview?path.join(root,'v9','release-preview','dist'):path.join(root,'dist');
+const previewVersion = process.argv.includes('--preview-v10') ? 'v10' : process.argv.includes('--preview-v9') ? 'v9' : null;
+const preview = Boolean(previewVersion);
+const source=preview?path.join(root,previewVersion,'release-preview','dist'):path.join(root,'dist');
 const template = path.join(root, 'integrations/facebook');
-const output = preview?path.join(root,'v9','release-preview','facebook','dist'):path.join(template,'dist');
+const output = preview?path.join(root,previewVersion,'release-preview','facebook','dist'):path.join(template,'dist');
 mkdirSync(path.dirname(output),{recursive:true});
 const versionFile = path.join(source, 'js/game/04-state.js');
 if (!existsSync(versionFile) || !existsSync(path.join(source, 'game.html')))
   throw new Error('Build Manna first with npm run build.');
-const version = readFileSync(versionFile, 'utf8').match(/const APP_VERSION\s*=\s*['"]([\d.]+)['"]/i)?.[1];
+const version = readFileSync(versionFile, 'utf8').match(/const APP_VERSION\s*=\s*['"](\d+(?:\.\d+){1,3}(?:-beta\.\d+)?)['"]/i)?.[1];
 if (!version) throw new Error('Game version not found.');
 const stage = mkdtempSync(path.join(path.dirname(output), '.stage-'));
 const bundle = path.join(stage, 'bundle');

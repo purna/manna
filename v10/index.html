@@ -1,0 +1,1033 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title data-i18n="MANNA — Forty Years in the Wilderness">MANNA — Forty Years in the Wilderness</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="icon" type="image/png" sizes="48x48" href="apple-touch-icon.png">
+<link rel="shortcut icon" href="favicon.ico" sizes="48x48 32x32 16x16">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#23180f">
+<meta name="description" content="Play MANNA, a free isometric Exodus survival and settlement-management game. Lead the twelve tribes as Moses, follow the Pillar of Cloud and Fire, gather manna, manage resources, judge disputes and explore a 40-year biblical journey. English, Spanish, Hebrew and Arabic.">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="canonical" href="https://purna.github.io/manna/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="MANNA">
+<meta property="og:url" content="https://purna.github.io/manna/">
+<meta property="og:title" content="MANNA — Forty Years in the Wilderness">
+<meta property="og:description" content="Lead the twelve tribes through the biblical Exodus in a free isometric survival and strategy game. Gather, build, judge and follow the Pillar.">
+<meta property="og:locale" content="en_GB">
+<meta property="og:locale:alternate" content="es_ES">
+<meta property="og:locale:alternate" content="he_IL">
+<meta property="og:locale:alternate" content="ar_SA">
+<meta property="og:image" content="https://purna.github.io/manna/assets/social/manna-landscape.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="MANNA gameplay screenshot of the wilderness camp, tents, Tabernacle and Pillar of Cloud">
+<meta property="og:image" content="https://purna.github.io/manna/assets/social/manna-portrait.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1350">
+<meta property="og:image:alt" content="MANNA gameplay screenshot of the wilderness camp, tents, Tabernacle and Pillar of Cloud (portrait)">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="MANNA — Forty Years in the Wilderness">
+<meta name="twitter:description" content="Lead the twelve tribes through the biblical Exodus in a free isometric survival and strategy game. Gather, build, judge and follow the Pillar.">
+<meta name="twitter:image" content="https://purna.github.io/manna/assets/social/manna-landscape.jpg">
+<meta name="twitter:image:alt" content="MANNA gameplay screenshot of the wilderness camp, tents, Tabernacle and Pillar of Cloud">
+<link rel="alternate" hreflang="en" href="https://purna.github.io/manna/en.html">
+<link rel="alternate" hreflang="ar" href="https://purna.github.io/manna/ar.html">
+<link rel="alternate" hreflang="he" href="https://purna.github.io/manna/he.html">
+<link rel="alternate" hreflang="es" href="https://purna.github.io/manna/es.html">
+<link rel="alternate" hreflang="x-default" href="https://purna.github.io/manna/">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="MANNA">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":["WebApplication","VideoGame"],"name":"MANNA — Forty Years in the Wilderness","description":"Play MANNA, a free isometric Exodus survival and settlement-management game. Lead the twelve tribes as Moses, follow the Pillar of Cloud and Fire, gather manna, manage resources, judge disputes and explore a 40-year biblical journey. English, Spanish, Hebrew and Arabic.","url":"https://purna.github.io/manna/","image":["https://purna.github.io/manna/assets/social/manna-landscape.jpg","https://purna.github.io/manna/assets/social/manna-portrait.jpg"],"applicationCategory":"GameApplication","operatingSystem":"Web browser on desktop and mobile","browserRequirements":"Requires JavaScript and WebGL","softwareVersion":"1.0.0-beta.1","genre":["Survival","Strategy","Educational"],"inLanguage":["en","es","he","ar"],"isAccessibleForFree":true,"offers":{"@type":"Offer","price":0,"priceCurrency":"GBP"}}</script>
+<link rel="stylesheet" href="css/local-fonts.css">
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/camp.css">
+<link rel="stylesheet" href="css/muster.css">
+<link rel="stylesheet" href="css/settings.css">
+<link rel="stylesheet" href="css/v2.css">
+<link rel="stylesheet" href="css/return-divider.css">
+<link rel="stylesheet" href="css/scroll-cues.css">
+<link rel="stylesheet" href="css/reading.css">
+<link rel="stylesheet" href="css/hebrew.css">
+<link rel="stylesheet" href="css/mobile-layout.css">
+<link rel="stylesheet" href="css/accessibility.css">
+</head>
+<body class="menu-open">
+
+<!-- Boot loader: painted before any heavy script finishes parsing, dismissed by
+     boot() once the camp is ready. Styled here so it needs no further CSS. -->
+<div id="bootLoader" style="position:fixed;inset:0;z-index:60;background:#23180f;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;transition:opacity .45s;padding:20px;text-align:center">
+  <img alt="" width="84" height="84" style="border-radius:19px;box-shadow:0 6px 26px #000a, 0 0 34px rgba(232,184,74,.22);margin-bottom:6px" src="assets/graphics/ui/logo.svg">
+  <img src="assets/graphics/brand/wordmark.svg" alt="MANNA" width="260" height="56" style="max-width:72vw;height:auto">
+  <div style="font-size:calc(11px * var(--manna-text-scale, 1));letter-spacing:.22em;text-transform:uppercase;color:#cbb894" data-i18n="Forty Years in the Wilderness">Forty Years in the Wilderness</div>
+  <div style="width:min(260px,72vw);height:5px;border-radius:3px;background:rgba(0,0,0,.5);border:1px solid rgba(232,184,74,.28);overflow:hidden">
+    <div id="bootLoaderBar" style="width:36%;height:100%;border-radius:3px;background:linear-gradient(90deg,#b98c34,#f4c95e);animation:bootbar 1.15s ease-in-out infinite alternate"></div>
+  </div>
+  <div id="bootLoaderText" style="font-size:calc(11px * var(--manna-text-scale, 1));color:#cbb894" data-i18n="Gathering the camp…">Gathering the camp…</div>
+  <style>@keyframes bootbar{from{transform:translateX(-90%)}to{transform:translateX(210%)}}</style>
+</div>
+<canvas id="gl" aria-hidden="true"></canvas>
+<canvas id="c" tabindex="0" aria-label="The wilderness camp" data-i18n-aria="The wilderness camp"></canvas>
+<input id="saveImport" type="file" accept="application/json,.json" hidden>
+<div id="vignette" aria-hidden="true"></div>
+
+<div id="hud">
+  <!-- Moses' personal survival: everything that kills HIM, always visible. -->
+  <div id="hudPanel" aria-label="Moses — survival" data-i18n-aria="Moses — survival">
+    <button id="hudCollapse" class="hud-collapse" type="button" aria-expanded="true" aria-controls="hudDetails dailyHud" title="Minimise survival and collection details" data-i18n-title="Minimise survival and collection details" data-i18n-aria="Minimise survival and collection details">
+      <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4.5 15l7.5-7.5L19.5 15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <div class="hud-year"><span class="hud-year-label"><img src="assets/graphics/ui/logo.svg" alt="" class="hud-emblem" width="22" height="22"><span data-i18n="YEAR">YEAR</span> <bdi id="hudYear">1</bdi></span><span class="hud-calendar"> · <bdi dir="ltr">M<span id="hudMonth">1</span>/12</bdi> · <bdi dir="ltr">D<span id="hudDay">1</span>/7</bdi></span></div>
+    <div class="hud-place" id="hudPlace"></div>
+    <div class="hud-mana"><span class="hud-mana-count"><span data-i18n="MANNA:">MANNA:</span> <bdi dir="ltr"><b id="hudManna">0</b>/<span id="hudQuota">12</span></bdi></span><span class="hud-dayclock" id="hudClockWrap"><span class="hud-miniclock" id="hudClockDial" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#fdf3d7" stroke="#8a4a12" stroke-width="1.6"/><path d="M12 4.6v2.1M19.4 12h-2.1M12 19.4v-2.1M4.6 12h2.1" stroke="#8a4a12" stroke-width="1.3" stroke-linecap="round" opacity=".65"/><path id="hudClockFill" fill="#6e5641" fill-opacity=".5" d=""/><g id="hudClockHand" transform="rotate(0 12 12)"><path d="M12 12V6" stroke="#7a2f1f" stroke-width="1.8" stroke-linecap="round"/><path d="M12 12l3.4 2.4" stroke="#7a2f1f" stroke-width="1.4" stroke-linecap="round" opacity=".8"/><circle cx="12" cy="12" r="1.3" fill="#7a2f1f"/></g></svg></span><span id="hudClock" class="sr-only">60s to dusk</span></span></div>
+    <div class="hud-details" id="hudDetails">
+      <div class="hud-divider" aria-hidden="true"></div>
+      <div class="hud-vitals" aria-label="Survival" data-i18n-aria="Survival">
+      <div class="vital" id="vitalHealth" data-vital="health"><span data-i18n="Health">Health</span><div class="bar"><i id="bHealth"></i></div><b class="vital-val" id="vHealthVal">100</b></div>
+      <div class="vital" id="vitalHunger" data-vital="hunger"><span data-i18n="Hunger">Hunger</span><div class="bar"><i id="bHunger"></i></div><b class="vital-val" id="vHungerVal">100</b></div>
+      <div class="vital" id="vitalWater" data-vital="water"><span data-i18n="Thirst">Thirst</span><div class="bar"><i id="bWater"></i></div><b class="vital-val" id="vWaterVal">100</b></div>
+      <div class="vital" id="vitalWarmth" data-vital="warmth"><span data-i18n="Warmth">Warmth</span><div class="bar"><i id="bWarmth"></i></div><b class="vital-val" id="vWarmthVal">100</b></div>
+      <div class="vital" id="vitalStamina" data-vital="stamina"><span data-i18n="Energy">Energy</span><div class="bar"><i id="bStamina"></i></div><b class="vital-val" id="vStaminaVal">100</b></div>
+      </div>
+      <div class="hud-extra"><span><span data-i18n="Waterskin">Waterskin</span> <b id="rSkin">0</b>/3</span></div>
+
+      <div id="dailyHud" class="panel" aria-label="Gathered today and camp stores" data-i18n-aria="Gathered today and camp stores">
+        <div class="dh-title" data-i18n="Gathered today">Gathered today</div>
+        <div class="dh-heading"><span class="dh-resource-heading" aria-hidden="true"></span><span id="dhTodayHead" class="dh-colheading" data-i18n="Today">Today</span><span id="dhStoreHead" class="dh-colheading" data-i18n="In store">In store</span></div>
+        <div class="dh-row"><span class="dh-dot manna" aria-hidden="true"></span><span data-i18n="Manna">Manna</span><b id="dhManna" aria-describedby="dhTodayHead">0</b><b id="dhMannaStore" class="dh-stock" aria-describedby="dhStoreHead">0</b><small class="dh-crew-status" id="dhMannaCrews" hidden></small></div>
+        <div class="dh-row"><span class="dh-dot water" aria-hidden="true"></span><span data-i18n="Water">Water</span><b id="dhWater" aria-describedby="dhTodayHead">0</b><b id="dhWaterStore" class="dh-stock" aria-describedby="dhStoreHead">0</b><small class="dh-crew-status" id="dhWaterCrews" hidden></small></div>
+        <div class="dh-row"><span class="dh-dot wood" aria-hidden="true"></span><span data-i18n="Wood">Wood</span><b id="dhWood" aria-describedby="dhTodayHead">0</b><b id="dhWoodStore" class="dh-stock" aria-describedby="dhStoreHead">0</b><small class="dh-crew-status" id="dhWoodCrews" hidden></small></div>
+        <div class="dh-row"><span class="dh-dot stone" aria-hidden="true"></span><span data-i18n="Stone">Stone</span><b id="dhStone" aria-describedby="dhTodayHead">0</b><b id="dhStoneStore" class="dh-stock" aria-describedby="dhStoreHead">0</b><small class="dh-crew-status" id="dhStoneCrews" hidden></small></div>
+      </div>
+    </div>
+  </div>
+
+
+
+  <div id="journeyHud" aria-label="Pillar guidance" data-i18n-aria="Pillar guidance">
+    <div class="journey-station">
+      <small id="hudStationKicker" data-i18n="Moses’ task for the camp">Moses’ task for the camp</small>
+      <strong id="stationName">Prepare for the departure</strong>
+      <span id="stationMeta">—</span>
+    </div>
+    <div class="compass" aria-label="Compass pointing to the Pillar" data-i18n-aria="Compass pointing to the Pillar">
+      <div class="compass-face">
+        <span class="c c-n" data-i18n="N">N</span><span class="c c-e" data-i18n="E">E</span><span class="c c-s" data-i18n="S">S</span><span class="c c-w" data-i18n="W">W</span>
+        <div class="compass-arrow" id="compassArrow"></div>
+        <div class="compass-hub"></div>
+      </div>
+      <span class="compass-cardinal" id="compassCardinal">SW</span>
+    </div>
+  </div>
+
+  <!-- The camp of Israel: only the numbers the player must watch. -->
+  <div id="resources" aria-label="The camp of Israel" data-i18n-aria="The camp of Israel">
+    <span class="res-kicker" data-i18n="The camp">The camp</span>
+    <div class="chip"><span data-i18n="Souls">Souls</span> <b id="rSouls">0</b></div>
+    <div class="chip"><span data-i18n="Order">Order</span> <b id="rOrder">Optimal</b></div>
+    <div class="chip"><span data-i18n="Faith">Faith</span> <b id="rFaith">70%</b></div>
+    <div class="chip"><span data-i18n="Silver">Silver</span> <b id="hudSilver">18</b></div>
+    <div class="chip"><span data-i18n="Camp water">Camp water</span> <b id="hudCampWater">34</b></div>
+    <div class="chip"><span data-i18n="Camp quota">Camp quota</span> <b id="rQuota">12</b></div>
+    <button class="chip chip-btn" id="rRaidCamp" title="Raider camp holding the plundered grain and flocks — attack to recover it" data-i18n-title="Raider camp holding the plundered grain and flocks — attack to recover it" hidden data-i18n="Raider camp">Raider camp</button>
+  </div>
+
+  <div id="log" aria-live="polite"></div>
+  <div id="contextNote"></div>
+
+  <div id="stageMenu" role="toolbar" aria-label="Stages of leadership" data-i18n-aria="Stages of leadership">
+    <button class="stage-btn on" id="stageWalk" data-stage="walk" title="Journey objectives" data-i18n-title="Journey objectives"><b data-i18n="Journey">Journey</b></button>
+    <button class="stage-btn" id="stageCamp" data-stage="camp" title="Manage the camp — build and set the watch (C)" data-i18n-title="Manage the camp — build and set the watch (C)"><b data-i18n="Camp">Camp</b></button>
+    <button class="stage-btn" id="stageJudge" data-stage="judge" title="Judge the people at the gate (J)" data-i18n-title="Judge the people at the gate (J)"><b data-i18n="Judge">Judge</b></button>
+    <button class="stage-btn" id="stageBattle" data-stage="battle" title="Attack — open the map to find foe camps" data-i18n-title="Attack — open the map to find foe camps"><b data-i18n="Attack">Attack</b></button>
+    <button class="stage-btn" id="stageRaid" data-stage="raid" title="Defend — place and repair defenses, view protection and set the watch" data-i18n-title="Defend — place and repair defenses, view protection and set the watch"><b data-i18n="Defend">Defend</b></button>
+  </div>
+  <div id="viewPanel" class="view-panel" role="toolbar" aria-label="View controls" data-i18n-aria="View controls">
+    <button id="btnRotL" data-act="rotL" title="Turn the view left (Q)" data-i18n-title="Turn the view left (Q)" aria-label="Turn view left" data-i18n-aria="Turn view left"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6.5 8.5a6.5 6.5 0 1 1-1.4 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M5 4.4l.4 4.6 4.4-.9z" fill="currentColor"/></svg></button>
+    <button id="btnZoomIn" data-act="zoomIn" title="Zoom in" data-i18n-title="Zoom in" aria-label="Zoom in" data-i18n-aria="Zoom in"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
+    <button id="btnZoomOut" data-act="zoomOut" title="Zoom out" data-i18n-title="Zoom out" aria-label="Zoom out" data-i18n-aria="Zoom out"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M5 12h14" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
+    <button id="btnRotR" data-act="rotR" title="Turn the view right (X)" data-i18n-title="Turn the view right (X)" aria-label="Turn view right" data-i18n-aria="Turn view right"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M17.5 8.5a6.5 6.5 0 1 0 1.4 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M19 4.4l-.4 4.6-4.4-.9z" fill="currentColor"/></svg></button>
+    <button id="btnPan" data-act="pan" title="Pan the map" data-i18n-title="Pan the map" aria-label="Pan the map" data-i18n-aria="Pan the map" aria-pressed="false"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 3v18M3 12h18M9 6l3-3 3 3m-6 12 3 3 3-3M6 9l-3 3 3 3m12-6 3 3-3 3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  </div>
+
+  <div id="journeyTouchControls" class="journey-touch-controls" role="toolbar" aria-label="Journey touch controls" data-i18n-aria="Journey touch controls" hidden>
+    <div id="journeyActionFeedback" class="journey-action-feedback" role="status" aria-live="polite" dir="auto" hidden></div>
+    <div id="journeyStick" class="journey-stick" role="group" aria-label="Hold and drag to walk" data-i18n-aria="Hold and drag to walk" hidden>
+      <svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 7l-6 8h12z M50 93l-6-8h12z M7 50l8-6v12z M93 50l-8-6v12z" fill="currentColor"/></svg><span id="journeyStickKnob"></span>
+    </div>
+    <div class="journey-touch-actions">
+      <button type="button" id="journeyTouchFocus" title="Recenter on Moses" data-i18n-title="Recenter on Moses" aria-label="Recenter on Moses" data-i18n-aria="Recenter on Moses"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/><path d="M12 2v5m0 10v5M2 12h5m10 0h5" stroke="currentColor" stroke-width="2"/></svg></button>
+      <button type="button" id="journeyTouchEat" title="Eat" data-i18n-title="Eat" aria-label="Eat" data-i18n-aria="Eat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18l-3 7H6z" fill="currentColor"/><path d="M7 10q-2-3 1-6m4 6q-2-3 1-6m4 6q-2-3 1-6" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg></button>
+      <button type="button" id="journeyTouchDrink" title="Drink" data-i18n-title="Drink" aria-label="Drink" data-i18n-aria="Drink"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C9 7 5 11 5 15a7 7 0 0 0 14 0c0-4-4-8-7-13Z" fill="currentColor"/><path d="M8 15q0 4 4 4" stroke="#f6e5bc" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg></button>
+      <button type="button" id="journeyTouchInteract" title="Interact" data-i18n-title="Interact" aria-label="Interact" data-i18n-aria="Interact" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.7 7.3L22 12l-7.3 2.7L12 22l-2.7-7.3L2 12l7.3-2.7z" fill="currentColor"/></svg></button>
+    </div>
+  </div>
+  <div id="appVersion" class="app-version"></div>
+  <div id="buildBanner" class="build-banner" hidden></div>
+  <div id="raidBanner" class="raid-banner" hidden data-i18n="Raiders at the perimeter!">Raiders at the perimeter!</div>
+  <div id="raidIndicator" class="raid-indicator" role="button" tabindex="0" title="Open the defense council — the camp waits while you decide" data-i18n-title="Open the defense council — the camp waits while you decide" hidden><span class="raid-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 4.5L19.5 12 4 19.5 8.4 12z" fill="#ffb257"/></svg></span><span class="raid-text" data-i18n="Raiders">Raiders</span></div>
+
+  <div id="tutorialPanel" class="tutorial-panel" hidden>
+    <div class="tutorial-kicker"><span data-i18n="Guidance ·">Guidance ·</span> <span id="tutorialStepNum">1</span>/6</div>
+    <div id="tutorialText" class="tutorial-text"></div>
+    <div class="tutorial-actions">
+      <button id="tutorialNext" data-i18n="Next">Next</button>
+      <button id="tutorialSkip" class="ghost" data-i18n="Skip">Skip</button>
+    </div>
+  </div>
+
+  <div id="trialPanel" class="trial-panel" hidden>
+    <div class="trial-kicker"><span data-i18n="Wilderness trial ·">Wilderness trial ·</span> <span id="trialStepNum">1</span>/<span id="trialStepTotal">1</span></div>
+    <b id="trialTitle" data-i18n="Trial">Trial</b>
+    <p id="trialText"></p>
+    <div class="trial-actions">
+      <button id="trialLeave" class="ghost" data-i18n="Leave trial">Leave trial</button>
+    </div>
+  </div>
+
+  <div class="controls-top-right" id="topBtns">
+    <button class="icon-btn" id="btnMap" title="Wilderness Map (M)" data-i18n-title="Wilderness Map (M)" aria-label="Wilderness map" data-i18n-aria="Wilderness map"></button>
+    <button class="icon-btn" id="btnAbout" title="The Twelve Tribes" data-i18n-title="The Twelve Tribes" aria-label="The Twelve Tribes" data-i18n-aria="The Twelve Tribes"></button>
+    <button class="icon-btn" id="btnPause" title="Pause (Esc)" data-i18n-title="Pause (Esc)" aria-label="Pause" data-i18n-aria="Pause"></button>
+    <button class="icon-btn" id="btnSettings" title="Settings" data-i18n-title="Settings" aria-label="Settings" data-i18n-aria="Settings"></button>
+    <button class="icon-btn" id="btnMute" title="Toggle audio" data-i18n-title="Toggle audio" aria-label="Toggle audio" data-i18n-aria="Toggle audio"></button>
+  </div>
+</div>
+
+<!-- Live at body level so no overlay can sit on top of the Reload button. -->
+<div id="swUpdate" class="sw-update" hidden><span data-i18n="A new build of the wilderness is ready.">A new build of the wilderness is ready.</span><button id="swReload" data-i18n="Reload">Reload</button></div>
+
+<!-- Menu -->
+<div class="overlay open" id="menuOverlay">
+  <div class="sheet">
+    <img src="assets/graphics/brand/symbol.svg" alt="" class="menu-emblem" width="60" height="60">
+    <div class="kicker" data-i18n="Exodus 13:21">Exodus 13:21</div>
+    <h1 class="menu-wordmark"><img src="assets/graphics/brand/wordmark.svg" alt="MANNA" width="210" height="45"></h1>
+    <div class="panel-body">
+      <p class="tagline" data-i18n="Forty Years in the Wilderness">Forty Years in the Wilderness</p>
+      <p><span data-i18n="You are">You are</span> <b data-i18n="Moses">Moses</b><span data-i18n=". The Pillar of Cloud goes before the people by day; by night it becomes a Pillar of Fire. Follow it through the wilderness, gather manna, find water, keep the camp alive, and guard the faith of Israel.">. The Pillar of Cloud goes before the people by day; by night it becomes a Pillar of Fire. Follow it through the wilderness, assign the tribes to gather supplies, keep the camp alive, and guard the faith of Israel.</span></p>
+      <p class="center" style="color:var(--dim);font-size:calc(13px * var(--manna-text-scale, 1))" data-i18n="Each month is a turn; twelve months make a year. Reach all eight stations before the fortieth year ends.">Each month is a turn; twelve months make a year. Reach all eight stations before the fortieth year ends.</p>
+      <div class="keys">
+        <span><b data-i18n="WASD">WASD</b> <span data-i18n="/ arrows — walk">/ arrows — walk</span></span><span><b>F</b> <span data-i18n="— eat">— eat</span></span><span><b>R</b> <span data-i18n="— drink">— drink</span></span>
+        <span><b>E</b> <span data-i18n="— draw / warm / gather / counsel">— interact / counsel</span></span><span><b>C</b> <span data-i18n="— camp &amp; build">— camp &amp; build</span></span><span><b>J</b> <span data-i18n="— judge at the gate">— judge at the gate</span></span><span><b>M</b> <span data-i18n="— map">— map</span></span><span><b data-i18n="Esc">Esc</b> <span data-i18n="— pause">— pause</span></span>
+      </div>
+    </div>
+    <footer class="panel-footer">
+      <div class="return-divider" aria-hidden="true"></div>
+      <div class="menuBtns">
+        <button class="primary" id="menuBegin" data-i18n="Begin the Exodus">Begin the Exodus</button>
+        <button class="ghost" id="menuContinue" hidden data-i18n="Continue Year 1">Continue Year 1</button>
+      </div>
+      <div id="saveHint"></div>
+      <div class="manna-public-controls menu-secondary-actions">
+        <button type="button" class="ghost menu-settings" id="menuSettings" aria-label="Settings" title="Settings" data-i18n-aria="Settings" data-i18n-title="Settings"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M10 3h4l.6 2.6 2 .9L19 5l2 3.5-1.8 2v3L21 15.5 19 19l-2.4-1.5-2 .9L14 21h-4l-.6-2.6-2-.9L5 19l-2-3.5 1.8-2v-3L3 8.5 5 5l2.4 1.5 2-.9L10 3Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.7"/></svg></button>
+        <div class="menu-public-links" data-manna-public-controls aria-label="Share or install MANNA" data-i18n-aria="Share or install MANNA">
+        <button type="button" class="ghost" data-manna-share data-i18n-aria="Share game" aria-label="Share game" title="Share game"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M8 10H6a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-2M12 14V3M8.5 6.5 12 3l3.5 3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <a data-manna-facebook href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fpurna.github.io%2Fmanna%2F" target="_blank" rel="noopener noreferrer" aria-label="Facebook" title="Facebook"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M13.5 21v-7h2.4l.4-2.8h-2.8V9.3c0-.8.3-1.4 1.5-1.4h1.4V5.4c-.3 0-1.1-.1-2-.1-2 0-3.4 1.2-3.4 3.5v2.4H8.5V14H11v7z" fill="currentColor"/></svg></a>
+        <a data-manna-twitter href="https://twitter.com/intent/tweet?url=https%3A%2F%2Fpurna.github.io%2Fmanna%2F" target="_blank" rel="noopener noreferrer" aria-label="X / Twitter" title="X / Twitter"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 4l7.1 9.3L4.4 20h2.2l5.4-5.5L16.5 20H20l-7.4-9.7L18.9 4h-2.2l-4.8 5L8 4z" fill="currentColor"/></svg></a>
+        <button type="button" class="ghost" data-manna-install data-i18n-aria="Install game" aria-label="Install game" title="Install game" hidden><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 3v10M8.5 9.5 12 13l3.5-3.5M6 17h12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <p data-manna-platform-status role="status" hidden></p>
+        </div>
+      </div>
+
+    </footer>
+  </div>
+</div>
+
+<!-- Station story -->
+<div class="overlay" id="stationOverlay">
+  <div class="sheet">
+    <div class="kicker" id="stationKicker"></div>
+    <h2 id="stationTitle"></h2>
+    <div class="panel-body">
+      <div id="stationTaskComplete" class="station-task-complete" role="status" hidden></div>
+      <p id="stationText"></p>
+      <p><b style="color:var(--gold)" data-i18n="Trial.">Trial.</b> <span id="stationTrial"></span></p>
+      <p style="color:var(--sage)" id="stationBlessing"></p>
+    </div>
+    <footer class="panel-footer">
+      <div class="return-divider" aria-hidden="true"></div>
+      <button class="primary" id="stationContinue" data-i18n="Continue">Continue</button>
+    </footer>
+  </div>
+</div>
+
+<!-- Story event -->
+<div class="overlay" id="eventOverlay" role="dialog" aria-modal="true" aria-labelledby="eventTitle">
+  <div class="sheet">
+    <div class="kicker" id="eventKicker"></div>
+    <h2 id="eventTitle"></h2>
+    <div class="panel-body">
+      <p id="eventText"></p>
+      <ol id="eventList" class="event-list"></ol>
+    </div>
+    <div id="eventChoices" class="event-choices panel-footer"></div>
+  </div>
+</div>
+
+<!-- Raid defense -->
+<aside class="defend-dock" id="defendOverlay" aria-labelledby="defendTitle">
+  <div class="defense-coverage-legend" id="defenseCoverageLegend" hidden aria-label="Protection ranges" data-i18n-aria="Protection ranges">
+    <span><i class="coverage-swatch tower" aria-hidden="true"></i><span data-i18n="Watchtower">Watchtower</span></span>
+    <span><i class="coverage-swatch sentry" aria-hidden="true"></i><span data-i18n="Sentry post">Sentry post</span></span>
+    <span><i class="coverage-swatch damaged" aria-hidden="true"></i><span data-i18n="Damaged">Damaged</span></span>
+    <span><i class="coverage-swatch unstaffed" aria-hidden="true"></i><span data-i18n="Unstaffed">Unstaffed</span></span>
+  </div>
+  <div class="sheet">
+    <div class="defend-dock-head">
+      <div class="defend-dock-heading">
+        <h2 id="defendTitle" data-i18n="Camp defenses">Camp defenses</h2>
+        <p class="defend-placement" title="Clock paused while planning defenses" data-i18n-title="Clock paused while planning defenses"><span data-i18n="Paused">Paused</span></p>
+      </div>
+      <button type="button" id="defendFold" aria-expanded="true" aria-controls="defendBody defendTabs" title="Hide tools" data-i18n-title="Hide tools" data-i18n-aria="Hide tools" aria-label="Hide tools"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 7 7-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <button type="button" id="defendClose" data-i18n="Done">Done</button>
+    </div>
+    <div class="defend-tabs" id="defendTabs" role="tablist" aria-label="Camp defenses" data-i18n-aria="Camp defenses">
+      <button type="button" role="tab" id="defendTabAdd" data-defense-tab="add" aria-selected="true" aria-controls="defendAdd" data-i18n="Add defenses">Add defenses</button>
+      <button type="button" role="tab" id="defendTabControls" data-defense-tab="controls" aria-selected="false" aria-controls="defendControls" tabindex="-1" data-i18n="Controls">Controls</button>
+      <button type="button" role="tab" id="defendTabOverview" data-defense-tab="overview" aria-selected="false" aria-controls="defendOverview" tabindex="-1" data-i18n="Overview">Overview</button>
+    </div>
+    <div class="panel-body" id="defendBody">
+      <section id="defenseSelected" class="defense-selected" hidden aria-live="polite"></section>
+      <div id="defendTools">
+        <section class="defend-tools" id="defendAdd" role="tabpanel" aria-labelledby="defendTabAdd">
+        <button type="button" data-defense-tool="tower"><b class="defend-tool-head"><i class="defend-tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 8h8v13H8z" fill="#d1a255" opacity=".35"/><path d="M7.5 8h9l2-3H5.5z" fill="#e8b84a"/><path d="M5.5 2.5h2V5h2V2.5h2V5h2V2.5h2V5h2V2.5h2V6H5.5z" fill="#e8b84a"/><path d="M8 8v13m8-13v13M7 21h10M9 19l6-8M9 14h6" stroke="#e8b84a" fill="none" stroke-width="1.3" stroke-linecap="round"/><path d="M10.5 9.5h3v3h-3z" fill="#f7e8bf"/></svg></i><span data-i18n="Place watchtower">Place watchtower</span></b><span id="defendTowerNote"></span></button>
+        <button type="button" data-defense-tool="sentry"><b class="defend-tool-head"><i class="defend-tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 18h18v3H3z" fill="#d1a255" opacity=".4"/><path d="m4 11 8-6 8 6v7H4z" fill="#d1a255" opacity=".33"/><path d="m2.8 11.4 9.2-7 9.2 7H18l-6-4.4-6 4.4z" fill="#e8b84a"/><path d="M5 12v6m14-6v6M3 21h18" stroke="#e8b84a" stroke-width="1.5" fill="none"/><path d="M12 11l3.6 1.5v3c0 2.1-1.6 3.9-3.6 4.7-2-.8-3.6-2.6-3.6-4.7v-3z" fill="#f2cc6b"/><path d="M10.4 15.5h3.2" stroke="#81602f" stroke-width="1"/></svg></i><span data-i18n="Place sentry post">Place sentry post</span></b><span id="defendSentryNote"></span></button>
+        </section>
+        <section class="defend-tools" id="defendControls" role="tabpanel" aria-labelledby="defendTabControls" hidden>
+        <button type="button" data-defense-tool="protection" aria-pressed="false"><b class="defend-tool-head"><i class="defend-tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="#e8b84a" opacity=".15"/><g stroke="#e8b84a" fill="none" stroke-width="1.4"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="6" stroke-dasharray="3 2"/><path d="M12 1v3M12 20v3M1 12h3M20 12h3"/></g><path d="M12 7.5 15 9v4c0 2.1-1.4 3.7-3 4.3-1.6-.6-3-2.2-3-4.3V9z" fill="#f2cc6b"/></svg></i><span data-i18n="Show protection">Show protection</span></b><span data-i18n="See the reach of each defense on the map.">See the reach of each defense on the map.</span></button>
+        <button type="button" data-defense-tool="watch"><b class="defend-tool-head"><i class="defend-tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="8" cy="6.2" r="3.1" fill="#e8b84a"/><path d="M2.5 20c0-5.7 2-9.8 5.5-9.8s5.7 4.1 5.7 9.8z" fill="#e8b84a" opacity=".38"/><path d="M16 8.5l5.5 2.2v4.2c0 3.2-2.2 5.8-5.5 7.1-3.3-1.3-5.5-3.9-5.5-7.1v-4.2z" fill="#d1a255" opacity=".48"/><path d="M16 8.5l5.5 2.2v4.2c0 3.2-2.2 5.8-5.5 7.1-3.3-1.3-5.5-3.9-5.5-7.1v-4.2zM13.8 15.2l1.6 1.6 3-3" stroke="#e8b84a" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg></i><span data-i18n="Set the watch">Set the watch</span></b><span data-i18n="Choose who stands ready from each tribe.">Choose who stands ready from each tribe.</span></button>
+        <button type="button" data-defense-tool="upgrade"><b class="defend-tool-head"><i class="defend-tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 13h7v8H4zM13 9h7v12h-7z" fill="#d1a255" opacity=".4"/><path d="M4 21h16M7.5 3v9m-4-5 4-4 4 4M16.5 2v6m-3-3 3-3 3 3" stroke="#e8b84a" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.5 15h4m5-4h4" stroke="#f7e8bf" stroke-width="1.2"/></svg></i><span data-i18n="Upgrade defenses">Upgrade defenses</span></b><span id="defendUpgradeNote"></span></button>
+        <button type="button" data-defense-tool="repair"><b class="defend-tool-head"><i class="defend-tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 20 15 9l2.9 2.9-11 11z" fill="#d1a255" opacity=".48"/><path d="M4 20 15 9l2 2-11 11z" fill="#e8b84a"/><path d="M11 9 8.5 6.5 12 3l6 6-3.5 3.5z" fill="#e8b84a"/><path d="M14.5 4.5 18 8" stroke="#f7e8bf" stroke-width="1.5" stroke-linecap="round"/><path d="M3 5h5v4H3zM3 10h4v3H3z" fill="#d1a255" opacity=".35"/></svg></i><span data-i18n="Repair defenses">Repair defenses</span></b><span id="defendRepairNote"></span></button>
+        </section>
+      </div>
+      <section id="defendOverview" role="tabpanel" aria-labelledby="defendTabOverview" hidden>
+        <p id="defendSummary"></p>
+        <button type="button" class="ghost" id="defendRaidReport" hidden data-i18n="Raid report">Raid report</button>
+        <p class="defend-placement" id="defendInstruction" data-i18n="Place a defense on suitable ground anywhere in the playable wilderness. Click an existing defense to inspect its detection radius, upgrade or repair it.">Place a defense on suitable ground anywhere in the playable wilderness. Click an existing defense to inspect its detection radius, upgrade or repair it.</p>
+      </section>
+    </div>
+  </div>
+</aside>
+
+<div class="overlay" id="raidOverlay">
+  <div class="sheet wide raid-sheet">
+    <div class="kicker" id="raidKicker" data-i18n="Night raid">Night raid</div>
+    <h2 class="raid-title"><span class="raid-metric-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m12 2 8 3v6.5c0 5-3.5 8.3-8 10.5-4.5-2.2-8-5.5-8-10.5V5z" fill="#e8b84a" opacity=".35"/><path d="m12 2 8 3v6.5c0 5-3.5 8.3-8 10.5-4.5-2.2-8-5.5-8-10.5V5zM8 12l3 3 5-6" fill="none" stroke="#f2cc6b" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span id="raidHeading" data-i18n="Defend the camp">Defend the camp</span></h2>
+    <div class="panel-body">
+      <div class="raid-label"><span class="raid-metric-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><g fill="#e8b84a" opacity=".35"><circle cx="6" cy="6" r="3"/><circle cx="18" cy="6" r="3"/><path d="M1 18v-3c0-3 2-5 5-5s5 2 5 5v3zm12 0v-3c0-3 2-5 5-5s5 2 5 5v3z"/></g><circle cx="12" cy="8" r="3.2" fill="#f2cc6b"/><path d="M6 21v-4c0-3.2 2.7-5.5 6-5.5s6 2.3 6 5.5v4z" fill="#f2cc6b"/></svg></span><span data-i18n="Choose a tribe to defend">Choose a tribe to defend</span></div>
+      <div id="raidCards" class="raid-cards"></div>
+      <div id="raidSpecials" class="raid-specials"></div>
+      <p id="raidIntro" class="raid-intro"></p>
+      <div id="raidScout" class="raid-scout"></div>
+      <p id="raidHint" class="raid-hint"></p>
+      <div id="raidLog" class="raid-log"></div>
+    </div>
+    <footer class="panel-footer">
+      <button class="ghost" id="raidInspect" type="button" hidden data-i18n="Inspect camp damage">Inspect camp damage</button>
+      <button class="ghost" id="raidRetreat" data-i18n="Fall back">Fall back</button>
+    </footer>
+  </div>
+</div>
+
+<!-- Open battle against a named foe -->
+<div class="overlay" id="battleOverlay">
+  <div class="sheet wide battle-sheet">
+    <div class="kicker" data-i18n="War council">War council</div>
+    <h2 data-i18n="Facing the foe">Facing the foe</h2>
+    <div class="panel-body">
+      <p id="battleIntro" class="raid-intro"></p>
+      <div id="battleStats" class="raid-scout"></div>
+      <p id="battleInquiry" class="raid-intro" tabindex="-1"></p>
+      <div id="battleActions" class="raid-specials"></div>
+      <p id="battleHint" class="raid-hint"></p>
+    </div>
+    <footer class="panel-footer">
+      <button class="ghost" id="battleClose" data-i18n="Withdraw">Withdraw</button>
+    </footer>
+  </div>
+</div>
+
+<!-- Tribal muster popup: choose the troops each tribe sends to a battle
+     (attack) or that hold the camp against raiders (defend) -->
+<div class="overlay" id="musterOverlay">
+  <div class="sheet wide muster-sheet" role="dialog" aria-modal="true" aria-labelledby="musterTitle">
+    <div class="kicker" id="musterKicker">War council</div>
+    <h2 id="musterTitle">Muster the tribes</h2>
+    <div class="panel-body">
+      <p id="musterIntro" class="raid-intro"></p>
+      <div id="musterSummary" class="raid-scout"></div>
+      <div class="muster-quick" role="group" aria-label="Quick muster" data-i18n-aria="Quick muster">
+        <button type="button" id="musterQuickEven" title="Even share" data-i18n-title="Even share" aria-label="Even share" data-i18n-aria="Even share"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#e8b84a" opacity=".32" d="M2 14h8a4 4 0 0 1-8 0m12 0h8a4 4 0 0 1-8 0"/><path d="M12 3v17M5 6h14M6 6l-4 8h8L6 6m12 0-4 8h8l-4-8M8 21h8" fill="none" stroke="#e8b84a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="Even share">Even share</span></button>
+        <button type="button" id="musterQuickAll" title="All clans" data-i18n-title="All clans" aria-label="All clans" data-i18n-aria="All clans"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="#e8b84a" opacity=".5"><circle cx="5" cy="8" r="3"/><circle cx="19" cy="8" r="3"/><path d="M1 19v-3a4 4 0 0 1 8 0v3zm14 0v-3a4 4 0 0 1 8 0v3z"/></g><g fill="#e8b84a"><circle cx="12" cy="6" r="3.5"/><path d="M6.5 21v-5a5.5 5.5 0 0 1 11 0v5z"/></g></svg><span data-i18n="All clans">All clans</span></button>
+        <button type="button" id="musterQuickNone" title="None" data-i18n-title="None" aria-label="None" data-i18n-aria="None"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="#e8b84a" opacity=".38"><circle cx="5" cy="8" r="3"/><circle cx="19" cy="8" r="3"/><path d="M1 19v-3a4 4 0 0 1 8 0v3zm14 0v-3a4 4 0 0 1 8 0v3z"/><circle cx="12" cy="6" r="3.5"/><path d="M6.5 21v-5a5.5 5.5 0 0 1 11 0v5z"/></g><path d="M3 3l18 18" stroke="#e8b84a" stroke-width="2.4" stroke-linecap="round"/></svg><span data-i18n="None">None</span></button>
+      </div>
+      <div class="raid-label" id="musterListLabel" data-i18n="Clans from each tribe">Clans from each tribe</div>
+      <div id="musterRows" class="muster-rows" aria-label="Tribal clans" data-i18n-aria="Tribal clans"></div>
+    </div>
+    <footer class="panel-footer">
+      <div class="return-divider" aria-hidden="true"></div>
+      <div class="modal-actions">
+        <button class="primary" id="musterGo"><span id="musterGoLabel">March</span></button>
+        <button class="ghost" id="musterNo" data-i18n="Back">Back</button>
+      </div>
+    </footer>
+  </div>
+</div>
+
+<!-- Market -->
+<div class="overlay" id="marketOverlay">
+  <div class="sheet">
+    <div class="kicker" data-i18n="The Camp">The Camp</div>
+    <h2 data-i18n="The Market Stall">The Market Stall</h2>
+    <div class="panel-body">
+      <p id="marketInfo"></p>
+      <div id="marketBtns">
+        <button id="mSell"><span data-i18n="Sell 5 manna">Sell 5 manna</span> <span id="sellPrice"><span data-i18n="(+10 silver)">(+10 silver)</span></span></button>
+        <button id="mWater" data-i18n="Buy camp water +30 (8 silver)">Buy camp water +30 (8 silver)</button>
+        <button id="mTithe" data-i18n="Tithe 10 silver (Faith +8)">Tithe 10 silver (Faith +8)</button>
+      </div>
+    </div>
+    <footer class="panel-footer">
+      <button id="mClose" data-i18n="Leave the stall">Leave the stall</button>
+    </footer>
+  </div>
+</div>
+
+<!-- Map -->
+<div class="overlay" id="mapOverlay">
+  <div class="sheet wide map-sheet">
+    <div class="kicker" data-i18n="The Exodus">The Exodus</div>
+    <h2 data-i18n="Stations of the Journey">Stations of the Journey</h2>
+    <div class="map-body panel-body">
+      <div class="map-navigation">
+        <nav id="mapRegions" aria-label="Journey regions" data-i18n-aria="Journey regions">
+          <button type="button" data-region="route" aria-label="Station route" data-i18n-aria="Station route" title="Station route" data-i18n-title="Station route" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19c6-14 8 5 14-13" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="5" cy="19" r="3" fill="currentColor"/><circle cx="19" cy="6" r="3" fill="currentColor" opacity=".55"/></svg><span data-i18n="Station route">Station route</span></button>
+          <button type="button" data-region="overview" aria-label="Journey overview" data-i18n-aria="Journey overview" title="Journey overview" data-i18n-title="Journey overview" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 5 6-2 6 3 6-2v15l-6 2-6-3-6 2z" fill="currentColor" opacity=".35"/><path d="M9 3v15m6-12v15" stroke="currentColor" stroke-width="2"/></svg><span data-i18n="Journey overview">Journey overview</span></button>
+          <button type="button" data-region="egypt" aria-label="Egypt" data-i18n-aria="Egypt" title="Egypt" data-i18n-title="Egypt" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 20 11 4l9 16z" fill="currentColor" opacity=".45"/><path d="M11 4v16h9z" fill="currentColor"/><path d="M17 20h5l-3-6z" fill="currentColor" opacity=".65"/></svg><span data-i18n="Egypt">Egypt</span></button>
+          <button type="button" data-region="crossing" aria-label="Red Sea Crossing" data-i18n-aria="Red Sea Crossing" title="Red Sea Crossing" data-i18n-title="Red Sea Crossing" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5c5 5 6-4 10 0s7 3 10 0v5c-5 4-7 0-10 0s-6 4-10 0zm0 9c5 5 6-4 10 0s7 3 10 0v5c-5 4-7 0-10 0s-6 4-10 0z" fill="currentColor" opacity=".65"/></svg><span data-i18n="Red Sea Crossing">Red Sea Crossing</span></button>
+          <button type="button" data-region="wilderness" aria-label="Wilderness" data-i18n-aria="Wilderness" title="Wilderness" data-i18n-title="Wilderness" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 20 8 7l6 13zm10 0 6-17 6 17z" fill="currentColor" opacity=".45"/><path d="M17 3v17h6z" fill="currentColor"/></svg><span data-i18n="Wilderness">Wilderness</span></button>
+        </nav>
+        <div id="mapRegionCaption" aria-hidden="true"></div>
+      </div>
+      <div class="map-chart">
+        <div id="mapWrap">
+          <canvas id="mapCanvas" width="720" height="520" aria-label="Journey map" data-i18n-aria="Journey map"></canvas>
+          <div id="mapZoomTools" class="map-zoom-tools" hidden>
+            <button type="button" id="mapZoomIn" data-i18n-aria="Zoom in" aria-label="Zoom in" data-i18n-title="Zoom in" title="Zoom in"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7" fill="currentColor" opacity=".23"/><path d="M15 15l6 6M10 6v8M6 10h8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+            <button type="button" id="mapZoomOut" data-i18n-aria="Zoom out" aria-label="Zoom out" data-i18n-title="Zoom out" title="Zoom out"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7" fill="currentColor" opacity=".23"/><path d="M15 15l6 6M6 10h8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+            <button type="button" id="mapZoomReset" data-i18n-aria="Fit whole route" aria-label="Fit whole route" data-i18n-title="Fit whole route" title="Fit whole route"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="14" height="14" fill="currentColor" opacity=".23"/><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+          </div>
+          <div id="mapTooltip" class="map-tooltip" role="tooltip" hidden><b></b><small></small></div>
+
+        </div>
+        <details id="mapLegendDisclosure" class="map-disclosure map-legend-disclosure">
+          <summary><span data-i18n="Map legend">Map legend</span></summary>
+          <aside id="mapLegend" aria-label="Map legend" data-i18n-aria="Map legend" tabindex="0" hidden>
+            <ul id="mapLegendMarkers">
+              <li><i style="background:#f6e9d0"></i><span data-i18n="Moses">Moses</span></li>
+              <li><i style="background:#e8b84a"></i><span data-i18n="Pillar">Pillar</span></li>
+              <li><i style="background:#f0e2c4"></i><span data-i18n="Camp">Camp</span></li>
+              <li><i style="background:#9dbb74"></i><span data-i18n="Visited">Visited</span></li>
+              <li><i style="background:#e8b84a"></i><span data-i18n="Pillar leads">Pillar leads</span></li>
+              <li title="Select a foe camp on the map to seek counsel" data-i18n-title="Select a foe camp on the map to seek counsel"><i style="background:#b8472f"></i><span data-i18n="Foe camp">Foe camp</span></li>
+            </ul>
+            <ul id="mapLegendWarMarkers">
+              <li><i style="background:#b8472f;border-radius:2px"></i><span data-i18n="Foe city">Foe city</span></li>
+              <li><i style="background:#457d89;border-radius:2px"></i><span data-i18n="Passage">Passage</span></li>
+            </ul>
+            <ul id="mapRouteLegend" hidden>
+              <li><i style="background:#68617f"></i><span data-i18n="Before the game">Before the game</span></li>
+              <li><i style="background:#17655c"></i><span data-i18n="Visited">Visited</span></li>
+              <li><i style="background:#d69e35"></i><span data-i18n="Next stop">Next stop</span></li>
+              <li><i style="background:#f5e8cc;border:1px solid #93764f"></i><span data-i18n="In the story">In the story</span></li>
+              <li><i style="background:#e1cda7;border:1px solid #93764f"></i><span data-i18n="Itinerary only">Itinerary only</span></li>
+            </ul>
+            <ul id="mapTerrainLegend" hidden></ul>
+          </aside>
+        </details>
+      </div>
+      <div class="map-sidebar">
+
+
+        <details id="mapStopsLabel" class="map-disclosure" hidden>
+          <summary><span id="mapStopsTitle" data-i18n="Places you have reached">Places you have reached</span><b id="mapStopCount" class="map-count"></b></summary>
+          <div id="mapStopList" role="group" aria-label="Places on the map" data-i18n-aria="Places on the map"></div>
+        </details>
+        <div id="mapInfo" class="map-info" aria-live="polite"></div>
+        <details id="mapRouteOptions" class="map-disclosure" hidden>
+          <summary data-i18n="Journey map route">Journey map route</summary>
+          <label for="mapRouteChoice" data-i18n="Journey map route">Journey map route</label>
+          <select id="mapRouteChoice">
+            <option value="midian" data-i18n="Saudi / Midian">Saudi / Midian</option>
+            <option value="traditional" data-i18n="Traditional Sinai">Traditional Sinai</option>
+          </select>
+          <p data-i18n="Illustrative route with modern coastlines from Natural Earth. Game progress is unchanged.">Illustrative route with modern coastlines from Natural Earth. Game progress is unchanged.</p>
+        </details>
+        <details id="mapRouteStations" class="map-disclosure" hidden>
+          <summary><span id="mapRouteHeading" data-i18n="Stations of the journey">Stations of the journey</span><b id="mapRouteCount" class="map-count"></b></summary>
+          <div id="mapStationList" class="journey-stations"></div>
+        </details>
+      </div>
+    </div>
+    <footer class="panel-footer">
+      <div class="return-divider" aria-hidden="true"></div>
+      <button class="primary" id="mapClose" data-i18n="Return">Return</button>
+    </footer>
+  </div>
+</div>
+
+<!-- Court day: judgements at the city gate, heard at the month's end -->
+<div class="overlay" id="gateOverlay">
+  <div class="sheet gate-sheet">
+    <div class="kicker" data-i18n="End of the month · the elders gather">End of the month · the elders gather</div>
+    <h2 data-i18n="Court at the City Gate">Court at the City Gate</h2>
+    <div id="cityGateRoot" class="panel-body"></div>
+    <footer class="panel-footer">
+      <div class="return-divider" aria-hidden="true"></div>
+      <div class="gate-footer">
+        <div id="gateActions"></div>
+        <button class="ghost gate-close" id="gateClose" data-i18n="Return to camp">Return to camp</button>
+      </div>
+    </footer>
+  </div>
+</div>
+
+<!-- Monthly report -->
+<div class="overlay" id="reportOverlay">
+  <div class="sheet wide">
+    <div class="kicker" id="reportKicker">Year 1 · Nisan</div>
+    <h2 id="reportTitle">Monthly Report</h2>
+    <div class="panel-body">
+      <div id="reportSummary" class="report-summary"></div>
+      <div id="reportAnnual" class="report-annual"></div>
+      <div class="report-tabs" role="tablist" aria-label="Monthly report sections" data-i18n-aria="Monthly report sections">
+        <button class="report-tab" role="tab" id="reportTab-successes" aria-controls="reportPanel-successes" aria-selected="true" tabindex="0" data-report-tab="successes"><span data-i18n="Successes">Successes</span> <span class="tab-count" id="reportCount-successes">0</span></button>
+        <button class="report-tab tab-failures" role="tab" id="reportTab-failures" aria-controls="reportPanel-failures" aria-selected="false" tabindex="-1" data-report-tab="failures"><span data-i18n="Failures">Failures</span> <span class="tab-count" id="reportCount-failures">0</span></button>
+        <button class="report-tab" role="tab" id="reportTab-fixes" aria-controls="reportPanel-fixes" aria-selected="false" tabindex="-1" data-report-tab="fixes"><span data-i18n="Fix Next">Fix Next</span> <span class="tab-count" id="reportCount-fixes">0</span></button>
+        <button class="report-tab" role="tab" id="reportTab-discipline" aria-controls="reportPanel-discipline" aria-selected="false" tabindex="-1" data-report-tab="discipline"><span data-i18n="Discipline">Discipline</span> <span class="tab-count" id="reportCount-discipline">0</span></button>
+      </div>
+      <div class="report-panels">
+        <section class="report-panel active" role="tabpanel" id="reportPanel-successes" aria-labelledby="reportTab-successes" tabindex="0">
+          <div class="report-block"><ul id="reportSuccess"></ul></div>
+        </section>
+        <section class="report-panel" role="tabpanel" id="reportPanel-failures" aria-labelledby="reportTab-failures" tabindex="0" hidden>
+          <div class="report-block"><ul id="reportFailures"></ul></div>
+        </section>
+        <section class="report-panel" role="tabpanel" id="reportPanel-fixes" aria-labelledby="reportTab-fixes" tabindex="0" hidden>
+          <div class="report-block"><ul id="reportFixes"></ul></div>
+        </section>
+        <section class="report-panel" role="tabpanel" id="reportPanel-discipline" aria-labelledby="reportTab-discipline" tabindex="0" hidden>
+          <div class="report-block">
+            <div class="discipline-hint" data-i18n="Punish restores order. Counsel may reform. Assign puts the lazy to work. Forgive shows mercy, but the offence may return.">Punish restores order. Counsel may reform. Assign puts the lazy to work. Forgive shows mercy, but the offence may return.</div>
+            <div id="reportOffenders"></div>
+          </div>
+        </section>
+      </div>
+    </div>
+    <footer class="panel-footer">
+      <div class="report-return">
+        <div class="return-divider" aria-hidden="true"></div>
+        <button class="primary" id="reportContinue">Continue</button>
+      </div>
+    </footer>
+  </div>
+</div>
+
+<!-- Pause -->
+<div class="overlay" id="pauseOverlay">
+  <div class="sheet">
+    <div class="kicker" data-i18n="The Journey Paused">The Journey Paused</div>
+    <h2 data-i18n="Be still">Be still</h2>
+    <div class="panel-body">
+      <p class="center" style="color:var(--dim)" data-i18n="The pillar waits.">The pillar waits.</p>
+      <div id="pauseBtns">
+        <button id="pauseSave" data-i18n="Save the journey">Save the journey</button>
+        <button id="pauseControls" data-i18n="Controls guide">Controls guide</button>
+        <button id="pauseTutorial" data-i18n="Replay tutorial">Replay tutorial</button>
+        <button id="pauseShare" data-i18n="Share / load">Share / load</button>
+        <button id="pauseRestart" data-i18n="New journey">New journey</button>
+      </div>
+      <div class="manna-public-controls" data-manna-public-controls aria-label="Share or install MANNA" data-i18n-aria="Share or install MANNA">
+        <button type="button" class="ghost" data-manna-share data-i18n-aria="Share game" aria-label="Share game" title="Share game"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M8 10H6a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-2M12 14V3M8.5 6.5 12 3l3.5 3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <a data-manna-facebook href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fpurna.github.io%2Fmanna%2F" target="_blank" rel="noopener noreferrer" aria-label="Facebook" title="Facebook"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M13.5 21v-7h2.4l.4-2.8h-2.8V9.3c0-.8.3-1.4 1.5-1.4h1.4V5.4c-.3 0-1.1-.1-2-.1-2 0-3.4 1.2-3.4 3.5v2.4H8.5V14H11v7z" fill="currentColor"/></svg></a>
+        <a data-manna-twitter href="https://twitter.com/intent/tweet?url=https%3A%2F%2Fpurna.github.io%2Fmanna%2F" target="_blank" rel="noopener noreferrer" aria-label="X / Twitter" title="X / Twitter"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 4l7.1 9.3L4.4 20h2.2l5.4-5.5L16.5 20H20l-7.4-9.7L18.9 4h-2.2l-4.8 5L8 4z" fill="currentColor"/></svg></a>
+        <button type="button" class="ghost" data-manna-install data-i18n-aria="Install game" aria-label="Install game" title="Install game" hidden><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 3v10M8.5 9.5 12 13l3.5-3.5M6 17h12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <p data-manna-platform-status role="status" hidden></p>
+      </div>
+
+    </div>
+    <footer class="panel-footer">
+      <div class="return-divider" aria-hidden="true"></div>
+      <button class="primary" id="pauseResume" data-i18n="Resume">Resume</button>
+    </footer>
+  </div>
+</div>
+<!-- A fresh journey is destructive only after the player confirms it. -->
+<div class="overlay" id="restartOverlay" role="alertdialog" aria-describedby="restartWarning">
+  <div class="sheet restart-sheet">
+    <div class="kicker" data-i18n="The Journey Paused">The Journey Paused</div>
+    <h2 data-i18n="New journey">New journey</h2>
+    <div class="panel-body">
+      <p id="restartWarning" class="restart-warning" data-i18n="Start again from Year 1, Day 1? Your current journey and its local backup will be replaced. Export your save first if you want to keep it.">Start again from Year 1, Day 1? Your current journey and its local backup will be replaced. Export your save first if you want to keep it.</p>
+    </div>
+    <footer class="panel-footer">
+      <div class="return-divider" aria-hidden="true"></div>
+      <div class="restart-actions">
+        <button id="restartCancel" type="button" data-i18n="Cancel">Cancel</button>
+        <button id="restartConfirm" type="button" class="primary" data-i18n="Confirm">Confirm</button>
+      </div>
+    </footer>
+  </div>
+</div>
+
+
+<!-- Camp / colony -->
+<div class="overlay" id="campOverlay">
+  <div class="sheet wide">
+    <div class="kicker" data-i18n="The Camp">The Camp</div>
+    <h2 data-i18n="Israel in the Wilderness">Israel in the Wilderness</h2>
+    <div class="camp-tabs" id="campTabs" role="tablist" aria-label="Camp management" data-i18n-aria="Camp management">
+      <button type="button" id="campOverviewTab" role="tab" aria-selected="true" aria-controls="campOverview" data-i18n="Overview">Overview</button>
+      <button type="button" id="campBuildTab" role="tab" aria-selected="false" aria-controls="campWorkshop" tabindex="-1" data-i18n="Build and organise">Build and organise</button>
+    </div>
+    <div class="camp-scroll panel-body">
+    <section id="campOverview" role="tabpanel" aria-labelledby="campOverviewTab" tabindex="0">
+    <div class="camp-layout">
+      <aside class="muster-rail" id="campTribeRail" aria-label="The twelve tribes" data-i18n-aria="The twelve tribes"></aside>
+      <label class="camp-mobile-tribe"><span data-i18n="Tribe">Tribe</span><select id="campMobileTribe" aria-label="Tribe" data-i18n-aria="Tribe"></select></label>
+      <section class="camp-main">
+        <div id="campSummary" class="camp-summary"></div>
+        <div class="camp-overview-actions" aria-label="Assign the day's work" data-i18n-aria="Assign the day&#x27;s work">
+          <button type="button" id="campOverviewWork"><b data-i18n="Assign work">Assign work</b><span data-i18n="Set each tribe's crews to manna, water, wood, stone, camp and watch">Set each tribe's crews to manna, water, wood, stone, camp and watch</span></button>
+        </div>
+        <h3 class="camp-build-title" style="margin-top:0" data-i18n="All tribes">All tribes</h3>
+        <div id="campStoresStrip" class="camp-summary camp-stores-strip"></div>
+        <div id="campAllTribes" class="camp-all-tribes"></div>
+      </section>
+    </div>
+    </section>
+    <section class="camp-workshop" id="campWorkshop" role="tabpanel" aria-labelledby="campBuildTab" tabindex="0" hidden>
+      <div class="camp-workshop-head">
+        <h3 id="campBuildTitle" data-i18n="Build the camp">Build the camp</h3>
+        <div id="campMaterials" class="camp-materials"></div>
+      </div>
+      <p id="campBuildNote"></p>
+      <p id="campAutoBuildings"></p>
+      <label class="camp-build-tribe" id="campTrialBuildTribe" hidden><span data-i18n="Shelter and pens for">Shelter and pens for</span> <select id="campBuildTribe"></select></label>
+      <div class="build-buttons" id="buildButtons">
+        <div class="camp-build-card" data-trial-build hidden>
+          <div class="camp-build-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3.5 2.5 20.5h7L12 14l2.5 6.5h7z" fill="#e8b84a" fill-opacity=".3"/><path d="M12 3.5 2.5 20.5h7L12 14l2.5 6.5h7z" fill="none" stroke="#e8b84a" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 14v6.5" stroke="#f7e8bf" stroke-width="1.2"/></svg></div>
+          <h4 data-i18n="Tent">Tent</h4><p data-i18n="Shelters a tribe.">Shelters a tribe.</p>
+          <p id="campCostTent" class="camp-build-cost"></p>
+          <button data-build="tent" aria-describedby="campCostTent" data-i18n="Place tent">Place tent</button>
+        </div>
+        <div class="camp-build-card" data-trial-build hidden>
+          <div class="camp-build-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4.5 8.5v12M9.5 7v13.5M14.5 7v13.5M19.5 8.5v12" fill="none" stroke="#e8b84a" stroke-width="1.9" stroke-linecap="round"/><path d="M3 12.5h18M3 17h18" fill="none" stroke="#f7e8bf" stroke-width="1.3" stroke-linecap="round"/></svg></div>
+          <h4 data-i18n="Flock pen">Flock pen</h4><p data-i18n="Shelters a tribe’s flocks and helps them grow.">Shelters a tribe’s flocks and helps them grow.</p>
+          <p id="campCostPen" class="camp-build-cost"></p>
+          <button data-build="pen" aria-describedby="campCostPen" data-i18n="Place flock pen">Place flock pen</button>
+        </div>
+        <div class="camp-build-card">
+          <div class="camp-build-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 4.2c-1 2-3.4 3.8-3.4 8C5.6 17.4 8 20 12 20s6.4-2.6 6.4-7.8c0-4.2-2.4-6-3.4-8z" fill="#e8b84a" fill-opacity=".3"/><path d="M9 4.2c-1 2-3.4 3.8-3.4 8C5.6 17.4 8 20 12 20s6.4-2.6 6.4-7.8c0-4.2-2.4-6-3.4-8z" fill="none" stroke="#e8b84a" stroke-width="1.6" stroke-linejoin="round"/><path d="M9.4 4.2c.5-1.2 1.3-1.7 2.6-1.7s2.1.5 2.6 1.7" fill="none" stroke="#e8b84a" stroke-width="1.6" stroke-linecap="round"/><path d="M9 11.5h6" stroke="#f7e8bf" stroke-width="1.4" stroke-linecap="round"/></svg></div>
+          <h4 data-i18n="Grain store">Grain store</h4><p data-i18n="Place shared supplies where the watch can protect them.">Place shared supplies where the watch can protect them.</p>
+          <p id="campCostGranary" class="camp-build-cost"></p>
+          <button data-build="granary" aria-describedby="campCostGranary" data-i18n="Place grain store">Place grain store</button>
+        </div>
+        <div class="camp-build-card camp-defend-card">
+          <div class="camp-build-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 20.5V8.5h10v12z" fill="#e8b84a" fill-opacity=".3"/><path d="M7 20.5V8.5h10v12z" fill="none" stroke="#e8b84a" stroke-width="1.6" stroke-linejoin="round"/><path d="M5.5 8.5V5h3v1.8h2V5h3v1.8h2V5h3v3.5z" fill="#e8b84a"/><path d="M10.5 20.5v-4.2a1.5 1.5 0 0 1 3 0v4.2" fill="none" stroke="#f7e8bf" stroke-width="1.4"/></svg></div>
+          <h4 data-i18n="Camp defenses">Camp defenses</h4>
+          <p data-i18n="Watchtowers and sentry posts, repair, protection.">Watchtowers and sentry posts, repair, protection.</p>
+          <button type="button" id="campDefend" data-i18n="Open Defend">Open Defend</button>
+        </div>
+      </div>
+      <div class="camp-supply-actions" aria-label="Assign work" data-i18n-aria="Assign work">
+        <button id="campRoles" data-i18n="Assign work">Assign work</button>
+      </div>
+    </section>
+    </div>
+    <div class="camp-return panel-footer">
+      <div class="return-divider" aria-hidden="true"></div>
+      <button class="primary" id="campClose" data-i18n="Return">Return</button>
+    </div>
+  </div>
+</div>
+
+<!-- Daily work muster -->
+<div class="overlay" id="rolesOverlay">
+  <div class="sheet wide roles-sheet">
+    <div class="kicker" id="rolesKicker" data-i18n="Morning muster">Morning muster</div>
+    <h2 data-i18n="Assign the tribes">Assign the tribes</h2>
+    <div class="muster-tribe-tabs muster-overview-tabs" id="musterOverviewTabs" role="tablist" aria-label="Morning Muster" data-i18n-aria="Morning Muster">
+      <button type="button" id="musterOverviewTab-tribes" data-overview-tab="tribes" role="tab" aria-selected="true" aria-controls="musterOverviewTribes" data-i18n="Tribes">Tribes</button>
+      <button type="button" id="musterOverviewTab-needs" data-overview-tab="needs" role="tab" aria-selected="false" aria-controls="musterOverviewNeeds" tabindex="-1" data-i18n="Camp needs">Camp needs</button>
+      <button type="button" id="musterOverviewTab-stores" data-overview-tab="stores" role="tab" aria-selected="false" aria-controls="musterOverviewStores" tabindex="-1" data-i18n="Projected stores">Projected stores</button>
+    </div>
+    <div class="roles-body panel-body" data-muster-view="overview">
+      <div class="muster-toolbar">
+        <div id="musterBanner" class="muster-banner" hidden></div>
+        <div id="roleSummary" class="role-summary"></div>
+      </div>
+      <div id="musterObservances" hidden></div>
+      <section id="musterOverviewTribes" role="tabpanel" aria-labelledby="musterOverviewTab-tribes">
+        <div class="mobile-muster-picker">
+          <label for="mobileMusterTribe" data-i18n="Choose a tribe">Choose a tribe</label>
+          <select id="mobileMusterTribe" aria-label="Choose a tribe" data-i18n-aria="Choose a tribe"></select>
+        </div>
+        <div class="muster-layout">
+          <aside id="musterRail" class="muster-rail" aria-label="Tribes" data-i18n-aria="Tribes"></aside>
+          <section id="musterDetail" class="muster-detail" aria-label="Muster details" data-i18n-aria="Muster details"></section>
+        </div>
+        <p id="roleHint" class="role-preview"></p>
+      </section>
+      <section id="musterOverviewNeeds" role="tabpanel" aria-labelledby="musterOverviewTab-needs" hidden>
+        <p id="rolesIntro" data-i18n="Use Assign to fill a shortfall with idle crews.">Use Assign to fill a shortfall with idle crews.</p>
+        <div id="roleNeeds" class="need-groups" aria-label="Today’s camp needs" data-i18n-aria="Today’s camp needs"></div>
+        <div id="roleAssignmentStatus" role="status"></div>
+      </section>
+      <section id="musterOverviewStores" role="tabpanel" aria-labelledby="musterOverviewTab-stores" hidden>
+        <div id="musterSupplies" class="muster-materials"></div>
+      </section>
+    </div>
+    <div class="roles-footer panel-footer">
+      <div class="return-divider" aria-hidden="true"></div>
+      <div class="share-row">
+        <button class="primary" id="rolesConfirm" data-i18n="Begin the day">Begin the day</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- About -->
+<div class="overlay journey-only" id="aboutOverlay">
+  <div class="sheet wide about-sheet">
+    <div class="kicker" id="aboutKicker">The Journey</div>
+    <h2 id="aboutHeading">Follow the Pillar</h2>
+    <div class="panel-body">
+      <div id="aboutTribeWarning" class="tribe-warning" hidden></div>
+      <div class="about-layout">
+        <label class="about-mobile-picker" for="aboutMobileTab"><span data-i18n="The Twelve Tribes">The Twelve Tribes</span><select id="aboutMobileTab" aria-label="The Twelve Tribes" data-i18n-aria="The Twelve Tribes"></select></label>
+        <div class="about-rail" role="tablist" aria-orientation="vertical" aria-label="The Twelve Tribes" data-i18n-aria="The Twelve Tribes">
+          <button class="about-tab" role="tab" id="aboutTab-all" aria-controls="aboutPanel-all" aria-selected="false" tabindex="-1" data-about-tab="all" data-i18n="All tribes">All tribes</button>
+          <div class="about-rail-label" aria-hidden="true" data-i18n="The Twelve Tribes">The Twelve Tribes</div>
+          <div id="aboutTribeTabs" class="about-tribe-tabs" role="presentation"></div>
+          <div id="aboutTribeTotals" class="about-tribe-totals"></div>
+        </div>
+        <div class="about-content">
+          <section class="about-panel active" role="region" id="aboutPanel-journey" aria-labelledby="aboutHeading" tabindex="0">
+            <div id="journeyTaskSummary" class="journey-task-summary"></div>
+            <div id="journeyTaskCards" class="journey-task-cards"></div>
+            <div id="journeyExtra" class="journey-extra"></div>
+            <div id="journeyTaskActions" class="journey-task-actions">
+              <button type="button" class="primary" data-journey-action="resume" data-i18n="Continue journey">Continue journey</button>
+              <button type="button" data-journey-action="muster" data-journey-campaign data-i18n="Assign tribes">Assign tribes</button>
+              <button type="button" data-journey-action="map" data-i18n="Open journey map">Open journey map</button>
+            </div>
+            <div class="journey-task-journal">
+              <div class="jm-heading" data-i18n="Recent completed tasks">Recent completed tasks</div>
+              <ul id="journeyTaskHistory" class="journey-task-history"></ul>
+            </div>
+            <div id="journeyShortageReview" class="journey-shortage-review" hidden></div>
+            <div class="jm-heading" data-i18n="The map of the journey">The map of the journey</div>
+            <canvas id="aboutMapCanvas" width="640" height="330" aria-label="Journey route so far" data-i18n-aria="Journey route so far"></canvas>
+            <div class="jm-legend" aria-hidden="true">
+              <span><i class="jm-dot" style="background:#17655c"></i><span data-i18n="Visited">Visited</span></span>
+              <span><i class="jm-dot" style="background:#d69e35"></i><span data-i18n="Next stop">Next stop</span></span>
+              <span><i class="jm-dot" style="background:#f5e8cc"></i><span data-i18n="In the story">In the story</span></span>
+              <span><i class="jm-dot" style="background:#e1cda7"></i><span data-i18n="Itinerary only">Itinerary only</span></span>
+            </div>
+            <div class="jm-heading" data-i18n="Stations of the journey">Stations of the journey</div>
+            <div id="journeyStations" class="journey-stations"></div>
+          </section>
+          <section class="about-panel" role="tabpanel" id="aboutPanel-all" aria-labelledby="aboutTab-all" tabindex="0" hidden>
+            <h3 style="font-family:Cinzel,serif;color:#f6e9d0;margin:0 0 8px" data-i18n="The Twelve Tribes at a glance">The Twelve Tribes at a glance</h3>
+            <div class="about-all-head about-all-row" aria-hidden="true">
+              <span></span><span data-i18n="Tribe">Tribe</span><span data-i18n="Souls">Souls</span><span data-i18n="Flocks">Flocks</span><span data-i18n="Unrest">Unrest</span><span data-i18n="Goodwill">Goodwill</span><span data-i18n="Work">Work</span><span data-i18n="Cases">Cases</span>
+            </div>
+            <div id="aboutAllRows"></div>
+            <div class="about-all-totals" id="aboutAllTotals"></div>
+          </section>
+          <div id="aboutTribePanels" role="presentation"></div>
+        </div>
+      </div>
+    </div>
+    <section id="tribeActionReview" class="tribe-action-review" aria-live="polite" hidden></section>
+    <footer class="panel-footer">
+      <div class="return-divider" aria-hidden="true"></div>
+      <button id="journeyStoryChronicle" type="button" data-i18n="story.chronicle" hidden>Story Chronicle</button>
+      <button class="primary" id="aboutClose" data-i18n="Return">Return</button>
+    </footer>
+  </div>
+</div>
+
+<!-- Settings -->
+<div class="overlay" id="settingsOverlay">
+  <div class="sheet">
+    <div class="kicker" data-i18n="App settings">App settings</div>
+    <h2 data-i18n="Settings">Settings</h2>
+    <div class="report-tabs" id="settingsTabs" role="tablist" aria-label="Settings sections" data-i18n-aria="Settings sections">
+      <button type="button" class="report-tab" role="tab" aria-selected="true" data-settings-tab="access" aria-label="Accessibility" data-i18n-aria="Accessibility" title="Accessibility" data-i18n-title="Accessibility"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="currentColor" opacity=".18"/><circle cx="12" cy="5.5" r="2.2" fill="currentColor"/><path d="M5 9l7 2 7-2M12 11v4m0 0-4 6m4-6 4 6" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="settings-tab-label" data-i18n="Accessibility">Accessibility</span></button>
+      <button type="button" class="report-tab" role="tab" aria-selected="false" data-settings-tab="controls" aria-label="Controls" data-i18n-aria="Controls" title="Controls" data-i18n-title="Controls"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h8a5 5 0 0 1 4.9 4.1l1.2 5.9a3 3 0 0 1-5 2.8L14 16h-4l-3.1 2.8a3 3 0 0 1-5-2.8l1.2-5.9A5 5 0 0 1 8 6z" fill="currentColor" opacity=".3"/><path d="M8 9v6m-3-3h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><g fill="currentColor"><circle cx="16" cy="10" r="1.5"/><circle cx="19" cy="13" r="1.5"/></g></svg><span class="settings-tab-label" data-i18n="Controls">Controls</span></button>
+      <button type="button" class="report-tab" role="tab" aria-selected="false" data-settings-tab="audio" aria-label="Audio" data-i18n-aria="Audio" title="Audio" data-i18n-title="Audio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"/><path d="M15 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span class="settings-tab-label" data-i18n="Audio">Audio</span></button>
+      <button type="button" class="report-tab" role="tab" aria-selected="false" data-settings-tab="data" aria-label="Export / Import" data-i18n-aria="Export / Import" title="Export / Import" data-i18n-title="Export / Import"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v16H3z" fill="currentColor" opacity=".2"/><path d="M4 8h15m-4-4 4 4-4 4M20 16H5m4-4-4 4 4 4" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="settings-tab-label" data-i18n="Export / Import">Export / Import</span></button>
+      <button type="button" class="report-tab" role="tab" aria-selected="false" data-settings-tab="credits" aria-label="Credits" data-i18n-aria="Credits" title="Credits" data-i18n-title="Credits"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="currentColor" opacity=".2"/><circle cx="12" cy="12" r="9.3" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="12" cy="7.1" r="1.6" fill="currentColor"/><path d="M12 11v6.2m-2 0h4" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/></svg><span class="settings-tab-label" data-i18n="Credits">Credits</span></button>
+    </div>
+    <h3 class="settings-tab-title" id="settingsTabTitle" data-i18n="Accessibility" aria-hidden="true">Accessibility</h3>
+    <div class="panel-body">
+      <div class="settings-panel" id="settingsPanel-access" role="tabpanel" aria-label="Accessibility" data-i18n-aria="Accessibility">
+        <div class="settings-list">
+          <div class="settings-row"><span><label for="setLang" data-i18n="Language">Language</label><small data-i18n="Choose English, Spanish, Hebrew or Arabic.">Choose English, Spanish, Hebrew or Arabic.</small></span><select id="setLang" class="settings-select"><option value="en" data-i18n="English">English</option><option value="es" lang="es">Español</option><option value="he" lang="he" dir="rtl">עברית</option><option value="ar" lang="ar" dir="rtl">العربية</option></select></div>
+          <div class="settings-row"><span><label for="setTextSize" data-i18n="Text size">Text size</label><small data-i18n="Enlarge story, court and management panel text.">Enlarge story, court and management panel text.</small></span><select id="setTextSize" class="settings-select"><option value="100">100%</option><option value="120">120%</option><option value="140">140%</option></select></div>
+          <div class="settings-row"><span><label for="setContrast" data-i18n="High contrast">High contrast</label><small data-i18n="Brighter text and stronger panel edges without changing the terrain.">Brighter text and stronger panel edges without changing the terrain.</small></span><select id="setContrast" class="settings-select"><option value="system" data-i18n="System">System</option><option value="normal" data-i18n="Normal">Normal</option><option value="high" data-i18n="High">High</option></select></div>
+          <div class="settings-row"><span><label for="setReadableFont" data-i18n="Reading font">Reading font</label><small data-i18n="Choose a simpler font for dialogue, menus and instructions.">Choose a simpler font for dialogue, menus and instructions.</small></span><select id="setReadableFont" class="settings-select"><option value="classic" data-i18n="Classic">Classic</option><option value="simple" data-i18n="Simple">Simple</option></select></div>
+          <div class="settings-row"><span><label for="setReadAloud" data-i18n="Read aloud">Read aloud</label><small data-i18n="Show a listening button on story, court and journey panels.">Show a listening button on story, court and journey panels.</small></span><button type="button" id="setReadAloud" aria-pressed="false" data-i18n="Off">Off</button></div>
+          <div class="settings-row" id="speechSpeedRow"><span><label for="setSpeechSpeed" data-i18n="Speech speed">Speech speed</label><small data-i18n="Use your device’s voice in the selected game language.">Use your device’s voice in the selected game language.</small></span><select id="setSpeechSpeed" class="settings-select"><option value="normal" data-i18n="Normal">Normal</option><option value="slow" data-i18n="Slow">Slow</option></select></div>
+          <div class="settings-row" id="speechSampleRow"><span><span data-i18n="Voice preview">Voice preview</span><small id="speechStatus" role="status" aria-live="polite"></small></span><button type="button" id="speechSample" data-i18n="Listen">Listen</button></div>
+          <div class="settings-row"><span><label for="setRouteMode" data-i18n="Journey map route">Journey map route</label><small data-i18n="Choose an illustrative geographical hypothesis; your camp, saved journey and story dates are unchanged.">Choose an illustrative geographical hypothesis; your camp, saved journey and story dates are unchanged.</small></span><select id="setRouteMode" class="settings-select" aria-label="Journey map route" data-i18n-aria="Journey map route"><option value="midian" selected data-i18n="Saudi / Midian">Saudi / Midian</option><option value="traditional" data-i18n="Traditional Sinai">Traditional Sinai</option></select></div>
+          <div class="settings-row"><span><label for="setHaptics" data-i18n="Vibration">Vibration</label><small data-i18n="Short pulses on raids and building.">Short pulses on raids and building.</small></span><button id="setHaptics" data-i18n="On">On</button></div>
+          <div class="settings-row"><span><label for="setMotion" data-i18n="Animations">Animations</label><small data-i18n="System follows your device. Full, Quiet or Off override it.">System follows your device. Full, Quiet or Off override it.</small></span><select id="setMotion" class="settings-select"><option value="system" data-i18n="System">System</option><option value="full" data-i18n="Full">Full</option><option value="quiet" data-i18n="Quiet">Quiet</option><option value="off" data-i18n="Off">Off</option></select></div>
+   <div class="settings-row"><span><label for="setPerf" data-i18n="High performance">High performance</label><small data-i18n="Cuts shadows, render resolution and fancy VFX so the game stays responsive on a struggling computer. Auto steps in by itself when the frame rate sits below 24 fps; Off restores full quality.">Cuts shadows, render resolution and fancy VFX so the game stays responsive on a struggling computer. Auto steps in by itself when the frame rate sits below 24 fps; Off restores full quality.</small></span><button id="setPerf" data-i18n="Auto">Auto</button></div>
+   <div class="settings-row"><span><span data-i18n="Frame rate">Frame rate</span><small data-i18n="Reads around 60 fps on a healthy machine. If High performance is on Auto it engages itself below 24 fps (shown as “On”).">Reads around 60 fps on a healthy machine. If High performance is on Auto it engages itself below 24 fps (shown as “On”).</small></span><span class="perf-fps" id="perfFps">—</span></div>
+          <div class="settings-row"><span><label for="setFullscreen" data-i18n="Fullscreen">Fullscreen</label><small data-i18n="Use the whole display.">Use the whole display.</small></span><button id="setFullscreen" data-i18n="Enter fullscreen">Enter fullscreen</button></div>
+        </div>
+        <p class="settings-note" data-i18n="The speaker button is a master mute. Settings here stay independent of the journey and are stored in this browser.">The speaker button is a master mute. Settings here stay independent of the journey and are stored in this browser.</p>
+      </div>
+      <div class="settings-panel" id="settingsPanel-audio" role="tabpanel" aria-label="Audio" data-i18n-aria="Audio" hidden>
+        <div class="settings-list audio-mix-list">
+          <div class="settings-row"><span><label for="setMusic" data-i18n="Music">Music</label><small data-i18n="The desert ambience.">The desert ambience.</small></span><button id="setMusic" data-i18n="On">On</button></div>
+          <div class="settings-row"><span><label for="setSfx" data-i18n="Sound effects">Sound effects</label><small data-i18n="Pickups, water, coins and raids.">Pickups, water, coins and raids.</small></span><button id="setSfx" data-i18n="On">On</button></div>
+          <div class="settings-row audio-level-row"><span><label for="audioLevel-music" data-i18n="Music level">Music level</label><small data-i18n="Prototype menu and desert tracks, with gentle transitions.">Prototype menu and desert tracks, with gentle transitions.</small></span><div class="audio-level-control"><input id="audioLevel-music" data-audio-level="music" type="range" min="0" max="100" step="5" value="70"><output for="audioLevel-music" data-audio-value="music">70%</output></div></div>
+          <div class="settings-row audio-level-row"><span><label for="audioLevel-ambience" data-i18n="Ambience level">Ambience level</label><small data-i18n="Desert wind during the journey and camp.">Desert wind during the journey and camp.</small></span><div class="audio-level-control"><input id="audioLevel-ambience" data-audio-level="ambience" type="range" min="0" max="100" step="5" value="70"><output for="audioLevel-ambience" data-audio-value="ambience">70%</output></div></div>
+          <div class="settings-row audio-level-row"><span><label for="audioLevel-effects" data-i18n="Effects level">Effects level</label><small data-i18n="Actions, pickups, water and battle sounds.">Actions, pickups, water and battle sounds.</small></span><div class="audio-level-control"><input id="audioLevel-effects" data-audio-level="effects" type="range" min="0" max="100" step="5" value="70"><output for="audioLevel-effects" data-audio-value="effects">70%</output></div></div>
+          <div class="settings-row audio-level-row"><span><label for="audioLevel-narration" data-i18n="Narration level">Narration level</label><small data-i18n="Voice loudness for optional read aloud.">Voice loudness for optional read aloud.</small></span><div class="audio-level-control"><input id="audioLevel-narration" data-audio-level="narration" type="range" min="0" max="100" step="5" value="70"><output for="audioLevel-narration" data-audio-value="narration">70%</output></div></div>
+          <p class="settings-note" data-i18n="Audio starts only after you interact. The speaker button mutes every channel. Read aloud lowers music and wind while speaking.">Audio starts only after you interact. The speaker button mutes every channel. Read aloud lowers music and wind while speaking.</p>
+          <p class="settings-note" data-i18n="The current music is a development preview; final soundtrack approval is pending.">The current music is a development preview; final soundtrack approval is pending.</p>
+        </div>
+      </div>
+      <div class="settings-panel" id="settingsPanel-controls" role="tabpanel" aria-label="Controls" data-i18n-aria="Controls" hidden>
+        <div class="settings-row"><span><label for="setGamePace" data-i18n="Journey pace">Journey pace</label><small data-i18n="Faster pace advances the camp and survival together. Decisions and alarms still pause the game. Critical shortages slow fast pace to normal.">Faster pace advances the camp and survival together. Decisions and alarms still pause the game. Critical shortages slow fast pace to normal.</small></span><select id="setGamePace" class="settings-select"><option value="1">×1</option><option value="2">×2</option><option value="4">×4</option><option value="8">×8</option></select></div>
+        <div class="settings-row"><span><label for="setJourneyTouchMode" data-i18n="Journey touch movement">Journey touch movement</label><small data-i18n="Tap the ground or a landmark to walk; drag to look around and pinch to zoom. The optional joystick adds direct movement.">Tap the ground or a landmark to walk; drag to look around and pinch to zoom. The optional joystick adds direct movement.</small></span><select id="setJourneyTouchMode" class="settings-select"><option value="tap" data-i18n="Tap to move">Tap to move</option><option value="stick" data-i18n="Tap and joystick">Tap and joystick</option></select></div>
+        <div class="keys" id="settingsKeysGuide">
+          <span><b data-i18n="WASD">WASD</b> <span data-i18n="/ arrows — walk">/ arrows — walk</span></span>
+          <span><b data-i18n="Shift">Shift</b> <span data-i18n="— sprint">— sprint</span></span>
+          <span><b>F</b> <span data-i18n="— eat">— eat</span></span>
+          <span><b>R</b> <span data-i18n="— drink">— drink</span></span>
+          <span><b>E</b> <span data-i18n="— draw / warm / gather / counsel">— interact / counsel</span></span>
+          <span><b>C</b> <span data-i18n="or">or</span> <b>B</b> <span data-i18n="— camp">— camp</span></span>
+          <span><b>M</b> <span data-i18n="— map">— map</span></span>
+          <span><b>1 / 2 / 3</b> <span data-i18n="— pace ×1 / ×2 / ×4">— pace ×1 / ×2 / ×4</span></span>
+          <span><b data-i18n="Ctrl+Z">Ctrl+Z</b> <span data-i18n="— undo layout move">— undo layout move</span></span>
+          <span><b data-i18n="Enter">Enter</b> <span data-i18n="— confirm station &amp; muster">— confirm station &amp; muster</span></span>
+          <span><b data-i18n="Esc">Esc</b> <span data-i18n="— pause / close">— pause / close</span></span>
+          <span data-i18n="Tap or click the ground — walk there">Tap or click the ground — walk there</span>
+        </div>
+        <p class="settings-note" data-i18n="Walk keys stay WASD/arrows. Tap an action below, then press a new key to remap it. Touch buttons cover every action on phones.">Walk keys stay WASD/arrows. Tap an action below, then press a new key to remap it. Touch buttons cover every action on phones.</p>
+        <div id="keymapList" class="keymap-list"></div>
+      </div>
+      <div class="settings-panel" id="settingsPanel-data" role="tabpanel" aria-label="Export / Import" data-i18n-aria="Export / Import" hidden>
+        <p class="settings-note" data-i18n="Take the journey with you, or bring one back. The export is a single code you can paste on another device.">Take the journey with you, or bring one back. The export is a single code you can paste on another device.</p>
+        <div class="share-row">
+          <button id="setExport" data-i18n="Export save">Export save</button>
+          <button id="setImport" data-i18n="Import save">Import save</button>
+          <button id="setExportStoryBackup" hidden data-i18n="story.exportOriginal">Export original pre-story save</button>
+        </div>
+        <p class="save-status" id="settingsSaveStatus"></p>
+      </div>
+      <div class="settings-panel" id="settingsPanel-credits" role="tabpanel" aria-label="Credits" data-i18n-aria="Credits" hidden>
+        <div class="settings-credits">
+          <div class="settings-credits-title" data-i18n="Desert Winds">Desert Winds</div>
+          <p class="settings-note" data-i18n="MANNA — Forty Years in the Wilderness. Built from the v1 Three.js journey as a 2D isometric adaptation. Music and sound effects are from the MANNA audio library; the wilderness is generated procedurally from the Wadi Rum palette.">MANNA — Forty Years in the Wilderness. Built from the v1 Three.js journey as a 2D isometric adaptation. Music and sound effects are from the MANNA audio library; the wilderness is generated procedurally from the Wadi Rum palette.</p>
+          <p class="settings-note" style="color:var(--dim);font-style:italic" data-i18n="“And the LORD went before them by day in a pillar of a cloud, to lead them the way; and by night in a pillar of fire, to give them light; to go by day and night:” — Exodus 13:21 (KJV)">“And the LORD went before them by day in a pillar of a cloud, to lead them the way; and by night in a pillar of fire, to give them light; to go by day and night:” — Exodus 13:21 (KJV)</p>
+          <div class="settings-row"><span><label for="setMusic" data-i18n="Music">Music</label><small data-i18n="The desert ambience.">The desert ambience.</small></span><button id="creditsMusicToggle" data-i18n="On">On</button></div>
+        </div>
+      </div>
+    </div>
+    <footer class="panel-footer">
+      <div class="return-divider" aria-hidden="true"></div>
+      <button class="primary" id="settingsClose" data-i18n="Return">Return</button>
+    </footer>
+  </div>
+</div>
+
+<!-- Controls -->
+<div class="overlay" id="controlsOverlay">
+  <div class="sheet">
+    <div class="kicker" data-i18n="The Journey">The Journey</div>
+    <h2 data-i18n="Controls">Controls</h2>
+    <div class="panel-body">
+      <p class="center" style="color:var(--dim)" data-i18n="Move through the wilderness, tend the camp, and follow the pillar's compass.">Move through the wilderness, tend the camp, and follow the pillar's compass.</p>
+      <div class="keys">
+        <span><b data-i18n="WASD">WASD</b> <span data-i18n="/ arrows — walk">/ arrows — walk</span></span>
+        <span><b data-i18n="Shift">Shift</b> <span data-i18n="— sprint">— sprint</span></span>
+        <span><b>F</b> <span data-i18n="— eat">— eat</span></span>
+        <span><b>R</b> <span data-i18n="— drink">— drink</span></span>
+        <span><b>E</b> <span data-i18n="— draw / warm / gather / counsel">— interact / counsel</span></span>
+        <span><b>C</b> <span data-i18n="or">or</span> <b>B</b> <span data-i18n="— camp">— camp</span></span>
+        <span><b>M</b> <span data-i18n="— map">— map</span></span>
+        <span><b>1 / 2 / 3</b> <span data-i18n="— pace ×1 / ×2 / ×4">— pace ×1 / ×2 / ×4</span></span>
+        <span><b data-i18n="Ctrl+Z">Ctrl+Z</b> <span data-i18n="— undo layout move">— undo layout move</span></span>
+        <span><b data-i18n="Enter">Enter</b> <span data-i18n="— confirm station &amp; muster">— confirm station &amp; muster</span></span>
+        <span><b data-i18n="Esc">Esc</b> <span data-i18n="— pause / close">— pause / close</span></span>
+        <span data-i18n="Tap or click the ground — walk there">Tap or click the ground — walk there</span>
+      </div>
+      <p class="center" style="color:var(--dim);font-size:calc(12px * var(--manna-text-scale, 1))" data-i18n="Walk keys stay WASD/arrows. Other actions can be remapped in Settings (the gear at the top right) — open Settings and tap an action, then press a new key. Touch buttons cover every action on phones. Select any tribe in the About rail to open its dossier.">Walk keys stay WASD/arrows. Other actions can be remapped in Settings (the gear at the top right) — open Settings and tap an action, then press a new key. Touch buttons cover every action on phones. Select any tribe in the About rail to open its dossier.</p>
+    </div>
+    <footer class="panel-footer">
+      <div class="return-divider" aria-hidden="true"></div>
+      <button class="primary" id="controlsClose" data-i18n="Return">Return</button>
+    </footer>
+  </div>
+</div>
+
+<!-- Credits -->
+<div class="overlay" id="creditsOverlay">
+  <div class="sheet">
+    <img class="credit-emblem" src="assets/graphics/brand/symbol.svg" alt="" width="34" height="34">
+    <div class="kicker" data-i18n="Music & Credits">Music &amp; Credits</div>
+    <h2 data-i18n="Desert Winds">Desert Winds</h2>
+    <div class="panel-body">
+      <p class="center" style="color:var(--dim)" data-i18n="MANNA — Forty Years in the Wilderness">MANNA — Forty Years in the Wilderness</p>
+      <p data-i18n="Built from the v1 Three.js journey as a 2D isometric adaptation. Music and sound effects are from the MANNA audio library; the wilderness is generated procedurally from the Wadi Rum palette.">Built from the v1 Three.js journey as a 2D isometric adaptation. Music and sound effects are from the MANNA audio library; the wilderness is generated procedurally from the Wadi Rum palette.</p>
+      <p class="center" style="color:var(--dim);font-size:calc(12px * var(--manna-text-scale, 1))" data-i18n="“And the LORD went before them by day in a pillar of a cloud, to lead them the way; and by night in a pillar of fire, to give them light; to go by day and night:” — Exodus 13:21 (KJV)">“And the LORD went before them by day in a pillar of a cloud, to lead them the way; and by night in a pillar of fire, to give them light; to go by day and night:” — Exodus 13:21 (KJV)</p>
+      <div id="creditsBtns">
+        <button id="musicToggle" data-i18n="Music: On">Music: On</button>
+      </div>
+    </div>
+    <footer class="panel-footer">
+      <div class="return-divider" aria-hidden="true"></div>
+      <button class="primary" id="creditsClose" data-i18n="Return">Return</button>
+    </footer>
+  </div>
+</div>
+
+<!-- Wilderness trials -->
+<div class="overlay" id="trialsOverlay">
+  <div class="sheet wide">
+    <div class="kicker" data-i18n="Self-contained lessons">Self-contained lessons</div>
+    <h2 data-i18n="Wilderness Trials">Wilderness Trials</h2>
+    <div class="panel-body">
+      <p class="center" style="color:var(--dim)" data-i18n="Trials use a fixed camp and never spend the real journey's supplies. Leave at any time to return exactly where you were.">Trials use a fixed camp and never spend the real journey's supplies. Leave at any time to return exactly where you were.</p>
+      <div id="trialList" class="trial-list"></div>
+    </div>
+    <footer class="panel-footer">
+      <div class="return-divider" aria-hidden="true"></div>
+      <button class="ghost" id="trialsClose" data-i18n="Return">Return</button>
+    </footer>
+  </div>
+</div>
+
+<div class="overlay" id="trialResultOverlay">
+  <div class="sheet">
+    <div class="kicker" id="trialResultKicker">Trial complete</div>
+    <h2 id="trialResultTitle">Well led</h2>
+    <div class="panel-body">
+      <p id="trialResultText"></p>
+    </div>
+    <footer class="panel-footer">
+      <div class="return-divider" aria-hidden="true"></div>
+      <button class="primary" id="trialResultClose" data-i18n="Return">Return</button>
+    </footer>
+  </div>
+</div>
+
+<!-- Share / import journey -->
+<div class="overlay" id="shareOverlay">
+  <div class="sheet">
+    <div class="kicker" data-i18n="Journey code">Journey code</div>
+    <h2 data-i18n="Share the wilderness">Share the wilderness</h2>
+    <div class="panel-body">
+      <p data-i18n="A journey code carries the terrain seed, the date, the next station and the camp layout. It is not a full save: supplies and tribe details stay private.">A journey code carries the terrain seed, the date, the next station and the camp layout. It is not a full save: supplies and tribe details stay private.</p>
+      <textarea id="shareCode" spellcheck="false" aria-label="Journey code" data-i18n-aria="Journey code"></textarea>
+    </div>
+    <footer class="panel-footer">
+      <div class="share-row">
+        <button id="shareCopy" data-i18n="Copy link">Copy link</button>
+        <button id="shareLoad" data-i18n="Load this code">Load this code</button>
+        <button class="ghost" id="shareClose" data-i18n="Close">Close</button>
+      </div>
+      <div id="shareHint" class="save-status"></div>
+    </footer>
+  </div>
+</div>
+
+<!-- End -->
+<div class="overlay" id="endOverlay">
+  <div class="sheet">
+    <div class="kicker" id="endKicker"></div>
+    <h2 id="endTitle"></h2>
+    <div class="panel-body">
+      <p id="endReason"></p>
+      <div id="endStats"></div>
+      <div id="endDetails" hidden></div>
+    </div>
+    <footer class="panel-footer">
+      <div class="return-divider" aria-hidden="true"></div>
+      <button class="primary" id="endRestart" data-i18n="Begin again">Begin again</button>
+    </footer>
+  </div>
+</div>
+
+<link rel="stylesheet" href="city-gate/css/city-gate.base.css">
+<link rel="stylesheet" href="city-gate/css/city-gate.css">
+<script src="js/i18n.js"></script>
+<script src="plugins/three.min.js"></script>
+<script src="plugins/chart.umd.js"></script>
+<script src="js/iso-core.js"></script>
+<script src="js/siege.js"></script>
+<script type="module" src="./js/building-models.js"></script>
+<script src="js/weekly.js"></script>
+<script src="js/location-map.js"></script>
+<script src="js/terrain-scene.js"></script>
+<script src="js/location-terrain-scenes.js"></script>
+<script src="js/locations-route.js"></script>
+<script src="js/journey-geography.js"></script>
+<script src="city-gate/data/bundle.js"></script>
+<script src="city-gate/fragment.js"></script>
+<script src="city-gate/js/rng.js"></script>
+<script src="city-gate/js/generator.js"></script>
+<script src="city-gate/js/engine.js"></script>
+<script src="city-gate/js/ui.js"></script>
+<script src="city-gate/js/boot.js"></script>
+<script src="city-gate/js/localization.js"></script>
+<script src="city-gate/js/walkthrough.js"></script>
+<script src="js/game/00-story-data.js"></script>
+<script src="js/game/00-story-core.js"></script>
+<script src="js/game/01-boot-core.js"></script>
+<script src="js/game/02-engine.js"></script>
+<script src="js/game/03-world.js"></script>
+<script src="js/game/04-state.js"></script>
+<script src="js/game/05-havens.js"></script>
+<script src="js/game/06-encounters.js"></script>
+<script src="js/game/07-time.js"></script>
+<script src="js/game/08-trials.js"></script>
+<script src="js/game/09-gameplay.js"></script>
+<script src="js/game/10-muster.js"></script>
+<script src="js/game/11-survival.js"></script>
+<script src="js/game/12-save.js"></script>
+<script src="js/game/13-draw.js"></script>
+<script src="js/game/14-entities.js"></script>
+<script src="js/game/15-hud.js"></script>
+<script src="js/game/25-journey-touch.js"></script>
+<script src="js/game/16-input.js"></script>
+<script src="js/game/17-overlays.js"></script>
+<script src="js/game/20-story-events.js"></script>
+<script src="js/game/21-journey-tasks.js"></script>
+<script src="js/game/22-public-platform.js"></script>
+<script src="js/game/26-mobile-layout.js"></script>
+<script src="js/game/27-audio-mixer.js"></script>
+<script src="js/game/28-accessibility.js"></script>
+<script src="js/game/29-playtest.js"></script>
+<script src="js/game/18-loop.js"></script>
+<script src="js/game/19-muster.js"></script>
+<script src="js/game/23-scroll-cues.js"></script>
+<script src="js/game/24-reading.js"></script>
+</body>
+</html>

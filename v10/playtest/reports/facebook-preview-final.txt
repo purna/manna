@@ -1,0 +1,1 @@
+PASS {"version":"0.9.0","locale":"es","events":["init",10,100,"start"],"menu":true,"hasPublic":false,"logo":true} mock SDK, no external requests and zero page errors. Real Meta sandbox not tested.

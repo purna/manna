@@ -47,7 +47,7 @@ test('SDK start rejection displays a readable failure',async()=>{
   assert.match(notices[0],/could not start/);
 });
 test('bundle retains playable assets but has no PWA, off-platform share URL or promo',()=>{
-  const bundle=process.env.MANNA_PREVIEW_V9==='1'?fileURLToPath(new URL('../../v9/release-preview/facebook/dist/bundle/',import.meta.url)):here+'dist/bundle/';
+  const bundle=process.env.MANNA_PREVIEW_V10==='1'?fileURLToPath(new URL('../../v10/release-preview/facebook/dist/bundle/',import.meta.url)):process.env.MANNA_PREVIEW_V9==='1'?fileURLToPath(new URL('../../v9/release-preview/facebook/dist/bundle/',import.meta.url)):here+'dist/bundle/';
   const html=readFileSync(bundle+'index.html','utf8');
   const loop=readFileSync(bundle+'js/game/18-loop.js','utf8');
   const save=readFileSync(bundle+'js/game/12-save.js','utf8');

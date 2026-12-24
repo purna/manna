@@ -1,0 +1,98 @@
+{
+  "status": "failed",
+  "started": "2026-12-24T23:42:01.939Z",
+  "durationSeconds": 1200,
+  "operator": "automated UI interactions; real WebGL and campaign clock on fresh save",
+  "samples": [
+    {
+      "mode": "event",
+      "day": 1,
+      "hour": 5.25,
+      "story": "exodus-passover",
+      "faith": 68,
+      "health": 100,
+      "hunger": 100,
+      "hydration": 100,
+      "food": 12,
+      "water": 34,
+      "position": {
+        "x": 71.5,
+        "y": 75.5
+      },
+      "fps": 0,
+      "quality": "full",
+      "geometries": 769,
+      "textures": 42,
+      "triangles": 1723090,
+      "heapMB": 132,
+      "contextLost": false,
+      "elapsedSeconds": 0,
+      "playingSeconds": 0
+    }
+  ],
+  "actions": [
+    {
+      "at": "2026-12-24T23:42:22.170Z",
+      "action": "Begin new campaign"
+    },
+    {
+      "at": "2026-12-24T23:42:22.185Z",
+      "action": "Entered event",
+      "day": 1,
+      "hour": 5.25
+    },
+    {
+      "at": "2026-12-24T23:42:22.383Z",
+      "action": "Choose first narrative response"
+    },
+    {
+      "at": "2026-12-24T23:42:22.924Z",
+      "action": "Confirm narrative choice"
+    },
+    {
+      "at": "2026-12-24T23:42:25.162Z",
+      "action": "Acknowledge narrative"
+    },
+    {
+      "at": "2026-12-24T23:42:26.105Z",
+      "action": "Entered playing",
+      "day": 1,
+      "hour": 5.383279999999999
+    },
+    {
+      "at": "2026-12-24T23:42:29.273Z",
+      "action": "Dismiss onboarding after opening campaign"
+    },
+    {
+      "at": "2026-12-24T23:42:31.099Z",
+      "action": "Short keyboard movement",
+      "key": "d"
+    },
+    {
+      "at": "2026-12-24T23:42:32.008Z",
+      "action": "Entered roles",
+      "day": 1,
+      "hour": 6.003199999999985
+    },
+    {
+      "at": "2026-12-24T23:42:32.207Z",
+      "action": "Assign work"
+    },
+    {
+      "at": "2026-12-24T23:42:32.515Z",
+      "action": "Begin day"
+    },
+    {
+      "at": "2026-12-24T23:42:33.453Z",
+      "action": "Entered playing",
+      "day": 1,
+      "hour": 6.309799999999977
+    }
+  ],
+  "errors": [],
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "build": "9cf9d2c8bc42",
+  "runStarted": "2026-12-24T23:42:22.175Z",
+  "failure": "Error: page.evaluate: Target page, context or browser has been closed\nBrowser logs:\n\n<launching> /Applications/Google Chrome.app/Contents/MacOS/Google Chrome --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable-breakpad --disable-component-extensions-with-background-pages --disable-component-update --no-default-browser-check --disable-default-apps --disable-dev-shm-usage --disable-edgeupdater --disable-extensions --disable-features=AvoidUnnecessaryBeforeUnloadCheckSync,DestroyProfileOnBrowserClose,HttpsUpgrades,HttpsFirstBalancedModeAutoEnable,LensOverlay,MediaRouter,PaintHolding,SuppressFullscreenFromUnfocusedView,ThirdPartyStoragePartitioning,AvoidCorsURLLoaderRestartOnRedirect,TcpPortRandomizationWin,OptimizationHints,NetworkTimeServiceQuerying,AimEnabled,PreconnectToSearch,msForceBrowserSignIn,msEdgeUpdateLaunchServicesPreferredVersion --enable-features=CDPScreenshotNewSurface,SkipListAccountsWithoutGaiaCookies --allow-pre-commit-input --disable-hang-monitor --disable-ipc-flooding-protection --disable-popup-blocking --disable-prompt-on-repost --disable-renderer-backgrounding --disable-updater-scheduler --force-color-profile=srgb --metrics-recording-only --optimization-guide-performance-class=8 --no-first-run --password-store=basic --use-mock-keychain --no-service-autorun --disable-search-engine-choice-screen --unsafely-disable-devtools-self-xss-warnings --enable-unsafe-swiftshader --edge-skip-compat-layer-relaunch --disable-stack-profiler --disable-infobars --disable-sync --do-not-de-elevate --headless --hide-scrollbars --mute-audio --blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4 --no-sandbox --use-angle=metal --mute-audio --no-sandbox --user-data-dir=/var/folders/29/_j3ptm_11pjb8s_31n5jjdgc0000gn/T/playwright_chromiumdev_profile-1cssyt --remote-debugging-pipe --no-startup-window\n<launched> pid=32913\n[pid=32913][err] Trying to load the allocator multiple times. This is *not* supported.\n[pid=32913][err] [32931:21250272:1224/234204.907693:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670\n[pid=32913][err] [32931:21250413:1224/234204.908416:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670\n[pid=32913][err] [32931:21250272:1224/234204.914604:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670\n[pid=32913][err] [32931:21250413:1224/234204.914672:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670\n[pid=32913][err] [32931:21250272:1224/234204.915267:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670\n[pid=32913][err] [32931:21250413:1224/234204.915728:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670\n[pid=32913][err] [33070:21252725:1224/234223.490345:ERROR:sandbox/mac/system_services.cc:31] SetApplicationIsDaemon: Error Domain=NSOSStatusErrorDomain Code=-50 \"paramErr: error in user parameter list\" (-50)",
+  "finished": "2026-12-24T23:42:34.942Z"
+}

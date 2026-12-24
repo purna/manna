@@ -1,0 +1,26 @@
+const {chromium}=require(process.env.PLAYWRIGHT_PATH||'playwright'),fs=require('fs'),path=require('path'),assert=require('node:assert/strict');
+const root=path.resolve(__dirname,'../release-preview/dist');
+(async()=>{const browser=await chromium.launch({channel:'chrome',headless:true,args:['--use-angle=metal','--mute-audio','--no-sandbox']});try{
+ const c=await browser.newContext({viewport:{width:1280,height:800},serviceWorkers:'block',acceptDownloads:true});
+ const p=await c.newPage(),errors=[];p.on('pageerror',e=>errors.push(String(e)));
+ await p.route('**/*',async route=>{const u=new URL(route.request().url());if(u.hostname!=='manna.test')return route.abort();const f=path.resolve(root,'.'+(u.pathname==='/'?'/game.html':u.pathname));if(!f.startsWith(root+'/')||!fs.existsSync(f)||!fs.statSync(f).isFile())return route.fulfill({status:404,body:''});const mime={'.js':'application/javascript','.html':'text/html','.css':'text/css','.json':'application/json','.svg':'image/svg+xml','.woff':'font/woff','.ttf':'font/ttf','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp','.mp3':'audio/mpeg'}[path.extname(f)]||'application/octet-stream';return route.fulfill({status:200,contentType:mime,body:fs.readFileSync(f)})});
+ await p.goto('http://manna.test/game.html?lang=en',{waitUntil:'domcontentloaded'});
+ await p.waitForFunction(()=>groundMeshes.length===9,{},{timeout:90000,polling:100});
+ assert.equal(await p.locator('#pausePlaytestReport').count(),0);
+ await p.goto('http://manna.test/game.html?lang=en&playtest=1',{waitUntil:'domcontentloaded'});
+ await p.waitForFunction(()=>groundMeshes.length===9,{},{timeout:90000,polling:100});
+ assert.equal(await p.locator('#pausePlaytestReport').count(),1);
+ await p.locator('#menuBegin').click();
+ await p.locator('#eventList button.story-option').first().click();
+ await p.locator('#eventChoices [data-event-action="story:confirm"]').click();
+ await p.locator('#eventChoices [data-event-action="story:continue"]').click();
+ if(await p.locator('#tutorialSkip').isVisible())await p.locator('#tutorialSkip').click();
+ await p.locator('[data-auto-muster="assign"]').click({timeout:10000});
+ await p.locator('#rolesConfirm').click();
+ await p.waitForTimeout(1300);
+ await p.locator('#btnPause').click();
+ const dlPromise=p.waitForEvent('download');await p.locator('#pausePlaytestReport').click();const dl=await dlPromise;
+ const d=JSON.parse(fs.readFileSync(await dl.path(),'utf8'));
+ assert.equal(d.version,'1.0.0-beta.1');assert.ok(d.started&&d.samples.length>=1);assert.ok(d.samples.every(s=>s.day===1&&s.viewport[0]===1280));assert.ok(d.samples.some(s=>Number.isFinite(s.geometries)));assert.ok(!('save' in d)&&!('player' in d));assert.equal(d.contextLosses,0);assert.deepEqual(errors,[]);
+ console.log('PASS: real WebGL opening, first story and assignment, opt-out default, optional local JSON report, no save export or page errors.',{samples:d.samples.length,elapsed:d.elapsedSeconds,active:d.playingSeconds});
+}finally{await browser.close()}})().catch(e=>{console.error(e);process.exitCode=1});

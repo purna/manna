@@ -1,0 +1,709 @@
+/* ---------- daily work muster (CoC-style deployment) ---------- */
+.roles-sheet{max-width:980px;width:min(980px,100%)}
+.role-summary{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin:6px 0 8px}
+.role-summary[hidden],.need-chips[hidden]{display:none}
+.role-summary span{border:1px solid rgba(232,184,74,.25);border-radius:999px;padding:3px 8px;font-size:calc(10px * var(--manna-text-scale, 1));color:#cbb894;background:rgba(255,255,255,.03)}
+.role-summary b{color:#f2cc6b}
+/* Summary chips that key the tribe table's columns: clickable, with the
+   role's icon, and lit while their column is spotlighted below. */
+.role-summary .sum-chip{display:inline-flex;align-items:center;gap:5px;cursor:pointer;transition:border-color .12s,background .12s}
+.role-summary .sum-chip:hover{border-color:#e8b84a;background:rgba(232,184,74,.1);color:#f2cc6b}
+.role-summary .sum-chip:focus-visible{outline:2px solid #ffe097;outline-offset:1px}
+.role-summary .sum-chip.spot{border-color:#e8b84a;background:rgba(232,184,74,.22);color:#f2cc6b;box-shadow:0 0 0 1px #e8b84a66}
+.role-summary .sum-chip.spot b{color:#ffe8ad}
+.sum-icon{display:inline-flex;width:14px;height:14px;flex:none}
+.sum-icon svg{width:14px;height:14px;display:block}
+.muster-banner{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;margin:0 0 8px;padding:7px 10px;
+  border:1px solid rgba(232,184,74,.35);border-radius:9px;background:linear-gradient(180deg,rgba(242,204,107,.12),rgba(0,0,0,.18));
+  font-size:calc(11px * var(--manna-text-scale, 1));color:#f2dfb4;text-align:center}
+.muster-banner[hidden]{display:none}
+.muster-banner b{color:#f7e8bf}
+.muster-banner button{padding:4px 9px;font-size:calc(10px * var(--manna-text-scale, 1))}
+.muster-banner button[data-paste-idle]{border-color:#9dbb7488;color:#c9e0a4}
+.need-chips{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:6px;margin:0 0 8px;text-align:start;
+  max-width:920px;margin-inline:auto}
+/* Needs already met fold into one quiet row of compact chips. */
+.need-chips.calm{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;margin-bottom:4px}
+.need-chip{display:flex;flex-direction:column;gap:4px;padding:7px 10px;border-radius:8px;
+  font-size:calc(12px * var(--manna-text-scale, 1));border:1px solid #ffffff20;background:#0003;color:#e8dcc4}
+.need-chip .need-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+/* Duotone resource icons: translucent base + gold accent, one per need id. */
+.need-icon{width:20px;height:20px;flex:none;align-self:center;display:inline-flex;filter:drop-shadow(0 1px 2px rgba(0,0,0,.45))}
+.need-icon svg{width:100%;height:100%;display:block}
+.need-chips.calm .need-icon{width:16px;height:16px}
+/* Traffic-light status flags: tick (met / green), exclamation (attention /
+   amber), cross (urgent shortfall / red). Drawn by mask so one SVG set
+   recolours per state. */
+.need-flag{
+  width:14px;height:14px;flex:none;align-self:center;
+  background-color:#b9d18f;
+  -webkit-mask:var(--flag-tick) center / contain no-repeat;
+  mask:var(--flag-tick) center / contain no-repeat;
+}
+.need-chip.warn .need-flag,.need-chip.short .need-flag{
+  background-color:#e8b84a;
+  -webkit-mask:var(--flag-warn) center / contain no-repeat;
+  mask:var(--flag-warn) center / contain no-repeat;
+}
+.need-chip.short .need-flag{
+  background-color:#e0584a;
+  -webkit-mask:var(--flag-stop) center / contain no-repeat;
+  mask:var(--flag-stop) center / contain no-repeat;
+}
+:root{
+  --flag-tick:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4.5 13.2l4.6 4.6L20 7.4l-2.8-2.8-8.1 8.2-1.8-1.8z'/%3E%3C/svg%3E");
+  --flag-warn:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' d='M12 2.2L23.4 21.6H.6zM10.8 9h2.4l-.3 5.6h-1.8zM10.9 16.4h2.2v2.2h-2.2z'/%3E%3C/svg%3E");
+  --flag-stop:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' d='M12 1.6C17.8 1.6 22.4 6.2 22.4 12S17.8 22.4 12 22.4 1.6 17.8 1.6 12 6.2 1.6 12 1.6zM7 5.6 5.6 7l4.9 5-4.9 5L7 18.4l5-4.9 5 4.9 1.4-1.4-4.9-5 4.9-5L17 5.6l-5 4.9z'/%3E%3C/svg%3E");
+}
+.need-chip b{font-family:Cinzel,serif;font-size:calc(12px * var(--manna-text-scale, 1));flex:none}
+.need-chip .need-state{font-size:calc(11px * var(--manna-text-scale, 1));color:#cbb894;text-align:end;display:inline-flex;align-items:center;gap:6px}
+.need-chip .need-note{color:#a8916a;font-size:calc(10.5px * var(--manna-text-scale, 1));line-height:1.3}
+.need-chip button{align-self:flex-end;padding:5px 8px;border-color:#e8b84a88;background:#553c1c;color:#fff1ce;font-size:calc(12px * var(--manna-text-scale, 1))}
+.need-chip button:hover{background:#715023;color:#fff4dc}
+.need-chip small{grid-column:1/-1;color:#e8c48f;font-size:calc(11px * var(--manna-text-scale, 1))}
+.need-chip:focus-visible,.need-chip button:focus-visible{outline:2px solid #f2cc6b;outline-offset:2px}
+.need-chip.met{border-color:#9dbb7455}
+.need-chip.met b{color:#b9d18f}
+.need-chip.warn,.need-chip.short{border-color:#e0a24a66}
+.need-chip.short b,.need-chip.warn b{color:#ffd08f}
+.need-chip.short{border-color:#e0584a77}
+.need-chip.short .need-state{color:#ffc5a3}
+.need-chips.calm .need-chip{display:inline-flex;flex-direction:row;align-items:baseline;gap:7px;padding:3px 10px;font-size:calc(11px * var(--manna-text-scale, 1))}
+.need-chips.calm .need-chip .need-state{color:#b9d18f}
+.needs-none{margin:6px 0 10px;text-align:center;color:#b9d18f;font-size:calc(12px * var(--manna-text-scale, 1))}
+#roleAssignmentStatus{margin:0 0 8px}
+#roleAssignmentStatus:empty{margin:0}
+.assign-result{
+  display:inline-block;max-width:100%;padding:6px 12px;border-radius:8px;
+  font-size:calc(12px * var(--manna-text-scale, 1));line-height:1.35;border:1px solid #9dbb7477;background:#9dbb7414;color:#d7e7af;
+}
+.assign-result b{font-family:Cinzel,serif;letter-spacing:.02em}
+.assign-result.warn{border-color:#e0a24a77;background:#e0a24a14;color:#ffd08f}
+.assign-result.bad{border-color:#e0584a77;background:#e0584a14;color:#ffb3a3}
+.roles-table{display:grid;gap:5px;text-align:start}
+/* Muster layout: a fixed left rail of tribes plus a detail panel. */
+.muster-layout{display:flex;gap:10px;align-items:stretch;text-align:start}
+.muster-rail{width:224px;flex:none;display:flex;flex-direction:column;gap:4px;max-height:none;overflow:visible;padding-inline-end:2px}
+.muster-rail[hidden]{display:none}
+/* Rail rows can never overlap: small shields, one-line names, flexible middle. */
+.muster-rail .tribe-badge{width:26px;height:30px}
+.rail-item{display:flex;align-items:center;gap:7px;padding:7px 9px;border:1px solid rgba(232,184,74,.18);border-radius:10px;
+  background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(0,0,0,.14));color:inherit;cursor:pointer;text-align:start;font:inherit;min-width:0}
+.rail-item:hover{border-color:rgba(232,184,74,.42);filter:brightness(1.08)}
+.rail-item.sel{border-color:#f2cc6b;background:linear-gradient(180deg,rgba(242,204,107,.13),rgba(0,0,0,.16));box-shadow:0 0 14px rgba(242,204,107,.25)}
+.rail-glyph{display:grid;place-items:center;width:20px;flex:none}
+.rail-glyph svg{width:16px;height:16px;display:block}
+.rail-name{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+.rail-name b{font-size:calc(12.5px * var(--manna-text-scale, 1));color:#f7e8bf;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rail-name i{font-style:normal;font-size:calc(10px * var(--manna-text-scale, 1));color:var(--dim);line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.unrest-bar{display:block;width:100%;height:3px;border-radius:2px;background:rgba(0,0,0,.4);overflow:hidden}
+.unrest-bar u{display:block;height:100%;background:var(--uc,#c99a5a)}
+.rail-tag{flex:none;font-size:calc(10.5px * var(--manna-text-scale, 1));font-weight:700;color:#f2cc6b;min-width:34px;text-align:end}
+.rail-tag.idle{color:#e0a35a}
+.muster-detail{flex:1;min-width:0;display:flex;flex-direction:column;gap:7px}
+/* Narrow screens: the rail becomes a short scrolling list above the detail. */
+@media (max-width:760px){
+  .muster-layout{flex-direction:column}
+  .muster-rail{width:auto;max-height:none}
+  .muster-rail .rail-item{width:100%}
+}
+/* About "All tribes" summary table. */
+.about-all-row{display:grid;grid-template-columns:26px 1.4fr .8fr .6fr 1fr .7fr 1.3fr .5fr;gap:8px;align-items:center;
+ padding:7px 9px;border:1px solid rgba(232,184,74,.16);border-radius:8px;background:rgba(255,255,255,.03);
+ font-size:calc(11.5px * var(--manna-text-scale, 1));color:#e8dcc4;text-align:start;cursor:pointer;margin-bottom:4px}
+.about-all-row:not(.about-all-head):hover{border-color:rgba(232,184,74,.45);background:rgba(232,184,74,.05)}
+.about-all-head{cursor:default;background:none;border-color:transparent;font-family:Cinzel,serif;font-size:calc(9px * var(--manna-text-scale, 1));
+ letter-spacing:.09em;text-transform:uppercase;color:#a8916a;padding:2px 9px 6px}
+.about-all-head span:last-child{text-align:center}
+.about-all-row .all-name b, .about-all-row .all-name{font-weight:700;color:#f7e8bf;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.about-all-row .all-name i{font-style:normal;font-size:calc(9.5px * var(--manna-text-scale, 1));color:#a8916a;margin-left:4px}
+.about-all-row b{font-family:Cinzel,serif;color:#f2cc6b}
+.about-all-row .all-unrest{display:flex;align-items:center;gap:6px}
+.about-all-row .all-unrest .unrest-bar{flex:1}
+.about-all-row .all-work{color:#cbb894;font-size:calc(10.5px * var(--manna-text-scale, 1))}
+.about-all-row .ov-cases{margin:0 auto}
+.about-all-totals{font-size:calc(10.5px * var(--manna-text-scale, 1));color:#cbb894;margin-top:8px}
+.about-all-totals b{color:#f2cc6b;font-family:Cinzel,serif}
+/* Case chip: tribes with discipline cases stand out in the summary. */
+.ov-cases{flex:none;min-width:15px;height:15px;padding:0 3px;border-radius:8px;display:inline-grid;place-items:center;
+ background:rgba(224,88,74,.16);border:1px solid rgba(224,88,74,.5);color:#ffab9e;font-size:calc(9.5px * var(--manna-text-scale, 1));font-weight:700;font-family:Cinzel,serif}
+.ov-row.has-cases{border-color:rgba(224,88,74,.4)}
+.ov-row.has-cases:hover{border-color:rgba(224,88,74,.7)}
+/* Overview rows: two columns of tribes, each with its own header row.
+   Narrow screens compress the cells first, then stack to one column, so the
+   fixed-width role cells never push a row past its column edge. */
+.ov-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:start}
+@media (max-width:840px){
+  .ov-row .ov-cell{min-width:24px}
+  .ov-row .ov-who{width:94px}
+  .ov-row .ov-crews{width:38px}
+  .ov-row .ov-act{width:30px}
+}
+@media (max-width:780px){
+  .ov-list{grid-template-columns:1fr}
+}
+.ov-col{display:flex;flex-direction:column;gap:6px;min-width:0}
+.ov-row{display:flex;align-items:center;gap:7px;padding:4px 7px;border:1px solid rgba(232,184,74,.16);border-radius:10px;
+  background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(0,0,0,.14));cursor:pointer;transition:background .12s,border-color .12s}
+/* Hovering a row lifts its whole card, not just the border. */
+.ov-row:not(.ov-head):hover{border-color:rgba(232,184,74,.5);background:linear-gradient(180deg,rgba(232,184,74,.13),rgba(232,184,74,.05))}
+.ov-row:not(.ov-head):hover .ov-cell{background:rgba(232,184,74,.14)}
+.ov-row.ov-head{cursor:default;background:rgba(0,0,0,.3)}
+.ov-who{display:flex;align-items:center;gap:6px;width:104px;flex:none;min-width:0}
+.ov-who b{font-size:calc(11.5px * var(--manna-text-scale, 1));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ov-who .tribe-badge{width:24px;height:28px}
+.ov-crews{width:42px;flex:none;color:#f2cc6b;font-size:calc(12.5px * var(--manna-text-scale, 1))}
+.ov-crews i{font-style:normal;font-size:calc(10.5px * var(--manna-text-scale, 1));color:var(--dim)}
+.ov-roles{display:flex;gap:4px;flex:1;justify-content:flex-end}
+.ov-cell{min-width:28px;text-align:center;padding:2px 3px;border-radius:6px;background:rgba(0,0,0,.26);font-size:calc(11.5px * var(--manna-text-scale, 1));font-weight:700;color:#f7e8bf}
+.ov-cell.muted{opacity:.4}
+/* Column spotlight: clicking a role's icon in the header highlights that
+   role's cells across every tribe row (both columns of the table). The
+   role is chosen by the data-role on the muster detail container. */
+.ov-row.ov-head .mini-head{cursor:pointer;border-radius:6px;padding:1px 3px}
+.ov-row.ov-head .mini-head:hover{background:rgba(232,184,74,.18)}
+.ov-row.ov-head .mini-head[data-role-head]::after{content:none}
+.ov-list[data-role] .ov-cell{opacity:.35;filter:saturate(.4)}
+.ov-list[data-role] .ov-cell[data-role-cell="watch"].muted{opacity:.2}
+.ov-list[data-role="manna"] .ov-cell[data-role-cell="manna"],
+.ov-list[data-role="water"] .ov-cell[data-role-cell="water"],
+.ov-list[data-role="wood"] .ov-cell[data-role-cell="wood"],
+.ov-list[data-role="stone"] .ov-cell[data-role-cell="stone"],
+.ov-list[data-role="camp"] .ov-cell[data-role-cell="camp"],
+.ov-list[data-role="watch"] .ov-cell[data-role-cell="watch"]{opacity:1;filter:none;background:rgba(232,184,74,.22);box-shadow:0 0 0 1px #e8b84a66}
+.ov-row.ov-head .mini-head[aria-pressed="true"]{background:rgba(232,184,74,.22);box-shadow:0 0 0 1px #e8b84a66}
+.ov-act{width:34px;flex:none;display:flex;justify-content:flex-end}
+/* Tribe census strip and discipline cases inside the muster detail. */
+.tribe-census{display:flex;flex-wrap:wrap;gap:14px;align-items:center;padding:5px 10px;border:1px solid rgba(232,184,74,.14);border-radius:9px;background:rgba(0,0,0,.16);font-size:calc(11.5px * var(--manna-text-scale, 1));color:#cbb894}
+.tribe-census span{display:inline-flex;align-items:center;gap:6px}
+.tribe-census svg{width:15px;height:15px;display:block;opacity:.8}
+.tribe-census b{color:#f2cc6b;font-family:Cinzel,serif;font-size:calc(12px * var(--manna-text-scale, 1))}
+.tribe-census .census-unrest{color:var(--uc,#c99a5a)}
+/* Discipline cases retold as narrative events: a matter before the elders. */
+.trial-event{display:flex;flex-direction:column;gap:8px;padding:12px 14px;border:1px solid rgba(224,88,74,.28);border-radius:12px;
+  background:linear-gradient(180deg,rgba(224,88,74,.07),rgba(0,0,0,.18))}
+/* A settled case: the verdict in gold, the card tap-to-dismiss. */
+.trial-verdict{border-color:rgba(232,184,74,.55);background:linear-gradient(180deg,rgba(232,184,74,.1),rgba(0,0,0,.18));cursor:pointer}
+.trial-verdict:hover{border-color:#e8b84a}
+.trial-verdict:focus-visible{outline:2px solid #ffe097;outline-offset:2px}
+.trial-verdict-line{font-family:Cinzel,serif;font-size:calc(14px * var(--manna-text-scale, 1));color:#f2cc6b;letter-spacing:.03em}
+.trial-dismiss-hint{font-size:calc(10px * var(--manna-text-scale, 1));color:#a8916a;letter-spacing:.06em}
+.trial-event-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.trial-kicker{font-size:calc(10px * var(--manna-text-scale, 1));letter-spacing:.12em;text-transform:uppercase;color:#ffab9e;font-weight:700;font-family:Cinzel,serif}
+.trial-where{font-size:calc(10px * var(--manna-text-scale, 1));letter-spacing:.09em;text-transform:uppercase;color:#a8916a;font-weight:600}
+.trial-person{display:flex;align-items:center;gap:8px;font-size:calc(13px * var(--manna-text-scale, 1));color:#f7e8bf}
+.trial-person .tribe-badge{width:20px;height:23px}
+.trial-person b{font-family:Cinzel,serif;font-size:calc(13.5px * var(--manna-text-scale, 1))}
+.trial-quote{margin:0;padding:9px 13px;border-left:3px solid rgba(224,88,74,.45);border-radius:0 9px 9px 0;background:rgba(0,0,0,.22);
+  font-family:'EB Garamond',Georgia,serif;font-style:italic;font-size:calc(14px * var(--manna-text-scale, 1));line-height:1.5;color:#e8dcc4}
+.trial-ask{font-size:calc(10px * var(--manna-text-scale, 1));letter-spacing:.09em;text-transform:uppercase;color:#cbb894;font-weight:700}
+.trial-responses{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.trial-resp{display:flex;flex-direction:column;gap:3px;align-items:flex-start;text-align:start;padding:8px 10px;border-radius:9px;
+  background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(0,0,0,.14));cursor:pointer;font-family:inherit}
+.trial-resp:hover{filter:brightness(1.2);border-color:rgba(232,184,74,.6)}
+.trial-resp b{font-size:calc(12px * var(--manna-text-scale, 1));font-family:Cinzel,serif;letter-spacing:.02em}
+.trial-resp i{font-style:normal;font-size:calc(11px * var(--manna-text-scale, 1));color:#e8dcc4;opacity:.85}
+.trial-resp em{font-style:normal;font-size:calc(10px * var(--manna-text-scale, 1));color:#cbb894}
+.trial-resp.punish{border-color:#e0584a66;color:#ffab9e}
+.trial-resp.counsel{border-color:#f2cc6b66;color:#f2cc6b}
+.trial-resp.assign{border-color:#c9a45e88;color:#e8d5a8}
+.trial-resp.forgive{border-color:#9dbb7488;color:#c9e0a4}
+@media (max-width:760px){
+  .trial-responses{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .trial-event{padding:10px 12px}
+}
+.crime-btn{padding:3px 8px;font-size:calc(10px * var(--manna-text-scale, 1));border-radius:7px}
+.crime-btn.punish{border-color:#e0584a66;color:#ffab9e}
+.crime-btn.counsel{border-color:#f2cc6b66;color:#f2cc6b}
+.crime-btn.assign{border-color:#c9a45e88;color:#e8d5a8}
+.crime-btn.mercy{border-color:#9dbb7488;color:#c9e0a4}
+/* Cases before the elders inside the tribe detail. */
+.tribe-cases{display:flex;flex-direction:column;gap:8px;margin-top:8px;text-align:start}
+.tribe-cases .raid-label{margin:0 0 2px}
+/* Tribe editor. */
+/* Tribe editor: badge aligned left, spanning the three rows beside it
+   (name, camp, then unrest + copy actions). */
+.tribe-head .tribe-badge{width:58px;height:65px;flex:none;align-self:center}
+.tribe-head{display:flex;align-items:stretch;gap:11px;padding:8px 10px;border:1px solid rgba(232,184,74,.22);border-radius:10px;background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(0,0,0,.16))}
+.tribe-head-body{display:flex;flex-direction:column;justify-content:center;gap:3px;flex:1;min-width:0}
+.tribe-head-name{display:flex;flex-direction:column;min-width:0}
+.tribe-head-name b{font-size:calc(15px * var(--manna-text-scale, 1));color:#f7e8bf}
+.tribe-head-name i{font-style:normal;font-size:calc(11px * var(--manna-text-scale, 1));color:var(--dim)}
+.tribe-head-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.tribe-unrest{flex:none;font-size:calc(10.5px * var(--manna-text-scale, 1));font-weight:700;color:var(--uc,#c99a5a)}
+.tribe-deploy{display:flex;align-items:center;gap:9px;padding:4px 2px}
+.deploy-label{font-size:calc(11.5px * var(--manna-text-scale, 1));color:var(--dim);white-space:nowrap}
+.deploy-label b{color:#f2cc6b}
+.tribe-cells{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;max-width:760px}
+.tribe-cells .unit-cell{min-width:0;padding:9px 6px 8px}
+.head-tribe{font-size:calc(10px * var(--manna-text-scale, 1));letter-spacing:.08em;text-transform:uppercase;color:var(--dim);font-weight:700}
+.role-row{display:flex;align-items:center;gap:8px;padding:6px 9px;border:1px solid rgba(232,184,74,.2);border-radius:10px;background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(0,0,0,.14))}
+.role-row.copy-src{border-color:#f2cc6b88;background:linear-gradient(180deg,rgba(242,204,107,.1),rgba(0,0,0,.14))}
+.role-who{display:flex;align-items:center;gap:8px;width:132px;flex:none}
+.tribe-badge{width:34px;height:38px;flex:none;display:grid;place-items:center;
+  background:linear-gradient(180deg,var(--tc,#c9a45e),color-mix(in srgb,var(--tc,#c9a45e) 55%,#241708));
+  clip-path:polygon(0 0,100% 0,100% 72%,50% 100%,0 72%);
+  filter:saturate(.9);box-shadow:inset 0 0 0 1.5px rgba(255,244,210,.55)}
+.tribe-badge svg{width:66%;height:62%;display:block}
+.tribe-badge .r-ico{display:contents}
+.icon-btn svg{width:20px;height:20px;display:block}
+@media (max-width:560px){
+  .icon-btn svg{width:20px;height:20px}
+}
+.role-name{min-width:0}
+.role-name b{display:block;font-family:Cinzel,serif;font-size:calc(12.5px * var(--manna-text-scale, 1));color:#f7e8bf;letter-spacing:.03em;white-space:nowrap}
+.role-name .unrest-bar{display:block;width:64px;height:5px;border-radius:3px;background:#0007;border:1px solid #ffffff14;overflow:hidden;margin-top:2px}
+.role-name .unrest-bar u{display:block;height:100%;background:var(--uc,#9dbb74);border-radius:3px}
+.unrest-pct{font-size:calc(8.5px * var(--manna-text-scale, 1));color:#a8916a;margin-left:3px}
+.deploy{display:flex;align-items:center;gap:6px;width:118px;flex:none}
+.deploy-pct{flex:none;min-width:32px;text-align:end;font-size:calc(11px * var(--manna-text-scale, 1));color:#f2cc6b;font-weight:700}
+.role-mini{display:flex;gap:5px;flex:1;justify-content:flex-end;flex-wrap:wrap}
+.unit-cell{display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 7px 9px;border:1px solid rgba(232,184,74,.18);border-radius:10px;background:rgba(0,0,0,.24);min-width:62px}
+.unit-cell .u-ico{width:40px;height:40px;display:grid;place-items:center}
+.unit-cell .u-ico svg{width:34px;height:34px;display:block}
+.unit-cell .u-name{font-size:calc(10px * var(--manna-text-scale, 1));letter-spacing:.06em;text-transform:uppercase;color:#cbb894;font-weight:700}
+.unit-cell .u-count{font-size:calc(20px * var(--manna-text-scale, 1));line-height:1;color:#f7e8bf;min-height:20px;font-family:Cinzel,serif}
+.unit-cell .u-btns{display:flex;gap:4px;width:100%}
+.unit-cell.locked{opacity:.6;background:rgba(0,0,0,.32)}
+.unit-cell.locked .u-lock{width:10px;height:10px}
+.unit-cell.locked .u-lock svg{width:10px;height:10px;display:block}
+.unit-cell.locked small{font-size:calc(8.5px * var(--manna-text-scale, 1));color:#a8916a;text-transform:uppercase;letter-spacing:.05em}
+.role-header{border-color:transparent;background:none;padding:0 9px 2px}
+.role-header .head-tribe{font-size:calc(9.5px * var(--manna-text-scale, 1));color:#a8916a;letter-spacing:.06em;text-transform:uppercase}
+.mini-head{display:flex;align-items:center;gap:4px;justify-content:center;min-width:30px;color:#cbb894}
+.mini-head svg{width:14px;height:14px;display:block}
+/* Header icons carry their role's name under the glyph, so columns read
+   at a glance instead of waiting for a tooltip. */
+.ov-row.ov-head .mini-head{flex-direction:column;gap:1px;padding:2px 4px}
+.ov-row.ov-head .mini-head small{font-size:calc(7.5px * var(--manna-text-scale, 1));letter-spacing:.04em;color:#a8916a;text-transform:uppercase}
+.role-actions{flex:none;width:64px;display:flex;justify-content:flex-end;align-items:center}
+.copy-btn{width:30px;height:26px;padding:0;font-size:calc(13px * var(--manna-text-scale, 1));border-radius:7px}
+.copy-btn:hover{border-color:#f2cc6b99;color:#f7e8bf}
+.paste-btn{padding:5px 9px;font-size:calc(10px * var(--manna-text-scale, 1));border-color:#9dbb7488;color:#c9e0a4;font-weight:700}
+.paste-btn:hover{background:rgba(157,187,116,.14)}
+.copy-chip{font-size:calc(9px * var(--manna-text-scale, 1));color:#f2cc6b;letter-spacing:.08em;text-transform:uppercase}
+.role-preview{font-size:calc(10px * var(--manna-text-scale, 1));color:#a8916a;line-height:1.35;margin:5px 0 0;text-align:center}
+@media (max-width:640px){
+  .muster-layout{flex-direction:column}
+  .ov-list{grid-template-columns:1fr}
+  .ov-col + .ov-col .ov-head{display:none}
+  .muster-rail{width:auto;flex-direction:row;flex-wrap:wrap;max-height:none}
+  .rail-item{width:calc(50% - 3px)}
+  .tribe-cells{grid-template-columns:repeat(3,1fr)}
+}
+
+
+.muster-materials{margin:9px 0;padding:9px 11px;border:1px solid #e8b84a44;border-radius:8px;text-align:start;color:#e8dcc4}
+.muster-materials h3{margin:0 0 4px;font:700 13px Cinzel,serif;color:#f2cc6b}
+.muster-materials p{margin:4px 0;font-size:calc(13px * var(--manna-text-scale, 1))}
+.muster-materials label{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:5px 0;font-size:calc(13px * var(--manna-text-scale, 1))}
+.muster-materials select,.camp-build-tribe select{
+  appearance:none;-webkit-appearance:none;
+  padding:6px 30px 6px 12px;background:#2b1d12;color:#f6e9d0;
+  border:1px solid #8d6b39;border-radius:8px;
+  font-family:Cinzel,Georgia,serif;font-size:calc(14px * var(--manna-text-scale, 1));letter-spacing:.02em;cursor:pointer;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6' fill='none' stroke='%23e8b84a' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 9px center;background-size:13px;
+}
+.muster-materials select:hover,.camp-build-tribe select:hover{border-color:#e8b84a}
+.muster-materials select:focus-visible,.camp-build-tribe select:focus-visible{outline:2px solid #f2cc6b;outline-offset:1px}
+.muster-materials select option,.camp-build-tribe select option{background:#2b1d12;color:#f6e9d0}
+.muster-materials label span{color:#cbb894}
+.muster-materials .levy-warning{color:#ffc095}
+.camp-build-tribe{display:flex;align-items:center;gap:8px;margin:2px 0 10px;font-size:calc(13.5px * var(--manna-text-scale, 1));color:#e8dcc4}
+
+.ov-who:has(.ov-levy){flex-wrap:wrap}
+.ov-levy{flex-basis:100%;font-size:calc(9px * var(--manna-text-scale, 1));color:#e0c48a}
+
+#rolesOverlay .roles-sheet{
+  display:flex;
+  flex-direction:column;
+  overflow:hidden;
+  padding:clamp(10px,2dvh,18px) clamp(12px,2vw,22px);
+}
+.roles-sheet > .kicker,.roles-sheet > h2,.roles-footer{flex:none}
+.roles-body{min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.roles-footer .return-divider{margin-top:6px;height:12px}
+.roles-footer .share-row{margin-top:4px}
+#rolesIntro,#roleHint{margin:4px 0;font-size:calc(12px * var(--manna-text-scale, 1));line-height:1.3;text-align:center;color:#a8916a}
+#musterSupplies{margin:5px 0;padding:8px 10px;text-align:center}
+/* Projected stores: two labelled chip rows and one short hint, instead of
+   a dense paragraph. */
+#musterSupplies .supplies-stores{margin:2px 0 6px}
+#musterSupplies .sup-store{font-size:calc(11px * var(--manna-text-scale, 1));padding:4px 10px}
+#musterSupplies .sup-store b{font-size:calc(14px * var(--manna-text-scale, 1));margin-left:3px}
+#musterSupplies .sup-store i{font-style:normal;color:#a8916a;font-size:calc(10px * var(--manna-text-scale, 1));margin-left:3px}
+#musterSupplies .supplies-build{margin:0 0 6px}
+#musterSupplies .supplies-build span{cursor:help}
+#musterSupplies small{display:block;color:#a8916a;font-size:calc(10.5px * var(--manna-text-scale, 1));line-height:1.3}
+#musterSupplies .role-summary{margin:4px 0}
+#musterOverviewTribes > .role-summary{margin:4px 0}
+.roles-body .need-chip{padding:5px 9px;gap:3px}
+.roles-body .need-chip b{font-size:calc(11px * var(--manna-text-scale, 1))}
+.roles-body .need-chip .need-state{font-size:calc(10.5px * var(--manna-text-scale, 1))}
+.roles-body .need-chip button{padding:3px 6px}
+.roles-body .ov-col{gap:4px}
+.roles-body .ov-row{padding:2px 6px}
+.roles-body .ov-who .tribe-badge{width:20px;height:23px}
+.roles-body .ov-who:has(.ov-levy){row-gap:0}
+@media (min-width:820px){
+  .roles-body .need-chips:not(.calm){grid-template-columns:repeat(4,minmax(0,1fr))}
+  .roles-body .need-chips:not(.calm) .need-chip{min-height:74px}
+}
+/* The muster sheet is very wide; keep the needs column book-like instead of
+   letting four cards stretch across the whole sheet. */
+.roles-body[data-muster-view="overview"] .need-chips:not(.calm){max-width:860px}
+
+.muster-tribe-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0}
+.muster-tribe-tabs button[aria-selected="true"]{border-color:#e8b84a;background:linear-gradient(#513a1f,#322315);color:#ffe097}
+#musterDetail [role="tabpanel"][hidden]{display:none}
+
+.deploy-progress{appearance:none;flex:1;min-width:0;height:9px;border:1px solid #ad834455;border-radius:999px;background:#130d08;overflow:hidden}
+.deploy-progress::-webkit-progress-bar{background:#130d08}
+.deploy-progress::-webkit-progress-value{background:linear-gradient(#f2cd75,#c78e30);border-radius:999px}
+.deploy-progress::-moz-progress-bar{background:linear-gradient(#f2cd75,#c78e30);border-radius:999px}
+.u-btns,.levy-stepper{display:flex;align-items:center;justify-content:center;gap:6px}
+#musterDetail .muster-stepper{display:grid;place-items:center;width:32px;max-width:46%;height:30px;flex:none;padding:0;border:1px solid #98713d;border-radius:8px;background:linear-gradient(#533b21,#2b1d12);color:#ffe8ad}
+#musterDetail .muster-stepper svg{width:17px;height:17px}
+#musterDetail .muster-stepper:hover:not(:disabled){background:#694b27;border-color:#f2cc6b}
+#musterDetail .muster-stepper:disabled{background:#23180f;color:#ad9873;border-color:#5c452a;opacity:.55}
+#musterDetail .muster-stepper:focus-visible{outline:2px solid #ffe097;outline-offset:2px}
+.levy-row{display:grid;grid-template-columns:minmax(3rem,.4fr) auto minmax(0,1fr);align-items:center;gap:8px;padding:4px 0;border-bottom:1px solid #e8b84a20;font-size:calc(12px * var(--manna-text-scale, 1))}
+.levy-row output{min-width:2.4rem;text-align:center;color:#ffe097;font-variant-numeric:tabular-nums}
+.levy-row span{color:#d3bc96}
+
+.muster-overview-tabs{flex:none;justify-content:center;margin:4px 0 10px}
+.muster-overview-tabs[hidden],.roles-body > [role="tabpanel"][hidden]{display:none}
+
+/* Morning muster: a non-grid wrapper prevents the two need groups from
+   being squeezed into the columns intended for individual cards. */
+#roleNeeds.need-groups{display:flex;flex-direction:column;gap:12px;width:100%;max-width:1040px;margin:10px auto;align-items:stretch;min-width:0}
+#roleNeeds .need-chips{width:100%;max-width:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:10px;margin:0;align-items:start}
+#roleNeeds .need-chips.calm{grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr))}
+#roleNeeds .need-chip{min-width:0;min-height:0;padding:12px 14px;gap:8px}
+/* Keep the heading separate from the explanation. Translated labels must
+   never consume the whole width and force the status into a letter column. */
+#roleNeeds .need-chip .need-head{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:start;gap:6px 8px;min-width:0}
+#roleNeeds .need-chip .need-state{grid-column:1/-1;display:flex;align-items:flex-start;text-align:start;min-width:0;overflow-wrap:break-word;font-size:calc(13px * var(--manna-text-scale, 1));line-height:1.35}
+#roleNeeds .need-chip .need-state .need-flag{align-self:flex-start;margin-top:3px}
+#roleNeeds .need-chip .need-state .need-copy{min-width:0;flex:1;white-space:normal;overflow-wrap:break-word}
+#roleNeeds .need-chip b{font-size:calc(13px * var(--manna-text-scale, 1));min-width:0;white-space:normal;overflow-wrap:break-word;line-height:1.25}
+#roleNeeds .need-chip .need-note{white-space:normal;overflow-wrap:break-word}
+#roleNeeds .need-chip button{padding:7px 12px;max-width:100%;white-space:normal}
+#roleNeeds .need-chips.calm .need-chip{display:flex;flex-direction:column;align-items:stretch;padding:9px 12px}
+@media(max-width:600px){#roleNeeds .need-chips,#roleNeeds .need-chips.calm{grid-template-columns:minmax(0,1fr)}}
+
+/* Direct crew assignment: one readable table, with a dedicated scroll area
+   on narrow screens rather than shrinking interactive controls. */
+#musterDetail .ov-list{display:block;width:100%;max-width:1200px;margin:auto;overflow-x:auto;padding:2px}
+#musterDetail .ov-col{min-width:850px;gap:4px}
+#musterDetail .ov-row{cursor:default;padding:3px 8px;gap:8px}
+#musterDetail .ov-who{width:118px;flex:none}
+#musterDetail .ov-tribe-button{display:flex;text-align:start;background:transparent;border:1px solid transparent;padding:3px 2px;min-width:0}
+#musterDetail .ov-tribe-button:hover{border-color:#e8b84a88}
+#musterDetail .ov-crews{width:65px}
+#musterDetail .ov-act{width:42px}
+#musterDetail .ov-roles{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;flex:1}
+#musterDetail .ov-row.ov-head .mini-head{width:auto;min-width:0;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center}
+#musterDetail .ov-cell{display:flex;gap:3px;align-items:center;justify-content:center;min-width:0;padding:2px}
+#musterDetail .ov-cell output{min-width:1.2em;text-align:center;font-variant-numeric:tabular-nums;color:#f7e8bf}
+#musterDetail .ov-cell .muster-stepper{width:24px;height:25px;min-width:24px;max-width:none;border-radius:5px}
+#musterDetail .ov-cell .muster-stepper svg{width:13px;height:13px}
+#musterDetail .ov-list[data-role] .ov-cell{opacity:1;filter:none}
+#musterDetail .ov-cell.muted{opacity:.5}
+@media(max-width:760px){#musterDetail .ov-cell .muster-stepper{width:33px;height:34px;min-width:33px}#musterDetail .ov-col{min-width:1050px}}
+
+/* Projected stores report: actual values, forecast, daily needs and choices. */
+#musterSupplies{max-width:1080px;width:100%;margin:10px auto;padding:14px;text-align:start}
+#musterSupplies h3{font-size:calc(15px * var(--manna-text-scale, 1));color:#f2cc6b;margin:8px 0 6px;text-align:start}
+#musterSupplies p{font-size:calc(13px * var(--manna-text-scale, 1));line-height:1.4;color:#cbb894;margin:5px 0 12px}
+.forecast-table-wrap{overflow-x:auto}
+.forecast-table{width:100%;min-width:540px;border-collapse:collapse;font-size:calc(13px * var(--manna-text-scale, 1));line-height:1.35}
+.forecast-table th,.forecast-table td{text-align:end;padding:9px 10px;border-bottom:1px solid #e8b84a22}
+.forecast-table th:first-child,.forecast-table td:last-child,.forecast-table th:last-child{text-align:start}
+.forecast-table thead th{font-size:calc(11px * var(--manna-text-scale, 1));color:#cbb894;font-weight:600}
+.forecast-table tbody th{font-weight:600;color:#f7e8bf}
+.forecast-table td b{color:#f2cc6b;font-size:calc(16px * var(--manna-text-scale, 1))}
+.forecast-incoming,.forecast-status{color:#b9d18f}
+.forecast-short{color:#ffab9e;font-weight:600}
+.forecast-build-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:8px;margin:8px 0}
+.forecast-build{display:flex;flex-direction:column;gap:4px;align-items:center;text-align:center;border:1px solid #e8b84a44;border-radius:8px;padding:10px 8px;background:#0002}
+.forecast-build b{color:#f7e8bf;font-size:calc(13px * var(--manna-text-scale, 1))}
+.forecast-build strong{font-size:calc(24px * var(--manna-text-scale, 1));color:#f2cc6b;line-height:1.2}
+.forecast-build span{font-size:calc(12px * var(--manna-text-scale, 1));color:#cbb894}
+#musterSupplies .forecast-build small{font-size:calc(11px * var(--manna-text-scale, 1));line-height:1.4}
+.forecast-actions{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:8px}
+.forecast-actions button{padding:8px 14px}
+
+/* Collection history: separate from the forecast, independent scales per resource. */
+.collection-header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px}
+.collection-header button,.collection-controls button{padding:8px 12px;border:1px solid #e8b84a55;border-radius:8px;color:#f7e8bf;background:#160e0870;font:inherit;cursor:pointer}
+.collection-controls{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.collection-controls button[aria-pressed="true"]{background:#e8b84a28;border-color:#f2cc6b;color:#f2cc6b}
+.collection-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px}
+.collection-card{--bar:#e7bd65;display:flex;flex-direction:column;min-width:0;border:1px solid #e8b84a44;background:#0002;border-radius:8px;padding:12px}
+.collection-water{--bar:#7fc4e8}.collection-wood{--bar:#c99a5a}.collection-stone{--bar:#b7b7aa}.collection-wool{--bar:#e7dbbf}
+.collection-card-head{display:flex;justify-content:space-between;gap:8px;align-items:baseline;color:#f7e8bf}
+.collection-card-head strong{font-size:calc(22px * var(--manna-text-scale, 1));color:var(--bar);font-variant-numeric:tabular-nums}
+.collection-card small,.collection-axis{font-size:calc(11px * var(--manna-text-scale, 1));color:#cbb894}
+.collection-bars{display:flex;height:88px;gap:2px;align-items:stretch;border-bottom:1px solid #e8b84a66;margin:12px 0 4px;background:repeating-linear-gradient(to top,transparent 0,transparent calc(25% - 1px),#e8b84a16 calc(25% - 1px),#e8b84a16 25%)}
+.collection-chart{position:relative;height:110px;margin:12px 0 4px}
+.collection-chart canvas{width:100%!important;height:100%!important}
+.collection-column{flex:1;min-width:0;display:flex;align-items:flex-end}
+.collection-bar{width:100%;height:var(--height);background:var(--bar);border-radius:2px 2px 0 0;opacity:.9}
+.collection-bar.zero{height:2px;opacity:.7}.collection-bar.missing{height:2px;background:#cbb89450;opacity:.65}
+.collection-axis{display:flex;justify-content:space-between;gap:6px}
+.collection-details{margin-top:12px;color:#f7e8bf}.collection-details summary{cursor:pointer;padding:8px 0}
+#musterSupplies .collection-empty{padding:20px;border:1px dashed #e8b84a55;border-radius:8px;text-align:center}
+@media(max-width:520px){.collection-grid{grid-template-columns:1fr 1fr;gap:6px}.collection-card{padding:8px}.collection-card-head{flex-wrap:wrap;gap:2px}.collection-card-head strong{font-size:calc(18px * var(--manna-text-scale, 1))}.collection-bars{height:64px}.collection-controls{gap:5px}.collection-controls button{padding:7px 9px;font-size:calc(12px * var(--manna-text-scale, 1))}}
+
+/* Collection priority preview shares the forecast’s responsive flow. */
+.muster-priority{margin:14px 0;padding:14px;border:1px solid #d4aa594a;border-radius:10px;background:#120c0780}
+.muster-priority h3{margin-top:0}
+.muster-priority p{margin:8px 0}
+.muster-priority button{min-height:40px}
+.muster-priority button[aria-pressed=true]{color:#ffe5a0;border-color:#e8b84a;background:#74521f66}
+.muster-priority button[data-apply-crew-priority]{color:#241607;background:#e8b84a;border-color:#f4ce78;font-weight:bold}
+.priority-deltas{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.priority-deltas span{padding:5px 8px;border:1px solid #e8b84a3b;border-radius:6px}
+.priority-deltas b{color:#f2cc6b}
+.priority-applied{color:#b6ce8a}
+
+/* Phone/tablet muster: use the existing tribe detail, plus a dedicated
+   all-tribes batch assignment form. Keep the desktop table unchanged. */
+.mobile-muster-picker,.mobile-muster-bulk,.mobile-locked-role{display:none}
+@media(max-width:1000px){
+  #rolesOverlay .roles-body,#rolesOverlay .muster-layout,#rolesOverlay .muster-detail,#musterOverviewTribes{min-width:0;max-width:100%}
+  #rolesOverlay .muster-layout{flex-direction:column}
+  #rolesOverlay #musterRail,#musterDetail .ov-list{display:none}
+  .mobile-muster-picker{display:grid;gap:5px;text-align:start;margin:8px 0 12px;padding:10px;border:1px solid #e8b84a55;border-radius:9px;background:#0002}
+  .mobile-muster-picker label{font-size:calc(13px * var(--manna-text-scale,1));font-weight:700;color:#f2cc6b}
+  .mobile-muster-picker select{width:100%;min-width:0;min-height:44px;padding:8px 10px;border:1px solid #e8b84a66;border-radius:7px;background:#382719;color:#f7e8bf;font:inherit;font-size:calc(16px * var(--manna-text-scale,1));touch-action:manipulation}
+  .mobile-muster-bulk{display:grid;gap:7px;text-align:start;min-width:0}
+  .mobile-muster-bulk h3{font-size:calc(16px * var(--manna-text-scale,1));margin:5px 0;color:#f2cc6b}
+  .mobile-muster-bulk p{font-size:calc(13px * var(--manna-text-scale,1));margin:0 0 4px}
+  .mobile-role-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 8px;align-items:center;border:1px solid #e8b84a44;border-radius:9px;padding:9px;background:#0002}
+  .mobile-role-heading{display:flex;gap:8px;align-items:center;min-width:0;overflow-wrap:anywhere}
+  .mobile-role-heading svg{width:25px;height:25px;flex:none}
+  .mobile-role-heading b{display:block;color:#f7e8bf;font-size:calc(14px * var(--manna-text-scale,1))}
+  .mobile-role-heading small,.mobile-role-availability{display:block;color:#cbb894;font-size:calc(11px * var(--manna-text-scale,1));line-height:1.25}
+  .mobile-role-controls{display:flex;gap:5px;align-items:center}
+  .mobile-role-controls output{min-width:2ch;text-align:center;font-size:calc(18px * var(--manna-text-scale,1));font-weight:700;color:#f2cc6b;font-variant-numeric:tabular-nums}
+  #musterDetail .mobile-role-controls button,#musterDetail .tribe-cells .muster-stepper,#musterDetail .levy-stepper button{width:44px;height:44px;max-width:none;min-width:44px;font-size:22px}
+  .mobile-role-availability{grid-column:1/-1;text-align:end}
+  .mobile-muster-status:empty{display:none}
+  .mobile-muster-status:not(:empty){color:#b6d28c;padding:8px;border:1px solid #9dbb7455;border-radius:7px}
+  #musterDetail .tribe-cells{grid-template-columns:1fr;max-width:none;gap:7px}
+  #musterDetail .unit-cell{display:grid;grid-template-columns:28px minmax(0,1fr) auto auto;align-items:center;gap:6px;padding:8px;text-align:start;min-width:0}
+  #musterDetail .unit-cell .u-ico{width:28px;height:28px}
+  #musterDetail .unit-cell .u-ico svg{width:25px;height:25px}
+  #musterDetail .unit-cell .u-name,.mobile-locked-role{font-size:calc(13px * var(--manna-text-scale,1));letter-spacing:0;text-transform:none;overflow-wrap:anywhere}
+  #musterDetail .unit-cell .u-count{font-size:calc(18px * var(--manna-text-scale,1));text-align:center;min-width:2ch}
+  #musterDetail .unit-cell .u-btns{width:auto;gap:5px;justify-content:flex-end}
+  #musterDetail .unit-cell.locked small{font-size:calc(10px * var(--manna-text-scale,1))}
+  .mobile-locked-role{display:block;color:#cbb894}
+  .tribe-deploy{flex-wrap:wrap}
+  .deploy-label{white-space:normal}
+  .deploy-progress{min-width:40px}
+  .tribe-head-name,.tribe-head-foot{flex-wrap:wrap;min-width:0}
+  .levy-row{grid-template-columns:minmax(0,1fr) auto;gap:5px}
+  .levy-row>span{grid-column:1/-1;text-align:end}
+  #rolesOverlay .muster-overview-tabs{gap:4px}
+  #rolesOverlay .muster-overview-tabs button{min-width:0;flex:1 1 auto;white-space:normal;overflow-wrap:anywhere}
+  /* Every forecast resource / time period becomes a labelled vertical card. */
+  #musterSupplies .forecast-table-wrap{overflow:visible}
+  #musterSupplies .forecast-table{display:block;min-width:0;width:100%}
+  #musterSupplies .forecast-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  #musterSupplies .forecast-table tbody{display:grid;gap:9px}
+  #musterSupplies .forecast-table tr{display:grid;min-width:0;border:1px solid #e8b84a44;border-radius:8px;padding:6px 10px;background:#0002}
+  #musterSupplies .forecast-table tbody th{display:block;padding:7px 0;color:#f2cc6b;text-align:start;font-size:calc(15px * var(--manna-text-scale,1))}
+  #musterSupplies .forecast-table td{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;padding:7px 0;text-align:end;overflow-wrap:anywhere}
+  #musterSupplies .forecast-table td::before{content:attr(data-label);text-align:start;color:#cbb894;font-size:calc(12px * var(--manna-text-scale,1))}
+  #musterSupplies .forecast-table td:last-child{border-bottom:none}
+  #musterSupplies .collection-grid{grid-template-columns:minmax(0,1fr)}
+  #musterSupplies .collection-chart{height:145px;min-width:0}
+  #musterSupplies .collection-controls button,#musterSupplies .forecast-actions button{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+}
+@media(max-width:370px){
+  .mobile-role-row{grid-template-columns:minmax(0,1fr)}
+  .mobile-role-controls{justify-content:flex-end}
+  #musterDetail .unit-cell{grid-template-columns:28px minmax(0,1fr) auto}
+  #musterDetail .unit-cell .u-btns{grid-column:2/-1}
+  #musterDetail .unit-cell.locked small{grid-column:2/-1}
+  .levy-row{grid-template-columns:1fr}
+  .levy-stepper{justify-content:flex-end}
+}
+
+/* The overview summary chips also spotlight the matching mobile row. */
+#musterDetail .ov-list[data-role="manna"] + .mobile-muster-bulk [data-mobile-role="manna"],
+#musterDetail .ov-list[data-role="water"] + .mobile-muster-bulk [data-mobile-role="water"],
+#musterDetail .ov-list[data-role="wood"] + .mobile-muster-bulk [data-mobile-role="wood"],
+#musterDetail .ov-list[data-role="stone"] + .mobile-muster-bulk [data-mobile-role="stone"],
+#musterDetail .ov-list[data-role="camp"] + .mobile-muster-bulk [data-mobile-role="camp"],
+#musterDetail .ov-list[data-role="watch"] + .mobile-muster-bulk [data-mobile-role="watch"]{border-color:#e8b84a;background:#e8b84a19}
+
+/* Battle receipts are separate from ordinary crew deliveries and actual stock. */
+.tribe-battle-collections,.battle-collections-history{margin:12px 0;padding:11px;border:1px solid #e8b84a44;border-radius:9px;background:#0002;text-align:start;min-width:0}
+.tribe-battle-collections h4,.battle-collections-history h3{margin:0 0 6px;color:#f2cc6b;font-family:Cinzel,Georgia,serif;font-size:calc(14px * var(--manna-text-scale,1))}
+.tribe-battle-collections p{font-size:calc(12px * var(--manna-text-scale,1));color:#cbb894;margin:4px 0 8px}
+.tribe-battle-collections small{display:block;margin-top:7px;color:#cbb894}
+.tribe-battle-receipts,.battle-collection-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:7px}
+.tribe-battle-receipts>div,.battle-collection-metrics>div{display:grid;gap:5px;padding:8px;border:1px solid #e8b84a33;border-radius:7px;min-width:0;background:#0002}
+.tribe-battle-receipts b,.battle-collection-metrics span{color:#e8dcc4;font-size:calc(12px * var(--manna-text-scale,1));overflow-wrap:anywhere}
+.tribe-battle-receipts>div b{display:flex;align-items:center;gap:6px}
+.tribe-battle-receipts .dsr-icon{width:18px;height:18px}
+.tribe-battle-receipts span{display:flex;justify-content:space-between;gap:6px;color:#cbb894;font-size:calc(11px * var(--manna-text-scale,1))}
+.tribe-battle-receipts strong,.battle-collection-metrics strong{color:#f2cc6b;font-variant-numeric:tabular-nums}
+.battle-collection-metrics strong{font-size:calc(18px * var(--manna-text-scale,1))}
+@media(max-width:900px){.tribe-battle-receipts,.battle-collection-metrics{grid-template-columns:minmax(0,1fr)}}
+.tribe-battle-stock{color:#f2cc6b!important}
+@media(max-width:900px){.battle-collection-metrics{grid-template-columns:repeat(auto-fit,minmax(min(100%,124px),1fr))}}
+.trial-effects{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.trial-effects span{padding:4px 8px;border:1px solid #e8b84a44;border-radius:6px;font-size:calc(12px * var(--manna-text-scale,1));color:#e8dcc4}
+.trial-effects span.story-up{color:#b7d08c}.trial-effects span.story-down{color:#ffb09c}
+
+/* Resource dashboard: essentials on the first row, building materials on
+   the second. Full resource names plus three independently labelled values. */
+.forecast-resource-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin:10px 0 16px}
+.forecast-resource{grid-column:span 2;display:flex;flex-direction:column;min-width:0;background:linear-gradient(155deg,#3a291b,#21170f);border:1px solid #c8a56a55;border-top:2px solid var(--resource,#e7bd65);border-radius:11px;padding:12px;gap:10px}
+.forecast-resource-manna,.forecast-resource-water{grid-column:span 3}
+.forecast-resource-water{--resource:#7fc4e8}.forecast-resource-wood{--resource:#c99a5a}.forecast-resource-stone{--resource:#b7b7aa}.forecast-resource-wool{--resource:#e7dbbf}
+.forecast-resource.short{border-color:#ce564a;background:linear-gradient(155deg,#42241c,#21170f)}
+.forecast-resource.warn{border-color:#b78b46}
+.forecast-resource h4{display:flex;align-items:center;gap:8px;min-width:0;color:#f9e6bc;font-family:Cinzel,serif;font-size:calc(15px * var(--manna-text-scale,1));margin:0;line-height:1.3;overflow-wrap:break-word}
+.forecast-icon{width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;flex:none}
+.forecast-icon svg{width:100%;height:100%;display:block}
+.forecast-resource h4 .forecast-icon{width:30px;height:30px;padding:4px;background:#120c0780;border:1px solid #d8b67a44;border-radius:6px}
+.forecast-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:0}
+.forecast-metrics>div{display:flex;min-width:0;flex-direction:column;justify-content:space-between;gap:3px;padding:7px;background:#120c075c;border-radius:6px;border:1px solid #d8b67a22}
+.forecast-metrics dt{font-size:calc(10px * var(--manna-text-scale,1));color:#d2bd99;line-height:1.25;white-space:normal;overflow-wrap:break-word}
+.forecast-metrics dd{font-variant-numeric:tabular-nums;font-size:calc(20px * var(--manna-text-scale,1));line-height:1.15;font-weight:700;color:#f2e5c7;margin:0;overflow-wrap:anywhere}
+.forecast-metrics .forecast-incoming dd{color:#b9d18f}
+.forecast-metrics .forecast-dusk{background:#e8b84a12;border-color:#e8b84a55}
+.forecast-metrics .forecast-dusk dd{color:#f2cc6b}
+.forecast-card-status{display:flex;align-items:flex-start;gap:7px;min-width:0;padding:8px 0 0;border-top:1px solid #d8b67a22;margin-top:auto;color:#b9d18f;line-height:1.35}
+.forecast-card-status .need-flag{align-self:flex-start;margin-top:4px}
+.forecast-card-status>div{min-width:0;flex:1}
+.forecast-card-status small{display:block;color:#cbb894;font-size:calc(10.5px * var(--manna-text-scale,1));margin-bottom:3px}
+.forecast-card-status strong{display:block;font-size:calc(12px * var(--manna-text-scale,1));font-weight:500;overflow-wrap:break-word}
+.forecast-resource.short .forecast-card-status{color:#ffb8a8}.forecast-resource.short .need-flag{background:#e0584a;mask:var(--flag-stop) center/contain no-repeat;-webkit-mask:var(--flag-stop) center/contain no-repeat}
+.forecast-resource.warn .forecast-card-status{color:#f2cc6b}.forecast-resource.warn .need-flag{background:#e8b84a;mask:var(--flag-warn) center/contain no-repeat;-webkit-mask:var(--flag-warn) center/contain no-repeat}
+.forecast-card-status .forecast-card-note{margin:4px 0 0}
+.forecast-build b,.collection-card-head b{display:flex;align-items:center;gap:5px;min-width:0;overflow-wrap:break-word}
+.forecast-build b{flex-direction:column;justify-content:center}
+.forecast-build b .forecast-icon{width:30px;height:30px}
+.collection-header button,.muster-priority [data-crew-priority]{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:0;white-space:normal}
+#musterSupplies button:focus-visible,.muster-overview-tabs button:focus-visible{outline:2px solid #ffe097;outline-offset:2px}
+@media(max-width:900px){.forecast-resource-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.forecast-resource,.forecast-resource-manna,.forecast-resource-water{grid-column:span 1}}
+@media(max-width:650px){.forecast-resource-grid{grid-template-columns:minmax(0,1fr)}.forecast-resource{padding:10px}.forecast-resource h4{font-size:calc(14px * var(--manna-text-scale,1))}.forecast-metrics>div{padding:5px}}
+
+/* One role control per column. Scope and output occupy the actual header;
+   selection displays a readable shared explanation below the heading row. */
+#roleSummary{margin:3px 0 7px;justify-content:flex-end}
+#roleSummary .muster-attack-host{display:inline-flex;align-items:center;gap:5px;flex-wrap:wrap;max-width:100%;font-size:calc(10.5px * var(--manna-text-scale,1));background:#e8b84a0b}
+#musterDetail .ov-row.ov-head .role-column-button{flex-direction:column;gap:3px;padding:5px 3px;white-space:normal;line-height:1.15;border:1px solid #e8b84a35;background:#2b1d1266;min-height:53px}
+#musterDetail .role-column-button>i{display:flex;align-items:center;justify-content:center}
+#musterDetail .role-column-button i svg{width:17px;height:17px}
+#musterDetail .role-column-button small{color:#d3bc96;font-size:calc(9px * var(--manna-text-scale,1));white-space:normal;text-align:center;overflow-wrap:break-word}
+#musterDetail .role-column-button b{color:#f2cc6b;text-transform:none;font-size:calc(12px * var(--manna-text-scale,1));font-variant-numeric:tabular-nums;line-height:1.1}
+#musterDetail .ov-row.ov-head .role-column-button[aria-pressed="true"]{border-color:#f2cc6b;background:linear-gradient(#614728,#392818);box-shadow:0 0 0 1px #e8b84a55}
+#musterDetail .role-column-button:focus-visible{outline:2px solid #ffe097;outline-offset:-2px}
+#musterDetail .ov-total-crews{display:flex;flex-direction:column;gap:2px}
+#musterDetail .ov-total-crews b{font-size:calc(12px * var(--manna-text-scale,1));color:#f2cc6b}
+.muster-role-focus{display:flex;align-items:center;gap:7px;min-width:0;border:1px solid #e8b84a38;background:#120c0750;border-radius:7px;color:#d8c8aa;text-align:start;padding:6px 9px;font-size:calc(11px * var(--manna-text-scale,1));line-height:1.35}
+.muster-role-focus b,.muster-role-focus strong{color:#f2cc6b}
+.muster-role-focus small{display:block;color:#cbb894;font-size:calc(10.5px * var(--manna-text-scale,1));margin-top:2px}
+.muster-focus-icon{display:inline-flex;flex:none;width:26px;height:26px}
+.muster-focus-icon svg{width:100%;height:100%;display:block}
+.mobile-role-availability b{color:#f2cc6b}
+@media(max-width:900px){#roleSummary{justify-content:flex-start}}
+
+/* Forecast headings, time states and building materials share the duotone icon family. */
+#musterSupplies .forecast-heading{display:flex;align-items:center;gap:9px;min-width:0;line-height:1.3}
+#musterSupplies .forecast-heading>.forecast-icon{width:30px;height:30px;padding:4px;background:#e8b84a15;border:1px solid #e8b84a44;border-radius:7px}
+.forecast-metrics dt{display:flex;align-items:flex-start;gap:4px}
+.forecast-metrics dt .forecast-icon{width:16px;height:16px}
+.forecast-build b .forecast-icon{width:42px;height:42px;padding:6px;border:1px solid #e8b84a44;border-radius:9px;background:#e8b84a12}
+.forecast-build .forecast-costs{display:flex;justify-content:center;flex-wrap:wrap;gap:5px}
+.forecast-cost-chip{display:inline-flex;align-items:center;gap:4px;border:1px solid #e8b84a33;border-radius:6px;padding:3px 6px}
+.forecast-cost-chip .forecast-icon{width:16px;height:16px}
+.forecast-auto-note{display:flex;align-items:center;gap:7px;padding:10px;border:1px solid #e8b84a44;border-radius:9px;font-size:calc(12px * var(--manna-text-scale,1));color:#d9c6a0;background:#e8b84a0b}
+.forecast-auto-note span:last-child{min-width:0}
+#rolesOverlay button:focus-visible{outline:2px solid #ffe4a0;outline-offset:2px}
+@media(max-width:650px){.forecast-metrics dt{flex-direction:column;gap:3px}.forecast-build b .forecast-icon{width:34px;height:34px}}
+
+/* Larger readable resource badges and explicit status groups. */
+#roleNeeds .need-group-title{display:flex;align-items:center;gap:8px;font-family:Cinzel,serif;font-size:calc(15px * var(--manna-text-scale,1));margin:2px 0 0;color:#f2cc6b}
+#roleNeeds .need-group-title .forecast-icon{width:25px;height:25px}
+#roleNeeds .need-chip .need-icon{width:34px;height:34px;padding:5px;background:#e8b84a14;border:1px solid #e8b84a44;border-radius:8px}
+#roleNeeds .need-chip .need-head{align-items:center}
+#roleNeeds .need-chip b{font-size:calc(14px * var(--manna-text-scale,1))}
+#roleNeeds .need-chip .need-state{padding-top:4px}
+#musterOverviewTabs button{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:0;white-space:normal}
+#musterOverviewTabs button>.forecast-icon{width:20px;height:20px}
+@media(max-width:500px){#musterOverviewTabs button>.forecast-icon{width:16px;height:16px}#musterOverviewTabs button{gap:4px;padding-inline:8px}#roleNeeds .need-chip .need-icon{width:30px;height:30px}}
+
+/* Compact actionable rows; the ready cards fill a balanced wrapping grid. */
+#roleNeeds.need-groups{gap:9px}
+#roleNeeds .need-main{min-width:0;display:grid;gap:5px}
+#roleNeeds .need-main .need-note{display:block;line-height:1.35;margin:0}
+#roleNeeds .need-actions{display:flex;flex-wrap:wrap;align-items:center;gap:7px;min-width:0}
+#roleNeeds .need-actions:empty{display:none}
+#roleNeeds .need-chips:not(.calm){grid-template-columns:minmax(0,1fr)}
+#roleNeeds .need-chips:not(.calm) .need-chip,#roleNeeds .need-chips.calm .need-chip[data-need-card="defend"]{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px 18px;padding:10px 14px}
+#roleNeeds .need-chips:not(.calm) .need-chip .need-head,#roleNeeds .need-chips.calm .need-chip[data-need-card="defend"] .need-head{grid-template-columns:34px minmax(0,1fr);gap:4px 8px}
+#roleNeeds .need-chips:not(.calm) .need-chip .need-state,#roleNeeds .need-chips.calm .need-chip[data-need-card="defend"] .need-state{grid-column:2;padding:0}
+#roleNeeds .need-chips:not(.calm) .need-chip .need-note,#roleNeeds .need-chips.calm .need-chip[data-need-card="defend"] .need-note{padding-inline-start:42px}
+#roleNeeds .need-chips.calm{display:flex;flex-wrap:wrap;align-items:stretch;justify-content:stretch;gap:9px}
+#roleNeeds .need-chips.calm .need-chip{flex:1 1 calc((100% - 20px)/3);min-width:min(100%,210px);padding:10px 12px;justify-content:space-between}
+#roleNeeds .need-chips.calm .need-chip[data-need-card="defend"]{flex-basis:100%}
+#roleNeeds .need-chip .need-actions button{margin:0}
+@media(max-width:650px){
+ #roleNeeds .need-chips.calm .need-chip{flex-basis:100%}
+ #roleNeeds .need-chips:not(.calm) .need-chip,#roleNeeds .need-chips.calm .need-chip[data-need-card="defend"]{grid-template-columns:minmax(0,1fr);gap:8px}
+ #roleNeeds .need-chips:not(.calm) .need-chip .need-note,#roleNeeds .need-chips.calm .need-chip[data-need-card="defend"] .need-note{padding-inline-start:0}
+ #roleNeeds .need-actions button{flex:1 1 auto}
+}
+
+#roleSummary .auto-muster-actions{display:flex;flex-wrap:nowrap;align-items:stretch;gap:6px;margin-inline-end:auto}
+#roleSummary .auto-muster-actions button{display:inline-flex;align-items:center;gap:7px;padding:7px 12px;font-size:calc(12px * var(--manna-text-scale,1));white-space:normal;text-align:start}
+#roleSummary [data-auto-muster="assign"]{border-color:#d7ac53;background:linear-gradient(#604824,#372715);color:#ffe3a1;font-weight:700}
+#roleSummary .auto-muster-notice{flex:1 0 100%;margin:0;padding:5px 8px;color:#e8d9b9;border-inline-start:2px solid #d7ac53;text-align:start;font-size:calc(11px * var(--manna-text-scale,1))}
+@media(max-width:600px){#roleSummary .auto-muster-actions{width:100%}#roleSummary .auto-muster-actions button{flex:1;justify-content:center}}
+
+/* Voluntary relocation is an explicit choice with feedback in the same card. */
+.muster-move-confirm{display:grid;gap:7px;min-width:0;padding:9px;border:1px solid #d7a96c;border-radius:8px;background:#5a352155;color:#f5dfb4}
+.muster-move-confirm p{margin:0;line-height:1.4;overflow-wrap:anywhere}
+.muster-resource-actions .muster-move-confirm{flex:1 1 100%}
+.muster-move-buttons{display:flex;flex-wrap:wrap;gap:6px}
+.muster-move-buttons button{flex:1 1 105px;min-height:44px}
+#roleNeeds #musterMoveNotice{padding:10px;margin:0 0 10px;border:1px solid #d7a96c;border-radius:8px;color:#ffe0ad;background:#55402070;text-align:start;overflow-wrap:anywhere}
+
+/* Advice and overview actions share a single inset toolbar; no extra row on
+   wide screens. On narrow displays advice spans the bar above the controls. */
+.muster-toolbar{display:grid;grid-template-columns:minmax(0,auto) minmax(0,1fr) minmax(0,auto);gap:7px;align-items:center;margin:0 0 8px;padding:5px 7px;min-width:0;border:1px solid #e8b84a59;border-radius:9px;background:linear-gradient(180deg,#f2cc6b14,#0003)}
+.muster-toolbar:has(>#musterBanner[hidden]):has(>#roleSummary[hidden]){display:none}
+.muster-toolbar #musterBanner{grid-column:2;grid-row:1;min-width:0;margin:0;padding:3px 5px;border:0;border-radius:0;background:none;overflow-wrap:anywhere}
+.muster-toolbar #roleSummary:not([hidden]){display:contents}
+.muster-toolbar #roleSummary .auto-muster-actions{grid-column:1;grid-row:1;min-width:0;margin:0;max-width:100%;gap:7px}
+.muster-toolbar #roleSummary .auto-muster-actions button{min-height:44px;min-width:0;padding:5px 9px;justify-content:center;overflow-wrap:anywhere;text-align:center;line-height:1.2}
+.muster-toolbar #roleSummary [data-auto-muster="undo"]{flex:0 0 44px;width:44px;min-width:44px;padding:0}
+.muster-toolbar #roleSummary [data-auto-muster="undo"] .sum-icon,.muster-toolbar #roleSummary [data-auto-muster="undo"] svg{width:22px;height:22px}
+html[dir="rtl"] #roleSummary [data-auto-muster="undo"] svg{transform:scaleX(-1)}
+@media(max-width:500px){
+ .muster-toolbar #roleSummary [data-auto-muster="assign"] .sum-icon{display:none}
+ .muster-toolbar #roleSummary [data-auto-muster="assign"]{padding-inline:5px}
+}
+.muster-toolbar #roleSummary .muster-attack-host{grid-column:3;grid-row:1;margin:0;justify-content:center;align-self:center;min-height:36px;max-width:100%;padding:5px 9px;overflow-wrap:anywhere}
+.muster-toolbar #roleSummary .auto-muster-notice{grid-row:2;grid-column:1/-1}
+.muster-toolbar:has(>#roleSummary[hidden]) #musterBanner{grid-column:1/-1}
+@media(max-width:800px){
+ .muster-toolbar{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:7px}
+ .muster-toolbar #musterBanner{grid-column:1/-1;grid-row:1}
+ .muster-toolbar #roleSummary .auto-muster-actions{grid-column:1;grid-row:2;width:100%}
+ .muster-toolbar #roleSummary .muster-attack-host{grid-column:2;grid-row:2;text-align:center}
+ .muster-toolbar #roleSummary .auto-muster-notice{grid-row:3}
+ .muster-toolbar:has(>#musterBanner[hidden]) #roleSummary .auto-muster-actions,
+ .muster-toolbar:has(>#musterBanner[hidden]) #roleSummary .muster-attack-host{grid-row:1}
+ .muster-toolbar:has(>#musterBanner[hidden]) #roleSummary .auto-muster-notice{grid-row:2}
+}

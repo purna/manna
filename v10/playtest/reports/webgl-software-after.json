@@ -1,0 +1,222 @@
+{
+  "loadMs": 26844,
+  "rows": [
+    {
+      "label": "desktop",
+      "low": false,
+      "viewport": [
+        1280,
+        900
+      ],
+      "dpr": 1,
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver)",
+      "medianMs": 20.800000071525574,
+      "p90Ms": 3249.100000023842,
+      "calls": 2161,
+      "triangles": 1233876,
+      "geometries": 386,
+      "textures": 3,
+      "contextLost": false,
+      "groundMeshes": 9,
+      "points": [
+        {
+          "x": 60.70299801956202,
+          "y": 75.94276071136392
+        },
+        {
+          "x": 71.7999870989679,
+          "y": 75.79998709896795
+        },
+        {
+          "x": 84.26383456655394,
+          "y": 77.02407187475214
+        },
+        {
+          "x": 72.33064063902624,
+          "y": 80.82654571574702
+        }
+      ]
+    },
+    {
+      "label": "desktop",
+      "low": true,
+      "viewport": [
+        1280,
+        900
+      ],
+      "dpr": 1,
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver)",
+      "medianMs": 10.700000047683716,
+      "p90Ms": 16.600000023841858,
+      "calls": 1990,
+      "triangles": 841784,
+      "geometries": 401,
+      "textures": 26,
+      "contextLost": false,
+      "groundMeshes": 9,
+      "points": [
+        {
+          "x": 60.70299801956202,
+          "y": 75.94276071136392
+        },
+        {
+          "x": 71.7999870989679,
+          "y": 75.79998709896795
+        },
+        {
+          "x": 84.26383456655394,
+          "y": 77.02407187475214
+        },
+        {
+          "x": 72.33064063902624,
+          "y": 80.82654571574702
+        }
+      ]
+    },
+    {
+      "label": "phone-sized",
+      "low": false,
+      "viewport": [
+        390,
+        844
+      ],
+      "dpr": 1,
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver)",
+      "medianMs": 12.200000047683716,
+      "p90Ms": 12.700000047683716,
+      "calls": 525,
+      "triangles": 1317338,
+      "geometries": 401,
+      "textures": 27,
+      "contextLost": false,
+      "groundMeshes": 9,
+      "points": [
+        {
+          "x": 63.56415356903217,
+          "y": 71.21599441694991
+        },
+        {
+          "x": 71.7999870989679,
+          "y": 75.79998709896795
+        },
+        {
+          "x": 80.86985640350098,
+          "y": 81.21801555558332
+        },
+        {
+          "x": 74.22060097695885,
+          "y": 79.68133731612598
+        }
+      ]
+    },
+    {
+      "label": "phone-sized",
+      "low": true,
+      "viewport": [
+        390,
+        844
+      ],
+      "dpr": 1,
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver)",
+      "medianMs": 8.399999976158142,
+      "p90Ms": 8.700000047683716,
+      "calls": 526,
+      "triangles": 458468,
+      "geometries": 401,
+      "textures": 26,
+      "contextLost": false,
+      "groundMeshes": 9,
+      "points": [
+        {
+          "x": 63.56415356903217,
+          "y": 71.21599441694991
+        },
+        {
+          "x": 71.7999870989679,
+          "y": 75.79998709896795
+        },
+        {
+          "x": 80.86985640350098,
+          "y": 81.21801555558332
+        },
+        {
+          "x": 74.22060097695885,
+          "y": 79.68133731612598
+        }
+      ]
+    },
+    {
+      "label": "landscape-phone-sized",
+      "low": false,
+      "viewport": [
+        844,
+        390
+      ],
+      "dpr": 1,
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver)",
+      "medianMs": 17.100000023841858,
+      "p90Ms": 17.899999976158142,
+      "calls": 2386,
+      "triangles": 1760400,
+      "geometries": 432,
+      "textures": 42,
+      "contextLost": false,
+      "groundMeshes": 9,
+      "points": [
+        {
+          "x": 58.023884566831356,
+          "y": 79.12669654738565
+        },
+        {
+          "x": 71.7999870989679,
+          "y": 75.79998709896795
+        },
+        {
+          "x": 87.19535921093016,
+          "y": 74.09254723037593
+        },
+        {
+          "x": 71.1170111515311,
+          "y": 81.95813594375285
+        }
+      ]
+    },
+    {
+      "label": "landscape-phone-sized",
+      "low": true,
+      "viewport": [
+        844,
+        390
+      ],
+      "dpr": 1,
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver)",
+      "medianMs": 16.200000047683716,
+      "p90Ms": 11201.900000095367,
+      "calls": 2390,
+      "triangles": 901536,
+      "geometries": 432,
+      "textures": 41,
+      "contextLost": false,
+      "groundMeshes": 9,
+      "points": [
+        {
+          "x": 58.023884566831356,
+          "y": 79.12669654738565
+        },
+        {
+          "x": 71.7999870989679,
+          "y": 75.79998709896795
+        },
+        {
+          "x": 87.19535921093016,
+          "y": 74.09254723037593
+        },
+        {
+          "x": 71.1170111515311,
+          "y": 81.95813594375285
+        }
+      ]
+    }
+  ],
+  "errors": []
+}

@@ -24,7 +24,13 @@
     "test:text": "node scripts/test-text-qa.mjs",
     "review:ledger": "npm run review:dialogues && node scripts/build-v8-review-ledger.mjs",
     "build:facebook": "npm run build && node scripts/build-facebook-game.mjs",
-    "test:facebook": "node --test integrations/facebook/instant-platform.test.mjs"
+    "test:facebook": "node --test integrations/facebook/instant-platform.test.mjs",
+    "dev:beta": "vite v10 --port 5510 --strictPort",
+    "test:beta": "node --test v10/tests/*.test.mjs",
+    "test:beta:campaign": "node v10/tests/campaign-fast-forward.cjs",
+    "build:beta": "node scripts/build-pages.mjs --preview-v10 && node scripts/build-chrome-extension.mjs --preview-v10 && node scripts/build-facebook-game.mjs --preview-v10",
+    "test:beta:packages": "node scripts/test-pages-entry.mjs --preview-v10 && node scripts/test-chrome-extension.mjs --preview-v10 && MANNA_PREVIEW_V10=1 node --test integrations/facebook/instant-platform.test.mjs",
+    "preview:beta": "python3 -m http.server 5510 --bind 127.0.0.1 --directory v10/release-preview/dist"
   },
   "dependencies": {
     "react": "^18.2.0",

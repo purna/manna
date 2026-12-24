@@ -1,0 +1,3 @@
+Tap route 1 { x: 74.09807592386721, y: 76.99999957245373 }
+Gestures { pan: true, pinch: true, noTap: true }
+Four languages, three viewport sizes, gesture and controller checks passed. Page errors []

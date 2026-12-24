@@ -1,0 +1,44 @@
+v9 save fixture b052b5608e12 101 17
+Accepted update f1e0e114d3e7 [ 'holy-week-test-keep', 'manna-iso-f1e0e114d3e7' ]
+Loaded v9 save in v10 {
+  day: 101,
+  wood: 17,
+  stone: 9,
+  water: 42,
+  observances: {},
+  mode: 'playing'
+}
+Corruption recovery { slot: 'backup', wood: 17, reject: true }
+Offline direct entry {
+  language: 'en',
+  manifest: './game.html?lang=en',
+  locale: true,
+  law: true,
+  save: 101,
+  events: true
+}
+Offline direct entry {
+  language: 'es',
+  manifest: './game.html?lang=es',
+  locale: true,
+  law: true,
+  save: 101,
+  events: true
+}
+Offline direct entry {
+  language: 'he',
+  manifest: './game.html?lang=he',
+  locale: true,
+  law: true,
+  save: 101,
+  events: true
+}
+Offline direct entry {
+  language: 'ar',
+  manifest: './game.html?lang=ar',
+  locale: true,
+  law: true,
+  save: 101,
+  events: true
+}
+Page errors []

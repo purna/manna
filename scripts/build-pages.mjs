@@ -5,8 +5,9 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const preview = process.argv.includes('--preview-v9');
-const version = preview ? 'v9' : JSON.parse(readFileSync(path.join(root, 'scripts/game-version.json'), 'utf8')).version;
+const previewVersion = process.argv.includes('--preview-v10') ? 'v10' : process.argv.includes('--preview-v9') ? 'v9' : null;
+const preview = Boolean(previewVersion);
+const version = previewVersion || JSON.parse(readFileSync(path.join(root, 'scripts/game-version.json'), 'utf8')).version;
 if (!/^v\d+$/.test(version)) throw new Error('Invalid project version');
 const game = path.join(root, version);
 const release = JSON.parse(readFileSync(path.join(preview?game:root,'package.json'),'utf8')).version;
@@ -15,7 +16,7 @@ const sourceRelease = JSON.parse(readFileSync(path.join(game,'package.json'),'ut
 if (release !== runtimeRelease || release !== sourceRelease) throw Error('Release versions disagree: '+[release,runtimeRelease,sourceRelease].join(', '));
 const vite = path.join(root, 'node_modules', '.bin', process.platform === 'win32' ? 'vite.cmd' : 'vite');
 const pages = ['index.html','en.html','es.html','he.html','ar.html'];
-const versionOwnLanding = version === 'v9';
+const versionOwnLanding = ['v9','v10'].includes(version);
 const sourceHtml = file => readFileSync(path.join(versionOwnLanding?game:root, versionOwnLanding&&file==='index.html'?'landing.html':file), 'utf8');
 const localPaths = html => html.replaceAll(version+'/', '');
 

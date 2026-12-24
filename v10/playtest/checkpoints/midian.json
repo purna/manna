@@ -1,0 +1,1496 @@
+{
+  "v": 4,
+  "grid9": true,
+  "geo2": true,
+  "chronologicalStations": true,
+  "windowGX": 3,
+  "windowGZ": 3,
+  "gridSeen": [
+    "3,3",
+    "3,4",
+    "3,5",
+    "4,3",
+    "4,4",
+    "4,5",
+    "5,3",
+    "5,4",
+    "5,5"
+  ],
+  "worldSeed": 20261115,
+  "worldN": 144,
+  "day": 3340,
+  "hour": 13,
+  "stationIndex": 5,
+  "camp": {
+    "x": 94.1015766879483,
+    "y": 85.36219212378057
+  },
+  "tribeStats": {
+    "Reuben": {
+      "population": 46500,
+      "livestock": 23,
+      "silver": 58,
+      "unrest": 0,
+      "health": 98,
+      "lastRebellion": 0
+    },
+    "Simeon": {
+      "population": 59300,
+      "livestock": 30,
+      "silver": 66,
+      "unrest": 0,
+      "health": 98,
+      "lastRebellion": 0
+    },
+    "Levi": {
+      "population": 22000,
+      "livestock": 11,
+      "silver": 24,
+      "unrest": 0,
+      "health": 98,
+      "lastRebellion": 0
+    },
+    "Judah": {
+      "population": 74600,
+      "livestock": 37,
+      "silver": 92,
+      "unrest": 0,
+      "health": 98,
+      "lastRebellion": 0
+    },
+    "Dan": {
+      "population": 62700,
+      "livestock": 31,
+      "silver": 74,
+      "unrest": 0,
+      "health": 98,
+      "lastRebellion": 0
+    },
+    "Naphtali": {
+      "population": 53400,
+      "livestock": 27,
+      "silver": 68,
+      "unrest": 0,
+      "health": 98,
+      "lastRebellion": 0
+    },
+    "Gad": {
+      "population": 45650,
+      "livestock": 23,
+      "silver": 52,
+      "unrest": 0,
+      "health": 98,
+      "lastRebellion": 0
+    },
+    "Asher": {
+      "population": 41500,
+      "livestock": 21,
+      "silver": 44,
+      "unrest": 0,
+      "health": 98,
+      "lastRebellion": 0
+    },
+    "Issachar": {
+      "population": 54400,
+      "livestock": 27,
+      "silver": 62,
+      "unrest": 0,
+      "health": 98,
+      "lastRebellion": 0
+    },
+    "Zebulun": {
+      "population": 57400,
+      "livestock": 29,
+      "silver": 70,
+      "unrest": 0,
+      "health": 98,
+      "lastRebellion": 0
+    },
+    "Joseph": {
+      "population": 72700,
+      "livestock": 36,
+      "silver": 88,
+      "unrest": 0,
+      "health": 98,
+      "lastRebellion": 0
+    },
+    "Benjamin": {
+      "population": 35400,
+      "livestock": 18,
+      "silver": 40,
+      "unrest": 0,
+      "health": 98,
+      "lastRebellion": 0
+    }
+  },
+  "events": {
+    "rock": true,
+    "law": true,
+    "calf": true,
+    "jordan": false
+  },
+  "story": {
+    "version": 1,
+    "pendingId": null,
+    "phase": "idle",
+    "completed": {
+      "exodus-passover": {
+        "source": "choice",
+        "choiceId": "support",
+        "day": 1,
+        "effects": {
+          "morale": 0,
+          "health": 0,
+          "faith": 0
+        },
+        "acknowledged": true
+      },
+      "red-sea": {
+        "source": "choice",
+        "choiceId": "comfort-first",
+        "day": 2,
+        "effects": {
+          "morale": 0,
+          "health": -2,
+          "faith": 0
+        },
+        "acknowledged": true
+      },
+      "marah": {
+        "source": "choice",
+        "choiceId": "hear-first",
+        "day": 3,
+        "effects": {
+          "morale": 0,
+          "health": -2,
+          "faith": 0
+        },
+        "acknowledged": true
+      },
+      "elim": {
+        "source": "choice",
+        "choiceId": "equal-share",
+        "day": 4,
+        "effects": {
+          "morale": 0,
+          "health": -2,
+          "faith": 0
+        },
+        "acknowledged": true
+      },
+      "manna": {
+        "source": "choice",
+        "choiceId": "family-tallies",
+        "day": 8,
+        "effects": {
+          "morale": 0,
+          "health": -2,
+          "faith": 0
+        },
+        "acknowledged": true
+      },
+      "sabbath-manna": {
+        "source": "choice",
+        "choiceId": "support",
+        "day": 9,
+        "effects": {
+          "morale": 0,
+          "health": 0,
+          "faith": 0
+        },
+        "acknowledged": true
+      },
+      "rephidim-rock": {
+        "source": "choice",
+        "choiceId": "fair-water-queues",
+        "day": 11,
+        "effects": {
+          "morale": 0,
+          "health": -2,
+          "faith": 0,
+          "water": 66,
+          "hydration": 0
+        },
+        "acknowledged": true
+      },
+      "amalek": {
+        "source": "choice",
+        "choiceId": "comfort-camp",
+        "day": 12,
+        "effects": {
+          "morale": 0,
+          "health": -2,
+          "faith": 0
+        },
+        "acknowledged": true
+      },
+      "jethro": {
+        "source": "choice",
+        "choiceId": "delegate-immediately",
+        "day": 14,
+        "effects": {
+          "morale": 0,
+          "health": -3,
+          "faith": 0
+        },
+        "acknowledged": true
+      },
+      "sinai-arrival": {
+        "source": "choice",
+        "choiceId": "shared-preparation",
+        "day": 15,
+        "effects": {
+          "morale": 0,
+          "health": -2,
+          "faith": 0
+        },
+        "acknowledged": true
+      },
+      "commandments": {
+        "source": "choice",
+        "choiceId": "support",
+        "day": 16,
+        "effects": {
+          "morale": 0,
+          "health": 0,
+          "faith": 0
+        },
+        "acknowledged": true
+      },
+      "covenant": {
+        "source": "choice",
+        "choiceId": "support",
+        "day": 17,
+        "effects": {
+          "morale": 0,
+          "health": 0,
+          "faith": 0
+        },
+        "acknowledged": true
+      },
+      "first-tablets": {
+        "source": "choice",
+        "choiceId": "evening-reassurance",
+        "day": 18,
+        "effects": {
+          "morale": 0,
+          "health": -2,
+          "faith": 0
+        },
+        "acknowledged": true
+      },
+      "golden-calf": {
+        "source": "choice",
+        "choiceId": "support",
+        "day": 24,
+        "effects": {
+          "morale": 0,
+          "health": 0,
+          "faith": 0
+        },
+        "acknowledged": true
+      },
+      "broken-tablets": {
+        "source": "choice",
+        "choiceId": "support",
+        "day": 25,
+        "effects": {
+          "morale": 0,
+          "health": 0,
+          "faith": 0
+        },
+        "acknowledged": true
+      },
+      "intercession": {
+        "source": "choice",
+        "choiceId": "support",
+        "day": 26,
+        "effects": {
+          "morale": 0,
+          "health": 0,
+          "faith": 0
+        },
+        "acknowledged": true
+      },
+      "second-tablets": {
+        "source": "choice",
+        "choiceId": "support",
+        "day": 31,
+        "effects": {
+          "morale": 0,
+          "health": 0,
+          "faith": 0
+        },
+        "acknowledged": true
+      },
+      "radiant-face": {
+        "source": "choice",
+        "choiceId": "gather-with-elders",
+        "day": 32,
+        "effects": {
+          "morale": 0,
+          "health": -2,
+          "faith": 0
+        },
+        "acknowledged": true
+      },
+      "tabernacle-instructions": {
+        "source": "choice",
+        "choiceId": "volunteer-assembly",
+        "day": 36,
+        "effects": {
+          "morale": 0,
+          "health": -2,
+          "faith": 0
+        },
+        "acknowledged": true
+      },
+      "freewill-offerings": {
+        "source": "choice",
+        "choiceId": "communal-tally",
+        "day": 38,
+        "effects": {
+          "morale": 0,
+          "health": -2,
+          "faith": 0
+        },
+        "acknowledged": true
+      },
+      "craftsmen": {
+        "source": "choice",
+        "choiceId": "concentrated-work",
+        "day": 43,
+        "effects": {
+          "morale": 0,
+          "health": -3,
+          "faith": 0
+        },
+        "acknowledged": true
+      },
+      "ark": {
+        "source": "choice",
+        "choiceId": "support",
+        "day": 57,
+        "effects": {
+          "morale": 0,
+          "health": 0,
+          "faith": 0
+        },
+        "acknowledged": true
+      },
+      "tabernacle-raised": {
+        "source": "choice",
+        "choiceId": "shared-thanksgiving",
+        "day": 85,
+        "effects": {
+          "morale": 0,
+          "health": -2,
+          "faith": 0
+        },
+        "acknowledged": true
+      },
+      "priesthood": {
+        "source": "choice",
+        "choiceId": "support",
+        "day": 86,
+        "effects": {
+          "morale": 0,
+          "health": 0,
+          "faith": 0
+        },
+        "acknowledged": true
+      },
+      "nadab-abihu": {
+        "source": "choice",
+        "choiceId": "support",
+        "day": 87,
+        "effects": {
+          "morale": 0,
+          "health": 2,
+          "faith": 0
+        },
+        "acknowledged": true
+      },
+      "second-passover": {
+        "source": "choice",
+        "choiceId": "support",
+        "day": 88,
+        "effects": {
+          "morale": 0,
+          "health": 0,
+          "faith": 0
+        },
+        "acknowledged": true
+      },
+      "first-census": {
+        "source": "choice",
+        "choiceId": "household-visits",
+        "day": 92,
+        "effects": {
+          "morale": 0,
+          "health": -2,
+          "faith": 0
+        },
+        "acknowledged": true
+      },
+      "cloud-departs": {
+        "source": "choice",
+        "choiceId": "shared-checks",
+        "day": 94,
+        "effects": {
+          "morale": 0,
+          "health": -2,
+          "faith": 0
+        },
+        "acknowledged": true
+      },
+      "taberah": {
+        "source": "choice",
+        "choiceId": "support",
+        "day": 99,
+        "effects": {
+          "morale": 0,
+          "health": 0,
+          "faith": 0
+        },
+        "acknowledged": true
+      },
+      "meat-demand": {
+        "source": "choice",
+        "choiceId": "support",
+        "day": 100,
+        "effects": {
+          "morale": 0,
+          "health": 0,
+          "faith": 0
+        },
+        "acknowledged": true
+      },
+      "seventy-elders": {
+        "source": "choice",
+        "choiceId": "shared-listening",
+        "day": 101,
+        "effects": {
+          "morale": 0,
+          "health": -2,
+          "faith": 0
+        },
+        "acknowledged": true
+      },
+      "quail-plague": {
+        "source": "choice",
+        "choiceId": "support",
+        "day": 102,
+        "effects": {
+          "morale": 0,
+          "health": 5,
+          "faith": 0
+        },
+        "acknowledged": true
+      },
+      "miriam-aaron": {
+        "source": "choice",
+        "choiceId": "support",
+        "day": 106,
+        "effects": {
+          "morale": 0,
+          "health": 2,
+          "faith": 0
+        },
+        "acknowledged": true
+      },
+      "twelve-spies": {
+        "source": "choice",
+        "choiceId": "support",
+        "day": 113,
+        "effects": {
+          "morale": 0,
+          "health": 0,
+          "faith": 0
+        },
+        "acknowledged": true
+      },
+      "spies-report": {
+        "source": "choice",
+        "choiceId": "support",
+        "day": 114,
+        "effects": {
+          "morale": 0,
+          "health": 0,
+          "faith": 0
+        },
+        "acknowledged": true
+      },
+      "forty-years": {
+        "source": "choice",
+        "choiceId": "family-gatherings",
+        "day": 115,
+        "effects": {
+          "morale": 0,
+          "health": -3,
+          "faith": 0
+        },
+        "acknowledged": true
+      },
+      "failed-invasion": {
+        "source": "choice",
+        "choiceId": "support",
+        "day": 116,
+        "effects": {
+          "morale": 0,
+          "health": 5,
+          "faith": 0
+        },
+        "acknowledged": true
+      },
+      "korah-challenge": {
+        "source": "choice",
+        "choiceId": "support",
+        "day": 792,
+        "effects": {
+          "morale": 0,
+          "health": 0,
+          "faith": 0
+        },
+        "acknowledged": true
+      },
+      "ground-opens": {
+        "source": "choice",
+        "choiceId": "support",
+        "day": 793,
+        "effects": {
+          "morale": 0,
+          "health": 0,
+          "faith": 0
+        },
+        "acknowledged": true
+      },
+      "aaron-intercedes": {
+        "source": "choice",
+        "choiceId": "support",
+        "day": 794,
+        "effects": {
+          "morale": 0,
+          "health": 6,
+          "faith": 0
+        },
+        "acknowledged": true
+      },
+      "budding-staff": {
+        "source": "choice",
+        "choiceId": "support",
+        "day": 795,
+        "effects": {
+          "morale": 0,
+          "health": 0,
+          "faith": 0
+        },
+        "acknowledged": true
+      },
+      "miriam-death": {
+        "source": "choice",
+        "choiceId": "communal-remembrance",
+        "day": 3277,
+        "effects": {
+          "morale": 0,
+          "health": -2,
+          "faith": 0
+        },
+        "acknowledged": true
+      },
+      "meribah-rock": {
+        "source": "choice",
+        "choiceId": "support",
+        "day": 3279,
+        "effects": {
+          "morale": 0,
+          "health": 4,
+          "faith": 0
+        },
+        "acknowledged": true
+      },
+      "edom-refusal": {
+        "source": "choice",
+        "choiceId": "explain-detour",
+        "day": 3291,
+        "effects": {
+          "morale": 0,
+          "health": -2,
+          "faith": 0
+        },
+        "acknowledged": true
+      },
+      "aaron-death": {
+        "source": "choice",
+        "choiceId": "support",
+        "day": 3305,
+        "effects": {
+          "morale": 0,
+          "health": 2,
+          "faith": 0
+        },
+        "acknowledged": true
+      },
+      "arad": {
+        "source": "choice",
+        "choiceId": "support",
+        "day": 3312,
+        "effects": {
+          "morale": 0,
+          "health": 5,
+          "faith": 0
+        },
+        "acknowledged": true
+      },
+      "bronze-serpent": {
+        "source": "choice",
+        "choiceId": "support",
+        "day": 3314,
+        "effects": {
+          "morale": 0,
+          "health": 8,
+          "faith": 0
+        },
+        "acknowledged": true
+      },
+      "beer-well": {
+        "source": "choice",
+        "choiceId": "share-evenly",
+        "day": 3316,
+        "effects": {
+          "morale": 0,
+          "health": -2,
+          "faith": 0
+        },
+        "acknowledged": true
+      },
+      "sihon": {
+        "source": "choice",
+        "choiceId": "support",
+        "day": 3319,
+        "effects": {
+          "morale": 0,
+          "health": 2,
+          "faith": 0
+        },
+        "acknowledged": true
+      },
+      "og": {
+        "source": "choice",
+        "choiceId": "support",
+        "day": 3321,
+        "effects": {
+          "morale": 0,
+          "health": 4,
+          "faith": 0
+        },
+        "acknowledged": true
+      },
+      "balaam-donkey": {
+        "source": "choice",
+        "choiceId": "support",
+        "day": 3326,
+        "effects": {
+          "morale": 0,
+          "health": 0,
+          "faith": 0
+        },
+        "acknowledged": true
+      },
+      "balaam-blessing": {
+        "source": "choice",
+        "choiceId": "support",
+        "day": 3328,
+        "effects": {
+          "morale": 0,
+          "health": 0,
+          "faith": 0
+        },
+        "acknowledged": true
+      },
+      "baal-peor": {
+        "source": "choice",
+        "choiceId": "support",
+        "day": 3330,
+        "effects": {
+          "morale": 0,
+          "health": 0,
+          "faith": 0
+        },
+        "acknowledged": true
+      },
+      "second-census": {
+        "source": "choice",
+        "choiceId": "verify-family-records",
+        "day": 3333,
+        "effects": {
+          "morale": 0,
+          "health": -2,
+          "faith": 0
+        },
+        "acknowledged": true
+      },
+      "zelophehad": {
+        "source": "choice",
+        "choiceId": "support",
+        "day": 3334,
+        "effects": {
+          "morale": 0,
+          "health": 0,
+          "faith": 0
+        },
+        "acknowledged": true
+      },
+      "joshua-appointed": {
+        "source": "choice",
+        "choiceId": "tribal-transition-meetings",
+        "day": 3335,
+        "effects": {
+          "morale": 0,
+          "health": -2,
+          "faith": 0
+        },
+        "acknowledged": true
+      },
+      "midian": {
+        "source": "choice",
+        "choiceId": "support",
+        "day": 3340,
+        "effects": {
+          "morale": 0,
+          "health": 2,
+          "faith": 0
+        },
+        "acknowledged": true
+      }
+    }
+  },
+  "observances": {},
+  "visited": [],
+  "routeLog": [],
+  "player": {
+    "x": 93.5,
+    "y": 88.5
+  },
+  "health": 100,
+  "hunger": 100,
+  "hydration": 100,
+  "wellbeingHistory": [],
+  "warmth": 100,
+  "stamina": 100,
+  "faith": 100,
+  "manna": 0,
+  "departureProvisions": 0,
+  "waterskin": 0,
+  "campWater": 100,
+  "silver": 18,
+  "wood": 0,
+  "stone": 0,
+  "wool": 0,
+  "sick": 0,
+  "rot": 0,
+  "calf": 0,
+  "defenseStore": {
+    "sentry": 0,
+    "tower": 0
+  },
+  "defenseStoreLevels": {
+    "sentry": [],
+    "tower": []
+  },
+  "areaHarvest": 0,
+  "campSupply": null,
+  "crewHarvest": null,
+  "travelDay": null,
+  "collectionHistory": [],
+  "supplyHistory": [],
+  "battleCollectionHistory": [],
+  "campSites": [
+    {
+      "x": 72,
+      "y": 72,
+      "d": 2
+    }
+  ],
+  "stationVisits": {},
+  "haltVisits": {},
+  "journeyDayOutcomes": [],
+  "journeyBuildGoals": {},
+  "pendingStationDeparture": null,
+  "gateBand": null,
+  "harvestMod": 1,
+  "courtNeglect": 0,
+  "courtNeglectDay": 0,
+  "armyCasualties": 0,
+  "foeCamp": {
+    "id": "midian",
+    "x": 83.92221287868526,
+    "y": 93.77720696838189,
+    "phase": 5.238495923296313
+  },
+  "foeCamps": [
+    {
+      "id": "amalek",
+      "x": 100.39125666224794,
+      "y": 85.06665962828258,
+      "phase": 3.4525664573265695
+    },
+    {
+      "id": "hormah-first",
+      "x": 99.24733042191751,
+      "y": 93.03434133287355,
+      "phase": 2.9592874049658495
+    },
+    {
+      "id": "arad",
+      "x": 91.10527791873898,
+      "y": 95.29143697561123,
+      "phase": 0.2586713727479043
+    },
+    {
+      "id": "sihon",
+      "x": 93.45281102559397,
+      "y": 77.87270644461545,
+      "phase": 5.179330923428365
+    },
+    {
+      "id": "og",
+      "x": 86.81238005266736,
+      "y": 79.82933247485349,
+      "phase": 1.1442759088316292
+    },
+    {
+      "id": "midian",
+      "x": 83.92221287868526,
+      "y": 93.77720696838189,
+      "phase": 5.238495923296313
+    }
+  ],
+  "foesDefeated": [],
+  "raiderCamp": null,
+  "pendingSiegeRaid": false,
+  "raidSnapshot": {
+    "day": 3340,
+    "spawned": false,
+    "nightDone": false,
+    "alarm": null,
+    "units": []
+  },
+  "lastMuster": null,
+  "watchOrder": null,
+  "structures": [
+    {
+      "kind": "pen",
+      "x": 94,
+      "y": 94,
+      "s": 1,
+      "tribe": "Reuben",
+      "tribalAuto": true
+    },
+    {
+      "kind": "pen",
+      "x": 94,
+      "y": 95,
+      "s": 1,
+      "tribe": "Simeon",
+      "tribalAuto": true
+    },
+    {
+      "kind": "pen",
+      "x": 95,
+      "y": 94,
+      "s": 1,
+      "tribe": "Simeon",
+      "tribalAuto": true
+    },
+    {
+      "kind": "pen",
+      "x": 99,
+      "y": 95,
+      "s": 1,
+      "tribe": "Levi",
+      "tribalAuto": true
+    },
+    {
+      "kind": "pen",
+      "x": 102,
+      "y": 92,
+      "s": 1,
+      "tribe": "Judah",
+      "tribalAuto": true
+    },
+    {
+      "kind": "pen",
+      "x": 101,
+      "y": 92,
+      "s": 1,
+      "tribe": "Judah",
+      "tribalAuto": true
+    },
+    {
+      "kind": "pen",
+      "x": 94,
+      "y": 76,
+      "s": 1,
+      "tribe": "Dan",
+      "tribalAuto": true
+    },
+    {
+      "kind": "pen",
+      "x": 94,
+      "y": 77,
+      "s": 1,
+      "tribe": "Dan",
+      "tribalAuto": true
+    },
+    {
+      "kind": "pen",
+      "x": 95,
+      "y": 76,
+      "s": 1,
+      "tribe": "Naphtali",
+      "tribalAuto": true
+    },
+    {
+      "kind": "pen",
+      "x": 95,
+      "y": 77,
+      "s": 1,
+      "tribe": "Naphtali",
+      "tribalAuto": true
+    },
+    {
+      "kind": "pen",
+      "x": 95,
+      "y": 95,
+      "s": 1,
+      "tribe": "Gad",
+      "tribalAuto": true
+    },
+    {
+      "kind": "pen",
+      "x": 93,
+      "y": 76,
+      "s": 1,
+      "tribe": "Asher",
+      "tribalAuto": true
+    },
+    {
+      "kind": "pen",
+      "x": 102,
+      "y": 93,
+      "s": 1,
+      "tribe": "Issachar",
+      "tribalAuto": true
+    },
+    {
+      "kind": "pen",
+      "x": 101,
+      "y": 93,
+      "s": 1,
+      "tribe": "Issachar",
+      "tribalAuto": true
+    },
+    {
+      "kind": "pen",
+      "x": 95,
+      "y": 92,
+      "s": 1,
+      "tribe": "Zebulun",
+      "tribalAuto": true
+    },
+    {
+      "kind": "pen",
+      "x": 98,
+      "y": 95,
+      "s": 1,
+      "tribe": "Zebulun",
+      "tribalAuto": true
+    },
+    {
+      "kind": "pen",
+      "x": 85,
+      "y": 85,
+      "s": 1,
+      "tribe": "Joseph",
+      "tribalAuto": true
+    },
+    {
+      "kind": "pen",
+      "x": 85,
+      "y": 86,
+      "s": 1,
+      "tribe": "Joseph",
+      "tribalAuto": true
+    },
+    {
+      "kind": "pen",
+      "x": 85,
+      "y": 84,
+      "s": 1,
+      "tribe": "Benjamin",
+      "tribalAuto": true
+    }
+  ],
+  "autoCampLayout": true,
+  "ruinedCampTents": [],
+  "score": 40,
+  "speed": 1,
+  "felled": [],
+  "explored": [
+    66072,
+    67069,
+    67070,
+    67071,
+    67072,
+    67073,
+    67074,
+    67075,
+    68068,
+    68069,
+    68070,
+    68071,
+    68072,
+    68073,
+    68074,
+    68075,
+    68076,
+    69067,
+    69068,
+    69069,
+    69070,
+    69071,
+    69072,
+    69073,
+    69074,
+    69075,
+    69076,
+    69077,
+    70067,
+    70068,
+    70069,
+    70070,
+    70071,
+    70072,
+    70073,
+    70074,
+    70075,
+    70076,
+    70077,
+    71067,
+    71068,
+    71069,
+    71070,
+    71071,
+    71072,
+    71073,
+    71074,
+    71075,
+    71076,
+    71077,
+    72066,
+    72067,
+    72068,
+    72069,
+    72070,
+    72071,
+    72072,
+    72073,
+    72074,
+    72075,
+    72076,
+    72077,
+    72078,
+    73067,
+    73068,
+    73069,
+    73070,
+    73071,
+    73072,
+    73073,
+    73074,
+    73075,
+    73076,
+    73077,
+    74067,
+    74068,
+    74069,
+    74070,
+    74071,
+    74072,
+    74073,
+    74074,
+    74075,
+    74076,
+    74077,
+    75067,
+    75068,
+    75069,
+    75070,
+    75071,
+    75072,
+    75073,
+    75074,
+    75075,
+    75076,
+    75077,
+    76068,
+    76069,
+    76070,
+    76071,
+    76072,
+    76073,
+    76074,
+    76075,
+    76076,
+    77069,
+    77070,
+    77071,
+    77072,
+    77073,
+    77074,
+    77075,
+    78072,
+    89083,
+    89084,
+    89085,
+    89086,
+    89087,
+    89088,
+    90081,
+    90082,
+    90083,
+    90084,
+    90085,
+    90086,
+    90087,
+    90088,
+    90089,
+    91081,
+    91082,
+    91083,
+    91084,
+    91085,
+    91086,
+    91087,
+    91088,
+    91089,
+    91090,
+    92080,
+    92081,
+    92082,
+    92083,
+    92084,
+    92085,
+    92086,
+    92087,
+    92088,
+    92089,
+    92090,
+    93080,
+    93081,
+    93082,
+    93083,
+    93084,
+    93085,
+    93086,
+    93087,
+    93088,
+    93089,
+    93090,
+    93091,
+    94080,
+    94081,
+    94082,
+    94083,
+    94084,
+    94085,
+    94086,
+    94087,
+    94088,
+    94089,
+    94090,
+    94091,
+    95080,
+    95081,
+    95082,
+    95083,
+    95084,
+    95085,
+    95086,
+    95087,
+    95088,
+    95089,
+    95090,
+    95091,
+    96080,
+    96081,
+    96082,
+    96083,
+    96084,
+    96085,
+    96086,
+    96087,
+    96088,
+    96089,
+    96090,
+    96091,
+    97081,
+    97082,
+    97083,
+    97084,
+    97085,
+    97086,
+    97087,
+    97088,
+    97089,
+    97090,
+    98081,
+    98082,
+    98083,
+    98084,
+    98085,
+    98086,
+    98087,
+    98088,
+    98089,
+    99082,
+    99083,
+    99084,
+    99085,
+    99086,
+    99087,
+    99088,
+    100085,
+    100086,
+    91092,
+    92091,
+    92092,
+    92093,
+    92094,
+    92095,
+    93092,
+    93093,
+    93094,
+    93095,
+    93096,
+    94092,
+    94093,
+    94094,
+    94095,
+    94096,
+    94097,
+    95092,
+    95093,
+    95094,
+    95095,
+    95096,
+    95097,
+    95098,
+    96092,
+    96093,
+    96094,
+    96095,
+    96096,
+    96097,
+    96098,
+    97091,
+    97092,
+    97093,
+    97094,
+    97095,
+    97096,
+    97097,
+    97098,
+    98090,
+    98091,
+    98092,
+    98093,
+    98094,
+    98095,
+    98096,
+    98097,
+    98098,
+    98099,
+    99089,
+    99090,
+    99091,
+    99092,
+    99093,
+    99094,
+    99095,
+    99096,
+    99097,
+    99098,
+    100087,
+    100088,
+    100089,
+    100090,
+    100091,
+    100092,
+    100093,
+    100094,
+    100095,
+    100096,
+    100097,
+    100098,
+    101086,
+    101087,
+    101088,
+    101089,
+    101090,
+    101091,
+    101092,
+    101093,
+    101094,
+    101095,
+    101096,
+    101097,
+    101098,
+    102087,
+    102088,
+    102089,
+    102090,
+    102091,
+    102092,
+    102093,
+    102094,
+    102095,
+    102096,
+    102097,
+    103088,
+    103089,
+    103090,
+    103091,
+    103092,
+    103093,
+    103094,
+    103095,
+    103096,
+    104089,
+    104090,
+    104091,
+    104092,
+    104093,
+    104094,
+    104095,
+    105092
+  ],
+  "monthTracking": null,
+  "yearTracking": null,
+  "dayTracking": null,
+  "blueprints": [
+    null,
+    null,
+    null
+  ],
+  "raidLog": [],
+  "raidSeed": 1,
+  "lastHaltOrder": 0,
+  "haltSceneId": null,
+  "dayLog": [],
+  "tribeRoles": {
+    "Reuben": {
+      "manna": 0,
+      "water": 0,
+      "wood": 0,
+      "stone": 0,
+      "camp": 0,
+      "watch": 0
+    },
+    "Simeon": {
+      "manna": 0,
+      "water": 0,
+      "wood": 0,
+      "stone": 0,
+      "camp": 0,
+      "watch": 0
+    },
+    "Levi": {
+      "manna": 0,
+      "water": 0,
+      "wood": 0,
+      "stone": 0,
+      "camp": 0,
+      "watch": 0
+    },
+    "Judah": {
+      "manna": 0,
+      "water": 0,
+      "wood": 0,
+      "stone": 0,
+      "camp": 0,
+      "watch": 0
+    },
+    "Dan": {
+      "manna": 0,
+      "water": 0,
+      "wood": 0,
+      "stone": 0,
+      "camp": 0,
+      "watch": 0
+    },
+    "Naphtali": {
+      "manna": 0,
+      "water": 0,
+      "wood": 0,
+      "stone": 0,
+      "camp": 0,
+      "watch": 0
+    },
+    "Gad": {
+      "manna": 0,
+      "water": 0,
+      "wood": 0,
+      "stone": 0,
+      "camp": 0,
+      "watch": 0
+    },
+    "Asher": {
+      "manna": 0,
+      "water": 0,
+      "wood": 0,
+      "stone": 0,
+      "camp": 0,
+      "watch": 0
+    },
+    "Issachar": {
+      "manna": 0,
+      "water": 0,
+      "wood": 0,
+      "stone": 0,
+      "camp": 0,
+      "watch": 0
+    },
+    "Zebulun": {
+      "manna": 0,
+      "water": 0,
+      "wood": 0,
+      "stone": 0,
+      "camp": 0,
+      "watch": 0
+    },
+    "Joseph": {
+      "manna": 0,
+      "water": 0,
+      "wood": 0,
+      "stone": 0,
+      "camp": 0,
+      "watch": 0
+    },
+    "Benjamin": {
+      "manna": 0,
+      "water": 0,
+      "wood": 0,
+      "stone": 0,
+      "camp": 0,
+      "watch": 0
+    }
+  },
+  "watchDuty": {},
+  "roleDay": 3340,
+  "weekly": null,
+  "haptics": true,
+  "sfxOn": true,
+  "reducedMotion": false
+}

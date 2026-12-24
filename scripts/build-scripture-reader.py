@@ -25,7 +25,17 @@ for lang,edition in ids.items():
    vv=z[i+offset:i+offset+1]
    if lang=='he' and b=='NUM' and (ch,v)==(26,1):
     vv=z[i:i+2];assert [(c,n) for c,n,_ in vv]==[(25,19),(26,1)];offset=1
-   if lang!='he':assert [(c,n) for c,n,_ in vv]==[(ch,v)],(lang,b,ch,v)
+   if lang=='es' and b=='NUM':
+    # RVA 1909 numbering moves these two boundary verses to the next
+    # chapter, and joins the final two English verses under one number.
+    special=None
+    if (ch,v)==(12,16):special=(13,1)
+    elif ch==13:special=(13,min(v+1,33))
+    elif (ch,v)==(29,40):special=(30,1)
+    elif ch==30:special=(30,min(v+1,16))
+    if special:vv=[row for row in z if row[:2]==special]
+   assert vv and all(text.strip() for _,_,text in vv),(lang,b,ch,v)
+   if lang not in ('he','es'):assert [(c,n) for c,n,_ in vv]==[(ch,v)],(lang,b,ch,v)
    chapters.setdefault(str(ch),[]).append([v,[[f'{c}:{n}',text] for c,n,text in vv]])
   result['books'][b]=chapters
  (out/(lang+'.json')).write_text(json.dumps(result,ensure_ascii=False,separators=(',',':'))+'\n')

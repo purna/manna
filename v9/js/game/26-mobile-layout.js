@@ -72,6 +72,12 @@ function layoutMobileField(force=false){
   const bottomClearance=Math.max(0,innerHeight-bottom.top+6);
   set('--mobile-field-bottom-clearance',bottomClearance);
   set('--mobile-field-top-clearance',top.bottom+6);
+  // In portrait the right-side toolbar can share vertical space with the
+  // narrow, left-aligned guidance/log. Reserve the full-width controls only.
+  const blocking=['journeyTouchControls','viewPanel','stageMenu','trialPanel'].map(id=>$(id)).filter(el=>el&&!el.hidden&&getComputedStyle(el).display!=='none'&&getComputedStyle(el).visibility!=='hidden'&&el.getBoundingClientRect().height>0);
+  const toolbarBottom=blocking.length?Math.min(...blocking.map(el=>el.getBoundingClientRect().top)):innerHeight;
+  set('--mobile-toolbar-bottom-clearance',Math.max(0,innerHeight-toolbarBottom+6));
+
   // Reserve the actual dock/banner footprint while a defense is being
   // planned. No HUD subpanel may cover a control beneath it.
   let lower=bottom.top;

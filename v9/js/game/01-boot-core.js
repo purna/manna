@@ -933,13 +933,13 @@ async function scriptureCorpus(locale){
 function scriptureFromCorpus(corpus,reference){
  const range=parseScriptureReference(reference);
  if(!range||!corpus.books[range.book])throw Error('Unknown passage');
- const book=corpus.books[range.book],rows=[];
+ const book=corpus.books[range.book],rows=[],seen=new Set();
  for(let ch=range.chapter;ch<=range.lastChapter;ch++){
   const verses=book[String(ch)];if(!Array.isArray(verses))throw Error('Missing chapter');
   const start=ch===range.chapter?range.first:1,end=ch===range.lastChapter?range.lastVerse:Infinity;
   const found=verses.filter(([v])=>v>=start&&v<=end);
   if(!found.length||found[0][0]!==start||(Number.isFinite(end)&&found.at(-1)[0]!==end))throw Error('Missing verses');
-  for(const [,texts] of found)for(const [label,text] of texts)rows.push({label,text});
+  for(const [,texts] of found)for(const [label,text] of texts){if(!seen.has(label)){seen.add(label);rows.push({label,text});}}
  }
  return {title:corpus.title,source:corpus.source,rows};
 }
@@ -978,7 +978,7 @@ function scriptureToggle(a){
   const link=document.createElement('a');link.href=a.href;link.target='_blank';link.rel='noopener noreferrer';link.textContent=t('Open source website');box.append(link);
  });
 }
-document.addEventListener('click', e => {
+if(typeof document!=='undefined'&&typeof document.addEventListener==='function')document.addEventListener('click', e => {
   const a = e.target.closest('a[data-scripture]');
   if (!a || !a.href) return;
   e.preventDefault();

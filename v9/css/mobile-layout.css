@@ -173,7 +173,11 @@ body:has(.overlay.open) #questBanner,body.mobile-field-layout #questBanner{displ
 /* In portrait the round controls start at the top-right immediately below
    the compass banner. Very short landscape keeps the compact row. */
 @media(orientation:portrait){
- .mobile-field-layout #topBtns{position:absolute!important;inset:auto!important;top:calc(100% + 5px)!important;right:0!important;left:auto!important;flex-direction:column!important;align-items:flex-end;justify-content:flex-start;align-self:auto;width:48px;max-height:calc(100dvh - var(--mobile-field-top-clearance,100px) - var(--mobile-field-bottom-clearance,100px) - 4px);overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;pointer-events:auto;touch-action:pan-y;scrollbar-width:none;padding:1px 2px}
+ .mobile-field-layout #topBtns{position:absolute!important;inset:auto!important;top:calc(100% + 5px)!important;right:0!important;left:auto!important;flex-direction:column!important;align-items:flex-end;justify-content:flex-start;align-self:auto;width:48px;max-height:calc(100dvh - var(--mobile-field-top-clearance,100px) - var(--mobile-toolbar-bottom-clearance,100px) - 4px);overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;pointer-events:auto;touch-action:pan-y;scrollbar-width:none;padding:1px 2px}
  .mobile-field-layout #topBtns::-webkit-scrollbar{display:none}
  .mobile-field-layout #mobileHudStack{width:min(245px,calc(100vw - 68px))}
+}
+
+@media(orientation:portrait){
+ .mobile-field-layout #mobileFieldBottom > :is(#tutorialPanel,#contextNote,#log,#resources){max-width:calc(100% - 56px)!important;width:calc(100% - 56px)!important;margin-left:0!important;margin-right:auto!important}
 }

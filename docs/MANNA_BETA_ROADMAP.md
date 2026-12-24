@@ -73,8 +73,10 @@ The local 0.8 implementation is complete in `v8/`. The [release report](MANNA_0_
 
 ### Week 4–5: Logo and brand
 
-- [ ] V09-01 — Review existing `Artwork/` concepts. Develop three logo treatments and select the best after comparing readability and distinctiveness. Recommended direction: retain the recognizable pillar of cloud/fire and manna gold, with a strong clean silhouette and refined historic serif MANNA wordmark, rather than a generic fantasy crest.
-- [ ] V09-02 — Deliver master editable SVG, horizontal wordmark and subtitle lockup (“Forty Years in the Wilderness”), square icon, monochrome/light/dark variants, transparent PNG exports, favicon at small sizes, maskable PWA and store icons. Define approved gold/brown palette, type and usage; verify legibility at 16px and on mobile.
+- [x] V09-01 — Review existing `Artwork/` concepts. Develop three logo treatments and select the best after comparing readability and distinctiveness. Recommended direction: retain the recognizable pillar of cloud/fire and manna gold, with a strong clean silhouette and refined historic serif MANNA wordmark, rather than a generic fantasy crest.
+- [x] V09-02 — Deliver master editable SVG, horizontal wordmark and subtitle lockup (“Forty Years in the Wilderness”), square icon, monochrome/light/dark variants, transparent PNG exports, favicon at small sizes, maskable PWA and store icons. Define approved gold/brown palette, type and usage; verify legibility at 16px and on mobile.
+24 December: [v9 brand identity](../v9/BRAND_IDENTITY.md) includes three vector treatments, owner-edited favicon as the production mark, outlined wordmarks, responsive menus/landing, PWA icon derivatives and eight localized social cards. V09-03 remains open for trailer end cards and package promotion.
+
 - [ ] V09-03 — Update menu/splash, about/credits, install prompt, landing pages, favicon/manifest, extensions, OG cards, trailer end card and marketing art consistently. Retain accessible contrast and no layout regressions. Keep earlier logo files as history.
 
 ### Weeks 5–6: UX, accessibility, performance and real playtests

@@ -726,3 +726,5 @@ v5 uses authored camp tents, market stalls, towers and Tabernacle assets. Raider
 - Responsive field and panel audit: replaced fixed mobile HUD offsets with measured coordinated regions, fold-out camera controls and compact guidance. Fixed portrait/landscape clashes through 140% text. Verified 624 field + 384 panel combinations and 346 game tests; physical-device testing remains separate.
 
 - v9 audio-polish preview: audited existing 13 local audio assets, introduced user-activated separate music/ambience/effect/narration controls, fade and ducking, master mute and background pause. Existing sources and v8 untouched; original track creation and rights clearance pending.
+
+- v9 brand: preserve the owner-edited favicon; original vector concept studies, outlined wordmarks, transparent / app icon exports, mobile menu and localized landing branding, eight updated social cards. See [BRAND_IDENTITY.md](BRAND_IDENTITY.md).

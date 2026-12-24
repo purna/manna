@@ -267,8 +267,8 @@
     <div class="panel-body">
       <p id="eventText"></p>
       <ol id="eventList" class="event-list"></ol>
-      <div id="eventChoices" class="event-choices"></div>
     </div>
+    <div id="eventChoices" class="event-choices panel-footer"></div>
   </div>
 </div>
 
@@ -628,7 +628,6 @@
     </div>
     <div class="camp-return panel-footer">
       <div class="return-divider" aria-hidden="true"></div>
-      <button id="campStoryChronicle" type="button" data-i18n="story.chronicle">Story Chronicle</button>
       <button class="primary" id="campClose" data-i18n="Return">Return</button>
     </div>
   </div>
@@ -703,7 +702,6 @@
               <button type="button" class="primary" data-journey-action="resume" data-i18n="Continue journey">Continue journey</button>
               <button type="button" data-journey-action="muster" data-journey-campaign data-i18n="Assign tribes">Assign tribes</button>
               <button type="button" data-journey-action="map" data-i18n="Open journey map">Open journey map</button>
-              <button type="button" data-journey-action="chronicle" data-journey-campaign data-i18n="Open Chronicle">Open Chronicle</button>
             </div>
             <div class="journey-task-journal">
               <div class="jm-heading" data-i18n="Recent completed tasks">Recent completed tasks</div>
@@ -736,6 +734,7 @@
     <section id="tribeActionReview" class="tribe-action-review" aria-live="polite" hidden></section>
     <footer class="panel-footer">
       <div class="return-divider" aria-hidden="true"></div>
+      <button id="journeyStoryChronicle" type="button" data-i18n="story.chronicle" hidden>Story Chronicle</button>
       <button class="primary" id="aboutClose" data-i18n="Return">Return</button>
     </footer>
   </div>

@@ -430,6 +430,16 @@
 /* Story Chronicle uses the existing story modal and the same duotone palette. */
 #eventOverlay .sheet{width:min(850px,95vw);max-height:92dvh}
 #eventOverlay .panel-body{min-height:0;overflow:auto}
+#eventChoices:empty{display:none}
+#eventOverlay.chronicle-open #eventKicker:empty{display:none}
+#eventOverlay.chronicle-open .sheet{max-height:min(92dvh,calc(100dvh - 36px))}
+#eventOverlay.chronicle-open #eventChoices{flex:none;margin-top:6px}
+#eventOverlay.chronicle-open #eventChoices .primary{min-height:44px;margin:0 5px}
+@media(max-height:470px){
+  #eventOverlay.chronicle-open .sheet>h2{font-size:clamp(18px,calc(19px * var(--manna-text-scale,1)),24px);margin-bottom:4px}
+  #eventOverlay.chronicle-open #eventChoices{margin-top:3px;padding-top:16px;background-size:min(220px,78%) 12px;background-position:center top}
+  #eventOverlay.chronicle-open #eventChoices .primary{padding:8px 12px}
+}
 #eventOverlay .event-list{list-style:none;padding-left:0;font-size:inherit}
 #eventOverlay .event-list h3{color:#edc575;margin:12px 0 8px}
 #eventOverlay .event-list p{margin:8px 0;line-height:1.55}

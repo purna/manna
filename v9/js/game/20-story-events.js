@@ -83,6 +83,7 @@ function storyPanel(title, kicker, intro, icon = 'scroll'){
   $('eventList').classList.remove('split');
   $('eventChoices').replaceChildren();
   $('eventChoices').classList.remove('story-choice-grid');
+  $('eventOverlay').classList.toggle('chronicle-open',state.mode === 'story-chronicle');
   $('eventOverlay').classList.add('open');
   $('eventTitle').tabIndex = -1;
   $('eventOverlay').querySelector('.panel-body').scrollTop = 0;
@@ -262,7 +263,8 @@ async function handleEventAction(action){
     if (action === 'story:close-chronicle'){
       $('eventOverlay').classList.remove('open');
       state.mode = storyChronicleReturn || 'playing';
-      if (state.mode === 'camp') $('campOverlay').classList.add('open');
+      if (state.mode === 'about') { $('aboutOverlay').classList.add('open'); $('journeyStoryChronicle').focus({preventScroll:true}); }
+      else if (state.mode === 'camp') $('campOverlay').classList.add('open');
       storyChronicleReturn = null;
     }
     return;
@@ -302,9 +304,9 @@ async function handleEventAction(action){
   if (action === 'story:continue') storyRelease();
 }
 function openStoryChronicle(){
-  if (!['camp','playing'].includes(state.mode) || !I18N.eventsReady || state.trial) return;
+  if (!(state.mode === 'playing' || (state.mode === 'about' && activeAboutTab === 'journey')) || !I18N.eventsReady || state.trial) return;
   storyChronicleReturn = state.mode;
-  if (state.mode === 'camp') $('campOverlay').classList.remove('open');
+  if (state.mode === 'about') $('aboutOverlay').classList.remove('open');
   state.mode = 'story-chronicle';
   renderStoryChronicle();
 }
@@ -455,15 +457,15 @@ async function renderStoryChronicle(){
     storyNode('p',t('story.annualUndatedNote'),item,'story-muted');
     storyNode('p',undated.map(st=>t(st.name)).join(' · '),item);
   }
-  storyButton('story.close','story:close-chronicle',$('eventChoices'),'primary');
+  storyButton(storyChronicleReturn === 'about' ? 'Return' : 'story.close','story:close-chronicle',$('eventChoices'),'primary');
 }
-$('campStoryChronicle').addEventListener('click',openStoryChronicle);
+$('journeyStoryChronicle').addEventListener('click',openStoryChronicle);
 I18N.onChange(() => {
   if (state.mode === 'event' && !storyBusy) storyRender();
   else if (state.mode === 'story-chronicle') renderStoryChronicle();
-  $('campStoryChronicle').textContent = t('story.chronicle');
+  $('journeyStoryChronicle').textContent = t('story.chronicle');
 });
-I18N.ready.then(() => { $('campStoryChronicle').textContent = t('story.chronicle'); });
+I18N.ready.then(() => { $('journeyStoryChronicle').textContent = t('story.chronicle'); });
 
 function storyModalKey(e){
   if (!['event','story-chronicle'].includes(state.mode)) return false;

@@ -48,14 +48,14 @@ html[dir=rtl] .mobile-field-layout #hudPanel .hud-collapse{right:auto;left:5px}
 /* All low-screen elements share one flex column. Each row has its actual
    height, so long translations/140% text cannot collide with the stage row. */
 .mobile-field-layout #mobileFieldBottom{
-  display:flex;position:absolute;left:8px;right:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 8px);
-  flex-direction:column;gap:5px;align-items:stretch;z-index:34;pointer-events:none;min-width:0;
+  display:flex;position:absolute;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 22px);
+  flex-direction:column;gap:8px;align-items:stretch;z-index:34;pointer-events:none;min-width:0;
 }
 .mobile-field-layout #mobileFieldBottom> :is(#resources,#log,#contextNote,#tutorialPanel,#trialPanel,#journeyTouchControls,#viewPanel,#stageMenu){
   position:relative!important;inset:auto!important;transform:none!important;margin:0;max-width:100%;min-width:0;
 }
 .mobile-field-layout #mobileFieldBottom #stageMenu{
-  display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;pointer-events:auto;width:100%;z-index:auto;
+  display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;pointer-events:auto;width:100%;z-index:auto;
 }
 .mobile-field-layout #stageMenu .stage-btn{
   min-width:0;max-width:none;min-height:44px;padding:4px 2px;overflow-wrap:anywhere;word-break:normal
@@ -73,9 +73,9 @@ html[dir=rtl] .mobile-field-layout #hudPanel .hud-collapse{right:auto;left:5px}
 .mobile-field-layout #contextNote{display:block;max-width:100%!important;white-space:normal;text-align:start;line-height:1.3;overflow-wrap:anywhere;max-height:2.7em;overflow:hidden}
 .mobile-field-layout #journeyTouchControls{width:100%;gap:5px;z-index:auto;align-items:center;justify-content:flex-start;pointer-events:none}
 .mobile-field-layout .journey-touch-actions button{width:44px;height:44px;flex:0 0 44px}
-.mobile-field-layout .journey-touch-actions{gap:4px}
+.mobile-field-layout .journey-touch-actions{gap:6px}
 .mobile-field-layout .journey-stick{width:64px;height:64px;flex:0 0 64px}
-.mobile-field-layout #viewPanel{display:none;align-self:flex-start;flex-direction:row;gap:5px;pointer-events:auto;z-index:auto}
+.mobile-field-layout #viewPanel{display:none;align-self:flex-start;flex-direction:row;gap:8px;pointer-events:auto;z-index:auto}
 .mobile-field-layout.mobile-camera-open #viewPanel{display:flex!important}
 .mobile-field-layout.mobile-camera-open #journeyTouchControls{display:none!important}
 .mobile-field-layout #viewPanel button{width:44px;height:44px;min-height:44px;flex:0 0 44px}
@@ -120,7 +120,8 @@ html[dir=rtl] .mobile-field-layout #hudPanel .hud-collapse{right:auto;left:5px}
 }
 @media(max-height:460px){
   .mobile-field-layout #mobileFieldTop{gap:3px}
-  .mobile-field-layout #mobileFieldBottom{gap:3px}
+  .mobile-field-layout #mobileFieldBottom{gap:4px;bottom:calc(env(safe-area-inset-bottom,0px) + 10px)}
+  .mobile-field-layout #appVersion{display:none}
   .mobile-field-layout #contextNote,.mobile-field-layout #log{display:none!important}
   .mobile-field-layout .journey-stick{width:54px;height:54px;flex-basis:54px}
   .mobile-field-layout #tutorialPanel.mobile-guide-expanded .tutorial-text{max-height:12dvh}
@@ -180,4 +181,16 @@ body:has(.overlay.open) #questBanner,body.mobile-field-layout #questBanner{displ
 
 @media(orientation:portrait){
  .mobile-field-layout #mobileFieldBottom > :is(#tutorialPanel,#contextNote,#log,#resources){max-width:calc(100% - 56px)!important;width:calc(100% - 56px)!important;margin-left:0!important;margin-right:auto!important}
+}
+
+/* The version stamp uses its own compact line box rather than the taller
+   Arabic body-font line height. */
+.mobile-field-layout #appVersion{line-height:1.15}
+
+/* Leave a safe margin for stage outlines and the version stamp. At phone
+   widths the stamp is already hidden; retain the full tap targets. */
+@media(max-width:560px){
+  .mobile-field-layout #mobileFieldBottom{left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom,0px) + 12px)}
+  .mobile-field-layout #mobileFieldBottom #stageMenu{gap:6px}
+  .mobile-field-layout #viewPanel{gap:7px}
 }

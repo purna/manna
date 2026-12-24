@@ -39,10 +39,13 @@ const root=path.resolve(__dirname,'../dist');
           const inner=$('dailyHud'),outer=$('hudPanel'),details=$('hudDetails');
           const i=inner.getBoundingClientRect(),d=details.getBoundingClientRect();
           if(!outer.contains(inner)||!details.contains(inner)||expanded&&(Math.abs(i.width-d.width)>2||i.left<d.left-1||i.right>d.right+1||inner.scrollWidth>inner.clientWidth+2)||!expanded&&i.width>0)throw Error('Gathered Today panel is not contained or folded correctly');
-          const names=['journeyHud','mobileHudStack','resources','contextNote','tutorialPanel','log'];
+          const names=['journeyHud','mobileHudStack','resources','contextNote','tutorialPanel','log','appVersion'];
           const visible=e=>{const r=e.getBoundingClientRect(),s=getComputedStyle(e);return r.width>1&&r.height>1&&s.visibility!=='hidden'&&s.display!=='none'&&s.opacity!=='0';};
           const elems=names.map(n=>[n,document.getElementById(n)]).concat([...document.querySelectorAll('#topBtns button,#viewPanel button,#stageMenu button,#journeyTouchControls button,#journeyStick')].map((e,i)=>[e.id||'stage:'+e.dataset.stage,e]));
           const rects=elems.filter(([n,e])=>e&&visible(e)&&(n!=='log'||e.textContent.trim())).map(([n,e])=>{let r=e.getBoundingClientRect();return {n,x:r.x,y:r.y,w:r.width,h:r.height,r:r.right,b:r.bottom,scroll:e.scrollWidth,client:e.clientWidth}});
+          const stage=$('stageMenu').getBoundingClientRect(),dock=$('mobileFieldBottom').getBoundingClientRect();
+          if(dock.left<9||innerWidth-dock.right<9||innerHeight-stage.bottom<9||parseFloat(getComputedStyle($('stageMenu')).columnGap)<6)throw Error('Bottom toolbar has insufficient edge/button spacing');
+          if(camera){const view=$('viewPanel').getBoundingClientRect();if(stage.top-view.bottom<3||parseFloat(getComputedStyle($('viewPanel')).columnGap)<6)throw Error('Camera and stage controls are crowded');}
           const clashes=[];
           for(let i=0;i<rects.length;i++)for(let j=i+1;j<rects.length;j++){const a=rects[i],b=rects[j],w=Math.min(a.r,b.r)-Math.max(a.x,b.x),h=Math.min(a.b,b.b)-Math.max(a.y,b.y);if(w>3&&h>3)clashes.push([a.n,b.n,Math.round(w*h)])}
           return {clashes,off:rects.filter(x=>x.x<-2||x.y<-2||x.r>innerWidth+2||x.b>innerHeight+2).map(x=>x.n),rects};
@@ -51,6 +54,7 @@ const root=path.resolve(__dirname,'../dist');
         for(const x of r.off){const k='offscreen '+x;groups[k]=(groups[k]||0)+1;examples[k]??={lang,width,height,scale,expanded,mode,tutorial};}
         if(r.clashes.length||r.off.length)bad.push({lang,width,height,scale,expanded,mode,tutorial,guide,camera,...r,guide,camera});
         if(lang==='en'&&scale==='140'&&expanded&&mode==='stick'&&tutorial&&((width===320&&height===568)||(width===844&&height===390)||(width===390&&height===844)))await page.screenshot({path:'/tmp/manna-audit-after-'+width+'x'+height+'.png'});
+        if(lang==='en'&&scale==='100'&&camera&&width===390)await page.screenshot({path:'/tmp/manna-spaced-camera-390.png'});
       }
     }
   }

@@ -42,7 +42,6 @@ $('aboutPanel-journey').addEventListener('click', e=>{
   }
   else if(action==='build'){openCamp();if(state.mode==='camp')selectCampTab($('campBuildTab'));}
   else if(action==='map')openMap();
-  else if(action==='chronicle')openStoryChronicle();
   else focusPlayer();
 });
 $('btnSettings').addEventListener('click', openSettings);

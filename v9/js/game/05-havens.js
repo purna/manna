@@ -86,6 +86,7 @@ function selectAboutTab(name, focus){
   activeAboutTab = name;
   const journey = name === 'journey';
   $('aboutOverlay').classList.toggle('journey-only', journey);
+  $('journeyStoryChronicle').hidden = !journey || !!state.trial;
   $('aboutKicker').textContent = t(journey ? 'The Journey' : 'The Twelve Tribes');
   const mobilePicker = $('aboutMobileTab');
   if (mobilePicker) mobilePicker.value = journey ? "all" : name;

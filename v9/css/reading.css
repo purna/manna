@@ -34,3 +34,10 @@ html:is([data-text-size="120"],[data-text-size="140"]) .sheet .settings-row > sp
   html:is([data-text-size="120"],[data-text-size="140"]) #gateOverlay .cgw-rail span { white-space:normal; overflow-wrap:anywhere; font-size:11px; line-height:1.2 }
   html:is([data-text-size="120"],[data-text-size="140"]) #gateOverlay .cgw-chip { white-space:normal; overflow-wrap:anywhere; min-width:0; font-size:12px }
 }
+
+/* The Chronicle has a single short title and one action, so even short
+   landscape at larger text sizes must retain its independently scrolling body. */
+@media(max-height:470px){
+  html:is([data-text-size="120"],[data-text-size="140"]) #eventOverlay.chronicle-open > .sheet{display:flex;flex-direction:column;overflow:hidden}
+  html:is([data-text-size="120"],[data-text-size="140"]) #eventOverlay.chronicle-open .sheet > .panel-body{flex:1 1 auto;min-height:0;max-height:none;overflow:auto}
+}

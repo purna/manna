@@ -753,5 +753,6 @@
   "Simple": "بسيط",
   "System follows your device. Full, Quiet or Off override it.": "يتبع خيار النظام إعدادات جهازك. يمكنك اختيار كامل أو هادئ أو إيقاف لتجاوزها.",
   "Inspect camp damage": "تفقد أضرار المحلة",
-  "Destroyed": "مدمر"
+  "Destroyed": "مدمر",
+  "Loading the passage…": "جارٍ تحميل المقطع…"
 }

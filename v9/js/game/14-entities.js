@@ -1469,7 +1469,16 @@ function draw(dt = 0){
   // entering/leaving a challenge can change the sanctuary without touching
   // terrain or structures. Rebuild camp props once for each stage change.
   if (gridDirty || builtSanctuaryStage !== sanctuaryVisualStage()){
-    gridDirty = false; syncGrid(); build();
+    const stage=sanctuaryVisualStage();
+    gridDirty = false; syncGrid();
+    if(stage==='raised'&&builtSanctuaryStage!=='raised'){
+      const x=Math.floor(state.player.x),y=Math.floor(state.player.y);
+      if(inMap(x,y)&&kind[x][y]===K_TAB){
+        if(typeof cancelJourneyRoute==='function')cancelJourneyRoute();
+        placePlayerAtCamp();
+      }
+    }
+    build();
   }
   updateEntities(state.mode === 'playing' && !campPlanningPaused() ? dt : 0);
   cam3(dt);

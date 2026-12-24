@@ -191,7 +191,7 @@
 #reportFailures li::marker{color:#e0584a}
 #reportFixes li::marker{color:#f2cc6b}
 .report-offender{display:flex;align-items:center;gap:8px;padding:5px 7px;border-bottom:1px solid rgba(232,184,74,.18);font-size:calc(12px * var(--manna-text-scale, 1));color:#e8dcc4}
-.report-offender span{flex:1;min-width:0}
+
 .report-offender em{color:#cbb894;font-size:calc(10.5px * var(--manna-text-scale, 1));font-style:normal;white-space:nowrap}
 .report-offender button{padding:4px 8px;font-size:calc(10.5px * var(--manna-text-scale, 1))}
 .report-empty{font-size:calc(12px * var(--manna-text-scale, 1));color:#9dbb74;padding:5px 0}
@@ -738,3 +738,64 @@
 .observance-row .story-source-links a {max-width:100%;overflow-wrap:anywhere}
 
 .observance-summary-status {display:block;font:inherit;font-size:.83em;font-weight:400;margin:.25rem 0 0;line-height:1.35}
+
+
+/* Monthly report: compact, readable dashboard and proportionate tribe badges. */
+#reportOverlay .report-summary{display:grid;grid-template-columns:minmax(0,1fr);justify-content:stretch;gap:10px;margin:6px 0 14px;text-align:start}
+#reportOverlay .report-summary span{border:0;padding:0;background:none;color:inherit}
+.report-stat-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px}
+.report-stat,.report-condition-card{min-width:0;border:1px solid #e8b84a35;background:linear-gradient(155deg,#4d352033,#20160f70);border-radius:8px;padding:9px}
+.report-stat{display:flex;gap:7px;align-items:center}
+.report-stat i,.report-condition-card i{display:grid;place-items:center;flex:none;width:21px;height:21px}
+.report-stat svg,.report-condition-card svg{width:100%;height:100%}
+.report-stat>div{min-width:0}
+.report-stat small{display:block;color:#cbb894;font-size:calc(10px * var(--manna-text-scale,1));line-height:1.2;overflow-wrap:anywhere}
+#reportOverlay .report-stat b{display:block;font-size:calc(13px * var(--manna-text-scale,1));font-variant-numeric:tabular-nums;line-height:1.28;overflow-wrap:anywhere}
+.report-condition-title{font-family:Cinzel,serif;color:#cbb894;font-size:calc(10px * var(--manna-text-scale,1));letter-spacing:.08em;margin:0 0 5px}
+.report-condition-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}
+.report-condition-card{padding:7px 9px}
+.report-condition-card>div{display:flex;align-items:center;gap:5px;font-size:calc(11px * var(--manna-text-scale,1));min-width:0}
+.report-condition-card i{width:17px;height:17px}
+.report-condition-card span{flex:1;min-width:0;overflow-wrap:anywhere}
+#reportOverlay .report-condition-card b{color:var(--condition-color);font-variant-numeric:tabular-nums}
+.report-condition-card progress{display:block;width:100%;height:6px;border:0;border-radius:99px;margin-top:5px;accent-color:var(--condition-color);overflow:hidden}
+.report-condition-card progress::-webkit-progress-bar{background:#e8b84a17;border-radius:99px}
+.report-condition-card progress::-webkit-progress-value{background:var(--condition-color);border-radius:99px}
+.report-condition-card progress::-moz-progress-bar{background:var(--condition-color);border-radius:99px}
+#reportOverlay .report-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:2px 0 12px;border:0}
+#reportOverlay .report-tab{justify-content:center;min-height:42px;min-width:0;border:1px solid #e8b84a33;border-radius:8px;background:#1e150e;font-size:calc(11px * var(--manna-text-scale,1));line-height:1.25;white-space:normal;overflow-wrap:anywhere}
+#reportOverlay .report-tab[aria-selected=true]{background:#5c4021;border-color:#e8b84a;box-shadow:inset 0 -3px #e8b84a}
+#reportOverlay .report-tab.tab-failures[aria-selected=true]{background:#52291f;box-shadow:inset 0 -3px #e0584a;border-color:#e0584a}
+#reportOverlay .report-block ul{padding:0;list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0}
+#reportOverlay .report-block li{display:flex;align-items:flex-start;gap:10px;min-width:0;padding:10px 12px;margin:0;border:1px solid #e8b84a28;border-radius:8px;background:#170f0955;line-height:1.4;font-size:calc(13px * var(--manna-text-scale,1))}
+#reportOverlay .report-block li>i{width:22px;height:22px;flex:none;display:grid;place-items:center;border:1px solid currentColor;border-radius:50%;color:#a8c46e;background:#9dbb7412}
+#reportFailures li>i{color:#ff9b87!important;background:#e0584a20!important}
+#reportFixes li>i{color:#f2cc6b!important;background:#e8b84a18!important}
+#reportOverlay .report-block li>i svg{width:15px;height:15px}
+#reportOverlay .report-block li>span{min-width:0;overflow-wrap:anywhere}
+#reportOffenders{display:grid;gap:8px}
+#reportOverlay .discipline-hint{padding:8px 10px;border:1px solid #e8b84a2c;border-radius:7px;background:#3a281a66;margin-bottom:10px;font-size:calc(11px * var(--manna-text-scale,1))}
+#reportOverlay .report-offender{display:grid;grid-template-columns:minmax(0,1fr) minmax(210px,35%);align-items:center;gap:12px;padding:10px 12px;border:1px solid #e8b84a30;border-radius:8px;background:#170f0955}
+#reportOverlay .report-person{display:flex;align-items:center;gap:10px;min-width:0}
+#reportOverlay .report-person .tribe-badge{flex:0 0 30px;width:30px;height:34px;display:grid;place-items:center}
+#reportOverlay .report-person-text{min-width:0;overflow-wrap:anywhere;font-size:calc(13px * var(--manna-text-scale,1))}
+#reportOverlay .report-person-text em{display:block;white-space:normal;line-height:1.3;margin-top:3px}
+#reportOverlay .report-offender-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+#reportOverlay .report-offender-actions button{min-width:0;min-height:40px;max-width:100%;margin:0;padding:6px 5px;white-space:normal;overflow-wrap:anywhere;font-size:calc(11px * var(--manna-text-scale,1))}
+#reportOverlay .report-result{max-width:none;text-align:start;min-width:0;font-size:calc(11px * var(--manna-text-scale,1));line-height:1.35}
+#reportOverlay .report-result .trial-effects{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:5px 0 0}
+#reportOverlay .report-result .trial-effects span{min-width:0;overflow-wrap:anywhere;text-align:center;font-size:calc(10px * var(--manna-text-scale,1));padding:4px}
+@media(max-width:760px){
+  .report-stat-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .report-condition-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  #reportOverlay .report-block ul{grid-template-columns:minmax(0,1fr)}
+  #reportOverlay .report-offender{grid-template-columns:minmax(0,1fr);gap:8px}
+  #reportOverlay .report-offender-actions button{min-height:44px}
+  #reportOverlay .report-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(min-width:1000px){
+  #reportOffenders{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #reportOverlay .report-offender{grid-template-columns:minmax(0,1fr);gap:7px;padding:9px 11px}
+}
+@media(max-width:420px){.report-stat,.report-condition-card{padding:6px}.report-stat i{width:17px;height:17px}}
+@media(max-width:350px){.report-stat-grid,.report-condition-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}

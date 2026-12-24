@@ -402,18 +402,18 @@ function renderReportOffenders(report){
   el.innerHTML = report.offenders.map(o => {
     const trait = TRAITS[o.trait] || TRAITS.ordinary;
     const why = o.hoard > 0 ? t('hoarded {n} manna', { n: o.hoard }) : o.trait === 'murmurer' ? t('murmuring against Moses') : t('refusing work');
-    const head = `<span>${tribeBadge(o.tribe, 18)} <b style="color:${trait.color}">${o.name}</b> ${t('of {tribe}', { tribe: o.tribe })}<br><em>${why}</em></span>`;
+    const head = `<div class="report-person">${tribeBadge(o.tribe, 30)}<div class="report-person-text"><div><b style="color:${trait.color}">${escapeHtml(o.name)}</b> <span>${t('of {tribe}', { tribe: t(o.tribe) })}</span></div><em>${why}</em></div></div>`;
     if (o.resolved){
-      return `<div class="report-offender">${head}<span class="report-result">${t(o.result)}${campDisciplineEffectsHTML(o.effects)}</span></div>`;
+      return `<div class="report-offender resolved">${head}<div class="report-result"><b>${t(o.result)}</b>${campDisciplineEffectsHTML(o.effects)}</div></div>`;
     }
     const second = o.trait === 'lazy'
       ? `<button class="calm" data-offender="${o.index}" data-action="assign" title="${t('Assign to work')}">${t('Assign')}</button>`
       : `<button class="calm" data-offender="${o.index}" data-action="counsel" title="${t('Counsel them; may reform')}">${t('Counsel')}</button>`;
-    return `<div class="report-offender">${head}<span class="report-offender-actions">` +
+    return `<div class="report-offender">${head}<div class="report-offender-actions">` +
       `<button class="danger" data-offender="${o.index}" data-action="punish" title="${t('Punish publicly: order rises, wellbeing falls')}">${t('Punish')}</button>` +
       second +
       `<button class="mercy" data-offender="${o.index}" data-action="forgive" title="${t('Forgive: mercy, but the offence may return')}">${t('Forgive')}</button>` +
-      `</span></div>`;
+      `</div></div>`;
   }).join('');
 }
 
@@ -532,25 +532,31 @@ function showReport(report){
   state.mode = 'report';
   $('reportKicker').textContent = t('Year {y} · {month}', { y: report.year, month: MONTH_NAMES[report.month-1] });
   $('reportTitle').textContent = report.month === 12 ? t('Year {y} Complete', { y: report.year }) : t('Month {m} Report', { m: report.month });
-  /* The five camp condition tracks, coloured as on the HUD. */
-  const trk = report.summary.tracks;
-  const trackSpan = trk
-    ? `<span>${t('Condition')} <b>${Object.entries(trk).map(([k, v]) =>
-        `<i style="color:${v <= 20 ? '#ff6a52' : v < 40 ? '#ff9a5a' : v < 70 ? '#e8c15a' : '#a8c46e'};font-style:normal">${{ health:'Hl', food:'Fd', water:'Wt', faith:'Fa', order:'Or' }[k]}${Math.round(v)}</i>`).join(' ')}</b></span>`
-    : '';
-  $('reportSummary').innerHTML =
-    trackSpan +
-    `<span>${t("Souls")} <b>${report.summary.population.toLocaleString()}</b></span>` +
-    `<span>${t("Flocks")} <b>${report.summary.livestock.toLocaleString()}</b></span>` +
-    `<span>${t("Faith")} <b>${Math.round(report.summary.faith)}%</b></span>` +
-    `<span>${t("Camp water")} <b>${Math.round(report.summary.campWater)}</b></span>` +
-    `<span>${foodLabel()} <b>${report.summary.manna}</b></span>` +
-    `<span>${t("Stations")} <b>${report.summary.stations}/8</b></span>`;
+  // Put full labels and values on separate, responsive cards rather than
+  // compressed abbreviations in a single chip.
+  const summary=report.summary, trk=summary.tracks;
+  const stat=(label,value,icon)=>`<div class="report-stat"><i aria-hidden="true">${icon}</i><div><small>${label}</small><b>${value}</b></div></div>`;
+  const labels={health:'Health',food:'Food',water:'Water',faith:'Faith',order:'Order'};
+  const icons={health:dsIcon('wellbeing'),food:dsIcon('fed'),water:dsIcon('water'),faith:dsIcon('faith'),order:needIcon('defend')};
+  const metrics=[
+    stat(t('Souls'),summary.population.toLocaleString(),dsIcon('souls')),
+    stat(t('Flocks'),summary.livestock.toLocaleString(),dsIcon('flocks')),
+    stat(t('Faith'),Math.round(summary.faith)+'%',dsIcon('faith')),
+    stat(t('Camp water'),Math.round(summary.campWater),dsIcon('water')),
+    stat(foodLabel(),summary.manna,needIcon('manna')),
+    stat(t('Stations'),summary.stations+'/8',dsIcon('encampment'))
+  ];
+  const tracks=trk?Object.entries(labels).filter(([key])=>Number.isFinite(trk[key])).map(([key,label])=>{
+    const value=Math.round(clamp(trk[key],0,100)),color=value<=20?'#ff6a52':value<40?'#ff9a5a':value<70?'#e8c15a':'#a8c46e';
+    return `<div class="report-condition-card" style="--condition-color:${color}"><div><i aria-hidden="true">${icons[key]}</i><span>${t(label)}</span><b>${value}</b></div><progress max="100" value="${value}" aria-label="${t(label)}"></progress></div>`;
+  }).join(''):'';
+  $('reportSummary').innerHTML='<div class="report-stat-grid">'+metrics.join('')+'</div>'+(tracks?'<div class="report-condition" aria-label="'+t('Condition')+'"><div class="report-condition-title">'+t('Condition')+'</div><div class="report-condition-grid">'+tracks+'</div></div>':'');
   $('reportAnnual').textContent = report.annual || '';
   $('reportAnnual').hidden = !report.annual;
-  $('reportSuccess').innerHTML = report.successes.map(s => `<li>${s}</li>`).join('');
-  $('reportFailures').innerHTML = report.failures.map(s => `<li>${s}</li>`).join('');
-  $('reportFixes').innerHTML = report.fixes.map(s => `<li>${s}</li>`).join('');
+  const reportList=(rows,path)=>rows.map(text=>`<li><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="${path}" stroke="currentColor" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></i><span>${escapeHtml(text)}</span></li>`).join('');
+  $('reportSuccess').innerHTML=reportList(report.successes,'m5 12 4 4L19 6');
+  $('reportFailures').innerHTML=reportList(report.failures,'M12 5v9m0 5h.01');
+  $('reportFixes').innerHTML=reportList(report.fixes,'M4 12h15m-6-6 6 6-6 6');
   renderReportOffenders(report);
   $('reportCount-successes').textContent = report.successes.length;
   $('reportCount-failures').textContent = report.failures.length;

@@ -264,5 +264,9 @@
   "Return to results": "חזרה לתוצאות",
   "Replay battle": "צפייה חוזרת בקרב",
   "Pause replay": "השהיית השידור החוזר",
-  "Resume replay": "המשך השידור החוזר"
+  "Resume replay": "המשך השידור החוזר",
+  "Not enough defenders mustered yet ({n} ready). The reserve in camp grows while the watch holds.": "עדיין אין די מגינים מגויסים ({n} מוכנים). העתודה במחנה גדלה בזמן שהמשמר מחזיק מעמד.",
+  "Not enough army budget ({n} points left).": "תקציב הצבא אינו מספיק (נותרו {n} נקודות).",
+  "Defenders {n} — the camp reserve. Deploy them where the watch needs them.": "מגינים {n} — העתודה במחנה. פרוש אותם היכן שהמשמר זקוק להם.",
+  "Defenders {n} / {cap} (+{rate}/s)": "מגינים {n} / {cap} (+{rate}/s)"
 }

@@ -136,6 +136,7 @@ function storySourceDetails(parent,ev){
     const split=reference.indexOf(' '),book=reference.slice(0,split),span=reference.slice(split+1);
     const a=storyNode('a',null,links);
     a.href=storySourceUrl(reference,locale);a.target='_blank';a.rel='noopener noreferrer';
+    a.dataset.scripture=reference;a.dataset.scriptureLocale=locale;
     storyNode('span',t(book),a);
     const number=storyNode('bdi',span,a);number.setAttribute('dir','ltr');
   }

@@ -487,6 +487,8 @@ function beginSiege(cfg, onEnd){
   }
   siegeCtx = { mannaStart:state.manna, flocksStart:totalLivestock(), label:cfg.title || 'battle',
     muster: cfg.muster || null };
+  /* Every battle opens under the same light the camp scene is showing. */
+  cfg.hour = state.hour;
   if (state.monthTracking) state.monthTracking.battles = (state.monthTracking.battles||0) + 1;
   state.mode = 'siege';
   Siege.open(cfg, res => {
@@ -528,8 +530,8 @@ function launchSiegeRaid(){
   state.activeDefenseBattle='monthly';
   beginSiege({
     mode:'defend', title:'Raid on the camp', subtitle:title, level, resultContext:{kind:'monthly'},
-    layout:field.layout, garrisonMen:field.garrison.total,reserve:siegeReserveForMen(muster.mobileTotal, scale),
-    menPerSquad:Math.min(menPerSquad,muster.mobileTotal||100),
+    layout:field.layout, garrisonMen:field.garrison.total,reserve:siegeReserveForMen(muster.total, scale),
+    menPerSquad:Math.min(menPerSquad,muster.total||100),
     day:(yearOfMonth()-1)*12+monthOfYear(), site:CAMP, seed:state.raidSeed, muster
   }, res => {state.activeDefenseBattle=null;applyRaidResult(res, field);});
 }
@@ -651,7 +653,9 @@ function applyRaidResult(res, field){
 function launchPerimeterDefense(muster){
   const field = campaignBattleField();
   const host=defenseBattleMuster(muster,field.garrison,'defend-raid',field.postReinforcements);
-  const availableCompanies=Math.floor(host.mobileTotal/100);
+  /* Deployable defenders are everything the camp can field: the mobile
+     companies plus the garrison on sentry posts and watch towers. */
+  const availableCompanies=Math.floor(host.total/100);
   state.activeDefenseBattle='perimeter';
   beginSiege({
     mode:'defend', title:'Raid on the camp', subtitle:state.raidAlarm?.monthly?'Monthly raid — hold the line':'Night raid — hold the line', level:Math.min(2,Math.floor((raiders.length-1)/3)), resultContext:{kind:'perimeter'},

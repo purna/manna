@@ -52,7 +52,7 @@ test('a monthly raid deploys the standing watch and carries placed defenses stra
   assert.equal(battles.length,1);
   assert.equal(context.state.pendingSiegeRaid,false);
   assert.equal(battles[0].mode,'defend');
-  assert.equal(battles[0].reserve,150);
+  assert.equal(battles[0].reserve,350);
   assert.equal(battles[0].muster.total,175);
   assert.equal(battles[0].layout.find(b => b.t === 'tower').integrity,.5);
   assert.equal(battles[0].layout.find(b => b.t === 'sentry').defenseIndex,0);

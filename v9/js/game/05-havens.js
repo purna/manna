@@ -4,7 +4,19 @@ function blocked(x,y){
   const i = Math.floor(x), j = Math.floor(y);
   if (i<1||i>N-2||j<1||j>N-2) return true;
   if (rampG[i] && rampG[i][j]) return false;   // the Sinai ramp is walkable
-  return gtype[i][j] === 2 || !!kind[i][j] || ter[i][j] >= 2;
+  if(gtype[i][j]===2||ter[i][j]>=2)return true;
+  const k=kind[i][j];
+  if(k===K_TAB){
+    // K_TAB reserves the whole court from construction throughout the
+    // campaign; before dedication it is open assembly ground, not a wall.
+    const stage=sanctuaryVisualStage();
+    if(stage==='raised')return true;
+    const {x0,z0}=tbRect();
+    const shelter=i>=x0&&i<=x0+2&&j>=z0+1&&j<=z0+2;
+    const materials=stage==='preparation'&&i>=x0+6&&(j===z0||j>=z0+3);
+    return shelter||materials;
+  }
+  return !!k;
 }
 /* No entity may leap a two-level cliff, ramp tiles included. */
 function canStep(e, nx, ny){
@@ -13,9 +25,9 @@ function canStep(e, nx, ny){
   if (!inMap(a,b) || !inMap(c,d)) return false;
   return Math.abs(ter[a][b] - ter[c][d]) < 2;
 }
-/* Moses stands just south of the tabernacle fence: the tabernacle footprint
-   is blocked ground (K_TAB is stamped around the camp centre), so spawning on
-   the camp tile itself traps him — he could not step in any direction.
+/* Moses starts on a clear pitch just beyond the reserved central court.
+   The assembly aisle is walkable before dedication; the raised sanctuary
+   remains restricted.
    findWalk() steps out to the nearest free tile if the spot is taken. */
 function placePlayerAtCamp(){
   const p = state.player;

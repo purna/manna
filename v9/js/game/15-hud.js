@@ -1469,7 +1469,7 @@ function loreArticleHTML(key, showBack=true){
     const ref=book+' '+match[2],label=t(book)+' '+match[2];
     const href=locale==='he'?'https://www.sefaria.org/'+book+'.'+match[2].replace(':','.')+'?lang=he':
       'https://www.biblegateway.com/passage/?search='+encodeURIComponent(ref)+'&amp;version='+({es:'RVA',ar:'AVD'}[locale]||'KJV');
-    return `<a href="${href}" target="_blank" rel="noopener noreferrer"><bdi>${label}</bdi></a>`;
+    return `<a href="${href}" target="_blank" rel="noopener noreferrer" data-scripture="${ref}" data-scripture-locale="${locale}"><bdi>${label}</bdi></a>`;
   }).filter(Boolean).join(''):'';
   return `<div class="lore-article">` +
     `<div class="mi-kicker">${t(art.scripture || 'The wilderness')}</div>` +
@@ -1515,7 +1515,7 @@ function renderMapInfo(){
     const locale=typeof I18N==='undefined'?'en':I18N.locale;
     const ref=row.scripture||'Numbers 33:1-49';
     const refUrl=locale==='he'?'https://www.sefaria.org/'+ref.replace(' ','.').replace(':','.')+'?lang=he':'https://www.biblegateway.com/passage/?search='+encodeURIComponent(ref)+'&amp;version='+({es:'RVA',ar:'AVD'}[locale]||'KJV');
-    const reading=`<div class="mi-scripture-links"><div class="mi-title">${t('Read the Bible passages')}</div><div><a href="${refUrl}" target="_blank" rel="noopener noreferrer"><bdi>${t('Numbers')} ${ref.split(' ')[1]}</bdi></a></div></div>`;
+    const reading=`<div class="mi-scripture-links"><div class="mi-title">${t('Read the Bible passages')}</div><div><a href="${refUrl}" target="_blank" rel="noopener noreferrer" data-scripture="${ref}" data-scripture-locale="${locale}"><bdi>${t('Numbers')} ${ref.split(' ')[1]}</bdi></a></div></div>`;
     box.innerHTML=`<div class="mi-kicker">${t(ref)} · ${row.atlasOrder}/42</div><h4>${t(row.name)}</h4><div class="mi-title">${status}</div>`+
       (row.reached?(st&&row.atlasOrder!==33&&mapStationReached(row.stationIndex)?`<p>${t(st.text)}</p><div class="mi-visit">${t('Reached · {when}',{when:isoVisitText(state.stationVisits?.[st.id]?.d)})}</div>`:row.halt?.summary?`<p>${t(row.halt.summary)}</p>`:'')+
         (lore?`<button class="mi-more" data-lore="${lore}">${t('Read more')}</button>`:''):

@@ -394,7 +394,28 @@ let shake=0,slow=1,slowT=0,gt=0,focus=null,userMoved=0;
 function focusOn(x,z,d=2.6){if(G.cine&&!userMoved)focus={x,z,until:clk.elapsedTime+d}}
 function cam(){yaw+=(yawT-yaw)*.14;if(focus&&clk.elapsedTime<focus.until&&!userMoved){tgt.x+=(focus.x-tgt.x)*.05;tgt.z+=(focus.z-tgt.z)*.05}
  const d=44,el=.6155,sx=(Math.random()-.5)*shake,sz=(Math.random()-.5)*shake;shake*=.88;CAM.position.set(tgt.x+sx+Math.cos(yaw)*Math.cos(el)*d,Math.sin(el)*d,tgt.z+sz+Math.sin(yaw)*Math.cos(el)*d);CAM.lookAt(tgt.x+sx,0,tgt.z+sz)}
-SC.add(new THREE.HemisphereLight(0xfff1dc,0x957757,.67));const sun=new THREE.DirectionalLight(0xffe9c9,.88);sun.position.set(18,16,8);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-.0006;sun.shadow.normalBias=.05;Object.assign(sun.shadow.camera,{left:-24,right:24,top:24,bottom:-24,near:1,far:90});SC.add(sun);
+const hemiL=new THREE.HemisphereLight(0xfff1dc,0x957757,.67);SC.add(hemiL);const sun=new THREE.DirectionalLight(0xffe9c9,.88);sun.position.set(18,16,8);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-.0006;sun.shadow.normalBias=.05;Object.assign(sun.shadow.camera,{left:-24,right:24,top:24,bottom:-24,near:1,far:90});SC.add(sun);SC.add(sun.target);const moonL=new THREE.DirectionalLight(0x8fa8ff,0);moonL.position.set(-14,20,-10);SC.add(moonL);
+/* Time of day: the same Desert Outpost sky keyframes the camp scene uses,
+   anchored to the game clock hour the battle opened at (opts.hour), so the
+   fight starts under the same light the player just left. */
+const TOD=[[5,0xf4c49a,0xffd9b8,0x8a6a50,0xffb070,.5,.5],[6.5,0xf3dcae,0xfff0d6,0xb08a5a,0xffe2b0,.9,.75],[12.5,0xecd9a8,0xfff0d6,0xb08a5a,0xffe0a8,.82,.55],[17,0xf0d7a4,0xfff0d6,0xb08a5a,0xffd9a0,.9,.75],[18.75,0xe8a070,0xffb890,0x6a5060,0xff9a55,.6,.5],[20.5,0x1a2342,0x3a4a7a,0x1a1a2a,0x8fa8ff,0,.3],[28.5,0x1a2342,0x3a4a7a,0x1a1a2a,0x8fa8ff,0,.3],[29.4,0x5a4a70,0x7a6a98,0x2a2030,0xffb070,0,.38],[29.99,0xf4c49a,0xffd9b8,0x8a6a50,0xffb070,.5,.5]];
+let todSun=.95;const _t1=new THREE.Color(),_t2=new THREE.Color();
+function applyTod(){
+  const h0=(opts&&opts.hour)||12.5,h=h0<5?h0+24:h0;
+  let i=0;while(i<TOD.length-2&&h>=TOD[i+1][0])i++;
+  const a=TOD[i],b=TOD[i+1],u=Math.max(0,Math.min(1,(h-a[0])/Math.max(.001,b[0]-a[0])));
+  const mix=k=>_t1.set(a[k]).lerp(_t2.set(b[k]),u);
+  SC.background.copy(mix(1));
+  hemiL.color.copy(mix(2));hemiL.groundColor.copy(mix(3));hemiL.intensity=a[6]+(b[6]-a[6])*u;
+  sun.color.copy(mix(4));
+  const vis=Math.max(0,Math.min(1,(h-5.5)/1.5))*Math.max(0,Math.min(1,(19.5-h)/1.5));
+  todSun=(a[5]+(b[5]-a[5])*u)*Math.max(0,vis);
+  const ang=Math.max(0,Math.min(1,(h-5.5)/14))*PI;
+  sun.position.set(tgt.x+Math.cos(ang)*22,4+Math.sin(ang)*15,tgt.z+9);
+  sun.target.position.set(tgt.x,0,tgt.z);sun.target.updateMatrixWorld();
+  moonL.intensity=.34*(h>=20.5?Math.min(1,(h-20.5)/1.5):h<5?Math.min(1,(5-h)/1.5):0);
+  fogS.color.copy(mix(1));
+}
 const mats={},M=c=>mats[c]||(mats[c]=new THREE.MeshStandardMaterial({color:c,roughness:.9,flatShading:true}));
 const gB=new THREE.BoxGeometry(1,1,1),gP=new THREE.ConeGeometry(.8,.75,4),gC=new THREE.CylinderGeometry(1,1,1,8),gS=new THREE.SphereGeometry(1,10,6),gCone=new THREE.ConeGeometry(1,1,12),WOOD=0x6a4628;
 const TG=new THREE.Group();SC.add(TG);
@@ -728,7 +749,7 @@ function animFx(dt,now){for(let i=DYING.length-1;i>=0;i--){const d=DYING[i],u=(n
  if(sm0)sm0.sq.forEach(q=>{if(q.wat&&q.hp>0){const x=Wc(q.x),z=Wc(q.y),tx=Wc(q.wtx),tz=Wc(q.wty),y=H(x,z)+.4;for(let i=0;i<2;i++)sp(SMK,x,y,z,(tx-x)*1.8+rr()*.3,1.4+Math.random()*.6,(tz-z)*1.8+rr()*.3,.6,.1,.2,.75,cW,cW2);if(Math.random()<.5)sp(SMK,tx,H(tx,tz)+.3,tz,rr()*.2,.7,rr()*.2,1.3,.2,.9,.5,cSt,cD)}});
  if(sm0)sm0.bl.forEach(b=>{if(b.oil&&b.hp>0&&b.pour>0){const x=W(b.x),z=W(b.y),fx=b.fo[0],fz=b.fo[1];b.of2=(b.of2||0)+34*dt;while(b.of2>=1){b.of2--;const out=Math.random()*2.8,lat=rr()*2.2,px=x+fx*out+fz*lat,pz=z+fz*out-fx*lat;
    sp(SMK,x+fx*.25+fz*rr()*.4,H(x,z)+1.3,z+fz*.25-fx*rr()*.4,(px-x)*.5,-1.2,(pz-z)*.5,.7,.07,.11,.9,cS,cS);if(Math.random()<.35)sp(EMB,px,H(px,pz)+.12,pz,rr()*.2,.6,rr()*.2,.6,.4,.1,.85,cF,cF2)}}});
- const stm=sm0&&sm0.storm&&(!sm0.over||replay)&&!G.noHaze;SC.fog=stm?fogS:null;sun.intensity+=((stm?.8:.95)-sun.intensity)*.05;if(stm){stA+=32*dt;while(stA>=1){stA--;sp(SMK,tgt.x+rr()*44-10,.6+Math.random()*5,tgt.z+rr()*34,10+Math.random()*4,0,3+Math.random()*2,2.2,.5,1.1,.16,cD,cD2)}}
+ const stm=sm0&&sm0.storm&&(!sm0.over||replay)&&!G.noHaze;applyTod();SC.fog=stm?fogS:null;sun.intensity+=((stm?todSun*.75:todSun)-sun.intensity)*.05;if(stm){stA+=32*dt;while(stA>=1){stA--;sp(SMK,tgt.x+rr()*44-10,.6+Math.random()*5,tgt.z+rr()*34,10+Math.random()*4,0,3+Math.random()*2,2.2,.5,1.1,.16,cD,cD2)}}
  if(sm0)sm0.sq.forEach(q=>{if(q.hp>0&&q.mvg&&(q.t=="siege"||q.t=="ram")){const sg=q.t=="siege";q.tr=(q.tr||0)+(sg?30:18)*dt;const x=Wc(q.x),z=Wc(q.y),fx=Math.sin(q.fa),fz=Math.cos(q.fa),y=H(x,z),hz=sm0.storm&&!sm0.over&&!G.noHaze;
   while(q.tr>=1){q.tr--;const b=.7+Math.random()*.9;sp(TRL,x-fx*b+rr()*.6,y+.12,z-fz*b+rr()*.6,rr()*.3+WIND[0]*.3,.3+Math.random()*.3,rr()*.3+WIND[1]*.3,2.8,.3,sg?1.5:1.1,hz?.75:.5,cD,cD2);
    if(sg&&Math.random()<.5)sp(TRL,x-fx*.2+rr()*.5,y+1.4+Math.random()*1.4,z-fz*.2+rr()*.5,WIND[0]*.5,.5,WIND[1]*.5,2.2,.4,1.6,hz?.6:.35,cD,cE)}}});
@@ -849,7 +870,8 @@ function renderBattleOrders(panel,s){
   const warningButton = `<button data-a="showw">${t('Warning ranges: {x}',{x:t(G.showW ? 'on' : 'off')})}</button>`;
   const orders = G.sel && G.sel.hp > 0
     ? `<div class="row"><button data-s2="hold">${t('Hold')}</button><button data-s2="charge">${t('Charge')}</button>
-      ${defending ? `<button data-s2="back">${t('Fall back')}</button>` : G.sel.t === 'archer' ? `<button data-s2="fire">${t('Squad fire arrows: {x}',{x:t(G.sel.fire ? 'on' : 'off')})}</button>` : ''}</div>`
+      ${G.sel.t === 'archer' ? `<button data-s2="fire">${t('Squad fire arrows: {x}',{x:t(G.sel.fire ? 'on' : 'off')})}</button>` : ''}
+      ${defending ? `<button data-s2="back">${t('Fall back')}</button>` : ''}</div>`
     : '';
   const focus = panel.contains(document.activeElement) ? document.activeElement.dataset.t || document.activeElement.dataset.a : '';
   const scroll = panel.querySelector(".sg-orders-body")?.scrollTop || 0;
@@ -868,12 +890,10 @@ function renderBattleOrders(panel,s){
     <small>${selected ? t(selected.i) : t('Select a gold entry tile after choosing a unit.')}</small>
     ${orders}
     <div class="row">${s.go ? `<button data-a="pause">${s.paused ? t('Resume') : t('Pause')}</button><button data-a="speed">${t('Speed ×{n}', { n: G.spd })}</button>
-     ${defending ? '' : `<button data-a="fireall">${t('Fire arrows: {x}', { x: s.fireAll ? t('on') : t('off') })}</button>`}${warningButton}${defending?`<button data-a="auto">${t('Pause at contact: {x}',{x:t(G.pause?'on':'off')})}</button>`:''}` : defending ? warningButton+`<button data-a="auto">${t('Pause at contact: {x}',{x:t(G.pause?'on':'off')})}</button>` : ''}</div></div>
-    <div class="sg-actions">${defending
-      ? (s.go ? '' : `<button class="go" data-a="launch">${t('Sound the horn')}</button>`)
-      : s.go ? '' :
-      `<button class="go" data-a="launch" ${deployed ? '' : 'disabled'}>${t('Sound the trumpet')}</button>`}
-      ${defending ? '' : `<button data-a="retreat">${s.go ? t('Retreat') : t('Return to camp')}</button>`}</div>`;
+     <button data-a="fireall">${t('Fire arrows: {x}', { x: s.fireAll ? t('on') : t('off') })}</button>${warningButton}<button data-a="auto">${t('Pause at contact: {x}',{x:t(G.pause?'on':'off')})}</button>` : warningButton+`<button data-a="auto">${t('Pause at contact: {x}',{x:t(G.pause?'on':'off')})}</button>`}</div></div>
+    <div class="sg-actions">${!s.go
+      ? `<button class="go" data-a="launch" ${deployed ? '' : 'disabled'}>${t('Sound the horn')}</button><button data-a="retreat">${t('Return to camp')}</button>`
+      : s.mode === 'attack' ? `<button data-a="retreat">${t('Retreat')}</button>` : ''}</div>`;
   panel.querySelector(".sg-orders-body").scrollTop = scroll;
   if (focus) panel.querySelector(`[data-t="${focus}"],[data-a="${focus}"]`)?.focus({preventScroll:true});
 }
@@ -942,9 +962,9 @@ $("pn").onclick=e=>{const b=e.target.closest("button");if(!b)return;const d=b.da
  if(d.t){G.tool=d.t;G.sel=null}
  if(d.s2&&G.sel){const q=G.sel;if(q.side=="D"){q.st=d.s2;if(d.s2=="back"){q.hx=C+.5+(Math.random()-.5)*3;q.hy=C+1.5+Math.random()*2}if(d.s2=="hold"){q.hx=q.x;q.hy=q.y}}else if(d.s2=="fire")q.fire=!q.fire;else{q.adv=d.s2=="charge";q.ot=null}}if(d.l)G.tl=+d.l;if(d.ts)G.ts=+d.ts;
  if(d.a=="raid")runHostRaid();
-   if(d.a=="done"){finish(s.result);return}if(d.a=="retreat"){if(!s.go&&s.mode==="attack")finish(null);else if(!s.over)endBattle("retreat");return}
+   if(d.a=="done"){finish(s.result);return}if(d.a=="retreat"){if(!s.go){finish(null);return}if(!s.over)endBattle("retreat");return}
    if(d.a==="launch"&&s.mode==="defend"){s.go=true;say(t("The horn sounds. Hold the camp."));}
-   if(d.a=="launch"&&s.mode==="attack"&&s.sq.some(q=>q.side==="A"&&q.hp>0)){s.go=true;s.sq.forEach(q=>{if(q.side==="A"){q.adv=true;q.ot=null}})}if(d.a=="fireall"){const on=!s.fireAll;s.fireAll=on;s.sq.forEach(q=>{if(q.side=="A"&&q.t=="archer")q.fire=on})}if(d.a=="adv"){s.go=true;s.sq.forEach(q=>{if(q.side=="A"){q.adv=true;q.ot=null}})}if(d.a=="pause"){s.paused=!s.paused;if(!s.paused)s.contactPaused=false}if(d.a=="speed")G.spd=G.spd%3+1;if(d.a=="showw")G.showW=!G.showW;if(d.a=="auto")G.pause=!G.pause;ui()};
+   if(d.a=="launch"&&s.mode==="attack"&&s.sq.some(q=>q.side==="A"&&q.hp>0)){s.go=true;s.sq.forEach(q=>{if(q.side==="A"){q.adv=true;q.ot=null}})}if(d.a=="fireall"){const on=!s.fireAll;s.fireAll=on;s.sq.forEach(q=>{if(isAllied(q.side)&&q.t=="archer")q.fire=on})}if(d.a=="adv"){s.go=true;s.sq.forEach(q=>{if(q.side=="A"){q.adv=true;q.ot=null}})}if(d.a=="pause"){s.paused=!s.paused;if(!s.paused)s.contactPaused=false}if(d.a=="speed")G.spd=G.spd%3+1;if(d.a=="showw")G.showW=!G.showW;if(d.a=="auto")G.pause=!G.pause;ui()};
 $("rl").onclick=()=>yawT-=PI/4;$("rr").onclick=()=>yawT+=PI/4;$("zi").onclick=()=>{zoom=Math.min(5,zoom*1.2);proj()};$("zo").onclick=()=>{zoom=Math.max(.45,zoom/1.2);proj()};
 addEventListener("keydown",e=>{if(!running||e.target.closest?.("button,input,select"))return;if(e.key=="q")yawT-=PI/4;if(e.key=="e")yawT+=PI/4;if(e.key==" "&&G.sim&&G.sim.go&&!G.sim.over){G.sim.paused=!G.sim.paused;if(!G.sim.paused)G.sim.contactPaused=false;ui();e.preventDefault()}});
 R.domElement.addEventListener("wheel",e=>{zoom=Math.max(.45,Math.min(5,zoom*(e.deltaY<0?1.1:.9)));proj();e.preventDefault()},{passive:false});
@@ -994,7 +1014,7 @@ function act([fx,fy],erase){if(replay)return;const x=Math.floor(fx),y=Math.floor
  const issue=deploymentBudgetIssue(s,c);
  if(issue){toast(issue);return}
  if(!okTile(x,y)){toast(G.mode=="attack"?t("Deploy on a clear gold entry tile."):t("Deploy on a clear gold tile near the camp or a defense."));return}
- const q=mkq(side,G.tool,x+.5,y+.5,G.mps);if(side=="A"){q.adv=false;if(q.t=="archer"&&s.fireAll)q.fire=true}s.sq.push(q);s.hostSent=(s.hostSent||0)+G.mps;s.res-=c.c;toastT=0;$("toast").style.display="none";ui()}
+ const q=mkq(side,G.tool,x+.5,y+.5,G.mps);if(side=="A"){q.adv=false}if(q.t=="archer"&&s.fireAll)q.fire=true;s.sq.push(q);s.hostSent=(s.hostSent||0)+G.mps;s.res-=c.c;toastT=0;$("toast").style.display="none";ui()}
 const okTile=(x,y)=>{
   const s=G.sim;
   if(!s||s.over||!inG(x,y)||!cellOK(x,y)||!reachOK(x,y)||CUR?.occ[x][y]) return false;
@@ -1006,10 +1026,9 @@ const okTile=(x,y)=>{
 function deploymentBudgetIssue(s,c){
   if(!s||!c)return t('Select a troop type from the orders.');
   if(Number.isFinite(opts?.muster?.total)){
-    const mobile=Math.max(0,opts.muster.total-(s.mode==="defend"?opts.garrisonMen||0:0));
-    if((s.hostSent||0)+G.mps>mobile)return t("All committed fighting men have been deployed.");
+    if((s.hostSent||0)+G.mps>opts.muster.total)return t("All committed fighting men have been deployed.");
   }
-  if(s.res<c.c)return s.mode==="defend"?t("Not enough troop points yet (${a}). Any remaining reserves mobilise once the watch spots raiders.",{a:"$"+Math.floor(s.res)}):t("Not enough army budget (${a} left).",{a:"$"+Math.floor(s.res)});
+  if(s.res<c.c)return s.mode==="defend"?t("Not enough defenders mustered yet ({n} ready). The reserve in camp grows while the watch holds.",{n:Math.floor(s.res)}):t("Not enough army budget ({n} points left).",{n:Math.floor(s.res)});
   return '';
 }
 function conformDeploymentMesh(mesh,x,y,lift){
@@ -1213,7 +1232,7 @@ const rdt=Math.min(clk.getDelta(),.05),elapsed=clk.elapsedTime;if(replay)advance
  selM.visible=!!(G.sel&&G.sel.hp>0&&qents.has(G.sel));if(selM.visible)selM.position.set(Wc(G.sel.x),H(Wc(G.sel.x),Wc(G.sel.y))+.07,Wc(G.sel.y));
  arrM.forEach((m,i)=>{const a=s&&s.arr[i];if(!a){m.visible=false;return}m.material=M(a.f?0xff8a2a:0xf5e6b8);const f=k=>{const u=Math.min(1,Math.max(0,k));return[Wc(a.a[0]+(a.b[0]-a.a[0])*u),a.a[2]+(a.b[2]-a.a[2])*u+Math.sin(PI*u)*1.1,Wc(a.a[1]+(a.b[1]-a.a[1])*u)]},k=1-a.l/a.m,p=f(k),q=f(k+.06);m.visible=true;m.position.set(p[0],p[1],p[2]);m.lookAt(q[0],q[1],q[2]);if(a.f&&Math.random()<.5)sp(EMB,p[0],p[1],p[2],0,.1,0,.3,.12,.03,.9,cF,cF2)});
  dsp.forEach((sp,i)=>{const d=s&&s.dust[i];if(!d){sp.visible=false;return}const u=1-d.l/d.m;sp.visible=true;sp.position.set(Wc(d.x),H(Wc(d.x),Wc(d.y))+d.z,Wc(d.y));sp.scale.setScalar(.35+u*.7);sp.material.color.setHex(d.c);sp.material.opacity=.6*(1-u)});
- const rv=$("rv");if(rv&&s){rv.textContent=s.warn==null?t("Troop points {n} (one squad on watch). More muster once a tower spots raiders",{n:"$"+Math.floor(s.res)}):t("Troop points {n} / {cap} (+{rate}/s)",{n:"$"+Math.floor(s.res),cap:(s.cap||CAP),rate:(s.rate||RATE)});$("rvb").style.width=(100*s.res/(s.cap||CAP))+"%"}
+ const rv=$("rv");if(rv&&s){rv.textContent=s.warn==null?t("Defenders {n} — the camp reserve. Deploy them where the watch needs them.",{n:Math.floor(s.res)}):t("Defenders {n} / {cap} (+{rate}/s)",{n:Math.floor(s.res),cap:(s.cap||CAP),rate:(s.rate||RATE)});$("rvb").style.width=(100*s.res/(s.cap||CAP))+"%"}
  const bn=$("bn");if(s&&s.paused){bn.style.display="block";bn.textContent=t(s.contactPaused?"Raiders have reached the camp — deploy or order troops, then Resume":"Paused — deploy or order troops, then Resume");bn.style.background="#3a2a1c"}else if(s&&s.alert>0){bn.style.display="block";bn.textContent=t("WARNING — RAIDERS SPOTTED! Troops are mustering");bn.style.background="#b8472f"}else bn.style.display="none";
  positionDeploymentNotices();
  updateBattleHud(s);
@@ -1522,12 +1541,14 @@ function runHostRaid() {
     }
   }
   const reserve = opts.reserve ?? 120;
-  const early=opts.alarm?Math.max(0,Math.min(1,(opts.alarm.distance-8)/10)):.55;
-  const ready = Math.min(reserve, Math.floor(reserve*early));
-  newSim(bl, [], 'defend', ready);
+  /* The camp reserve is committed from the first moment — deploying has no
+     cost gate and no warning gate: the player fields exactly what the camp
+     has (sentry posts, watch towers and the reserve in camp). Towers and
+     posts still give warning time and pause at contact. */
+  newSim(bl, [], 'defend', Math.max(120, reserve));
   const s = G.sim;
   s.go = false;
-  s.reinforcements = reserve - ready;
+  s.reinforcements = 0;
   G.showW = true;
   s.waves = waves; s.wt = waves.length; s.raidSquads=waves.reduce((n,w)=>n+w.u.length,0);if(opts.alarm){s.warn=0;s.alert=3;} s.weak = (ring[0] && ring[0].x < C) ? 3 : 1;
   s.storm = opts && opts.storm != null ? !!opts.storm : (lvl >= 1 && Math.random() < .4);

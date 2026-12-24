@@ -76,8 +76,7 @@ test('pre-introduction, named reactive encounters and incoming defense are not p
 });
 test('siege tactical deployments cannot exceed committed fighting men even with extra reserve',()=>{
  const s=read('js/siege.js');
- assert.match(s,/\(s\.hostSent\|\|0\)\+G\.mps>mobile/);
- assert.match(s,/opts\.muster\.total-\(s\.mode==="defend"\?opts\.garrisonMen\|\|0:0\)/);
+ assert.match(s,/\(s\.hostSent\|\|0\)\+G\.mps>opts\.muster\.total/);
  assert.match(s,/s\.hostSent=\(s\.hostSent\|\|0\)\+G\.mps/);
 });
 

@@ -538,7 +538,7 @@ function lb(w,h,dd,c,cx,cz,d,lx,y,lz,rx=0,rz=0,m){
 }
 
 /* The early camp has an ordinary shade tent and room for council, not a
-   completed sanctuary. Do not change K_TAB, camp geometry or pathfinding. */
+   completed sanctuary. K_TAB reserves construction space but early assembly aisles are walkable. */
 function buildCampCentre(stage = sanctuaryVisualStage()){
   builtSanctuaryStage = stage;
   smoke.length = 0;

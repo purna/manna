@@ -906,3 +906,67 @@ const lerp = (a,b,t) => a + (b-a)*t;
 const dist = (a,b) => Math.hypot(a.x-b.x, a.y-b.y);
 const hash = (x,y) => { const h = Math.sin(x*127.1 + y*311.7) * 43758.5453; return h - Math.floor(h); };
 
+/* ---- Inline scripture loading ----
+   Passage links load the actual text from public-domain APIs instead of only
+   deep-linking out: Hebrew reads Sefaria's keyless API, every other locale
+   reads the King James Version from bible-api.com (CORS open, no key; the
+   site is static so no proxy is needed). The external BibleGateway/Sefaria
+   link stays on each passage as the fallback for localised translations. */
+const SCRIPTURE_TEXT_CACHE = new Map();
+function scriptureApiUrl(reference, locale){
+  if(locale === 'he'){
+    const m = reference.match(/^(\S+)\s+(\d+):(\d+)(?:-(\d+))?$/);
+    const span = m ? (m[4] ? m[1]+'.'+m[2]+'.'+m[3]+'-'+m[1]+'.'+m[2]+'.'+m[4] : m[1]+'.'+m[2]+'.'+m[3])
+                   : reference.replace(' ','.').replaceAll(':','.');
+    return 'https://www.sefaria.org/api/texts/'+encodeURIComponent(span)+'?lang=he';
+  }
+  return 'https://bible-api.com/'+encodeURIComponent(reference)+'?translation=kjv';
+}
+function scripturePlain(text){
+  return String(text||'').replace(/<[^>]*>/g,'').replace(/\s+/g,' ').trim();
+}
+async function fetchScriptureText(reference, locale){
+  const key = locale+':'+reference;
+  if (SCRIPTURE_TEXT_CACHE.has(key)) return SCRIPTURE_TEXT_CACHE.get(key);
+  const res = await fetch(scriptureApiUrl(reference, locale));
+  if (!res.ok) throw new Error('scripture HTTP '+res.status);
+  const data = await res.json();
+  let text = '';
+  if (locale === 'he') text = scripturePlain(Array.isArray(data.he) ? data.he.flat(9).join(' ') : data.he || data.text);
+  else text = scripturePlain(data.text);
+  if (!text) throw new Error('scripture empty');
+  SCRIPTURE_TEXT_CACHE.set(key, text);
+  return text;
+}
+function scriptureToggle(a){
+  const existing = a.nextElementSibling;
+  if (existing && existing.classList && existing.classList.contains('scripture-inline')){ existing.remove(); return; }
+  const reference = a.dataset.scripture, locale = a.dataset.scriptureLocale || 'en';
+  const box = document.createElement('blockquote');
+  box.className = 'scripture-inline';
+  if (locale === 'he') box.setAttribute('dir','rtl');
+  box.textContent = t('Loading the passage…');
+  a.after(box);
+  fetchScriptureText(reference, locale).then(text => {
+    if (!box.isConnected) return;
+    box.textContent = '“'+text+'”';
+    const note = document.createElement('span');
+    note.className = 'scripture-inline-note';
+    note.textContent = t(locale==='he' ? 'Sefaria' : 'KJV · bible-api.com');
+    box.appendChild(note);
+  }).catch(() => {
+    if (!box.isConnected) return;
+    box.remove();
+    /* API unreachable — fall back to the external source page. */
+    a.removeAttribute('data-scripture');
+    a.removeAttribute('data-scripture-locale');
+    window.open(a.href, '_blank', 'noopener');
+  });
+}
+if (typeof document !== 'undefined' && document.addEventListener) document.addEventListener('click', e => {
+  const a = e.target.closest('a[data-scripture]');
+  if (!a || !a.href) return;
+  e.preventDefault();
+  scriptureToggle(a);
+});
+

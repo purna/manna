@@ -264,5 +264,9 @@
   "Return to results": "Return to results",
   "Replay battle": "Replay battle",
   "Pause replay": "Pause replay",
-  "Resume replay": "Resume replay"
+  "Resume replay": "Resume replay",
+  "Not enough defenders mustered yet ({n} ready). The reserve in camp grows while the watch holds.": "Not enough defenders mustered yet ({n} ready). The reserve in camp grows while the watch holds.",
+  "Not enough army budget ({n} points left).": "Not enough army budget ({n} points left).",
+  "Defenders {n} — the camp reserve. Deploy them where the watch needs them.": "Defenders {n} — the camp reserve. Deploy them where the watch needs them.",
+  "Defenders {n} / {cap} (+{rate}/s)": "Defenders {n} / {cap} (+{rate}/s)"
 }

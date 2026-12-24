@@ -47,13 +47,13 @@ test('campaign field positions stay relative to the terrain sample and carry the
  assert.notEqual(result[2].x+':'+result[2].y,result[1].x+':'+result[1].y);
 });
 
-test('campaign raiding bands enter from the actual observed approach, with late readiness and no free reserve',()=>{
+test('campaign raiding bands enter from the actual observed approach, with the camp reserve committed from the start',()=>{
  const base={C:14,N:28,clampLevel:n=>n,opts:{level:0,raidApproach:[{x:8,y:0},{x:-4,y:5}],alarm:{distance:8},reserve:180},
    G:{mine:[]},T:{spear:{}},t:translate,say(){},ui(){},newSim(bl,sq,mode,res){base.G.sim={bl,sq,mode,res}}};
  const src=span('function runHostRaid()','function open(cfg, cb)');
  const late=runInNewContext(src+'\nrunHostRaid();G.sim',base);
  assert.equal(late.raidSquads,4);assert.equal(late.waves.length,2);assert.equal(late.waves[0].positions[0][0],22.5);
- assert.equal(late.res,0);assert.equal(late.reinforcements,180);assert.equal(late.warn,0);
+ assert.equal(late.res,180);assert.equal(late.reinforcements,0);assert.equal(late.warn,0);
  base.opts.alarm.distance=18;const early=runInNewContext(src+'\nrunHostRaid();G.sim',base);assert.equal(early.res,180);
- base.opts.reserve=0;const empty=runInNewContext(src+'\nrunHostRaid();G.sim',base);assert.equal(empty.res,0);assert.equal(empty.reinforcements,0);
+ base.opts.reserve=0;const empty=runInNewContext(src+'\nrunHostRaid();G.sim',base);assert.equal(empty.res,120);assert.equal(empty.reinforcements,0);
 });

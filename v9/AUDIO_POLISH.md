@@ -9,3 +9,6 @@ See [credits](assets/audio/CREDITS.md) and [inventory](assets/audio/inventory.js
 
 ## Testing
 Five deterministic unit tests use fake media elements and check lazy start, menu/desert transitions, ducking, independent settings, mute/background/resume, bounded cue handling and read-aloud level. Browser settings QA uses fake audio (no playback), actual v9 entry, four languages, 100/140% text and five viewport sizes. Actual phone/headphone speaker mix and uninterrupted loops remain a listening/playtest task.
+
+## Original score production
+See [SOUNDTRACK_PRODUCTION.md](SOUNDTRACK_PRODUCTION.md) for the 11-cue Sound plugin generation queue and integration acceptance checks. Generation is pending plugin availability; no replacement audio has been produced.

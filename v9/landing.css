@@ -166,3 +166,8 @@ html[dir=rtl] .gallery-arrow svg{transform:scaleX(-1)}
 .gallery-hint{color:var(--muted);font-size:14px;text-align:center;margin:6px 2px 0;line-height:1.35}
 :is(.gallery-arrow,.gallery-dots button,.gallery-viewport):focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
 @media(max-width:480px){.gameplay-gallery{padding:7px}.gallery-heading{font-size:16px}.gallery-slide figcaption{font-size:16px}.gallery-dots button{width:15px}.gallery-arrow{width:44px;height:44px}}
+
+/* v9 unified identity; keep the Latin wordmark in reading order for every locale. */
+.brand{direction:ltr;gap:9px;min-width:0}
+.brand .brand-wordmark{width:130px;height:auto;aspect-ratio:420/90;flex:0 1 auto}
+@media(max-width:480px){.brand .brand-wordmark{width:112px}.brand{gap:6px}}

@@ -123,7 +123,12 @@ button kbd{font-family:inherit;font-size:calc(10px * var(--manna-text-scale, 1))
 /* The pillar-of-fire emblem: the favicon itself, so the same art marks the
    start sheet and the in-game survival card. The tile's dark ground and gold
    ring read on both the dark menu and the parchment HUD. */
-.menu-emblem{display:block;margin:0 auto 10px;border-radius:15px;box-shadow:0 4px 18px #0008, 0 0 26px #e8b84a26}
+.menu-emblem{display:block;margin:0 auto 7px;filter:drop-shadow(0 3px 9px #e8b84a22)}
+.menu-wordmark{display:block;min-width:0}
+.menu-wordmark img{display:block;margin:0 auto;width:min(210px,88%);height:auto;aspect-ratio:420/90;filter:drop-shadow(0 0 15px #e8b84a20)}
+.credit-emblem{display:block;margin:0 auto 5px}
+@media(max-height:550px){.menu-emblem{width:40px;height:40px;margin-bottom:3px}.menu-wordmark img{width:min(170px,88%)}}
+@media(max-height:390px){.menu-emblem{display:none}.menu-wordmark img{width:min(146px,88%)}.credit-emblem{display:none}}
 .hud-emblem{vertical-align:-4px;margin-right:6px;border-radius:5px;box-shadow:0 1px 4px #0006}
 .tagline{font-family:Cinzel,serif;font-size:calc(11.5px * var(--manna-text-scale, 1));letter-spacing:.14em;text-transform:uppercase;color:var(--dim);margin:0 0 16px}
 .sheet p{font-size:calc(14px * var(--manna-text-scale, 1));line-height:1.5;margin:9px 0;color:#e8dcc4;text-align:start}

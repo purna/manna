@@ -69,6 +69,8 @@ The local 0.8 implementation is complete in `v8/`. The [release report](MANNA_0_
 - [ ] A09-03 — Integrate state-based music transitions, fades and seamless loops; music must not restart every panel/day. Mix wind, water, footsteps, campfire, UI, alarm and battle cues with intelligible narration. Add persistent separate music, effects and narration preferences, master mute, and user-initiated browser audio. Test background/resume, phone speaker/headphones, pause and offline use. Avoid oppressive continuous music.
 - [ ] A09-04 — Export compressed game-ready assets plus archival masters, check loudness consistency and peak headroom, asset size and rights for both game and advertisements. Ensure audio is optional; no instruction depends on hearing a cue.
 
+24 December: [original soundtrack production brief](../v9/SOUNDTRACK_PRODUCTION.md) prepared with 11 cues, generation order, loop/export requirements and integration checks. Sound plugin generation remains blocked until the tool is available in the session.
+
 ### Week 4–5: Logo and brand
 
 - [ ] V09-01 — Review existing `Artwork/` concepts. Develop three logo treatments and select the best after comparing readability and distinctiveness. Recommended direction: retain the recognizable pillar of cloud/fire and manna gold, with a strong clean silhouette and refined historic serif MANNA wordmark, rather than a generic fantasy crest.

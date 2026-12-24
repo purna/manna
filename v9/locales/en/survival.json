@@ -91,5 +91,14 @@
   "Year {y}, Month {m} ({d}/12) begins. The pillar leads to {next}.": "Year {y}, Month {m} ({d}/12) begins. The pillar leads to {next}.",
   "Year {y}, Month {m} ({d}/12). The journey continues.": "Year {y}, Month {m} ({d}/12). The journey continues.",
   "Year 1, Month {m} ({d}/12). The pillar of cloud stands over the Red Sea Shore.": "Year 1, Month {m} ({d}/12). The pillar of cloud stands over the Red Sea Shore.",
-  "Not enough manna in the basket. Assign manna crews at morning muster.": "Not enough manna in the basket. Assign manna crews at morning muster."
+  "Not enough manna in the basket. Assign manna crews at morning muster.": "Not enough manna in the basket. Assign manna crews at morning muster.",
+  "Eating needs 2 provisions. Assign provisions crews at morning muster.": "Eating needs 2 provisions. Assign provisions crews at morning muster.",
+  "Moses is already well fed and healthy.": "Moses is already well fed and healthy.",
+  "Waterskin empty. It refills at dusk when the camp has enough water.": "Waterskin empty. It refills at dusk when the camp has enough water.",
+  "Moses is already fully hydrated and healthy.": "Moses is already fully hydrated and healthy.",
+  "Ate 2 manna · Hunger {before} → {after} · Health {healthBefore} → {healthAfter}.": "Ate 2 manna · Hunger {before} → {after} · Health {healthBefore} → {healthAfter}.",
+  "Ate 2 provisions · Hunger {before} → {after} · Health {healthBefore} → {healthAfter}.": "Ate 2 provisions · Hunger {before} → {after} · Health {healthBefore} → {healthAfter}.",
+  "Drank water · Hydration {before} → {after} · Waterskin {left}/3.": "Drank water · Hydration {before} → {after} · Waterskin {left}/3.",
+  "Already centred on Moses.": "Already centred on Moses.",
+  "View centred on Moses.": "View centred on Moses."
 }

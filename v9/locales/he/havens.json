@@ -54,5 +54,10 @@
   "The blessing was received. Another will be available tomorrow.": "הברכה התקבלה, מישהו אחר יהיה זמין מחר.",
   "Action completed for {tribe}": "פעולה הושלמה עבור {tribe}",
   "Cancel": "ביטול",
-  "Unrest is at least 55%. Share provisions, seek Levi’s blessing, or assign camp crews to reduce it.": "אי־השקט עומד על 55% לפחות. חלקו אספקה, בקשו את ברכת לוי או הקצו צוותים לעבודת המחנה כדי להפחית אותו."
+  "Unrest is at least 55%. Share provisions, seek Levi’s blessing, or assign camp crews to reduce it.": "אי־השקט עומד על 55% לפחות. חלקו אספקה, בקשו את ברכת לוי או הקצו צוותים לעבודת המחנה כדי להפחית אותו.",
+  "Send home": "שליחה הביתה",
+  "Recruit": "גיוס",
+  "Recruit · 6 silver": "גיוס · 6 כסף",
+  "Choose a representative": "בחרו נציג",
+  "Send {name} home": "שליחת {name} הביתה"
 }

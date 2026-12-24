@@ -57,6 +57,14 @@ $('aboutPanel-all').addEventListener('keydown', e => {
     if (i >= 0) selectAboutTab('tribe-' + i);
   }
 });
+$('aboutTribePanels').addEventListener('change',e=>{
+  const picker=e.target.closest('select[data-rep-picker]');
+  if(!picker)return;
+  const recall=picker.closest('[data-dossier-tribe]')?.querySelector('[data-rep-recall]');
+  if(!recall)return;
+  recall.dataset.repName=picker.value;
+  recall.setAttribute('aria-label',t('Send {name} home',{name:picker.value}));
+});
 $('aboutTribePanels').addEventListener('click', e => {
   const btn = e.target.closest('[data-tribe-aid]');
   if (btn && !btn.disabled) { showTribeAction(btn.dataset.tribeAid, btn.dataset.aid); return; }

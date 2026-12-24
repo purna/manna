@@ -91,5 +91,14 @@
   "Year {y}, Month {m} ({d}/12) begins. The pillar leads to {next}.": "يبدأ عام {y}، الشهر {m} ({d}/12) ويقود العمود إلى {next}.",
   "Year {y}, Month {m} ({d}/12). The journey continues.": "سنة {y}، شهر {m} ({d}/12) الرحلة مستمرة.",
   "Year 1, Month {m} ({d}/12). The pillar of cloud stands over the Red Sea Shore.": "السنة 1، الشهر {m} ({d}/12) عمود السحابة يقف فوق شاطئ البحر الأحمر.",
-  "Not enough manna in the basket. Assign manna crews at morning muster.": "لا يوجد منّ كافٍ في السلّة. كلّف فرق جمع المنّ في اجتماع الصباح."
+  "Not enough manna in the basket. Assign manna crews at morning muster.": "لا يوجد منّ كافٍ في السلّة. كلّف فرق جمع المنّ في اجتماع الصباح.",
+  "Eating needs 2 provisions. Assign provisions crews at morning muster.": "يحتاج الأكل إلى حصتين من المؤن. كلّف فرق جمع المؤن في اجتماع الصباح.",
+  "Moses is already well fed and healthy.": "موسى شبعان وبصحة جيدة بالفعل.",
+  "Waterskin empty. It refills at dusk when the camp has enough water.": "قربة الماء فارغة. تُملأ عند الغسق إذا توفر ماء كافٍ في المخيم.",
+  "Moses is already fully hydrated and healthy.": "موسى مرتوٍ وبصحة جيدة بالفعل.",
+  "Ate 2 manna · Hunger {before} → {after} · Health {healthBefore} → {healthAfter}.": "أكلت حصتين من المنّ · الشبع {before} → {after} · الصحة {healthBefore} → {healthAfter}.",
+  "Ate 2 provisions · Hunger {before} → {after} · Health {healthBefore} → {healthAfter}.": "أكلت حصتين من المؤن · الشبع {before} → {after} · الصحة {healthBefore} → {healthAfter}.",
+  "Drank water · Hydration {before} → {after} · Waterskin {left}/3.": "شربت الماء · الارتواء {before} → {after} · قربة الماء {left}/3.",
+  "Already centred on Moses.": "المشهد متمركز بالفعل على موسى.",
+  "View centred on Moses.": "تمركز المشهد على موسى."
 }

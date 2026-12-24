@@ -91,5 +91,14 @@
   "Year {y}, Month {m} ({d}/12) begins. The pillar leads to {next}.": "שנה {y}, חודש {m} ({d}/12) מתחיל. העמוד מוביל אל {next}.",
   "Year 1, Month {m} ({d}/12). The pillar of cloud stands over the Red Sea Shore.": "שנה 1, חודש {m} ({d}/12). עמוד הענן ניצב מעל חוף ים סוף.",
   "Year {y}, Month {m} ({d}/12). The journey continues.": "שנה {y}, חודש {m} ({d}/12). המסע נמשך.",
-  "Not enough manna in the basket. Assign manna crews at morning muster.": "אין מספיק מן בסל. הקצו צוותים לאיסוף מן באספת הבוקר."
+  "Not enough manna in the basket. Assign manna crews at morning muster.": "אין מספיק מן בסל. הקצו צוותים לאיסוף מן באספת הבוקר.",
+  "Eating needs 2 provisions. Assign provisions crews at morning muster.": "אכילה דורשת 2 מנות מזון. הקצו צוותים לאיסוף מזון באספת הבוקר.",
+  "Moses is already well fed and healthy.": "משה כבר שבע ובריא.",
+  "Waterskin empty. It refills at dusk when the camp has enough water.": "נאד המים ריק. הוא מתמלא עם רדת החשכה אם יש די מים במחנה.",
+  "Moses is already fully hydrated and healthy.": "משה כבר רווי ובריא.",
+  "Ate 2 manna · Hunger {before} → {after} · Health {healthBefore} → {healthAfter}.": "נאכלו 2 מנות מן · שובע {before} → {after} · בריאות {healthBefore} → {healthAfter}.",
+  "Ate 2 provisions · Hunger {before} → {after} · Health {healthBefore} → {healthAfter}.": "נאכלו 2 מנות מזון · שובע {before} → {after} · בריאות {healthBefore} → {healthAfter}.",
+  "Drank water · Hydration {before} → {after} · Waterskin {left}/3.": "שתית מים · רוויה {before} → {after} · נאד מים {left}/3.",
+  "Already centred on Moses.": "התצוגה כבר ממורכזת על משה.",
+  "View centred on Moses.": "התצוגה ממורכזת על משה."
 }

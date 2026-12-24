@@ -54,5 +54,10 @@
   "The purchased flocks are now part of the tribe’s herd.": "فالقطيع المشتراة هي الآن جزء من قطيع القبيلة .",
   "The blessing was received. Another will be available tomorrow.": "لقد تم تلقي البركة، و سيكون هناك آخر متاح غداً",
   "Action completed for {tribe}": "الإجراء المنجز لـ {tribe}",
-  "Cancel": "ألغِ"
+  "Cancel": "ألغِ",
+  "Send home": "إرسال إلى الخيام",
+  "Recruit": "استدعاء",
+  "Recruit · 6 silver": "استدعاء · 6 فضة",
+  "Choose a representative": "اختر ممثلًا",
+  "Send {name} home": "إرسال {name} إلى الخيام"
 }

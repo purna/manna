@@ -221,13 +221,13 @@ function tribeActionPlan(name,kind,personName){
     fields.push('unrest','goodwill','faith');
   }else if(kind==='recall'){
     const person=before.members.find(p=>p.name===personName);if(!person)return null;
-    label='Send back to the tents';
+    label='Send home';
     detail=t(person.trait==='faithful'?'A faithful representative will leave the active camp. Losing their support raises unrest.':'This representative will leave the active camp. Tribal population and silver are unchanged.');
     after.members=before.members.filter(p=>p!==person);after.unrest=Math.min(100,before.unrest+(person.trait==='faithful'?2:0));
     fields.push('members','unrest');
   }else if(kind==='summon'){
     if(before.silver<6)return null;
-    label='Call a representative';detail=t('Spend six silver from this tribe’s treasury. A new representative joins the camp with a randomly assigned disposition.');
+    label='Recruit';detail=t('Spend six silver from this tribe’s treasury. A new representative joins the camp with a randomly assigned disposition.');
     after.silver-=6;after.members=[...before.members,{}];fields.push('silver','members');
   }else return null;
   return {name,kind,personName,label,detail,before,after,fields};
@@ -253,7 +253,7 @@ function showTribeAction(name,kind,personName){
   const box=$('tribeActionReview');box.hidden=false;
   box.innerHTML='<h3>'+escapeHtml(t('Confirm for {tribe}',{tribe:t(name)}))+' · '+escapeHtml(t(plan.label))+(personName?' · '+escapeHtml(personName):'')+'</h3>'+
     '<p>'+escapeHtml(plan.detail)+'</p><div class="tribe-action-changes">'+tribeActionChangeRows(plan,plan.after)+'</div>'+
-    '<div class="tribe-action-buttons"><button type="button" data-tribe-review="cancel">'+escapeHtml(t('Cancel'))+'</button><button type="button" class="primary" data-tribe-review="confirm">'+escapeHtml(t('Confirm action'))+'</button></div>';
+    '<div class="tribe-action-buttons"><button type="button" data-tribe-review="cancel">'+escapeHtml(t('Cancel'))+'</button><button type="button" class="primary" data-tribe-review="confirm">'+escapeHtml(t('Confirm'))+'</button></div>';
   box.querySelector('[data-tribe-review="cancel"]').focus({preventScroll:true});
 }
 function finishTribeAction(){
@@ -366,16 +366,21 @@ function renderTribeStats(){
     const share = totalPop ? (st.population / totalPop) * 100 : 0;
     const flockShare = totalLive ? (st.livestock / totalLive) * 100 : 0;
     const perFlock = st.livestock ? Math.round(st.population / st.livestock) : 0;
-    const roster = members.length
-      ? members.map(p => {
-          const tr = TRAITS[p.trait] || TRAITS.ordinary;
-          const notes = [t(tr.label)];
-          if (p.sick) notes.push(t('sick'));
-          if (p.hoard) notes.push(`${t("hoarding")} ${p.hoard} ${t("manna")}`);
-          return `<div class="tribe-person"><b style="color:${tr.color}">${p.name}</b><span>${notes.join(' · ')}</span>` +
-            `<button type="button" class="rep-btn" data-rep-recall="${tribe.name}" data-rep-name="${escapeHtml(p.name)}">${t('Send back to the tents')}</button></div>`;
-        }).join('')
-      : `<div class="report-empty">${t('No representative from this tribe walks with the camp.')}</div>`;
+    const repNotes = p => {
+      const notes=[t((TRAITS[p.trait]||TRAITS.ordinary).label)];
+      if(p.sick)notes.push(t('sick'));
+      if(p.hoard)notes.push(`${t('hoarding')} ${p.hoard} ${t('manna')}`);
+      return notes.join(' · ');
+    };
+    // Sending someone home acts on a person; recruitment acts on the
+    // tribe. Keep one action pair, selecting a named representative only
+    // when there is more than one, rather than duplicating Recruit.
+    const first=members[0];
+    const roster=members.length>1
+      ? `<label class="rep-picker"><span>${t('Choose a representative')}</span><select data-rep-picker aria-label="${escapeHtml(t('Choose a representative'))}">${members.map(p=>`<option value="${escapeHtml(p.name)}">${escapeHtml(p.name)} · ${escapeHtml(repNotes(p))}</option>`).join('')}</select></label>`
+      : first
+        ? `<div class="tribe-person"><b style="color:${(TRAITS[first.trait]||TRAITS.ordinary).color}">${escapeHtml(first.name)}</b><span>${escapeHtml(repNotes(first))}</span></div>`
+        : `<div class="report-empty">${t('No representative from this tribe walks with the camp.')}</div>`;
     const canSummon = (st.silver || 0) >= 6;
     return `<section class="about-panel" data-dossier-tribe="${tribe.name}" role="tabpanel" id="aboutPanel-tribe-${i}" aria-labelledby="aboutTab-tribe-${i}" tabindex="0" hidden>` +
       `<div class="tribe-report">` +
@@ -420,7 +425,9 @@ function renderTribeStats(){
         `<h4>${t("Representatives in camp")}</h4>` +
         `<p class="rep-note">${t('These representatives of {tribe} travel with the column. Approach them and press E to offer counsel; successful counsel makes them faithful and raises faith. Returning a faithful representative raises unrest by up to 2 points. Calling another costs 6 tribal silver; their disposition is not guaranteed.',{tribe:t(tribe.name)})}</p>` +
         `<div class="tribe-people">${roster}</div>` +
-        `<button type="button" class="rep-btn rep-summon" data-rep-summon="${tribe.name}" ${canSummon ? '' : 'disabled'}>${t('Call a kinsman to the column · 6 tribe silver')}</button>` +
+        `<div class="rep-actions" role="group" aria-label="${escapeHtml(t('Representatives in camp'))}">` +
+          `<button type="button" class="rep-btn rep-recall" data-rep-recall="${tribe.name}" data-rep-name="${escapeHtml(first?.name||'')}" aria-label="${escapeHtml(first?t('Send {name} home',{name:first.name}):t('Send home'))}" ${first?'':'disabled'}>${t('Send home')}</button>` +
+          `<button type="button" class="rep-btn rep-summon" data-rep-summon="${tribe.name}" ${canSummon?'':'disabled'}>${t('Recruit · 6 silver')}</button></div>` +
         (canSummon ? '' : `<span class="aid-shortfall">${t("The treasury holds")} ${st.silver || 0} ${t("— raid spoils fill it")}</span>`) +
         `<blockquote class="tribe-verse">“${t(tribe.verse)}”<span>${t(tribe.verseRef)} · ${I18N.locale==='es'?'Reina-Valera':I18N.locale==='he' && /[\u0590-\u05ff]/.test(t(tribe.verse))?'תנ״ך':I18N.locale==='ar' && /[\u0600-\u06ff]/.test(t(tribe.verse))?'فاندايك':'KJV'}</span></blockquote>` +
       `</div>` +

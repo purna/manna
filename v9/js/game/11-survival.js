@@ -1,24 +1,48 @@
+function eatIssue(){
+  if(state.manna<2)return foodSentence(
+    state.trial?'Not enough manna in the basket. Gather more first.':'Not enough manna in the basket. Assign manna crews at morning muster.',
+    'Eating needs 2 provisions. Assign provisions crews at morning muster.');
+  if(Math.round(state.hunger)>=100&&Math.round(state.health)>=100)return t('Moses is already well fed and healthy.');
+  return '';
+}
+function drinkIssue(){
+  if(state.waterskin<=0)return t(state.trial?'The waterskin is empty. Draw water at a spring with E.':'Waterskin empty. It refills at dusk when the camp has enough water.');
+  if(Math.round(state.hydration)>=100&&Math.round(state.health)>=100)return t('Moses is already fully hydrated and healthy.');
+  return '';
+}
+function survivalActionResult(ok,message){
+  if(message)say(message);
+  return {ok,message};
+}
 function eat(){
-  if (state.mode !== 'playing' || (typeof campPlanningPaused==='function'&&campPlanningPaused())) return;
-  if (state.manna < 2){ say(foodSentence(state.trial ? 'Not enough manna in the basket. Gather more first.' : 'Not enough manna in the basket. Assign manna crews at morning muster.','Not enough provisions in the basket.')); return; }
+  if (state.mode !== 'playing' || (typeof campPlanningPaused==='function'&&campPlanningPaused())) return {ok:false,message:''};
+  const issue=eatIssue();if(issue)return survivalActionResult(false,issue);
+  const before=Math.round(state.hunger),healthBefore=Math.round(state.health);
   state.manna -= 2;
   state.hunger = clamp(state.hunger + 38, 0, 100);
   state.health = clamp(state.health + 6, 0, 100);
   state.faith = clamp(state.faith + 1, 0, 100);
-  say(foodSentence('You eat manna. Hunger eases, and the people take heart.','You eat some provisions. Hunger eases, and the people take heart.'));
+  const result=survivalActionResult(true,foodSentence(
+    'Ate 2 manna · Hunger {before} → {after} · Health {healthBefore} → {healthAfter}.',
+    'Ate 2 provisions · Hunger {before} → {after} · Health {healthBefore} → {healthAfter}.',
+    {before,after:Math.round(state.hunger),healthBefore,healthAfter:Math.round(state.health)}));
   playSfx('pickup', 0.3);
   updateHud(true);
+  return result;
 }
 
 function drink(){
-  if (state.mode !== 'playing' || (typeof campPlanningPaused==='function'&&campPlanningPaused())) return;
-  if (state.waterskin <= 0){ say(t('The waterskin is empty. Draw water at a spring with E.')); return; }
+  if (state.mode !== 'playing' || (typeof campPlanningPaused==='function'&&campPlanningPaused())) return {ok:false,message:''};
+  const issue=drinkIssue();if(issue)return survivalActionResult(false,issue);
+  const before=Math.round(state.hydration),healthBefore=Math.round(state.health);
   state.waterskin--;
   state.hydration = clamp(state.hydration + 40, 0, 100);
   state.health = clamp(state.health + 2, 0, 100);
-  say(t('You drink from the waterskin. The dust loosens its grip.'));
+  const result=survivalActionResult(true,t('Drank water · Hydration {before} → {after} · Waterskin {left}/3.',
+    {before,after:Math.round(state.hydration),left:state.waterskin}));
   playSfx('water', 0.3);
   updateHud(true);
+  return result;
 }
 
 function interact(){

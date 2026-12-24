@@ -54,5 +54,10 @@
   "The purchased flocks are now part of the tribe’s herd.": "Los rebaños comprados ahora pertenecen a la tribu.",
   "The blessing was received. Another will be available tomorrow.": "Se recibió la bendición. Mañana habrá otra disponible.",
   "Action completed for {tribe}": "Acción completada para {tribe}",
-  "Cancel": "Cancelar"
+  "Cancel": "Cancelar",
+  "Send home": "Enviar a casa",
+  "Recruit": "Reclutar",
+  "Recruit · 6 silver": "Reclutar · 6 de plata",
+  "Choose a representative": "Elige un representante",
+  "Send {name} home": "Enviar a {name} a casa"
 }

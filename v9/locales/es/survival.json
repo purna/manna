@@ -91,5 +91,14 @@
   "Year {y}, Month {m} ({d}/12) begins. The pillar leads to {next}.": "Empieza el Año {y}, Mes {m} ({d}/12). La columna guía hacia {next}.",
   "Year {y}, Month {m} ({d}/12). The journey continues.": "Año {y}, Mes {m} ({d}/12). El viaje continúa.",
   "Year 1, Month {m} ({d}/12). The pillar of cloud stands over the Red Sea Shore.": "Año 1, Mes {m} ({d}/12). La columna de nube se cierne sobre la Orilla del Mar Rojo.",
-  "Not enough manna in the basket. Assign manna crews at morning muster.": "No hay suficiente maná en la cesta. Asigna cuadrillas de maná en la reunión matutina."
+  "Not enough manna in the basket. Assign manna crews at morning muster.": "No hay suficiente maná en la cesta. Asigna cuadrillas de maná en la reunión matutina.",
+  "Eating needs 2 provisions. Assign provisions crews at morning muster.": "Comer necesita 2 raciones. Asigna cuadrillas de provisiones en la reunión matutina.",
+  "Moses is already well fed and healthy.": "Moisés ya está bien alimentado y sano.",
+  "Waterskin empty. It refills at dusk when the camp has enough water.": "Odre vacío. Se rellena al anochecer si el campamento tiene agua suficiente.",
+  "Moses is already fully hydrated and healthy.": "Moisés ya está bien hidratado y sano.",
+  "Ate 2 manna · Hunger {before} → {after} · Health {healthBefore} → {healthAfter}.": "Comiste 2 de maná · Hambre {before} → {after} · Salud {healthBefore} → {healthAfter}.",
+  "Ate 2 provisions · Hunger {before} → {after} · Health {healthBefore} → {healthAfter}.": "Comiste 2 raciones · Hambre {before} → {after} · Salud {healthBefore} → {healthAfter}.",
+  "Drank water · Hydration {before} → {after} · Waterskin {left}/3.": "Bebiste agua · Hidratación {before} → {after} · Odre {left}/3.",
+  "Already centred on Moses.": "Ya estás centrado en Moisés.",
+  "View centred on Moses.": "Vista centrada en Moisés."
 }

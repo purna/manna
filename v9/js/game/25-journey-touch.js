@@ -178,11 +178,39 @@ function drawJourneyDestination(){
   for(const p of route.points.slice(0,-1).slice(0,12)){const s=W2S(p.x,p.y);if(s.z>=-1&&s.z<=1){g.beginPath();g.arc(s.x,s.y,2.4,0,Math.PI*2);g.fill();}}
   g.restore();
 }
+let journeyFeedbackTimer=null;
+function clearJourneyActionFeedback(){
+  if(journeyFeedbackTimer!==null){clearTimeout(journeyFeedbackTimer);journeyFeedbackTimer=null;}
+  const el=$('journeyActionFeedback');if(el&&!el.hidden){el.hidden=true;el.textContent='';}
+}
+function showJourneyActionFeedback(result){
+  if(!result?.message)return;
+  const el=$('journeyActionFeedback');if(!el)return;
+  if(journeyFeedbackTimer!==null)clearTimeout(journeyFeedbackTimer);
+  el.classList.toggle('unavailable',!result.ok);el.hidden=false;el.textContent=result.message;
+  journeyFeedbackTimer=setTimeout(clearJourneyActionFeedback,4200);
+  if(typeof layoutMobileField==='function')layoutMobileField(true);
+}
+function journeyFocusIssue(){
+  return !journeyFreeCamera&&Math.hypot(camX,camY)<.05&&Math.abs(zoomT3-1.7)<.01?t('Already centred on Moses.'):''; 
+}
+function syncJourneyActionButton(id,action,issue){
+  const button=$(id);if(!button)return;
+  const blocked=String(!!issue);
+  if(button.getAttribute('aria-disabled')!==blocked)button.setAttribute('aria-disabled',blocked);
+  const title=t(action)+(issue?' · '+issue:'');
+  if(button.title!==title)button.title=title;
+}
 function syncJourneyTouchControls(){
   const panel=$('journeyTouchControls'),stick=$('journeyStick');if(!panel||!stick)return;
   const available=journeyFieldAvailable(),visible=available&&journeyTouchDevice();
   panel.hidden=!visible;stick.hidden=!visible||journeyTouchMode!=='stick';
-  if(!available){cancelJourneyRoute();clearJourneyStick();journeyFreeCamera=false;}
+  if(!available){cancelJourneyRoute();clearJourneyStick();journeyFreeCamera=false;clearJourneyActionFeedback();}
+  if(visible){
+    syncJourneyActionButton('journeyTouchFocus','Recenter on Moses',journeyFocusIssue());
+    syncJourneyActionButton('journeyTouchEat','Eat',eatIssue());
+    syncJourneyActionButton('journeyTouchDrink','Drink',drinkIssue());
+  }
   const action=$('journeyTouchInteract');if(action)action.hidden=!state.interaction;
 }
 function setJourneyTouchMode(mode){
@@ -256,8 +284,13 @@ $('journeyStick').addEventListener('pointerdown',e=>{
 $('journeyStick').addEventListener('pointermove',updateJourneyStick);
 for(const name of ['pointerup','pointercancel','lostpointercapture'])$('journeyStick').addEventListener(name,e=>{if(journeyStick.id===e.pointerId)clearJourneyStick()});
 window.addEventListener('blur',()=>{clearJourneyStick();journeyTouches.clear();journeyGesture=null;});
-$('journeyTouchEat').addEventListener('click',()=>{if(journeyFieldAvailable())eat()});
-$('journeyTouchDrink').addEventListener('click',()=>{if(journeyFieldAvailable())drink()});
+$('journeyTouchEat').addEventListener('click',()=>{if(journeyFieldAvailable()){showJourneyActionFeedback(eat());syncJourneyTouchControls();}});
+$('journeyTouchDrink').addEventListener('click',()=>{if(journeyFieldAvailable()){showJourneyActionFeedback(drink());syncJourneyTouchControls();}});
 $('journeyTouchInteract').addEventListener('click',()=>{if(journeyFieldAvailable()){cancelJourneyRoute();updateInteraction();interact()}});
-$('journeyTouchFocus').addEventListener('click',()=>{if(journeyFieldAvailable())focusPlayer()});
+$('journeyTouchFocus').addEventListener('click',()=>{if(journeyFieldAvailable()){
+  const issue=journeyFocusIssue();
+  if(!issue)focusPlayer();
+  showJourneyActionFeedback({ok:!issue,message:issue||t('View centred on Moses.')});
+  syncJourneyTouchControls();
+}});
 $('setJourneyTouchMode').addEventListener('change',e=>{setJourneyTouchMode(e.target.value);saveAppSettings()});

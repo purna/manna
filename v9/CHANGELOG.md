@@ -3,6 +3,8 @@
 ## 0.9.0 — private release candidate (24 December 2026)
 
 - Accessibility, mobile navigation, brand and performance refinements; soundtrack deferred.
+- Journey touch actions show immediate results, dim unavailable shortcuts, avoid wasting supplies when full and explain the campaign waterskin refill at dusk.
+- Tribal representatives use one compact Send home / Recruit (6 silver) action row, a named picker for multiple representatives, and aligned Confirm / Cancel buttons.
 - Restored native touch scrolling by restricting gesture capture to the game canvas; compact Court layouts use one full reading scroll area with fixed ruling and return controls, and morning assignments remain scrollable in short landscape.
 - Settings tabs fit a single five-icon row on phones with localized tooltips and a visible active section name; mobile All Tribes cards show three statistics per row.
 - Removed Wilderness Trials from the normal pause menu; New Journey now requires a separate confirmation with Cancel focused by default and a warning about replacing saved progress.

@@ -54,5 +54,10 @@
   "The purchased flocks are now part of the tribe’s herd.": "The purchased flocks are now part of the tribe’s herd.",
   "The blessing was received. Another will be available tomorrow.": "The blessing was received. Another will be available tomorrow.",
   "Action completed for {tribe}": "Action completed for {tribe}",
-  "Cancel": "Cancel"
+  "Cancel": "Cancel",
+  "Send home": "Send home",
+  "Recruit": "Recruit",
+  "Recruit · 6 silver": "Recruit · 6 silver",
+  "Choose a representative": "Choose a representative",
+  "Send {name} home": "Send {name} home"
 }

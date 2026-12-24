@@ -1,5 +1,9 @@
 # MANNA — Testing guide
 
+## 0.9.0 private candidate (24 December 2026)
+
+See [final candidate QA](FINAL_0_9_QA.md) for actual results, package paths and outstanding physical/manual acceptance. Use `npm run build:v9:preview` and `npm run test:v9:preview` for version-local packages; root release remains v8.
+
 ## Active 0.8.0 baseline verification (23 December 2026)
 
 The new v8 source is copied from v7. The checks below retain v7 history; they do not certify the new version. Use the [0.8 acceptance plan](../docs/MANNA_0_8_ACCEPTANCE.md) and record actual v8 results separately.

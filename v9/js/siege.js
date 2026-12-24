@@ -103,7 +103,7 @@ let battleFrames=[],battleIds=new WeakMap(),nextBattleId=1,replay=null;
 #mt[aria-pressed="true"] .sg-muted,#mt[aria-pressed="false"] .sg-audible{display:none}
 #siegeOverlay .sg-roster{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:8px}
 #siegeOverlay .sg-unit{display:grid;justify-items:center;gap:3px;text-align:center;padding:5px;min-height:72px}
-#siegeOverlay .sg-unit canvas{width:92px;height:58px;max-width:100%;pointer-events:none;background:transparent}
+#siegeOverlay .sg-unit img{width:92px;height:58px;max-width:100%;pointer-events:none;background:transparent}
 #siegeOverlay .sg-unit span{color:#e8b84a}
 #siegeOverlay .sg-instruction{margin:8px 0;padding:8px;border-left:3px solid #e8b84a;background:#e8b84a14}
 #siegeOverlay .sg-raid-dash{display:grid;gap:6px;margin:8px 0;padding:10px;border:1px solid #9e783d;border-radius:9px;background:#e8b84a09}
@@ -864,7 +864,7 @@ function renderBattleOrders(panel,s){
     ${defending?'<div id="sgRaidDash">'+raidDashboardHTML(s)+'</div>':''}
     <div class="sg-roster" role="group" aria-label="${t('Troops to deploy')}">${unitTypes.map(type =>
       `<button class="sg-unit ${G.tool === type ? 'on' : ''}" type="button" data-t="${type}" aria-pressed="${G.tool === type}" title="${t(T[type].i)}">
-      <canvas width="224" height="140" aria-hidden="true"></canvas><b>${t(T[type].n)}</b><span>${T[type].c} ${t("points")}</span></button>`).join('')}</div>
+      <img width="224" height="140" alt="" aria-hidden="true" src="assets/graphics/ui/siege-units/${defending?'defend':'attack'}-${type}.png"><b>${t(T[type].n)}</b><span>${T[type].c} ${t("points")}</span></button>`).join('')}</div>
     <small>${selected ? t(selected.i) : t('Select a gold entry tile after choosing a unit.')}</small>
     ${orders}
     <div class="row">${s.go ? `<button data-a="pause">${s.paused ? t('Resume') : t('Pause')}</button><button data-a="speed">${t('Speed ×{n}', { n: G.spd })}</button>
@@ -874,9 +874,6 @@ function renderBattleOrders(panel,s){
       : s.go ? '' :
       `<button class="go" data-a="launch" ${deployed ? '' : 'disabled'}>${t('Sound the trumpet')}</button>`}
       ${defending ? '' : `<button data-a="retreat">${s.go ? t('Retreat') : t('Return to camp')}</button>`}</div>`;
-  panel.querySelectorAll('[data-t] canvas').forEach(canvas => {
-    canvas.getContext('2d').drawImage(unitPreview(canvas.parentElement.dataset.t),0,0,canvas.width,canvas.height);
-  });
   panel.querySelector(".sg-orders-body").scrollTop = scroll;
   if (focus) panel.querySelector(`[data-t="${focus}"],[data-a="${focus}"]`)?.focus({preventScroll:true});
 }
@@ -1557,6 +1554,12 @@ function runHostRaid() {
   ui();
 }
 
+// Only roster types present in the tactical engine are eligible. The former
+// horse placeholder was never implemented and broke higher-level outposts.
+function outpostGuardRoster(level,outpost){
+  return outpost||level>=1?['spear','sword','archer']:['spear','sword'];
+}
+
 function open(cfg, cb) {
   opts = cfg || {}; onEnd = cb || null; ended = false;replay=null;battleFrames=[];$('sgReplay').hidden=true;
   seed = (opts.seed || 11) | 0;
@@ -1617,7 +1620,7 @@ function open(cfg, cb) {
       newSim(bl, [], 'attack', cfg.reserve ?? 600);
       const s = G.sim;
       s.go = false; s.rec = !!cfg.rec; s.recAmt = 0; s.lostA = 0; s.lostD = 0;
-      const kinds = cfg.outpost ? ['spear', 'sword', 'horse'] : (lvl >= 2 ? ['spear', 'sword', 'archer', 'horse'] : lvl === 1 ? ['spear', 'sword', 'archer'] : ['spear', 'sword']);
+      const kinds=outpostGuardRoster(lvl,cfg.outpost);
       const gc = cfg.practice ? 1 : 2 + lvl * 2;
       const campRng = rng(seed);
       for (let g = 0; g < gc; g++) {

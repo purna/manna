@@ -4,7 +4,7 @@
 const {chromium}=require(process.env.PLAYWRIGHT_PATH||'playwright'),fs=require('fs'),path=require('path'),assert=require('node:assert/strict');
 const root=path.resolve(__dirname,'../dist');
 const cases=[['amalek','amalek',12],['failed-invasion','hormah-first',116],['arad','arad',3312],['sihon','sihon',3319],['og','og',3321],['midian','midian',3340]];
-(async()=>{const browser=await chromium.launch({channel:'chrome',headless:true,args:['--use-angle=metal','--no-sandbox','--mute-audio']});try{
+(async()=>{const browser=await chromium.launch(process.env.NAMED_SOFTWARE?{headless:true,args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--no-sandbox','--mute-audio']}:{channel:'chrome',headless:true,args:['--use-angle=metal','--no-sandbox','--mute-audio']});try{
  const results=[];
  for(const [storyId,foeId,day] of cases.filter(c=>!process.env.NAMED_ONLY||c[0]===process.env.NAMED_ONLY)){
   const page=await browser.newPage({viewport:{width:1000,height:760},serviceWorkers:'block'}),errors=[],warnings=[];

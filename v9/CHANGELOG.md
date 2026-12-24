@@ -1,5 +1,11 @@
 # MANNA — Changelog
 
+## 0.9.0 — private release candidate (24 December 2026)
+
+- Accessibility, mobile navigation, brand and performance refinements; soundtrack deferred.
+- Fixed large outpost roster initialization and crowded named encounter availability, added transparent roster images from existing models, and verified six named tactical result/replay/settlement paths.
+- Added separate v9 Pages, Chrome and Facebook preview build/test commands; 359 game tests passed. Active release stays v8. See [final local QA](FINAL_0_9_QA.md) for remaining acceptance gates.
+
 ## 0.8.0 — development milestone started (23 December 2026)
 
 - Created active v8 development source from the 0.7.0 baseline; retain v7 as comparison/rollback.

@@ -1,0 +1,164 @@
+[
+  {
+    "storyId": "amalek",
+    "foeId": "amalek",
+    "day": 12,
+    "encounter": {
+      "name": "The Amalekites \u00b7 Exodus 17:8-13",
+      "available": 11500,
+      "day": 12
+    },
+    "deployed": 3,
+    "win": true,
+    "seconds": 15,
+    "frames": 78,
+    "settledOnce": true,
+    "after": {
+      "day": 12,
+      "faith": 100,
+      "health": 100,
+      "armyCasualties": 0,
+      "flocks": 319,
+      "silver": 23,
+      "won": 1,
+      "lost": 0,
+      "defeated": true,
+      "saved": 12
+    }
+  },
+  {
+    "storyId": "failed-invasion",
+    "foeId": "hormah-first",
+    "day": 116,
+    "encounter": {
+      "name": "The Amalekites and Canaanites at Hormah \u00b7 Numbers 14:39-45",
+      "available": 11500,
+      "day": 116
+    },
+    "deployed": 3,
+    "win": false,
+    "seconds": 70,
+    "frames": 351,
+    "settledOnce": true,
+    "after": {
+      "day": 116,
+      "faith": 96,
+      "health": 86,
+      "armyCasualties": 920,
+      "flocks": 313,
+      "silver": 18,
+      "won": 0,
+      "lost": 1,
+      "defeated": false,
+      "saved": 116
+    }
+  },
+  {
+    "storyId": "arad",
+    "foeId": "arad",
+    "day": 3312,
+    "encounter": {
+      "name": "Arad \u00b7 Numbers 21:1-3",
+      "available": 11500,
+      "day": 3312
+    },
+    "deployed": 3,
+    "win": false,
+    "seconds": 70,
+    "frames": 351,
+    "settledOnce": true,
+    "after": {
+      "day": 3312,
+      "faith": 96,
+      "health": 86,
+      "armyCasualties": 920,
+      "flocks": 313,
+      "silver": 18,
+      "won": 0,
+      "lost": 1,
+      "defeated": false,
+      "saved": 3312
+    }
+  },
+  {
+    "storyId": "sihon",
+    "foeId": "sihon",
+    "day": 3319,
+    "encounter": {
+      "name": "Heshbon \u00b7 Numbers 21:21-31",
+      "available": 11500,
+      "day": 3319
+    },
+    "deployed": 3,
+    "win": false,
+    "seconds": 70,
+    "frames": 351,
+    "settledOnce": true,
+    "after": {
+      "day": 3319,
+      "faith": 96,
+      "health": 86,
+      "armyCasualties": 920,
+      "flocks": 313,
+      "silver": 18,
+      "won": 0,
+      "lost": 1,
+      "defeated": false,
+      "saved": 3319
+    }
+  },
+  {
+    "storyId": "og",
+    "foeId": "og",
+    "day": 3321,
+    "encounter": {
+      "name": "Edrei \u00b7 Numbers 21:33-35",
+      "available": 11500,
+      "day": 3321
+    },
+    "deployed": 3,
+    "win": false,
+    "seconds": 70,
+    "frames": 351,
+    "settledOnce": true,
+    "after": {
+      "day": 3321,
+      "faith": 96,
+      "health": 86,
+      "armyCasualties": 920,
+      "flocks": 313,
+      "silver": 18,
+      "won": 0,
+      "lost": 1,
+      "defeated": false,
+      "saved": 3321
+    }
+  },
+  {
+    "storyId": "midian",
+    "foeId": "midian",
+    "day": 3340,
+    "encounter": {
+      "name": "The Midianites \u00b7 Numbers 31:1-12",
+      "available": 11500,
+      "day": 3340
+    },
+    "deployed": 3,
+    "win": false,
+    "seconds": 70,
+    "frames": 351,
+    "settledOnce": true,
+    "after": {
+      "day": 3340,
+      "faith": 96,
+      "health": 86,
+      "armyCasualties": 920,
+      "flocks": 313,
+      "silver": 18,
+      "won": 0,
+      "lost": 1,
+      "defeated": false,
+      "saved": 3340
+    }
+  }
+]

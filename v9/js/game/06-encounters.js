@@ -38,20 +38,24 @@ function settleFoeCampGround(c){
 function spawnFoeCamp(id, near){
   const foe = FOES[id];
   if (!foe || !namedFoeAvailable(id) || foeCamps.some(c => c.id === id) || !near || !Number.isFinite(near.x) || !Number.isFinite(near.y)) return false;
-  for (let a=0;a<40;a++){
-    const ang = Math.random()*Math.PI*2;
-    const r = 7 + Math.random()*4;
-    const x = near.x + Math.cos(ang)*r, y = near.y + Math.sin(ang)*r;
-    if (!blocked(x,y) && placementGroundSafe(x,y,.9) && Math.hypot(x-CAMP.x,y-CAMP.y) > 5 && !foeCamps.some(c=>Math.hypot(c.x-x,c.y-y)<6)){
-      foeCamps = foeCamps.filter(c => c.id !== id);
-      const camp = { id, x, y, phase:Math.random()*6.28 };
-      foeCamps.push(camp);
-      state.foeCamp = camp;
-      say(t('{name} have pitched their camp nearby. Open the map (M) and select their position to seek counsel — {n} fighting men are needed ({a} mustered).', { name: foeDisplayName(foe), n: foe.required.toLocaleString(), a: armySize().toLocaleString() }));
-      updateStageMenu();
-      playSfx('hurt', 0.3);
-      return true;
-    }
+  const place=(x,y)=>{
+    if(blocked(x,y)||!placementGroundSafe(x,y,.9)||Math.hypot(x-CAMP.x,y-CAMP.y)<=5||foeCamps.some(c=>Math.hypot(c.x-x,c.y-y)<6))return false;
+    const camp={id,x,y,phase:Math.random()*6.28};
+    foeCamps.push(camp);
+    state.foeCamp=camp;
+    say(t('{name} have pitched their camp nearby. Open the map (M) and select their position to seek counsel — {n} fighting men are needed ({a} mustered).', { name: foeDisplayName(foe), n: foe.required.toLocaleString(), a: armySize().toLocaleString() }));
+    updateStageMenu();playSfx('hurt',0.3);return true;
+  };
+  for(let a=0;a<40;a++){
+    const ang=Math.random()*Math.PI*2,r=7+Math.random()*4;
+    if(place(near.x+Math.cos(ang)*r,near.y+Math.sin(ang)*r))return true;
+  }
+  // Crowded late-game maps can exhaust the near ring when previous optional
+  // encounters remain unresolved. Search more of the loaded ground, using
+  // the same water/cliff, spacing and occupancy rules; never force placement.
+  for(const radius of [12,16,20,24])for(let i=0;i<24;i++){
+    const ang=i*Math.PI/12;
+    if(place(near.x+Math.cos(ang)*radius,near.y+Math.sin(ang)*radius))return true;
   }
   return false;
 }

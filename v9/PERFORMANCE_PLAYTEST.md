@@ -47,3 +47,7 @@ PLAYWRIGHT_PATH=/Users/nigelmorris/node_modules/playwright PERF_BACKEND=metal PE
 ```
 
 Final regression after the performance build: 356 unit/game tests, 624 mobile field layouts, 384 mobile panel layouts, 56 accessibility layouts, Journey tap/gesture/controller tests in four locales, and real tactical practice replay all passed.
+
+## Final candidate regression (24 December)
+
+All six named encounters completed separate real tactical-engine UI result/replay/settlement checks. Corrected the unsupported large-outpost roster placeholder and crowded encounter-spawn fallback; transparent pre-rendered unit portraits avoid synchronous GPU readback. 359/359 game tests passed. This is limited deployment fixture coverage, not an uninterrupted manual campaign or a balance guarantee. See [final report](FINAL_0_9_QA.md). The first 20-minute Metal render-only soak ended when the browser closed before the first sample; the independent retry also closed after approximately 27 seconds, before the first sample. Both attempts were inconclusive; long-duration acceptance remains open.

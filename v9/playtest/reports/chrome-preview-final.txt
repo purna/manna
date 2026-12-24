@@ -1,0 +1,15 @@
+Loaded MV3 worker: chrome-extension://njdkhiiplojnicopefdckdgbdoibfcoj/launch.js 0.9.0
+Game: {
+  href: 'chrome-extension://njdkhiiplojnicopefdckdgbdoibfcoj/index.html',
+  lang: 'en',
+  version: '0.9.0',
+  menus: true,
+  groundMeshes: 9,
+  storyCount: null,
+  swa: null,
+  workerCount: null,
+  shareLink: 'https://purna.github.io/manna/#journey=eyJ2IjoxLCJ'
+}
+Registered workers: [ 'chrome-extension://njdkhiiplojnicopefdckdgbdoibfcoj/launch.js' ]
+External network attempts []
+Errors [] []

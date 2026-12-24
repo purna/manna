@@ -1,0 +1,112 @@
+
+> mana-collector-game@0.8.0 build:v9:preview
+> node scripts/build-pages.mjs --preview-v9 && node scripts/build-chrome-extension.mjs --preview-v9 && node scripts/build-facebook-game.mjs --preview-v9
+
+vite v5.4.21 building for production...
+<script src="js/i18n.js"> in "/index.html" can't be bundled without type="module" attribute
+<script src="plugins/three.min.js"> in "/index.html" can't be bundled without type="module" attribute
+<script src="plugins/chart.umd.js"> in "/index.html" can't be bundled without type="module" attribute
+<script src="js/iso-core.js"> in "/index.html" can't be bundled without type="module" attribute
+<script src="js/siege.js"> in "/index.html" can't be bundled without type="module" attribute
+<script src="js/weekly.js"> in "/index.html" can't be bundled without type="module" attribute
+<script src="js/location-map.js"> in "/index.html" can't be bundled without type="module" attribute
+<script src="js/terrain-scene.js"> in "/index.html" can't be bundled without type="module" attribute
+<script src="js/location-terrain-scenes.js"> in "/index.html" can't be bundled without type="module" attribute
+<script src="js/locations-route.js"> in "/index.html" can't be bundled without type="module" attribute
+<script src="js/journey-geography.js"> in "/index.html" can't be bundled without type="module" attribute
+<script src="city-gate/data/bundle.js"> in "/index.html" can't be bundled without type="module" attribute
+<script src="city-gate/fragment.js"> in "/index.html" can't be bundled without type="module" attribute
+<script src="city-gate/js/rng.js"> in "/index.html" can't be bundled without type="module" attribute
+<script src="city-gate/js/generator.js"> in "/index.html" can't be bundled without type="module" attribute
+<script src="city-gate/js/engine.js"> in "/index.html" can't be bundled without type="module" attribute
+<script src="city-gate/js/ui.js"> in "/index.html" can't be bundled without type="module" attribute
+<script src="city-gate/js/boot.js"> in "/index.html" can't be bundled without type="module" attribute
+<script src="city-gate/js/localization.js"> in "/index.html" can't be bundled without type="module" attribute
+<script src="city-gate/js/walkthrough.js"> in "/index.html" can't be bundled without type="module" attribute
+<script src="js/game/00-story-data.js"> in "/index.html" can't be bundled without type="module" attribute
+<script src="js/game/00-story-core.js"> in "/index.html" can't be bundled without type="module" attribute
+<script src="js/game/01-boot-core.js"> in "/index.html" can't be bundled without type="module" attribute
+<script src="js/game/02-engine.js"> in "/index.html" can't be bundled without type="module" attribute
+<script src="js/game/03-world.js"> in "/index.html" can't be bundled without type="module" attribute
+<script src="js/game/04-state.js"> in "/index.html" can't be bundled without type="module" attribute
+<script src="js/game/05-havens.js"> in "/index.html" can't be bundled without type="module" attribute
+<script src="js/game/06-encounters.js"> in "/index.html" can't be bundled without type="module" attribute
+<script src="js/game/07-time.js"> in "/index.html" can't be bundled without type="module" attribute
+<script src="js/game/08-trials.js"> in "/index.html" can't be bundled without type="module" attribute
+<script src="js/game/09-gameplay.js"> in "/index.html" can't be bundled without type="module" attribute
+<script src="js/game/10-muster.js"> in "/index.html" can't be bundled without type="module" attribute
+<script src="js/game/11-survival.js"> in "/index.html" can't be bundled without type="module" attribute
+<script src="js/game/12-save.js"> in "/index.html" can't be bundled without type="module" attribute
+<script src="js/game/13-draw.js"> in "/index.html" can't be bundled without type="module" attribute
+<script src="js/game/14-entities.js"> in "/index.html" can't be bundled without type="module" attribute
+<script src="js/game/15-hud.js"> in "/index.html" can't be bundled without type="module" attribute
+<script src="js/game/25-journey-touch.js"> in "/index.html" can't be bundled without type="module" attribute
+<script src="js/game/16-input.js"> in "/index.html" can't be bundled without type="module" attribute
+<script src="js/game/17-overlays.js"> in "/index.html" can't be bundled without type="module" attribute
+<script src="js/game/20-story-events.js"> in "/index.html" can't be bundled without type="module" attribute
+<script src="js/game/21-journey-tasks.js"> in "/index.html" can't be bundled without type="module" attribute
+<script src="js/game/22-public-platform.js"> in "/index.html" can't be bundled without type="module" attribute
+<script src="js/game/26-mobile-layout.js"> in "/index.html" can't be bundled without type="module" attribute
+<script src="js/game/27-audio-mixer.js"> in "/index.html" can't be bundled without type="module" attribute
+<script src="js/game/28-accessibility.js"> in "/index.html" can't be bundled without type="module" attribute
+<script src="js/game/18-loop.js"> in "/index.html" can't be bundled without type="module" attribute
+<script src="js/game/19-muster.js"> in "/index.html" can't be bundled without type="module" attribute
+<script src="js/game/23-scroll-cues.js"> in "/index.html" can't be bundled without type="module" attribute
+<script src="js/game/24-reading.js"> in "/index.html" can't be bundled without type="module" attribute
+transforming...
+✓ 21 modules transformed.
+warnings when minifying css:
+▲ [WARNING] Unexpected "@container" [css-syntax-error]
+
+    <stdin>:3563:9:
+      3563 │ .cg-root @container (max-width: 340px) {
+           ╵          ~~~~~~~~~~
+
+
+rendering chunks...
+computing gzip size...
+dist/assets/manifest-DTBLpY3R.webmanifest           1.20 kB
+dist/assets/favicon-DTfU6LGr.svg                    1.87 kB │ gzip:   0.81 kB
+dist/assets/apple-touch-icon-D59Cz_Wx.png           3.25 kB
+dist/assets/favicon-StaTjE2F.ico                    4.75 kB
+dist/assets/wordmark-CqcP_32d.svg                   7.59 kB │ gzip:   2.08 kB
+dist/assets/Cinzel-600-normal-Dc04s2rB.ttf         46.12 kB
+dist/assets/Cinzel-700-normal-BnVU4aZj.ttf         46.12 kB
+dist/assets/Cinzel-900-normal-DsES4Ftr.ttf         46.19 kB
+dist/index.html                                    97.57 kB │ gzip:  20.09 kB
+dist/assets/NotoSansHebrew-variable-CfbyzoKD.ttf  112.64 kB
+dist/assets/EB-Garamond-400-italic-DER_EQ91.ttf   339.24 kB
+dist/assets/EB-Garamond-400-normal-BkAyYjUB.ttf   389.87 kB
+dist/assets/EB-Garamond-600-normal-DnZv4lk0.ttf   392.33 kB
+dist/assets/NotoSansArabic-variable-BtkkNFXq.ttf  844.68 kB
+dist/assets/index-CAuiGqyK.css                    238.62 kB │ gzip:  43.67 kB
+dist/assets/index-nUCGXcK2.js                     546.00 kB │ gzip: 139.18 kB
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 1.43s
+GitHub Pages site ready in v9/release-preview/dist/ (game source: v9, landing: index.html, game: game.html, PRIVATE PREVIEW ONLY)
+MANNA Chrome extension built: v9/release-preview/chrome/dist
+Chrome > chrome://extensions > Developer mode > Load unpacked > select this folder.
+No errors detected in compressed data of /Users/nigelmorris/Projects/__Mana/v9/release-preview/facebook/.stage-21CWqy/manna-facebook-0.9.0.zip.
+Instant Games upload candidate: /Users/nigelmorris/Projects/__Mana/v9/release-preview/facebook/dist/manna-facebook-0.9.0.zip (22.3 MB, 615 files)
+
+> mana-collector-game@0.8.0 test:v9:preview
+> node scripts/test-pages-entry.mjs --preview-v9 && node scripts/test-chrome-extension.mjs --preview-v9 && MANNA_PREVIEW_V9=1 node --test integrations/facebook/instant-platform.test.mjs
+
+PASS: illustrated default entry, four language routes, legacy links, game shell, offline cache and versioned source previews.
+PASS: MV3 manifest, permission-free launch, local executable scripts/assets and public Journey links.
+✔ SDK readiness is ordered, progress is monotonic and start is exactly once (1.896708ms)
+✔ missing SDK explains that the Facebook host is required (1.223041ms)
+✔ SDK start rejection displays a readable failure (0.589708ms)
+✔ bundle retains playable assets but has no PWA, off-platform share URL or promo (1.458917ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 55.7595

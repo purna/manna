@@ -8,11 +8,11 @@ const story=vm.runInNewContext(read('00-story-data.js')+'\n'+read('00-story-core
 const ids=[['amalek','amalek',12],['failed-invasion','hormah-first',116],['arad','arad',3312],['sihon','sihon',3319],['og','og',3321],['midian','midian',3340]];
 const clone=x=>JSON.parse(JSON.stringify(x));
 function fixture(){
-  const alerts=[], saves=[], raids=[], blockedCells={all:false};
+  const alerts=[], saves=[], raids=[], blockedCells={all:false,near:false};
   const random=Object.create(Math);let seed=3456;random.random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
   const state={mode:'playing',day:1,story:story.newProgress(),player:{x:50,y:50},foesDefeated:[],tutorialStep:-1};
   const ctx=vm.createContext({placementGroundSafe:()=>true,state,Math:random,MannaStory:story,CAMP:{x:50,y:50},foeCamps:[],
-    blocked:(x,y)=>blockedCells.all||x<0||y<0||x>100||y>100,totalPopulation:()=>10000,musterPoolTotal:()=>0,
+    blocked:(x,y)=>blockedCells.all||(blockedCells.near&&Math.hypot(x-50,y-50)<11.5)||x<0||y<0||x>100||y>100,totalPopulation:()=>10000,musterPoolTotal:()=>0,
     t:s=>s,say:s=>alerts.push(s),playSfx(){},updateStageMenu(){},saveGame:()=>saves.push(1),
     launchFixture:()=>raids.push(state.day)});
   const foes=boot.slice(boot.indexOf('const FOES = {'),boot.indexOf('const PRACTICE_RAIDER_SITES'));
@@ -66,3 +66,5 @@ test('legacy saved camp eligibility rejects early foes, preserves past victories
   assert.doesNotMatch(combat,/foe.id === 'sihon'\) spawnFoeCamp/);
   assert.doesNotMatch(read('11-survival.js'),/spawnFoeCamp\('/);
 });
+
+test('crowded near ring still offers a named encounter on safe farther ground',()=>{const {ctx,state,run,blockedCells}=fixture();state.day=3340;state.story=story.hydrate(null,3341,{});state.foesDefeated=['amalek','hormah-first','arad','sihon','og'];blockedCells.near=true;assert.deepEqual(clone(run('syncNamedEncounterCamps()')),['midian']);const c=ctx.foeCamps[0];assert.ok(Math.hypot(c.x-50,c.y-50)>=11.5);assert.equal(run("spawnFoeCamp('midian',state.player)"),false);});

@@ -1,7 +1,7 @@
 {
   "story.tabernacle-raised.title": "Se levanta el tabernáculo",
   "story.tabernacle-raised.intro": "Al comienzo del segundo año, Moisés levanta el Tabernáculo, coloca sus enseres y lo consagra. El pueblo ha aportado materiales y trabajo especializado para hacerlo posible. Los ancianos pueden reconocer el esfuerzo de cada tribu sin convertir el logro en motivo de rivalidad.",
-  "story.tabernacle-raised.prompt": "¿Cómo reconocerás el trabajo compartido de las familias al levantarse el santuario?",
+  "story.tabernacle-raised.prompt": "¿Cómo reconocerás la contribución de cada tribu y permitirás descansar a las familias agotadas?",
   "story.tabernacle-raised.reveal": "Moisés levanta el tabernáculo y la gloria del Señor lo llena.",
   "story.tabernacle-raised.support": "Unir a las familias en la celebración y el servicio",
   "story.tabernacle-raised.neglect": "Permitir rivalidades por las contribuciones",
@@ -58,7 +58,7 @@
   "story.meat-demand.reference": "Núm 11:4–15",
   "story.seventy-elders.title": "Los setenta ancianos",
   "story.seventy-elders.intro": "Moisés dice al Señor que no puede llevar solo la carga del pueblo. El Señor le indica que reúna a setenta ancianos en el tabernáculo de reunión para compartir la responsabilidad. Eldad y Medad también profetizan en el campamento; Josué se preocupa, pero Moisés no siente celos. Los ancianos deben pensar en cómo compartir la dirección con justicia.",
-  "story.seventy-elders.prompt": "¿Apoyarás una dirección compartida o permitirás que aumente la rivalidad entre los dirigentes?",
+  "story.seventy-elders.prompt": "¿Cómo ayudarás a los ancianos nombrados a compartir responsabilidades: escuchando juntos a los representantes o repartiendo visitas a los hogares?",
   "story.seventy-elders.reveal": "El Señor designa a setenta ancianos para compartir la carga de Moisés y les concede el Espíritu.",
   "story.seventy-elders.support": "Acoger la responsabilidad compartida",
   "story.seventy-elders.neglect": "Fomentar rivalidades entre los dirigentes",
@@ -170,5 +170,17 @@
   "story.forty-years.neglect.consequence": "Dejar extenderse la desesperación ofrece pocos motivos para cooperar o enseñar a la siguiente generación. La angustia también dificulta que los cansados descansen y reciban ayuda. Disminuyen su ánimo, salud y confianza sin cambiar la sentencia bíblica.",
   "story.forty-years.children.consequence": "Enseñar a los niños que heredarán la tierra da esperanza a la nueva generación y ayuda a soportar la decepción. La fe recibe el mayor beneficio; el consuelo mejora en menor medida el ánimo y el bienestar.",
   "story.failed-invasion.support.consequence": "Aconsejar prudencia y ayudar a los hogares que regresan evita más sufrimiento impulsivo y permite recuperarse a los agotados. El cuidado fortalece la solidaridad y la confianza sin deshacer la derrota histórica.",
-  "story.failed-invasion.neglect.consequence": "Fomentar otro avance imprudente deja sin ayuda a las personas que acaban de ser rechazadas. El cansancio y la angustia aumentan, perjudicando la salud, la moral y la fe. La derrota registrada no cambia."
+  "story.failed-invasion.neglect.consequence": "Fomentar otro avance imprudente deja sin ayuda a las personas que acaban de ser rechazadas. El cansancio y la angustia aumentan, perjudicando la salud, la moral y la fe. La derrota registrada no cambia.",
+  "story.tabernacle-raised.shared-thanksgiving": "Reunir a las tribus para dar gracias juntas",
+  "story.tabernacle-raised.shared-thanksgiving.tradeoff": "El agradecimiento público recuerda que la obra fue de todos, pero preparar y asistir a la reunión aumenta el cansancio.",
+  "story.tabernacle-raised.shared-thanksgiving.consequence": "El agradecimiento público recuerda que la obra fue de todos, pero preparar y asistir a la reunión aumenta el cansancio. La erección y consagración del tabernáculo no cambian con la decisión.",
+  "story.tabernacle-raised.restful-recognition": "Dar descanso a los hogares y agradecer a cada grupo por turno",
+  "story.tabernacle-raised.restful-recognition.tradeoff": "El descanso ayuda a recuperar fuerzas, pero el reconocimiento llega antes a unas tribus y la impaciencia puede debilitar la unidad.",
+  "story.tabernacle-raised.restful-recognition.consequence": "El descanso ayuda a recuperar fuerzas, pero el reconocimiento llega antes a unas tribus y la impaciencia puede debilitar la unidad. La erección y consagración del tabernáculo no cambian con la decisión.",
+  "story.seventy-elders.shared-listening": "Escuchar juntos a los representantes de las tribus",
+  "story.seventy-elders.shared-listening.tradeoff": "Las audiencias conjuntas favorecen la coherencia y la representación, pero las reuniones largas cansan a los ancianos y a quienes esperan hablar.",
+  "story.seventy-elders.shared-listening.consequence": "Las audiencias conjuntas favorecen la coherencia y la representación, pero las reuniones largas cansan a los ancianos y a quienes esperan hablar. Los setenta ancianos son nombrados en ambos casos; ninguna elección cambia su papel bíblico.",
+  "story.seventy-elders.rotating-visits": "Organizar visitas rotativas a los hogares",
+  "story.seventy-elders.rotating-visits.tradeoff": "Las visitas rotativas reducen la espera y permiten descansar, pero los consejos diferentes pueden crear confusión hasta que los ancianos se reúnan.",
+  "story.seventy-elders.rotating-visits.consequence": "Las visitas rotativas reducen la espera y permiten descansar, pero los consejos diferentes pueden crear confusión hasta que los ancianos se reúnan. Los setenta ancianos son nombrados en ambos casos; ninguna elección cambia su papel bíblico."
 }

@@ -717,3 +717,10 @@
 .story-source-links{display:flex;gap:6px;flex-wrap:wrap;min-width:0;margin:8px 0 2px}
 .story-source-links a{display:inline-flex;align-items:center;gap:5px;min-height:36px;max-width:100%;padding:5px 10px;border:1px solid #d2aa5788;border-radius:7px;color:#f2cc6b;text-decoration:none;overflow-wrap:anywhere}
 .story-source-links a:hover,.story-source-links a:focus-visible{background:#d2aa5722;border-color:#f2cc6b;text-decoration:underline}
+
+.story-choice-forecast{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px;justify-content:center}
+.story-choice-forecast>span{display:inline-flex;gap:4px;align-items:center;border:1px solid #d2aa5744;border-radius:5px;padding:3px 6px;font-size:calc(11px * var(--manna-text-scale,1));line-height:1.3;text-transform:none;letter-spacing:0}
+.story-choice-forecast bdi{font-weight:700}
+
+/* Keep the programmatically focused story title in the gold theme. */
+#eventTitle:focus-visible{outline:2px solid #e8b84a;outline-offset:3px;border-radius:6px}

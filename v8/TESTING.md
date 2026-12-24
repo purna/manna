@@ -22,6 +22,10 @@ After reconnecting the Mac, confirmed all v8 source changes survived. Added the 
 
 All 329 game tests passed; 26 story-specific tests include all 66 events, 75 checked passage spans, four edition link formats and date-note availability. Isolated Chromium loaded the actual game shell with substituted world renderer, checked three story dates in EN/ES/HE/AR at 320, 390 and 1280 px (36 layout combinations), no page errors or horizontal overflow. Review ledger was regenerated; 2,729 rows, 2,034 dialogue cards, 12,807 text QA rows, all 613 Scripture excerpt fields in four locales. These checks do not constitute full narrative/legal interpretation or native-language approval.
 
+### 24 December 2026 — Leadership dilemma expansion
+
+330 game tests passed, including all 54 practical benefit/cost choices, legacy chosen outcomes, translations and independent water relief. Both favorable and mixed controlled campaigns reached day 3360 with all 66 events, eight landmarks and no ordinary shortages; 131 shortages came from travel or the following Sabbath. Isolated game-shell DOM checks of Rephidim, seventy elders and second census, across four locales at 320/390/1280 px (36 layouts), passed with no page errors or horizontal overflow. QA catalogues and flat Pages artifact were rebuilt; 12,927 unique text QA entries, 2,034 dialogue cards and 2,729 review ledger rows. Manual gameplay and native-language editorial review remain pending.
+
 ## Inherited v7 verification records
 
 - Single-scroll and crew-only gathering: isolated Chromium verified 66 panel/viewport checks per language (264 total) at desktop, phone, and short landscape with large text. Camp selection shows the matching tribe; All tribes reaches the final card and Return remains accessible at desktop. No nested or horizontal scrolling was found in the checked panels. Two new regression tests block personal campaign gathering and removed workshop buttons; all 283 pre-existing tests passed. The graphical world renderer was substituted for the layout checks.

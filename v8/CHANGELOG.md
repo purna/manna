@@ -15,6 +15,8 @@
 
 - Added an expandable Biblical timing and passages card to story decisions and saved Chronicle entries, with all 66 stories linked in EN/ES/HE/AR. Distinguish the compressed game calendar from stated dates, narrative sequence and uncertain historical timing; the law-restatement story now cites Deuteronomy 5–26 rather than chapters 5–6 only. [Chronology QA](BIBLICAL_CHRONOLOGY_QA.md).
 
+- Expanded ten practical leadership dilemmas (Rephidim, Sinai preparation, first tablets, Moses' radiant face, sanctuary preparation and raising, seventy elders, Miriam's death, second census and Joshua's appointment). There are now 23 practical dilemmas with 54 non-dominated benefit/cost choices, localized in all four languages. Forecasts show signed morale, health and faith changes; actual bounded outcomes remain separate. Original answer IDs and their explanations are retained for old saves. Historical outcomes, water relief and event dates remain fixed.
+
 ## Inherited 0.7.0 change history
 
 The following entries describe earlier work copied from v7; they are not newly delivered 0.8 features.

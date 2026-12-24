@@ -74,7 +74,7 @@ Remaining balance QA: real tactical defense and recovery, then playtest demand. 
 - [x] Add Collection priority in Projected Stores. Preview one idle or reassigned crew and the exact stock trade-off; protect food, water and the sixth-day Sabbath reserve. Watch and camp crews are unchanged.
 - [x] Add a recommended next action, direct forecast and construction shortcuts, projected readiness, evening shortage feedback and recent shortage review.
 - [x] Add an optional seven-day provisioning challenge and three one-time construction objectives (tent, pen, sentry post or watchtower), recorded only on genuine completion.
-- [x] Introduce meaningful leadership trade-offs in 13 practical story events (34 mixed choices), without changing scriptural chronology or clear moral decisions. Preserve legacy outcomes.
+- [x] Introduce meaningful leadership trade-offs in 23 practical story events (54 mixed choices), without changing scriptural chronology or clear moral decisions. Preserve legacy outcomes.
 - [x] Show practical consequences alongside eight authored civil Judgement topics and camp elder discipline, while keeping legal correctness distinct.
 - [ ] Use collection-history charts to compare demand, gross deliveries, reserves and shortage trends.
 

@@ -163,7 +163,16 @@ function storyRender(error){
     const choices = storyNode('div',null,item,'story-choice-grid');
     for (const choice of ev.choices){
       const btn = storyButton('story.'+ev.id+'.'+choice.id,'story:select:'+choice.id,choices,'story-option');
-      if(ev.tradeoff)storyNode('small',storyText(ev.id,choice.id+'.tradeoff'),btn,'story-choice-tradeoff');
+      if(ev.tradeoff){
+        storyNode('small',storyText(ev.id,choice.id+'.tradeoff'),btn,'story-choice-tradeoff');
+        const stats=storyNode('span',null,btn,'story-choice-forecast');
+        for(const key of ['morale','health','faith']){
+          if(!choice[key])continue;
+          const chip=storyNode('span',null,stats,choice[key]>0?'story-up':'story-down');
+          storyNode('span',t('story.'+key),chip);
+          const value=storyNode('bdi',(choice[key]>0?'+':'')+choice[key],chip);value.setAttribute('dir','ltr');
+        }
+      }
       btn.setAttribute('aria-pressed', String(choice.id === storyChoice));
       btn.classList.toggle('selected',choice.id === storyChoice);
     }

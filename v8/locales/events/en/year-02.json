@@ -1,7 +1,7 @@
 {
   "story.tabernacle-raised.title": "The Tabernacle is raised",
   "story.tabernacle-raised.intro": "At the beginning of the second year, Moses sets up the Tabernacle, arranges the furnishings and consecrates it. The people have contributed materials and skilled work to make this possible. The elders can recognise the work of every tribe without letting the achievement become a source of rivalry.",
-  "story.tabernacle-raised.prompt": "How will you acknowledge the shared work of the households as the sanctuary is raised?",
+  "story.tabernacle-raised.prompt": "How will you recognise every tribe’s contribution while allowing exhausted families to recover?",
   "story.tabernacle-raised.reveal": "Moses sets up the Tabernacle and the glory of the Lord fills it.",
   "story.tabernacle-raised.support": "Unite the households in celebration and service",
   "story.tabernacle-raised.neglect": "Allow rivalry over contributions",
@@ -58,7 +58,7 @@
   "story.meat-demand.reference": "Num 11:4–15",
   "story.seventy-elders.title": "Seventy elders appointed",
   "story.seventy-elders.intro": "Moses tells the Lord that he cannot carry the people's burden alone. The Lord instructs him to gather seventy elders at the tent of meeting to share the responsibility. Eldad and Medad also prophesy in the camp; Joshua is concerned, but Moses is not jealous. The elders must consider how to share leadership fairly.",
-  "story.seventy-elders.prompt": "Will you support shared leadership or allow rivalry between leaders to grow?",
+  "story.seventy-elders.prompt": "How will you help the appointed elders share responsibility fairly: hear representatives together, or distribute visits among households?",
   "story.seventy-elders.reveal": "The Lord appoints seventy elders to share Moses' burden and grants them the Spirit.",
   "story.seventy-elders.support": "Welcome shared responsibility",
   "story.seventy-elders.neglect": "Encourage rivalry among leaders",
@@ -170,5 +170,17 @@
   "story.forty-years.neglect.consequence": "Letting despair spread gives households little reason to cooperate or teach the next generation. Distress also makes it harder for the weary to rest and receive help. Their morale, health and trust decline without changing the biblical sentence.",
   "story.forty-years.children.consequence": "Teaching children who will inherit the land gives the new generation a reason to hope and helps families endure disappointment. Faith receives the strongest benefit; reassurance gives smaller gains to morale and wellbeing.",
   "story.failed-invasion.support.consequence": "Urging restraint and helping returning households prevents further impulsive suffering and gives exhausted people an opportunity to recover. Care strengthens solidarity and trust without undoing the historical defeat.",
-  "story.failed-invasion.neglect.consequence": "Encouraging another rash advance leaves the people who have just been driven back without help. Exhaustion and distress increase, damaging health, morale and faith. The recorded defeat does not change."
+  "story.failed-invasion.neglect.consequence": "Encouraging another rash advance leaves the people who have just been driven back without help. Exhaustion and distress increase, damaging health, morale and faith. The recorded defeat does not change.",
+  "story.tabernacle-raised.shared-thanksgiving": "Gather the tribes to give thanks together",
+  "story.tabernacle-raised.shared-thanksgiving.tradeoff": "Public thanks remind households that the work belonged to everyone, but preparing and attending a gathering adds to their tiredness.",
+  "story.tabernacle-raised.shared-thanksgiving.consequence": "Public thanks remind households that the work belonged to everyone, but preparing and attending a gathering adds to their tiredness. The erection and consecration of the Tabernacle are not changed by the decision.",
+  "story.tabernacle-raised.restful-recognition": "Give households rest and thank each group in turn",
+  "story.tabernacle-raised.restful-recognition.tradeoff": "Rest helps the workers regain strength, but recognition reaches some tribes earlier than others and impatience can weaken unity.",
+  "story.tabernacle-raised.restful-recognition.consequence": "Rest helps the workers regain strength, but recognition reaches some tribes earlier than others and impatience can weaken unity. The erection and consecration of the Tabernacle are not changed by the decision.",
+  "story.seventy-elders.shared-listening": "Hear tribal representatives together",
+  "story.seventy-elders.shared-listening.tradeoff": "Shared hearings promote consistency and help groups feel represented, but long meetings tire the elders and those waiting to speak.",
+  "story.seventy-elders.shared-listening.consequence": "Shared hearings promote consistency and help groups feel represented, but long meetings tire the elders and those waiting to speak. The seventy elders are appointed in both paths; neither choice changes their biblical role.",
+  "story.seventy-elders.rotating-visits": "Organise rotating household visits",
+  "story.seventy-elders.rotating-visits.tradeoff": "Rotating visits reduce waiting and give exhausted households more room to rest, but differing advice can create confusion until the elders confer.",
+  "story.seventy-elders.rotating-visits.consequence": "Rotating visits reduce waiting and give exhausted households more room to rest, but differing advice can create confusion until the elders confer. The seventy elders are appointed in both paths; neither choice changes their biblical role."
 }

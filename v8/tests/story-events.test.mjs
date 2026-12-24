@@ -175,7 +175,7 @@ test('water miracle is a one-time relief, and both rock stories remain distinct'
   const s=campaign(event.day);
   s.story=story.hydrate(null,s.day,{});
   assert.equal(story.begin(s.story,s.day).id,event.id);
-  assert.ok(story.choose(s,event.id,'support'));
+  assert.ok(story.choose(s,event.id,event.choices[0].id));
   assert.equal(s.campWater,100);assert.equal(s.hydration,100);
   s.campWater=20;
   assert.equal(story.choose(s,event.id,'support'),null);
@@ -353,8 +353,8 @@ test('original legacy save is retained verbatim, and never overwritten by subseq
 
 test('practical leadership dilemmas have competing benefits and costs in both languages',()=>{
   const selected=story.events.filter(e=>e.tradeoff);
-  assert.equal(selected.length,13);
-  assert.equal(selected.reduce((sum,e)=>sum+e.choices.length,0),34);
+  assert.equal(selected.length,23);
+  assert.equal(selected.reduce((sum,e)=>sum+e.choices.length,0),54);
   const en=json('locales/events/en.json'),es=json('locales/events/es.json');
   for(const event of selected){
     assert.ok(event.legacyChoices.length>=2);
@@ -372,7 +372,9 @@ test('practical leadership dilemmas have competing benefits and costs in both la
       state.tribeStats={a:{population:1000,unrest:50,health:50},b:{population:200,unrest:50,health:50}};
       state.faith=50;story.begin(state.story,state.day);
       const result=story.choose(state,event.id,choice.id);
-      assert.deepEqual(clone(result.effects),{morale:choice.morale,health:choice.health,faith:choice.faith});
+      const expected={morale:choice.morale,health:choice.health,faith:choice.faith};
+      if(event.waterRelief){Object.assign(expected,{water:80,hydration:60});assert.equal(state.campWater,100);assert.equal(state.hydration,100);}
+      assert.deepEqual(clone(result.effects),expected);
       assert.ok(story.acknowledge(state.story,event.id));
     }
   }
@@ -412,7 +414,7 @@ test('tradeoff effects report actual clipped values near the health and morale c
 test('every selectable and retired story choice explains its simulated consequences in English and Spanish',()=>{
   const allChoices=story.events.flatMap(event=>[...event.choices.map(c=>c.id),...(event.legacyChoices||[])].map(id=>({event,id})));
   assert.equal(story.events.reduce((n,event)=>n+event.choices.length,0),147);
-  assert.equal(allChoices.length,181);
+  assert.equal(allChoices.length,201);
   for (const lang of ['en','es']){
     const source=json('locales/events/'+lang+'.json');
     const explanations=[];
@@ -489,4 +491,25 @@ test('every story has a source link and distinct biblical timing in four languag
  assert.deepEqual(Array.from(story.byId.get('law-restated').passages),['Deuteronomy 5-26']);
  assert.match(source,/storySourceDetails\(item,ev\)/);
  assert.match(source,/storySourceDetails\(details,ev\)/);
+});
+
+test('new practical dilemmas preserve retired saves and have localized forecasts and explanations',()=>{
+ const ids=['rephidim-rock','sinai-arrival','first-tablets','radiant-face','tabernacle-instructions','tabernacle-raised','seventy-elders','miriam-death','second-census','joshua-appointed'];
+ for(const id of ids){
+   const ev=story.byId.get(id);assert.ok(ev.tradeoff);
+   const year=String(Math.floor((ev.day-1)/84)+1).padStart(2,'0');
+   for(const lang of ['en','es','he','ar']){
+     const copy=json('locales/events/'+lang+'/year-'+year+'.json');
+     for(const choice of ev.choices)for(const suffix of ['', '.tradeoff','.consequence'])assert.ok(copy['story.'+id+'.'+choice.id+suffix]?.trim(),lang+' '+id+' '+choice.id+suffix);
+     for(const retired of ev.legacyChoices)assert.ok(copy['story.'+id+'.'+retired+'.consequence']?.trim(),lang+' '+retired);
+   }
+   const s=campaign(ev.day);s.story=story.hydrate(null,ev.day);
+   for(const old of ev.legacyChoices){
+     const saved=clone(s.story);const record={source:'choice',choiceId:old,day:ev.day,effects:{morale:3,health:-1,faith:2},acknowledged:false};
+     saved.completed[id]=record;saved.pendingId=id;saved.phase='outcome';
+     const hydrated=story.hydrate(saved,ev.day);
+     assert.deepEqual(clone(hydrated.completed[id]),record);
+     assert.equal(hydrated.phase,'outcome');assert.ok(story.acknowledge(hydrated,id));
+   }
+ }
 });

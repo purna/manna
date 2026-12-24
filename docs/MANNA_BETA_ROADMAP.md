@@ -58,7 +58,11 @@ The local 0.8 implementation is complete in `v8/`. The [release report](MANNA_0_
 
 ## 0.9.0 — Music, visual identity and polished experience
 
+24 December: the owner approved mobile Journey touch navigation. Isolated v9 preview adds tap-to-move, collision-aware routes, drag/pinch, recenter, optional thumb controller and survival touch actions. Root v8 remains the release selector until the owner requests promotion. See [mobile Journey controls](../v9/MOBILE_JOURNEY.md).
+
 ### Week 4: Original audio and sound design
+
+24 December: v9 [audio-mixer preview](../v9/AUDIO_POLISH.md) adds four independent levels, state transitions, narration ducking, mute/background recovery and a hash/provenance inventory. Existing prototype recordings are not cleared for public distribution; original musical identity and listening acceptance remain open.
 
 - [ ] A09-01 — Audit existing music/SFX and prototype provenance in `v7/assets/audio/CREDITS.md`. Resolve all rights before distribution; replace any uncertain tracks. Maintain original masters, stems, source/project files and licensing/attribution record.
 - [ ] A09-02 — Compose a coherent original musical identity: one memorable MANNA theme (~60–90s) and six seamless variations/loops (~60–120s each): dawn/journey, desert day, desert night, camp/rest, sacred/reverent moment, danger/raid. Add short judgement, victory, defeat and completion cues. Suggested palette: frame drums, hand percussion, plucked strings, reed/flute timbres, warm drones and restrained orchestral texture. Inspired by the setting, not a claim to reproduce authentic ancient Israelite music.

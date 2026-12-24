@@ -1,0 +1,124 @@
+{
+  "date": "2026-12-24",
+  "purpose": "Local preview inventory; no new audio created. A hash is identity evidence, not a license.",
+  "publisherLicense": "https://dailysounds.org/license",
+  "files": [
+    {
+      "path": "music/desert.mp3",
+      "bytes": 744610,
+      "sha256": "b57a4ef97e79e55a5a2c7e296c68c30e2dd01bed57fb67fc361b2e611bdebaf3",
+      "durationSeconds": 30.772,
+      "sourceTitle": null,
+      "recordedSource": null,
+      "status": "UNVERIFIED PROTOTYPE - source/creator/license unknown"
+    },
+    {
+      "path": "music/menu.mp3",
+      "bytes": 744610,
+      "sha256": "f0e39bc9182d4bf6a7959df13d0af2c627ff9b2bf6240cddd73fecc3803313d5",
+      "durationSeconds": 30.772,
+      "sourceTitle": null,
+      "recordedSource": null,
+      "status": "UNVERIFIED PROTOTYPE - source/creator/license unknown"
+    },
+    {
+      "path": "sfx/click.wav",
+      "bytes": 4012,
+      "sha256": "c4ed060a6a8f8fb713135f88ab294b21f598698120edb5b145eedbfd2b1b9e6f",
+      "durationSeconds": 0.045,
+      "sourceTitle": null,
+      "recordedSource": null,
+      "status": "UNVERIFIED PROTOTYPE - source/creator/license unknown"
+    },
+    {
+      "path": "sfx/coins.mp3",
+      "bytes": 88676,
+      "sha256": "2a92ad5003f595f42abc00d5b0ecd5a6a1b4d49ef334ddb361fb02957daa0f08",
+      "durationSeconds": 3.912,
+      "sourceTitle": "Picking Up Pocket Change",
+      "recordedSource": "https://dailysounds.org/sounds/1744",
+      "status": "prior attribution; current publisher license checked, individual page unavailable"
+    },
+    {
+      "path": "sfx/day_end.wav",
+      "bytes": 40616,
+      "sha256": "ae3bcad87590fa2a88e631f1d9fc90958a64d9b0a8e1ec5a96d9ef9cbaa47ab2",
+      "durationSeconds": 0.46,
+      "sourceTitle": null,
+      "recordedSource": null,
+      "status": "UNVERIFIED PROTOTYPE - source/creator/license unknown"
+    },
+    {
+      "path": "sfx/desert-wind.mp3",
+      "bytes": 1140812,
+      "sha256": "d05ab3bc5b68f094f71a3928c72ebae75a2e9cb5c74b83b1247462ce5d15e3b4",
+      "durationSeconds": 40.056,
+      "sourceTitle": "Desert Winds Ambiance",
+      "recordedSource": "https://dailysounds.org/sounds/1439",
+      "status": "prior attribution; current publisher license checked, individual page unavailable"
+    },
+    {
+      "path": "sfx/game_over.wav",
+      "bytes": 79424,
+      "sha256": "6ec4a99b4497ed3bcf3a2ce825141d1b46c178f2c42f88c76c301b0a916cc70c",
+      "durationSeconds": 0.9,
+      "sourceTitle": null,
+      "recordedSource": null,
+      "status": "UNVERIFIED PROTOTYPE - source/creator/license unknown"
+    },
+    {
+      "path": "sfx/hurt.wav",
+      "bytes": 15920,
+      "sha256": "3e7ee64165283e98f8339312b330210018f7ae4de5c8cde5108449193915dccd",
+      "durationSeconds": 0.18,
+      "sourceTitle": null,
+      "recordedSource": null,
+      "status": "UNVERIFIED PROTOTYPE - source/creator/license unknown"
+    },
+    {
+      "path": "sfx/pause.wav",
+      "bytes": 15920,
+      "sha256": "7fd089257efc0420aa0aed60e1a5be5e755656f57c10a75d8e0664225bf65ef5",
+      "durationSeconds": 0.18,
+      "sourceTitle": null,
+      "recordedSource": null,
+      "status": "UNVERIFIED PROTOTYPE - source/creator/license unknown"
+    },
+    {
+      "path": "sfx/pickup.wav",
+      "bytes": 10628,
+      "sha256": "e1b0d7c55b4881cf805da270038c2b412e6a151c4f767f084f0a4cabb7068573",
+      "durationSeconds": 0.12,
+      "sourceTitle": null,
+      "recordedSource": null,
+      "status": "UNVERIFIED PROTOTYPE - source/creator/license unknown"
+    },
+    {
+      "path": "sfx/sell.wav",
+      "bytes": 10628,
+      "sha256": "15dc3d11e2cb5650809ce61514131b9cb6834dcd2f28c046c5b6d86ef0fcb043",
+      "durationSeconds": 0.12,
+      "sourceTitle": null,
+      "recordedSource": null,
+      "status": "UNVERIFIED PROTOTYPE - source/creator/license unknown"
+    },
+    {
+      "path": "sfx/sell_all.wav",
+      "bytes": 17684,
+      "sha256": "24c5b780d0c10d2af0e2832b1a59bfcfd5a1cb1f49113c98e16f6070edbc1bcf",
+      "durationSeconds": 0.2,
+      "sourceTitle": null,
+      "recordedSource": null,
+      "status": "UNVERIFIED PROTOTYPE - source/creator/license unknown"
+    },
+    {
+      "path": "sfx/water.mp3",
+      "bytes": 248060,
+      "sha256": "67ed98f1f799fcb7848922fd5437b05bd688f970208cecff0c345f188f0d2867",
+      "durationSeconds": 10.032,
+      "sourceTitle": "Water Bubbling",
+      "recordedSource": "https://dailysounds.org/sounds/1497",
+      "status": "prior attribution; current publisher license checked, individual page unavailable"
+    }
+  ]
+}

@@ -1,0 +1,520 @@
+/* ---------- v1-inspired parchment HUD ---------- */
+#hudPanel{
+  position:absolute;left:8px;top:calc(env(safe-area-inset-top,0px) + 8px);
+  width:270px;max-width:calc(100% - 64px);padding:8px 14px 7px;border-radius:12px;
+  background:linear-gradient(135deg,#f7e8bf 0%,#eed59d 55%,#ddbe7f 100%);
+  border:2px solid #6b4a1f;color:#4a2f12;
+  box-shadow:0 6px 18px #0006, inset 0 0 0 1px #fff4d2aa;
+  font-family:Cinzel,serif;z-index:34
+}
+/* Minimise/maximise: the chevron folds the details away; when open they
+   scroll inside a bounded column so the card never buries the field. */
+.hud-collapse{
+  position:absolute;top:5px;right:5px;width:22px;height:22px;padding:0;border-radius:50%;
+  border:1px solid rgba(107,74,31,.45);background:rgba(255,255,255,.34);color:#4a2f12;
+  display:grid;place-items:center;cursor:pointer;line-height:1;pointer-events:auto
+}
+.menu-open .hud-collapse{visibility:hidden}
+.hud-collapse:hover{background:#fff4d2}
+.hud-collapse:active{transform:translateY(1px)}
+.hud-collapse svg{width:14px;height:14px;display:block;transition:transform .18s}
+.hud-year{padding-right:24px}
+.hud-details{
+  max-height:min(42dvh,360px);overflow-y:auto;overscroll-behavior:contain;
+  scrollbar-width:thin;scrollbar-color:rgba(74,47,18,.4) transparent
+}
+.hud-details::-webkit-scrollbar{width:6px}
+.hud-details::-webkit-scrollbar-thumb{background:rgba(74,47,18,.4);border-radius:3px}
+.hud-details::-webkit-scrollbar-track{background:transparent}
+#hudPanel.is-min .hud-details{display:none}
+#hudPanel.is-min .hud-collapse svg{transform:rotate(180deg)}
+#hudPanel.is-min{box-shadow:0 4px 12px #0007, inset 0 0 0 1px #fff4d2aa}
+.hud-mana{font-size:calc(15px * var(--manna-text-scale, 1));font-weight:700;letter-spacing:.04em;white-space:nowrap;display:flex;flex-wrap:nowrap;justify-content:space-between;align-items:center;gap:8px}
+.hud-mana b{color:#7a2f1f}
+/* Keep the working-day clock on the MANNA row, aligned to the right. */
+.hud-dayclock{flex:none;margin-left:auto;display:flex;justify-content:flex-end;align-items:center;font-family:Cinzel,Georgia,serif;font-size:calc(12px * var(--manna-text-scale, 1));font-weight:700;color:#8a4a12;letter-spacing:.02em;white-space:nowrap}
+#hudClockWrap[data-urgent]{color:#a02612;animation:hudPulse 1s ease-in-out infinite}
+#hudClockWrap[data-urgent] .hud-miniclock svg > circle:first-child{stroke:#e0584a}
+.hud-miniclock{width:17px;height:17px;flex:none;align-self:center;display:inline-flex}
+.hud-miniclock svg{width:100%;height:100%;display:block}
+@keyframes hudPulse{50%{opacity:.55}}
+.hud-year{font-size:calc(15px * var(--manna-text-scale, 1));font-weight:700;margin-top:2px;color:#7a2f1f;font-variant-numeric:tabular-nums}
+#hudClock{display:inline-block;min-width:3ch;text-align:end;white-space:nowrap}
+.hud-extra{display:flex;gap:10px;font-size:calc(9.5px * var(--manna-text-scale, 1));margin-top:4px;color:#6b4a1f;text-transform:uppercase;letter-spacing:.05em;white-space:nowrap}
+.hud-extra b{color:#4a2f12}
+/* The shared ornament, re-inked for the parchment card: the divider is
+   applied as a mask so the same SVG reads on light or dark backgrounds. */
+.hud-divider{
+  height:12px;margin:3px 2px 0;
+  background:#8a6530;
+  -webkit-mask:url('../assets/graphics/ui/return-divider.svg') center / contain no-repeat;
+  mask:url('../assets/graphics/ui/return-divider.svg') center / contain no-repeat;
+  pointer-events:none;
+}
+/* Moses' survival bars on the parchment card: ink on gold, amber/red warnings. */
+.hud-vitals{display:flex;flex-direction:column;gap:3px;margin-top:3px}
+.hud-vitals .vital{grid-template-columns:52px 1fr 30px;margin:0;font-size:calc(11px * var(--manna-text-scale, 1))}
+.hud-vitals .vital span{color:#6b4a1f;font-variant:normal;font-size:calc(11px * var(--manna-text-scale, 1));letter-spacing:.02em}
+.hud-vitals .bar{height:7px;background:rgba(74,47,18,.24);border-color:#6b4a1f30}
+.hud-vitals .vital-val{color:#4a2f12;font-family:Cinzel,serif;font-size:calc(11px * var(--manna-text-scale, 1));text-align:end}
+.hud-vitals .vital.low span{color:#8a4a12;font-weight:700}
+.hud-vitals .vital.critical span,.hud-vitals .vital.critical .vital-val{color:#a02612;font-weight:700}
+.hud-vitals .vital.critical .bar{box-shadow:0 0 8px rgba(160,38,18,.55)}
+
+/* Daily collection counters: what the camp gathered since dawn. Sits below
+   the vitals card when alerts are showing, else directly under the HUD. */
+#dailyHud{position:absolute;left:8px;top:calc(env(safe-area-inset-top,0px) + 104px);width:236px;display:grid;grid-template-columns:9px minmax(0,1fr) minmax(3ch,max-content) minmax(3ch,max-content);gap:4px 7px;align-items:center;
+  padding:7px 10px 6px;background:linear-gradient(180deg,rgba(38,29,16,.94),rgba(22,16,9,.92));
+  border:1px solid rgba(224,173,79,.4);border-radius:10px;box-shadow:0 10px 26px #0007}
+#dailyHud .dh-title{grid-column:1/-1;font-family:Cinzel,serif;font-size:calc(10px * var(--manna-text-scale, 1));letter-spacing:.14em;text-transform:uppercase;color:#cbb894;margin-bottom:3px}
+.dh-row,.dh-heading{display:contents}
+.dh-resource-heading{grid-column:1/3}
+.dh-colheading{font-size:calc(9px * var(--manna-text-scale,1));max-width:8ch;line-height:1.15;text-align:end;color:#cbb894;overflow-wrap:anywhere;border-bottom:1px solid #e8b84a44;padding-bottom:3px;align-self:end}
+.dh-row>span,.dh-row>b{font-size:calc(11.5px * var(--manna-text-scale,1));min-width:0;color:#e8dcc4}
+.dh-row span:nth-child(2){font-variant:small-caps;color:#e0cfa8;overflow-wrap:anywhere}
+.dh-row b{font-family:Cinzel,serif;color:#f2cc6b;font-size:calc(11.5px * var(--manna-text-scale, 1));font-variant-numeric:tabular-nums;text-align:end;unicode-bidi:isolate;white-space:nowrap}
+.dh-row b.dh-stock{color:#f6e2bd}
+.dh-dot{width:9px;height:9px;border-radius:3px;box-shadow:inset 0 0 3px #0006}
+.dh-dot.manna{background:linear-gradient(135deg,#ffe27a,#e8b84a)}
+.dh-dot.water{background:linear-gradient(135deg,#6fb6d8,#2f6f94)}
+.dh-dot.wood{background:linear-gradient(135deg,#d8a85c,#8a5a24)}
+.dh-dot.stone{background:linear-gradient(135deg,#cbb894,#8f7a5a)}
+
+#journeyHud{
+  position:absolute;top:calc(env(safe-area-inset-top,0px) + 8px);left:50%;transform:translateX(-50%);
+  display:flex;align-items:center;gap:12px;padding:8px 14px;border-radius:14px;z-index:34;
+  background:linear-gradient(180deg,rgba(38,29,16,.94),rgba(24,18,10,.9));
+  border:1px solid rgba(224,173,79,.42);
+  box-shadow:0 12px 34px #0008, inset 0 1px rgba(255,242,196,.12);
+  backdrop-filter:blur(6px);pointer-events:none;max-width:calc(100vw - 480px)
+}
+.journey-station{min-width:0;line-height:1.2}
+.journey-station small{display:block;font-family:Cinzel,serif;font-size:calc(9.5px * var(--manna-text-scale, 1));letter-spacing:.16em;text-transform:uppercase;color:#cfc2a3}
+.journey-station strong{display:block;font-family:Cinzel,serif;font-size:calc(16px * var(--manna-text-scale, 1));color:#f7e8bf;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:230px}
+.journey-station span{display:block;font-size:calc(11px * var(--manna-text-scale, 1));color:#e0cfa8;margin-top:1px;white-space:nowrap}
+.compass{position:relative;width:54px;height:54px;flex:none;border-radius:50%;
+  background:radial-gradient(circle at 50% 42%,#f7e8bf,#e3c88e 60%,#c9a45e 100%);
+  border:2px solid #7a4a1a;box-shadow:0 3px 10px #0006,inset 0 0 0 1px #fff4d2aa}
+.compass-face{position:absolute;inset:0;border-radius:50%}
+.compass-face .c{position:absolute;font-family:Cinzel,serif;font-size:calc(8px * var(--manna-text-scale, 1));color:#6b4a1f;font-weight:700}
+.compass-face .c-n{top:2px;left:50%;transform:translateX(-50%)}
+.compass-face .c-s{bottom:1px;left:50%;transform:translateX(-50%)}
+.compass-face .c-e{right:4px;top:50%;transform:translateY(-50%)}
+.compass-face .c-w{left:4px;top:50%;transform:translateY(-50%)}
+.compass-arrow{position:absolute;inset:9px;transform:rotate(0deg);transform-origin:50% 50%;
+  background:linear-gradient(180deg,#d94a34,#8a2a1a);clip-path:polygon(50% 0,66% 62%,50% 50%,34% 62%)}
+.compass-hub{position:absolute;left:50%;top:50%;width:7px;height:7px;transform:translate(-50%,-50%);border-radius:50%;background:#f7e8bf;border:1px solid #7a4a1a}
+.compass-cardinal{position:absolute;right:-10px;bottom:-4px;font-family:Cinzel,serif;font-size:calc(9px * var(--manna-text-scale, 1));font-weight:700;color:#f7e8bf;
+  background:#3a2a18;border:1px solid rgba(224,173,79,.55);border-radius:3px;padding:1px 3px;letter-spacing:.04em}
+
+.controls-top-right{position:absolute;top:calc(env(safe-area-inset-top,0px) + 8px);right:8px;display:flex;gap:7px;z-index:36;pointer-events:auto}
+#topBtns{top:calc(env(safe-area-inset-top,0px) + 8px) !important;right:8px !important;gap:7px !important}
+#topBtns .icon-btn{height:44px !important;flex:none}
+#topBtns{max-width:calc(100vw - 16px)}
+.icon-btn{height:44px;width:44px;border-radius:50%;padding:0;display:grid;place-items:center;gap:0;
+  background:linear-gradient(135deg,#f7e8bf 0%,#e7cd91 60%,#d4b374 100%);
+  border:2px solid #6b4a1f;color:#4a2f12;font-size:calc(18px * var(--manna-text-scale, 1));font-weight:700;
+  box-shadow:0 4px 10px #0006,inset 0 0 0 1px #fff4d2aa;cursor:pointer;line-height:1}
+.icon-btn svg{width:24px;height:24px;display:block}
+.icon-btn small{display:none}
+.icon-btn:hover{background:linear-gradient(135deg,#fff2c9,#eed59d 60%,#dfbf82);transform:translateY(-1px)}
+.icon-btn:active{transform:translateY(1px)}
+.icon-btn svg{filter:drop-shadow(0 1px 0 rgba(255,255,255,.55))}
+@media (max-width:760px){
+  .icon-btn{width:44px}
+}
+#btnPause{font-size:calc(16px * var(--manna-text-scale, 1));letter-spacing:-2px;padding-right:2px}
+#btnAbout{font-family:'EB Garamond',Georgia,serif;font-style:italic;font-size:calc(22px * var(--manna-text-scale, 1));font-weight:700}
+
+#resources{position:absolute;left:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 70px);display:flex;gap:6px;flex-wrap:wrap;max-width:min(620px,90vw);align-items:center}
+.res-kicker{font-family:Cinzel,serif;font-size:calc(10px * var(--manna-text-scale, 1));letter-spacing:.14em;text-transform:uppercase;color:#cbb894;padding:0 4px 0 2px;text-shadow:0 1px 3px #000}
+.chip{background:linear-gradient(180deg,rgba(38,29,16,.94),rgba(22,16,9,.92));border:1px solid rgba(224,173,79,.4);border-radius:8px;padding:4px 8px;font-size:calc(11.5px * var(--manna-text-scale, 1));white-space:nowrap;color:#e8dcc4}
+.chip b{color:#f2cc6b}
+.chip-btn{cursor:pointer;font:inherit;color:#e8dcc4;text-align:center}
+.chip-btn:hover{border-color:#d89047;color:#ffd489}
+.chip-btn[hidden]{display:none}
+#rRaidCamp{border-color:#b8472f;background:linear-gradient(180deg,rgba(70,26,16,.95),rgba(40,16,9,.94))}
+
+
+@media (max-width:1050px){
+  #journeyHud{max-width:calc(100vw - 470px)}
+  .journey-station strong{max-width:150px;font-size:calc(14px * var(--manna-text-scale, 1))}
+}
+/* Small screens: the pillar/compass panel leads at the very top and every
+   other panel stacks below it — survival card and buttons under the compass,
+   the daily tally under the survival card (updateHud places it), and the
+   camp chips raised clear of the event log. */
+@media (max-width:820px){
+  #journeyHud{top:calc(env(safe-area-inset-top,0px) + 8px);left:8px;right:8px;transform:none;max-width:none;justify-content:space-between}
+  .journey-station strong{max-width:42vw}
+  #hudPanel{top:calc(env(safe-area-inset-top,0px) + 88px)}
+  /* The circle buttons stand in a column along the right edge, under the
+     compass panel, so they never cover the survival card. */
+  #topBtns{top:calc(env(safe-area-inset-top,0px) + 88px) !important;right:8px !important;flex-direction:column;align-items:flex-end}
+  /* Gathered-today panel at half width so it hides less of the camp */
+  #dailyHud{width:min(216px,63vw);top:calc(env(safe-area-inset-top,0px) + 250px);padding:6px 6px 5px}
+  #dailyHud .dh-title{font-size:calc(9px * var(--manna-text-scale, 1));letter-spacing:.1em}
+  #dailyHud{gap:4px 5px;grid-template-columns:7px minmax(0,1fr) minmax(3ch,max-content) minmax(3ch,max-content)}
+  .dh-row>span,.dh-row>b{font-size:calc(10.5px * var(--manna-text-scale,1))}
+  .dh-dot{width:7px;height:7px}
+  #log{bottom:calc(env(safe-area-inset-bottom,0px) + 186px)}
+  #resources{bottom:calc(env(safe-area-inset-bottom,0px) + 122px)}
+}
+@media (max-width:560px){
+  #journeyHud{padding:6px 9px;gap:8px}
+  .journey-station strong{font-size:calc(12px * var(--manna-text-scale, 1));max-width:40vw}
+  .journey-station span{font-size:calc(9px * var(--manna-text-scale, 1))}
+  .compass{width:44px;height:44px}
+  #hudPanel{width:238px;padding:6px 10px;top:calc(env(safe-area-inset-top,0px) + 76px)}
+  .hud-mana,.hud-year{font-size:calc(13px * var(--manna-text-scale, 1))}
+  .hud-extra{font-size:calc(8.5px * var(--manna-text-scale, 1));gap:6px}
+  /* Same right-edge column, tightened for the smallest screens. */
+  #topBtns{top:calc(env(safe-area-inset-top,0px) + 76px) !important;right:8px !important;flex-direction:column;align-items:flex-end;gap:4px !important}
+  #topBtns .icon-btn{width:40px !important;height:40px !important;font-size:calc(16px * var(--manna-text-scale, 1)) !important;padding:0}
+  #dailyHud{top:calc(env(safe-area-inset-top,0px) + 232px)}
+  #resources{bottom:calc(env(safe-area-inset-bottom,0px) + 118px)}
+  #log{bottom:calc(env(safe-area-inset-bottom,0px) + 182px)}
+  #appVersion{display:none}
+}
+
+/* About — vertical tabs and tribe dossiers */
+.about-layout{display:grid;grid-template-columns:200px minmax(0,1fr);gap:14px;margin:14px 0 6px;text-align:start}
+.about-rail{
+  display:flex;flex-direction:column;gap:3px;padding-right:10px;
+  border-right:1px solid rgba(232,184,74,.22);
+  min-width:0
+}
+.about-tab{
+  appearance:none;width:100%;text-align:start;cursor:pointer;
+  border:1px solid transparent;border-radius:7px;background:none;
+  color:#cbb894;font-family:Cinzel,serif;font-size:calc(11px * var(--manna-text-scale, 1));letter-spacing:.05em;
+  padding:7px 9px;transition:background .15s,color .15s,border-color .15s
+}
+.about-tab:hover{background:rgba(232,184,74,.08);color:#f2cc6b}
+.about-tab[aria-selected="true"]{
+  background:linear-gradient(90deg,rgba(232,184,74,.2),rgba(232,184,74,.04));
+  border-color:rgba(232,184,74,.45);color:#f2cc6b
+}
+.about-tab:focus-visible{outline:1px solid #e8b84a;outline-offset:-2px}
+.about-rail-label{
+  font-family:Cinzel,serif;font-size:calc(9px * var(--manna-text-scale, 1));letter-spacing:.16em;text-transform:uppercase;color:#a8916a;
+  padding:9px 4px 3px;margin-top:5px;border-top:1px solid rgba(232,184,74,.16)
+}
+.about-tribe-tab{display:flex;align-items:center;gap:7px;font-size:calc(11.5px * var(--manna-text-scale, 1));text-transform:none}
+.about-tribe-dot{width:8px;height:8px;border-radius:50%;flex:none;border:1px solid #0006}
+.about-tribe-tab-name{flex:1;min-width:0}
+.about-tribe-tab-pop{font-size:calc(9.5px * var(--manna-text-scale, 1));color:#a8916a;font-weight:400}
+.about-tribe-tab[aria-selected="true"] .about-tribe-tab-pop{color:#e8b84a}
+.about-tribe-totals{
+  margin-top:8px;padding:9px 4px 0;border-top:1px solid rgba(232,184,74,.22);
+  font-family:Cinzel,serif;font-size:calc(9.5px * var(--manna-text-scale, 1));letter-spacing:.08em;color:#cbb894;line-height:1.9
+}
+.about-tribe-totals b{color:#f2cc6b;font-size:calc(12px * var(--manna-text-scale, 1))}
+.about-content{
+  min-width:0;padding-right:5px
+}
+.about-panel{display:none;text-align:start}
+.about-panel.active{display:block;animation:reportPanelIn .18s ease-out}
+.about-panel p{font-size:calc(12.5px * var(--manna-text-scale, 1));line-height:1.5;margin:0 0 9px}
+/* Journey panel: map and station log */
+.jm-heading{display:flex;align-items:center;gap:12px;font-family:Cinzel,serif;font-size:calc(10px * var(--manna-text-scale, 1));letter-spacing:.16em;text-transform:uppercase;color:#cbb894;margin:16px 0 8px}
+.jm-heading::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,rgba(232,184,74,.45),transparent)}
+#aboutMapCanvas{width:100%;height:auto;display:block;border-radius:12px;border:1px solid rgba(232,184,74,.45);
+  box-shadow:0 0 0 4px rgba(232,184,74,.07),0 14px 34px rgba(0,0,0,.45)}
+.jm-legend{display:flex;flex-wrap:wrap;gap:6px 8px;margin:8px 0 2px;font-size:calc(11px * var(--manna-text-scale, 1));color:#e0cfa8}
+.jm-legend span{display:inline-flex;align-items:center;gap:6px;border:1px solid rgba(232,184,74,.25);border-radius:999px;padding:3px 12px;background:rgba(232,184,74,.05)}
+.jm-dot{width:9px;height:9px;border-radius:50%;display:inline-block}
+.jm-dot-tent{background:transparent;border:1px solid #cfb98d;transform:rotate(45deg) scale(.8)}
+.journey-stations{display:grid;gap:5px}
+.jm-row{display:flex;align-items:baseline;gap:8px;padding:7px 12px;border:1px solid rgba(232,184,74,.14);border-radius:8px;
+  background:linear-gradient(180deg,rgba(232,184,74,.06),rgba(232,184,74,.02));font-size:calc(12px * var(--manna-text-scale, 1));color:#eaddc2}
+button.jm-row{cursor:pointer}
+button.jm-row:hover{border-color:rgba(232,184,74,.45)}
+.jm-row b{color:#f6e9d0;white-space:nowrap}
+.jm-row .jm-scripture{font-size:calc(10.5px * var(--manna-text-scale, 1));color:#a8916a;flex:none;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.jm-row .jm-status{margin-left:auto;font-family:Cinzel,serif;font-size:calc(9px * var(--manna-text-scale, 1));letter-spacing:.1em;text-transform:uppercase;flex:none;text-align:end;
+  border:1px solid currentColor;border-radius:999px;padding:2px 10px;background:rgba(0,0,0,.28);white-space:nowrap}
+.jm-row.is-historical{border-color:rgba(168,159,205,.48);box-shadow:inset 3px 0 0 #8f85ad}
+.jm-row.is-historical .jm-status{color:#d4c9ee}
+.jm-row.is-visited{border-color:rgba(157,187,116,.4);box-shadow:inset 3px 0 0 rgba(157,187,116,.7)}
+.jm-row.is-visited .jm-status{color:#9dbb74}
+.jm-row.is-next{border-color:rgba(232,184,74,.55);background:linear-gradient(180deg,rgba(232,184,74,.14),rgba(232,184,74,.05));box-shadow:inset 3px 0 0 rgba(232,184,74,.85),0 0 18px rgba(232,184,74,.1)}
+.jm-row.is-next .jm-status{color:#e8b84a}
+.jm-row.is-ahead{opacity:.8}
+.jm-row.is-ahead .jm-status{color:#a8916a}
+@media (max-width:560px){.jm-row .jm-scripture{display:none}}
+.about-panel .keys{justify-content:flex-start;margin:4px 0 0}
+
+/* Tribe dossier */
+.tribe-report-head{display:flex;gap:12px;align-items:flex-start;margin-bottom:10px}
+.tribe-report-head .tribe-badge{width:68px;height:76px;flex:none}
+.tribe-report-head .tribe-badge svg{width:64%;height:60%}
+.tribe-report-banner{width:5px;border-radius:3px;flex:none}
+.tribe-motif{margin:0 0 2px;font-family:Cinzel,serif;font-size:calc(11px * var(--manna-text-scale, 1));letter-spacing:.05em;color:#f2cc6b;text-transform:uppercase}
+.report-offender > span{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.report-offender .tribe-badge{width:18px;height:20px;font-size:calc(10px * var(--manna-text-scale, 1))}
+.about-tribe-tab .tribe-badge{width:16px;height:18px;font-size:calc(9px * var(--manna-text-scale, 1))}
+.raid-card .tribe-badge{width:20px;height:22px;font-size:calc(11px * var(--manna-text-scale, 1));vertical-align:middle;display:inline-grid}
+.camp-tribe-head .tribe-badge{width:20px;height:22px;font-size:calc(11px * var(--manna-text-scale, 1))}
+.tribe-report-head h3{font-family:Cinzel,serif;font-size:calc(17px * var(--manna-text-scale, 1));letter-spacing:.04em;color:#f6e9d0;margin:0;line-height:1.2}
+.tribe-report-head h3 em{display:block;font-size:calc(10.5px * var(--manna-text-scale, 1));letter-spacing:.09em;text-transform:uppercase;font-style:normal;color:#cbb894;margin-top:3px}
+.tribe-report-head p{font-size:calc(12px * var(--manna-text-scale, 1));line-height:1.45;color:#d8c8ab;margin:6px 0 0}
+.tribe-report-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0 0 8px}
+.tribe-report-stats div{border:1px solid rgba(232,184,74,.24);border-radius:6px;background:rgba(255,255,255,.035);padding:6px 7px;display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:7px;align-items:center}
+.tribe-report-stats .dsr-icon{grid-row:1/3}
+.tribe-report-stats span{display:block;font-size:calc(8.5px * var(--manna-text-scale, 1));letter-spacing:.09em;text-transform:uppercase;color:#a8916a}
+.tribe-report-stats b{font-family:Cinzel,serif;font-size:calc(14px * var(--manna-text-scale, 1));color:#f2cc6b}
+/* Duotone dossier icons: shared sizing for stat cards, meta row, conditions chips and battle receipts. */
+.dsr-icon{display:inline-flex;flex:none;width:20px;height:20px;align-self:center;filter:drop-shadow(0 1px 2px rgba(0,0,0,.45));vertical-align:-4px}
+.dsr-icon svg{width:100%;height:100%;display:block}
+.tribe-report-meta span{display:inline-flex;align-items:center;gap:5px}
+.tribe-report-meta .dsr-icon{width:14px;height:14px}
+.tribe-conditions span{display:inline-flex;align-items:center;gap:5px}
+.tribe-conditions .dsr-icon{width:13px;height:13px}
+.tribe-report-meta{display:flex;flex-wrap:wrap;gap:5px 14px;font-size:calc(10.5px * var(--manna-text-scale, 1));color:#a8916a;margin-bottom:9px}
+.tribe-report-meta b{color:#d8c8ab;font-weight:600}
+.tribe-report-status{
+  display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;border:1px solid;border-radius:7px;
+  background:rgba(0,0,0,.18);padding:7px 9px;margin-bottom:10px;font-size:calc(10.5px * var(--manna-text-scale, 1));line-height:1.4
+}
+.tribe-report-status b{font-family:Cinzel,serif;font-size:calc(11px * var(--manna-text-scale, 1));letter-spacing:.06em;text-transform:uppercase}
+.tribe-report-status span{color:#cbb894}
+.tribe-conditions{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:7px}
+.tribe-conditions span{
+  font-size:calc(9.5px * var(--manna-text-scale, 1));letter-spacing:.03em;border:1px solid rgba(232,184,74,.22);border-radius:999px;
+  padding:2px 8px;color:#a8916a;background:rgba(0,0,0,.16)
+}
+.tribe-conditions b{color:#d8c8ab;font-family:Cinzel,serif;font-size:calc(9.5px * var(--manna-text-scale, 1))}
+.tribe-conditions .ok{border-color:rgba(157,187,116,.45)}
+.tribe-conditions .ok b{color:#b9d494}
+.tribe-conditions .bad{border-color:rgba(224,88,74,.45)}
+.tribe-conditions .bad b{color:#ff9c8c}
+.tribe-growth{font-size:calc(10.5px * var(--manna-text-scale, 1));line-height:1.45;color:#a8916a;margin:0 0 11px}
+.tribe-growth b{color:#e8b84a;font-weight:600}
+.aid-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0 0 11px}
+.aid-list button{display:flex;flex-direction:column;gap:2px;align-items:flex-start;text-align:start;padding:8px 9px;font-size:calc(11.5px * var(--manna-text-scale, 1))}
+.aid-list button small{font-size:calc(9px * var(--manna-text-scale, 1));color:#a8916a;line-height:1.3}
+.aid-list button:disabled{opacity:1;cursor:default;border-color:#a8916a6b;background:#1c140e;color:#e6d4b5}
+.aid-list button small{color:#d3bc96}
+.aid-shortfall,.about-tribe-risk{color:#ffbd9f;font-size:calc(10px * var(--manna-text-scale, 1))}
+.tribe-warning{margin:8px 0;padding:7px 10px;border:1px solid #be6e4a;border-radius:8px;background:#4c251d;color:#ffe0cc;text-align:start;font-size:calc(13px * var(--manna-text-scale, 1))}
+@media (max-width:560px){.aid-list{grid-template-columns:1fr}}
+.tribe-report h4{font-family:Cinzel,serif;font-size:calc(10.5px * var(--manna-text-scale, 1));letter-spacing:.12em;text-transform:uppercase;color:#e8b84a;margin:0 0 5px}
+.tribe-people{display:grid;gap:4px;margin-bottom:10px}
+.tribe-person{
+  display:flex;flex-wrap:wrap;gap:3px 8px;justify-content:space-between;
+  border-bottom:1px solid rgba(232,184,74,.14);padding:3px 1px;font-size:calc(11.5px * var(--manna-text-scale, 1));color:#e8dcc4
+}
+.tribe-person b{font-family:Cinzel,serif;font-weight:600}
+.tribe-person span{color:#a8916a;font-size:calc(10.5px * var(--manna-text-scale, 1))}
+.aid-source{display:block;color:#e8b84a;font-size:calc(10px * var(--manna-text-scale, 1));letter-spacing:.05em;text-transform:uppercase;opacity:.85}
+.tribe-person .rep-btn{margin-left:8px;font-family:Cinzel,serif;font-size:calc(9.5px * var(--manna-text-scale, 1));letter-spacing:.08em;text-transform:uppercase;
+  color:#cbb894;background:rgba(232,184,74,.07);border:1px solid rgba(232,184,74,.35);border-radius:999px;padding:2px 10px;cursor:pointer}
+.tribe-person .rep-btn:hover{border-color:rgba(232,184,74,.7);color:#f6e9d0}
+.rep-note{font-size:calc(11.5px * var(--manna-text-scale, 1));color:#a8916a;margin:0 0 7px;line-height:1.5}
+.rep-summon{display:inline-block;margin-top:2px;font-family:Cinzel,serif;font-size:calc(10.5px * var(--manna-text-scale, 1));letter-spacing:.08em;text-transform:uppercase;
+  color:#e8b84a;background:rgba(232,184,74,.08);border:1px solid rgba(232,184,74,.45);border-radius:8px;padding:6px 12px;cursor:pointer}
+.rep-summon:hover:not(:disabled){background:rgba(232,184,74,.16)}
+.rep-summon:disabled{opacity:.5;cursor:not-allowed}
+.rep-summon + .aid-shortfall{margin-left:8px}
+.tribe-verse{
+  margin:0;padding:8px 10px;border-left:2px solid rgba(232,184,74,.5);border-radius:0 6px 6px 0;
+  background:rgba(232,184,74,.06);font-size:calc(11.5px * var(--manna-text-scale, 1));font-style:italic;color:#e8dcc4;line-height:1.45
+}
+.tribe-verse span{
+  display:block;margin-top:4px;font-style:normal;font-family:Cinzel,serif;
+  font-size:calc(9.5px * var(--manna-text-scale, 1));letter-spacing:.08em;color:#a8916a
+}
+@media (max-width:720px){
+  .about-layout{grid-template-columns:minmax(0,1fr);gap:10px}
+  .about-rail{
+    flex-direction:row;align-items:center;max-height:none;min-width:0;max-width:100%;overflow-x:auto;overflow-y:hidden;
+    border-right:0;border-bottom:1px solid rgba(232,184,74,.22);padding:0 0 8px;gap:5px;
+    scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;scroll-snap-type:x proximity
+  }
+  .about-rail::-webkit-scrollbar{display:none}
+  .about-rail-label,.about-tribe-totals{display:none}
+  /* Let the tribe buttons join the same horizontal strip instead of
+     forming a tall column that stretches the Journey/Controls tabs. */
+  .about-tribe-tabs{display:contents}
+  .about-tab{
+    width:auto;white-space:nowrap;flex:none;display:flex;align-items:center;justify-content:center;
+    min-height:32px;padding:6px 10px;font-size:calc(10.5px * var(--manna-text-scale, 1));border:1px solid rgba(232,184,74,.18);
+    scroll-snap-align:start
+  }
+  .about-tribe-tab{justify-content:flex-start}
+  .about-tribe-tab-pop{display:none}
+  .about-content{max-height:none;overflow:visible;padding-right:0}
+  .tribe-report-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+/* Visually hidden, kept for screen readers (the mini clock's countdown). */
+.sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;clip:rect(0 0 0 0);clip-path:inset(50%);overflow:hidden;white-space:nowrap}
+/* The camp's current place, named under the year line. */
+.hud-place{font-family:Cinzel,Georgia,serif;font-size:calc(11px * var(--manna-text-scale, 1));font-weight:700;letter-spacing:.05em;color:#7a4a12;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* Journey objectives: readiness is a live checklist, recorded completions
+   are the green journal entries. Flexible layout keeps the Return footer. */
+.journey-task-summary[hidden],.journey-task-actions button[hidden]{display:none}
+.journey-task-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:4px 0 12px}
+.journey-task-summary>span{display:grid;gap:4px;border:1px solid rgba(232,184,74,.22);background:rgba(232,184,74,.045);border-radius:9px;padding:10px}
+.journey-task-summary small,.journey-task-top small{color:#ccb78e;font-family:Cinzel,serif;font-size:calc(10px * var(--manna-text-scale, 1));text-transform:uppercase;letter-spacing:.09em}
+.journey-task-summary b{font-size:calc(13px * var(--manna-text-scale, 1));color:#f2cc6b;line-height:1.35;overflow-wrap:anywhere}
+.journey-task-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,255px),1fr));gap:10px}
+.journey-task-card{min-width:0;padding:12px;border:1px solid rgba(232,184,74,.35);border-radius:11px;background:linear-gradient(160deg,rgba(232,184,74,.085),rgba(0,0,0,.09));box-shadow:inset 0 1px rgba(232,184,74,.09)}
+.journey-task-card.complete{border-color:rgba(157,187,116,.6);box-shadow:inset 0 0 24px rgba(157,187,116,.04)}
+.journey-task-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.journey-task-status{font-size:calc(10px * var(--manna-text-scale, 1));color:#f2cc6b;text-align:end;line-height:1.25}
+.journey-task-card.complete .journey-task-status{color:#b8d49a}
+.journey-task-card h3{font-family:Cinzel,serif;font-size:calc(17px * var(--manna-text-scale, 1));color:#f2cc6b;line-height:1.35;margin:8px 0 5px}
+.journey-task-card p{color:#decba8;font-size:calc(12px * var(--manna-text-scale, 1));line-height:1.45;min-height:2.7em;margin-bottom:9px}
+.journey-task-progress{display:grid;gap:5px;margin-bottom:10px;font-size:calc(10.5px * var(--manna-text-scale, 1));color:#dfccaa}
+.journey-task-progress progress{width:100%;height:7px;border:0;border-radius:5px;overflow:hidden;appearance:none;background:#392918;color:#d5ae55}
+.journey-task-progress progress::-webkit-progress-bar{background:#392918}
+.journey-task-progress progress::-webkit-progress-value{background:linear-gradient(90deg,#aa7933,#efc361)}
+.journey-task-progress progress::-moz-progress-bar{background:#d5ae55}
+.journey-task-card.complete progress::-webkit-progress-value{background:#9dbb74}
+.journey-task-list,.journey-task-history{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.journey-task-row{display:grid;grid-template-columns:20px minmax(0,1fr) auto;align-items:center;gap:7px;padding:6px 0;border-bottom:1px solid rgba(232,184,74,.10)}
+.journey-task-check{display:grid;place-items:center;width:19px;height:19px;border-radius:50%;border:1px solid #8b7045;color:#c8ad76;font-size:calc(12px * var(--manna-text-scale, 1));line-height:1;flex:none}
+.journey-task-row.ready .journey-task-check,.journey-task-history .journey-task-check,.journey-complete-check{background:rgba(157,187,116,.17);border-color:#9dbb74;color:#c2d9a1}
+.journey-task-item{display:grid;gap:4px;min-width:0}.journey-task-item b{font-size:calc(12px * var(--manna-text-scale, 1));color:#eedfc0;overflow-wrap:anywhere}
+.journey-task-meter{height:3px;width:100%;border-radius:3px;background:#392918;overflow:hidden}.journey-task-meter i{display:block;height:100%;background:#d4a94e;border-radius:3px}
+.journey-task-row.ready .journey-task-meter i{background:#9dbb74}.journey-task-detail{font-size:calc(11px * var(--manna-text-scale, 1));color:#dbbd81;max-width:90px;text-align:end;overflow-wrap:anywhere}
+.journey-task-row.ready .journey-task-detail{color:#b5d096}
+.journey-task-actions{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 14px}.journey-task-actions button{flex:1 1 115px;font-size:calc(11px * var(--manna-text-scale, 1));min-height:35px;white-space:normal;padding:8px 10px}
+.journey-task-history li{display:grid;grid-template-columns:20px minmax(0,1fr) auto;gap:9px;align-items:center;padding:8px 10px;border:1px solid rgba(157,187,116,.22);border-radius:7px;background:rgba(157,187,116,.035)}
+.journey-task-history li.mi-hint{display:block;color:#c7b496}.journey-task-history b{font-size:calc(12px * var(--manna-text-scale, 1));color:#d9e8c7}.journey-task-history small{display:block;font-size:calc(10.5px * var(--manna-text-scale, 1));color:#bcb08f;margin-top:2px}.journey-task-history time{font-size:calc(10px * var(--manna-text-scale, 1));color:#bca882;text-align:end;max-width:115px}
+.station-task-complete{margin:0 0 10px;padding:9px;border:1px solid rgba(157,187,116,.65);border-radius:8px;color:#c2d9a1;background:rgba(157,187,116,.10);font-family:Cinzel,serif;font-size:calc(13px * var(--manna-text-scale, 1));text-align:center}
+.station-task-complete[hidden]{display:none}
+.journey-complete-toast{position:fixed;z-index:110;right:16px;bottom:100px;width:min(330px,calc(100vw - 28px));display:flex;gap:12px;align-items:center;padding:13px 15px;border:1px solid #9dbb74;border-radius:11px;color:#e7efd8;background:linear-gradient(135deg,#2b3320,#201b12);box-shadow:0 10px 32px #0009;pointer-events:none;transition:opacity .65s,transform .65s}
+.journey-complete-toast.fade{opacity:0;transform:translateY(8px)}
+.journey-complete-check{width:35px;height:35px;display:grid;place-items:center;border:1px solid #9dbb74;border-radius:50%;font-size:calc(23px * var(--manna-text-scale, 1));flex:none}
+.journey-complete-toast small{display:block;text-transform:uppercase;letter-spacing:.13em;color:#c2d9a1;font-size:calc(10px * var(--manna-text-scale, 1))}
+.journey-complete-toast strong{display:block;color:#f2cc6b;font-family:Cinzel,serif;font-size:calc(15px * var(--manna-text-scale, 1));margin:3px 0}
+.journey-complete-toast p{font-size:calc(12px * var(--manna-text-scale, 1));color:#decba8;line-height:1.3;margin:0}
+@media(max-width:560px){
+  .journey-task-summary{gap:5px}.journey-task-summary>span{padding:7px 5px}.journey-task-summary small{font-size:calc(8px * var(--manna-text-scale, 1));letter-spacing:.03em}.journey-task-summary b{font-size:calc(11px * var(--manna-text-scale, 1))}
+  .journey-task-card{padding:10px}.journey-task-card h3{font-size:calc(15px * var(--manna-text-scale, 1))}.journey-task-card p{min-height:0}.journey-task-actions button{flex-basis:120px}
+  .journey-task-history time{max-width:76px;font-size:calc(9px * var(--manna-text-scale, 1))}.journey-complete-toast{right:14px;bottom:82px}
+}
+@media(prefers-reduced-motion:reduce){.journey-complete-toast{transition:none}}
+
+.journey-extra{display:grid;gap:10px;margin:10px 0}
+.journey-extra[hidden],.journey-shortage-review[hidden]{display:none}
+.journey-next,.journey-week,.journey-shortage-review{padding:12px;border:1px solid #e8b84a44;border-radius:9px;background:#160e0855;min-width:0}
+.journey-next small{color:#f2cc6b;font-weight:bold;text-transform:uppercase;font-size:calc(11px * var(--manna-text-scale, 1));letter-spacing:.05em}
+.journey-next p,.journey-week p,.journey-projected{color:#decba8;font-size:calc(12px * var(--manna-text-scale, 1));line-height:1.45;margin:6px 0}
+.journey-extra button{padding:8px 12px;min-height:36px;white-space:normal}
+.journey-week h3,.journey-shortage-review h3{color:#f2cc6b;font-size:calc(15px * var(--manna-text-scale, 1));margin:0 0 6px}
+.journey-week progress{width:100%;height:10px;accent-color:#9dbb74}
+.journey-goal-list{list-style:none;padding:0;margin:8px 0;display:grid;gap:8px}
+.journey-goal-row{display:flex;gap:8px;align-items:flex-start;color:#e0c798}
+.journey-goal-row div{min-width:0;overflow-wrap:anywhere}
+.journey-goal-row small{display:block;color:#ccba99;font-size:calc(11px * var(--manna-text-scale, 1));margin-top:2px}
+.journey-goal-row.done{color:#b5d096}
+.journey-shortage-review{border-color:#c86f5266;color:#f2b29e;margin:10px 0}
+.journey-shortage-review ul{list-style:none;padding:0;font-size:calc(12px * var(--manna-text-scale, 1));line-height:1.5}
+.journey-warning-toast{border-color:#da8768!important}
+.journey-warning-toast .journey-complete-check{color:#f8b49c;border-color:#da8768;background:#7d392c55}
+
+/* Public links and installation are separate from private save sharing. */
+.manna-public-controls{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:7px;margin:10px auto 2px;font-size:calc(12px * var(--manna-text-scale, 1));max-width:100%}
+.manna-public-controls button,.manna-public-controls a{margin:0;min-height:32px;min-width:32px;padding:5px 8px;text-decoration:none;border:1px solid #e8b84a55;border-radius:7px;color:#e8dcc4;background:rgba(38,29,16,.55);font:inherit;line-height:1.3;display:inline-flex;align-items:center;justify-content:center}
+/* Buttons and links use identical geometry, overriding generic .ghost padding. */
+#menuOverlay .manna-public-controls > :is(button,a),#pauseOverlay .manna-public-controls > :is(button,a){
+  flex:0 0 44px;width:44px;height:44px;min-width:44px;min-height:44px;max-width:44px;max-height:44px;padding:0;margin:0;box-sizing:border-box;
+}
+.manna-public-controls svg{width:18px;height:18px;display:block}
+.manna-public-controls button[hidden],.manna-public-controls p[hidden]{display:none!important}
+.manna-public-controls a:hover,.manna-public-controls button:hover{border-color:#e8b84a;color:#f2cc6b}
+.manna-public-controls p{width:100%;margin:2px 0 0;color:#cbb894;font-size:calc(11px * var(--manna-text-scale, 1));overflow-wrap:anywhere}
+.manna-public-controls p a{min-height:0;padding:0;border:0;background:none;color:#f2cc6b}
+
+/* Dossiers must never show a hidden tribe's data, regardless of other panel rules. */
+#aboutOverlay .about-panel[hidden],#tribeActionReview[hidden]{display:none!important}
+#aboutOverlay .about-panel:not([hidden]).active{display:block}
+#aboutOverlay .about-content,#aboutTribePanels{min-width:0}
+#aboutOverlay .aid-list{grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr))}
+#aboutOverlay .aid-list button{min-width:0;overflow-wrap:anywhere}
+#aboutOverlay .aid-list .rep-note{border:1px solid #a8916a55;border-radius:8px;padding:8px;margin:0;align-self:stretch}
+.tribe-action-review{margin:6px 0;padding:10px 12px;border:1px solid #e8b84a91;border-radius:10px;background:#312416;color:#eadbc0;text-align:start;max-height:none;overflow:visible}
+.tribe-action-review h3{font-family:Cinzel,serif;font-size:calc(13px * var(--manna-text-scale,1));color:#f2cc6b;margin:0 0 4px}
+.tribe-action-review p{font-size:calc(12px * var(--manna-text-scale,1));margin:0 0 6px;line-height:1.35}
+.tribe-action-changes{display:flex;flex-wrap:wrap;gap:5px}
+.tribe-action-changes div{min-width:0;display:flex;flex-wrap:wrap;gap:5px;justify-content:space-between;padding:5px 8px;border:1px solid #e8b84a44;border-radius:6px;font-size:calc(11px * var(--manna-text-scale,1))}
+.tribe-action-changes b{color:#f2cc6b}
+.tribe-action-buttons{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:7px;margin-top:6px}
+.tribe-action-buttons button{padding:6px 10px;min-height:36px}
+@media(max-width:560px){#aboutOverlay .aid-list{grid-template-columns:1fr}.tribe-action-changes div{flex:1 1 100%}.tribe-action-review{max-height:none}.tribe-action-buttons button{flex:1}}
+
+/* Hidden on the desktop; RTL mobile uses a native guide/tribe picker. */
+.about-mobile-picker{display:none}
+
+.about-all-mobile-label{display:none}
+
+/* The guide/tribe selector replaces the horizontal tab strip on phones. */
+@media(max-width:720px){
+  #aboutOverlay .about-rail{display:none}
+  #aboutOverlay .about-mobile-picker{display:grid;gap:5px;min-width:0;color:#f2cc6b;font-size:calc(12px * var(--manna-text-scale,1))}
+  #aboutOverlay .about-mobile-picker select{width:100%;min-width:0;min-height:44px;color:#f6e9d0;background:#382719;border:1px solid #9a7736;border-radius:7px;padding:8px 10px;font:inherit}
+  #aboutOverlay .about-content{padding-inline-end:0}
+}
+
+
+/* Labelled all-tribes cards avoid a wide table in every phone language. */
+@media(max-width:900px){
+  #aboutOverlay .about-all-head{display:none}
+  #aboutAllRows .about-all-row{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:10px}
+  #aboutAllRows .about-all-row>span{min-width:0;overflow-wrap:anywhere}
+  #aboutAllRows .about-all-row>span:first-child{grid-column:1;grid-row:1;justify-self:start}
+  #aboutAllRows .about-all-row>.all-name{grid-column:1/-1;grid-row:1;padding-inline-start:27px;white-space:normal;overflow:visible}
+  #aboutAllRows .about-all-row>.all-name i{margin-left:0;margin-inline-start:4px}
+  .about-all-mobile-label{display:block;font-size:.85em;color:#cbb894;font-weight:400;margin-bottom:2px}
+  .about-all-row .all-unrest{display:block}
+  .about-all-row .all-unrest .unrest-bar{display:none}
+  .about-all-row .ov-cases{margin:0}
+}
+
+.dh-crew-status{grid-column:2/-1;min-width:0;color:#cbb894;font-size:calc(9px * var(--manna-text-scale,1));line-height:1.2;overflow-wrap:break-word}
+.dh-crew-status[hidden]{display:none}
+.dh-crew-status.delivered{color:#bed798}
+.dh-crew-status.no-yield{color:#f0ba78}
+@media(max-width:560px){#dailyHud{width:min(205px,64vw);gap:3px 5px}.dh-crew-status{font-size:calc(8.5px * var(--manna-text-scale,1))}}
+
+/* The existing survival chevron also folds the separate daily collection card. */
+#hudPanel.is-min ~ #dailyHud{display:none}
+@media(max-width:820px){
+  #hudCollapse{width:36px;height:36px;min-height:36px;border-radius:50%}
+  #hudPanel .hud-year{padding-inline-end:38px}
+  #hudPanel .hud-mana{padding-inline-end:38px}
+}
+
+/* Journey touch controls intentionally live on the open field only. Numeric
+   controls and movement stay screen-relative even in RTL languages. */
+.journey-touch-controls {position:absolute;left:8px;right:52px;bottom:calc(env(safe-area-inset-bottom,0px) + 62px);display:flex;align-items:flex-end;gap:8px;z-index:33;direction:ltr;pointer-events:none}
+.journey-touch-controls[hidden],.journey-touch-controls [hidden]{display:none!important}
+.journey-touch-actions {display:flex;gap:5px;flex-wrap:nowrap;pointer-events:auto}
+.journey-touch-actions button{width:44px;height:44px;flex:0 0 44px;display:grid;place-items:center;border-radius:50%;padding:0;background:linear-gradient(135deg,#fff2c9,#e3c582);color:#4d341a;border:2px solid #80602d;box-shadow:0 3px 9px #0008}
+.journey-touch-actions button svg{width:22px;height:22px;display:block}
+.journey-stick{position:relative;flex:0 0 84px;width:84px;height:84px;border:2px solid #e5bd7399;border-radius:50%;background:#1d160bcc;color:#f6cc72;box-shadow:inset 0 0 12px #0006,0 3px 10px #0008;touch-action:none;pointer-events:auto;display:grid;place-items:center}
+.journey-stick svg{position:absolute;inset:0;width:100%;height:100%}
+.journey-stick span{width:36px;height:36px;border-radius:50%;border:2px solid #ffe6aa;background:linear-gradient(145deg,#e9ce8d,#9a7131);box-shadow:0 2px 7px #0009;pointer-events:none}
+@media(max-width:820px){.journey-touch-controls{bottom:calc(env(safe-area-inset-bottom,0px) + 64px)} body:has(.journey-touch-controls:not([hidden])) #contextNote{bottom:calc(env(safe-area-inset-bottom,0px) + 117px);max-width:calc(100vw - 70px);white-space:normal;text-align:center} body:has(.journey-touch-controls:not([hidden])) #resources{bottom:calc(env(safe-area-inset-bottom,0px) + 146px)}}
+@media(max-width:560px){.journey-touch-controls{gap:5px}.journey-touch-actions{gap:4px}.journey-touch-actions button{width:40px;height:40px;flex-basis:40px}.journey-stick{width:78px;height:78px;flex-basis:78px}body:has(.journey-stick:not([hidden])) #contextNote{bottom:calc(env(safe-area-inset-bottom,0px) + 147px)}body:has(.journey-stick:not([hidden])) #resources{bottom:calc(env(safe-area-inset-bottom,0px) + 174px)}}
+
+/* Keep resource chips clear of the right-hand camera controls in either
+   language direction. All touch buttons retain a 44px hit target. */
+@media(max-width:820px){body:has(.journey-touch-controls:not([hidden])) #resources{left:8px;right:auto;max-width:calc(100vw - 66px)}}
+@media(max-width:560px){.journey-touch-actions button{width:44px;height:44px;flex-basis:44px}}
+@media(max-width:360px){.journey-stick{width:64px;height:64px;flex-basis:64px}.journey-touch-controls{gap:4px}}
+@media(max-height:480px) and (pointer:coarse){body:has(.journey-touch-controls:not([hidden])) #resources{display:none}body:has(.journey-touch-controls:not([hidden])) #contextNote{display:none}}
+
+/* Independent mixer levels; no sideways scroll on narrow screens. */
+.audio-level-control{display:flex;align-items:center;gap:8px;min-width:0;width:min(210px,48%);direction:ltr}
+.audio-level-control input{flex:1;min-width:0;width:100%;accent-color:#efc76b;touch-action:pan-x}
+.audio-level-control output{min-width:4ch;text-align:end;color:#f1cc75;font-weight:700;font-variant-numeric:tabular-nums}
+@media(max-width:560px){#settingsTabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}#settingsTabs .report-tab{min-width:0;white-space:normal;overflow-wrap:anywhere}#settingsTabs .report-tab:last-child{grid-column:1/-1}.audio-level-row{flex-direction:column;align-items:stretch;gap:4px}.audio-level-control{width:100%}.audio-level-control input{min-height:44px}}
+/* Enlarged text wraps normal settings rows; the mixer already has an explicit
+   column layout, so wrapping would incorrectly create a second wide column. */
+@media(max-width:560px){#settingsPanel-audio .audio-level-row{flex-wrap:nowrap!important}.audio-level-row>span:first-child{flex:0 1 auto!important;width:100%;min-width:0}.audio-level-control{min-width:0;max-width:100%}}

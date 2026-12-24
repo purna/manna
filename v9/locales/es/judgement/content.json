@@ -1,0 +1,67 @@
+{
+  "questions": {
+    "life-premeditated": "¿Demuestran los testigos que se trató de un homicidio deliberado o no hay pruebas suficientes para condenar?",
+    "life-accidental": "¿La muerte fue causada de manera deliberada o accidental, según las pruebas?",
+    "life-unsolved": "¿Qué deben hacer los ancianos según si se puede identificar o no al autor del homicidio?",
+    "life-night-defense": "¿Cómo afecta al fallo la hora en que ocurrió la entrada por la fuerza?",
+    "life-refuge-breach": "¿Cómo afectan al fallo el lugar del homicidio y si el sumo sacerdote seguía vivo?",
+    "theft-multiplier": "¿Cuánto debe devolver el ladrón según el tipo de animal y lo que le ocurrió?",
+    "theft-insolvent": "¿Qué debe devolver el ladrón y puede pagarlo?",
+    "theft-trust": "¿Quién debe reponer los bienes perdidos, si corresponde, según las pruebas?",
+    "prop-damage": "¿Qué compensación corresponde por este daño?",
+    "prop-ox": "¿Qué fallo corresponde a la lesión o pérdida y a la responsabilidad del dueño?",
+    "prop-borrowed": "¿Quién debe pagar por la pérdida del animal, dadas las circunstancias?",
+    "prop-lost": "¿Qué debe hacer ahora quien encontró la propiedad?",
+    "lex-assault": "¿Qué reparación corresponde a la lesión descrita?",
+    "lex-servant": "¿Qué exige la ley citada según lo que le ocurrió al siervo?",
+    "lex-pregnant": "¿Qué fallo corresponde al daño descrito en el caso?",
+    "lex-animal": "¿Cómo debe el tribunal tener en cuenta la pérdida del animal?",
+    "jud-witness": "¿Hay suficiente testimonio para declarar culpable al acusado?",
+    "jud-perjury": "¿Qué debe hacer el tribunal ante el testimonio falso?",
+    "jud-stripes": "¿Qué sentencia respeta las conclusiones del tribunal y el límite legal establecido?",
+    "jud-impartial": "¿Debe el tribunal seguir las pruebas o favorecer a una de las partes?",
+    "jud-weights": "¿Qué deben exigir los ancianos al comerciante?",
+    "jud-wages": "¿Cuándo debe pagarse al trabajador?",
+    "jud-interest": "¿Puede el prestamista cobrar intereses por este préstamo?",
+    "jud-pledge": "¿Qué puede hacer el prestamista con el bien retenido como garantía del préstamo?",
+    "fam-kidnap": "¿Demuestran las pruebas que hubo secuestro?",
+    "fam-parents": "¿Qué fallo corresponde a lo sucedido entre el hijo y sus padres?",
+    "fam-servant": "¿Qué condiciones de liberación se aplican a este siervo?",
+    "fam-runaway": "¿Cómo deben responder los ancianos a quien busca refugio?",
+    "fam-inheritance": "¿Cómo afecta la situación familiar a la herencia?",
+    "sac-karet": "¿La falta fue involuntaria o deliberada, y qué exige la ley?",
+    "sac-witnessed": "¿Permiten las pruebas que el tribunal condene o queda el juicio fuera de su autoridad?",
+    "sac-second-passover": "¿Puede esta persona celebrar la festividad en la fecha posterior?"
+  },
+  "defaultQuestions": [
+    "¿Qué fallo deben emitir los ancianos?",
+    "¿Qué decisión concuerda con las pruebas?",
+    "¿Cómo debe decidir el tribunal?"
+  ],
+  "witness": "Registro del caso",
+  "hint": "Lee los hechos. La referencia bíblica indica qué norma consultar. Comprueba si se aplica antes de decidir.",
+  "sourceOpeners": [
+    "Una familia ha oído dos versiones de una instrucción.",
+    "Un maestro quiere verificar una instrucción antes de enseñarla.",
+    "Un escriba está comprobando una norma antes de anotarla."
+  ],
+  "evidenceOpeners": [
+    "Las partes presentan versiones distintas de lo sucedido.",
+    "Todavía no ha declarado un testigo que podría aclarar los hechos.",
+    "Los ancianos coinciden en la cita, pero discrepan sobre lo que demuestran las pruebas."
+  ],
+  "citation": "La entrada cita {reference}.",
+  "title": "Registro de la Torá · Entrada {number}",
+  "options": {
+    "source": "Leer el pasaje citado en su contexto",
+    "hear": "Escuchar las pruebas antes de decidir",
+    "custom": "Seguir la costumbre local sin comprobar el pasaje",
+    "punish": "Decidir ahora solo a partir de la cita"
+  },
+  "sourceQuestion": "¿Cómo deben comprobar los ancianos lo que dice realmente la instrucción?",
+  "evidenceQuestion": "¿Qué deben hacer los ancianos antes de dictar el fallo?",
+  "sourceRationale": "Lee {reference} en su contexto para comprobar la instrucción antes de enseñarla o escribirla.",
+  "evidenceRationale": "La referencia bíblica identifica la norma, pero el tribunal aún necesita escuchar las pruebas y averiguar lo sucedido. Solo entonces puede decidir si la norma se aplica.",
+  "sourceWrong": "Una costumbre local no demuestra lo que dice el pasaje bíblico. Lee el pasaje citado en su contexto.",
+  "evidenceWrong": "Una referencia bíblica por sí sola no demuestra lo sucedido. Escucha primero las pruebas y después comprueba si la norma se aplica."
+}

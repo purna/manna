@@ -1,0 +1,162 @@
+[
+  {
+    "id": "lost-property",
+    "reference": "Deuteronomy 22:1–3",
+    "campEffects": {
+      "correct": {
+        "stamina": -2,
+        "morale": 1
+      },
+      "wrong": {
+        "stamina": 1,
+        "morale": -1
+      }
+    }
+  },
+  {
+    "id": "unknown-owner",
+    "reference": "Deuteronomy 22:2–3",
+    "campEffects": {
+      "correct": {
+        "stamina": -2,
+        "morale": 1
+      },
+      "wrong": {
+        "stamina": 1,
+        "morale": -1
+      }
+    }
+  },
+  {
+    "id": "wages",
+    "reference": "Deuteronomy 24:14–15",
+    "campEffects": {
+      "correct": {
+        "stamina": -2,
+        "health": 1
+      },
+      "wrong": {
+        "stamina": 1,
+        "health": -1
+      }
+    }
+  },
+  {
+    "id": "gleanings",
+    "reference": "Leviticus 19:9–10",
+    "campEffects": {
+      "correct": {
+        "stamina": -2,
+        "health": 1
+      },
+      "wrong": {
+        "stamina": 1,
+        "health": -1
+      }
+    }
+  },
+  {
+    "id": "weights",
+    "reference": "Leviticus 19:35–36",
+    "campEffects": {
+      "correct": {
+        "stamina": -2,
+        "morale": 1
+      },
+      "wrong": {
+        "stamina": 1,
+        "morale": -1
+      }
+    }
+  },
+  {
+    "id": "bribe",
+    "reference": "Exodus 23:8"
+  },
+  {
+    "id": "pledge",
+    "reference": "Deuteronomy 24:12–13",
+    "campEffects": {
+      "correct": {
+        "stamina": -1,
+        "health": 1
+      },
+      "wrong": {
+        "stamina": 1,
+        "health": -1
+      }
+    }
+  },
+  {
+    "id": "parapet",
+    "reference": "Deuteronomy 22:8",
+    "campEffects": {
+      "correct": {
+        "stamina": -2,
+        "health": 1
+      },
+      "wrong": {
+        "stamina": 1,
+        "health": -1
+      }
+    }
+  },
+  {
+    "id": "witnesses",
+    "reference": "Deuteronomy 19:15",
+    "campEffects": {
+      "correct": {
+        "stamina": -2,
+        "morale": 1
+      },
+      "wrong": {
+        "stamina": 1,
+        "morale": -1
+      }
+    }
+  },
+  {
+    "id": "impartiality",
+    "reference": "Leviticus 19:15"
+  },
+  {
+    "id": "battle-exemption-house-valid",
+    "reference": "Deuteronomy 20:5"
+  },
+  {
+    "id": "battle-exemption-house-invalid",
+    "reference": "Deuteronomy 20:5"
+  },
+  {
+    "id": "battle-exemption-vineyard-valid",
+    "reference": "Deuteronomy 20:6"
+  },
+  {
+    "id": "battle-exemption-vineyard-invalid",
+    "reference": "Deuteronomy 20:6"
+  },
+  {
+    "id": "battle-exemption-betrothal-valid",
+    "reference": "Deuteronomy 20:7"
+  },
+  {
+    "id": "battle-exemption-betrothal-invalid",
+    "reference": "Deuteronomy 20:7"
+  },
+  {
+    "id": "battle-exemption-fear-valid",
+    "reference": "Deuteronomy 20:8"
+  },
+  {
+    "id": "battle-exemption-fear-invalid",
+    "reference": "Deuteronomy 20:8"
+  },
+  {
+    "id": "battle-exemption-newlywed-valid",
+    "reference": "Deuteronomy 24:5"
+  },
+  {
+    "id": "battle-exemption-newlywed-invalid",
+    "reference": "Deuteronomy 24:5"
+  }
+]

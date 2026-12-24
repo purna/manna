@@ -1,0 +1,8 @@
+/* A fixed, non-interactive rail shows the scroll extent even when mobile Safari
+   hides its native scrollbar. An inset gold thumb moves proportionally. */
+#manna-scroll-cues{position:fixed;inset:0;z-index:99;pointer-events:none;display:block}
+.manna-scroll-cue{position:absolute;border-radius:8px;background:rgba(88,62,31,.55);box-shadow:0 0 0 1px rgba(242,195,96,.20);pointer-events:none}
+.manna-scroll-cue i{position:absolute;display:block;border-radius:8px;background:rgba(244,198,91,.92);box-shadow:0 0 1px rgba(31,20,9,.65)}
+.manna-scroll-cue-y i{left:0;width:100%}
+.manna-scroll-cue-x i{top:0;height:100%}
+@media (min-width:761px) and (pointer:fine),(min-width:1025px){#manna-scroll-cues{display:none}}

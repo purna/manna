@@ -466,15 +466,15 @@ button.jm-row:hover{border-color:rgba(232,184,74,.45)}
 /* Labelled all-tribes cards avoid a wide table in every phone language. */
 @media(max-width:900px){
   #aboutOverlay .about-all-head{display:none}
-  #aboutAllRows .about-all-row{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:10px}
+  #aboutAllRows .about-all-row{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 6px;padding:10px;align-items:start}
   #aboutAllRows .about-all-row>span{min-width:0;overflow-wrap:anywhere}
   #aboutAllRows .about-all-row>span:first-child{grid-column:1;grid-row:1;justify-self:start}
-  #aboutAllRows .about-all-row>.all-name{grid-column:1/-1;grid-row:1;padding-inline-start:27px;white-space:normal;overflow:visible}
+  #aboutAllRows .about-all-row>.all-name{grid-column:1/-1;grid-row:1;padding-inline-start:27px;white-space:normal;overflow:visible;align-self:center}
   #aboutAllRows .about-all-row>.all-name i{margin-left:0;margin-inline-start:4px}
   .about-all-mobile-label{display:block;font-size:.85em;color:#cbb894;font-weight:400;margin-bottom:2px}
-  .about-all-row .all-unrest{display:block}
+  #aboutAllRows .about-all-row .all-unrest{display:block}
   .about-all-row .all-unrest .unrest-bar{display:none}
-  .about-all-row .ov-cases{margin:0}
+  #aboutAllRows .about-all-row .ov-cases{margin:0}
 }
 
 .dh-crew-status{grid-column:2/-1;min-width:0;color:#cbb894;font-size:calc(9px * var(--manna-text-scale,1));line-height:1.2;overflow-wrap:break-word}
@@ -515,7 +515,7 @@ button.jm-row:hover{border-color:rgba(232,184,74,.45)}
 .audio-level-control{display:flex;align-items:center;gap:8px;min-width:0;width:min(210px,48%);direction:ltr}
 .audio-level-control input{flex:1;min-width:0;width:100%;accent-color:#efc76b;touch-action:pan-x}
 .audio-level-control output{min-width:4ch;text-align:end;color:#f1cc75;font-weight:700;font-variant-numeric:tabular-nums}
-@media(max-width:560px){#settingsTabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}#settingsTabs .report-tab{min-width:0;white-space:normal;overflow-wrap:anywhere}#settingsTabs .report-tab:last-child{grid-column:1/-1}.audio-level-row{flex-direction:column;align-items:stretch;gap:4px}.audio-level-control{width:100%}.audio-level-control input{min-height:44px}}
+@media(max-width:560px){.audio-level-row{flex-direction:column;align-items:stretch;gap:4px}.audio-level-control{width:100%}.audio-level-control input{min-height:44px}}
 /* Enlarged text wraps normal settings rows; the mixer already has an explicit
    column layout, so wrapping would incorrectly create a second wide column. */
 @media(max-width:560px){#settingsPanel-audio .audio-level-row{flex-wrap:nowrap!important}.audio-level-row>span:first-child{flex:0 1 auto!important;width:100%;min-width:0}.audio-level-control{min-width:0;max-width:100%}}

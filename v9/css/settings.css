@@ -19,3 +19,17 @@
 @keyframes pulse-border{0%,100%{border-color:#f2cc6b55}50%{border-color:#f2cc6b}}
 .keymap-reset{margin-top:7px;text-align:end}
 .keymap-reset button{font-size:calc(11px * var(--manna-text-scale, 1));padding:6px 10px}
+
+/* Five equal tabs across the sheet; compact icons keep the reading area clear
+   on touch devices, while the selected section is explicitly named below. */
+#settingsTabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;min-width:0;margin:2px 0 8px;overflow:visible}
+#settingsTabs .report-tab{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;min-height:44px;min-width:0;padding:7px 3px;margin:0;text-align:center;white-space:normal;overflow-wrap:anywhere;letter-spacing:.02em;line-height:1.2;border:1px solid transparent;border-bottom:2px solid transparent;border-radius:7px}
+#settingsTabs .report-tab svg{width:23px;height:23px;flex:none}
+#settingsTabs .report-tab[aria-selected="true"]{border-color:#e8b84a;border-bottom:2px solid #e8b84a;background:#e8b84a14}
+.settings-tab-title{display:none;font-family:Cinzel,serif;font-size:calc(12px * var(--manna-text-scale,1));color:#f2cc6b;margin:0 0 6px;line-height:1.25;overflow-wrap:anywhere}
+@media(max-width:720px),(pointer:coarse){
+ #settingsTabs{gap:5px;margin-bottom:5px}
+ #settingsTabs .report-tab{min-height:44px;padding:5px 3px}
+ #settingsTabs .settings-tab-label{display:none}
+ .settings-tab-title{display:block}
+}

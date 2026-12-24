@@ -67,8 +67,6 @@ html[dir="rtl"] .cgw-v-row>*{min-width:0;overflow-wrap:anywhere}
   html[dir="rtl"] .about-mobile-picker{display:grid;gap:5px;min-width:0;color:#f2cc6b;font-size:calc(12px * var(--manna-text-scale,1))}
   html[dir="rtl"] .about-mobile-picker select{width:100%;min-height:44px;color:#f6e9d0;background:#382719;border:1px solid #9a7736;border-radius:7px;padding:8px 10px;font:inherit}
   html[dir="rtl"] .about-content{padding-inline-end:0}
-  html[dir="rtl"] #settingsTabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));overflow:visible}
-  html[dir="rtl"] #settingsTabs .report-tab{min-width:0;white-space:normal;overflow-wrap:anywhere;line-height:1.35;min-height:44px}
   html[dir="rtl"] .cgw-v-row{grid-template-columns:minmax(0,1fr);gap:4px}
   html[dir="rtl"] .cgw-v-hero,html[dir="rtl"] .cgw-s-hero{flex-wrap:wrap}
   html[dir="rtl"] .cgw-v-stat{min-width:min(92px,100%)}

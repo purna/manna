@@ -3,6 +3,7 @@
 ## 0.9.0 — private release candidate (24 December 2026)
 
 - Accessibility, mobile navigation, brand and performance refinements; soundtrack deferred.
+- Settings tabs fit a single five-icon row on phones with localized tooltips and a visible active section name; mobile All Tribes cards show three statistics per row.
 - Removed Wilderness Trials from the normal pause menu; New Journey now requires a separate confirmation with Cancel focused by default and a warning about replacing saved progress.
 - Journey overview, Egypt and Red Sea Crossing have four-language Read more dossiers and offline Scripture passages.
 - Shortened automatic crew assignment to Assign with a compact, labelled undo icon and touch-friendly spacing.

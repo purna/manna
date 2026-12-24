@@ -400,6 +400,7 @@ const SETTINGS_TABS = ['access','controls','audio','data','credits'];
 let settingsTab = 'access';
 function selectSettingsTab(id){
   if (!SETTINGS_TABS.includes(id)) id = 'access';
+  const changed=settingsTab!==id;
   settingsTab = id;
   for (const t of SETTINGS_TABS){
     const btn = document.querySelector(`[data-settings-tab="${t}"]`);
@@ -408,6 +409,12 @@ function selectSettingsTab(id){
     if (panel) panel.setAttribute('aria-labelledby','settingTab-'+t);
     if (panel) panel.hidden = t !== id;
   }
+  const caption=$('settingsTabTitle'),selected=document.querySelector(`[data-settings-tab="${id}"]`);
+  if(caption&&selected){
+    const key=selected.dataset.i18nAria;
+    caption.dataset.i18n=key;caption.textContent=t(key);
+  }
+  if(changed){const body=$('settingsOverlay').querySelector('.panel-body');if(body)body.scrollTop=0;}
 }
 function openSettings(){
   if (state.trial) return;

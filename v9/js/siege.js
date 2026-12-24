@@ -105,6 +105,11 @@ let battleFrames=[],battleIds=new WeakMap(),nextBattleId=1,replay=null;
 #siegeOverlay .sg-unit{display:grid;justify-items:center;gap:3px;text-align:center;padding:5px;min-height:72px}
 #siegeOverlay .sg-unit img{width:92px;height:58px;max-width:100%;pointer-events:none;background:transparent}
 #siegeOverlay .sg-unit span{color:#e8b84a}
+#siegeOverlay .sg-unit:disabled{opacity:.62;cursor:not-allowed;background:#21170f;border-color:#746041}
+#siegeOverlay .sg-unit:disabled img{filter:grayscale(.85)}
+#siegeOverlay .sg-unit .sg-unit-reason{font-size:12px;line-height:1.15;color:#f0c8a5;overflow-wrap:anywhere}
+#siegeOverlay .sg-unit .sg-unit-reason[hidden]{display:none}
+#siegeOverlay .sg-actions .sg-live-control{flex:1 1 auto}
 #siegeOverlay .sg-instruction{margin:8px 0;padding:8px;border-left:3px solid #e8b84a;background:#e8b84a14}
 #siegeOverlay .sg-raid-dash{display:grid;gap:6px;margin:8px 0;padding:10px;border:1px solid #9e783d;border-radius:9px;background:#e8b84a09}
 #siegeOverlay .sg-raid-dash b{color:#f2cc6b}
@@ -185,8 +190,6 @@ let battleFrames=[],battleIds=new WeakMap(),nextBattleId=1,replay=null;
 
 <div id="sgTopTools">${control('mt','Battle sound',strokeIcon('<path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor" stroke="none"/><path class="sg-audible" d="M15 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/><path class="sg-muted" d="m16 9 5 6m0-6-5 6"/>'),true)}<button id="pt" data-i18n="Hide orders">${t("Hide orders")}</button></div>
 <div class="view-panel" id="cb" role="toolbar" aria-label="${t('Battlefield view controls')}" data-i18n-aria="Battlefield view controls">
-  ${control('cn','Cinematic camera',strokeIcon('<rect x="3" y="6" width="12" height="12" rx="2"/><path d="m15 10 6-3v10l-6-3"/>'),true)}
-  ${control('sv','Sandstorm haze',strokeIcon('<path d="M3 8h12a2 2 0 1 0-2-2m-9 6h15a2 2 0 1 1-2 2M3 16h8a2 2 0 1 1-2 2"/>'),true)}
   ${control('rl','Turn view left',viewIcon('btnRotL'))}
   ${control('rr','Turn view right',viewIcon('btnRotR'))}
   ${control('zi','Zoom in',viewIcon('btnZoomIn'))}
@@ -362,6 +365,21 @@ function returnRaidCargo(q){
   for(const cargo of q.cargo||[]){if(cargo.site.hp>0&&!cargo.site.dead)cargo.site.loot=Math.min(cargo.site.lootMax,cargo.site.loot+cargo.amount);}
   q.cargo=[];q.carry=0;
 }
+// A badly breached camp can suffer one additional fire incident even when
+// no random fire event occurred. This uses a real tent on the battle map;
+// normal fire damage, extinguishing, replay and campaign settlement apply.
+function raidFireIncident(s,site){
+  if(s.mode!=='defend'||s.breachFire||!s.total||s.routed)return;
+  const remaining=s.bl.reduce((sum,b)=>sum+(b.dead?0:b.loot||0),0);
+  if(remaining>s.total*.4)return;
+  if(s.bl.some(b=>b.t==='tent'&&(b.dead||b.fire>0||b.hp<b.max*.99)))return;
+  const tents=s.bl.filter(b=>b.t==='tent'&&b.hp>0&&!b.dead)
+    .sort((a,b)=>Math.hypot(a.x-site.x,a.y-site.y)-Math.hypot(b.x-site.x,b.y-site.y));
+  if(!tents.length)return;
+  s.breachFire=true;
+  tents[0].fire=12;
+  say(t('{name} is set alight!',{name:NM(tents[0])}));
+}
 function lootAI(s,q,dt){
  const flee=()=>{q.fl=1;q.ot=edgeT(q);q.of=fld(s,q.ot[0],q.ot[1])};
  if(q.carry>=q.cap&&!q.fl){flee();say(t("🐑 {name} flee with loot!",{name:t(T[q.t].n)}))}
@@ -371,7 +389,7 @@ function lootAI(s,q,dt){
  if(q.role=="decoy"){let tg=q.dt;if(!tg||tg.hp<=0){tg=q.dt=null;let m=1e9;s.bl.forEach(b=>{if(b.hp>0&&b.t=="tower"){const k=Math.hypot(b.x+.5-q.x,b.y+.5-q.y);if(k<m){m=k;tg=q.dt=b}}});if(tg){q.ot=[tg.x,tg.y];q.of=fld(s,tg.x,tg.y);say(t("⚠ A decoy squad is assaulting a watchtower!"))}else q.role=null}if(tg){const r=march(s,q,dt);q.busy=r==2;q.mvg=r==1;return}}
  let st=q.site;if(!st||st.loot<=.5){let m=1e9;st=q.site=null;s.bl.forEach(b=>{if(b.loot>.5&&!b.dead){const k=Math.hypot(b.x+.5-q.x,b.y+.5-q.y);if(k<m){m=k;st=q.site=b}}});if(st){q.ot=[st.x,st.y];q.of=fld(s,st.x,st.y)}}
  if(!st){flee();return}
- if(Math.hypot(st.x+.5-q.x,st.y+.5-q.y)<1.1){const t=Math.min(st.loot,nn(q)*.35*dt,q.cap-q.carry);st.loot-=t;q.carry+=t;const cargo=(q.cargo||=[]).find(c=>c.site===st);if(cargo)cargo.amount+=t;else q.cargo.push({site:st,amount:t});q.stl=1}
+ if(Math.hypot(st.x+.5-q.x,st.y+.5-q.y)<1.1){const t=Math.min(st.loot,nn(q)*.35*dt,q.cap-q.carry);st.loot-=t;q.carry+=t;const cargo=(q.cargo||=[]).find(c=>c.site===st);if(cargo)cargo.amount+=t;else q.cargo.push({site:st,amount:t});q.stl=1;if(t>0)raidFireIncident(s,st)}
  else{const r=march(s,q,dt);q.busy=r==2;q.mvg=r==1}}
 function runRaid(){const bl=G.mine.map(b=>({...b,hp:b.dead?0:b.max,cd:0,loot:b.lootMax})),tw=bl.filter(b=>b.t=="tower"&&!b.dead),ring=[];
  for(let i=0;i<N;i++)for(let j=0;j<N;j++)if((i==0||j==0||i==N-1||j==N-1)&&reachOK(i,j))ring.push([i,j]);
@@ -866,8 +884,10 @@ function renderBattleOrders(panel,s){
   const unitTypes = defending ? ['sword','spear','archer','water'] : ['sword','spear','archer','ram','ladder','siege'];
   const deployed = s.sq.filter(q => isAllied(q.side) && q.hp > 0).length;
   const objective = t(opts.outpost || opts.rec ? 'chief’s tent' : 'keep');
+  const available = deploymentAvailability(s,unitTypes);
+  if(G.tool && available[G.tool])G.tool=null;
   const selected = T[G.tool];
-  const warningButton = `<button data-a="showw">${t('Warning ranges: {x}',{x:t(G.showW ? 'on' : 'off')})}</button>`;
+  const blocked = unitTypes.every(type=>available[type]);
   const orders = G.sel && G.sel.hp > 0
     ? `<div class="row"><button data-s2="hold">${t('Hold')}</button><button data-s2="charge">${t('Charge')}</button>
       ${G.sel.t === 'archer' ? `<button data-s2="fire">${t('Squad fire arrows: {x}',{x:t(G.sel.fire ? 'on' : 'off')})}</button>` : ''}
@@ -885,15 +905,14 @@ function renderBattleOrders(panel,s){
     <b id="sgReserve">${t('Army points {n} · {d} squads on field', { n: Math.floor(s.res), d: deployed })}</b>
     ${defending?'<div id="sgRaidDash">'+raidDashboardHTML(s)+'</div>':''}
     <div class="sg-roster" role="group" aria-label="${t('Troops to deploy')}">${unitTypes.map(type =>
-      `<button class="sg-unit ${G.tool === type ? 'on' : ''}" type="button" data-t="${type}" aria-pressed="${G.tool === type}" title="${t(T[type].i)}">
-      <img width="224" height="140" alt="" aria-hidden="true" src="assets/graphics/ui/siege-units/${defending?'defend':'attack'}-${type}.png"><b>${t(T[type].n)}</b><span>${T[type].c} ${t("points")}</span></button>`).join('')}</div>
-    <small>${selected ? t(selected.i) : t('Select a gold entry tile after choosing a unit.')}</small>
+      `<button class="sg-unit ${G.tool === type ? 'on' : ''}" type="button" data-t="${type}" aria-pressed="${G.tool === type}" ${available[type]?'disabled':''} title="${t(T[type].i)}">
+      <img width="224" height="140" alt="" aria-hidden="true" src="assets/graphics/ui/siege-units/${defending?'defend':'attack'}-${type}.png"><b>${t(T[type].n)}</b><span>${T[type].c} ${t("points")}</span><span class="sg-unit-reason"${available[type]?'':' hidden'}>${available[type]}</span></button>`).join('')}</div>
+    <small id="sgUnitHint">${selected ? t(selected.i) : blocked ? t('No squads available to deploy.') : t('Select a gold entry tile after choosing a unit.')}</small>
     ${orders}
-    <div class="row">${s.go ? `<button data-a="pause">${s.paused ? t('Resume') : t('Pause')}</button><button data-a="speed">${t('Speed ×{n}', { n: G.spd })}</button>
-     <button data-a="fireall">${t('Fire arrows: {x}', { x: s.fireAll ? t('on') : t('off') })}</button>${warningButton}<button data-a="auto">${t('Pause at contact: {x}',{x:t(G.pause?'on':'off')})}</button>` : warningButton+`<button data-a="auto">${t('Pause at contact: {x}',{x:t(G.pause?'on':'off')})}</button>`}</div></div>
+    </div>
     <div class="sg-actions">${!s.go
-      ? `<button class="go" data-a="launch" ${deployed ? '' : 'disabled'}>${t('Sound the horn')}</button><button data-a="retreat">${t('Return to camp')}</button>`
-      : s.mode === 'attack' ? `<button data-a="retreat">${t('Retreat')}</button>` : ''}</div>`;
+      ? `<button class="go" data-a="launch" ${defending||deployed ? '' : 'disabled'}>${t('Sound the horn')}</button><button data-a="retreat">${t('Return to camp')}</button>`
+      : `<button class="sg-live-control" data-a="pause">${s.paused ? t('Resume') : t('Pause')}</button><button class="sg-live-control" data-a="speed">${t('Speed ×{n}', { n: G.spd })}</button>${s.mode === 'attack' ? `<button data-a="retreat">${t('Retreat')}</button>` : ''}`}</div>`;
   panel.querySelector(".sg-orders-body").scrollTop = scroll;
   if (focus) panel.querySelector(`[data-t="${focus}"],[data-a="${focus}"]`)?.focus({preventScroll:true});
 }
@@ -956,15 +975,15 @@ function ui(){
 
   <small>${t('<b>Goal:</b> your camp is just tents, sentry posts, watch towers, grain stores and flock pens. Stop raiders stealing flocks and grain. The wind arrow (top right) shows today’s wind: fire spreads downwind, so leave a gap between tents and fill it with a firebreak, and bring water carriers. tents come in three sizes and house your troops (bigger tents = faster muster and a bigger reserve). With the tower tool: gold ring = early-warning radius, red ring = arrow range. Troops only muster once a tower spots raiders, so earlier warning means more troops at contact, and more keep arriving the longer the fight lasts.')}</small>`}
  p.innerHTML=`<div class="sg-orders-body">${h}</div>`;}
-$("pn").onclick=e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset,s=G.sim;
+$("pn").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled)return;const d=b.dataset,s=G.sim;
  if(d.a==="replay"){startBattleReplay();return}
  if(replay)return;
- if(d.t){G.tool=d.t;G.sel=null}
+ if(d.t){if(s&&deploymentAvailability(s,[d.t])[d.t])return;G.tool=d.t;G.sel=null}
  if(d.s2&&G.sel){const q=G.sel;if(q.side=="D"){q.st=d.s2;if(d.s2=="back"){q.hx=C+.5+(Math.random()-.5)*3;q.hy=C+1.5+Math.random()*2}if(d.s2=="hold"){q.hx=q.x;q.hy=q.y}}else if(d.s2=="fire")q.fire=!q.fire;else{q.adv=d.s2=="charge";q.ot=null}}if(d.l)G.tl=+d.l;if(d.ts)G.ts=+d.ts;
  if(d.a=="raid")runHostRaid();
    if(d.a=="done"){finish(s.result);return}if(d.a=="retreat"){if(!s.go){finish(null);return}if(!s.over)endBattle("retreat");return}
    if(d.a==="launch"&&s.mode==="defend"){s.go=true;say(t("The horn sounds. Hold the camp."));}
-   if(d.a=="launch"&&s.mode==="attack"&&s.sq.some(q=>q.side==="A"&&q.hp>0)){s.go=true;s.sq.forEach(q=>{if(q.side==="A"){q.adv=true;q.ot=null}})}if(d.a=="fireall"){const on=!s.fireAll;s.fireAll=on;s.sq.forEach(q=>{if(isAllied(q.side)&&q.t=="archer")q.fire=on})}if(d.a=="adv"){s.go=true;s.sq.forEach(q=>{if(q.side=="A"){q.adv=true;q.ot=null}})}if(d.a=="pause"){s.paused=!s.paused;if(!s.paused)s.contactPaused=false}if(d.a=="speed")G.spd=G.spd%3+1;if(d.a=="showw")G.showW=!G.showW;if(d.a=="auto")G.pause=!G.pause;ui()};
+   if(d.a=="launch"&&s.mode==="attack"&&s.sq.some(q=>q.side==="A"&&q.hp>0)){s.go=true;s.sq.forEach(q=>{if(q.side==="A"){q.adv=true;q.ot=null}})}if(d.a=="fireall"){const on=!s.fireAll;s.fireAll=on;s.sq.forEach(q=>{if(isAllied(q.side)&&q.t=="archer")q.fire=on})}if(d.a=="adv"){s.go=true;s.sq.forEach(q=>{if(q.side=="A"){q.adv=true;q.ot=null}})}if(d.a=="pause"){s.paused=!s.paused;if(!s.paused)s.contactPaused=false}if(d.a=="speed")G.spd=G.spd%3+1;ui()};
 $("rl").onclick=()=>yawT-=PI/4;$("rr").onclick=()=>yawT+=PI/4;$("zi").onclick=()=>{zoom=Math.min(5,zoom*1.2);proj()};$("zo").onclick=()=>{zoom=Math.max(.45,zoom/1.2);proj()};
 addEventListener("keydown",e=>{if(!running||e.target.closest?.("button,input,select"))return;if(e.key=="q")yawT-=PI/4;if(e.key=="e")yawT+=PI/4;if(e.key==" "&&G.sim&&G.sim.go&&!G.sim.over){G.sim.paused=!G.sim.paused;if(!G.sim.paused)G.sim.contactPaused=false;ui();e.preventDefault()}});
 R.domElement.addEventListener("wheel",e=>{zoom=Math.max(.45,Math.min(5,zoom*(e.deltaY<0?1.1:.9)));proj();e.preventDefault()},{passive:false});
@@ -984,12 +1003,8 @@ const pu=e=>{const mouse=e.pointerType=="mouse",was=ptr.size;if(!mouse)ptr.delet
  if(mouse||!ptr.size)dn=null;pz0=0};
 addEventListener("pointerup",pu);addEventListener("pointercancel",pu);addEventListener("blur",clearPtr);document.addEventListener("visibilitychange",clearPtr);
 function syncViewToggles(){
-  $("sv").setAttribute("aria-pressed", String(!G.noHaze));
-  $("cn").setAttribute("aria-pressed", String(G.cine));
   $("mt").setAttribute("aria-pressed", String(!mute));
 }
-$("sv").onclick=()=>{G.noHaze=!G.noHaze;syncViewToggles()};
-$("cn").onclick=()=>{G.cine=!G.cine;syncViewToggles()};
 $("sgRecenter").onclick=()=>{if(replay){replay.follow=false;}tgt.x=tgt.z=0;zoom=1;yawT=PI/4;focus=null;userMoved=4;proj()};
 $("mt").onclick=()=>{mute=!mute;ac();syncAudioMix();syncViewToggles()};
 $("pt").onclick=()=>{const hidden=$("siegeOverlay").classList.toggle("panel-closed");$("pt").textContent=hidden?t("Show orders"):t("Hide orders");proj()};
@@ -1030,6 +1045,40 @@ function deploymentBudgetIssue(s,c){
   }
   if(s.res<c.c)return s.mode==="defend"?t("Not enough defenders mustered yet ({n} ready). The reserve in camp grows while the watch holds.",{n:Math.floor(s.res)}):t("Not enough army budget ({n} points left).",{n:Math.floor(s.res)});
   return '';
+}
+function deploymentAvailability(s,types){
+  const issues=Object.fromEntries(types.map(type=>{
+    const unit=T[type],issue=deploymentBudgetIssue(s,unit);
+    if(!issue)return [type,''];
+    if(Number.isFinite(opts?.muster?.total)&&(s.hostSent||0)+G.mps>opts.muster.total)return [type,t('All assigned clans deployed.')];
+    if(unit&&s.res<unit.c)return [type,t('Need {n} more points.',{n:Math.ceil(unit.c-s.res)})];
+    return [type,issue];
+  }));
+  if(types.some(type=>!issues[type])){
+    let clear=false;
+    for(let x=0;x<N&&!clear;x++)for(let y=0;y<N;y++)if(okTile(x,y)){clear=true;break}
+    if(!clear)for(const type of types)if(!issues[type])issues[type]=t('No clear deployment tiles.');
+  }
+  return issues;
+}
+function syncDeploymentAvailability(s){
+  if(!s||s.over||replay)return;
+  const cards=[...$('pn').querySelectorAll('.sg-unit[data-t]')];
+  if(!cards.length)return;
+  const issues=deploymentAvailability(s,cards.map(card=>card.dataset.t));
+  if(G.tool&&issues[G.tool])G.tool=null;
+  const hint=$('sgUnitHint');
+  const message=T[G.tool]?t(T[G.tool].i):cards.every(card=>issues[card.dataset.t])?t('No squads available to deploy.'):t('Select a gold entry tile after choosing a unit.');
+  if(hint&&hint.textContent!==message)hint.textContent=message;
+  for(const card of cards){
+    const issue=issues[card.dataset.t],selected=G.tool===card.dataset.t;
+    if(card.disabled!==!!issue)card.disabled=!!issue;
+    card.classList.toggle('on',selected);
+    if(card.getAttribute('aria-pressed')!==String(selected))card.setAttribute('aria-pressed',String(selected));
+    const reason=card.querySelector('.sg-unit-reason');
+    if(reason.textContent!==issue)reason.textContent=issue;
+    reason.hidden=!issue;
+  }
 }
 function conformDeploymentMesh(mesh,x,y,lift){
   const key=[fieldRevision,x,y,lift].join(':');if(mesh.userData.surfaceKey===key)return;
@@ -1199,6 +1248,7 @@ $('sgReplaySeek').addEventListener('input',e=>seekBattleReplay(Number(e.target.v
 function loop(){if(!running){raf=0;return}WIND[0]=WINDV[0]*.76*WS;WIND[1]=WINDV[1]*.76*WS;{const wx=WINDV[0],wz=WINDV[1],rx=Math.sin(yaw),rz=-Math.cos(yaw),fx=-Math.cos(yaw),fz=-Math.sin(yaw);$("wda").style.transform="rotate("+(Math.atan2(wx*rx+wz*rz,wx*fx+wz*fz)*180/PI).toFixed(0)+"deg)";const tx=t("Wind: {x}",{x:(WS<.8?t("light"):WS<1.3?t("moderate"):t("strong"))+(G.sim&&G.sim.storm&&!G.sim.over?" · "+t("sandstorm (warning range cut 40%)"):"")});if($("wdt").textContent!==tx){$("wdt").textContent=tx;$("wd").title=tx;$("wd").setAttribute("aria-label",tx)}}
 const rdt=Math.min(clk.getDelta(),.05),elapsed=clk.elapsedTime;if(replay)advanceBattleReplay(rdt);const s=G.sim;if(slowT>0){slowT-=rdt;slow+=(.3-slow)*.2}else slow+=(1-slow)*.15;const dt=rdt*slow;gt+=dt;userMoved=Math.max(0,userMoved-rdt);toastT-=rdt;if(toastT<=0&&$("toast").style.display!="none")$("toast").style.display="none";acc+=dt*G.spd;while(acc>=.025){step(.025);acc-=.025}
  cam();syncB(gt);syncQ(elapsed);animFx(dt,gt);
+ if(s&&!s.over)syncDeploymentAvailability(s);
  // range preview: only while placing towers
  rngF.concat(rngL).forEach(m=>m.visible=false);const h=G.hov;hovM.visible=false;
  if(h&&!(s&&s.over)){const x=Math.floor(h[0]),y=Math.floor(h[1]);if(x>=0&&y>=0&&x<N&&y<N){hovM.visible=true;hovM.position.set(W(x),THc(x,y)+.06,W(y));const good=s?(T[G.tool]&&okTile(x,y)):(!S[G.tool]||okBuild(x,y));hovM.material.color.setHex(good?0xffffff:0xdc2626);
@@ -1541,11 +1591,9 @@ function runHostRaid() {
     }
   }
   const reserve = opts.reserve ?? 120;
-  /* The camp reserve is committed from the first moment — deploying has no
-     cost gate and no warning gate: the player fields exactly what the camp
-     has (sentry posts, watch towers and the reserve in camp). Towers and
-     posts still give warning time and pause at contact. */
-  newSim(bl, [], 'defend', Math.max(120, reserve));
+  /* Respect the exact committed reserve, including zero. Stationed squads
+     are separate; even an undefended camp can resolve a raid. */
+  newSim(bl, [], 'defend', Math.max(0, reserve));
   const s = G.sim;
   s.go = false;
   s.reinforcements = 0;
@@ -1605,8 +1653,6 @@ function open(cfg, cb) {
   ov.classList.remove('panel-closed','outcome-open','replay-open');
   ov.classList.add('open');
   ov.classList.toggle('attack-view',G.mode==='attack');
-  $('cn').hidden=G.mode==='attack';
-  $('sv').hidden=G.mode==='attack';
   $('pt').hidden = false;
   $('pt').textContent = t('Hide orders');
   document.body.style.overflow = 'hidden';

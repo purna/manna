@@ -268,5 +268,9 @@
   "Not enough defenders mustered yet ({n} ready). The reserve in camp grows while the watch holds.": "لم يُستدَعَ عدد كافٍ من المدافعين بعد ({n} جاهزون). احتياطي المخيّم ينمو ما دام الحراس صامدين.",
   "Not enough army budget ({n} points left).": "ميزانية الجيش غير كافية (بقي {n} نقطة).",
   "Defenders {n} — the camp reserve. Deploy them where the watch needs them.": "المدافعون {n} — احتياطي المخيّم. انشرهم حيث يحتاجهم الحراس.",
-  "Defenders {n} / {cap} (+{rate}/s)": "المدافعون {n} / {cap} (+{rate}/s)"
+  "Defenders {n} / {cap} (+{rate}/s)": "المدافعون {n} / {cap} (+{rate}/s)",
+  "No clear deployment tiles.": "لا توجد مربعات خالية لنشر الوحدات.",
+  "No squads available to deploy.": "لا توجد وحدات متاحة للنشر.",
+  "All assigned clans deployed.": "تم نشر جميع العشائر المكلّفة.",
+  "Need {n} more points.": "يلزم {n} نقاط إضافية."
 }

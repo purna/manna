@@ -268,5 +268,9 @@
   "Not enough defenders mustered yet ({n} ready). The reserve in camp grows while the watch holds.": "עדיין אין די מגינים מגויסים ({n} מוכנים). העתודה במחנה גדלה בזמן שהמשמר מחזיק מעמד.",
   "Not enough army budget ({n} points left).": "תקציב הצבא אינו מספיק (נותרו {n} נקודות).",
   "Defenders {n} — the camp reserve. Deploy them where the watch needs them.": "מגינים {n} — העתודה במחנה. פרוש אותם היכן שהמשמר זקוק להם.",
-  "Defenders {n} / {cap} (+{rate}/s)": "מגינים {n} / {cap} (+{rate}/s)"
+  "Defenders {n} / {cap} (+{rate}/s)": "מגינים {n} / {cap} (+{rate}/s)",
+  "No clear deployment tiles.": "אין משבצות פנויות להצבת יחידות.",
+  "No squads available to deploy.": "אין יחידות זמינות להצבה.",
+  "All assigned clans deployed.": "כל בתי האב שהוקצו כבר הוצבו.",
+  "Need {n} more points.": "חסרות {n} נקודות."
 }

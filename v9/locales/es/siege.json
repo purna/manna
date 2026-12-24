@@ -268,5 +268,9 @@
   "Not enough defenders mustered yet ({n} ready). The reserve in camp grows while the watch holds.": "Aún no hay suficientes defensores reunidos ({n} listos). La reserva del campamento crece mientras la vigilancia resiste.",
   "Not enough army budget ({n} points left).": "Presupuesto de ejército insuficiente (quedan {n} puntos).",
   "Defenders {n} — the camp reserve. Deploy them where the watch needs them.": "Defensores {n}: la reserva del campamento. Desplíegalos donde la vigilancia los necesite.",
-  "Defenders {n} / {cap} (+{rate}/s)": "Defensores {n} / {cap} (+{rate}/s)"
+  "Defenders {n} / {cap} (+{rate}/s)": "Defensores {n} / {cap} (+{rate}/s)",
+  "No clear deployment tiles.": "No hay casillas libres para desplegar.",
+  "No squads available to deploy.": "No hay escuadrones disponibles para desplegar.",
+  "All assigned clans deployed.": "Todos los clanes asignados están desplegados.",
+  "Need {n} more points.": "Faltan {n} puntos."
 }

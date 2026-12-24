@@ -55,5 +55,21 @@ test('campaign raiding bands enter from the actual observed approach, with the c
  assert.equal(late.raidSquads,4);assert.equal(late.waves.length,2);assert.equal(late.waves[0].positions[0][0],22.5);
  assert.equal(late.res,180);assert.equal(late.reinforcements,0);assert.equal(late.warn,0);
  base.opts.alarm.distance=18;const early=runInNewContext(src+'\nrunHostRaid();G.sim',base);assert.equal(early.res,180);
- base.opts.reserve=0;const empty=runInNewContext(src+'\nrunHostRaid();G.sim',base);assert.equal(empty.res,120);assert.equal(empty.reinforcements,0);
+ base.opts.reserve=0;const empty=runInNewContext(src+'\nrunHostRaid();G.sim',base);assert.equal(empty.res,0);assert.equal(empty.reinforcements,0);
+});
+
+test('a severe breach ignites one real camp tent, not a cosmetic damage counter',()=>{
+ const code=span('function raidFireIncident','function lootAI');
+ const logs=[];
+ const result=runInNewContext(code+`
+ const near={t:'tent',x:3,y:2,max:100,hp:100,campTentKey:'3,2'}, far={t:'tent',x:8,y:9,max:100,hp:100};
+ const store={t:'pen',x:2,y:2,loot:70};
+ const s={mode:'defend',total:100,bl:[store,far,near]};
+ raidFireIncident(s,store);const before=near.fire;
+ store.loot=30;raidFireIncident(s,store);raidFireIncident(s,store);
+ ({before,near,far,once:s.breachFire})
+ `,{say:m=>logs.push(m),t:translate,NM:b=>b.t});
+ assert.equal(result.before,undefined);assert.equal(result.near.fire,12);
+ assert.equal(result.far.fire,undefined);assert.equal(logs.length,1);
+ assert.equal(result.once,true);
 });

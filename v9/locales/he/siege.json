@@ -272,5 +272,7 @@
   "No clear deployment tiles.": "אין משבצות פנויות להצבת יחידות.",
   "No squads available to deploy.": "אין יחידות זמינות להצבה.",
   "All assigned clans deployed.": "כל בתי האב שהוקצו כבר הוצבו.",
-  "Need {n} more points.": "חסרות {n} נקודות."
+  "Need {n} more points.": "חסרות {n} נקודות.",
+  "No clans assigned.": "לא הוקצו בתי אב.",
+  "No squads available to deploy. Sound the horn to watch the raid.": "אין יחידות זמינות להצבה. תקעו בשופר כדי לצפות בפשיטה."
 }

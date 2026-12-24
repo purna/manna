@@ -272,5 +272,7 @@
   "No clear deployment tiles.": "No hay casillas libres para desplegar.",
   "No squads available to deploy.": "No hay escuadrones disponibles para desplegar.",
   "All assigned clans deployed.": "Todos los clanes asignados están desplegados.",
-  "Need {n} more points.": "Faltan {n} puntos."
+  "Need {n} more points.": "Faltan {n} puntos.",
+  "No clans assigned.": "No hay clanes asignados.",
+  "No squads available to deploy. Sound the horn to watch the raid.": "No hay escuadrones disponibles. Toca el cuerno para ver la incursión."
 }

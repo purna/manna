@@ -895,7 +895,7 @@ function renderRoleMuster(){
     button.tabIndex = id === musterOverviewTab ? 0 : -1;
   }
   $('roleAssignmentStatus').textContent = '';
-  $('roleSummary').hidden = !overview;
+  $('roleSummary').hidden = !overview || musterOverviewTab !== 'tribes';
   if (overview){
     destroyCollectionCharts();
     $('musterSupplies').innerHTML = musterForecastHTML(needs);

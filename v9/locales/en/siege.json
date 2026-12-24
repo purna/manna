@@ -272,5 +272,7 @@
   "No clear deployment tiles.": "No clear deployment tiles.",
   "No squads available to deploy.": "No squads available to deploy.",
   "All assigned clans deployed.": "All assigned clans deployed.",
-  "Need {n} more points.": "Need {n} more points."
+  "Need {n} more points.": "Need {n} more points.",
+  "No clans assigned.": "No clans assigned.",
+  "No squads available to deploy. Sound the horn to watch the raid.": "No squads available to deploy. Sound the horn to watch the raid."
 }

@@ -645,14 +645,16 @@
       <button type="button" id="musterOverviewTab-stores" data-overview-tab="stores" role="tab" aria-selected="false" aria-controls="musterOverviewStores" tabindex="-1" data-i18n="Projected stores">Projected stores</button>
     </div>
     <div class="roles-body panel-body" data-muster-view="overview">
-      <div id="musterBanner" class="muster-banner" hidden></div>
+      <div class="muster-toolbar">
+        <div id="musterBanner" class="muster-banner" hidden></div>
+        <div id="roleSummary" class="role-summary"></div>
+      </div>
       <div id="musterObservances" hidden></div>
       <section id="musterOverviewTribes" role="tabpanel" aria-labelledby="musterOverviewTab-tribes">
         <div class="mobile-muster-picker">
           <label for="mobileMusterTribe" data-i18n="Choose a tribe">Choose a tribe</label>
           <select id="mobileMusterTribe" aria-label="Choose a tribe" data-i18n-aria="Choose a tribe"></select>
         </div>
-        <div id="roleSummary" class="role-summary"></div>
         <div class="muster-layout">
           <aside id="musterRail" class="muster-rail" aria-label="Tribes" data-i18n-aria="Tribes"></aside>
           <section id="musterDetail" class="muster-detail" aria-label="Muster details" data-i18n-aria="Muster details"></section>

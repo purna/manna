@@ -899,7 +899,7 @@ function renderBattleOrders(panel,s){
     <h3>${t(opts.title || NAMES[G.city])}</h3><small>${opts.subtitle ? t(opts.subtitle) : ''}</small></header>
     <div class="sg-orders-body"><p class="sg-instruction">${defending ? (s.go
       ? t('Hold the grain stores and flock pens. Send reserves when the watch spots raiders.')
-      : t('Choose a squad, then click a gold tile near the camp or a defense. Sound the horn when ready.'))
+      : blocked ? t('No squads available to deploy. Sound the horn to watch the raid.') : t('Choose a squad, then click a gold tile near the camp or a defense. Sound the horn when ready.'))
       : s.go ? t('Destroy the {x}. Select a squad to issue orders.', { x: objective }) :
       t('Choose a unit, then place it on a marked gold tile. Green confirms placement; red means unavailable. Deploy at least one squad, then sound the trumpet to attack the {x}.', { x: objective })}</p>
     <b id="sgReserve">${t('Army points {n} · {d} squads on field', { n: Math.floor(s.res), d: deployed })}</b>
@@ -1050,7 +1050,7 @@ function deploymentAvailability(s,types){
   const issues=Object.fromEntries(types.map(type=>{
     const unit=T[type],issue=deploymentBudgetIssue(s,unit);
     if(!issue)return [type,''];
-    if(Number.isFinite(opts?.muster?.total)&&(s.hostSent||0)+G.mps>opts.muster.total)return [type,t('All assigned clans deployed.')];
+    if(Number.isFinite(opts?.muster?.total)&&(s.hostSent||0)+G.mps>opts.muster.total)return [type,t(opts.muster.total===0?'No clans assigned.':'All assigned clans deployed.')];
     if(unit&&s.res<unit.c)return [type,t('Need {n} more points.',{n:Math.ceil(unit.c-s.res)})];
     return [type,issue];
   }));
@@ -1537,7 +1537,10 @@ function endBattle(reason) {
   if (overlay.classList.contains("panel-closed")) $("pt").click();
   overlay.classList.add("outcome-open");
   proj();
-  if(G.cine&&!userMoved){focus=null;tgt.x=tgt.z=0;zoom=1;proj()}
+  if(G.cine&&!userMoved){
+    const damage=s.mode==='defend'&&(s.bl.find(b=>b.t==='tent'&&b.dead)||s.bl.find(b=>b.t==='tent'&&b.fire>0)||s.bl.find(b=>b.dead||b.hp<b.max*.75));
+    focus=null;tgt.x=damage?W(damage.x):0;tgt.z=damage?W(damage.y):0;zoom=damage?2.1:1;proj();
+  }
   $("pt").hidden = true;
   ui();
   $("pn").scrollTop = 0;

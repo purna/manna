@@ -272,5 +272,7 @@
   "No clear deployment tiles.": "لا توجد مربعات خالية لنشر الوحدات.",
   "No squads available to deploy.": "لا توجد وحدات متاحة للنشر.",
   "All assigned clans deployed.": "تم نشر جميع العشائر المكلّفة.",
-  "Need {n} more points.": "يلزم {n} نقاط إضافية."
+  "Need {n} more points.": "يلزم {n} نقاط إضافية.",
+  "No clans assigned.": "لم تُكلّف أي عشائر.",
+  "No squads available to deploy. Sound the horn to watch the raid.": "لا توجد وحدات متاحة للنشر. انفخ في البوق لمشاهدة الغارة."
 }

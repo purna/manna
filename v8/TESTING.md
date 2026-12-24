@@ -14,6 +14,10 @@ From the repository root, run `npm test`, `npm run test:viewer`, `npm run test:c
 - Favourable and mixed seeds 123456, 4102, 6209 reached day 3360 with all 66 scheduled story events, eight landmark visits and no unrelated shortages. 131 short days arose from travel or the following Sabbath. Severe raids failed on day 14 due to unrest, while neglected supplies failed on day 10; three severe food shortages followed looting. Controlled battle and travel fixtures are not manually played battles.
 - Dusk supply history records demand, consumption, shortages and closing reserves, one record per actual meal; no backfill into legacy saves. Verified fixture/normalization, all six campaign paths, and actual game-shell DOM in isolated Chromium at widths 320, 390 and 1280, with no horizontal overflow or page errors. Renderer substitution was used for this UI check; physical devices and actual offline v7→v8 upgrade still need testing.
 
+### 24 December 2026 — journey recovery verification
+
+After reconnecting the Mac, confirmed all v8 source changes survived. Added the nine missing map lore articles and matching four-language descriptions; both localization regressions were resolved. All **328** game tests passed, Pages build and entry validation passed, and the final distribution route, save code and lore data matched their source byte for byte. The favourable controlled campaign reached Day 3360 with all 66 story decisions and no shortages unrelated to travel or the following Sabbath. Manual physical-device and complete journey playthrough remain open.
+
 ## Inherited v7 verification records
 
 - Single-scroll and crew-only gathering: isolated Chromium verified 66 panel/viewport checks per language (264 total) at desktop, phone, and short landscape with large text. Camp selection shows the matching tribe; All tribes reaches the final card and Return remains accessible at desktop. No nested or horizontal scrolling was found in the checked panels. Two new regression tests block personal campaign gathering and removed workshop buttons; all 283 pre-existing tests passed. The graphical world renderer was substituted for the layout checks.

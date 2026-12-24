@@ -337,6 +337,87 @@
       "game": null,
       "summary": "The Arnon marked the border between Moab and the territory of the Amorites.",
       "history": "After leaving the valley of Zered, Israel crossed the Arnon. Deuteronomy records God's instruction to cross the river and confront Sihon. Israel asked Sihon for passage before he came out to fight them. The Arnon marks an important stage towards the land east of the Jordan."
+    },
+    {
+      "id": "by-red-sea",
+      "name": "By the Red Sea",
+      "scripture": "Numbers 33:10-11",
+      "region": "The Red Sea coast",
+      "summary": "A coastal stop listed after Elim and before the Wilderness of Sin.",
+      "history": "Numbers names the place as a later encampment beside the Red Sea, distinct from the crossing itself. No precise ancient location or separate event is given.",
+      "game": null
+    },
+    {
+      "id": "rissah",
+      "name": "Rissah",
+      "scripture": "Numbers 33:21-22",
+      "region": "The Wilderness of Paran",
+      "summary": "The encampment between Libnah and Kehelathah.",
+      "history": "The itinerary records the camp without describing a separate episode. Its identification with a central Sinai upland is a proposed geographical interpretation.",
+      "game": null
+    },
+    {
+      "id": "kehelathah",
+      "name": "Kehelathah",
+      "scripture": "Numbers 33:22-23",
+      "region": "The Wilderness of Paran",
+      "summary": "A wilderness waypoint between Rissah and Mount Shapher.",
+      "history": "The camp is named in the itinerary. The identification with a desert crossroads is uncertain; the simulated scrubland is an illustrative landscape.",
+      "game": null
+    },
+    {
+      "id": "mount-shapher",
+      "name": "Mount Shapher",
+      "scripture": "Numbers 33:23-24",
+      "region": "The Wilderness of Paran",
+      "summary": "A mountain encampment on the itinerary after Kehelathah.",
+      "history": "Numbers names the mountain but gives no event there or precise location. The proposed massif in central Sinai and the game terrain are illustrative.",
+      "game": null
+    },
+    {
+      "id": "haradah",
+      "name": "Haradah",
+      "scripture": "Numbers 33:24-25",
+      "region": "The Wilderness of Paran",
+      "summary": "A named stop between Mount Shapher and Makheloth.",
+      "history": "The ancient camp has no established modern identification. The game uses a rugged, dry hill landscape as an authoring interpretation.",
+      "game": null
+    },
+    {
+      "id": "hor-haggidgad",
+      "name": "Hor-Haggidgad",
+      "scripture": "Numbers 33:32-33; Deuteronomy 10:7",
+      "region": "The Arabah approach",
+      "summary": "A wilderness stop after Bene-jaakan on the approach to Jotbathah.",
+      "history": "Numbers lists the camp; Deuteronomy describes a related itinerary from Gudgodah to Jotbathah. A ravine identification remains uncertain and is not a proven campsite.",
+      "game": null
+    },
+    {
+      "id": "jotbathah",
+      "name": "Jotbathah",
+      "scripture": "Numbers 33:33-34; Deuteronomy 10:7",
+      "region": "The Arabah valley",
+      "summary": "An encampment associated in Deuteronomy with streams of water.",
+      "history": "Numbers records the camp between Hor-Haggidgad and Abronah. Deuteronomy describes Jotbathah as a watered land; the precise location of that ancient stop is uncertain.",
+      "game": null
+    },
+    {
+      "id": "abronah",
+      "name": "Abronah",
+      "scripture": "Numbers 33:34-35",
+      "region": "The Arabah valley",
+      "summary": "The waypoint after Jotbathah and before Ezion-Geber.",
+      "history": "The text simply lists the camp. The southern Arabah landscape and the proposed location are illustrative; neither establishes a precise ancient campsite.",
+      "game": null
+    },
+    {
+      "id": "ezion-geber",
+      "name": "Ezion-Geber",
+      "scripture": "Numbers 33:35-36; Deuteronomy 2:8; 1 Kings 9:26",
+      "region": "The Red Sea coast / Arabah",
+      "summary": "A southern waypoint near the head of the Gulf of Aqaba, before Kadesh.",
+      "history": "Numbers places Ezion-Geber before the return to Kadesh; other biblical passages associate the name with the port near Elath. Identifications such as Tell el-Kheleifeh are debated, and the exact encampment is uncertain.",
+      "game": null
     }
   ]
 }

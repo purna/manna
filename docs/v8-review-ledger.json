@@ -7500,7 +7500,7 @@
       "id": "itinerary:1",
       "category": "Numbers 33 itinerary",
       "source": "js/journey-geography.js; js/game/11-survival.js · journeyAtlasLimit",
-      "reference": "Numbers 33:1–49 (verify specific verse)",
+      "reference": "Numbers 33:3-5",
       "gameDate": null,
       "unlock": "Historical prologue from start",
       "dateConfidence": "Route disclosure only; exact camp date not established",
@@ -7512,18 +7512,23 @@
       },
       "midian": "Pi-Ramesses / Tell el-Dab'a, Eastern Nile Delta",
       "traditional": "Pi-Ramesses / Tell el-Dab'a (Qantir), Eastern Nile Delta",
-      "fingerprint": "91f97de15f374e467b4a3e4f",
+      "fingerprint": "9a27ca7bb29075f69358e1ed",
       "status": "Pending review",
       "reviewer": "",
       "findings": "",
       "evidence": "",
-      "previousReview": null
+      "previousReview": {
+        "status": "Pending review",
+        "reviewer": "",
+        "findings": "",
+        "evidence": ""
+      }
     },
     {
       "id": "itinerary:2",
       "category": "Numbers 33 itinerary",
       "source": "js/journey-geography.js; js/game/11-survival.js · journeyAtlasLimit",
-      "reference": "Numbers 33:1–49 (verify specific verse)",
+      "reference": "Numbers 33:5-6",
       "gameDate": null,
       "unlock": "Historical prologue from start",
       "dateConfidence": "Route disclosure only; exact camp date not established",
@@ -7535,18 +7540,23 @@
       },
       "midian": "Wadi Tumilat corridor",
       "traditional": "Wadi Tumilat / Tell el-Maskhuta",
-      "fingerprint": "d7953c6dbef0514b9f161b4e",
+      "fingerprint": "62a259c994217e76440300a8",
       "status": "Pending review",
       "reviewer": "",
       "findings": "",
       "evidence": "",
-      "previousReview": null
+      "previousReview": {
+        "status": "Pending review",
+        "reviewer": "",
+        "findings": "",
+        "evidence": ""
+      }
     },
     {
       "id": "itinerary:3",
       "category": "Numbers 33 itinerary",
       "source": "js/journey-geography.js; js/game/11-survival.js · journeyAtlasLimit",
-      "reference": "Numbers 33:1–49 (verify specific verse)",
+      "reference": "Numbers 33:6-7",
       "gameDate": null,
       "unlock": "Historical prologue from start",
       "dateConfidence": "Route disclosure only; exact camp date not established",
@@ -7558,18 +7568,23 @@
       },
       "midian": "Eastern Egyptian frontier (before turning across central Sinai)",
       "traditional": "Edge of the Wilderness, near Lake Timsah / Ismailia",
-      "fingerprint": "db45622ae2c164446e12433e",
+      "fingerprint": "a972ad8c06b579b9558a15d7",
       "status": "Pending review",
       "reviewer": "",
       "findings": "",
       "evidence": "",
-      "previousReview": null
+      "previousReview": {
+        "status": "Pending review",
+        "reviewer": "",
+        "findings": "",
+        "evidence": ""
+      }
     },
     {
       "id": "itinerary:4",
       "category": "Numbers 33 itinerary",
       "source": "js/journey-geography.js; js/game/11-survival.js · journeyAtlasLimit",
-      "reference": "Numbers 33:1–49 (verify specific verse)",
+      "reference": "Numbers 33:7-8",
       "gameDate": null,
       "unlock": "Historical prologue from start",
       "dateConfidence": "Route disclosure only; exact camp date not established",
@@ -7581,18 +7596,23 @@
       },
       "midian": "Nuweiba Beach on the Gulf of Aqaba (reached via Wadi Watir canyon)",
       "traditional": "Great Bitter Lake or Northern Gulf of Suez, between Migdol and Baal-Zephon",
-      "fingerprint": "4c06ceab0f22a9255f1a6079",
+      "fingerprint": "c42c2feb5a36f0c46240660e",
       "status": "Pending review",
       "reviewer": "",
       "findings": "",
       "evidence": "",
-      "previousReview": null
+      "previousReview": {
+        "status": "Pending review",
+        "reviewer": "",
+        "findings": "",
+        "evidence": ""
+      }
     },
     {
       "id": "itinerary:5",
       "category": "Numbers 33 itinerary",
       "source": "js/journey-geography.js; js/game/11-survival.js · journeyAtlasLimit",
-      "reference": "Numbers 33:1–49 (verify specific verse)",
+      "reference": "Numbers 33:8-9",
       "gameDate": {
         "year": 1,
         "month": 1,
@@ -7609,18 +7629,23 @@
       },
       "midian": "Brackish coastal spring on the eastern shore of the Gulf of Aqaba",
       "traditional": "Ain Hawarah or Bir el-Mura (fifty miles south of Suez)",
-      "fingerprint": "d1820e95fea46787b4bf3de5",
+      "fingerprint": "d4a132c1a192f96592e45465",
       "status": "Pending review",
       "reviewer": "",
       "findings": "",
       "evidence": "",
-      "previousReview": null
+      "previousReview": {
+        "status": "Pending review",
+        "reviewer": "",
+        "findings": "",
+        "evidence": ""
+      }
     },
     {
       "id": "itinerary:6",
       "category": "Numbers 33 itinerary",
       "source": "js/journey-geography.js; js/game/11-survival.js · journeyAtlasLimit",
-      "reference": "Numbers 33:1–49 (verify specific verse)",
+      "reference": "Numbers 33:9-10",
       "gameDate": {
         "year": 1,
         "month": 1,
@@ -7637,18 +7662,23 @@
       },
       "midian": "Tayyeb al-Ism canyon oasis in north-western Midian",
       "traditional": "Wadi Gharandel (lush valley oasis with perennial springs)",
-      "fingerprint": "21c7647ca630076a6a05bb90",
+      "fingerprint": "81e33fd61b98f1843287af6d",
       "status": "Pending review",
       "reviewer": "",
       "findings": "",
       "evidence": "",
-      "previousReview": null
+      "previousReview": {
+        "status": "Pending review",
+        "reviewer": "",
+        "findings": "",
+        "evidence": ""
+      }
     },
     {
       "id": "itinerary:7",
       "category": "Numbers 33 itinerary",
       "source": "js/journey-geography.js; js/game/11-survival.js · journeyAtlasLimit",
-      "reference": "Numbers 33:1–49 (verify specific verse)",
+      "reference": "Numbers 33:10-11",
       "gameDate": {
         "year": 1,
         "month": 2,
@@ -7665,18 +7695,23 @@
       },
       "midian": "Eastern shoreline of the Gulf of Aqaba",
       "traditional": "Coastal plain along the Gulf of Suez",
-      "fingerprint": "bcb331e169478d7cab9b809d",
+      "fingerprint": "52e51dadbb8ae8d2fdbacc9c",
       "status": "Pending review",
       "reviewer": "",
       "findings": "",
       "evidence": "",
-      "previousReview": null
+      "previousReview": {
+        "status": "Pending review",
+        "reviewer": "",
+        "findings": "",
+        "evidence": ""
+      }
     },
     {
       "id": "itinerary:8",
       "category": "Numbers 33 itinerary",
       "source": "js/journey-geography.js; js/game/11-survival.js · journeyAtlasLimit",
-      "reference": "Numbers 33:1–49 (verify specific verse)",
+      "reference": "Numbers 33:11-12",
       "gameDate": {
         "year": 1,
         "month": 2,
@@ -7693,18 +7728,23 @@
       },
       "midian": "Arid desert basin in western Midian",
       "traditional": "South-western edge of the Tih Plateau / Plain of el-Markha",
-      "fingerprint": "35877272c83f7f13c3b80a97",
+      "fingerprint": "cd50aada5bca7636a0415139",
       "status": "Pending review",
       "reviewer": "",
       "findings": "",
       "evidence": "",
-      "previousReview": null
+      "previousReview": {
+        "status": "Pending review",
+        "reviewer": "",
+        "findings": "",
+        "evidence": ""
+      }
     },
     {
       "id": "itinerary:9",
       "category": "Numbers 33 itinerary",
       "source": "js/journey-geography.js; js/game/11-survival.js · journeyAtlasLimit",
-      "reference": "Numbers 33:1–49 (verify specific verse)",
+      "reference": "Numbers 33:12-13",
       "gameDate": {
         "year": 1,
         "month": 2,
@@ -7721,18 +7761,23 @@
       },
       "midian": "Midianite interior wadi trail",
       "traditional": "Wadi Maghara / near Serabit el-Khadim (ancient copper & turquoise mines)",
-      "fingerprint": "1d7e8e1a8fc39ff31d57ef6e",
+      "fingerprint": "3f07f2c7be79485f2bb95cae",
       "status": "Pending review",
       "reviewer": "",
       "findings": "",
       "evidence": "",
-      "previousReview": null
+      "previousReview": {
+        "status": "Pending review",
+        "reviewer": "",
+        "findings": "",
+        "evidence": ""
+      }
     },
     {
       "id": "itinerary:10",
       "category": "Numbers 33 itinerary",
       "source": "js/journey-geography.js; js/game/11-survival.js · journeyAtlasLimit",
-      "reference": "Numbers 33:1–49 (verify specific verse)",
+      "reference": "Numbers 33:13-14",
       "gameDate": {
         "year": 1,
         "month": 2,
@@ -7749,18 +7794,23 @@
       },
       "midian": "Approach wadi west of the Midian range",
       "traditional": "Wadi 'Esh",
-      "fingerprint": "01fcb5547be33289ffb2468a",
+      "fingerprint": "0c03fdce0e6bd7e6fc0acb22",
       "status": "Pending review",
       "reviewer": "",
       "findings": "",
       "evidence": "",
-      "previousReview": null
+      "previousReview": {
+        "status": "Pending review",
+        "reviewer": "",
+        "findings": "",
+        "evidence": ""
+      }
     },
     {
       "id": "itinerary:11",
       "category": "Numbers 33 itinerary",
       "source": "js/journey-geography.js; js/game/11-survival.js · journeyAtlasLimit",
-      "reference": "Numbers 33:1–49 (verify specific verse)",
+      "reference": "Numbers 33:14-15",
       "gameDate": {
         "year": 1,
         "month": 2,
@@ -7777,18 +7827,23 @@
       },
       "midian": "The fractured monolith (\"Split Rock of Horeb\") west of Jabal al-Lawz",
       "traditional": "Wadi Refayid / Wadi Feiran in Southern Sinai",
-      "fingerprint": "a81ae387ee6eb576c1382b83",
+      "fingerprint": "c507740986e6a7042017cdd6",
       "status": "Pending review",
       "reviewer": "",
       "findings": "",
       "evidence": "",
-      "previousReview": null
+      "previousReview": {
+        "status": "Pending review",
+        "reviewer": "",
+        "findings": "",
+        "evidence": ""
+      }
     },
     {
       "id": "itinerary:12",
       "category": "Numbers 33 itinerary",
       "source": "js/journey-geography.js; js/game/11-survival.js · journeyAtlasLimit",
-      "reference": "Numbers 33:1–49 (verify specific verse)",
+      "reference": "Numbers 33:15-16",
       "gameDate": {
         "year": 1,
         "month": 3,
@@ -7805,18 +7860,23 @@
       },
       "midian": "Jabal al-Lawz / Jabal Maqla (2,580m, Midian Mountains, NW Saudi Arabia)",
       "traditional": "Jabal Musa (\"Mountain of Moses\", 2,285m, Southern Sinai)",
-      "fingerprint": "f798d5c3f680247451664f70",
+      "fingerprint": "0ce88899f540b911513bb6f6",
       "status": "Pending review",
       "reviewer": "",
       "findings": "",
       "evidence": "",
-      "previousReview": null
+      "previousReview": {
+        "status": "Pending review",
+        "reviewer": "",
+        "findings": "",
+        "evidence": ""
+      }
     },
     {
       "id": "itinerary:13",
       "category": "Numbers 33 itinerary",
       "source": "js/journey-geography.js; js/game/11-survival.js · journeyAtlasLimit",
-      "reference": "Numbers 33:1–49 (verify specific verse)",
+      "reference": "Numbers 33:16-17",
       "gameDate": {
         "year": 2,
         "month": 3,
@@ -7833,18 +7893,23 @@
       },
       "midian": "Northern Midian plateau",
       "traditional": "Rueis el-Ebeirig, north-east of Jabal Musa",
-      "fingerprint": "fecfb38f7061cbfd2282fbee",
+      "fingerprint": "3330731ec6fed9de0fcfd0a6",
       "status": "Pending review",
       "reviewer": "",
       "findings": "",
       "evidence": "",
-      "previousReview": null
+      "previousReview": {
+        "status": "Pending review",
+        "reviewer": "",
+        "findings": "",
+        "evidence": ""
+      }
     },
     {
       "id": "itinerary:14",
       "category": "Numbers 33 itinerary",
       "source": "js/journey-geography.js; js/game/11-survival.js · journeyAtlasLimit",
-      "reference": "Numbers 33:1–49 (verify specific verse)",
+      "reference": "Numbers 33:17-18",
       "gameDate": {
         "year": 2,
         "month": 4,
@@ -7861,18 +7926,23 @@
       },
       "midian": "Desert oasis approaching the Arabah",
       "traditional": "'Ain el-Khudra oasis",
-      "fingerprint": "e06761db30fb394bd21442a6",
+      "fingerprint": "41a26864fd8f2a47a530078f",
       "status": "Pending review",
       "reviewer": "",
       "findings": "",
       "evidence": "",
-      "previousReview": null
+      "previousReview": {
+        "status": "Pending review",
+        "reviewer": "",
+        "findings": "",
+        "evidence": ""
+      }
     },
     {
       "id": "itinerary:15",
       "category": "Numbers 33 itinerary",
       "source": "js/journey-geography.js; js/game/11-survival.js · journeyAtlasLimit",
-      "reference": "Numbers 33:1–49 (verify specific verse)",
+      "reference": "Numbers 33:18-19",
       "gameDate": {
         "year": 2,
         "month": 5,
@@ -7889,18 +7959,23 @@
       },
       "midian": "Kadesh-Barnea in the Wilderness of Paran / Zin",
       "traditional": "Wadi el-Rutmi / Kadesh-Barnea oasis (Tell el-Qudeirat)",
-      "fingerprint": "9329e3fccc8ac7ca9f65bc1a",
+      "fingerprint": "a85c8066d1f2d26a40cfdb89",
       "status": "Pending review",
       "reviewer": "",
       "findings": "",
       "evidence": "",
-      "previousReview": null
+      "previousReview": {
+        "status": "Pending review",
+        "reviewer": "",
+        "findings": "",
+        "evidence": ""
+      }
     },
     {
       "id": "itinerary:16",
       "category": "Numbers 33 itinerary",
       "source": "js/journey-geography.js; js/game/11-survival.js · journeyAtlasLimit",
-      "reference": "Numbers 33:1–49 (verify specific verse)",
+      "reference": "Numbers 33:19-20",
       "gameDate": {
         "year": 40,
         "month": 1,
@@ -7917,18 +7992,23 @@
       },
       "midian": "Rarra Rarmun, Paran plateau",
       "traditional": "Rarra Rarmun, eastern Sinai / Paran interior",
-      "fingerprint": "8c3906e13246b14a3ff93491",
+      "fingerprint": "3593625cc2bb4054ac19fd8e",
       "status": "Pending review",
       "reviewer": "",
       "findings": "",
       "evidence": "",
-      "previousReview": null
+      "previousReview": {
+        "status": "Pending review",
+        "reviewer": "",
+        "findings": "",
+        "evidence": ""
+      }
     },
     {
       "id": "itinerary:17",
       "category": "Numbers 33 itinerary",
       "source": "js/journey-geography.js; js/game/11-survival.js · journeyAtlasLimit",
-      "reference": "Numbers 33:1–49 (verify specific verse)",
+      "reference": "Numbers 33:20-21",
       "gameDate": {
         "year": 40,
         "month": 1,
@@ -7945,18 +8025,23 @@
       },
       "midian": "Wadi el-Beidha",
       "traditional": "Wadi el-Beidha or Jebel Libni",
-      "fingerprint": "0fd68690fb71579a59059f5c",
+      "fingerprint": "acdebe09d8300297c761c1ea",
       "status": "Pending review",
       "reviewer": "",
       "findings": "",
       "evidence": "",
-      "previousReview": null
+      "previousReview": {
+        "status": "Pending review",
+        "reviewer": "",
+        "findings": "",
+        "evidence": ""
+      }
     },
     {
       "id": "itinerary:18",
       "category": "Numbers 33 itinerary",
       "source": "js/journey-geography.js; js/game/11-survival.js · journeyAtlasLimit",
-      "reference": "Numbers 33:1–49 (verify specific verse)",
+      "reference": "Numbers 33:21-22",
       "gameDate": {
         "year": 40,
         "month": 1,
@@ -7973,18 +8058,23 @@
       },
       "midian": "Jebel Ruisset el-Negin",
       "traditional": "Jebel Ruisset el-Negin",
-      "fingerprint": "48ad924654b6e5aa9c674854",
+      "fingerprint": "ad7fbca81de3159d256af6b3",
       "status": "Pending review",
       "reviewer": "",
       "findings": "",
       "evidence": "",
-      "previousReview": null
+      "previousReview": {
+        "status": "Pending review",
+        "reviewer": "",
+        "findings": "",
+        "evidence": ""
+      }
     },
     {
       "id": "itinerary:19",
       "category": "Numbers 33 itinerary",
       "source": "js/journey-geography.js; js/game/11-survival.js · journeyAtlasLimit",
-      "reference": "Numbers 33:1–49 (verify specific verse)",
+      "reference": "Numbers 33:22-23",
       "gameDate": {
         "year": 40,
         "month": 1,
@@ -8001,18 +8091,23 @@
       },
       "midian": "Kuntillet Ajrud ridge",
       "traditional": "Possibly Kuntillet Ajrud (ancient desert crossroads)",
-      "fingerprint": "87f8cc081d5bd2c56af7c4cf",
+      "fingerprint": "da7155ab905479bf7b8dd2e3",
       "status": "Pending review",
       "reviewer": "",
       "findings": "",
       "evidence": "",
-      "previousReview": null
+      "previousReview": {
+        "status": "Pending review",
+        "reviewer": "",
+        "findings": "",
+        "evidence": ""
+      }
     },
     {
       "id": "itinerary:20",
       "category": "Numbers 33 itinerary",
       "source": "js/journey-geography.js; js/game/11-survival.js · journeyAtlasLimit",
-      "reference": "Numbers 33:1–49 (verify specific verse)",
+      "reference": "Numbers 33:23-24",
       "gameDate": {
         "year": 40,
         "month": 1,
@@ -8029,18 +8124,23 @@
       },
       "midian": "Jebel el-Shereif",
       "traditional": "Jebel el-Shereif, central Tih",
-      "fingerprint": "8e5ee35bceb74fc086c82c81",
+      "fingerprint": "491a354f56b15570e849ebba",
       "status": "Pending review",
       "reviewer": "",
       "findings": "",
       "evidence": "",
-      "previousReview": null
+      "previousReview": {
+        "status": "Pending review",
+        "reviewer": "",
+        "findings": "",
+        "evidence": ""
+      }
     },
     {
       "id": "itinerary:21",
       "category": "Numbers 33 itinerary",
       "source": "js/journey-geography.js; js/game/11-survival.js · journeyAtlasLimit",
-      "reference": "Numbers 33:1–49 (verify specific verse)",
+      "reference": "Numbers 33:24-25",
       "gameDate": {
         "year": 40,
         "month": 1,
@@ -8057,18 +8157,23 @@
       },
       "midian": "Ras el-Khorasha",
       "traditional": "Possibly Ras el-Khorasha",
-      "fingerprint": "079ef5f41ecbb3cfea3149af",
+      "fingerprint": "084dab0b4956080dac61f275",
       "status": "Pending review",
       "reviewer": "",
       "findings": "",
       "evidence": "",
-      "previousReview": null
+      "previousReview": {
+        "status": "Pending review",
+        "reviewer": "",
+        "findings": "",
+        "evidence": ""
+      }
     },
     {
       "id": "itinerary:22",
       "category": "Numbers 33 itinerary",
       "source": "js/journey-geography.js; js/game/11-survival.js · journeyAtlasLimit",
-      "reference": "Numbers 33:1–49 (verify specific verse)",
+      "reference": "Numbers 33:25-26",
       "gameDate": {
         "year": 40,
         "month": 1,
@@ -8085,18 +8190,23 @@
       },
       "midian": "Central Paran plain",
       "traditional": "Central Paran gathering plain",
-      "fingerprint": "e1b51cf7e0e5e265941c07c7",
+      "fingerprint": "2b3acf5a889efce890a364ec",
       "status": "Pending review",
       "reviewer": "",
       "findings": "",
       "evidence": "",
-      "previousReview": null
+      "previousReview": {
+        "status": "Pending review",
+        "reviewer": "",
+        "findings": "",
+        "evidence": ""
+      }
     },
     {
       "id": "itinerary:23",
       "category": "Numbers 33 itinerary",
       "source": "js/journey-geography.js; js/game/11-survival.js · journeyAtlasLimit",
-      "reference": "Numbers 33:1–49 (verify specific verse)",
+      "reference": "Numbers 33:26-27",
       "gameDate": {
         "year": 40,
         "month": 1,
@@ -8113,18 +8223,23 @@
       },
       "midian": "Lower Paran basin",
       "traditional": "Lower Paran basin (location uncertain)",
-      "fingerprint": "5d997d609fb1850a336ecab7",
+      "fingerprint": "0939665c134f1d074705cd76",
       "status": "Pending review",
       "reviewer": "",
       "findings": "",
       "evidence": "",
-      "previousReview": null
+      "previousReview": {
+        "status": "Pending review",
+        "reviewer": "",
+        "findings": "",
+        "evidence": ""
+      }
     },
     {
       "id": "itinerary:24",
       "category": "Numbers 33 itinerary",
       "source": "js/journey-geography.js; js/game/11-survival.js · journeyAtlasLimit",
-      "reference": "Numbers 33:1–49 (verify specific verse)",
+      "reference": "Numbers 33:27-28",
       "gameDate": {
         "year": 40,
         "month": 1,
@@ -8141,18 +8256,23 @@
       },
       "midian": "Tara umm Haluf",
       "traditional": "Tara umm Haluf or Jebel Taret um-Basis",
-      "fingerprint": "e646197c777eace5de3fc936",
+      "fingerprint": "cafa7e1f0b9f09c611d115c1",
       "status": "Pending review",
       "reviewer": "",
       "findings": "",
       "evidence": "",
-      "previousReview": null
+      "previousReview": {
+        "status": "Pending review",
+        "reviewer": "",
+        "findings": "",
+        "evidence": ""
+      }
     },
     {
       "id": "itinerary:25",
       "category": "Numbers 33 itinerary",
       "source": "js/journey-geography.js; js/game/11-survival.js · journeyAtlasLimit",
-      "reference": "Numbers 33:1–49 (verify specific verse)",
+      "reference": "Numbers 33:28-29",
       "gameDate": {
         "year": 40,
         "month": 1,
@@ -8169,18 +8289,23 @@
       },
       "midian": "Eastern Paran well",
       "traditional": "Sweet-water desert well (eastern Paran)",
-      "fingerprint": "a8489a934eaa02ed6dbf7965",
+      "fingerprint": "c953546632d0d6b0c6002656",
       "status": "Pending review",
       "reviewer": "",
       "findings": "",
       "evidence": "",
-      "previousReview": null
+      "previousReview": {
+        "status": "Pending review",
+        "reviewer": "",
+        "findings": "",
+        "evidence": ""
+      }
     },
     {
       "id": "itinerary:26",
       "category": "Numbers 33 itinerary",
       "source": "js/journey-geography.js; js/game/11-survival.js · journeyAtlasLimit",
-      "reference": "Numbers 33:1–49 (verify specific verse)",
+      "reference": "Numbers 33:29-30",
       "gameDate": {
         "year": 40,
         "month": 1,
@@ -8197,18 +8322,23 @@
       },
       "midian": "Qeseimeh oasis",
       "traditional": "Qeseimeh, near Wadi el-Hashmim",
-      "fingerprint": "d26f5b7362d9a0661e0380bf",
+      "fingerprint": "38afabd737c59e89dd04d90c",
       "status": "Pending review",
       "reviewer": "",
       "findings": "",
       "evidence": "",
-      "previousReview": null
+      "previousReview": {
+        "status": "Pending review",
+        "reviewer": "",
+        "findings": "",
+        "evidence": ""
+      }
     },
     {
       "id": "itinerary:27",
       "category": "Numbers 33 itinerary",
       "source": "js/journey-geography.js; js/game/11-survival.js · journeyAtlasLimit",
-      "reference": "Numbers 33:1–49 (verify specific verse)",
+      "reference": "Numbers 33:30-31",
       "gameDate": {
         "year": 40,
         "month": 1,
@@ -8225,18 +8355,23 @@
       },
       "midian": "Bir al-Hafir",
       "traditional": "Bir al-Hafir",
-      "fingerprint": "c09dafe6f68f9cf55add6009",
+      "fingerprint": "2a0faf51b50437b1180423a4",
       "status": "Pending review",
       "reviewer": "",
       "findings": "",
       "evidence": "",
-      "previousReview": null
+      "previousReview": {
+        "status": "Pending review",
+        "reviewer": "",
+        "findings": "",
+        "evidence": ""
+      }
     },
     {
       "id": "itinerary:28",
       "category": "Numbers 33 itinerary",
       "source": "js/journey-geography.js; js/game/11-survival.js · journeyAtlasLimit",
-      "reference": "Numbers 33:1–49 (verify specific verse)",
+      "reference": "Numbers 33:31-32",
       "gameDate": {
         "year": 40,
         "month": 1,
@@ -8253,18 +8388,23 @@
       },
       "midian": "Birein wells",
       "traditional": "Birein near Nitzana ('Wells of the Jaakanites')",
-      "fingerprint": "e68d0db3980fd2f61b64005d",
+      "fingerprint": "a954cdc3ea80de185a00f0d6",
       "status": "Pending review",
       "reviewer": "",
       "findings": "",
       "evidence": "",
-      "previousReview": null
+      "previousReview": {
+        "status": "Pending review",
+        "reviewer": "",
+        "findings": "",
+        "evidence": ""
+      }
     },
     {
       "id": "itinerary:29",
       "category": "Numbers 33 itinerary",
       "source": "js/journey-geography.js; js/game/11-survival.js · journeyAtlasLimit",
-      "reference": "Numbers 33:1–49 (verify specific verse)",
+      "reference": "Numbers 33:32-33",
       "gameDate": {
         "year": 40,
         "month": 1,
@@ -8281,18 +8421,23 @@
       },
       "midian": "Wadi Hadahad",
       "traditional": "Wadi Hadahad",
-      "fingerprint": "10b3cec9b5902d85fd548248",
+      "fingerprint": "f2da85c29fc2fe7e7b3bacb9",
       "status": "Pending review",
       "reviewer": "",
       "findings": "",
       "evidence": "",
-      "previousReview": null
+      "previousReview": {
+        "status": "Pending review",
+        "reviewer": "",
+        "findings": "",
+        "evidence": ""
+      }
     },
     {
       "id": "itinerary:30",
       "category": "Numbers 33 itinerary",
       "source": "js/journey-geography.js; js/game/11-survival.js · journeyAtlasLimit",
-      "reference": "Numbers 33:1–49 (verify specific verse)",
+      "reference": "Numbers 33:33-34",
       "gameDate": {
         "year": 40,
         "month": 1,
@@ -8309,18 +8454,23 @@
       },
       "midian": "Arabah flowing-stream oasis",
       "traditional": "Arabah oasis (Taba / Ein Yotvata region north of Eilat)",
-      "fingerprint": "d3e00b8775b7fbb7005d6616",
+      "fingerprint": "d7b8659afb0b6cb697392254",
       "status": "Pending review",
       "reviewer": "",
       "findings": "",
       "evidence": "",
-      "previousReview": null
+      "previousReview": {
+        "status": "Pending review",
+        "reviewer": "",
+        "findings": "",
+        "evidence": ""
+      }
     },
     {
       "id": "itinerary:31",
       "category": "Numbers 33 itinerary",
       "source": "js/journey-geography.js; js/game/11-survival.js · journeyAtlasLimit",
-      "reference": "Numbers 33:1–49 (verify specific verse)",
+      "reference": "Numbers 33:34-35",
       "gameDate": {
         "year": 40,
         "month": 1,
@@ -8337,18 +8487,23 @@
       },
       "midian": "'Ain ed-Defiyeh",
       "traditional": "'Ain ed-Defiyeh",
-      "fingerprint": "847db6a5635722abbe2a9a1b",
+      "fingerprint": "ac19e00873e52817df377c0f",
       "status": "Pending review",
       "reviewer": "",
       "findings": "",
       "evidence": "",
-      "previousReview": null
+      "previousReview": {
+        "status": "Pending review",
+        "reviewer": "",
+        "findings": "",
+        "evidence": ""
+      }
     },
     {
       "id": "itinerary:32",
       "category": "Numbers 33 itinerary",
       "source": "js/journey-geography.js; js/game/11-survival.js · journeyAtlasLimit",
-      "reference": "Numbers 33:1–49 (verify specific verse)",
+      "reference": "Numbers 33:35-36",
       "gameDate": {
         "year": 40,
         "month": 1,
@@ -8365,18 +8520,23 @@
       },
       "midian": "Tell el-Kheleifeh (Gulf of Aqaba head)",
       "traditional": "Tell el-Kheleifeh at the northern tip of the Gulf of Aqaba",
-      "fingerprint": "d4be2edd44d00808b2f12bc1",
+      "fingerprint": "c96754a28068a93c5c3d50c8",
       "status": "Pending review",
       "reviewer": "",
       "findings": "",
       "evidence": "",
-      "previousReview": null
+      "previousReview": {
+        "status": "Pending review",
+        "reviewer": "",
+        "findings": "",
+        "evidence": ""
+      }
     },
     {
       "id": "itinerary:33",
       "category": "Numbers 33 itinerary",
       "source": "js/journey-geography.js; js/game/11-survival.js · journeyAtlasLimit",
-      "reference": "Numbers 33:1–49 (verify specific verse)",
+      "reference": "Numbers 33:36-37",
       "gameDate": {
         "year": 40,
         "month": 1,
@@ -8393,18 +8553,23 @@
       },
       "midian": "Tell el-Qudeirat, Wilderness of Zin",
       "traditional": "Tell el-Qudeirat / Ein el-Qudeirat, Wilderness of Zin",
-      "fingerprint": "53b4f946e31695e3fd2f9cca",
+      "fingerprint": "d4193e862eb9ad3300c83f02",
       "status": "Pending review",
       "reviewer": "",
       "findings": "",
       "evidence": "",
-      "previousReview": null
+      "previousReview": {
+        "status": "Pending review",
+        "reviewer": "",
+        "findings": "",
+        "evidence": ""
+      }
     },
     {
       "id": "itinerary:34",
       "category": "Numbers 33 itinerary",
       "source": "js/journey-geography.js; js/game/11-survival.js · journeyAtlasLimit",
-      "reference": "Numbers 33:1–49 (verify specific verse)",
+      "reference": "Numbers 33:37-40",
       "gameDate": {
         "year": 40,
         "month": 5,
@@ -8421,18 +8586,23 @@
       },
       "midian": "Border of Edom",
       "traditional": "Jebel Harun (near Petra) or Ras el-Khorasha on Edom's border",
-      "fingerprint": "38459b87c1209db3a9e43c03",
+      "fingerprint": "1ca91373504de6b8e38314c7",
       "status": "Pending review",
       "reviewer": "",
       "findings": "",
       "evidence": "",
-      "previousReview": null
+      "previousReview": {
+        "status": "Pending review",
+        "reviewer": "",
+        "findings": "",
+        "evidence": ""
+      }
     },
     {
       "id": "itinerary:35",
       "category": "Numbers 33 itinerary",
       "source": "js/journey-geography.js; js/game/11-survival.js · journeyAtlasLimit",
-      "reference": "Numbers 33:1–49 (verify specific verse)",
+      "reference": "Numbers 33:41-42",
       "gameDate": {
         "year": 40,
         "month": 6,
@@ -8449,18 +8619,23 @@
       },
       "midian": "'Ain es-Salamani",
       "traditional": "'Ain es-Salamani, skirting Edom southwards",
-      "fingerprint": "e1109e424571d812457d9c09",
+      "fingerprint": "f95ea03ca140b3e9634681df",
       "status": "Pending review",
       "reviewer": "",
       "findings": "",
       "evidence": "",
-      "previousReview": null
+      "previousReview": {
+        "status": "Pending review",
+        "reviewer": "",
+        "findings": "",
+        "evidence": ""
+      }
     },
     {
       "id": "itinerary:36",
       "category": "Numbers 33 itinerary",
       "source": "js/journey-geography.js; js/game/11-survival.js · journeyAtlasLimit",
-      "reference": "Numbers 33:1–49 (verify specific verse)",
+      "reference": "Numbers 33:42-43",
       "gameDate": {
         "year": 40,
         "month": 6,
@@ -8477,18 +8652,23 @@
       },
       "midian": "Khirbat Faynan",
       "traditional": "Khirbat Faynan (ancient copper-smelting centre in Wadi Arabah)",
-      "fingerprint": "d22c8b3e39e9cb5988de7624",
+      "fingerprint": "d1440797b30bfb1031c1cdb5",
       "status": "Pending review",
       "reviewer": "",
       "findings": "",
       "evidence": "",
-      "previousReview": null
+      "previousReview": {
+        "status": "Pending review",
+        "reviewer": "",
+        "findings": "",
+        "evidence": ""
+      }
     },
     {
       "id": "itinerary:37",
       "category": "Numbers 33 itinerary",
       "source": "js/journey-geography.js; js/game/11-survival.js · journeyAtlasLimit",
-      "reference": "Numbers 33:1–49 (verify specific verse)",
+      "reference": "Numbers 33:43-44",
       "gameDate": {
         "year": 40,
         "month": 6,
@@ -8505,18 +8685,23 @@
       },
       "midian": "'Ain el-Weiba",
       "traditional": "'Ain el-Weiba or Khirbet Ghweibah",
-      "fingerprint": "33e9021caca1cb65e6269b83",
+      "fingerprint": "d5610e4b956d60f2cf54c886",
       "status": "Pending review",
       "reviewer": "",
       "findings": "",
       "evidence": "",
-      "previousReview": null
+      "previousReview": {
+        "status": "Pending review",
+        "reviewer": "",
+        "findings": "",
+        "evidence": ""
+      }
     },
     {
       "id": "itinerary:38",
       "category": "Numbers 33 itinerary",
       "source": "js/journey-geography.js; js/game/11-survival.js · journeyAtlasLimit",
-      "reference": "Numbers 33:1–49 (verify specific verse)",
+      "reference": "Numbers 33:44-45",
       "gameDate": {
         "year": 40,
         "month": 6,
@@ -8533,18 +8718,23 @@
       },
       "midian": "Border of Moab near Wadi al-Hasa",
       "traditional": "South-eastern border of Moab near Wadi al-Hasa (Brook Zered)",
-      "fingerprint": "ac3f82e2e80dccf9b7a43fdf",
+      "fingerprint": "43eb519c69bd8b747ef5bcba",
       "status": "Pending review",
       "reviewer": "",
       "findings": "",
       "evidence": "",
-      "previousReview": null
+      "previousReview": {
+        "status": "Pending review",
+        "reviewer": "",
+        "findings": "",
+        "evidence": ""
+      }
     },
     {
       "id": "itinerary:39",
       "category": "Numbers 33 itinerary",
       "source": "js/journey-geography.js; js/game/11-survival.js · journeyAtlasLimit",
-      "reference": "Numbers 33:1–49 (verify specific verse)",
+      "reference": "Numbers 33:45-46",
       "gameDate": {
         "year": 40,
         "month": 7,
@@ -8561,18 +8751,23 @@
       },
       "midian": "Dhiban plateau",
       "traditional": "Dhiban, north of the Arnon Gorge (Jordan)",
-      "fingerprint": "718a30cbd69d412625dad75e",
+      "fingerprint": "3ee170c11fa54abd4d8a1203",
       "status": "Pending review",
       "reviewer": "",
       "findings": "",
       "evidence": "",
-      "previousReview": null
+      "previousReview": {
+        "status": "Pending review",
+        "reviewer": "",
+        "findings": "",
+        "evidence": ""
+      }
     },
     {
       "id": "itinerary:40",
       "category": "Numbers 33 itinerary",
       "source": "js/journey-geography.js; js/game/11-survival.js · journeyAtlasLimit",
-      "reference": "Numbers 33:1–49 (verify specific verse)",
+      "reference": "Numbers 33:46-47",
       "gameDate": {
         "year": 40,
         "month": 8,
@@ -8589,18 +8784,23 @@
       },
       "midian": "Moabite plateau north of Dibon",
       "traditional": "Khirbet Deleilat esh-Sherqiyeh or Nitl",
-      "fingerprint": "c195eaf2c17b786157cef8c9",
+      "fingerprint": "1cbc33b91eaf7796137ba453",
       "status": "Pending review",
       "reviewer": "",
       "findings": "",
       "evidence": "",
-      "previousReview": null
+      "previousReview": {
+        "status": "Pending review",
+        "reviewer": "",
+        "findings": "",
+        "evidence": ""
+      }
     },
     {
       "id": "itinerary:41",
       "category": "Numbers 33 itinerary",
       "source": "js/journey-geography.js; js/game/11-survival.js · journeyAtlasLimit",
-      "reference": "Numbers 33:1–49 (verify specific verse)",
+      "reference": "Numbers 33:47-48",
       "gameDate": {
         "year": 40,
         "month": 8,
@@ -8617,18 +8817,23 @@
       },
       "midian": "Mount Nebo / Abarim Range",
       "traditional": "Mount Nebo / Pisgah (Abarim Range overlooking the Jordan Valley)",
-      "fingerprint": "7c5bc1d93720d0cf7b1e59a8",
+      "fingerprint": "bea51c902983e9cec83d7880",
       "status": "Pending review",
       "reviewer": "",
       "findings": "",
       "evidence": "",
-      "previousReview": null
+      "previousReview": {
+        "status": "Pending review",
+        "reviewer": "",
+        "findings": "",
+        "evidence": ""
+      }
     },
     {
       "id": "itinerary:42",
       "category": "Numbers 33 itinerary",
       "source": "js/journey-geography.js; js/game/11-survival.js · journeyAtlasLimit",
-      "reference": "Numbers 33:1–49 (verify specific verse)",
+      "reference": "Numbers 33:48-49",
       "gameDate": {
         "year": 40,
         "month": 8,
@@ -8645,12 +8850,17 @@
       },
       "midian": "Plains of Moab along the Jordan River",
       "traditional": "Lower Jordan Valley from Beth-jeshimoth to Abel-shittim (opposite Jericho)",
-      "fingerprint": "4c6aba1cde22326682fc410c",
+      "fingerprint": "6bfe01f3ea873ed833a8362d",
       "status": "Pending review",
       "reviewer": "",
       "findings": "",
       "evidence": "",
-      "previousReview": null
+      "previousReview": {
+        "status": "Pending review",
+        "reviewer": "",
+        "findings": "",
+        "evidence": ""
+      }
     },
     {
       "id": "law:mitzvah-411",

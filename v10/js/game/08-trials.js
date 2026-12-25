@@ -745,6 +745,7 @@ function applyGateResult(r){
   }
   const verdict = r.correctCount >= r.total ? t('All {n} petitions judged righteously', { n: r.total })
     : t('{a} of {b} petitions judged righteously', { a: r.correctCount, b: r.total });
+  if(cases.length)globalThis.MannaAudio?.cue?.('judgement');
   say(t('{verdict} at the gate — {band}.{msg}', { verdict, band: r.band ? t(r.band.label) : t('the elders deliberate'), msg: courtMsg }));
   updateHud(true);
 }

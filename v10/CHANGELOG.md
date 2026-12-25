@@ -2,6 +2,10 @@
 
 ## 1.0.0-beta.1 — development baseline (24 December 2026)
 
+- Added eleven original Sound-generated cues, seven contextual loops and four resolved-event stingers; original masters preserved. Added eight 30-second scored promo videos (four languages × two orientations), localized transcripts and cinematic press packs with both video formats. No deployment.
+
+- Fixed accumulated scene resource allocations; cached geometry stays shared, detached fire and smoke are cleaned up. Reused Three.js r128 for glTF loading and fixed the legacy Court container query.
+- Separated the War Council attack picker from the historical journey atlas; condensed army readiness and moved background/reward into Details.
 - Added opt-in local manual playtest report via query parameter; the normal game shows no additional controls.
 - Simplified the journey map: one responsive region bar, unobstructed chart, collapsible legend and location lists, concise selected encounter card with visible requirements and warnings.
 - Forked latest v9 source into v10, preserving public-release selector and save compatibility.

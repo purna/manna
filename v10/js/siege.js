@@ -1528,6 +1528,7 @@ function endBattle(reason) {
   }
   s.txt = result.blurb;
   s.result = result;
+  if(!replay)globalThis.MannaAudio?.cue?.(win?'victory':'defeat');
   captureBattleFrame(s,true);
 
   // Victory or defeat: keep the battle open on the outcome panel. The player

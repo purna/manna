@@ -1,0 +1,8 @@
+{"i":0,"geometries":374,"textures":29,"triangles":842814,"sceneObjects":10374,"fires":14,"smoke":4,"contextLost":false,"renderer":"ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)"}
+{"i":1,"geometries":402,"textures":44,"triangles":856310,"sceneObjects":10578,"fires":14,"smoke":4,"contextLost":false,"renderer":"ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)"}
+{"i":2,"geometries":417,"textures":44,"triangles":858978,"sceneObjects":10358,"fires":14,"smoke":4,"contextLost":false,"renderer":"ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)"}
+{"i":3,"geometries":426,"textures":44,"triangles":858442,"sceneObjects":10471,"fires":14,"smoke":4,"contextLost":false,"renderer":"ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)"}
+{"i":4,"geometries":426,"textures":44,"triangles":856816,"sceneObjects":10392,"fires":14,"smoke":4,"contextLost":false,"renderer":"ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)"}
+{"i":5,"geometries":426,"textures":44,"triangles":861228,"sceneObjects":10671,"fires":14,"smoke":4,"contextLost":false,"renderer":"ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)"}
+{"i":6,"geometries":426,"textures":44,"triangles":859252,"sceneObjects":10384,"fires":14,"smoke":4,"contextLost":false,"renderer":"ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)"}
+Loaded glTF shelter uses the same THREE namespace; fallback hidden after successful decode.

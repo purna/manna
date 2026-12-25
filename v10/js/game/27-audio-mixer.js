@@ -1,5 +1,4 @@
-/* v9 audio mixing only. All paths below refer to EXISTING local prototype
-   recordings; no new music, speech or sound effects are generated here. */
+/* MANNA beta original music and existing four-channel audio mixer. */
 const MannaAudioCore=(()=>{
   const defaults={music:70,effects:100,ambience:35,narration:100};
   const bound=n=>Math.max(0,Math.min(1,n));
@@ -7,25 +6,37 @@ const MannaAudioCore=(()=>{
     return Object.fromEntries(Object.entries(defaults).map(([key,value])=>[key,
       raw?.[key]!==null&&raw?.[key]!==undefined&&Number.isFinite(Number(raw[key]))?Math.round(bound(Number(raw[key])/100)*100):value]));
   }
-  function targets(state,prefs,{hidden=false,narrating=false}={}){
-    if(hidden||state.muted)return {menu:0,desert:0,wind:0};
-    const menu=state.mode==='menu'||(!state.started&&['settings','credits','about'].includes(state.mode));
-    const sacred=['event','gate','station','story-chronicle'].includes(state.mode);
-    const danger=['raid','raid-result','siege','battle-briefing','battle'].includes(state.mode)||!!state.raidAlarm;
-    const pause=['paused','pause','settings','controls','report','end','credits'].includes(state.mode);
+  const musicPaths={menu:'manna-theme',dawn:'dawn-journey',desert:'desert-day',night:'desert-night',camp:'camp-rest',sacred:'sacred-moment',danger:'danger-raid'};
+  const stingerPaths={judgement:'judgement',victory:'victory',defeat:'defeat',complete:'journey-complete'};
+  const pauseModes=['paused','pause','settings','controls','report','credits','about','map','market','trials'];
+  function selectCue(state,previous){
+    if(state.mode==='menu'||(!state.started&&['settings','credits','about','controls','trials'].includes(state.mode)))return 'menu';
+    if(state.mode==='end')return null;
+    if(['event','gate','station','story-chronicle'].includes(state.mode))return 'sacred';
+    if(state.mode==='raid-result'||state.battleOver)return 'camp';
+    if(['raid','siege','battle-briefing','battle'].includes(state.mode)||state.raidAlarm)return 'danger';
+    if(['camp','roles'].includes(state.mode))return 'camp';
+    if(pauseModes.includes(state.mode)&&previous&&previous!=='menu')return previous;
+    return state.hour>=19||state.hour<5?'night':state.hour<8?'dawn':'desert';
+  }
+  function targets(state,prefs,{hidden=false,narrating=false,previous=null,stinger=false}={}){
+    const desired=Object.fromEntries(Object.keys(musicPaths).map(key=>[key,0]));desired.wind=0;
+    if(hidden||state.muted)return desired;
+    const cue=selectCue(state,previous);
+    const pause=pauseModes.includes(state.mode);
     const duck=narrating?.22:1;
-    const level=state.musicOn!==false?prefs.music/100*.19*duck:0;
-    const context=state.mode==='end'?0:sacred?.48:danger?.72:pause?.4:1;
-    const outdoors=!menu&&!state.trial&&['playing','camp','roles'].includes(state.mode)&&!danger;
+    const level=state.musicOn!==false?prefs.music/100*.26*duck:0;
+    if(cue)desired[cue]=level*(pause?.48:cue==='sacred'?.65:cue==='danger'?.86:1)*(stinger?.16:1);
+    const outdoors=cue!=='menu'&&!state.trial&&['playing','camp','roles'].includes(state.mode)&&cue!=='danger';
     const night=state.hour>=19||state.hour<6;
-    return {menu:menu?level*(pause?.55:1):0,desert:menu?0:level*context,
-      wind:outdoors?prefs.ambience/100*.20*(night?.6:1)*duck:0};
+    desired.wind=outdoors?prefs.ambience/100*.20*(night?.6:1)*duck:0;
+    return desired;
   }
   // Playback adapter supports a fake Audio object for deterministic QA.
   function create({makeAudio,readState,readHidden,readNarrating,clock=()=>performance.now(),setTimer=setTimeout,clearTimer=clearTimeout,notify=()=>{}}){
-    let prefs=normalize(null),unlocked=false;
+    let prefs=normalize(null),unlocked=false,lastCue=null,stinger=null;
     const tracks=new Map(),effects=new Set(),lastEffect=new Map();
-    const paths={menu:'assets/audio/music/menu.mp3',desert:'assets/audio/music/desert.mp3',wind:'assets/audio/sfx/desert-wind.mp3'};
+    const paths={...Object.fromEntries(Object.entries(musicPaths).map(([key,id])=>[key,'assets/audio/music/'+id+'.mp3'])),wind:'assets/audio/sfx/desert-wind.mp3'};
     const sprites={water:[2.34,.90],coins:[.36,1.2]};
     function track(name){
       if(tracks.has(name))return tracks.get(name);
@@ -46,7 +57,11 @@ const MannaAudioCore=(()=>{
     const fxGain=()=>{const s=readState();return unlocked&&!readHidden()&&!s.muted&&s.sfxOn!==false?prefs.effects/100:0;};
     function step(dt=0,instant=false){
       if(!unlocked){notify();return;}
-      const s=readState(),hidden=readHidden(),desired=targets(s,prefs,{hidden,narrating:readNarrating()});
+      const s=readState(),hidden=readHidden(),narrating=readNarrating();
+      if(stinger&&(hidden||s.muted||s.musicOn===false||!prefs.music))stinger.finish();
+      if(stinger)stinger.a.volume=bound(prefs.music/100*.34*(narrating?.22:1));
+      lastCue=selectCue(s,lastCue)??lastCue;
+      const desired=targets(s,prefs,{hidden,narrating,previous:lastCue,stinger:!!stinger});
       const forceStop=hidden||s.muted;
       for(const name of Object.keys(paths)){
         const wanted=desired[name],row=tracks.get(name)||(wanted>0?track(name):null);if(!row)continue;
@@ -87,22 +102,34 @@ const MannaAudioCore=(()=>{
         return true;
       }catch{return false;}
     }
+    function cue(name){
+      const id=stingerPaths[name],s=readState();
+      if(!id||!unlocked||readHidden()||s.muted||s.musicOn===false||!prefs.music)return false;
+      if(stinger)stinger.finish();
+      try{
+        const a=makeAudio('assets/audio/music/'+id+'.mp3');
+        a.loop=false;a.preload='auto';a.volume=bound(prefs.music/100*.34*(readNarrating()?.22:1));
+        const row={a,finish(){if(stinger===row)stinger=null;a.pause();}};
+        stinger=row;a.addEventListener?.('ended',row.finish,{once:true});a.addEventListener?.('error',row.finish,{once:true});
+        Promise.resolve(a.play()).catch(row.finish);return true;
+      }catch{return false;}
+    }
     function speechVolume(){return readState().muted||readHidden()?0:prefs.narration/100;}
-    return {unlock,load,set,step,effect,effectsGain:fxGain,speechVolume,preferences:()=>({...prefs}),unlocked:()=>unlocked};
+    return {unlock,load,set,step,effect,cue,effectsGain:fxGain,speechVolume,preferences:()=>({...prefs}),unlocked:()=>unlocked};
   }
-  return {normalize,targets,create};
+  return {normalize,selectCue,targets,create};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=MannaAudioCore;
 
 /* Classic game shell adapter. Narration remains the user's explicitly
-   requested device read-aloud; the mixer merely sets its volume and ducks
-   the EXISTING local soundtrack underneath it. */
+   requested device read-aloud; the mixer sets its volume and ducks
+   the original soundtrack underneath it. */
 let MannaAudio=null;
 if(typeof document!=='undefined'){
   let pageSuspended=false;
   MannaAudio=MannaAudioCore.create({
     makeAudio:path=>new Audio(path),
-    readState:()=>state,readHidden:()=>document.hidden||pageSuspended,
+    readState:()=>state.mode==='siege'?{...state,battleOver:!!window.Siege?._sim?.()?.over}:state,readHidden:()=>document.hidden||pageSuspended,
     readNarrating:()=>typeof MannaReading!=='undefined'&&MannaReading.speaking(),
     notify:()=>window.Siege?.syncAudioMix?.()
   });

@@ -54,26 +54,30 @@ const root=path.resolve(__dirname,'../dist');
     await page.locator('#mapLegendDisclosure summary').click();
     assert.equal(await page.locator('#mapLegend').isVisible(),true);
     await page.locator('#mapLegendDisclosure summary').click();
+    await page.locator('.mi-encounter-details summary').click();
     await page.locator('.mi-lore').click();
     assert.equal(await page.locator('.lore-article').count(),1);
     await page.locator('[data-lore-back]').click();
     assert.equal(await page.locator('#mapFoeCounsel').count(),1);
+    await page.locator('.mi-encounter-details summary').click();
     for(const [width,height] of sizes)for(const scale of ['100','140']){
       await page.setViewportSize({width,height});
       const m=await page.evaluate(scale=>{
         document.documentElement.dataset.textSize=scale;document.documentElement.style.setProperty('--manna-text-scale',String(+scale/100));
         const info=$('mapInfo'),body=document.querySelector('#mapOverlay .map-body'),sheet=document.querySelector('#mapOverlay .sheet');
-        const nav=$('mapRegions'),buttons=[...nav.querySelectorAll('button')],r=buttons.map(e=>e.getBoundingClientRect());
-        return {info:info.scrollWidth<=info.clientWidth+2,body:body.scrollWidth<=body.clientWidth+3,sheet:sheet.scrollWidth<=sheet.clientWidth+3,oneRow:r.every(e=>Math.abs(e.top-r[0].top)<2),touch:r.every(e=>e.height>=43&&e.width>=43),labels:buttons.every(e=>!!e.getAttribute('aria-label')),legend:!$('mapLegendDisclosure').open,compact:!$('mapStopsLabel').open&&!info.querySelector('.mi-encounter-details').open};
+        const nav=$('mapRegions'),buttons=[...nav.querySelectorAll('button')],r=[...info.querySelectorAll('.mi-actions button')].map(e=>e.getBoundingClientRect());
+        return {info:info.scrollWidth<=info.clientWidth+2,body:body.scrollWidth<=body.clientWidth+3,sheet:sheet.scrollWidth<=sheet.clientWidth+3,noAtlas:nav.closest('.map-navigation').hidden,oneRow:r.length===2&&r.every(e=>Math.abs(e.top-r[0].top)<2),touch:r.every(e=>e.height>=43&&e.width>=43),labels:buttons.every(e=>!!e.getAttribute('aria-label')),legend:!$('mapLegendDisclosure').open,compact:!$('mapStopsLabel').open&&!info.querySelector('.mi-encounter-details').open};
       },scale);
       assert.ok(Object.values(m).every(Boolean),JSON.stringify({lang,width,height,scale,m}));checked++;
       if(lang==='en' && scale==='100'&&(width===1440||width===390)){
         await page.evaluate(()=>{document.querySelector('#mapOverlay .map-body').scrollTop=0;drawMap();});
-        await page.screenshot({path:'/tmp/manna-beta-map-'+width+'.png',animations:'disabled'});
+        await page.screenshot({path:'/tmp/manna-beta-attack-picker-'+width+'.png',animations:'disabled'});
       }
     }
     await page.setViewportSize({width:1440,height:900});
-    await page.locator('[data-region="route"]').click();
+    await page.evaluate(()=>{closeMap();openMap('journey')});
+    assert.equal(await page.locator('#mapRegions').isVisible(),true);
+    assert.equal(await page.locator('#mapRegions [aria-pressed="true"]').getAttribute('data-region'),'route');
     assert.equal(await page.locator('#mapRouteStations').getAttribute('open'),null);
     await page.locator('#mapRouteStations summary').click();
     const row=page.locator('#mapStationList [data-route-station]').first();await row.click();

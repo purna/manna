@@ -405,8 +405,8 @@
 <!-- Map -->
 <div class="overlay" id="mapOverlay">
   <div class="sheet wide map-sheet">
-    <div class="kicker" data-i18n="The Exodus">The Exodus</div>
-    <h2 data-i18n="Stations of the Journey">Stations of the Journey</h2>
+    <div class="kicker" id="mapKicker" data-i18n="The Exodus">The Exodus</div>
+    <h2 id="mapTitle" data-i18n="Stations of the Journey">Stations of the Journey</h2>
     <div class="map-body panel-body">
       <div class="map-navigation">
         <nav id="mapRegions" aria-label="Journey regions" data-i18n-aria="Journey regions">
@@ -979,6 +979,7 @@
 <link rel="stylesheet" href="city-gate/css/city-gate.css">
 <script src="js/i18n.js"></script>
 <script src="plugins/three.min.js"></script>
+<script src="plugins/GLTFLoader-r128.js"></script>
 <script src="plugins/chart.umd.js"></script>
 <script src="js/iso-core.js"></script>
 <script src="js/siege.js"></script>

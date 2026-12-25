@@ -1,0 +1,33 @@
+map fixture en {
+  mode: 'map',
+  region: 'wilderness',
+  selection: { kind: 'foe', i: 0, id: 'practice-shore-1' },
+  camps: [ 'practice-shore-1', 'practice-shore-2' ],
+  info: 'The Red Sea Shore · Practice encounterRaider outpostAssigned 6 clansNeeded 12 clansAsk Moses for adviceEncounter detailsA small raider camp lies off the trail. Practise asking Moses for counsel, gathering troops and recovering supplies.Reward if victorious · 1 flocks · 2 silverRead more',
+  story: null
+} []
+map fixture es {
+  mode: 'map',
+  region: 'wilderness',
+  selection: { kind: 'foe', i: 0, id: 'practice-shore-1' },
+  camps: [ 'practice-shore-1', 'practice-shore-2' ],
+  info: 'La Orilla del Mar Rojo · Encuentro de prácticaPuesto de saqueadoresAsignados 6 clanesNecesarios 12 clanesPedir consejo a MoisésDetalles del encuentroHay un pequeño campamento de saqueadores fuera del camino. Practica pedir consejo a Moisés, reunir tropas y recuperar suministros.Recompensa si vences · 1 rebaños · 2 de plataLeer más',
+  story: null
+} []
+map fixture he {
+  mode: 'map',
+  region: 'wilderness',
+  selection: { kind: 'foe', i: 0, id: 'practice-shore-1' },
+  camps: [ 'practice-shore-1', 'practice-shore-2' ],
+  info: 'חוף ים סוף · תרגולמוצב הפושטיםהוקצו 6 בתי אבדרוש 12 בתי אבבקש ממוזס עצהפרטי המפגשמחנה פושטים קטן נמצא מחוץ לשביל, הוא מבקש את עצתו של משה, אוסף חיילים ומספק אספקה.גמול אם מנצח · 1 עדרים 2 כסףמידע נוסף',
+  story: null
+} []
+map fixture ar {
+  mode: 'map',
+  region: 'wilderness',
+  selection: { kind: 'foe', i: 0, id: 'practice-shore-1' },
+  camps: [ 'practice-shore-1', 'practice-shore-2' ],
+  info: 'شاطئ البحر الأحمر · لقاء ممارسةموقع للمغيرينالمخصصة 6 عشائرمطلوب 12 عشائراطلب من موسى النصيحةتفاصيل المواجهةيقع معسكر صغير للمغيرين بعيدًا عن المسار. تدرّب على طلب المشورة من موسى وحشد القوات واستعادة الإمدادات.مكافأة إذا إنتصرت · 1 :: قطعان الماشية 2 فضياقرأ المزيد',
+  story: null
+} []
+PASS compact map: 56 responsive combinations, four languages, real list/legend/counsel/lore and station selections; no campaign changes or page errors.

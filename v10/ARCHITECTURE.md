@@ -7,6 +7,14 @@ Work in `v10/`. This is the private beta development baseline, copied from the l
 
 The v8 Three.js scenes share a lazy glTF model cache in `js/building-models.js`. The camp and siege scenes fit those models into the current tile footprints and show their built-in geometry until the asset loads. The build stages the browser-sized kit from `assets/game-models`. Regenerate it from the local model authoring project with `node v8/scripts/prepare-building-models.mjs` from the repository root (requires macOS `sips` and `cwebp`).
 
+### Beta audio and promotional media
+
+`27-audio-mixer.js` chooses a contextual original music loop and crossfades between title, dawn/day/night, camp, sacred and danger. One-shot stingers are invoked at actual resolution (not replay or reopening). `assets/audio/music/game-audio-manifest.json` records source and export checksums. `promo/` contains four scored landscape and four portrait video variants; `press-kit/build.py` builds four localized press pages and ZIPs after Vite creates the game runtime precache, excluding videos and press downloads. Local WAVs and previous media remain in the ignored production archive.
+
+### Beta resource ownership
+
+The existing Three.js r128 classic renderer also supplies GLTFLoader-r128. Group-owned procedural resources are tracked synchronously before async cached model attachments. Rebuilds and pool removal dispose only owned allocations; shared primitives, palette materials and glTF template resources survive. Detached nested fire/smoke are pruned using scene ancestry.
+
 ## Current v8 development runtime (0.8.0)
 
 The authoritative player entry is `v8/index.html`, with classic scripts in `js/game/00-story-*.js` and `01-boot-core.js` through `24-reading.js` loaded in dependency order. Vite copies assets and locale catalogues, rewrites classic script revisions, hashes the worker and builds `v8/dist`. The root build script stages the promotional language landing in `dist/index.html` and the game shell in `dist/game.html`, preserving the same origin and runtime asset paths. The preview copy `v8/landing.html` and four language pages are synchronized from the root during builds. The earlier module-based implementation notes below are historical.

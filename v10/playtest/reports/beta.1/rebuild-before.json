@@ -1,0 +1,60 @@
+{
+  "rows": [
+    {
+      "i": 0,
+      "geometries": 346,
+      "textures": 29,
+      "triangles": 841712,
+      "sceneObjects": 10374,
+      "fires": 13,
+      "smoke": 4,
+      "contextLost": false,
+      "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)"
+    },
+    {
+      "i": 1,
+      "geometries": 663,
+      "textures": 44,
+      "triangles": 855196,
+      "sceneObjects": 10578,
+      "fires": 13,
+      "smoke": 0,
+      "contextLost": false,
+      "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)"
+    },
+    {
+      "i": 2,
+      "geometries": 990,
+      "textures": 44,
+      "triangles": 857870,
+      "sceneObjects": 10358,
+      "fires": 13,
+      "smoke": 0,
+      "contextLost": false,
+      "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)"
+    },
+    {
+      "i": 3,
+      "geometries": 1326,
+      "textures": 44,
+      "triangles": 857340,
+      "sceneObjects": 10471,
+      "fires": 13,
+      "smoke": 0,
+      "contextLost": false,
+      "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)"
+    },
+    {
+      "i": 4,
+      "geometries": 1662,
+      "textures": 44,
+      "triangles": 855724,
+      "sceneObjects": 10392,
+      "fires": 13,
+      "smoke": 0,
+      "contextLost": false,
+      "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)"
+    }
+  ],
+  "errors": []
+}

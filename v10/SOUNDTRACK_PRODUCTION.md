@@ -1,6 +1,6 @@
-# MANNA — original soundtrack production brief (0.9.0)
+# MANNA — original soundtrack production brief (1.0 beta)
 
-**Status:** Ready for generation; no score has yet been generated. The requested Sound plugin (audiogen:generate-audio) was not exposed to the current session on 24 December 2026. Do not substitute a generator, synthesize music in code, or download an existing soundtrack. The prototype recordings remain unchanged in the private preview. Release approval requires verified source and usage rights as well as listening acceptance.
+**Status (25 December 2026):** 11 original instrumental cues produced with Sound; title theme approved by Nigel. Verified 11 game-ready MP3s, seven loop treatments, four one-shots and eight scored promo videos added to v10. Full original master and prior media are preserved in the ignored local `v10/.media-import-20261225/` folder. The game-ready manifest records per-track source/output SHA256, levels and loop overlap. Manual phone speaker, headphone and full campaign listening remain open; no public beta release or third-party prototype rights clearance is implied.
 
 ## Creative direction
 
@@ -24,7 +24,7 @@ Generate the title theme first and approve its sound before generating variants.
 | defeat | 5–10s | Battle loss. A sober, compassionate musical transition, no melodrama. One-shot. |
 | journey-complete | 10–20s | Campaign completion. Satisfying, reflective closure in the same musical identity. One-shot. |
 
-All entries: **pending generation**. Prefer a lossless master where the Sound plugin provides one; preserve original file and tool metadata. Use stable IDs, plus versioned master files if more than one take is delivered. No empty or disguised placeholder audio files.
+All entries: **generated and installed in v10**. Prefer a lossless master where the Sound plugin provides one; preserve original file and tool metadata. Use stable IDs, plus versioned master files if more than one take is delivered. No empty or disguised placeholder audio files.
 
 ## Integration and acceptance
 

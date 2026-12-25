@@ -1,5 +1,5 @@
-import { Box3, Group, Vector3 } from 'three';
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+// Use the existing classic r128 renderer namespace, not a second Three.js bundle.
+const { Box3, Group, Vector3, GLTFLoader } = window.THREE;
 
 const base = new URL('assets/game-models/', document.baseURI);
 const loader = new GLTFLoader();

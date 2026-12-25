@@ -626,6 +626,7 @@ function endGame(win, reason, detail={}){
   $('settingsOverlay').classList.remove('open');
   $('tutorialPanel').hidden = true;
   state.tutorialStep = -1;
+  globalThis.MannaAudio?.cue?.(win?'complete':'defeat');
   playSfx(win ? 'coins' : 'over', 0.5);
   try { localStorage.removeItem(SAVE_KEY); localStorage.removeItem(SAVE_BACKUP_KEY); } catch (_) {}
 }

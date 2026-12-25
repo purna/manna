@@ -182,3 +182,6 @@ html[dir=rtl] .gallery-arrow svg{transform:scaleX(-1)}
 .transcript-callouts{display:block;font-size:.87em;color:#ccb994}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 @media(prefers-contrast:more){:root{--ground:#18100b;--panel:#23180f;--gold:#ffdb78;--text:#fff8e8;--muted:#efddba}body{background:var(--ground)}.trailer-transcript{border-color:#ffdb78}.gallery-dots button::before{background:#c7a46a}}
+
+/* Press kit link */
+.press-link{margin:12px 0 0}.press-link a{display:inline-flex;align-items:center;min-height:44px;padding:6px 0;text-decoration:underline;text-underline-offset:4px;font-weight:bold;color:var(--gold)}

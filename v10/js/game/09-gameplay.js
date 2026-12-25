@@ -1446,6 +1446,7 @@ function resolveRaidDefense(action, tribeName){
     playSfx('hurt', 0.35);
     haptic([20, 40, 20]);
   }
+  globalThis.MannaAudio?.cue?.(success?'victory':'defeat');
   recordRaid({label,success,stolen:stolen+(success?0:loot),silver:silverLost+(success?0:lootSilver),flocks:flocksLost});
   renderQuickRaidOutcome({label,success,stolen:stolen+(success?0:loot),silverLost:silverLost+(success?0:lootSilver),flocksLost,
     recoveredManna:success?loot:0,recoveredSilver:success?lootSilver:0,mannaSpent,waterSpent,woodSpent,tentsLit,

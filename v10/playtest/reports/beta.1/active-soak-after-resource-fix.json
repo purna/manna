@@ -1,0 +1,206 @@
+{
+  "status": "interrupted",
+  "started": "2026-12-24T23:51:15.107Z",
+  "durationSeconds": 1200,
+  "operator": "automated UI interactions; real WebGL and campaign clock on fresh save",
+  "samples": [
+    {
+      "mode": "event",
+      "day": 1,
+      "hour": 5.25,
+      "story": "exodus-passover",
+      "faith": 68,
+      "health": 100,
+      "hunger": 100,
+      "hydration": 100,
+      "food": 12,
+      "water": 34,
+      "position": {
+        "x": 71.5,
+        "y": 75.5
+      },
+      "fps": 0,
+      "quality": "full",
+      "geometries": 430,
+      "textures": 42,
+      "triangles": 1723818,
+      "heapMB": 133,
+      "contextLost": false,
+      "elapsedSeconds": 0,
+      "playingSeconds": 0
+    },
+    {
+      "mode": "playing",
+      "day": 1,
+      "hour": 13.563000000000157,
+      "story": null,
+      "faith": 72.31148700000261,
+      "health": 100,
+      "hunger": 93.70526999999976,
+      "hydration": 90.4477319999973,
+      "food": 14,
+      "water": 34,
+      "position": {
+        "x": 71.53778778638653,
+        "y": 75.46221221361347
+      },
+      "fps": 29,
+      "quality": "full",
+      "geometries": 446,
+      "textures": 45,
+      "triangles": 1720472,
+      "heapMB": 133,
+      "contextLost": false,
+      "elapsedSeconds": 31,
+      "playingSeconds": 23
+    },
+    {
+      "mode": "event",
+      "day": 2,
+      "hour": 0.0018000000001627825,
+      "story": "red-sea",
+      "faith": 75.20244250000337,
+      "health": 100,
+      "hunger": 95.47053999999979,
+      "hydration": 93.84973599999952,
+      "food": 11,
+      "water": 30,
+      "position": {
+        "x": 72.2166102963256,
+        "y": 74.7833897036744
+      },
+      "fps": 27,
+      "quality": "full",
+      "geometries": 438,
+      "textures": 45,
+      "triangles": 1724816,
+      "heapMB": 133,
+      "contextLost": false,
+      "elapsedSeconds": 60,
+      "playingSeconds": 50
+    }
+  ],
+  "actions": [
+    {
+      "at": "2026-12-24T23:51:20.918Z",
+      "action": "Begin new campaign"
+    },
+    {
+      "at": "2026-12-24T23:51:20.931Z",
+      "action": "Entered event",
+      "day": 1,
+      "hour": 5.25
+    },
+    {
+      "at": "2026-12-24T23:51:21.838Z",
+      "action": "Choose first narrative response"
+    },
+    {
+      "at": "2026-12-24T23:51:21.916Z",
+      "action": "Confirm narrative choice"
+    },
+    {
+      "at": "2026-12-24T23:51:25.426Z",
+      "action": "Acknowledge narrative"
+    },
+    {
+      "at": "2026-12-24T23:51:27.094Z",
+      "action": "Entered playing",
+      "day": 1,
+      "hour": 5.429959999999996
+    },
+    {
+      "at": "2026-12-24T23:51:29.311Z",
+      "action": "Dismiss onboarding after opening campaign"
+    },
+    {
+      "at": "2026-12-24T23:51:29.671Z",
+      "action": "Short keyboard movement",
+      "key": "d"
+    },
+    {
+      "at": "2026-12-24T23:51:31.662Z",
+      "action": "Entered roles",
+      "day": 1,
+      "hour": 6.0033199999999844
+    },
+    {
+      "at": "2026-12-24T23:51:31.765Z",
+      "action": "Assign work"
+    },
+    {
+      "at": "2026-12-24T23:51:31.829Z",
+      "action": "Begin day"
+    },
+    {
+      "at": "2026-12-24T23:51:32.746Z",
+      "action": "Entered playing",
+      "day": 1,
+      "hour": 6.349959999999978
+    },
+    {
+      "at": "2026-12-24T23:51:47.610Z",
+      "action": "Short keyboard movement",
+      "key": "a"
+    },
+    {
+      "at": "2026-12-24T23:51:52.123Z",
+      "action": "Inspect journey map"
+    },
+    {
+      "at": "2026-12-24T23:51:53.039Z",
+      "action": "Entered map",
+      "day": 1,
+      "hour": 13.763000000000158
+    },
+    {
+      "at": "2026-12-24T23:51:53.092Z",
+      "action": "Return from map"
+    },
+    {
+      "at": "2026-12-24T23:51:54.160Z",
+      "action": "Entered playing",
+      "day": 1,
+      "hour": 14.016320000000155
+    },
+    {
+      "at": "2026-12-24T23:52:07.606Z",
+      "action": "Short keyboard movement",
+      "key": "d"
+    },
+    {
+      "at": "2026-12-24T23:52:19.561Z",
+      "action": "Entered event",
+      "day": 2,
+      "hour": 0.0018000000001627825
+    },
+    {
+      "at": "2026-12-24T23:52:20.118Z",
+      "action": "Choose first narrative response"
+    },
+    {
+      "at": "2026-12-24T23:52:20.188Z",
+      "action": "Confirm narrative choice"
+    },
+    {
+      "at": "2026-12-24T23:52:23.197Z",
+      "action": "Acknowledge narrative"
+    },
+    {
+      "at": "2026-12-24T23:52:24.129Z",
+      "action": "Entered playing",
+      "day": 2,
+      "hour": 0.30176000000016046
+    },
+    {
+      "at": "2026-12-24T23:52:28.539Z",
+      "action": "Short keyboard movement",
+      "key": "a"
+    }
+  ],
+  "errors": [],
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "build": "d7129843d02e",
+  "runStarted": "2026-12-24T23:51:20.920Z",
+  "verification": "Checked after last recorded action; original Node PID 43626 no longer exists. No final browser report. Last measured sample 60s, 50s active; no context loss in recorded samples."
+}

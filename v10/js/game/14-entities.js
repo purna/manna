@@ -5,7 +5,7 @@ S3.add(ENT3);
 function keyedPool(cat, key, make){
   const m = cat._pool || (cat._pool = new Map());
   let gp = m.get(key);
-  if (!gp){ gp = make(); cat.add(gp); m.set(key, gp); }
+  if (!gp){ gp = trackTransientScene(make()); cat.add(gp); m.set(key, gp); }
   gp.userData._seen = true;
   return gp;
 }
@@ -13,7 +13,7 @@ function sweepPool(cat){
   const m = cat._pool;
   if (!m) return;
   for (const [k, gp] of m){
-    if (!gp.userData._seen){ cat.remove(gp); m.delete(k); }
+    if (!gp.userData._seen){ cat.remove(gp); releaseTransientScene(gp); m.delete(k); }
     else gp.userData._seen = false;
   }
 }
@@ -99,7 +99,7 @@ function crewPath(kind,grid){
   return path.reverse();
 }
 function rebuildGatheringScene(harvest,readings){
-  while(GATHER3.children.length)GATHER3.remove(GATHER3.children[0]);
+  while(GATHER3.children.length){const group=GATHER3.children[0];GATHER3.remove(group);releaseTransientScene(group);}
   gatheringScene.groups=[];
   if(!harvest)return;
   const grid=crewRouteGrid();
@@ -115,6 +115,7 @@ function rebuildGatheringScene(harvest,readings){
       actor.userData.carry.material=MG(CREW_COLORS[kind]);actor.userData.carry.scale.setScalar(.07);
       group.add(actor);figures.push(actor);
     }
+    trackTransientScene(group);
     gatheringScene.groups.push({kind,count:r.count,group,figures,path,x:path[0].x,y:path[0].y,active:false});
   }
 }
@@ -831,6 +832,7 @@ function propGroup(d){
     // Rebuilt from examples/Isometric Campfire.html at ~30% scale.
     const parts = buildExampleFire(.3);
     gp.userData = parts;
+    gp.add(parts.gp);
     campFires.push(parts);
     for (let i=0;i<4;i++){
       const m = new THREE.Mesh(gS, new THREE.MeshBasicMaterial({ color:0xcfc4b8, transparent:true, opacity:.4 }));
@@ -868,7 +870,7 @@ function updateDecorProps(t, dt){
   /* Every campfire (decor, hearths, beacons) flickers from one registry. */
   for (let i = campFires.length-1; i >= 0; i--){
     const p = campFires[i];
-    if (!p.gp.parent){ campFires.splice(i,1); continue; }
+    if (!inLiveScene(p.gp)){ campFires.splice(i,1); continue; }
     const f = .85 + Math.sin(t*13)*.1 + Math.sin(t*27.3)*.07 + Math.random()*.08;
     for (const tg of p.flames){
       const u = tg.userData, n = Math.sin(t*u.f + u.s)*.5 + Math.sin(t*u.f*2.1 + u.s)*.25;
@@ -1202,7 +1204,8 @@ function moveFlocks(dt, t){
 /* Ambient animation: flags sway, smoke rises. */
 function animateAmbient(t){
   for (const f of flags) f.g.rotation.y = f.r0 + Math.sin(t*2.2 + f.ph)*.18;
-  for (const s of smoke){
+  for(let i=smoke.length-1;i>=0;i--){
+    const s=smoke[i];if(!inLiveScene(s.m)){smoke.splice(i,1);continue;}
     const u = (t*.25 + s.ph) % 1;
     const base = s.gp ? s.gp.position.y : s.y;
     s.m.position.y = (s.gp ? s.y : s.y) + u*.9;

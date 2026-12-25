@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process';
 import { defineConfig } from 'vite';
 import { fileURLToPath } from 'node:url';
 import { cpSync, mkdirSync, readdirSync, readFileSync, writeFileSync, statSync } from 'node:fs';
@@ -6,8 +7,10 @@ export default defineConfig({
   base: './',
   cacheDir: '.vite-cache',
   resolve: { alias: { 'three/examples/jsm/shaders/VignetteShader.js': fileURLToPath(new URL('./js/libs/shaders/VignetteShader.js', import.meta.url)) } },
-  plugins: [{ name: 'copy-game-assets', closeBundle() {
-    for (const path of ['assets/audio', 'assets/scripture', 'assets/graphics', 'assets/maps', 'assets/social', 'assets/icons', 'assets/game-models', 'fonts', 'css', 'js/game', 'js/lore', 'js/i18n.js', 'locales', 'js/tribes.json', 'js/iso-core.js', 'js/siege.js', 'js/weekly.js', 'js/location-map.js', 'js/location-map.json', 'js/terrain-scene.js', 'js/location-terrain-scenes.js', 'js/locations-route.js', 'js/journey-geography.js', 'js/electricBorder.js', 'city-gate', 'plugins/howler.min.js', 'plugins/stats.module.js', 'plugins/three.min.js', 'plugins/chart.umd.js', 'plugins/localforage.min.js', 'plugins/gsap.min.js', 'favicon.ico', 'favicon.svg', 'apple-touch-icon.png', 'og-card.png', 'manifest.webmanifest', 'manifest-en.webmanifest', 'manifest-es.webmanifest', 'manifest-he.webmanifest', 'manifest-ar.webmanifest', 'share-portrait.html', 'share-portrait-es.html', 'share-portrait-he.html', 'share-portrait-ar.html', 'robots.txt', 'sitemap.xml', 'sw.js']) {
+  plugins: [{ name: 'copy-game-assets', configureServer() {
+    execFileSync('python3', ['press-kit/build.py'], {stdio:'inherit',cwd:fileURLToPath(new URL('.', import.meta.url))});
+  }, closeBundle() {
+    for (const path of ['assets/audio', 'assets/scripture', 'assets/graphics', 'assets/maps', 'assets/social', 'assets/icons', 'assets/game-models', 'fonts', 'css', 'js/game', 'js/lore', 'js/i18n.js', 'locales', 'js/tribes.json', 'js/iso-core.js', 'js/siege.js', 'js/weekly.js', 'js/location-map.js', 'js/location-map.json', 'js/terrain-scene.js', 'js/location-terrain-scenes.js', 'js/locations-route.js', 'js/journey-geography.js', 'js/electricBorder.js', 'city-gate', 'plugins/howler.min.js', 'plugins/stats.module.js', 'plugins/three.min.js', 'plugins/GLTFLoader-r128.js', 'plugins/chart.umd.js', 'plugins/localforage.min.js', 'plugins/gsap.min.js', 'favicon.ico', 'favicon.svg', 'apple-touch-icon.png', 'og-card.png', 'manifest.webmanifest', 'manifest-en.webmanifest', 'manifest-es.webmanifest', 'manifest-he.webmanifest', 'manifest-ar.webmanifest', 'share-portrait.html', 'share-portrait-es.html', 'share-portrait-he.html', 'share-portrait-ar.html', 'robots.txt', 'sitemap.xml', 'sw.js']) {
       mkdirSync('dist/' + path.substring(0, path.lastIndexOf('/') + 1), { recursive: true });
       cpSync(path, 'dist/' + path, { recursive: true });
     }
@@ -37,9 +40,10 @@ export default defineConfig({
       .replace(/const CACHE = '[^']+';/,`const CACHE = 'manna-iso-${hash}';`)
       .replace('const PRECACHE = [];','const PRECACHE = '+JSON.stringify([...precache].sort())+';'));
     for (const file of ['landing.html','en.html','es.html','he.html','ar.html','landing.css','landing-gallery.js']) cpSync(file,'dist/'+file);
+    execFileSync('python3', ['press-kit/build.py', '--output', 'dist/press'], {stdio:'inherit'});
     // Promo previews are version-local; no media is generated during builds.
     mkdirSync('dist/promo',{recursive:true});
-    for(const suffix of ['','-es','-he','-ar'])for(const ext of ['.mp4','-poster.jpg']){
+    for(const suffix of ['','-es','-he','-ar'])for(const ext of ['.mp4','-portrait.mp4','-poster.jpg']){
       const file='manna-promo'+suffix+ext;cpSync('promo/'+file,'dist/promo/'+file);
     }
 

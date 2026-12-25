@@ -24,22 +24,23 @@ test('preferences clamp independent levels and absence keeps defaults',()=>{
 });
 test('no autoplay; trusted unlock starts menu and crossfades to ongoing camp track',async()=>{
  const f=fixture();f.mixer.step(.1);assert.equal(f.media.length,0);f.mixer.unlock();await f.settle();
- const menu=f.media.find(a=>a.path.endsWith('menu.mp3'));assert.ok(menu&&!menu.paused&&menu.volume>0);
+ const menu=f.media.find(a=>a.path.endsWith('manna-theme.mp3'));assert.ok(menu&&!menu.paused&&menu.volume>0);
  const plays=menu.plays;await f.settle();assert.equal(menu.plays,plays);
  f.state.mode='playing';f.state.started=true;await f.settle(25);
- const desert=f.media.find(a=>a.path.endsWith('desert.mp3')),wind=f.media.find(a=>a.path.endsWith('desert-wind.mp3'));
+ const desert=f.media.find(a=>a.path.endsWith('desert-day.mp3')),wind=f.media.find(a=>a.path.endsWith('desert-wind.mp3'));
  assert.ok(desert.volume>.1&&!desert.paused&&wind.volume>0);assert.ok(menu.paused);
- desert.currentTime=11;const n=desert.plays;f.state.mode='camp';await f.settle();assert.equal(desert.plays,n);assert.equal(desert.currentTime,11);
+ desert.currentTime=11;const n=desert.plays;f.state.mode='paused';await f.settle();assert.equal(desert.plays,n);assert.equal(desert.currentTime,11);
+ f.state.mode='camp';await f.settle(25);assert.ok(f.media.find(a=>a.path.endsWith('camp-rest.mp3')).volume>0);assert.ok(desert.paused);
 });
 test('speech ducks existing tracks without restarting and independent ambience can be zero',async()=>{
  const f=fixture();f.state.mode='playing';f.state.started=true;f.mixer.unlock();await f.settle();
- const desert=f.media.find(a=>a.path.endsWith('desert.mp3')),wind=f.media.find(a=>a.path.endsWith('desert-wind.mp3')),before=desert.volume;
+ const desert=f.media.find(a=>a.path.endsWith('desert-day.mp3')),wind=f.media.find(a=>a.path.endsWith('desert-wind.mp3')),before=desert.volume;
  f.narrate(true);await f.settle();assert.ok(desert.volume<before/2);assert.equal(desert.plays,1);
  f.mixer.set('ambience',0);assert.ok(wind.paused);f.mixer.set('narration',40);assert.equal(f.mixer.speechVolume(),.4);
 });
 test('master mute kills ongoing effects and tracks; hidden pauses and resume retains position',async()=>{
  const f=fixture();f.state.mode='playing';f.state.started=true;f.mixer.unlock();await f.settle();
- const desert=f.media.find(a=>a.path.endsWith('desert.mp3'));desert.currentTime=5;
+ const desert=f.media.find(a=>a.path.endsWith('desert-day.mp3'));desert.currentTime=5;
  assert.ok(f.mixer.effect('water','water.mp3',.5));await Promise.resolve();const water=f.media.at(-1);assert.equal(water.currentTime,2.34);
  f.state.muted=true;f.mixer.step(0,true);assert.ok(water.paused&&desert.paused);assert.equal(f.mixer.speechVolume(),0);
  assert.equal(f.mixer.effect('click','click.wav'),false);
@@ -51,4 +52,20 @@ test('effects slider and music toggle are independent; active effects follow lev
  assert.ok(f.media[0].paused);assert.ok(f.mixer.effect('click','click.wav',.6));await Promise.resolve();
  const click=f.media.at(-1);assert.equal(click.volume,.3);f.mixer.set('effects',25);assert.equal(click.volume,.15);
  f.state.sfxOn=false;f.mixer.step(0,true);assert.ok(click.paused);
+});
+
+test('context selection covers all seven original loops and retains the paused cue',()=>{
+ const s={mode:'playing',started:true,hour:5.5};
+ assert.equal(A.selectCue(s,null),'dawn');s.hour=12;assert.equal(A.selectCue(s,null),'desert');s.hour=22;assert.equal(A.selectCue(s,null),'night');
+ s.mode='event';assert.equal(A.selectCue(s,'night'),'sacred');s.mode='siege';assert.equal(A.selectCue(s,null),'danger');s.battleOver=true;assert.equal(A.selectCue(s,null),'camp');
+ s.battleOver=false;s.mode='paused';assert.equal(A.selectCue(s,'sacred'),'sacred');s.mode='menu';assert.equal(A.selectCue(s,null),'menu');
+});
+test('event music follows music volume, ducks loop, never loops, and stops on mute',async()=>{
+ const f=fixture();f.state.mode='playing';f.state.started=true;assert.equal(f.mixer.cue('victory'),false);f.mixer.unlock();await f.settle();
+ const desert=f.media.find(a=>a.path.endsWith('desert-day.mp3'));const before=desert.volume;
+ assert.ok(f.mixer.cue('victory'));await f.settle();const one=f.media.find(a=>a.path.endsWith('victory.mp3'));
+ assert.equal(one.loop,false);assert.ok(one.volume>0&&desert.volume<before/2);
+ one.listeners.ended();await f.settle();assert.ok(desert.volume>before*.8);
+ assert.ok(f.mixer.cue('judgement'));const j=f.media.at(-1);f.state.muted=true;f.mixer.step(0,true);assert.ok(j.paused);
+ assert.equal(f.mixer.cue('defeat'),false);f.state.muted=false;await f.settle();assert.ok(j.paused);
 });

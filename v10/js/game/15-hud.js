@@ -725,6 +725,14 @@ function resetMapDisclosures(){
   for(const id of ['mapLegendDisclosure','mapStopsLabel','mapRouteStations','mapRouteOptions']) $(id).open=false;
 }
 function renderMapNavigation(){
+  const attackMap=mapPurpose==='attack';
+  $('mapOverlay').dataset.purpose=attackMap?'attack':'journey';
+  const nav=$('mapRegions').closest('.map-navigation');
+  nav.hidden=attackMap;
+  const title=$('mapTitle'),kicker=$('mapKicker');
+  title.dataset.i18n=attackMap?'War council':'Stations of the Journey';
+  kicker.dataset.i18n=attackMap?'The wilderness':'The Exodus';
+  title.textContent=t(title.dataset.i18n);kicker.textContent=t(kicker.dataset.i18n);
   $('mapRegions').querySelectorAll('button').forEach(button => {
     button.setAttribute('aria-pressed', String(button.dataset.region === mapRegion));
   });
@@ -754,7 +762,7 @@ function renderMapNavigation(){
   if (!local){ $('mapStopsLabel').hidden = true; return; }
   $('mapStopsLabel').hidden = false;
   const attack = mapPurpose === 'attack';
-  $('mapStopsTitle').dataset.i18n=attack ? 'Foes and passage' : 'Places you have reached';
+  $('mapStopsTitle').dataset.i18n=attack ? 'Choose a location' : 'Places you have reached';
   $('mapStopsTitle').textContent=t($('mapStopsTitle').dataset.i18n);
   const items = [];
   if (!attack){
@@ -785,6 +793,7 @@ function renderMapNavigation(){
 }
 
 function selectMapRegion(region, sound=true, selection=null){
+  if(mapPurpose==='attack'&&region!=='wilderness')return;
   if(mapRegion!==region){journeyAtlasView={zoom:1,x:.5,y:.5};resetMapDisclosures();}
   mapRegion = region;
   mapSelection = selection;
@@ -1417,7 +1426,7 @@ function drawMap(){
     }
     mg.fillStyle = '#5a1c12';
     labelNb.block(q.x-3, q.y-14, 6, 15);
-    labelNb.place(q.x, q.y-12, mapFoeShortName(foe), true);
+    if(chosen || (mapHotStop?.kind==='foe'&&mapHotStop.i===k))labelNb.place(q.x, q.y-12, mapFoeShortName(foe), true);
     mapHotspots.push({ x:q.x, y:q.y-6, r:18, kind:'foe', i:k });
   });
 
@@ -1582,21 +1591,20 @@ function renderMapInfo(){
     const foe = FOES[c.id];
     if (!foe || !namedFoeAvailable(c.id)){ mapSelection = null; return renderMapInfo(); }
     const army = armySize();
-    const ready = army >= foe.required, inquired=mapFoeInquiry===c.id;
+    const inquired=mapFoeInquiry===c.id;
     const lore=loreKeyFor(mapSelection);
     box.innerHTML =
       `<div class="mi-kicker">${foe.practice ? escapeHtml(t(foe.stationName))+' · '+escapeHtml(t(foe.scripture)) : escapeHtml(t(foe.scripture))}</div>` +
       `<h4>${escapeHtml(mapFoeShortName(foe))}</h4>` +
-      `<div class="mi-metrics"><div><span>${t('Needed')}</span><b>${companyHostLabel(Math.ceil(foe.required/100)*100)}</b></div><div><span>${t('Assigned')}</span><b>${companyHostLabel(army)}</b></div></div>` +
-      (!ready && army>0 ? `<p class="mi-shortfall">${t('{n} clans short',{n:Math.ceil((foe.required-army)/100).toLocaleString()})}</p>` : '') +
+      `<div class="mi-force"><div class="mi-force-row"><span>${t('Assigned')} <b>${companyHostLabel(army)}</b></span><span>${t('Needed')} <b>${companyHostLabel(Math.ceil(foe.required/100)*100)}</b></span></div><progress max="${foe.required}" value="${Math.min(army,foe.required)}" aria-label="${escapeHtml(t('Assigned attack host'))}"></progress></div>` +
       (inquired
         ? `<p id="mapFoeCounsel" tabindex="-1"><b>${t('Moses’ counsel')}</b> · ${foe.practice ? t('This is a hostile raider outpost. You may send a small host.') : t(ATTACK_COUNSEL[foe.id])}</p>` +
-          `<div class="mi-actions"><button class="mi-action" id="mapDeploy" ${army > 0 ? '' : 'disabled'}>${t('Deploy recommended host')}</button><button class="mi-more" id="mapWarCounsel">${t('Custom muster')}</button></div>`
+          `<div class="mi-actions"><button class="mi-action" id="mapDeploy" title="${escapeHtml(t('Deploy recommended host'))}" aria-label="${escapeHtml(t('Deploy recommended host'))}" aria-describedby="mapFoeCounsel" ${army > 0 ? '' : 'disabled'}>${t('Deploy army')}</button><button class="mi-more" id="mapWarCounsel" aria-describedby="mapFoeCounsel">${t('Choose troops')}</button></div>`
         : `<button class="mi-action" id="mapInquireFoe">${t('Ask Moses to inquire')}</button>`) +
       (army<=0?`<p>${t('Assign enough Watch crews in the morning to form at least one clan.')}</p>`:'') +
       (sabbathAttackRestricted(foe)?`<p class="mi-warning"><b>${t('Sabbath warning')}</b> · ${t('A voluntary attack on the Sabbath costs up to 20 morale and 12 health points per tribe and causes illness in up to 4 additional camp members. Defending the camp remains permitted.')}</p>`:'') +
-      `<details class="map-disclosure mi-encounter-details"><summary>${t('Encounter details')}</summary><p>${t(foe.text)}</p><p><b>${t('If won')}</b> · ${t('{f} flocks · {s} silver',{f:foe.spoils.livestock,s:foe.spoils.silver})}</p></details>` +
-      (lore ? `<button type="button" class="mi-more mi-lore" data-lore="${lore}">${t('Read more')}</button>` : '');
+      `<details class="map-disclosure mi-encounter-details"><summary>${t('Encounter details')}</summary><p>${t(foe.text)}</p><p><b>${t('If won')}</b> · ${t('{f} flocks · {s} silver',{f:foe.spoils.livestock,s:foe.spoils.silver})}</p>` +
+      (lore ? `<button type="button" class="mi-more mi-lore" data-lore="${lore}">${t('Read more')}</button>` : '') + '</details>';
     return;
   }
   if (mapSelection.kind === 'halt'){
@@ -1700,7 +1708,7 @@ $('mapInfo').addEventListener('click', e => {
   }
   if (e.target.closest('[data-lore-back]')){
     const previous=mapLoreOpen;mapLoreOpen=null;renderMapInfo();
-    if(previous)$('mapInfo').querySelector('[data-lore]')?.focus();
+    if(previous){const link=$('mapInfo').querySelector('[data-lore]');const details=link?.closest('details');if(details)details.open=true;link?.focus({preventScroll:true});}
     return;
   }
   if (e.target.closest('#mapInquirePassage') && mapSelection?.kind === 'passage'){
@@ -1716,7 +1724,7 @@ $('mapInfo').addEventListener('click', e => {
   if (action.id === 'mapInquireFoe'){
     mapFoeInquiry = camp.id;
     renderMapInfo();
-    $('mapFoeCounsel').focus();
+    const deploy=$('mapDeploy');(deploy&&!deploy.disabled?deploy:$('mapWarCounsel'))?.focus({preventScroll:true});
     return;
   }
   if (mapFoeInquiry !== camp.id) return;

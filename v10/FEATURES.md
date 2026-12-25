@@ -75,7 +75,7 @@ Statuses: Planned, In progress, Implemented (unverified), Verified, Blocked. “
 | Journey HUD & compass | Implemented (unverified) | Year, station, distance, cardinal direction and rotating pillar arrow update in motion. | Guidance math covered by journey tests; DOM references validated. | Browser check at several headings. |
 | Story / station UI | Implemented (unverified) | Prologue, station scripture/narrative/blessing modal, victory and ending modals. | HTML references exist; UI methods implemented. | Manual check of each modal. |
 | Save/load v2 | Implemented (unverified) | New vitals/journey fields save and load; v1 saves merge forward. | Existing save migration and reference tests pass. | Save in play, reload, continue. |
-| Audio & credits | Implemented (unverified) | Music/SFX toggle works; credits accessible. | Existing audio/credits path retained. | Manual mute/volume check. |
+| Audio & credits | Implemented; listening QA open | Seven contextual original music loops and four one-shots; music, effects, ambience and narration controls. | Existing mixer, saved preferences and credits preserved. | Manual phone/headphone playback check. |
 | Core economy loop | Implemented (unverified) | Reserve food, sell/buy surplus, evening temptations, Sabbath. | Existing survival tests pass. | Manual playtest. |
 | Tribes & households | Implemented (unverified) | Tribe/household tuning affects speed, quota, spawn count, starting resources. | `js/tribes.json` valid; existing tests. | Balance pass after play. |
 | Weather | Verified | Four-day forecast cycle, heat/wind/rain effects, shelter, Sabbath rest. | `tests/migration.test.mjs` weather tests pass. | — |

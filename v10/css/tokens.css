@@ -433,3 +433,17 @@ html:is([data-text-size="120"],[data-text-size="140"]) .map-sheet{overflow-x:hid
   #mapOverlay .map-sheet{padding-inline:12px}
   #mapRegions{gap:4px}
 }
+
+/* Attack is a location picker, not a lesson atlas. The Map button remains
+   the full five-region atlas. Both views use the same wilderness markers. */
+.map-navigation[hidden]{display:none}
+#mapOverlay[data-purpose="attack"] #mapCanvas{height:clamp(260px,calc(100dvh - 305px),760px)}
+.mi-force{margin:10px 0 6px}
+.mi-force-row{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:6px;font-size:calc(12px * var(--manna-text-scale,1));color:#cbb894}
+.mi-force-row b{color:#f2cc6b;font-size:calc(13px * var(--manna-text-scale,1));white-space:normal;overflow-wrap:anywhere}
+.mi-force progress{display:block;width:100%;height:7px;accent-color:#d4a84d;margin-top:6px}
+#mapOverlay[data-purpose="attack"] .mi-actions{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+#mapOverlay[data-purpose="attack"] .mi-actions button{font-size:calc(11.5px * var(--manna-text-scale,1));letter-spacing:0;line-height:1.2;padding:8px 7px;overflow-wrap:anywhere}
+.mi-encounter-details .mi-lore{display:block;width:calc(100% - 20px);margin:6px 10px 10px}
+@media(max-width:860px){#mapOverlay[data-purpose="attack"] #mapCanvas{height:auto;aspect-ratio:720/520}}
+@media(max-height:500px) and (min-width:861px){#mapOverlay[data-purpose="attack"] #mapCanvas{height:220px}}

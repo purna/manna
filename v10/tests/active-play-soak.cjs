@@ -19,7 +19,7 @@ function save(){fs.writeFileSync(report+'.tmp',JSON.stringify(result,null,2));fs
 function log(action,extra){result.actions.push({at:new Date().toISOString(),action,...extra});save()}
 save();
 (async()=>{
- const browser=await chromium.launch({channel:'chrome',headless:true,args:['--use-angle=metal','--mute-audio','--no-sandbox']});
+ const browser=await chromium.launch({...(process.env.SOAK_BROWSER==='chromium'?{}:{channel:'chrome'}),headless:true,args:['--use-angle=metal','--mute-audio','--no-sandbox']});
  try{
   const ctx=await browser.newContext({viewport:{width:1280,height:800},deviceScaleFactor:1,serviceWorkers:'block'});
   const page=await ctx.newPage();

@@ -30,9 +30,34 @@ function valueNoise(x, y, size, grid, seed){
  * ------------------------------------------------------------------ */
 const PI = Math.PI;
 const WOOD = 0x6a4628, WOOD2 = 0x8a6a40;
-const mats = {}, M = c => mats[c] || (mats[c] = new THREE.MeshStandardMaterial({ color:c, roughness:.9, flatShading:true }));
-const glow = {}, MG = c => glow[c] || (glow[c] = new THREE.MeshStandardMaterial({ color:c, emissive:c, emissiveIntensity:.9 }));
-const gB = new THREE.BoxGeometry(1,1,1), gP = new THREE.ConeGeometry(.8,.75,4), gC = new THREE.CylinderGeometry(1,1,1,8), gS = new THREE.SphereGeometry(1,12,6), gCone = new THREE.ConeGeometry(1,1,14);
+/* Lifetimes: procedural groups reuse the same primitives and palette.
+   Only resources allocated by a newly created visual group are owned by
+   that group. Asynchronously mounted model clones remain cache-owned. */
+const sharedSceneResources = new WeakSet(), transientSceneResources = new WeakMap();
+function sharedSceneResource(resource){sharedSceneResources.add(resource);return resource;}
+function trackTransientScene(group){
+  const owned=new Set();
+  const add=resource=>{if(resource&&typeof resource.dispose==='function'&&!sharedSceneResources.has(resource))owned.add(resource);};
+  group.traverse(object=>{
+    if(!object.isSprite)add(object.geometry); // Sprite geometry is shared by Three.js.
+    if(Array.isArray(object.material))object.material.forEach(add);else add(object.material);
+  });
+  transientSceneResources.set(group,owned);
+  return group;
+}
+function releaseTransientScene(group){
+  const owned=transientSceneResources.get(group);
+  if(!owned)return;
+  transientSceneResources.delete(group);
+  for(const resource of owned)resource.dispose();
+}
+function inLiveScene(object){
+  for(let node=object;node;node=node.parent)if(node===S3)return true;
+  return false;
+}
+const mats = {}, M = c => mats[c] || (mats[c] = sharedSceneResource(new THREE.MeshStandardMaterial({ color:c, roughness:.9, flatShading:true })));
+const glow = {}, MG = c => glow[c] || (glow[c] = sharedSceneResource(new THREE.MeshStandardMaterial({ color:c, emissive:c, emissiveIntensity:.9 })));
+const gB = sharedSceneResource(new THREE.BoxGeometry(1,1,1)), gP = sharedSceneResource(new THREE.ConeGeometry(.8,.75,4)), gC = sharedSceneResource(new THREE.CylinderGeometry(1,1,1,8)), gS = sharedSceneResource(new THREE.SphereGeometry(1,12,6)), gCone = sharedSceneResource(new THREE.ConeGeometry(1,1,14));
 const GR3 = new THREE.Group(), T3 = new THREE.Group(), FL3 = new THREE.Group(), RG3 = new THREE.Group();
 S3.add(GR3, T3, FL3, RG3);
 const hemi = new THREE.HemisphereLight(0xfff0d6, 0xb08a5a, .8); S3.add(hemi);
@@ -541,7 +566,8 @@ function lb(w,h,dd,c,cx,cz,d,lx,y,lz,rx=0,rz=0,m){
    completed sanctuary. K_TAB reserves construction space but early assembly aisles are walkable. */
 function buildCampCentre(stage = sanctuaryVisualStage()){
   builtSanctuaryStage = stage;
-  smoke.length = 0;
+  // Rebuild sanctuary smoke only; keep live pooled decor smoke.
+  smoke=smoke.filter(s=>s.gp);
   const tb = tbRect(), x0 = tb.x0, z0 = tb.z0;
   const xa = WT(x0), xb = WT(x0+TBSIZE.w-1), za = WT(z0), zb = WT(z0+TBSIZE.l-1);
   const zc = (za+zb)/2, len = TBSIZE.w-1, wd = TBSIZE.l-1;
@@ -628,7 +654,10 @@ function buildCampCentre(stage = sanctuaryVisualStage()){
 
 function build(){
   refreshNodeCells();
+  releaseTransientScene(T3);
   while (T3.children.length) T3.remove(T3.children[0]);
+  smoke=smoke.filter(s=>inLiveScene(s.m));
+  for(let i=campFires.length-1;i>=0;i--)if(!inLiveScene(campFires[i].gp))campFires.splice(i,1);
   const r = srand(seed*17 + count());
   for (let x=0;x<N;x++) for (let z=0;z<N;z++){
     const k = kind[x][z];
@@ -1114,6 +1143,8 @@ function build(){
       const f = FD[q.x][q.z]+.05;
       box(gB,1,f,1,0x8a7a65,WT(q.x),GROUND_Y+.02-f/2,WT(q.z));
     }
+  // Capture ownership synchronously before any cached GLTF promise attaches.
+  trackTransientScene(T3);
   spawnFlocks();
 }
 

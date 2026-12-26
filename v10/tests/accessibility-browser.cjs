@@ -40,10 +40,22 @@ try{
  let checks=0;
  for(const lang of ['en','es','he','ar']){
   await page.evaluate(async l=>await I18N.setLocale(l),lang);
+  await page.evaluate(()=>selectSettingsTab('credits'));
+  const kit=page.locator('[data-press-kit-link]');
+  assert.ok(await kit.isVisible());
+  assert.equal(await kit.getAttribute('href'),'https://purna.github.io/manna/press/'+lang+'.html');
+  assert.equal(await kit.getAttribute('target'),'_blank');
+  assert.equal(await kit.textContent(),await page.evaluate(()=>t('View Press Kit')));
+  await page.evaluate(()=>selectSettingsTab('access'));
   for(const [width,height] of sizes)for(const scale of [100,140]){
    await page.setViewportSize({width,height});await page.evaluate(s=>{document.documentElement.dataset.textSize=String(s);document.documentElement.style.setProperty('--manna-text-scale',String(s/100));},scale);
    const r=await page.evaluate(()=>{const sh=$('settingsOverlay').querySelector('.sheet'),body=sh.querySelector('.panel-body'),panel=$('settingsPanel-access');return {sheet:sh.scrollWidth-sh.clientWidth,body:body.scrollWidth-body.clientWidth,rows:[...panel.querySelectorAll('.settings-row')].map(e=>e.scrollWidth-e.clientWidth),html:document.documentElement.scrollWidth-innerWidth}});
    assert.ok(r.sheet<=2&&r.body<=2&&r.html<=2&&r.rows.every(n=>n<=2),JSON.stringify({lang,width,height,scale,r}));checks++;
+   await page.evaluate(()=>selectSettingsTab('credits'));
+   const pressLayout=await page.locator('.settings-press-kit').evaluate(el=>({overflow:el.scrollWidth-el.clientWidth,linkHeight:el.querySelector('a').getBoundingClientRect().height}));
+   assert.ok(pressLayout.overflow<=2&&pressLayout.linkHeight>=44,JSON.stringify({lang,width,height,scale,pressLayout}));
+   await page.evaluate(()=>selectSettingsTab('access'));
+
    if(lang==='en'&&width===390&&scale===140)await page.screenshot({path:'/tmp/manna-v9-access-settings.png'});
   }
  }

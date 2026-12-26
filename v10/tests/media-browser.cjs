@@ -19,6 +19,15 @@ const server=http.createServer((req,res)=>{
   for(const lang of ['en','es','he','ar']){
    await p.goto(base+'/'+lang+'.html',{waitUntil:'domcontentloaded'});
    const press=p.locator('a[href="press/'+lang+'.html"]');assert.equal(await press.count(),1);
+   assert.equal(await p.locator('#press-kit a[download]').getAttribute('href'),'press/manna-press-'+lang+'.zip');
+   assert.ok(fs.existsSync(path.join(root,'press/manna-press-'+lang+'.zip')));
+   for(const width of [320,390,1440]){
+    await p.setViewportSize({width,height:850});
+    await p.locator('a[href="#press-kit"]').click();
+    assert.ok(await p.locator('#press-kit').isVisible());
+    assert.ok(await p.locator('#press-kit').evaluate(e=>{const r=e.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth+1&&[...e.querySelectorAll('a')].every(a=>a.getBoundingClientRect().height>=44&&a.scrollWidth<=a.clientWidth+1)}),lang+' press section '+width);
+   }
+
    const meta=await p.locator('video').evaluate(async v=>{v.preload='metadata';v.load();await Promise.race([new Promise((r,j)=>{v.addEventListener('loadedmetadata',r,{once:true});v.addEventListener('error',()=>j(new Error('media error')),{once:true})}),new Promise((_,j)=>setTimeout(()=>j(new Error('metadata timeout')),8000))]);return [v.duration,v.videoWidth,v.videoHeight]});
    assert.ok(Math.abs(meta[0]-30)<.05&&meta[1]===1280&&meta[2]===720);
    const portrait=await p.locator('a[href$="-portrait.mp4"]').first().getAttribute('href');assert.ok(portrait);

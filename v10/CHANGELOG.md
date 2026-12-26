@@ -1,5 +1,9 @@
 # MANNA — Changelog
 
+## Unreleased
+
+- Added localized Press Kit sections on the landing pages, direct press ZIP downloads, and a language-aware media link in Settings → Credits.
+
 ## 1.0.0 — 26 December 2026
 
 - Owner approved public web release. Promoted v10 to the root distribution; preserved v9 as rollback and existing save keys.

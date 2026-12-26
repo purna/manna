@@ -1,5 +1,11 @@
 # MANNA — Changelog
 
+## 1.0.0 — 26 December 2026
+
+- Owner approved public web release. Promoted v10 to the root distribution; preserved v9 as rollback and existing save keys.
+- Includes original soundtrack and effects, cinematic press kits, eight scored localized trailers, compact map and War Council, and the tactical instance buffer rendering fix.
+- Automated 25-minute real-Metal stability session completed with no crashes or graphics errors. Physical phone, hands-on campaign, interactive performance and editorial/listening checks remain open; see RELEASE_1_0.md.
+
 ## 1.0.0-beta.1 — development baseline (24 December 2026)
 
 - 26 December candidate verification: generated original non-musical effects, excluded archived prototype audio from packages, introduced version-local editorial review commands and added four-language JSON save transfer and source-audio checks. All six named tactical checkpoint paths and all four controlled campaign outcomes verified with the current source. Full human campaign and physical-device gates remain open.

@@ -21,6 +21,6 @@ const root=path.resolve(__dirname,'../release-preview/dist');
  await p.locator('#btnPause').click();
  const dlPromise=p.waitForEvent('download');await p.locator('#pausePlaytestReport').click();const dl=await dlPromise;
  const d=JSON.parse(fs.readFileSync(await dl.path(),'utf8'));
- assert.equal(d.version,'1.0.0-beta.1');assert.ok(d.started&&d.samples.length>=1);assert.ok(d.samples.every(s=>s.day===1&&s.viewport[0]===1280));assert.ok(d.samples.some(s=>Number.isFinite(s.geometries)));assert.ok(!('save' in d)&&!('player' in d));assert.equal(d.contextLosses,0);assert.deepEqual(errors,[]);
+ assert.equal(d.version,'1.0.0');assert.ok(d.started&&d.samples.length>=1);assert.ok(d.samples.every(s=>s.day===1&&s.viewport[0]===1280));assert.ok(d.samples.some(s=>Number.isFinite(s.geometries)));assert.ok(!('save' in d)&&!('player' in d));assert.equal(d.contextLosses,0);assert.deepEqual(errors,[]);
  console.log('PASS: real WebGL opening, first story and assignment, opt-out default, optional local JSON report, no save export or page errors.',{samples:d.samples.length,elapsed:d.elapsedSeconds,active:d.playingSeconds});
 }finally{await browser.close()}})().catch(e=>{console.error(e);process.exitCode=1});

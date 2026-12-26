@@ -1,3 +1,5 @@
+**Release note (26 December 2026):** the 1.0.0 web release was authorized by the owner. The generator now prints the 1.0 version and web release date in each language. The following production notes describe its original private beta development.
+
 # MANNA localized press kit
 Development media kit for the 1.0 beta: English, Spanish, Hebrew, Arabic.
 Each page contains a download of the fact sheet, 11 gameplay screenshots with

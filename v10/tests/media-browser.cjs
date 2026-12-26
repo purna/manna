@@ -1,6 +1,6 @@
 const {chromium}=require(process.env.PLAYWRIGHT_PATH||'playwright');
 const path=require('node:path'),fs=require('node:fs'),http=require('node:http'),assert=require('node:assert/strict');
-const root=path.resolve(__dirname,'../release-preview/dist');
+const root=path.resolve(__dirname,process.env.MANNA_PREVIEW_V10==='1'?'../release-preview/dist':'../../dist');
 const mime={'.html':'text/html','.css':'text/css','.js':'text/javascript','.json':'application/json','.jpg':'image/jpeg','.png':'image/png','.svg':'image/svg+xml','.ttf':'font/ttf','.woff2':'font/woff2','.mp3':'audio/mpeg','.wav':'audio/wav','.mp4':'video/mp4','.zip':'application/zip','.webmanifest':'application/manifest+json'};
 const server=http.createServer((req,res)=>{
  const u=new URL(req.url,'http://localhost'),p=path.resolve(root,'.'+decodeURIComponent(u.pathname==='/'?'/index.html':u.pathname));

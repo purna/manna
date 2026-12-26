@@ -32,7 +32,7 @@ const ext=path.resolve(__dirname,'../release-preview/chrome/dist');
     shareLink:(()=>{state.mode='playing';openShare();return document.querySelector('#shareCode').value.slice(0,50)})()
   }));
   console.log('Game:', info); 
-  assert.equal(info.version,'1.0.0-beta.1');assert.equal(info.groundMeshes,9);assert.ok(info.shareLink.startsWith('https://purna.github.io/manna/'));
+  assert.equal(info.version,'1.0.0');assert.equal(info.groundMeshes,9);assert.ok(info.shareLink.startsWith('https://purna.github.io/manna/'));
   const registrations=await page.evaluate(async()=>navigator.serviceWorker? (await navigator.serviceWorker.getRegistrations()).map(r=>(r.active||r.waiting||r.installing)?.scriptURL):[]);
   console.log('Registered workers:',registrations);
   assert.ok(registrations.every(url=>url.endsWith('/launch.js')));

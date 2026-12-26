@@ -1,6 +1,6 @@
 const {chromium}=require(process.env.PLAYWRIGHT_PATH||'playwright');
 const fs=require('fs'),path=require('path'),http=require('http'),assert=require('node:assert/strict');
-const repo=path.resolve(__dirname,'../..'),old=path.join(repo,'dist'),latest=path.join(repo,'v10/release-preview/dist');
+const repo=path.resolve(__dirname,'../..'),old=path.join(repo,'v9/release-preview/dist'),latest=path.join(repo,'dist');
 let root=old;
 const mime={'.js':'application/javascript','.html':'text/html','.css':'text/css','.json':'application/json','.webmanifest':'application/manifest+json','.svg':'image/svg+xml','.woff2':'font/woff2','.woff':'font/woff','.ttf':'font/ttf','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp','.ico':'image/x-icon','.mp3':'audio/mpeg','.gltf':'model/gltf+json','.bin':'application/octet-stream','.xml':'application/xml'};
 (async()=>{
@@ -39,7 +39,7 @@ const mime={'.js':'application/javascript','.html':'text/html','.css':'text/css'
   assert.equal(await page.evaluate(()=>document.querySelector('meta[name=manna-build]').content),prior.build);
   await page.locator('#swReload').click();await page.waitForFunction(build=>document.querySelector('meta[name=manna-build]')?.content!==build,prior.build,{timeout:90000,polling:300});await ready();
   const upgraded=await page.evaluate(async()=>({cache:await caches.keys(),save:readSave()?.data,build:document.querySelector('meta[name=manna-build]').content,app:typeof MannaAccessibility!=='undefined',version:APP_VERSION,settings:JSON.parse(localStorage.getItem('manna-accessibility-v9'))}));
-  console.log('Accepted update',upgraded.build,upgraded.cache);assert.ok(upgraded.app);assert.equal(upgraded.version,"1.0.0-beta.1");assert.equal(upgraded.settings.font,"simple");assert.equal(upgraded.save.day,101);assert.equal(upgraded.save.wood,17);assert.equal(upgraded.save.stone,9);assert.equal(upgraded.save.campWater,42);assert.ok(upgraded.cache.includes('holy-week-test-keep'));assert.ok(!upgraded.cache.includes(prior.cache));
+  console.log('Accepted update',upgraded.build,upgraded.cache);assert.ok(upgraded.app);assert.equal(upgraded.version,"1.0.0");assert.equal(upgraded.settings.font,"simple");assert.equal(upgraded.save.day,101);assert.equal(upgraded.save.wood,17);assert.equal(upgraded.save.stone,9);assert.equal(upgraded.save.campWater,42);assert.ok(upgraded.cache.includes('holy-week-test-keep'));assert.ok(!upgraded.cache.includes(prior.cache));
   const load=await page.evaluate(()=>{loadGame();return {day:state.day,wood:state.wood,stone:state.stone,water:state.campWater,observances:state.observances,mode:state.mode}});
   console.log('Loaded v9 save in v10',load);assert.equal(load.day,101);assert.equal(load.wood,17);assert.deepEqual(load.observances,{});
   const recovery=await page.evaluate(()=>{

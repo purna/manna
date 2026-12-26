@@ -1,6 +1,6 @@
-# MANNA 1.0.0-beta.1 — acceptance checklist
+# MANNA 1.0 — acceptance checklist
 
-Opened 24 December 2026. This is a private development candidate, not a public release. The stable root build remains 0.9.0 (v9). Record new evidence in the table below or in playtest/reports; inherited v9 results are context only.
+Opened 24 December 2026. This began as a private development candidate. Owner authorized publication as 1.0.0 on 26 December at 19:19 UTC; v10 is now the root build source. V9 is retained for rollback. Record new evidence in the table below or in playtest/reports; inherited v9 results are context only.
 
 ## Release gates
 
@@ -15,7 +15,7 @@ Opened 24 December 2026. This is a private development candidate, not a public r
 | B07 Content and language | Independent biblical/timeline/legal review, native-speaker Spanish, Hebrew, Arabic editorial acceptance, accurate labels and references | Current automated inventory passes; independent native/editorial review open |
 | B08 Original soundtrack | 11 original Sound cues plus 11 original non-musical effects installed; legacy audio excluded from builds. Owner approved title theme; manual listening/device QA remains | Implemented; listening QA open |
 | B09 Packaging and launch | Web/PWA, Chrome and Facebook local verification; actual platform validation where applicable, final screenshot/trailer/press material, opt-in feedback | Local package checks passed; platform/launch open |
-| B10 Approval | Owner accepts evidence and explicitly directs promotion/publication | Not approved |
+| B10 Approval | Owner explicitly directs promotion/publication | Approved for web publication on 26 December; open QA gates remain |
 
 ## Manual session sequence
 

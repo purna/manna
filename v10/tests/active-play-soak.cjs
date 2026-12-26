@@ -34,7 +34,7 @@ save();
    return route.fulfill({status:200,contentType:mime,body:fs.readFileSync(f)});
   });
   await page.goto('http://manna.test/game.html?lang=en',{waitUntil:'domcontentloaded',timeout:90000});
-  await page.waitForFunction(()=>typeof R3!=='undefined'&&typeof groundMeshes!=='undefined'&&groundMeshes.length===9&&document.querySelector('#appVersion')?.textContent.includes('beta.1'),{},{timeout:90000,polling:250});
+  await page.waitForFunction(()=>typeof R3!=='undefined'&&typeof groundMeshes!=='undefined'&&groundMeshes.length===9&&document.querySelector('#appVersion')?.textContent.includes('1.0.0'),{},{timeout:90000,polling:250});
   result.renderer=await page.evaluate(()=>{const gl=R3.getContext(),x=gl.getExtension('WEBGL_debug_renderer_info');return x?gl.getParameter(x.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER)});
   result.build=await page.locator('meta[name=manna-build]').getAttribute('content');
   // The campaign advances between DOM actions. A night alarm or morning

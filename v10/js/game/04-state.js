@@ -1,7 +1,7 @@
 /* ------------------------------ state -------------------------------- */
 
 /* Bump APP_VERSION every time a new build ships; it shows bottom-left. */
-const APP_VERSION = '1.0.0-beta.1';
+const APP_VERSION = '1.0.0';
 
 const state = {
   mode:'menu', day:1, hour:5.25, stationIndex:5, visited:new Set(), routeLog:[],

@@ -12,7 +12,10 @@ export default defineConfig({
   }, closeBundle() {
     for (const path of ['assets/audio', 'assets/scripture', 'assets/graphics', 'assets/maps', 'assets/social', 'assets/icons', 'assets/game-models', 'fonts', 'css', 'js/game', 'js/lore', 'js/i18n.js', 'locales', 'js/tribes.json', 'js/iso-core.js', 'js/siege.js', 'js/weekly.js', 'js/location-map.js', 'js/location-map.json', 'js/terrain-scene.js', 'js/location-terrain-scenes.js', 'js/locations-route.js', 'js/journey-geography.js', 'js/electricBorder.js', 'city-gate', 'plugins/howler.min.js', 'plugins/stats.module.js', 'plugins/three.min.js', 'plugins/GLTFLoader-r128.js', 'plugins/chart.umd.js', 'plugins/localforage.min.js', 'plugins/gsap.min.js', 'favicon.ico', 'favicon.svg', 'apple-touch-icon.png', 'og-card.png', 'manifest.webmanifest', 'manifest-en.webmanifest', 'manifest-es.webmanifest', 'manifest-he.webmanifest', 'manifest-ar.webmanifest', 'share-portrait.html', 'share-portrait-es.html', 'share-portrait-he.html', 'share-portrait-ar.html', 'robots.txt', 'sitemap.xml', 'sw.js']) {
       mkdirSync('dist/' + path.substring(0, path.lastIndexOf('/') + 1), { recursive: true });
-      cpSync(path, 'dist/' + path, { recursive: true });
+      // Legacy prototype files are retained in source for comparison only.
+      // The v10 release bundles only original game music and effects.
+      const archivedAudio=/assets\/audio\/(?:music\/(?:menu|desert)\.mp3|sfx\/[^/]+\.(?:mp3|wav))$/;
+      cpSync(path, 'dist/' + path, { recursive: true, filter: source => !archivedAudio.test('/'+source.replaceAll('\\','/')) });
     }
     // Classic scripts are copied as-is. Give the page and worker one revision
     // so a cache-first worker cannot pair a fresh page with older scripts.

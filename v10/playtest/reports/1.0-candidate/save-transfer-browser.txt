@@ -1,0 +1,5 @@
+en actual export download, invalid import preserves both slots, valid JSON import restores and saves
+es actual export download, invalid import preserves both slots, valid JSON import restores and saves
+he actual export download, invalid import preserves both slots, valid JSON import restores and saves
+ar actual export download, invalid import preserves both slots, valid JSON import restores and saves
+Four locales; synthetic test profile, renderer suppressed; no user saves accessed.

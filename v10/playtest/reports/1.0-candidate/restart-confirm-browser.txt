@@ -1,0 +1,1 @@
+New Journey: 48 responsive confirmations, default Cancel focus, Escape and Cancel preserve save and backup exactly; explicit Confirm resets isolated journey.

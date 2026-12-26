@@ -3,8 +3,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
-const version=JSON.parse(fs.readFileSync(path.join(root,'scripts/game-version.json'),'utf8')).version;
-const base=path.join(root,version),html=fs.readFileSync(path.join(root,'examples/text-qa.html'),'utf8');
+const betaReview=process.argv.includes('--preview-v10');
+const version=betaReview?'v10':JSON.parse(fs.readFileSync(path.join(root,'scripts/game-version.json'),'utf8')).version;
+const reviewDir=betaReview?path.join(root,'v10/playtest/review'):path.join(root,'examples');
+const base=path.join(root,version),html=fs.readFileSync(path.join(reviewDir,'text-qa.html'),'utf8');
 const match=html.match(/<script id="text-data" type="application\/json">([\s\S]*?)<\/script>/);
 assert.ok(match,'embedded JSON');assert.ok(!match[1].includes('<'),'HTML-significant characters escaped');
 const data=JSON.parse(match[1]);assert.equal(data.version,version);
@@ -40,7 +42,7 @@ console.log('Text QA inventory validated:',rows.length,'stable unique entries, e
 
 // Independent Hebrew RTL inventory: preserve the source identity and show
 // missing values honestly until the corresponding translation exists.
-const heHtml=fs.readFileSync(path.join(root,'examples/text-qa-he.html'),'utf8');
+const heHtml=fs.readFileSync(path.join(reviewDir,'text-qa-he.html'),'utf8');
 assert.match(heHtml,/<html lang="he" dir="rtl">/);
 assert.match(heHtml,/manna-text-qa-he-review-v1/);
 assert.match(html,/href="text-qa-he.html"/);
@@ -70,7 +72,7 @@ console.log('Hebrew QA inventory validated:',he.rows.length,'stable source IDs,'
 {
 // Independent Arabic RTL inventory: preserve the source identity and show
 // missing values honestly until the corresponding translation exists.
-const arHtml=fs.readFileSync(path.join(root,'examples/text-qa-ar.html'),'utf8');
+const arHtml=fs.readFileSync(path.join(reviewDir,'text-qa-ar.html'),'utf8');
 assert.match(arHtml,/<html lang="ar" dir="rtl">/);
 assert.match(arHtml,/manna-text-qa-ar-review-v1/);
 assert.match(html,/href="text-qa-ar.html"/);

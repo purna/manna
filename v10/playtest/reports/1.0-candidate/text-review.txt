@@ -1,0 +1,6 @@
+Hebrew text QA: 8489 recorded values; 8421 with Hebrew script; 613 Scripture fields; 75 Hebrew catalogue files.
+Arabic text QA: 8489 recorded values; 8420 with Arabic script; 613 Scripture fields; 75 Arabic catalogue files.
+Text QA: 13127 rows; 613 Scripture excerpts; 155 catalogue files; 54 source files; 0 scan errors.
+Text QA inventory validated: 13127 stable unique entries, every active locale and annual event string matched, all 613 English/Spanish law excerpt fields, no source scan errors.
+Hebrew QA inventory validated: 13127 stable source IDs, 8489 recorded values, 613 Hebrew excerpts, explicit missing states and an independent review schema.
+Arabic QA inventory validated: 13127 stable source IDs, 8489 recorded values, 613 Arabic excerpts, explicit missing states and an independent review schema.

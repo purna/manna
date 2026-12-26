@@ -36,7 +36,7 @@ const MannaAudioCore=(()=>{
   function create({makeAudio,readState,readHidden,readNarrating,clock=()=>performance.now(),setTimer=setTimeout,clearTimer=clearTimeout,notify=()=>{}}){
     let prefs=normalize(null),unlocked=false,lastCue=null,stinger=null;
     const tracks=new Map(),effects=new Set(),lastEffect=new Map();
-    const paths={...Object.fromEntries(Object.entries(musicPaths).map(([key,id])=>[key,'assets/audio/music/'+id+'.mp3'])),wind:'assets/audio/sfx/desert-wind.mp3'};
+    const paths={...Object.fromEntries(Object.entries(musicPaths).map(([key,id])=>[key,'assets/audio/music/'+id+'.mp3'])),wind:'assets/audio/sfx/original/desert-wind.wav'};
     const sprites={water:[2.34,.90],coins:[.36,1.2]};
     function track(name){
       if(tracks.has(name))return tracks.get(name);

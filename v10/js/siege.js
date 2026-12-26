@@ -665,7 +665,9 @@ function startCollapse(b,e,now,key){const big=b.t=="tower"||b.t=="palace",g=e.g;
  if(big){slowT=1.3;focusOn(g.position.x,g.position.z,3)}else if(b.t=="wall"&&!G.sim.br){G.sim.br=1;focusOn(g.position.x,g.position.z,2.4);say(t("🧱 Wall breached!"))}}
 /* instanced soldiers */
 const MAXS=2800,dum=new THREE.Object3D(),cl=new THREE.Color();dum.rotation.order='YXZ';
-const mkI=(geo,sh)=>{const m=new THREE.InstancedMesh(geo,new THREE.MeshStandardMaterial({color:0xffffff,roughness:.9,flatShading:true}),MAXS);m.castShadow=!!sh;m.count=0;m.frustumCulled=false;m.setColorAt(0,cl.setHex(0xffffff));SC.add(m);return m};
+// Three r128 allocates instanceColor lazily from the current count.
+// Allocate at full capacity before hiding the unused instances.
+const mkI=(geo,sh)=>{const m=new THREE.InstancedMesh(geo,new THREE.MeshStandardMaterial({color:0xffffff,roughness:.9,flatShading:true}),MAXS);m.castShadow=!!sh;m.frustumCulled=false;m.setColorAt(0,cl.setHex(0xffffff));m.count=0;SC.add(m);return m};
 const iBody=mkI(gB,1),iHead=mkI(gS,0),iSh=mkI(gB,1),iTip=mkI(gCone,0),iShd=mkI(gC,0),IM=[iBody,iHead,iSh,iTip,iShd];let ni=0;
 const shade=(c,f)=>(Math.min(255,(c>>16&255)*f)<<16)|(Math.min(255,(c>>8&255)*f)<<8)|Math.min(255,(c&255)*f)|0;
 let previewCapture=null;

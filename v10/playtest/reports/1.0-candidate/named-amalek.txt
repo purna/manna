@@ -1,0 +1,2 @@
+PASS amalek 12 engine result victory 17s 89 frames single settlement
+1 named encounters completed through actual campaign entry/muster/tactical/result/replay/settlement paths.

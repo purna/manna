@@ -5,20 +5,20 @@ export class AudioManager {
     // Assuming Howler.js is loaded from the CDN and `Howl` is globally available.
     this.lastPlayed = {};
     this.sounds = {
-      wind: new Howl({ src: ['assets/audio/sfx/desert-wind.mp3'], loop: true, volume: 0.65 }),
-      water: new Howl({ src: ['assets/audio/sfx/water.mp3'], sprite: { effect: [2340, 900] }, volume: 0.8 }),
-      pickup: new Howl({ src: ['assets/audio/sfx/pickup.wav'], volume: config.audio.sfxVolume }),
-      buy: new Howl({ src: ['assets/audio/sfx/coins.mp3'], sprite: { effect: [360, 1200] }, volume: config.audio.sfxVolume * 0.9 }),
-      sell: new Howl({ src: ['assets/audio/sfx/coins.mp3'], sprite: { effect: [360, 1200] }, volume: config.audio.sfxVolume }),
-      sellAll: new Howl({ src: ['assets/audio/sfx/coins.mp3'], sprite: { effect: [360, 1800] }, volume: config.audio.sfxVolume }),
-      dayEnd: new Howl({ src: ['assets/audio/sfx/day_end.wav'], volume: config.audio.sfxVolume * 1.2 }),
-      gameOver: new Howl({ src: ['assets/audio/sfx/game_over.wav'], volume: config.audio.sfxVolume * 1.2 }),
-      hurt: new Howl({ src: ['assets/audio/sfx/hurt.wav'], volume: config.audio.sfxVolume }),
-      click: new Howl({ src: ['assets/audio/sfx/click.wav'], volume: config.audio.sfxVolume * 0.8 }),
-      pause: new Howl({ src: ['assets/audio/sfx/pause.wav'], volume: config.audio.sfxVolume * 0.9 }),
+      wind: new Howl({ src: ['assets/audio/sfx/original/desert-wind.wav'], loop: true, volume: 0.65 }),
+      water: new Howl({ src: ['assets/audio/sfx/original/water.wav'], sprite: { effect: [2340, 900] }, volume: 0.8 }),
+      pickup: new Howl({ src: ['assets/audio/sfx/original/pickup.wav'], volume: config.audio.sfxVolume }),
+      buy: new Howl({ src: ['assets/audio/sfx/original/coins.wav'], sprite: { effect: [360, 1200] }, volume: config.audio.sfxVolume * 0.9 }),
+      sell: new Howl({ src: ['assets/audio/sfx/original/coins.wav'], sprite: { effect: [360, 1200] }, volume: config.audio.sfxVolume }),
+      sellAll: new Howl({ src: ['assets/audio/sfx/original/coins.wav'], sprite: { effect: [360, 1800] }, volume: config.audio.sfxVolume }),
+      dayEnd: new Howl({ src: ['assets/audio/sfx/original/day_end.wav'], volume: config.audio.sfxVolume * 1.2 }),
+      gameOver: new Howl({ src: ['assets/audio/sfx/original/game_over.wav'], volume: config.audio.sfxVolume * 1.2 }),
+      hurt: new Howl({ src: ['assets/audio/sfx/original/hurt.wav'], volume: config.audio.sfxVolume }),
+      click: new Howl({ src: ['assets/audio/sfx/original/click.wav'], volume: config.audio.sfxVolume * 0.8 }),
+      pause: new Howl({ src: ['assets/audio/sfx/original/pause.wav'], volume: config.audio.sfxVolume * 0.9 }),
       // Music
-      menuMusic: new Howl({ src: ['assets/audio/music/menu.mp3'], loop: true, volume: 0 }),
-      gameMusic: new Howl({ src: ['assets/audio/music/desert.mp3'], loop: true, volume: 0 }),
+      menuMusic: new Howl({ src: ['assets/audio/music/manna-theme.mp3'], loop: true, volume: 0 }),
+      gameMusic: new Howl({ src: ['assets/audio/music/desert-day.mp3'], loop: true, volume: 0 }),
     };
   }
 

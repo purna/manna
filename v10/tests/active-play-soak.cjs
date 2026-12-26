@@ -24,6 +24,7 @@ save();
   const ctx=await browser.newContext({viewport:{width:1280,height:800},deviceScaleFactor:1,serviceWorkers:'block'});
   const page=await ctx.newPage();
   page.on('pageerror',err=>{result.errors.push(String(err));save()});
+  page.on('console',m=>{if(/GL_INVALID_OPERATION|WebGL: too many errors|Vertex buffer is not big enough|CONTEXT_LOST_WEBGL/i.test(m.text())&&result.errors.length<100){result.errors.push(m.text());save()}});
   page.on('crash',()=>{result.errors.push('Renderer crashed');save()});
   await page.route('**/*',async route=>{
    const url=new URL(route.request().url());if(url.hostname!=='manna.test')return route.abort();
@@ -36,19 +37,34 @@ save();
   await page.waitForFunction(()=>typeof R3!=='undefined'&&typeof groundMeshes!=='undefined'&&groundMeshes.length===9&&document.querySelector('#appVersion')?.textContent.includes('beta.1'),{},{timeout:90000,polling:250});
   result.renderer=await page.evaluate(()=>{const gl=R3.getContext(),x=gl.getExtension('WEBGL_debug_renderer_info');return x?gl.getParameter(x.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER)});
   result.build=await page.locator('meta[name=manna-build]').getAttribute('content');
-  const click=async(sel,description)=>{const loc=page.locator(sel).first();if(await loc.isVisible()&&await loc.isEnabled()){await loc.click({timeout:5000});log(description||sel);return true}return false};
+  // The campaign advances between DOM actions. A night alarm or morning
+  // muster can legitimately make the HUD inert while Playwright is clicking.
+  // Yield only on a real state/modal transition; never force-click through it.
+  const phase=()=>page.evaluate(()=>({mode:state.mode,modal:typeof MannaAccessibility==='undefined'?null:MannaAccessibility.active()}));
+  const click=async(sel,description)=>{
+    const before=await phase(),loc=page.locator(sel).first();
+    if(!await loc.isVisible()||!await loc.isEnabled()||!await loc.evaluate(e=>!e.closest('[inert]')).catch(()=>false))return false;
+    try{await loc.click({timeout:5000});log(description||sel);return true}
+    catch(err){
+      const after=await phase();
+      if(err.name==='TimeoutError'&&(after.mode!==before.mode||after.modal!==before.modal)){
+        log('UI action superseded by campaign transition',{selector:sel,before,after});return false;
+      }
+      throw err;
+    }
+  };
   await click('#menuBegin','Begin new campaign');
   const start=Date.now();result.runStarted=new Date(start).toISOString();result.status='running';save();
   let nextSample=0,nextMove=5,nextMap=30,lastMode='',lastModeChange=Date.now(),playingSeconds=0,prev=Date.now(),lastAssignmentDay=-1;
   while((Date.now()-start)/1000<duration){
     const elapsed=(Date.now()-start)/1000;
-    const current=await page.evaluate(()=>({mode:state.mode,day:state.day,hour:state.hour,story:state.story?.pendingId,faith:state.faith,health:state.health,hunger:state.hunger,hydration:state.hydration,food:state.manna,water:state.campWater,position:{x:state.player.x,y:state.player.y},fps:perfFpsShown,quality:perfActive?'high-performance':'full',geometries:R3.info.memory.geometries,textures:R3.info.memory.textures,triangles:R3.info.render.triangles,heapMB:performance.memory?Math.round(performance.memory.usedJSHeapSize/1048576):null,contextLost:R3.getContext().isContextLost()}));
+    const current=await page.evaluate(()=>({mode:state.mode,modal:typeof MannaAccessibility==='undefined'?null:MannaAccessibility.active(),day:state.day,hour:state.hour,story:state.story?.pendingId,faith:state.faith,health:state.health,hunger:state.hunger,hydration:state.hydration,food:state.manna,water:state.campWater,position:{x:state.player.x,y:state.player.y},fps:perfFpsShown,quality:perfActive?'high-performance':'full',geometries:R3.info.memory.geometries,textures:R3.info.memory.textures,triangles:R3.info.render.triangles,heapMB:performance.memory?Math.round(performance.memory.usedJSHeapSize/1048576):null,contextLost:R3.getContext().isContextLost()}));
     const now=Date.now();if(lastMode==='playing')playingSeconds+=(now-prev)/1000;prev=now;
     if(current.mode!==lastMode){lastMode=current.mode;lastModeChange=now;log('Entered '+current.mode,{day:current.day,hour:current.hour})}
     if(current.contextLost)throw Error('WebGL context lost.');
     if(result.errors.length)throw Error('Page errors; inspect report.');
     if(elapsed>=nextSample){result.samples.push({...current,elapsedSeconds:Math.round(elapsed),playingSeconds:Math.round(playingSeconds)});save();nextSample+=30}
-    if(current.mode==='end'){result.status='campaign-ended';result.ending=current;break}
+    if(current.mode==='end'){result.status='campaign-ended';result.ending=current;result.finished=new Date().toISOString();break}
     if(current.mode==='playing'){
       if(await click('#tutorialSkip','Dismiss onboarding after opening campaign')){}
       if(await click('#raidIndicator','Open detected night-raid council')){}
@@ -69,7 +85,12 @@ save();
       else if(await click('#siegeOverlay [data-a="launch"]','Sound horn')){}
       else {const resume=page.locator('#siegeOverlay [data-a="pause"]').filter({hasText:'Resume'}).first();if(await resume.isVisible())await resume.click({timeout:5000})}
     }else if(current.mode==='report'){await click('#reportContinue','Continue monthly report')}
-    if(current.mode!=='playing'&&now-lastModeChange>120000)throw Error('Unresolved UI mode '+current.mode+' for 120 seconds; manual action needed.');
+    else if(current.mode==='gate'){
+      // A representative load/scroll test, not a legal-correctness assessment.
+      if(await click('#gateActions button.cgw-btn-gold:not(:disabled):visible','Proceed with hearing')){}
+      else await click('#cityGateRoot .cgw-opt:not(:disabled):visible','Choose a hearing response');
+    }
+    if((current.mode!=='playing'||current.modal)&&now-lastModeChange>120000)throw Error('Unresolved UI mode '+current.mode+' for 120 seconds; manual action needed.');
     await page.waitForTimeout(900);
   }
   result.playingSeconds=Math.round(playingSeconds);

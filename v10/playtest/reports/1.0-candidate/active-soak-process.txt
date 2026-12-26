@@ -1,0 +1,48 @@
+2026-12-26T00:18:56.058Z pw:browser <launching> /Users/nigelmorris/Library/Caches/ms-playwright/chromium_headless_shell-1260/chrome-headless-shell-mac-arm64/chrome-headless-shell --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable-breakpad --disable-component-extensions-with-background-pages --disable-component-update --no-default-browser-check --disable-default-apps --disable-dev-shm-usage --disable-edgeupdater --disable-extensions --disable-features=AvoidUnnecessaryBeforeUnloadCheckSync,DestroyProfileOnBrowserClose,HttpsUpgrades,HttpsFirstBalancedModeAutoEnable,LensOverlay,MediaRouter,PaintHolding,SuppressFullscreenFromUnfocusedView,ThirdPartyStoragePartitioning,AvoidCorsURLLoaderRestartOnRedirect,TcpPortRandomizationWin,OptimizationHints,NetworkTimeServiceQuerying,AimEnabled,PreconnectToSearch,msForceBrowserSignIn,msEdgeUpdateLaunchServicesPreferredVersion --enable-features=CDPScreenshotNewSurface,SkipListAccountsWithoutGaiaCookies --allow-pre-commit-input --disable-hang-monitor --disable-ipc-flooding-protection --disable-popup-blocking --disable-prompt-on-repost --disable-renderer-backgrounding --disable-updater-scheduler --force-color-profile=srgb --metrics-recording-only --optimization-guide-performance-class=8 --no-first-run --password-store=basic --use-mock-keychain --no-service-autorun --disable-search-engine-choice-screen --unsafely-disable-devtools-self-xss-warnings --enable-unsafe-swiftshader --edge-skip-compat-layer-relaunch --disable-stack-profiler --disable-infobars --disable-sync --do-not-de-elevate --headless --hide-scrollbars --mute-audio --blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4 --no-sandbox --use-angle=metal --mute-audio --no-sandbox --user-data-dir=/var/folders/29/_j3ptm_11pjb8s_31n5jjdgc0000gn/T/playwright_chromiumdev_profile-O4ofkj --remote-debugging-pipe --no-startup-window
+2026-12-26T00:18:56.065Z pw:browser <launched> pid=85168
+2026-12-26T00:18:57.342Z pw:browser [pid=85168][err] [1226/001857.342173:INFO:CONSOLE:69] "MANNA isometric v1.0.0-beta.1", source: http://manna.test/js/game/18-loop.js?v=705d856eb5c7 (69)
+2026-12-26T00:19:01.265Z pw:browser [pid=85168][err] [1226/001901.264436:ERROR:sandbox/mac/system_services.cc:31] SetApplicationIsDaemon: Error Domain=NSOSStatusErrorDomain Code=-50 "paramErr: error in user parameter list" (-50)
+2026-12-26T00:24:38.365Z pw:browser [pid=85168] <gracefully close start>
+2026-12-26T00:24:38.457Z pw:browser [pid=85168] <process did exit: exitCode=0, signal=null>
+2026-12-26T00:24:38.458Z pw:browser [pid=85168] starting temporary directories cleanup
+2026-12-26T00:24:38.469Z pw:browser [pid=85168] finished temporary directories cleanup
+2026-12-26T00:24:38.470Z pw:browser [pid=85168] <gracefully close end>
+locator.click: Timeout 5000ms exceeded.
+Call log:
+  - waiting for locator('#btnMap').first()
+    - locator resolved to <button id="btnMap" class="icon-btn" title="Wilderness Map (M)" aria-label="Wilderness map" data-i18n-aria="Wilderness map" data-i18n-title="Wilderness Map (M)">…</button>
+  - attempting click action
+    2 × waiting for element to be visible, enabled and stable
+      - element is inert
+    - retrying click action
+    - waiting 20ms
+    2 × waiting for element to be visible, enabled and stable
+      - element is inert
+    - retrying click action
+      - waiting 100ms
+    8 × waiting for element to be visible, enabled and stable
+      - element is inert
+    - retrying click action
+      - waiting 500ms
+
+    at click (/Users/nigelmorris/Projects/__Mana/v10/tests/active-play-soak.cjs:39:135)
+    at async /Users/nigelmorris/Projects/__Mana/v10/tests/active-play-soak.cjs:55:52 {
+  log: [
+    "  - waiting for locator('#btnMap').first()",
+    '    - locator resolved to <button id="btnMap" class="icon-btn" title="Wilderness Map (M)" aria-label="Wilderness map" data-i18n-aria="Wilderness map" data-i18n-title="Wilderness Map (M)">…</button>',
+    '  - attempting click action',
+    '    2 × waiting for element to be visible, enabled and stable',
+    '      - element is inert',
+    '    - retrying click action',
+    '    - waiting 20ms',
+    '    2 × waiting for element to be visible, enabled and stable',
+    '      - element is inert',
+    '    - retrying click action',
+    '      - waiting 100ms',
+    '    8 × waiting for element to be visible, enabled and stable',
+    '      - element is inert',
+    '    - retrying click action',
+    '      - waiting 500ms'
+  ],
+  name: 'TimeoutError'
+}

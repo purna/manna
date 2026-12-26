@@ -2,6 +2,8 @@
 
 ## 1.0.0-beta.1 — development baseline (24 December 2026)
 
+- 26 December candidate verification: generated original non-musical effects, excluded archived prototype audio from packages, introduced version-local editorial review commands and added four-language JSON save transfer and source-audio checks. All six named tactical checkpoint paths and all four controlled campaign outcomes verified with the current source. Full human campaign and physical-device gates remain open.
+
 - Added eleven original Sound-generated cues, seven contextual loops and four resolved-event stingers; original masters preserved. Added eight 30-second scored promo videos (four languages × two orientations), localized transcripts and cinematic press packs with both video formats. No deployment.
 
 - Fixed accumulated scene resource allocations; cached geometry stays shared, detached fire and smoke are cleaned up. Reused Three.js r128 for glTF loading and fixed the legacy Court container query.

@@ -20,3 +20,5 @@ See [SOUNDTRACK_PRODUCTION.md](SOUNDTRACK_PRODUCTION.md) for the 11-cue Sound pl
 - Native browser Audio elements successfully played every one of the 11 local music files. A separate isolated game-shell test with rendering suppressed verified real native playback selection for all seven loops, the victory stinger and master mute. No user save or full campaign was tested.
 - Offline cache includes all 11 playable music tracks; it excludes press ZIPs and promotional videos.
 - Reproduce: `PLAYWRIGHT_PATH=/Users/nigelmorris/node_modules/playwright node v10/tests/media-browser.cjs` from the project root after `npm run build:beta`. Physical-device listening and manual campaign acceptance remain pending.
+
+26 December: original deterministic non-musical effects replaced the active unverified prototype and previously attributed effects, including seamless wind and water/coin timing-compatible sprites. Existing source files are preserved but filtered from v10 distribution; final listening remains outstanding.

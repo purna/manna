@@ -9,7 +9,10 @@ import {parse} from 'acorn';
 function ancestor(node,visitors,parents=[]){if(!node||typeof node.type!=='string')return;const chain=[...parents,node];for(const value of Object.values(node)){if(Array.isArray(value))value.forEach(v=>ancestor(v,visitors,chain));else if(value&&typeof value==='object'&&value.type)ancestor(value,visitors,chain);}visitors[node.type]?.(node,chain);}
 
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
-const version=JSON.parse(fs.readFileSync(path.join(root,'scripts/game-version.json'),'utf8')).version;
+const betaReview=process.argv.includes('--preview-v10');
+const version=betaReview?'v10':JSON.parse(fs.readFileSync(path.join(root,'scripts/game-version.json'),'utf8')).version;
+const reviewDir=betaReview?path.join(root,'v10/playtest/review'):path.join(root,'examples');
+fs.mkdirSync(reviewDir,{recursive:true});
 const game=path.join(root,version),read=p=>fs.readFileSync(path.join(game,p),'utf8'),json=p=>JSON.parse(read(p));
 const APP_VERSION=read('js/game/04-state.js').match(/const APP_VERSION = '([^']+)'/)[1];
 const c=vm.createContext({console,window:null,fetch:async p=>({ok:true,json:async()=>json(p.split('?')[0])})});c.window=c;
@@ -188,5 +191,5 @@ const promptCounts={};for(const card of cards){const k=card.prompt?.en?.trim().r
 const payload={version,appVersion:APP_VERSION,calendar,cards,copy:[...inventory.values()],sample,promptCounts,meta:{source:`Actual ${version} source and locale content; controlled mixed seed 123456; controlled battle outcomes are not manual combat playtests.`,variantCount:cards.filter(x=>x.group==='Judgements').length,templateCount:gen.templates.length,storyCount:story.length,actualPetitions:result.petitions,actualDays:result.day,controlledBattles:result.controlledBattleOutcomes,playthroughSeed:123456}};
 const template=fs.readFileSync(path.join(root,'scripts/dialogue-review-template.html'),'utf8');
 const safe=JSON.stringify(payload).replace(/</g,'\\u003c').replace(/\u2028/g,'\\u2028').replace(/\u2029/g,'\\u2029');
-fs.writeFileSync(path.join(root,'examples/dialogue-review.html'),template.replace('/*__MANNA_DIALOGUE_DATA__*/',()=>safe));
+fs.writeFileSync(path.join(reviewDir,'dialogue-review.html'),template.replace('/*__MANNA_DIALOGUE_DATA__*/',()=>safe));
 console.log('Wrote dialogue review:',cards.length,'structured cards;',inventory.size,'source-copy entries;',sample.length,'timeline records.');

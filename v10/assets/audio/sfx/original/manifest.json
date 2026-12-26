@@ -1,0 +1,94 @@
+{
+  "format": "PCM mono WAV",
+  "generator": "scripts/generate-original-effects.py",
+  "files": [
+    {
+      "file": "click.wav",
+      "durationSeconds": 0.075,
+      "sampleRate": 32000,
+      "peak": 0.39,
+      "sha256": "e3d27c7b142b49f72507a892984c0706b95383af01db1aca9475ed589e30135c",
+      "provenance": "Original deterministic synthesized non-musical effect; no sampled material"
+    },
+    {
+      "file": "pickup.wav",
+      "durationSeconds": 0.22,
+      "sampleRate": 32000,
+      "peak": 0.48,
+      "sha256": "520d173d27289b13dbf3d872dee9dbea931043634bb4690b4fdc39124a477aec",
+      "provenance": "Original deterministic synthesized non-musical effect; no sampled material"
+    },
+    {
+      "file": "hurt.wav",
+      "durationSeconds": 0.36,
+      "sampleRate": 32000,
+      "peak": 0.48,
+      "sha256": "fec62b455947cf3de9b26ac93ed970bd322faaafef13a06b903cef062a5d418f",
+      "provenance": "Original deterministic synthesized non-musical effect; no sampled material"
+    },
+    {
+      "file": "pause.wav",
+      "durationSeconds": 0.22,
+      "sampleRate": 32000,
+      "peak": 0.34,
+      "sha256": "7a1feeb836694ee7a81d6f3ab35565e36fc52a10d27346164c8e4f595082c7b6",
+      "provenance": "Original deterministic synthesized non-musical effect; no sampled material"
+    },
+    {
+      "file": "day_end.wav",
+      "durationSeconds": 0.67,
+      "sampleRate": 32000,
+      "peak": 0.4,
+      "sha256": "256ce478165644e151e98c490e6ed770c7d1834b5590266c0d7d3ae1f748ce82",
+      "provenance": "Original deterministic synthesized non-musical effect; no sampled material"
+    },
+    {
+      "file": "game_over.wav",
+      "durationSeconds": 0.9,
+      "sampleRate": 32000,
+      "peak": 0.38,
+      "sha256": "1383e275d38e80f2c01f92f631d2b936fa7740dc42b49cf5d87fb41341d96e83",
+      "provenance": "Original deterministic synthesized non-musical effect; no sampled material"
+    },
+    {
+      "file": "sell.wav",
+      "durationSeconds": 0.25,
+      "sampleRate": 32000,
+      "peak": 0.43,
+      "sha256": "374bc0683c2e5ec15593f63b837385551792f3ee0552f2540178c0bff2f97caa",
+      "provenance": "Original deterministic synthesized non-musical effect; no sampled material"
+    },
+    {
+      "file": "sell_all.wav",
+      "durationSeconds": 0.55,
+      "sampleRate": 32000,
+      "peak": 0.47,
+      "sha256": "b70a00c17523193e1e41eb44d2bcb616cd6ade469bc89cc453399720b339a087",
+      "provenance": "Original deterministic synthesized non-musical effect; no sampled material"
+    },
+    {
+      "file": "coins.wav",
+      "durationSeconds": 2.16,
+      "sampleRate": 32000,
+      "peak": 0.49,
+      "sha256": "09b7aa31ba71c248db93216c78b69603ef1b0874a5873c3f235a5d9c14758250",
+      "provenance": "Original deterministic synthesized non-musical effect; no sampled material"
+    },
+    {
+      "file": "water.wav",
+      "durationSeconds": 3.24,
+      "sampleRate": 32000,
+      "peak": 0.5,
+      "sha256": "9c4f0cdc818a55dd59f0efbcf1db5a8da4ea096eaa7aa16c635c36826faeba29",
+      "provenance": "Original deterministic synthesized non-musical effect; no sampled material"
+    },
+    {
+      "file": "desert-wind.wav",
+      "durationSeconds": 32.0,
+      "sampleRate": 32000,
+      "peak": 0.42,
+      "sha256": "f8455a7d56676557d2a2ff38caaea1bbb1b579b486914fcee18fb6247c9f259a",
+      "provenance": "Original deterministic synthesized non-musical effect; no sampled material"
+    }
+  ]
+}

@@ -7,7 +7,10 @@ import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 import {parse} from 'acorn';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
-const version=JSON.parse(fs.readFileSync(path.join(root,'scripts/game-version.json'),'utf8')).version;
+const betaReview=process.argv.includes('--preview-v10');
+const version=betaReview?'v10':JSON.parse(fs.readFileSync(path.join(root,'scripts/game-version.json'),'utf8')).version;
+const reviewDir=betaReview?path.join(root,'v10/playtest/review'):path.join(root,'examples');
+fs.mkdirSync(reviewDir,{recursive:true});
 const game=path.join(root,version),read=f=>fs.readFileSync(path.join(game,f),'utf8'),json=f=>JSON.parse(read(f));
 const exists=f=>fs.existsSync(path.join(game,f));
 const walkDir=f=>!exists(f)?[]:fs.readdirSync(path.join(game,f),{withFileTypes:true}).sort((a,b)=>a.name.localeCompare(b.name)).flatMap(d=>d.isDirectory()?walkDir(f+'/'+d.name):[f+'/'+d.name]);
@@ -252,7 +255,7 @@ const ordered=[...rows.values()].map(r=>{
 const payload={version,generated:new Date().toISOString(),rows:ordered,coverage:{catalogueFiles:[...new Set(catalogueFiles)].sort(),sourceFiles:[...new Set(sourceFiles)].sort(),scanErrors,lawExcerpts:lawIds.size,method:'Bilingual catalogue leaves, canonical data and curated literal/markup candidates from the runtime. Includes annual story and legacy copies. Dynamic combinations are represented by templates; the dialogue reviewer covers rendered structural case variants. Technical literals may be present; computed values, image text and every possible interpolated name are not exhaustively enumerated. Source references are candidates, not proof of verification.'}};
 const template=fs.readFileSync(path.join(root,'scripts/text-qa-template.html'),'utf8');
 const safe=JSON.stringify(payload).replace(/</g,'\\u003c').replace(/\u2028/g,'\\u2028').replace(/\u2029/g,'\\u2029');
-fs.writeFileSync(path.join(root,'examples/text-qa.html'),template.replace('/*__MANNA_TEXT_QA__*/',()=>safe));
+fs.writeFileSync(path.join(reviewDir,'text-qa.html'),template.replace('/*__MANNA_TEXT_QA__*/',()=>safe));
 // Separate RTL Hebrew review, retaining the English/Spanish inventory and IDs.
  // Hebrew source absence must never be disguised by English runtime fallback.
 const heFiles=walkDir('locales/he').filter(f=>f.endsWith('.json'));
@@ -306,7 +309,7 @@ const heRows=ordered.map(r=>{
 const hePayload={...payload,rows:heRows,coverage:{...payload.coverage,catalogueFiles:[...new Set([...payload.coverage.catalogueFiles,...heFiles,...heEvents])].sort(),heFiles:heFiles.length+heEvents.length,heRecorded:heRows.filter(r=>r.he).length,heScript:heRows.filter(r=>r.he&&/\p{Script=Hebrew}/u.test(r.he)).length,heActive:heRows.filter(r=>r.kind==='Active locale').length,heActiveRecorded:heRows.filter(r=>r.kind==='Active locale'&&r.he).length,heExcerpts:heRows.filter(r=>r.kind==='Scripture excerpt'&&r.he).length}};
 const heTemplate=fs.readFileSync(path.join(root,'scripts/text-qa-he-template.html'),'utf8');
 const heSafe=JSON.stringify(hePayload).replace(/</g,'\\u003c').replace(/\u2028/g,'\\u2028').replace(/\u2029/g,'\\u2029');
-fs.writeFileSync(path.join(root,'examples/text-qa-he.html'),heTemplate.replace('/*__MANNA_TEXT_QA__*/',()=>heSafe));
+fs.writeFileSync(path.join(reviewDir,'text-qa-he.html'),heTemplate.replace('/*__MANNA_TEXT_QA__*/',()=>heSafe));
 console.log('Hebrew text QA:',hePayload.coverage.heRecorded,'recorded values;',hePayload.coverage.heScript,'with Hebrew script;',hePayload.coverage.heExcerpts,'Scripture fields;',hePayload.coverage.heFiles,'Hebrew catalogue files.');
 
 {
@@ -358,7 +361,7 @@ const arRows=ordered.map(r=>{
 const arPayload={...payload,rows:arRows,coverage:{...payload.coverage,catalogueFiles:[...new Set([...payload.coverage.catalogueFiles,...arFiles,...arEvents])].sort(),arFiles:arFiles.length+arEvents.length,arRecorded:arRows.filter(r=>r.ar).length,arScript:arRows.filter(r=>r.ar&&/\p{Script=Arabic}/u.test(r.ar)).length,arActive:arRows.filter(r=>r.kind==='Active locale').length,arActiveRecorded:arRows.filter(r=>r.kind==='Active locale'&&r.ar).length,arExcerpts:arRows.filter(r=>r.kind==='Scripture excerpt'&&r.ar).length}};
 const arTemplate=fs.readFileSync(path.join(root,'scripts/text-qa-ar-template.html'),'utf8');
 const arSafe=JSON.stringify(arPayload).replace(/</g,'\\u003c').replace(/\u2028/g,'\\u2028').replace(/\u2029/g,'\\u2029');
-fs.writeFileSync(path.join(root,'examples/text-qa-ar.html'),arTemplate.replace('/*__MANNA_TEXT_QA__*/',()=>arSafe));
+fs.writeFileSync(path.join(reviewDir,'text-qa-ar.html'),arTemplate.replace('/*__MANNA_TEXT_QA__*/',()=>arSafe));
 console.log('Arabic text QA:',arPayload.coverage.arRecorded,'recorded values;',arPayload.coverage.arScript,'with Arabic script;',arPayload.coverage.arExcerpts,'Scripture fields;',arPayload.coverage.arFiles,'Arabic catalogue files.');
 }
 console.log('Text QA:',ordered.length,'rows;',lawIds.size,'Scripture excerpts;',catalogueFiles.length,'catalogue files;',sourceFiles.length,'source files;',scanErrors.length,'scan errors.');

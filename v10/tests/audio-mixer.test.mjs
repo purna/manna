@@ -27,14 +27,14 @@ test('no autoplay; trusted unlock starts menu and crossfades to ongoing camp tra
  const menu=f.media.find(a=>a.path.endsWith('manna-theme.mp3'));assert.ok(menu&&!menu.paused&&menu.volume>0);
  const plays=menu.plays;await f.settle();assert.equal(menu.plays,plays);
  f.state.mode='playing';f.state.started=true;await f.settle(25);
- const desert=f.media.find(a=>a.path.endsWith('desert-day.mp3')),wind=f.media.find(a=>a.path.endsWith('desert-wind.mp3'));
+ const desert=f.media.find(a=>a.path.endsWith('desert-day.mp3')),wind=f.media.find(a=>a.path.endsWith('desert-wind.wav'));
  assert.ok(desert.volume>.1&&!desert.paused&&wind.volume>0);assert.ok(menu.paused);
  desert.currentTime=11;const n=desert.plays;f.state.mode='paused';await f.settle();assert.equal(desert.plays,n);assert.equal(desert.currentTime,11);
  f.state.mode='camp';await f.settle(25);assert.ok(f.media.find(a=>a.path.endsWith('camp-rest.mp3')).volume>0);assert.ok(desert.paused);
 });
 test('speech ducks existing tracks without restarting and independent ambience can be zero',async()=>{
  const f=fixture();f.state.mode='playing';f.state.started=true;f.mixer.unlock();await f.settle();
- const desert=f.media.find(a=>a.path.endsWith('desert-day.mp3')),wind=f.media.find(a=>a.path.endsWith('desert-wind.mp3')),before=desert.volume;
+ const desert=f.media.find(a=>a.path.endsWith('desert-day.mp3')),wind=f.media.find(a=>a.path.endsWith('desert-wind.wav')),before=desert.volume;
  f.narrate(true);await f.settle();assert.ok(desert.volume<before/2);assert.equal(desert.plays,1);
  f.mixer.set('ambience',0);assert.ok(wind.paused);f.mixer.set('narration',40);assert.equal(f.mixer.speechVolume(),.4);
 });

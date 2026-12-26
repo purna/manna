@@ -1,0 +1,20 @@
+en press/landing, landscape metadata, 3 layouts, two video downloads
+es press/landing, landscape metadata, 3 layouts, two video downloads
+he press/landing, landscape metadata, 3 layouts, two video downloads
+ar press/landing, landscape metadata, 3 layouts, two video downloads
+Actual HTMLAudioElement playback advances for all 11 individual files
+All eleven original effects decode with correct durations
+Offline cache includes all 11 tracks; excludes media/press downloads; no page errors.
+Game audio after gesture {
+  unlocked: true,
+  mode: 'menu',
+  music: true,
+  media: [
+    [
+      'http://127.0.0.1:56935/assets/audio/music/manna-theme.mp3',
+      false,
+      0
+    ]
+  ]
+}
+Actual game-shell mixer selected seven loop files and victory one-shot; master mute paused all. Rendering suppressed; no campaign/physical-device claim.

@@ -891,13 +891,13 @@ const TUNE = {
 };
 
 const SFX = {
-  pickup:'assets/audio/sfx/pickup.wav',
-  water:'assets/audio/sfx/water.mp3',
-  click:'assets/audio/sfx/click.wav',
-  coins:'assets/audio/sfx/coins.mp3',
-  hurt:'assets/audio/sfx/hurt.wav',
-  day:'assets/audio/sfx/day_end.wav',
-  over:'assets/audio/sfx/game_over.wav'
+  pickup:'assets/audio/sfx/original/pickup.wav',
+  water:'assets/audio/sfx/original/water.wav',
+  click:'assets/audio/sfx/original/click.wav',
+  coins:'assets/audio/sfx/original/coins.wav',
+  hurt:'assets/audio/sfx/original/hurt.wav',
+  day:'assets/audio/sfx/original/day_end.wav',
+  over:'assets/audio/sfx/original/game_over.wav'
 };
 
 const $ = id => document.getElementById(id);

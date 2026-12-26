@@ -1,7 +1,7 @@
 const {chromium}=require(process.env.PLAYWRIGHT_PATH||'playwright');
 const path=require('node:path'),fs=require('node:fs'),http=require('node:http'),assert=require('node:assert/strict');
 const root=path.resolve(__dirname,'../release-preview/dist');
-const mime={'.html':'text/html','.css':'text/css','.js':'text/javascript','.json':'application/json','.jpg':'image/jpeg','.png':'image/png','.svg':'image/svg+xml','.ttf':'font/ttf','.woff2':'font/woff2','.mp3':'audio/mpeg','.mp4':'video/mp4','.zip':'application/zip','.webmanifest':'application/manifest+json'};
+const mime={'.html':'text/html','.css':'text/css','.js':'text/javascript','.json':'application/json','.jpg':'image/jpeg','.png':'image/png','.svg':'image/svg+xml','.ttf':'font/ttf','.woff2':'font/woff2','.mp3':'audio/mpeg','.wav':'audio/wav','.mp4':'video/mp4','.zip':'application/zip','.webmanifest':'application/manifest+json'};
 const server=http.createServer((req,res)=>{
  const u=new URL(req.url,'http://localhost'),p=path.resolve(root,'.'+decodeURIComponent(u.pathname==='/'?'/index.html':u.pathname));
  if(!p.startsWith(root+path.sep)||!fs.existsSync(p)||!fs.statSync(p).isFile()){res.writeHead(404);return res.end();}
@@ -43,7 +43,19 @@ const server=http.createServer((req,res)=>{
   await p.waitForFunction(()=>window.testResults.length===11,{},{timeout:30000});
   const tracks=await p.evaluate(()=>window.testResults);assert.ok(tracks.every(t=>t.seconds>4&&t.time>0&&!t.error),JSON.stringify(tracks));
   console.log('Actual HTMLAudioElement playback advances for all 11 individual files');
-  const sw=fs.readFileSync(path.join(root,'sw.js'),'utf8'),cache=JSON.parse(sw.match(/const PRECACHE = (\[[^\n]*\]);/)[1]);assert.ok(!cache.some(x=>x.includes('/press/')||x.endsWith('.mp4')));assert.ok(tracks.every(t=>cache.includes('./assets/audio/music/'+t.name+'.mp3')));
+  const originals=await p.evaluate(async()=>{
+    const base='assets/audio/sfx/original/',m=await (await fetch(base+'manifest.json')).json();
+    const ac=new AudioContext();try {
+      return await Promise.all(m.files.map(async x=>{
+        const a=await ac.decodeAudioData(await (await fetch(base+x.file)).arrayBuffer());
+        return {name:x.file,duration:a.duration,channels:a.numberOfChannels,expected:x.durationSeconds};
+      }));
+    } finally {await ac.close();}
+  });
+  assert.equal(originals.length,11);assert.ok(originals.every(x=>x.channels===1&&Math.abs(x.duration-x.expected)<.005));
+  console.log('All eleven original effects decode with correct durations');
+
+  const sw=fs.readFileSync(path.join(root,'sw.js'),'utf8'),cache=JSON.parse(sw.match(/const PRECACHE = (\[[^\n]*\]);/)[1]);assert.ok(!cache.some(x=>x.includes('/press/')||x.endsWith('.mp4')));assert.ok(tracks.every(t=>cache.includes('./assets/audio/music/'+t.name+'.mp3')));assert.ok(originals.every(x=>cache.includes('./assets/audio/sfx/original/'+x.name)));assert.ok(!cache.some(x=>/assets\/audio\/(?:sfx\/[^/]+\.(?:wav|mp3)|music\/(?:menu|desert)\.mp3)$/.test(x)));
   console.log('Offline cache includes all 11 tracks; excludes media/press downloads; no page errors.');
   // Game-shell integration: actual native audio, with rendering/animation
   // suppressed for a short deterministic isolated browser exercise.

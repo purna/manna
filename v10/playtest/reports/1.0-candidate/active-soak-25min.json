@@ -1,0 +1,700 @@
+{
+  "status": "failed",
+  "started": "2026-12-26T00:18:56.048Z",
+  "durationSeconds": 1500,
+  "operator": "automated UI interactions; real WebGL and campaign clock on fresh save",
+  "samples": [
+    {
+      "mode": "event",
+      "day": 1,
+      "hour": 5.25,
+      "story": "exodus-passover",
+      "faith": 68,
+      "health": 100,
+      "hunger": 100,
+      "hydration": 100,
+      "food": 12,
+      "water": 34,
+      "position": {
+        "x": 71.5,
+        "y": 75.5
+      },
+      "fps": 0,
+      "quality": "full",
+      "geometries": 430,
+      "textures": 42,
+      "triangles": 1724178,
+      "heapMB": 133,
+      "contextLost": false,
+      "elapsedSeconds": 0,
+      "playingSeconds": 0
+    },
+    {
+      "mode": "playing",
+      "day": 1,
+      "hour": 14.616239999999983,
+      "story": null,
+      "faith": 71.65048400000023,
+      "health": 100,
+      "hunger": 92.94197999999972,
+      "hydration": 89.25182400000021,
+      "food": 14,
+      "water": 34,
+      "position": {
+        "x": 71.46198593944341,
+        "y": 75.53801406055659
+      },
+      "fps": 23,
+      "quality": "high-performance",
+      "geometries": 445,
+      "textures": 44,
+      "triangles": 862086,
+      "heapMB": 133,
+      "contextLost": false,
+      "elapsedSeconds": 30,
+      "playingSeconds": 26
+    },
+    {
+      "mode": "playing",
+      "day": 2,
+      "hour": 0.38796000000007214,
+      "story": null,
+      "faith": 78.51617350000038,
+      "health": 100,
+      "hunger": 95.18924999999966,
+      "hydration": 93.47790399999991,
+      "food": 11,
+      "water": 30,
+      "position": {
+        "x": 94.5,
+        "y": 88.5
+      },
+      "fps": 1,
+      "quality": "high-performance",
+      "geometries": 631,
+      "textures": 56,
+      "triangles": 1125342,
+      "heapMB": 133,
+      "contextLost": false,
+      "elapsedSeconds": 61,
+      "playingSeconds": 53
+    },
+    {
+      "mode": "playing",
+      "day": 2,
+      "hour": 10.77948000000006,
+      "story": null,
+      "faith": 77.85510550000112,
+      "health": 99.25291299999724,
+      "hunger": 87.3506299999993,
+      "hydration": 82.24148400000017,
+      "food": 13,
+      "water": 30,
+      "position": {
+        "x": 94.57512302443325,
+        "y": 88.42487697556675
+      },
+      "fps": 32,
+      "quality": "high-performance",
+      "geometries": 635,
+      "textures": 56,
+      "triangles": 1120562,
+      "heapMB": 133,
+      "contextLost": false,
+      "elapsedSeconds": 91,
+      "playingSeconds": 81
+    },
+    {
+      "mode": "playing",
+      "day": 2,
+      "hour": 20.778399999999955,
+      "story": null,
+      "faith": 83.88006500000154,
+      "health": 98.97652299999957,
+      "hunger": 97.91016999999994,
+      "hydration": 97.06258800000015,
+      "food": 10,
+      "water": 26,
+      "position": {
+        "x": 94.01011642199394,
+        "y": 88.98988357800606
+      },
+      "fps": 23,
+      "quality": "high-performance",
+      "geometries": 635,
+      "textures": 56,
+      "triangles": 1122888,
+      "heapMB": 133,
+      "contextLost": false,
+      "elapsedSeconds": 121,
+      "playingSeconds": 111
+    },
+    {
+      "mode": "playing",
+      "day": 3,
+      "hour": 6.317439999999725,
+      "story": null,
+      "faith": 85.23702750000103,
+      "health": 98.33715799999746,
+      "hunger": 90.74757999999979,
+      "hydration": 87.34761000000167,
+      "food": 12,
+      "water": 26,
+      "position": {
+        "x": 94.53824033472658,
+        "y": 88.46175966527342
+      },
+      "fps": 34,
+      "quality": "high-performance",
+      "geometries": 635,
+      "textures": 56,
+      "triangles": 1120632,
+      "heapMB": 133,
+      "contextLost": false,
+      "elapsedSeconds": 150,
+      "playingSeconds": 137
+    },
+    {
+      "mode": "playing",
+      "day": 3,
+      "hour": 16.470119999999604,
+      "story": null,
+      "faith": 85.26775299999998,
+      "health": 99.60624299999483,
+      "hunger": 83.09139999999957,
+      "hydration": 75.67202800000328,
+      "food": 12,
+      "water": 26,
+      "position": {
+        "x": 94.8023022910929,
+        "y": 88.1976977089071
+      },
+      "fps": 30,
+      "quality": "high-performance",
+      "geometries": 635,
+      "textures": 56,
+      "triangles": 1121250,
+      "heapMB": 133,
+      "contextLost": false,
+      "elapsedSeconds": 181,
+      "playingSeconds": 166
+    },
+    {
+      "mode": "playing",
+      "day": 4,
+      "hour": 1.9823199999994439,
+      "story": null,
+      "faith": 92.62371049999925,
+      "health": 100,
+      "hunger": 93.98890999999969,
+      "hydration": 91.87079000000132,
+      "food": 9,
+      "water": 22,
+      "position": {
+        "x": 94.19905535392704,
+        "y": 88.80094464607296
+      },
+      "fps": 30,
+      "quality": "high-performance",
+      "geometries": 631,
+      "textures": 56,
+      "triangles": 1123728,
+      "heapMB": 133,
+      "contextLost": false,
+      "elapsedSeconds": 211,
+      "playingSeconds": 194
+    },
+    {
+      "mode": "playing",
+      "day": 4,
+      "hour": 12.11443999999936,
+      "story": null,
+      "faith": 93.00291499999827,
+      "health": 100,
+      "hunger": 86.3481599999996,
+      "hydration": 80.69377800000296,
+      "food": 10,
+      "water": 22,
+      "position": {
+        "x": 94.19905535392704,
+        "y": 88.80094464607296
+      },
+      "fps": 27,
+      "quality": "high-performance",
+      "geometries": 635,
+      "textures": 56,
+      "triangles": 1118356,
+      "heapMB": 133,
+      "contextLost": false,
+      "elapsedSeconds": 240,
+      "playingSeconds": 222
+    },
+    {
+      "mode": "playing",
+      "day": 4,
+      "hour": 22.792959999999184,
+      "story": null,
+      "faith": 99.40335949999752,
+      "health": 100,
+      "hunger": 96.40060000000004,
+      "hydration": 95.05082400000063,
+      "food": 7,
+      "water": 18,
+      "position": {
+        "x": 94.80230229109284,
+        "y": 88.19769770890716
+      },
+      "fps": 26,
+      "quality": "high-performance",
+      "geometries": 635,
+      "textures": 56,
+      "triangles": 1126618,
+      "heapMB": 133,
+      "contextLost": false,
+      "elapsedSeconds": 270,
+      "playingSeconds": 251
+    },
+    {
+      "mode": "playing",
+      "day": 5,
+      "hour": 8.704879999998957,
+      "story": null,
+      "faith": 98.72480449999722,
+      "health": 100,
+      "hunger": 88.91338000000076,
+      "hydration": 84.59069600000235,
+      "food": 8,
+      "water": 18,
+      "position": {
+        "x": 94.76428823053612,
+        "y": 88.23571176946388
+      },
+      "fps": 27,
+      "quality": "high-performance",
+      "geometries": 635,
+      "textures": 56,
+      "triangles": 1122584,
+      "heapMB": 133,
+      "contextLost": false,
+      "elapsedSeconds": 301,
+      "playingSeconds": 280
+    },
+    {
+      "mode": "playing",
+      "day": 5,
+      "hour": 19.263799999998582,
+      "story": null,
+      "faith": 99.66574699999994,
+      "health": 100,
+      "hunger": 99.05014000000011,
+      "hydration": 98.58353800000022,
+      "food": 5,
+      "water": 14,
+      "position": {
+        "x": 94.1232535069837,
+        "y": 88.8767464930163
+      },
+      "fps": 26,
+      "quality": "high-performance",
+      "geometries": 635,
+      "textures": 56,
+      "triangles": 1122904,
+      "heapMB": 133,
+      "contextLost": false,
+      "elapsedSeconds": 330,
+      "playingSeconds": 310
+    }
+  ],
+  "actions": [
+    {
+      "at": "2026-12-26T00:19:01.031Z",
+      "action": "Begin new campaign"
+    },
+    {
+      "at": "2026-12-26T00:19:01.066Z",
+      "action": "Entered event",
+      "day": 1,
+      "hour": 5.25
+    },
+    {
+      "at": "2026-12-26T00:19:01.202Z",
+      "action": "Choose first narrative response"
+    },
+    {
+      "at": "2026-12-26T00:19:01.316Z",
+      "action": "Confirm narrative choice"
+    },
+    {
+      "at": "2026-12-26T00:19:02.394Z",
+      "action": "Acknowledge narrative"
+    },
+    {
+      "at": "2026-12-26T00:19:03.315Z",
+      "action": "Entered playing",
+      "day": 1,
+      "hour": 5.636640000000001
+    },
+    {
+      "at": "2026-12-26T00:19:03.486Z",
+      "action": "Dismiss onboarding after opening campaign"
+    },
+    {
+      "at": "2026-12-26T00:19:05.536Z",
+      "action": "Entered roles",
+      "day": 1,
+      "hour": 6.009959999999996
+    },
+    {
+      "at": "2026-12-26T00:19:05.652Z",
+      "action": "Assign work"
+    },
+    {
+      "at": "2026-12-26T00:19:05.916Z",
+      "action": "Begin day"
+    },
+    {
+      "at": "2026-12-26T00:19:06.837Z",
+      "action": "Entered playing",
+      "day": 1,
+      "hour": 6.396639999999988
+    },
+    {
+      "at": "2026-12-26T00:19:07.166Z",
+      "action": "Short keyboard movement",
+      "key": "d"
+    },
+    {
+      "at": "2026-12-26T00:19:27.450Z",
+      "action": "Short keyboard movement",
+      "key": "a"
+    },
+    {
+      "at": "2026-12-26T00:19:31.190Z",
+      "action": "Inspect journey map"
+    },
+    {
+      "at": "2026-12-26T00:19:32.104Z",
+      "action": "Entered map",
+      "day": 1,
+      "hour": 14.656239999999983
+    },
+    {
+      "at": "2026-12-26T00:19:32.233Z",
+      "action": "Return from map"
+    },
+    {
+      "at": "2026-12-26T00:19:33.145Z",
+      "action": "Entered playing",
+      "day": 1,
+      "hour": 14.982839999999982
+    },
+    {
+      "at": "2026-12-26T00:19:48.036Z",
+      "action": "Short keyboard movement",
+      "key": "d"
+    },
+    {
+      "at": "2026-12-26T00:19:59.098Z",
+      "action": "Entered event",
+      "day": 2,
+      "hour": 0.014680000000073079
+    },
+    {
+      "at": "2026-12-26T00:19:59.196Z",
+      "action": "Choose first narrative response"
+    },
+    {
+      "at": "2026-12-26T00:19:59.305Z",
+      "action": "Confirm narrative choice"
+    },
+    {
+      "at": "2026-12-26T00:20:01.615Z",
+      "action": "Acknowledge narrative"
+    },
+    {
+      "at": "2026-12-26T00:20:02.529Z",
+      "action": "Entered playing",
+      "day": 2,
+      "hour": 0.38796000000007214
+    },
+    {
+      "at": "2026-12-26T00:20:08.311Z",
+      "action": "Short keyboard movement",
+      "key": "a"
+    },
+    {
+      "at": "2026-12-26T00:20:18.338Z",
+      "action": "Entered roles",
+      "day": 2,
+      "hour": 6.00664000000005
+    },
+    {
+      "at": "2026-12-26T00:20:18.418Z",
+      "action": "Assign work"
+    },
+    {
+      "at": "2026-12-26T00:20:18.565Z",
+      "action": "Begin day"
+    },
+    {
+      "at": "2026-12-26T00:20:19.473Z",
+      "action": "Entered playing",
+      "day": 2,
+      "hour": 6.3732400000000435
+    },
+    {
+      "at": "2026-12-26T00:20:28.926Z",
+      "action": "Short keyboard movement",
+      "key": "d"
+    },
+    {
+      "at": "2026-12-26T00:20:31.859Z",
+      "action": "Inspect journey map"
+    },
+    {
+      "at": "2026-12-26T00:20:32.787Z",
+      "action": "Entered map",
+      "day": 2,
+      "hour": 10.839440000000058
+    },
+    {
+      "at": "2026-12-26T00:20:32.942Z",
+      "action": "Return from map"
+    },
+    {
+      "at": "2026-12-26T00:20:33.851Z",
+      "action": "Entered playing",
+      "day": 2,
+      "hour": 11.026040000000048
+    },
+    {
+      "at": "2026-12-26T00:20:49.140Z",
+      "action": "Short keyboard movement",
+      "key": "a"
+    },
+    {
+      "at": "2026-12-26T00:21:09.524Z",
+      "action": "Short keyboard movement",
+      "key": "d"
+    },
+    {
+      "at": "2026-12-26T00:21:11.410Z",
+      "action": "Entered event",
+      "day": 3,
+      "hour": 0.004959999999847753
+    },
+    {
+      "at": "2026-12-26T00:21:11.437Z",
+      "action": "Choose first narrative response"
+    },
+    {
+      "at": "2026-12-26T00:21:11.548Z",
+      "action": "Confirm narrative choice"
+    },
+    {
+      "at": "2026-12-26T00:21:12.563Z",
+      "action": "Acknowledge narrative"
+    },
+    {
+      "at": "2026-12-26T00:21:13.501Z",
+      "action": "Entered playing",
+      "day": 3,
+      "hour": 0.35159999999985025
+    },
+    {
+      "at": "2026-12-26T00:21:29.937Z",
+      "action": "Entered roles",
+      "day": 3,
+      "hour": 6.010839999999727
+    },
+    {
+      "at": "2026-12-26T00:21:30.019Z",
+      "action": "Assign work"
+    },
+    {
+      "at": "2026-12-26T00:21:30.139Z",
+      "action": "Begin day"
+    },
+    {
+      "at": "2026-12-26T00:21:31.056Z",
+      "action": "Entered playing",
+      "day": 3,
+      "hour": 6.317439999999725
+    },
+    {
+      "at": "2026-12-26T00:21:31.408Z",
+      "action": "Short keyboard movement",
+      "key": "a"
+    },
+    {
+      "at": "2026-12-26T00:21:32.530Z",
+      "action": "Inspect journey map"
+    },
+    {
+      "at": "2026-12-26T00:21:33.435Z",
+      "action": "Entered map",
+      "day": 3,
+      "hour": 6.804079999999728
+    },
+    {
+      "at": "2026-12-26T00:21:33.614Z",
+      "action": "Return from map"
+    },
+    {
+      "at": "2026-12-26T00:21:34.518Z",
+      "action": "Entered playing",
+      "day": 3,
+      "hour": 7.1373999999997215
+    },
+    {
+      "at": "2026-12-26T00:21:51.516Z",
+      "action": "Short keyboard movement",
+      "key": "d"
+    },
+    {
+      "at": "2026-12-26T00:22:11.565Z",
+      "action": "Short keyboard movement",
+      "key": "a"
+    },
+    {
+      "at": "2026-12-26T00:22:24.901Z",
+      "action": "Entered event",
+      "day": 4,
+      "hour": 0.015839999999450072
+    },
+    {
+      "at": "2026-12-26T00:22:24.992Z",
+      "action": "Choose first narrative response"
+    },
+    {
+      "at": "2026-12-26T00:22:25.092Z",
+      "action": "Confirm narrative choice"
+    },
+    {
+      "at": "2026-12-26T00:22:26.047Z",
+      "action": "Acknowledge narrative"
+    },
+    {
+      "at": "2026-12-26T00:22:26.950Z",
+      "action": "Entered playing",
+      "day": 4,
+      "hour": 0.3358399999994502
+    },
+    {
+      "at": "2026-12-26T00:22:31.977Z",
+      "action": "Short keyboard movement",
+      "key": "d"
+    },
+    {
+      "at": "2026-12-26T00:22:33.097Z",
+      "action": "Inspect journey map"
+    },
+    {
+      "at": "2026-12-26T00:22:34.000Z",
+      "action": "Entered map",
+      "day": 4,
+      "hour": 2.4955599999994575
+    },
+    {
+      "at": "2026-12-26T00:22:34.072Z",
+      "action": "Return from map"
+    },
+    {
+      "at": "2026-12-26T00:22:34.975Z",
+      "action": "Entered playing",
+      "day": 4,
+      "hour": 2.7954399999994735
+    },
+    {
+      "at": "2026-12-26T00:22:44.136Z",
+      "action": "Entered roles",
+      "day": 4,
+      "hour": 6.015079999999454
+    },
+    {
+      "at": "2026-12-26T00:22:44.245Z",
+      "action": "Assign work"
+    },
+    {
+      "at": "2026-12-26T00:22:44.363Z",
+      "action": "Begin day"
+    },
+    {
+      "at": "2026-12-26T00:22:45.277Z",
+      "action": "Entered playing",
+      "day": 4,
+      "hour": 6.308439999999449
+    },
+    {
+      "at": "2026-12-26T00:22:52.034Z",
+      "action": "Short keyboard movement",
+      "key": "a"
+    },
+    {
+      "at": "2026-12-26T00:23:12.810Z",
+      "action": "Short keyboard movement",
+      "key": "d"
+    },
+    {
+      "at": "2026-12-26T00:23:33.128Z",
+      "action": "Inspect journey map"
+    },
+    {
+      "at": "2026-12-26T00:23:34.031Z",
+      "action": "Entered map",
+      "day": 4,
+      "hour": 23.506119999999193
+    },
+    {
+      "at": "2026-12-26T00:23:34.092Z",
+      "action": "Return from map"
+    },
+    {
+      "at": "2026-12-26T00:23:34.995Z",
+      "action": "Entered playing",
+      "day": 4,
+      "hour": 23.76603999999918
+    },
+    {
+      "at": "2026-12-26T00:23:35.309Z",
+      "action": "Short keyboard movement",
+      "key": "a"
+    },
+    {
+      "at": "2026-12-26T00:23:53.851Z",
+      "action": "Entered roles",
+      "day": 5,
+      "hour": 6.005159999999006
+    },
+    {
+      "at": "2026-12-26T00:23:53.915Z",
+      "action": "Assign work"
+    },
+    {
+      "at": "2026-12-26T00:23:53.965Z",
+      "action": "Begin day"
+    },
+    {
+      "at": "2026-12-26T00:23:54.868Z",
+      "action": "Entered playing",
+      "day": 5,
+      "hour": 6.325199999998996
+    },
+    {
+      "at": "2026-12-26T00:23:56.100Z",
+      "action": "Short keyboard movement",
+      "key": "d"
+    },
+    {
+      "at": "2026-12-26T00:24:16.725Z",
+      "action": "Short keyboard movement",
+      "key": "a"
+    }
+  ],
+  "errors": [],
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "build": "705d856eb5c7",
+  "runStarted": "2026-12-26T00:19:01.032Z",
+  "failure": "TimeoutError: locator.click: Timeout 5000ms exceeded.\nCall log:\n  - waiting for locator('#btnMap').first()\n    - locator resolved to <button id=\"btnMap\" class=\"icon-btn\" title=\"Wilderness Map (M)\" aria-label=\"Wilderness map\" data-i18n-aria=\"Wilderness map\" data-i18n-title=\"Wilderness Map (M)\">…</button>\n  - attempting click action\n    2 × waiting for element to be visible, enabled and stable\n      - element is inert\n    - retrying click action\n    - waiting 20ms\n    2 × waiting for element to be visible, enabled and stable\n      - element is inert\n    - retrying click action\n      - waiting 100ms\n    8 × waiting for element to be visible, enabled and stable\n      - element is inert\n    - retrying click action\n      - waiting 500ms\n",
+  "finished": "2026-12-26T00:24:38.471Z"
+}

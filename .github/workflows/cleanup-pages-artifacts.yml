@@ -1,0 +1,64 @@
+name: Clean up Pages deployment artifacts
+
+# Published Pages content is hosted separately from transient Actions artifacts.
+# Run after deployment, periodically for failed/old runs, or manually.
+on:
+  workflow_run:
+    workflows: ["Deploy MANNA to GitHub Pages"]
+    types: [completed]
+  schedule:
+    - cron: '29 */3 * * *'
+  workflow_dispatch:
+
+permissions:
+  actions: write
+
+concurrency:
+  group: pages-artifact-cleanup
+  cancel-in-progress: false
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Delete completed Pages artifacts only
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          # Collect all pages before deleting, so pagination is stable.
+          artifacts=$(gh api --paginate "repos/$GITHUB_REPOSITORY/actions/artifacts?name=github-pages&per_page=100" \
+            --jq '.artifacts[] | select(.name == "github-pages" and .workflow_run.id != null) | [.id, .workflow_run.id, .size_in_bytes] | @tsv')
+          deleted=0
+          bytes=0
+          now=$(date -u +%s)
+          while IFS=$'	' read -r id run_id size; do
+            [[ "$id" =~ ^[0-9]+$ && "$run_id" =~ ^[0-9]+$ && "$size" =~ ^[0-9]+$ ]] || continue
+            # Never touch artifacts whose source run is live or cannot be checked.
+            if ! run=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run_id" \
+              --jq '[.status, (.conclusion // "unknown"), .updated_at] | @tsv'); then
+              echo "::warning::Could not check run $run_id; keeping artifact $id."
+              continue
+            fi
+            IFS=$'	' read -r status conclusion updated <<< "$run"
+            [[ "$status" == completed ]] || continue
+            # Successful deployments no longer need their uploaded archive.
+            # Failed/cancelled runs keep their artifacts for six hours for retries.
+            if [[ "$conclusion" != success ]]; then
+              if ! timestamp=$(date -u -d "$updated" +%s); then
+                continue
+              fi
+              (( now - timestamp >= 21600 )) || continue
+            fi
+            if gh api --method DELETE "repos/$GITHUB_REPOSITORY/actions/artifacts/$id"; then
+              deleted=$((deleted + 1))
+              bytes=$((bytes + size))
+              echo "Removed Pages artifact $id (run $run_id, $size bytes)."
+            else
+              echo "::warning::Could not delete artifact $id; it may have already expired."
+            fi
+          done <<< "$artifacts"
+          printf 'Removed %s Pages artifacts (%s bytes).\n' "$deleted" "$bytes"
+          printf 'Removed %s Pages artifacts (%s bytes).\n' "$deleted" "$bytes" >> "$GITHUB_STEP_SUMMARY"

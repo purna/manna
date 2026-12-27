@@ -864,7 +864,6 @@ function clearRaiders(msg){
 }
 
 function checkStation(){
-  if (state.visited.size >= STATIONS.length) return;
   const s = currentStation();
   if (!s) return;
   if (state.mode !== 'playing') return;
@@ -941,28 +940,6 @@ function updateInteraction(){
   updateStageMenu();
 }
 
-function attackRaider(r){
-  if (!r || !raiders.includes(r)) return;
-  r.hp -= 48;
-  burst(r.x, r.y, '#ffb257', 8);
-  playSfx('hurt', 0.25);
-  if (r.hp <= 0){
-    state.manna += r.loot;
-    state.silver += r.lootSilver || 0;
-    recordBattleCollection({recoveredManna:r.loot||0,recoveredSilver:r.lootSilver||0});
-    creditRecoveredRaidLoot(r.loot || 0, r.lootSilver || 0);
-    if (state.monthTracking) state.monthTracking.raidersDefeated++;
-    state.faith = clamp(state.faith + 1, 0, 100);
-    state.score += 15;
-    pops.push({ x:r.x, y:r.y, text:r.loot ? t('+{n} manna',{n:r.loot}) : t('Raider defeated'), color:'#ff8a6a', t:1.2, max:1.2 });
-    raiders.splice(raiders.indexOf(r),1);
-    say(t('You strike down a raider and recover what was taken.'));
-  } else {
-    say(t('You strike the raider. They stagger back.'));
-  }
-  updateHud(true);
-}
-
 /* -------------------- raid defense choice -------------------- */
 
 function raidPressure(){
@@ -1003,10 +980,6 @@ function towerDefenseChance(){
 function watchDefenseChance(){
   const p=raidEncounterProtection(),{pressure}=raidPressure();
   return clamp(.32+p.bonus*1.45+(state.faith-50)/500-pressure,.1,.9);
-}
-
-function chanceClass(pct){
-  return pct < 40 ? 'low' : pct < 65 ? 'mid' : '';
 }
 
 function coverageSummary(){
@@ -1283,7 +1256,8 @@ function raidOutcomeHTML(result){
       ['Flock pens destroyed',result.damage?.pens,'flocks'],
       ['Grain stores destroyed',result.damage?.stores,'manna'],
       ['Defense posts destroyed',result.damage?.postsDestroyed,'defend'],
-      ['Defense posts damaged',result.damage?.postsDamaged,'defend']
+      ['Defense posts damaged',result.damage?.postsDamaged,'defend'],
+      ['Structures damaged',result.damage?.buildingsDamaged,'fire']
     ].filter(([,count])=>Number(count)>0)
   ]);
 }
@@ -1299,7 +1273,7 @@ function normalizeRaidReceipt(raw){
   if(raw.recoverable)out.recoverable=Object.fromEntries(["manna","silver","flocks"].map(k=>[k,n(raw.recoverable[k])]));
   const d=raw.damage;
   if(d&&typeof d==='object'){
-    out.damage=Object.fromEntries(['tents','pens','stores','postsDestroyed','postsDamaged'].map(k=>[k,n(d[k])]));
+    out.damage=Object.fromEntries(['tents','pens','stores','postsDestroyed','postsDamaged','buildingsDamaged'].map(k=>[k,n(d[k])]));
     if(Number.isFinite(d.camp?.x)&&Number.isFinite(d.camp?.y))out.damage.camp={x:d.camp.x,y:d.camp.y};
     out.damage.markers=Array.isArray(d.markers)?d.markers.filter(m=>m&&Number.isFinite(m.x)&&Number.isFinite(m.y)&&['destroyed','damaged','burning'].includes(m.kind)).slice(0,240).map(m=>({x:m.x,y:m.y,kind:m.kind})): [];
   }
@@ -1319,6 +1293,7 @@ function renderQuickRaidOutcome(result,review=false){
   $('raidScout').classList.add('raid-outcome-grid');
   $('raidScout').innerHTML=raidOutcomeHTML(result);
   $('raidHint').textContent=t('These are the actual campaign changes. The clock resumes when you return to camp.');
+  if(typeof campRepairStatusText==='function'&&campRepairStatus().count)$('raidHint').textContent+=' '+campRepairStatusText();
   $('raidInspect').hidden=!(result.damage?.camp&&typeof CAMP!=='undefined'&&result.damage.camp.x===CAMP.x&&result.damage.camp.y===CAMP.y);
   $('raidRetreat').hidden=false;$('raidRetreat').textContent=t('Return to camp');
   $('raidRetreat').dataset.i18n='Return to camp';

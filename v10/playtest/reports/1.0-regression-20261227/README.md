@@ -17,3 +17,5 @@ This is evidence for the 1.0 build **before the 42-stop campaign expansion**. Th
 - Actual real-WebGL 138×138 defense survey preserved remote tower identity and terrain, then reset the offensive battlefield to 28×28; no GL errors.
 - Browser integration: all four opening terrain previews acknowledged individually; correct shore and Marah anchors; no automatic visit credit. Destroyed tent survived actual save import, all four languages display repair status, zero clans meant zero repair, confirmed Camp clan restored the tent and deducted materials once.
 - Rebuilt web distribution and itch.io browser archive (683 files, 56.1 MB extracted, 35.8 MB compressed). Sandbox-frame smoke passed across all four language options (WebGL initialized, animation loop held). No itch.io upload was performed.
+
+- Final combined regression rerun: **389/389 passed**, no failures. Targeted browser checks and build entry validation also passed.

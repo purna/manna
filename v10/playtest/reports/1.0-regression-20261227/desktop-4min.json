@@ -133,6 +133,32 @@
       "contextLost": false,
       "elapsedSeconds": 120,
       "playingSeconds": 74
+    },
+    {
+      "mode": "playing",
+      "modal": null,
+      "day": 2,
+      "hour": 8.346399999999717,
+      "story": null,
+      "faith": 78.81411549999723,
+      "health": 98.31478500000026,
+      "hunger": 89.10777999999947,
+      "hydration": 85.02855400000269,
+      "food": 13,
+      "water": 30,
+      "position": {
+        "x": 94.50000000000001,
+        "y": 88.49999999999999
+      },
+      "fps": 17,
+      "quality": "high-performance",
+      "geometries": 671,
+      "textures": 56,
+      "triangles": 1121118,
+      "heapMB": 117,
+      "contextLost": false,
+      "elapsedSeconds": 152,
+      "playingSeconds": 95
     }
   ],
   "actions": [
@@ -278,6 +304,36 @@
     },
     {
       "at": "2026-12-27T17:15:49.707Z",
+      "action": "Short keyboard movement",
+      "key": "d"
+    },
+    {
+      "at": "2026-12-27T17:16:03.125Z",
+      "action": "Entered roles",
+      "day": 2,
+      "hour": 6.01319999999973
+    },
+    {
+      "at": "2026-12-27T17:16:09.136Z",
+      "action": "Assign work"
+    },
+    {
+      "at": "2026-12-27T17:16:11.983Z",
+      "action": "Begin day"
+    },
+    {
+      "at": "2026-12-27T17:16:13.051Z",
+      "action": "Entered playing",
+      "day": 2,
+      "hour": 6.486399999999724
+    },
+    {
+      "at": "2026-12-27T17:16:14.335Z",
+      "action": "Short keyboard movement",
+      "key": "a"
+    },
+    {
+      "at": "2026-12-27T17:16:34.851Z",
       "action": "Short keyboard movement",
       "key": "d"
     }

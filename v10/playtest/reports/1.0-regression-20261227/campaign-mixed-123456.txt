@@ -2,3 +2,4 @@ CHECKPOINT {"year":1,"day":1,"stories":0,"petitions":0,"battles":0,"faith":68,"w
 CHECKPOINT {"year":5,"day":337,"stories":37,"petitions":92,"battles":75,"faith":86,"water":10,"weekly":{"health":100,"food":92,"water":100,"faith":99,"order":100},"population":667104}
 CHECKPOINT {"year":10,"day":757,"stories":37,"petitions":212,"battles":155,"faith":100,"water":30,"weekly":{"health":100,"food":99,"water":100,"faith":100,"order":100},"population":722226}
 CHECKPOINT {"year":15,"day":1177,"stories":41,"petitions":332,"battles":244,"faith":100,"water":21,"weekly":{"health":100,"food":100,"water":100,"faith":100,"order":100},"population":781896}
+CHECKPOINT {"year":20,"day":1597,"stories":41,"petitions":452,"battles":326,"faith":100,"water":11,"weekly":{"health":100,"food":96,"water":100,"faith":100,"order":100},"population":846538}

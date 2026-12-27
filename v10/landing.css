@@ -184,7 +184,7 @@ html[dir=rtl] .gallery-arrow svg{transform:scaleX(-1)}
 @media(prefers-contrast:more){:root{--ground:#18100b;--panel:#23180f;--gold:#ffdb78;--text:#fff8e8;--muted:#efddba}body{background:var(--ground)}.trailer-transcript{border-color:#ffdb78}.gallery-dots button::before{background:#c7a46a}}
 
 /* Press kit link */
-.press-link{margin:12px 0 0}.press-link a{display:inline-flex;align-items:center;min-height:44px;padding:6px 0;text-decoration:underline;text-underline-offset:4px;font-weight:bold;color:var(--gold)}
+.press-link{margin:12px 0 0}.press-link a,.hero-primary-actions a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;text-align:center;overflow-wrap:anywhere}.hero-primary-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch}.hero-primary-actions a{padding:10px 16px}@media(max-width:480px){.hero-primary-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.hero-primary-actions a{padding:10px 7px;font-size:15px}}
 
 /* Dedicated media section; the hero shortcut anchors here. */
 .press-kit-section{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:24px;margin-top:40px;padding:clamp(18px,3vw,32px);background:linear-gradient(135deg,#392817,var(--panel));border:1px solid #edc06688;border-radius:12px;scroll-margin-top:20px}
@@ -193,3 +193,5 @@ html[dir=rtl] .gallery-arrow svg{transform:scaleX(-1)}
 .press-kit-actions a{display:grid;place-items:center;min-height:44px;text-align:center;font-size:clamp(14px,1.6vw,17px);padding:10px 16px;overflow-wrap:anywhere}
 @media(max-width:850px){.press-kit-section{grid-template-columns:minmax(0,1fr);gap:16px}.press-kit-actions{justify-content:flex-start}}
 @media(max-width:480px){.press-kit-actions{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}.press-kit-actions a{padding:9px 7px}}
+
+.press-kit-section+.trailer{margin-top:clamp(30px,5vw,64px)}

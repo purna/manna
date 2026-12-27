@@ -1,0 +1,2 @@
+CHECKPOINT {"year":1,"day":1,"stories":0,"petitions":0,"battles":0,"faith":68,"water":34,"weekly":{"health":100,"food":100,"water":100,"faith":100,"order":100},"population":625550}
+CHECKPOINT {"year":5,"day":337,"stories":37,"petitions":92,"battles":75,"faith":86,"water":10,"weekly":{"health":100,"food":92,"water":100,"faith":99,"order":100},"population":667104}

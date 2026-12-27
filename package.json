@@ -9,6 +9,7 @@
     "preview": "vite preview v10",
     "test": "node --test v10/tests/*.test.mjs",
     "build:pages": "node scripts/build-pages.mjs",
+    "build:itch": "npm run build && python3 scripts/build-itch.py",
     "build:v9:preview": "node scripts/build-pages.mjs --preview-v9 && node scripts/build-chrome-extension.mjs --preview-v9 && node scripts/build-facebook-game.mjs --preview-v9",
     "test:v9:preview": "node scripts/test-pages-entry.mjs --preview-v9 && node scripts/test-chrome-extension.mjs --preview-v9 && MANNA_PREVIEW_V9=1 node --test integrations/facebook/instant-platform.test.mjs",
     "test:campaign": "node v10/tests/campaign-fast-forward.cjs",

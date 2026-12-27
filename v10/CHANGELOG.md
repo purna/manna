@@ -2,7 +2,11 @@
 
 ## Unreleased
 
-- Added localized Press Kit sections on the landing pages, direct press ZIP downloads, and a language-aware media link in Settings → Credits.
+- Added a repeatable itch.io HTML5 export with a direct game entry, all four language catalogues and no PWA worker.
+
+- Made the Press Kit shortcut a prominent hero button and moved its download section before the trailer.
+
+- Added localized Press Kit sections on the landing pages, and direct press ZIP downloads; media links are limited to the landing pages.
 
 ## 1.0.0 — 26 December 2026
 

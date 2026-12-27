@@ -20,6 +20,8 @@ const server=http.createServer((req,res)=>{
    await p.goto(base+'/'+lang+'.html',{waitUntil:'domcontentloaded'});
    const press=p.locator('a[href="press/'+lang+'.html"]');assert.equal(await press.count(),1);
    assert.equal(await p.locator('#press-kit a[download]').getAttribute('href'),'press/manna-press-'+lang+'.zip');
+   assert.ok(await p.locator('#press-kit').evaluate(el=>Boolean(el.compareDocumentPosition(document.querySelector('.trailer'))&Node.DOCUMENT_POSITION_FOLLOWING)));
+   assert.ok(await p.locator('a[href="#press-kit"]').evaluate(el=>el.classList.contains('secondary')));
    assert.ok(fs.existsSync(path.join(root,'press/manna-press-'+lang+'.zip')));
    for(const width of [320,390,1440]){
     await p.setViewportSize({width,height:850});

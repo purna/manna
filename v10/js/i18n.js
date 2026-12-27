@@ -57,12 +57,6 @@ function i18nApplyDOM(root){
     const ak = el.getAttribute('data-i18n-aria');
     if (ak) el.setAttribute('aria-label', t(ak));
   }
-  // The media site is external to packaged/offline gameplay. Keep the
-  // destination synchronized with the active game language.
-  for (const el of (root || document).querySelectorAll('[data-press-kit-link]')){
-    const lang = ['en','es','he','ar'].includes(I18N.locale) ? I18N.locale : 'en';
-    el.href = 'https://purna.github.io/manna/press/' + lang + '.html';
-  }
 }
 
 async function i18nLoad(lang){

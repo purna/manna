@@ -41,4 +41,4 @@ layout and reduced-motion support. All 12 Chromium checks (1440, 390 and
 passed in a disposable cloud checkout of commit ad8c56507a1c. Local beta
 integration must still be tested on the Mac.
 
-Landing pages include a localized Press Kit section after the trailer, with a hero shortcut and a direct ZIP download. In the game, Settings → Credits opens the official press page for the selected language in a separate tab. The media kit remains online-only and does not enlarge the offline game cache.
+Landing pages include a localized Press Kit section before the trailer, with a hero shortcut and a direct ZIP download. Press resources are available only from the landing pages. The media kit remains online-only and does not enlarge the offline game cache.

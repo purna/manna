@@ -9,7 +9,7 @@ The v8 Three.js scenes share a lazy glTF model cache in `js/building-models.js`.
 
 ### Beta audio and promotional media
 
-`27-audio-mixer.js` chooses a contextual original music loop and crossfades between title, dawn/day/night, camp, sacred and danger. One-shot stingers are invoked at actual resolution (not replay or reopening). `assets/audio/music/game-audio-manifest.json` records source and export checksums. `promo/` contains four scored landscape and four portrait video variants; `press-kit/build.py` builds four localized press pages and ZIPs after Vite creates the game runtime precache, excluding videos and press downloads. Local WAVs and previous media remain in the ignored production archive. The landing pages include a language-specific Press Kit section with direct ZIP download. An online-only link in Settings → Credits follows the active locale; the Facebook package strips this public media control.
+`27-audio-mixer.js` chooses a contextual original music loop and crossfades between title, dawn/day/night, camp, sacred and danger. One-shot stingers are invoked at actual resolution (not replay or reopening). `assets/audio/music/game-audio-manifest.json` records source and export checksums. `promo/` contains four scored landscape and four portrait video variants; `press-kit/build.py` builds four localized press pages and ZIPs after Vite creates the game runtime precache, excluding videos and press downloads. Local WAVs and previous media remain in the ignored production archive. The landing pages include a language-specific Press Kit section with direct ZIP download. Press media remains outside the game settings.
 
 ### Beta resource ownership
 

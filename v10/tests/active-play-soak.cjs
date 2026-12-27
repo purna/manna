@@ -4,7 +4,7 @@
    saves, no external requests, no sound output, no fabricated outcomes. */
 const {chromium}=require(process.env.PLAYWRIGHT_PATH||'playwright');
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
-const root=path.resolve(__dirname,'../release-preview/dist');
+const root=path.resolve(__dirname,process.env.SOAK_DIST||'../../dist');
 const duration=Math.max(60,Math.min(1800,Number(process.env.SOAK_SECONDS)||1200));
 const report=process.env.SOAK_REPORT||path.resolve(__dirname,'../playtest/reports/beta.1/active-soak.json');
 // A submitted macOS one-shot must never relaunch the benchmark on exit.
@@ -21,7 +21,8 @@ save();
 (async()=>{
  const browser=await chromium.launch({...(process.env.SOAK_BROWSER==='chromium'?{}:{channel:'chrome'}),headless:true,args:['--use-angle=metal','--mute-audio','--no-sandbox']});
  try{
-  const ctx=await browser.newContext({viewport:{width:1280,height:800},deviceScaleFactor:1,serviceWorkers:'block'});
+  const mobile=process.env.SOAK_MOBILE==='1';
+  const ctx=await browser.newContext({viewport:mobile?{width:390,height:844}:{width:1280,height:800},isMobile:mobile,hasTouch:mobile,deviceScaleFactor:1,serviceWorkers:'block'});
   const page=await ctx.newPage();
   page.on('pageerror',err=>{result.errors.push(String(err));save()});
   page.on('console',m=>{if(/GL_INVALID_OPERATION|WebGL: too many errors|Vertex buffer is not big enough|CONTEXT_LOST_WEBGL/i.test(m.text())&&result.errors.length<100){result.errors.push(m.text());save()}});

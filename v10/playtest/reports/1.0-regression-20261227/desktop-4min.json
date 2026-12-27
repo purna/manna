@@ -1,0 +1,9 @@
+{
+  "status": "starting",
+  "started": "2026-12-27T17:12:28.621Z",
+  "durationSeconds": 240,
+  "operator": "automated UI interactions; real WebGL and campaign clock on fresh save",
+  "samples": [],
+  "actions": [],
+  "errors": []
+}

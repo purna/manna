@@ -16,3 +16,6 @@ v1-iso/
 # OS metadata
 .DS_Store
 **/.DS_Store
+
+# Locally generated itch.io HTML5 upload archives
+/manna (itch.io)/*.zip

@@ -1,6 +1,6 @@
 # MANNA — itch.io HTML5 edition (1.0.0)
 
-Upload **MANNA-1.0.0-itch-html5.zip** as the playable browser build. It contains the game directly at index.html, all four languages (select under Settings → Accessibility), original music and effects, maps, story, court and tactical systems. No service worker or separate PWA install button runs in the itch.io embed. Press kits and promotional videos remain on the official landing pages:
+Upload **MANNA-1.0.0-itch-html5.zip** as the playable browser build. It contains the game directly at index.html, all four languages (select under Settings → Accessibility), original music and effects, the complete 42-station terrain catalog and canonical campaign, story, court and tactical systems. No service worker or separate PWA install button runs in the itch.io embed. Press kits and promotional videos remain on the official landing pages:
 
 - https://purna.github.io/manna/#press-kit
 - https://purna.github.io/manna/es.html#press-kit

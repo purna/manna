@@ -39,7 +39,7 @@ const server=http.createServer(async(req,res)=>{
  if(req.method!=='GET')return reply(res,405,{error:'Method not allowed'});
  const relative=url.pathname==='/'?'examples/location/index.html':decodeURIComponent(url.pathname.slice(1));
  // Serve only the location viewer and its known local dependencies.
- if(!/^examples\/location\/[a-zA-Z0-9_.-]+\.(html|js|json|css)$/.test(relative)&&!['v4/plugins/three.min.js',`${gameVersion}/js/journey-geography.js`,`${gameVersion}/js/location-terrain-scenes.js`,`${gameVersion}/js/terrain-scene.js`].includes(relative))return reply(res,404,{error:'Not found'});
+ if(!/^examples\/location\/[a-zA-Z0-9_.-]+\.(html|js|json|css)$/.test(relative)&&!/^examples\/location\/stations\/(?:manifest\.json|catalog\.js|[0-9]{2}-[a-z0-9-]+\.json)$/.test(relative)&&!['v4/plugins/three.min.js',`${gameVersion}/js/journey-geography.js`,`${gameVersion}/js/location-terrain-scenes.js`,`${gameVersion}/js/terrain-scene.js`].includes(relative))return reply(res,404,{error:'Not found'});
  try{
   let file=await readFile(path.join(root,relative));
   if(relative==='examples/location/index.html'){

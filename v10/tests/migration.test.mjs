@@ -1,3 +1,4 @@
+import {compileCanonicalStations,compiledStationScripts} from '../../scripts/build-canonical-stations.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
@@ -43,6 +44,10 @@ test('all local script, stylesheet and import-map references exist', () => {
   // /@vite/client is injected by Vite in development only; it never exists
   // in the built output and must not fail the reference audit.
   if (reference.startsWith('/@')) continue;
+  if(/^js\/canonical-stations?(-terrain)?\.js$/.test(reference)){
+   const generated=compiledStationScripts(compileCanonicalStations());
+   assert.ok(generated[reference.split('/').at(-1)]?.includes('MANNA_STATION_'),reference);continue;
+  }
   assert.ok(existsSync(new URL(reference, root)), `Missing reference: ${reference}`);
  }
 });

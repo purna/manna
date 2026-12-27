@@ -108,7 +108,7 @@ test('monthly and annual report copy is localized while statistics remain unchan
   const {ctx,state}=await setup();
   Object.assign(ctx,{DAYS_PER_MONTH:7,TRIBES:[{name:'Judah'}],totalPopulation:()=>123,totalLivestock:()=>10,totalHoard:()=>4,buildOffenders:()=>[],buildFixList:()=>[],yearOfMonth:()=>1,monthOfYear:()=>12,window:{}});
   Object.assign(state,{monthTracking:{population:100,livestock:8,faith:45,health:80,daysFed:5,daysShort:2,mannaGathered:9,attacks:1,stolen:2,tribeRebellions:1},yearTracking:{mannaGathered:90,waterDrawn:40,monthsFed:10,raidersDefeated:2,raids:3,stolen:2},faith:60,health:80,tribeStats:{Judah:{unrest:60}}});
-  vm.runInContext(part('08-trials','function buildMonthReport','function renderReportOffenders'),ctx);
+  vm.runInContext(part('04-state','function journeyStationTotal','function migrateCanonicalVisitProgress')+part('08-trials','function buildMonthReport','function renderReportOffenders'),ctx);
   const es=vm.runInContext('buildMonthReport()',ctx);
   assert.ok(es.successes.some(x=>x==='Maná recogido: 9.'));
   assert.ok(es.failures.some(x=>x.includes('Faltaron provisiones durante 2/7 días.')));

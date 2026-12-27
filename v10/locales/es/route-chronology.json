@@ -14,5 +14,11 @@
   "Year {y}, Month {m} ({d}/12) begins. Today’s task: {next}.": "Comienza el año {y}, mes {m} ({d}/12). Tarea de hoy: {next}.",
   "Prepare the wilderness camp": "Preparar el campamento del desierto",
   "Israel has crossed the sea. Assign the tribes, secure water and supplies, and help the households recover.": "Israel ya ha cruzado el mar. Asigna tareas a las tribus, asegura agua y provisiones y ayuda a las familias a recuperarse.",
-  "Year 1, Month {m} ({d}/12). Israel has crossed the sea. Prepare the wilderness camp.": "Año 1, mes {m} ({d}/12). Israel ya ha cruzado el mar. Prepara el campamento del desierto."
+  "Year 1, Month {m} ({d}/12). Israel has crossed the sea. Prepare the wilderness camp.": "Año 1, mes {m} ({d}/12). Israel ya ha cruzado el mar. Prepara el campamento del desierto.",
+  "Prologue": "Prólogo",
+  "Acknowledge this historical stop and continue the journey.": "Confirma esta etapa histórica y continúa el viaje.",
+  "Acknowledge the four prologue stops, then visit the wilderness stations in biblical order. The Red Sea Shore tutorial is not counted twice.": "Confirma las cuatro etapas del prólogo y visita las estaciones del desierto en el orden bíblico. El tutorial de la orilla del mar Rojo no cuenta dos veces.",
+  "Each month is a turn; twelve months make a year. Reach all 42 stations before the fortieth year ends.": "Cada mes de juego tiene siete días y cada año doce meses. Llega a las 42 estaciones antes de que termine el año cuarenta.",
+  "Israel marches a day toward {name}.": "Israel marcha un día hacia {name}.",
+  "This older journey can continue. Unvisited stations must still be reached.": "Este viaje anterior puede continuar. Aún hay que llegar a las estaciones no visitadas."
 }

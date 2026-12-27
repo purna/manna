@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Expanded the Numbers 33 itinerary to 42 distinct station terrain JSONs, with canonical route progression and an interactive opening sequence. The existing Red Sea Shore tutorial remains supplemental.
+
+- Camp pitches grow progressively with tribal populations; the survey-based defensive map expands with the real camp. Raid damage persists at its real sites and Camp-duty clans must repair it at dusk using materials; no automatic overnight rebuilding.
+
+- Removed unused classic-renderer and atlas helpers, superseded direct-attack helpers, and four unused runtime plugin copies while retaining old save compatibility and rollback sources. Corrected raid receipt souls lost and detailed nonzero structure damage.
+
 - Added a repeatable itch.io HTML5 export with a direct game entry, all four language catalogues and no PWA worker.
 
 - Made the Press Kit shortcut a prominent hero button and moved its download section before the trailer.

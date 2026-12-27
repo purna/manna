@@ -297,12 +297,12 @@ function buildOffenders(limit){
 }
 
 function buildMonthReport(){
-  const tracking = state.monthTracking || { population: totalPopulation(), livestock: totalLivestock(), faith: state.faith, health: state.health, stations: (state.trial ? state.stationIndex : state.visited.size), mannaGathered: 0, waterDrawn: 0, woodGathered: 0, raids: 0, raidersDefeated: 0, stolen: 0, attacks: 0, defenseWins: 0, defenseLosses: 0, flocksLost: 0, daysFed: 0, daysShort: 0 };
+  const tracking = state.monthTracking || { population: totalPopulation(), livestock: totalLivestock(), faith: state.faith, health: state.health, stations: (state.trial ? state.stationIndex : journeyReachedCount()), mannaGathered: 0, waterDrawn: 0, woodGathered: 0, raids: 0, raidersDefeated: 0, stolen: 0, attacks: 0, defenseWins: 0, defenseLosses: 0, flocksLost: 0, daysFed: 0, daysShort: 0 };
   const popNow = totalPopulation();
   const liveNow = totalLivestock();
   const popDiff = popNow - tracking.population;
   const liveDiff = liveNow - tracking.livestock;
-  const stations = Math.max(0, (state.trial ? state.stationIndex : state.visited.size) - (tracking.stations || 0));
+  const stations = Math.max(0, (state.trial ? state.stationIndex : journeyReachedCount()) - (tracking.stations || 0));
   const successes = [];
   const failures = [];
 
@@ -386,7 +386,7 @@ function buildMonthReport(){
       faith: state.faith,
       campWater: state.campWater,
       manna: state.manna,
-      stations: (state.trial ? state.stationIndex : state.visited.size),
+      stations: (state.trial ? state.stationIndex : journeyReachedCount()),
       tracks: tk ? { ...tk } : null
     }
   };
@@ -544,7 +544,7 @@ function showReport(report){
     stat(t('Faith'),Math.round(summary.faith)+'%',dsIcon('faith')),
     stat(t('Camp water'),Math.round(summary.campWater),dsIcon('water')),
     stat(foodLabel(),summary.manna,needIcon('manna')),
-    stat(t('Stations'),summary.stations+'/8',dsIcon('encampment'))
+    stat(t('Stations'),summary.stations+'/'+journeyStationTotal(),dsIcon('encampment'))
   ];
   const tracks=trk?Object.entries(labels).filter(([key])=>Number.isFinite(trk[key])).map(([key,label])=>{
     const value=Math.round(clamp(trk[key],0,100)),color=value<=20?'#ff6a52':value<40?'#ff9a5a':value<70?'#e8c15a':'#a8c46e';
@@ -878,27 +878,27 @@ function resolveTribeDay(){
   if (newlyStrained.length) say(t('Tribe warning: unrest threatens growth for {list}. Open The Journey to see available aid.', { list: newlyStrained.join(', ') }));
 }
 
+/* Record an actual, date-eligible first camp visit. Legacy numerical orders
+   are storage IDs (Kadesh=34, Hor=24), not chronological progression. A
+   first visit must use its own scene and finite supply regardless of those
+   IDs. Keep the old high-water field for saves; it never gates adoption. */
+function recordCampHaltVisit(halt){
+  if (!halt || !haltChronologyAllows(halt)) return false;
+  const visits=state.haltVisits ||= {};
+  if (visits[halt.id]) return false;
+  visits[halt.id]={d:state.day};
+  const supplementary=halt.order>35;
+  if(!supplementary)state.lastHaltOrder=Math.max(state.lastHaltOrder||0,halt.order);
+  state.haltScene=halt;
+  state.campSupply=null;
+  say(t('The camp rests at {name}.',{name:t(halt.name)}));
+  return true;
+}
 function endDay(){
   const monthEnd = state.day % DAYS_PER_MONTH === 0;
   // Arriving at a halt of the march: adopt its scene — the location JSON
   // (name, biome, camp qualities) is the source of truth for this ground.
-  const halt = haltNearCamp();
-  if (halt){
-    const visits=state.haltVisits ||= {};
-    if (!visits[halt.id]){
-      visits[halt.id]={d:state.day};
-      // The supplemental atlas camps have appended legacy indices. Do not
-      // let those indices block the remaining original narrative halts.
-      const supplementary=halt.order>35;
-      const fresh=supplementary || halt.order>(state.lastHaltOrder||0);
-      if(!supplementary)state.lastHaltOrder=Math.max(state.lastHaltOrder||0,halt.order);
-      if(fresh){
-        state.haltScene=halt;
-        state.campSupply=null;
-        say(t('The camp rests at {name}.',{name:t(halt.name)}));
-      }
-    }
-  }
+  recordCampHaltVisit(haltNearCamp());
   // The day's summary: every attack fought today and its outcome, kept for
   // the chronicle's record of the days (structured, rendered via t()).
   state.dayLog = state.dayLog || [];
@@ -996,7 +996,7 @@ function endDay(){
       state.yearTracking.stolen += t.stolen;
       state.yearTracking.flocksLost = (state.yearTracking.flocksLost || 0) + (t.flocksLost || 0);
       state.yearTracking.tribeRebellions = (state.yearTracking.tribeRebellions || 0) + (t.tribeRebellions || 0);
-      state.yearTracking.stations += Math.max(0, (state.trial ? state.stationIndex : state.visited.size) - t.stations);
+      state.yearTracking.stations += Math.max(0, (state.trial ? state.stationIndex : journeyReachedCount()) - t.stations);
       state.yearTracking.months++;
       if ((t.daysFed || 0) >= DAYS_PER_MONTH) state.yearTracking.monthsFed++;
     }
@@ -1063,7 +1063,8 @@ function endDay(){
   rockNodes.forEach(n => { n.claimedBy = null; });
   people.forEach(p => { p.target = null; p.task = 'idle'; p.t = 0.2 + Math.random(); });
   if (state.day > TOTAL_DAYS){
-    endGame(MannaStory.finished(state.story), MannaStory.finished(state.story) ? 'story.won' : 'story.noFinish', {kind:'time'});
+    const won=MannaStory.finished(state.story)&&campaignRouteComplete();
+    endGame(won, won ? 'story.won' : 'story.noFinish', {kind:'time'});
     return;
   }
   saveGame();

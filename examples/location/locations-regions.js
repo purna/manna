@@ -16,7 +16,7 @@ function regionOf(site){
   return 'wilderness';
 }
 function label(site){
-  if(site.id==='pihahirot')return 'Red Sea Shore · Pi-hahirot';
+  if(site.id==='pihahirot')return '4 · Pi-hahirot · Red Sea Shore approach';
   if(site.id==='yam-suf')return 'Dry crossing & far shore · Yam Suf';
   return site.atlasOrder ? site.atlasOrder+' · '+site.name : site.name;
 }
@@ -25,7 +25,7 @@ function list(sites,region='all',kind='all'){
   // Display the canonical Numbers 33 order, then supplemental camps and
   // non-camp scenes, without reordering the persisted source identities.
   const rank=s=>Number.isInteger(s.atlasOrder)?s.atlasOrder:!s.kind?100:200;
-  return sites.filter(s=>(region==='all'||regionOf(s)===region)&&(kind==='all'||(s.kind||'camp')===kind))
+  return sites.filter(s=>(region==='all'||regionOf(s)===region)&&(kind==='all'||kind==='station'&&Number.isInteger(s.atlasOrder)||(s.kind||'camp')===kind))
     .sort((a,b)=>rank(a)-rank(b));
 }
 return Object.freeze({regions,regionOf,label,find,list});

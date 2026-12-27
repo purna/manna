@@ -33,7 +33,7 @@ test('a monthly raid deploys the standing watch and carries placed defenses stra
   const battles = [], tower={kind:'tower',x:12,y:14,integrity:.5}, sentry={kind:'sentry',x:16,y:14};
   const context = createContext({placementGroundSafe:()=>true,decor:[],woodNodes:[],rockNodes:[],
     t:(s, v) => v ? Object.entries(v).reduce((acc, [k, val]) => acc.split('{' + k + '}').join(val), s) : s,    state:{ mode:'playing', stationIndex:0, visited:new Set(), raidSeed:42, manna:30, pendingSiegeRaid:true },
-    CAMP:{ x:14,y:14 },
+    CAMP:{ x:14,y:14 },N:40,ter:Array.from({length:40},()=>Array(40).fill(0)),gtype:Array.from({length:40},()=>Array(40).fill(0)),gyAt:()=>0,
     structures:[sentry,tower],
     saveGame(){},campDefenseStaffing:()=>new Map([[tower,100]]),campDefenseGarrison:()=>({byTribe:{Judah:100},total:100}),
     defenseProfile:st=>st.kind==='tower'?{level:2,range:5.5,strength:30,height:1.3,capacity:200}:st.kind==='sentry'?{level:3,range:5,strength:12,height:1,capacity:300}:null,
@@ -344,9 +344,10 @@ test('upgraded posts muster real additional clans into the field without duplica
  const run=s=>runInContext(s,ctx);
  run(readFileSync(new URL('../js/game/06-encounters.js',import.meta.url),'utf8'));
  const field=run('campaignBattleField()');
- assert.equal(field.layout.filter(x=>x.t==='sentry').length,1,'remote structure is not clamped into the tactical field');
- assert.equal(field.layout.find(x=>x.t==='sentry').staffed,100);
- assert.deepEqual(JSON.parse(JSON.stringify(field.postReinforcements)),[{x:76,y:72,clans:3},{x:100,y:72,clans:2}]);
+ assert.equal(field.size,36);assert.equal(field.surveySite.x,86);
+ assert.equal(field.layout.filter(x=>x.t==='sentry').length,2,'both sentries retain their surveyed coordinates');
+ assert.deepEqual(JSON.parse(JSON.stringify(field.layout.filter(x=>x.t==='sentry').map(x=>[x.x,x.y,x.staffed]))),[[76,72,100],[100,72,100]]);
+ assert.deepEqual(JSON.parse(JSON.stringify(field.postReinforcements)),[{x:76,y:72,clans:3},{x:100,y:72,clans:1}]);
  const host=run('defenseBattleMuster({byTribe:{Judah:100}},campaignBattleField().garrison,"defend-raid",campaignBattleField().postReinforcements)');
- assert.equal(host.total,700);assert.equal(host.mobileTotal,100);assert.equal(host.garrisonMen,600);assert.equal(host.postMen,500);assert.equal(host.casualtyByTribe.Judah,600);
+ assert.equal(host.total,700);assert.equal(host.mobileTotal,100);assert.equal(host.garrisonMen,600);assert.equal(host.postMen,400);assert.equal(host.casualtyByTribe.Judah,500);
 });

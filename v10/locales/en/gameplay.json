@@ -257,5 +257,10 @@
   "Hide tools": "Hide tools",
   "Show tools": "Show tools",
   "Minimise survival and collection details": "Minimise survival and collection details",
-  "Show survival and collection details": "Show survival and collection details"
+  "Show survival and collection details": "Show survival and collection details",
+  "Camp repairs: {n} sites · {work} clan-days. Assign Camp clans to repair at dusk. Materials: {materials}.": "Camp repairs: {n} sites · {work} clan-days. Assign Camp clans to repair at dusk. Materials: {materials}.",
+  "Camp clans repaired {n} sites.": "Camp clans repaired {n} sites.",
+  "Repair prioritised. Assign Camp clans at muster; repairs finish at dusk.": "Repair prioritised. Assign Camp clans at muster; repairs finish at dusk.",
+  "Reserve this ruined site for Camp repairs.": "Reserve this ruined site for Camp repairs.",
+  "Prioritise repair": "Prioritise repair"
 }

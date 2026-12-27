@@ -64,7 +64,8 @@
         : [null, null, null],
     };
     if(grid)clean.g=[grid.windowGX,grid.windowGZ,grid.camp.x,grid.camp.y];
-    if (Array.isArray(payload.visited)) clean.vis = [...new Set(payload.visited.filter(id => typeof id === "string"))].slice(0,8);
+    if(payload.canonicalStations42===true)clean.r42=1;
+    if (Array.isArray(payload.visited)) clean.vis = [...new Set(payload.visited.filter(id => typeof id === "string"))].slice(0,clean.r42?43:8);
     return encodeText(JSON.stringify(clean));
   }
 
@@ -76,7 +77,8 @@
       const day = Number(raw.d);
       const station = Number(raw.st);
       if (!Number.isFinite(seed) || !Number.isFinite(day) || !Number.isFinite(station)) return null;
-      if (day < 1 || day > TOTAL_DAYS || station < 0 || station > 8) return null;
+      const route42=raw.r42===1;
+      if (day < 1 || day > TOTAL_DAYS || station < 0 || station > (route42?43:8)) return null;
       const grid=shareWindow(raw.g);
       const coord=(value,axis)=>grid?clampInt(value,1-grid[axis]*GRID_SIZE,WORLD_TILES-2-grid[axis]*GRID_SIZE):clampInt(value,1,PLAYABLE_WINDOW-2);
       const layout = (Array.isArray(raw.l) ? raw.l : [])
@@ -91,7 +93,7 @@
           .map((row) => ({ kind: row[0], x: coord(row[1],"windowGX"), y: coord(row[2],"windowGZ"), ...(typeof row[3] === 'string' ? {tribe:row[3]} : {}), ...(Number.isInteger(row[4])&&(row[0]==='tower'||row[0]==='sentry')?{level:clampInt(row[4],1,4)}:{}) }))
           .slice(0, 200);
       });
-      return { seed, day, station, layout, blueprints, ...(grid||{}), ...(Array.isArray(raw.vis) ? {visited:[...new Set(raw.vis.filter(id=>typeof id==="string"))].slice(0,8)} : {}) };
+      return { seed, day, station, layout, blueprints, ...(grid||{}), ...(route42?{canonicalStations42:true}:{}), ...(Array.isArray(raw.vis) ? {visited:[...new Set(raw.vis.filter(id=>typeof id==="string"))].slice(0,route42?43:8)} : {}) };
     } catch (_) {
       return null;
     }

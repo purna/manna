@@ -32,6 +32,7 @@ function fixture(){
     MAP_REGIONS:{egypt:{name:'Egypt'},crossing:{name:'Red Sea Crossing'},wilderness:{name:'Wilderness'}},mapRouteMode:'midian'
   });
   vm.runInContext(geography,ctx);
+  vm.runInContext(part(fs.readFileSync(new URL('../js/game/04-state.js',import.meta.url),'utf8'),'const JOURNEY_STATION_EVENTS =','function journeyEventReady('),ctx);
   vm.runInContext(part(hud,'function isoHash(a,b){','function isoVisitText(d){')+
     part(hud,'function isoLabelPlacer(mg,bounds=null){','/* A site is known only')+
     part(hud,'function mapStationReached(i){','/* Tap a pin:')+
@@ -67,7 +68,7 @@ test('wilderness map ignores inferred progress, future destinations and undiscov
 });
 test('geographic route reveals only the current story timeline without falsely crediting a visit',()=>{
   const f=fixture();
-  f.ctx.STATIONS[0].id='shore';f.ctx.STATIONS[2].id='sinai';
+  f.ctx.STATIONS[0].id='shore';f.ctx.STATIONS[2].id='sinai';f.ctx.STATIONS[2].canonicalOrder=12;
   f.state.stationVisits={sinai:{d:11}};
   const pins=f.run('renderJourneyMap()');
   assert.equal(pins.length,12);
@@ -77,14 +78,14 @@ test('geographic route reveals only the current story timeline without falsely c
   assert.ok(pins.every((p,i)=>pins.slice(0,i).every(q=>Math.hypot(p.x-q.x,p.y-q.y)>p.r+q.r-2)));
   const box={innerHTML:''};f.ctx.box=box;f.run('renderJourneyStations(box,true)');
   assert.equal((box.innerHTML.match(/data-route-station=/g)||[]).length,12);
-  assert.match(box.innerHTML,/Rameses/);assert.equal((box.innerHTML.match(/class="jm-historical-check"/g)||[]).length,4);assert.doesNotMatch(box.innerHTML,/Before the game/);assert.ok(pins.slice(0,4).every(p=>p.row.historical&&!p.row.reached&&!p.row.next));assert.doesNotMatch(box.innerHTML,/Plains of Moab/);
+  assert.match(box.innerHTML,/Rameses/);assert.equal((box.innerHTML.match(/class="jm-historical-check"/g)||[]).length,0);assert.doesNotMatch(box.innerHTML,/Before the game/);assert.ok(pins.slice(0,4).every(p=>p.row.historical&&!p.row.reached&&!p.row.next));assert.doesNotMatch(box.innerHTML,/Plains of Moab/);
   assert.equal((box.innerHTML.match(/is-visited/g)||[]).length,1);
   f.run("mapRouteMode='traditional'");
   const alt=f.run('renderJourneyMap()');
   assert.notEqual(alt[3].row.lon,pins[3].row.lon);
   assert.equal(alt.length,12);
   assert.equal(f.state.visited.size,1);
-  for(const [day,expected] of [[1,4],[2,4],[4,6],[8,8],[11,11],[14,11],[15,12],[112,14],[113,15],[3276,15],[3277,33],[3360,42]]){
+  for(const [day,expected] of [[1,4],[2,4],[4,6],[8,8],[11,11],[14,11],[15,12],[112,14],[113,15],[3276,32],[3277,33],[3360,42]]){
     f.state.day=day;
     assert.equal(f.run('journeyAtlasRows().length'),expected,'day '+day);
     assert.equal(f.run('renderJourneyMap().length'),expected,'pins day '+day);

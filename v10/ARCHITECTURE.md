@@ -1,15 +1,19 @@
 # MANNA — Architecture
 
-## Beta runtime — 1.0.0-beta.1 (24 December 2026)
+## Current runtime — 1.0.0 (26 December 2026)
 
-Work in `v10/`. This is the private beta development baseline, copied from the latest v9 source. V9 remains the default root release and its files are preserved. Use the beta-specific commands in [README.md](README.md) and [beta acceptance checklist](BETA_ACCEPTANCE.md). All older version headings and evidence below are historical; new results must be recorded against v10. Keep save and accessibility keys compatible, and do not publish without owner approval.
+Work in `v10/`. This is the owner-approved 1.0 release source; v9 remains preserved for rollback. Use the root build/test commands and the [release acceptance checklist](BETA_ACCEPTANCE.md). All older version headings and evidence below are historical; new results must be recorded against v10. Keep save and accessibility keys compatible, and do not publish without owner approval.
 
 
 The v8 Three.js scenes share a lazy glTF model cache in `js/building-models.js`. The camp and siege scenes fit those models into the current tile footprints and show their built-in geometry until the asset loads. The build stages the browser-sized kit from `assets/game-models`. Regenerate it from the local model authoring project with `node v8/scripts/prepare-building-models.mjs` from the repository root (requires macOS `sips` and `cwebp`).
 
+### Canonical station terrain
+
+The 42 individual editor-compatible source scenes and manifest live in `examples/location/stations/`. A build-generated catalog and merged terrain layer stream those authored patches into v10; all scene JSON files are also bundled for the opening previews and offline use. The authored locations are illustrative game geography, not a claim of archaeological certainty. The four opening stops are explicitly acknowledged; the wilderness route visits the remaining 38 in Numbers 33 order. The supplemental Red Sea Shore tutorial is not a 43rd canonical station.
+
 ### Beta audio and promotional media
 
-`27-audio-mixer.js` chooses a contextual original music loop and crossfades between title, dawn/day/night, camp, sacred and danger. One-shot stingers are invoked at actual resolution (not replay or reopening). `assets/audio/music/game-audio-manifest.json` records source and export checksums. `promo/` contains four scored landscape and four portrait video variants; `press-kit/build.py` builds four localized press pages and ZIPs after Vite creates the game runtime precache, excluding videos and press downloads. Local WAVs and previous media remain in the ignored production archive. The landing pages include a language-specific Press Kit section with direct ZIP download. Press media remains outside the game settings.
+`27-audio-mixer.js` chooses a contextual original music loop and crossfades between title, dawn/day/night, camp, sacred and danger. One-shot stingers are invoked at actual resolution (not replay or reopening). `assets/audio/music/game-audio-manifest.json` records source and export checksums. `promo/` contains four scored landscape and four portrait video variants; `press-kit/build.py` builds four localized press pages and ZIPs after Vite creates the game runtime precache, excluding videos and press downloads. Local WAVs and previous media remain in the ignored production archive. The landing pages include a language-specific Press Kit section with direct ZIP download. Press media remains outside the game settings. The itch.io package launches the game directly, with PWA installation and worker registration disabled only in that export.
 
 ### Beta resource ownership
 

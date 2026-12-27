@@ -154,7 +154,11 @@ test('regional chooser partitions all registered site IDs and links existing coa
  assert.match(html,/locations-regions\.js/);
  assert.match(html,/locations-terrain-export\.js/);
  assert.match(html,/data-sz="export"/);
- assert.match(html,/for\(let i=0;i<SITES.length;i\+\+\)/);
+ assert.equal(regions.list(sites,'all','station').length,42);
+ assert.deepEqual(Array.from(regions.list(sites,'all','station'),s=>s.atlasOrder),Array.from({length:42},(_,i)=>i+1));
+ assert.match(html,/const chosen=stationsOnly\?SITES.filter/);
+ assert.match(html,/for\(let i=0;i<chosen.length;i\+\+\)/);
+ assert.match(html,/id="export-stations"/);
 });
 
 test('the editor includes the complete 42-site Numbers 33 atlas while the game halt order remains independent',()=>{

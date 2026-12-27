@@ -37,7 +37,7 @@ function normalizeRaidSnapshot(raw,day,N){
 
 function savePayload(){
   return {
-    v:4, grid9:true, geo2:true, chronologicalStations:true, windowGX,windowGZ, gridSeen:[...(state.gridSeen||[])],
+    v:4, grid9:true, geo2:true, chronologicalStations:true, canonicalStations42:true, legacyRouteComplete:!!state.legacyRouteComplete, windowGX,windowGZ, gridSeen:[...(state.gridSeen||[])],
     worldSeed:state.worldSeed, worldN:N, day:state.day, hour:state.hour, stationIndex:state.stationIndex,
     camp:{ x:CAMP.x, y:CAMP.y },
     tribeStats:state.tribeStats, events:state.events, story:state.story, observances:state.observances,
@@ -47,14 +47,14 @@ function savePayload(){
     manna:state.manna, departureProvisions:state.departureProvisions, waterskin:state.waterskin, campWater:state.campWater,
     silver:state.silver, wood:state.wood, stone:state.stone, wool:state.wool, sick:state.sick, rot:state.rot, calf:state.calf,
     defenseStore:state.defenseStore, defenseStoreLevels:state.defenseStoreLevels, areaHarvest:state.areaHarvest, campSupply:state.campSupply, crewHarvest:state.crewHarvest, travelDay:state.travelDay, collectionHistory:state.collectionHistory, supplyHistory:state.supplyHistory, battleCollectionHistory:state.battleCollectionHistory, campSites:state.campSites,
-    stationVisits:state.stationVisits, haltVisits:state.haltVisits, journeyDayOutcomes:state.journeyDayOutcomes, journeyBuildGoals:state.journeyBuildGoals, pendingStationDeparture:state.pendingStationDeparture,
+    stationVisits:state.stationVisits, haltVisits:state.haltVisits, lastLedStation:state.lastLedStation||null, journeyDayOutcomes:state.journeyDayOutcomes, journeyBuildGoals:state.journeyBuildGoals, pendingStationDeparture:state.pendingStationDeparture,
     gateBand:state.gateBand, harvestMod:state.harvestMod,
     courtNeglect:state.courtNeglect, courtNeglectDay:state.courtNeglectDay,
     armyCasualties:state.armyCasualties, foeCamp:state.foeCamp, foeCamps, foesDefeated:state.foesDefeated,
     raiderCamp:state.raiderCamp, pendingSiegeRaid:!!state.pendingSiegeRaid, raidSnapshot:raidSaveSnapshot(),
     lastMuster:state.lastMuster || null,
     watchOrder:state.watchOrder || null,
-    structures:structures, autoCampLayout:true, ruinedCampTents:[...(state.ruinedCampTents||[])], score:state.score, speed:state.speed,
+    structures:structures, autoCampLayout:true, ruinedCampTents:[...(state.ruinedCampTents||[])], campRepairJobs:state.campRepairJobs||[],campRepairSerial:state.campRepairSerial||0,campRepairDay:state.campRepairDay||0, score:state.score, speed:state.speed,
     felled:[...felled],
     explored:[...state.explored],
     monthTracking:state.monthTracking, yearTracking:state.yearTracking, dayTracking:state.dayTracking,
@@ -291,6 +291,12 @@ function applySaveData(data){
   state.journeyBuildGoals = validJourneyBuildGoals(data.journeyBuildGoals,state.day);
   state.pendingStationDeparture = typeof data.pendingStationDeparture === 'string' ? data.pendingStationDeparture : null;
   if (!data.chronologicalStations && !state.routeLog.includes(STATIONS[state.stationIndex]?.id) && !state.stationVisits[STATIONS[state.stationIndex]?.id]) state.visited.delete(state.stationIndex);
+  state.visited=new Set([...state.visited].filter(i=>Number.isInteger(i)&&i>=0&&i<STATIONS.length));
+  state.legacyRouteComplete=!!data.legacyRouteComplete&&state.day>=TOTAL_DAYS&&MannaStory.finished(state.story)&&
+    ['shore','marah','elim','sin','rephidim','sinai','rithmah','moab'].every(id=>state.visited.has(STATIONS.findIndex(s=>s.id===id)));
+  migrateCanonicalVisitProgress(state,data.canonicalStations42===true);
+  if(!data.canonicalStations42&&state.day>=3277&&!state.legacyRouteComplete)say(t('This older journey can continue. Unvisited stations must still be reached.'));
+  state.lastLedStation=typeof data.lastLedStation==='string'&&STATIONS.some(st=>st.id===data.lastLedStation)?data.lastLedStation:null;
   syncJourneyStation();
   state.player = { x:data.player?.x ?? CAMP.x, y:data.player?.y ?? CAMP.y, tx:null, ty:null, moving:false };
   // Older saves may hold Moses inside the blocked tabernacle footprint; move
@@ -389,8 +395,8 @@ function applySaveData(data){
   structures = Array.isArray(data.structures)
     ? data.structures.map(normalizeDefenseStructure)
     : [];
-  state.ruinedCampTents=Array.isArray(data.ruinedCampTents)?data.ruinedCampTents.filter(k=>typeof k==='string'&&/^\d+,\d+$/.test(k)).slice(0,240):[];
-  if(state.ruinedCampTents.length){const ruined=new Set(state.ruinedCampTents);campTents=campTents.filter(st=>!ruined.has(Math.round(st.x)+','+Math.round(st.y)));}
+  state.campRepairJobs=normalizeCampRepairJobs(data.campRepairJobs);state.campRepairSerial=Math.max(0,Number(data.campRepairSerial)||0,...state.campRepairJobs.map(j=>j.id));state.campRepairDay=Math.min(state.day,Math.max(0,Number(data.campRepairDay)||0));
+  if(Array.isArray(data.campRepairJobs))applyCampRepairPitchDeficits();else migrateLegacyCampRepairDamage(data.ruinedCampTents);
   felled = new Set(Array.isArray(data.felled) ? data.felled.filter(k => typeof k === 'string') : []);
   if(!data.autoCampLayout&&!state.trial)syncTribalCampBuildings({pensOnly:true});
   const restoredRaid=normalizeRaidSnapshot(data.raidSnapshot,state.day,N);
@@ -435,7 +441,7 @@ function applySaveData(data){
     : (window.MannaWeekly ? MannaWeekly.createWeeklyState() : null);
   state.monthTracking = data.monthTracking && typeof data.monthTracking === 'object' ? data.monthTracking : null;
   state.yearTracking = data.yearTracking && typeof data.yearTracking === 'object' ? data.yearTracking : null;
-  if (state.monthTracking && !data.chronologicalStations) state.monthTracking.stations = state.visited.size;
+  if (state.monthTracking && (!data.chronologicalStations||!data.canonicalStations42)) state.monthTracking.stations = journeyReachedCount();
   if (!state.monthTracking) beginMonthTracking();
   if (!state.yearTracking) beginYearTracking();
   say(t('Year {y}, Month {m} ({d}/12). The journey continues.', { y: yearOfMonth(), m: monthName(), d: monthOfYear() }));
@@ -446,6 +452,7 @@ function applySaveData(data){
   if (restorePendingStationDeparture()){ updateHud(true); return; }
   if (state.raidAlarm&&raiders.length){openRaidDefense(raiders[0],state.raidAlarm);updateHud(true);return;}
   if(state.pendingRaidReceipt&&state.lastRaidReceipt){renderQuickRaidOutcome(state.lastRaidReceipt,true);return;}
+  if(openCampaignPrologue())return;
   updateHud(true);
   if (!maybeOpenStory()){
     syncNamedEncounterCamps();
@@ -519,6 +526,7 @@ function sharePayload(){
     seed: state.worldSeed,
     day: state.day,
     station: state.stationIndex,
+    canonicalStations42:true,
     visited: [...state.visited].map(i => STATIONS[i]?.id).filter(Boolean),
     layout: structures.filter(s=>!s.tribalAuto),
     windowGX,windowGZ,camp:{x:CAMP.x,y:CAMP.y},
@@ -584,6 +592,7 @@ function applySharedToNewGame(p){
   state.hour = 6;
   state.stationIndex = clamp(p.station, 0, STATIONS.length - 1);
   state.visited = new Set((p.visited || []).map(id => STATIONS.findIndex(st => st.id === id)).filter(i => i >= 0));
+  migrateCanonicalVisitProgress(state,p.canonicalStations42===true);
   syncJourneyStation();
   if(Number.isInteger(p.windowGX)&&Number.isInteger(p.windowGZ)&&p.camp){
     windowGX=p.windowGX;windowGZ=p.windowGZ;CAMP.x=p.camp.x;CAMP.y=p.camp.y;
@@ -637,7 +646,7 @@ function startGame(){
   playSfx('click', 0.25);
   showQuest(currentStation());
   updateHud(true);
-  if (!shared) beginTutorial();
+  if (!openCampaignPrologue()&&!shared) beginTutorial();
   saveGame();
 }
 

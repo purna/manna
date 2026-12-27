@@ -336,6 +336,7 @@ function stationGroup(s){
 function updateStationVisuals(t){
   for (let i=0;i<STATIONS.length;i++){
     const s = STATIONS[i];
+    if(s.prologue || (state.trial&&i>=8))continue;
     if (!state.trial && currentStation() !== s && !state.visited.has(i)) continue;
     const gp = keyedPool(STN3, i, () => stationGroup(s));
     gp.position.set(WT(s.x), gyAt(s.x,s.y), WT(s.y));
@@ -1327,6 +1328,7 @@ function drawLabels(){
   g.textAlign = 'center';
   for (let i=0;i<STATIONS.length;i++){
     const s = STATIONS[i];
+    if(s.prologue || (state.trial&&i>=8))continue;
     const p = W2S(s.x, s.y);
     if (p.x < -120 || p.x > W+120 || p.y < -60 || p.y > H+40) continue;
     const active = currentStation() === s, visited = state.visited.has(i);
@@ -1384,11 +1386,15 @@ function drawLabels(){
   }
   // Mark recorded damage at the actual affected sites while inspecting the camp.
   const damage=state.lastRaidReceipt?.damage;
-  if(state.inspectRaidDamage&&damage?.camp?.x===CAMP.x&&damage.camp.y===CAMP.y){
-    for(const m of damage.markers){
+  const pendingRepairs=typeof campRepairMarkers==='function'?campRepairMarkers():[];
+  const inspection=state.inspectRaidDamage&&damage?.camp?.x===CAMP.x&&damage.camp.y===CAMP.y&&(state.trial||typeof campRepairMarkers!=='function')?damage.markers:[];
+  const repairMarkers=[...pendingRepairs,...inspection.filter(m=>!pendingRepairs.some(p=>Math.abs(p.x-m.x)<.01&&Math.abs(p.y-m.y)<.01))];
+  if(repairMarkers.length){
+    for(const m of repairMarkers){
       const p=W2S(m.x,m.y);if(p.x<0||p.x>W||p.y<0||p.y>H)continue;
       const color=m.kind==='destroyed'?'#ff8a6a':'#f2cc6b';
       g.strokeStyle=color;g.lineWidth=2;g.beginPath();g.ellipse(p.x,p.y,15,7,0,0,PI*2);g.stroke();
+      if(!state.inspectRaidDamage&&Math.hypot(m.x-state.player.x,m.y-state.player.y)>8)continue;
       const text=t(m.kind==='destroyed'?'Destroyed':m.kind==='damaged'?'Damaged':'Tents set alight');
       g.font='700 11px Georgia,serif';g.textAlign='center';const w=g.measureText(text).width+10;
       g.fillStyle='rgba(25,13,8,.9)';g.fillRect(p.x-w/2,p.y-31,w,17);g.fillStyle=color;g.fillText(text,p.x,p.y-19);

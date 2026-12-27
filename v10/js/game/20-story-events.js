@@ -202,13 +202,13 @@ function storyRelease(){
   state.mode = 'playing';
   checkEnd();
   if (state.mode === 'end') return;
-  if (state.day === TOTAL_DAYS && MannaStory.finished(state.story)){
+  if (state.day === TOTAL_DAYS && MannaStory.finished(state.story) && campaignRouteComplete()){
     endGame(true,t('story.won')); return;
   }
   syncJourneyStation();
   const target = currentStation();
-  if (target && state.story.completed[stationStoryEvent(target)]?.day === state.day) leadToStation(target);
-  else if (!target) showQuest(null);
+  if (target) leadCampaignTargetIfReady();
+  else showQuest(null);
   syncNamedEncounterCamps();
   if (state.hour >= 6 && state.hour < 12) spawnManna();
   if (state.hour >= 6 && state.roleDay !== state.day) openDailyRoles();
@@ -242,10 +242,11 @@ async function storyPrepare(){
 }
 function maybeOpenStory(){
   if (state.mode !== 'playing' || state.trial || !state.story) return false;
+  if(openCampaignPrologue())return true;
   if (state.faith <= 0 || state.health <= 0){ checkEnd(); return state.mode === 'end'; }
   if (!MannaStory.next(state.story,state.day)){
     // Completed old saves that already visited Moab cannot end early.
-    if (state.day === TOTAL_DAYS && MannaStory.finished(state.story)){
+    if (state.day === TOTAL_DAYS && MannaStory.finished(state.story) && campaignRouteComplete()){
       endGame(true,t('story.won')); return true;
     }
     return false;

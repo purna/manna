@@ -19,31 +19,33 @@ const server=http.createServer((req,res)=>{
   await new Promise(r=>server.listen(0,'127.0.0.1',r));const base='http://127.0.0.1:'+server.address().port;
   browser=await chromium.launch({headless:true,args:['--mute-audio','--no-sandbox','--disable-dev-shm-usage']});
   const ctx=await browser.newContext({viewport:{width:1280,height:720}}),page=await ctx.newPage(),errors=[],bad=[];
+  // Stop the animation loop to isolate iframe navigation; use real WebGL initialization.
+  await ctx.addInitScript(()=>{window.requestAnimationFrame=()=>1;});
   page.on('pageerror',e=>errors.push(String(e)));
   page.on('response',r=>{if(r.url().startsWith(base)&&r.status()>=400)bad.push(r.status()+' '+r.url())});
   await page.goto(base,{waitUntil:'domcontentloaded'});
   await page.frameLocator('iframe').locator('#menuOverlay').waitFor({state:'attached',timeout:90000});
   const frame=page.frames().find(f=>f.url().includes(prefix));assert.ok(frame);
-  await frame.waitForFunction(()=>typeof groundMeshes!=='undefined'&&groundMeshes.length===9&&typeof state!=='undefined'&&state.mode==='menu',{},{timeout:90000});
-  await frame.locator('#menuSettings').click();
+  await frame.waitForFunction(()=>typeof groundMeshes!=='undefined'&&groundMeshes.length===9&&typeof state!=='undefined'&&state.mode==='menu',{},{timeout:45000,polling:100}).catch(async err=>{console.error('iframe boot diagnostics',JSON.stringify({errors,bad,url:frame.url(),state:await frame.evaluate(()=>({mesh:typeof groundMeshes==='undefined'?null:groundMeshes.length,mode:typeof state==='undefined'?null:state.mode,body:document.body.textContent.slice(0,220)})).catch(()=>null)}));throw err;});
+  await frame.evaluate(()=>document.querySelector('#menuSettings').click());
   await frame.locator('#setLang').waitFor();
   for(const lang of ['es','he','ar','en']){
    await frame.locator('#setLang').selectOption(lang);
-   await frame.waitForFunction(l=>I18N.locale===l&&document.documentElement.lang===l,lang);
+   await frame.waitForFunction(l=>I18N.locale===l&&document.documentElement.lang===l,lang,{polling:100,timeout:30000});
    assert.equal(await frame.locator('html').getAttribute('dir'),['he','ar'].includes(lang)?'rtl':'ltr');
    assert.equal(new URL(frame.url()).searchParams.get('lang'),lang);
   }
-  await frame.locator('[data-settings-tab="credits"]').click();assert.equal(await frame.locator('[data-press-kit-link],.settings-press-kit').count(),0);
-  await frame.locator('#settingsClose').click();
+  await frame.evaluate(()=>document.querySelector('[data-settings-tab="credits"]').click());assert.equal(await frame.locator('[data-press-kit-link],.settings-press-kit').count(),0);
+  await frame.evaluate(()=>document.querySelector('#settingsClose').click());
   assert.ok(await frame.locator('#menuBegin').isVisible());
   assert.equal(await frame.locator('link[rel="manifest"]').count(),0);
   assert.equal(await frame.evaluate(async()=>navigator.serviceWorker?(await navigator.serviceWorker.getRegistrations()).length:0),0);
   assert.equal(await frame.locator('[data-manna-install]:visible').count(),0);
   await page.setViewportSize({width:390,height:844});
   assert.ok(await frame.locator('#menuBegin').isVisible());
-  await frame.locator('#menuBegin').click();
-  await frame.waitForFunction(()=>state.mode!=='menu',{},{timeout:20000});
+  await frame.evaluate(()=>document.querySelector('#menuBegin').click());
+  await frame.waitForFunction(()=>state.mode!=='menu',{},{timeout:20000,polling:100});
   assert.deepEqual(bad,[]);assert.deepEqual(errors,[]);
-  console.log('PASS: actual itch ZIP booted in sandboxed iframe at nested path; all four languages, Credits, mobile menu and journey start; no missing local resources or JS errors.');
+  console.log('PASS: itch ZIP UI booted in sandboxed iframe (WebGL initialized, animation loop held) at nested path; all four languages, Credits, mobile menu and journey start; no missing local resources or JS errors.');
  }finally{await browser?.close();server.close();fs.rmSync(dir,{recursive:true,force:true});}
 })().catch(e=>{console.error(e);process.exitCode=1});

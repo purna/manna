@@ -82,7 +82,9 @@ test('all registered authored viewer sites accept exact snapped centers but reje
     const dossier=JSON.parse(read('examples/locations/'+entry.file)),viewer=sites.find(s=>s.id===entry.id);
     assert.ok(viewer);
     assert.equal(dossier.coordinates.ax,viewer.ax);assert.equal(dossier.coordinates.ay,viewer.ay);
-    const s=scene(entry.id,snapSite(base,dossier),entry.kind);
+    const catalog=JSON.parse(read('examples/location/stations/manifest.json'));
+  const center=catalog.stations.find(s=>s.id===entry.id)?.center||snapSite(base,dossier);
+  const s=scene(entry.id,center,entry.kind);
     assert.equal(validateAuthoredSite(s,base).siteId,entry.id);
     const bad=clone(s);bad.center.x=(bad.center.x+1)%108;bad.origin.x=bad.center.x-14;
     assert.throws(()=>validateAuthoredSite(bad,base),/Export center does not match/);

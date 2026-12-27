@@ -205,6 +205,7 @@
       <label for="region-site">Open terrain scene</label>
       <select id="region-site" aria-label="Open terrain scene"></select>
       <button type="button" class="export-all" id="install-all" hidden>Apply all edited locations to game</button>
+      <button type="button" class="export-all" id="export-stations">Export 42 stations (ZIP)</button>
       <button type="button" class="export-all" id="export-all">Export all 66 locations (ZIP)</button>
       <small>Includes all scenes, regardless of the selected region or filter. Unzip and dry-run or import the desired scene JSON files; overlapping changes may conflict.</small>
       <p id="page-export-status" role="status" aria-live="polite"></p>
@@ -220,10 +221,11 @@
 <script src="locations-terrain-wfc.js"></script>
 <script src="locations-terrain-export.js"></script>
 <script src="locations-regions.js"></script>
-<script src="../../v8/js/journey-geography.js"></script>
-<script src="../../v8/js/location-terrain-scenes.js"></script>
-<script src="../../v8/js/terrain-scene.js"></script>
+<script src="../../v10/js/journey-geography.js"></script>
+<script src="../../v10/js/location-terrain-scenes.js"></script>
+<script src="../../v10/js/terrain-scene.js"></script>
 <script src="locations-viewer-sources.js"></script>
+<script src="stations/catalog.js"></script>
 <script>
 const LEGEND = {"S":{"name":"Sea","color":"#2e7d96","water":true,"walkable":false,"note":"Deep water — the Great Sea the camp crossed. Impassable in play."},"s":{"name":"Shallows","color":"#5fb0c4","water":true,"walkable":false,"note":"Reed flats and shallows along coasts and rivers."},"B":{"name":"Shore sand","color":"#e8d8a8","water":false,"walkable":true,"note":"The beach where the chariots sank."},"D":{"name":"Open desert","color":"#d9c08a","water":false,"walkable":true,"note":"Gravel plain and hammada — most of the journey."},"K":{"name":"Dune field","color":"#eed6a0","water":false,"walkable":true,"note":"Rolling sand hills; slow, heavy walking."},"C":{"name":"Scrubland","color":"#b5a26a","water":false,"walkable":true,"note":"Dry acacia scrub; wood for the camp fires."},"H":{"name":"Hills","color":"#b08a5e","water":false,"walkable":true,"note":"Low rocky hills with stone for building."},"M":{"name":"Mountains","color":"#8a6f85","water":false,"walkable":false,"note":"Sheer massifs — impassable except where a ramp is carved (Sinai)."},"O":{"name":"Oasis","color":"#7fae62","water":false,"walkable":true,"note":"Palms and a spring; water and rest."},"G":{"name":"Grassy plain","color":"#93b462","water":false,"walkable":true,"note":"The green plains of Moab, beside the Jordan."}};
 const GRID = ["DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDssSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDssSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDssSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDssSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDCCCDDDDDDDDDDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDCDCCCCCCDDDDDDDDDDDDssSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDCCCCCCCCCDDDDDDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDCCCCCCCCCCCDDDDDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDCCCCCCCCCCCCDDDDDsDDDssSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDCCCCCCCCCCDDDDDDsDDDDSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDHDHHDDDDDDDDDDDDDDDCCCCCCHCHHHDDDDsDDDssSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDHHHHHHHHDDDDDDDDDDDDCCCCCCHHHHHHHDDssDDssSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDHHHHHHHHDDDDDDDDDDDDDCCDDHHHHHHHHHDDsDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDHHHHHHHHHHDDDDDDDDDDDDDDDDHHHHHHHMMMMsDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDHHHHHHHHHHDDDDDDDDDDDDDDDDHHHHHMMMMMMsDGsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDHHHHHHHHHDDDDDDDDDDDDDDDDDHHHHMMMMMMMGssSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDHHHHHHHHHDDDDDDDDDDDDDDDDDDDDDMMMMMMssGSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDHHHHHHDDDDDDDDDDCCCCCCDDDDDDDMMMMDDssSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDCCCCCCCCCDDDDDDDDDDDDsssSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDCCCCCCCCCCDDDDDDDGDDDssSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDCCCCCCCCCCCDDDDDDGGGDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDCCCCCCCCCCCDDGGGGGGGGssSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDCCCCCCCCCDDGGGGGGGGGGsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDCCCCCCCCCCCGGGGGGGGGssSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDCCCCCCDDGGGGGGGGGGsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDCDCCCDCDDGGGGGGGGGsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDGGGGGGGGGGSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDGGGGGGGDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDODDDDDDDDDDDDDDGDDGDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDOOODDDDDDDDDDDDDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDCDCCCDDOOOODDDDDDDDDDDDDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDCCCCCCDDDOODDDDDDDDDDDDDDDDDDSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDCCCCCCCDDDDDDDMMMMHDDDDDDODDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDCCCCCCDDDDDDDDMMMMHDDDDDDDDDssSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDCCCCDDDDDDDMMMMMHHDDDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDMMMMMHHHDDDDDDDSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDMDMHHHDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDHDDDHHHDDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDHHHHHHDDDDDDDBDSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDHHHHHHDDDDDDDDDSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDHHHHHHDDDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDHHHHHDDDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDHDDDDDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDOOODDDDDDDDDDDDSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDOOODDDDDDDDDDDDSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDKDKKKMKKDDDDDDDDDDDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDKKKMMMMMMDDDDDDDDDDDDDDDDSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDKDKKMMMMMMMMDDDDDDDDDDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDKDKKKMMMMMMMMDDDDDDDDDDDDDDDSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDKKKKKMMMMMDDDDDDDDDDDDDDDDssSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDKKKKKKKDDKMDMDDDKKKKKDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDKDKDKKDMMMMMDKDKKKKKDKDDDssSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDMMMMMMKKKKKKKKDKDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDMMMMMMKKKKKKKKKDDDDDSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDMMMMMKKKKKKKKKKDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDKKKKKKKKKKKDDDDssSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDKKKKKKKKKKKDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDKKKKKKKKKDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDKKKKKKKKKDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDKKDKKKDDDDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDssSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDssSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDssSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSSS","DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDsSSSSSSSSSSSSSSSSSSSSSSSSS"];
@@ -518,6 +520,8 @@ function drawScene(cv, site){
 }
 /* snap a site to the nearest grid cell matching its authored biome - mirrors locate() in locations-3d.js */
 function snapCell(site){
+  const canonical=typeof window!=='undefined'&&window.MANNA_STATION_CATALOG?.stations.find(s=>s.id===site.id);
+  if(canonical)return [canonical.center.x,canonical.center.z];
   const want = site.biome || 'D';
   const alts = (want === 'S' && site.kind !== undefined && site.kind !== 'camp') ? ['B','s','S'] : [want];
   const at = (x,z) => { const r = GRID[Math.max(0, Math.min(107, z))]; return r ? (r[Math.max(0, Math.min(107, x))] || 'D') : 'D'; };
@@ -1295,6 +1299,9 @@ function tentsFor(site){
 /* The same full data set drives the card, layered overview and 3D adapter.
    Canonical geography remains untouched and is restored by Reset to real. */
 const WFC_CACHE=new Map(),AUTHORED_CACHE=new Map(),HEIGHT_UNDO=new Map();
+const CANONICAL_TERRAIN=new Map();
+function copyCanonicalScene(scene){return {...scene,grid:scene.grid.map(r=>[...r]),covers:[...scene.covers],decorations:[...scene.decorations],heightLevels:[...(scene.heightLevels||MannaLocationWFC.EMPTY_HEIGHTS(scene.size))],paints:{...(scene.paints||{})}};}
+
 let SCULPT_TOOL='pan';
 function setTool(tool){
  if(!['pan','raise','lower','smooth','sharpen','grass','scrub','desert','dunes','hills','mountain','oasis','shore'].includes(tool))return;
@@ -1327,6 +1334,7 @@ function authoredProfile(site,seed=hash32(site.id)){
  return MannaLocationWFC.profileTerrain(data,site.id,{heights,paints,peak});
 }
 function authoredTerrain(site){
+ if(CANONICAL_TERRAIN.has(site.id))return CANONICAL_TERRAIN.get(site.id);
  if(!AUTHORED_CACHE.has(site.id))AUTHORED_CACHE.set(site.id,authoredProfile(site));
  return AUTHORED_CACHE.get(site.id);
 }
@@ -1335,7 +1343,8 @@ function persistEdits(){try{localStorage.setItem('manna-locations-v3-edits',JSON
 function ensureEditable(site){
  let e=editOf(site);
  if(!e?.custom){
-  e=EDITS[site.id]={...(e||{}),custom:true,baseMode:'authored',seed:hash32(site.id),weights:defaultWeights(site),seaLocked:true,heightLevels:MannaLocationWFC.EMPTY_HEIGHTS()};
+  const baseline=CANONICAL_TERRAIN.get(site.id);
+  e=EDITS[site.id]=baseline?{...(e||{}),custom:true,baseMode:'imported',imported:copyCanonicalScene(baseline),seed:baseline.seed,weights:{...baseline.weights},seaLocked:baseline.seaLocked,heightLevels:[...baseline.heightLevels],paints:{...baseline.paints}}:{...(e||{}),custom:true,baseMode:'authored',seed:hash32(site.id),weights:defaultWeights(site),seaLocked:true,heightLevels:MannaLocationWFC.EMPTY_HEIGHTS()};
   WFC_CACHE.delete(site.id);
  }
  const data=terrainFor(site);
@@ -1468,7 +1477,7 @@ function exportTerrain(site){
   return {schema:'manna-terrain-scene/1',siteId:site.id,siteKind:KIND(site),name:site.name,
     coordinateFrame:'manna-location-map/absolute-cells',
     origin:{x:centre.x-half,z:centre.z-half},center:{x:centre.x,z:centre.z},
-    cellTiles:4,metersPerTile:25,size:data.size,seed:data.seed,weights:{...(e.weights||defaultWeights(site))},
+    cellTiles:4,metersPerTile:25,size:data.size,seed:data.seed,weights:{...(e.weights||data.weights||defaultWeights(site))},
     seaLocked:e.seaLocked!==false,...(e.baseMode==='imported'&&data.baseSize===28&&!e.imported?.patchOnly?{baseSize:28}:{}),...((!e.custom||e.baseMode==='authored'||e.baseMode==='imported'&&e.imported?.patchOnly)&&e.seaLocked!==false?{patchOnly:true}:{}),grid:data.grid.map(row=>row.join('')),
     covers:[...data.covers],decorations:[...data.decorations],...MannaLocationWFC.exportRelief(data)};
 }
@@ -1494,22 +1503,23 @@ function downloadTerrain(site){
   const payload=exportTerrain(site);
   downloadBlob(new Blob([JSON.stringify(payload,null,2)+'\n'],{type:'application/json'}),'manna-terrain-'+site.id+'.json');
 }
-async function downloadAllTerrain(){
-  const button=document.getElementById('export-all'),status=document.getElementById('page-export-status');
+async function downloadAllTerrain(stationsOnly=false){
+  const chosen=stationsOnly?SITES.filter(s=>Number.isInteger(s.atlasOrder)).sort((a,b)=>a.atlasOrder-b.atlasOrder):SITES;
+  const button=document.getElementById(stationsOnly?'export-stations':'export-all'),status=document.getElementById('page-export-status');
   if(button.disabled)return;
   button.disabled=true;
   try{
     const entries=[],scenes=[];
-    for(let i=0;i<SITES.length;i++){
-      const site=SITES[i],payload=exportTerrain(site),name='manna-terrain-'+site.id+'.json';
+    for(let i=0;i<chosen.length;i++){
+      const site=chosen[i],payload=exportTerrain(site),name=stationsOnly?String(site.atlasOrder).padStart(2,'0')+'-'+site.id+'.json':'manna-terrain-'+site.id+'.json';
       entries.push({name,contents:JSON.stringify(payload,null,2)+'\n'});
       scenes.push({siteId:site.id,name:site.name,siteKind:KIND(site),atlasOrder:site.atlasOrder??null,region:MannaLocationRegions.regionOf(site),file:name,center:payload.center});
-      status.textContent='Preparing '+(i+1)+' of '+SITES.length+' terrain scenes…';
+      status.textContent='Preparing '+(i+1)+' of '+chosen.length+' terrain scenes…';
       if(i%3===2)await new Promise(resolve=>setTimeout(resolve,0));
     }
     entries.push({name:'manifest.json',contents:JSON.stringify({schema:'manna-terrain-bundle/1',count:scenes.length,scenes},null,2)+'\n'});
     entries.push({name:'README.txt',contents:'Manna locations terrain export. Each scene is an independent manna-terrain-scene/1 JSON file.\nUnzip and use npm run terrain:import -- <scene.json> --dry-run before importing.\nOverlapping terrain windows must specify identical biome codes and compatible edited heights. The manifest is for reference, not import.\n'});
-    downloadBlob(MannaTerrainExport.zip(entries),'manna-terrain-all-locations.zip');
+    downloadBlob(MannaTerrainExport.zip(entries),stationsOnly?'manna-numbers33-42-stations.zip':'manna-terrain-all-locations.zip');
     status.textContent='Exported all '+scenes.length+' locations in one ZIP archive.';
   }catch(err){status.textContent='Could not export all locations: '+err.message;}
   finally{button.disabled=false;}
@@ -1529,6 +1539,8 @@ function locationDescription(site){
  const paragraph=document.createElement('p');paragraph.textContent=data.description||site.summary||site.approach||'A location on the Manna journey.';el.appendChild(paragraph);
  if(data.note){const note=document.createElement('p');note.className='place-note';note.textContent=data.note;el.appendChild(note);}
  const links=document.createElement('div');links.className='place-links';
+ const canonical=window.MANNA_STATION_CATALOG?.stations.find(s=>s.id===site.id);
+ if(canonical){const design=document.createElement('p');design.className='place-note';design.textContent='Designed terrain: '+canonical.design+' · '+canonical.locationConfidence;el.appendChild(design);const source=document.createElement('a');source.href='stations/'+canonical.file;source.download=canonical.file;source.textContent='Station '+canonical.atlasOrder+' · baseline JSON';source.addEventListener('click',e=>e.stopPropagation());links.appendChild(source);}
  const link=(label,url)=>{if(!url||!/^https:\/\//.test(url))return;const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener noreferrer';a.textContent=label;a.addEventListener('click',e=>e.stopPropagation());links.appendChild(a);};
  const geo=siteGeo(site),terrain=(co,label)=>{
    if(co&&co.length===2&&co.every(Number.isFinite))link(label,'https://earth.google.com/web/search/'+encodeURIComponent(co[0]+','+co[1]));
@@ -1629,7 +1641,7 @@ function refreshRegionControls(){
   const list=MannaLocationRegions.list(SITES,regionFilter);
   regionSite.replaceChildren(new Option('Choose a location…',''));
   for(const site of list)regionSite.add(new Option(MannaLocationRegions.label(site),site.id));
-  const defs=[['all','All'],['camp','Camping'],['battle','Battles'],['practice','Practice']];
+  const defs=[['station','Numbers 33'],['all','All'],['camp','Camping'],['battle','Battles'],['practice','Practice']];
   chips.replaceChildren();
   for(const [id,label] of defs){
     const b=document.createElement('button'),n=MannaLocationRegions.list(SITES,regionFilter,id).length;
@@ -1641,7 +1653,7 @@ function refreshRegionControls(){
 }
 function selectRegion(region){
   if(!Object.prototype.hasOwnProperty.call(MannaLocationRegions.regions,region))return;
-  regionFilter=region;filter='all';refreshRegionControls();render();
+  regionFilter=region;filter=region==='all'?'station':'all';refreshRegionControls();render();
 }
 for(const [id,region] of Object.entries(MannaLocationRegions.regions)){
   const b=document.createElement('button');b.type='button';b.dataset.region=id;b.textContent=region.title;
@@ -1654,7 +1666,8 @@ regionSite.addEventListener('change',()=>{
   regionSite.value='';
 });
 document.getElementById('export-all').textContent='Export all '+SITES.length+' locations (ZIP)';
-document.getElementById('export-all').addEventListener('click',downloadAllTerrain);
+document.getElementById('export-all').addEventListener('click',()=>downloadAllTerrain(false));
+document.getElementById('export-stations').addEventListener('click',()=>downloadAllTerrain(true));
 const installAll=document.getElementById('install-all');
 installAll.hidden=!document.querySelector('meta[name=manna-editor-token]');
 installAll.addEventListener('click',async()=>{
@@ -1672,8 +1685,23 @@ installAll.addEventListener('click',async()=>{
 });
 const query=new URLSearchParams(location.search),linkedSite=MannaLocationRegions.find(SITES,query.get('site'));
 const linkedRegion=query.get('region')||(linkedSite?MannaLocationRegions.regionOf(linkedSite):'all');
-selectRegion(Object.prototype.hasOwnProperty.call(MannaLocationRegions.regions,linkedRegion)?linkedRegion:'all');
-if(linkedSite){jsel=linkedSite.id;jmapSelect();openScene(linkedSite);}
+(async()=>{
+ const catalog=window.MANNA_STATION_CATALOG;
+ const status=document.getElementById('page-export-status');
+ try{
+   if(!catalog||catalog.count!==42)throw Error('Canonical station catalog unavailable');
+   const loaded=await Promise.all(catalog.stations.map(async entry=>{
+     const res=await fetch('stations/'+entry.file);if(!res.ok)throw Error('Missing '+entry.file);
+     const scene=MannaTerrainScene.validateScene(await res.json());
+     if(scene.siteId!==entry.id||scene.center.x!==entry.center.x||scene.center.z!==entry.center.z)throw Error('Mismatched '+entry.file);
+     return scene;
+   }));
+   loaded.forEach(s=>CANONICAL_TERRAIN.set(s.siteId,copyCanonicalScene(s)));
+   status.textContent='Loaded all 42 individually designed station JSONs. Select a card to refine or export its terrain.';
+ }catch(err){status.textContent='Station JSONs could not load ('+err.message+'). Use npm run terrain:editor to open the local editor; showing base map terrain.';}
+ selectRegion(Object.prototype.hasOwnProperty.call(MannaLocationRegions.regions,linkedRegion)?linkedRegion:'all');
+ if(linkedSite){jsel=linkedSite.id;jmapSelect();openScene(linkedSite);}
+})();
 </script>
 </body>
 </html>

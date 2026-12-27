@@ -21,7 +21,7 @@ const state = {
   monthTracking:null, yearTracking:null, dayTracking:null, lastReport:null,
   events:{ rock:false, law:false, calf:false, jordan:false }, story:MannaStory.newProgress(), observances:{},
   tutorialStep:-1, tutorialDone:false, tutorialCampSeen:false,
-  ruinedCampTents:[], buildMode:null, defenseDraft:null, defenseSelection:null, recentDefense:null, clickMode:'walk', mouseWorld:null, raidDefense:null, raidAlarm:null, activeDefenseBattle:null, perimeterDeployment:null,
+  ruinedCampTents:[], campRepairJobs:[], campRepairSerial:0, campRepairDay:0, buildMode:null, defenseDraft:null, defenseSelection:null, recentDefense:null, clickMode:'walk', mouseWorld:null, raidDefense:null, raidAlarm:null, activeDefenseBattle:null, perimeterDeployment:null,
   keys:{}, log:[], explored:new Set(), exploreTimer:0,
   duskDone:false, nightDone:false, mannaSpawned:false,
   interaction:null, lastHud:0, started:false, endShown:false,
@@ -60,16 +60,74 @@ let camX = 0, camY = 0;   // drag-pan offset for the camera target (world units)
 let last = 0, music = null;
 let builtWorldSeed = null;
 
-/* The indexed STATIONS array remains unchanged for old saves and trials.
-   Campaign landmarks follow the Exodus narrative, not nearest distance.
-   Dates and acknowledgement come from the same registry as the story panels. */
+/* Canonical Numbers 33 order; the first four stops are interactive prologue
+   acknowledgements. Shore is the original post-crossing tutorial and is
+   supplemental (not a second Pi-hahiroth and not part of the 42 count).
+   Offsets are compressed gameplay windows, not biblical dates. */
 const JOURNEY_STATION_EVENTS = [
-  ['shore','red-sea'], ['marah','marah'], ['elim','elim'],
-  ['sin','manna'], ['rephidim','rephidim-rock'], ['sinai','sinai-arrival'],
-  ['kadesh','twelve-spies'], ['moab','balaam-donkey']
+  ['rameses',null], ['succoth',null], ['etham',null], ['pihahirot',null],
+  ['shore','red-sea'], ['marah','marah'], ['elim','elim'], ['by-red-sea','elim',1],
+  ['sin','manna'], ['dophkah','manna',1], ['alush','manna',2],
+  ['rephidim','rephidim-rock'], ['sinai','sinai-arrival'],
+  ['kibroth','quail-plague'], ['hazeroth','miriam-aaron'], ['rithmah','twelve-spies'],
+  ['rimmon','forty-years','wandering'], ['libnah','forty-years','wandering'],
+  ['rissah','forty-years','wandering'], ['kehelathah','forty-years','wandering'],
+  ['mount-shapher','forty-years','wandering'], ['haradah','forty-years','wandering'],
+  ['makheloth','forty-years','wandering'], ['tahath','forty-years','wandering'],
+  ['terah','forty-years','wandering'], ['mithcah','forty-years','wandering'],
+  ['hoshel','forty-years','wandering'], ['moseroth','forty-years','wandering'],
+  ['benejaakan','forty-years','wandering'], ['hor-haggidgad','forty-years','wandering'],
+  ['jotbathah','forty-years','wandering'], ['abronah','forty-years','wandering'],
+  ['ezion-geber','forty-years','wandering'], ['kadesh','miriam-death'],
+  ['hor','aaron-death'], ['zalmona','aaron-death',1], ['punon','aaron-death',2],
+  ['oboth','bronze-serpent'], ['ieabarim','beer-well'], ['dibongad','sihon'],
+  ['almon','og',1], ['nebo','og',3], ['moab','balaam-donkey']
 ];
 function stationStoryEvent(st){
   return JOURNEY_STATION_EVENTS.find(pair => pair[0] === st?.id)?.[1];
+}
+function stationUnlockDay(st){
+  const pair=JOURNEY_STATION_EVENTS.find(row=>row[0]===st?.id);
+  if(!pair)return Infinity;
+  const [,eventId,offset]=pair;
+  if(!eventId)return 1;
+  const start=MannaStory.byId.get(eventId)?.day ?? Infinity;
+  if(offset==='wandering'){
+    const end=MannaStory.byId.get('miriam-death')?.day ?? Infinity;
+    const order=st.canonicalOrder || JOURNEY_STATION_EVENTS.filter(row=>row[0]!=='shore').findIndex(row=>row[0]===st.id)+1;
+    return Math.floor(start + (end-start)*(order-15)/18);
+  }
+  return start+(Number(offset)||0);
+}
+function journeyStationTotal(snapshot=state){return snapshot.trial?8:42;}
+function journeyReachedCount(snapshot=state){
+  if(snapshot.trial)return [...snapshot.visited].filter(i=>i>=0&&i<8).length;
+  return STATIONS.filter((st,i)=>st.canonicalOrder && snapshot.visited.has(i)).length;
+}
+function campaignRouteComplete(snapshot=state){return !!snapshot.legacyRouteComplete||journeyReachedCount(snapshot)>=journeyStationTotal(snapshot);}
+/* The old index 6 represented early scouting, not the Numbers 33 return.
+   Preserve real legacy achievements without granting unvisited canonical
+   stops; missing prologue steps remain playable on a continued old save. */
+function migrateCanonicalVisitProgress(snapshot=state,alreadyCanonical=false){
+  if(alreadyCanonical||snapshot.trial)return;
+  // Preserve an old already-completed campaign, but not ordinary late saves
+  // or 42-stop progress. This flag is never set on a new campaign.
+  snapshot.legacyRouteComplete=snapshot.day>=TOTAL_DAYS&&MannaStory.finished(snapshot.story)&&
+    Array.from({length:8},(_,i)=>i).every(i=>snapshot.visited.has(i));
+  const oldIndex=STATIONS.findIndex(st=>st.id==='kadesh'),earlyIndex=STATIONS.findIndex(st=>st.id==='rithmah');
+  if(oldIndex<0||earlyIndex<0)return;
+  if(snapshot.visited.has(oldIndex)){
+    snapshot.visited.delete(oldIndex);snapshot.visited.add(earlyIndex);
+  }
+  if(snapshot.stationVisits?.kadesh){
+    snapshot.stationVisits.rithmah ||= snapshot.stationVisits.kadesh;
+    delete snapshot.stationVisits.kadesh;
+  }
+  if(Array.isArray(snapshot.routeLog))snapshot.routeLog=[...new Set(snapshot.routeLog.map(id=>id==='kadesh'?'rithmah':id))];
+  if(snapshot.pendingStationDeparture==='kadesh')snapshot.pendingStationDeparture='rithmah';
+}
+function campaignPrologueNext(snapshot=state){
+  return snapshot.trial||snapshot.legacyRouteComplete?null:STATIONS.find(st=>st.prologue && !snapshot.visited.has(STATIONS.indexOf(st)))||null;
 }
 function journeyEventReady(id, snapshot = state){
   const event = MannaStory.byId.get(id);
@@ -101,7 +159,8 @@ function tribeNoteDisplay(tribe, snapshot = state){
 }
 
 function stationAvailable(st, snapshot = state){
-  return !!st && (snapshot.trial || journeyEventReady(stationStoryEvent(st), snapshot));
+  return !!st && (snapshot.trial ? STATIONS.indexOf(st)<8 : snapshot.day>=stationUnlockDay(st) &&
+    (st.prologue || journeyEventReady(stationStoryEvent(st), snapshot)));
 }
 function currentStation(){
   const st = STATIONS[state.stationIndex];
@@ -117,7 +176,7 @@ function pickNextStation(from){
   }
   // Preserve the standalone challenge's original route behaviour.
   const here = from || CAMP;
-  const unvisited = STATIONS.map((st,i) => i).filter(i => !state.visited.has(i));
+  const unvisited = STATIONS.slice(0,8).map((st,i) => i).filter(i => !state.visited.has(i));
   if (!unvisited.length) return -1;
   if (unvisited.length === 1) return unvisited[0];
   const idxOf = id => STATIONS.findIndex(st => st.id === id);
@@ -135,19 +194,11 @@ function syncJourneyStation(){
 }
 function haltChronologyAllows(halt, snapshot = state, day = snapshot.day){
   if (snapshot.trial || !halt) return true;
-  const id = halt.station || halt.id;
-  const eventId = stationStoryEvent({id}) || ({
-    'by-red-sea':'manna',dophkah:'rephidim-rock',alush:'rephidim-rock',kibroth:'quail-plague',
-    hazeroth:'miriam-aaron',rithmah:'twelve-spies',zionwild:'cloud-departs',
-    hor:'aaron-death',zalmona:'bronze-serpent',punon:'bronze-serpent',
-    oboth:'bronze-serpent',ieabarim:'beer-well',arnon:'sihon',
-    dibongad:'sihon',almon:'balaam-donkey',nebo:'mount-nebo'
-  })[id];
-  if (id==='kadesh' && halt.id==='kadesh') return day >= (MannaStory.byId.get('miriam-death')?.day ?? Infinity);
-  if (eventId) return day >= (MannaStory.byId.get(eventId)?.day ?? Infinity);
-  if (['rameses','succoth','etham'].includes(id)) return true;
-  // Undated wilderness halts are not individually assigned fabricated dates.
-  return day >= MannaStory.byId.get('miriam-death').day;
+  const id=halt.id;
+  const st=STATIONS.find(s=>s.id===id);
+  if(st)return day>=stationUnlockDay(st);
+  const evt=({zionwild:'cloud-departs',arnon:'sihon'})[id];
+  return evt ? day>=(MannaStory.byId.get(evt)?.day??Infinity) : false;
 }
 function journeyCampTask(){
   if (state.day === 1) return {title:'Prepare the wilderness camp',text:'Israel has crossed the sea. Assign the tribes, secure water and supplies, and help the households recover.'};
@@ -211,16 +262,21 @@ function marchCampDaily(){
   return { ok: false, day };
 }
 
-function stationRequirements(index = state.trial ? state.stationIndex : state.visited.size){
+function stationRequirements(index = state.trial ? state.stationIndex : journeyReachedCount()){
   const tier = Math.floor((yearOfMonth()-1)/6);
+  // Four opening acknowledgements consume no supplies; the 42-stop route
+  // grows gradually but can never demand more than full water or faith.
+  const progress=state.trial?index:Math.min(12,Math.max(0,index-4));
   return {
-    manna: !mannaEnabled() ? dailyQuota() : 16 + index*3 + tier*2,
-    water: 18 + index*3 + tier*2,
-    faith: 40 + index*3 + tier*2
+    manna: !mannaEnabled() ? dailyQuota() : 16 + progress*3 + tier*2,
+    water: Math.min(100,18 + progress*3 + tier*2),
+    faith: Math.min(100,40 + progress*3 + tier*2)
   };
 }
 function canEnterStation(){
-  if (!currentStation()) return false;
+  const st=currentStation();
+  if (!st) return false;
+  if(!state.trial&&st.prologue)return true;
   const req = stationRequirements();
   return state.manna >= req.manna && state.campWater >= req.water && state.faith >= req.faith;
 }
@@ -268,7 +324,7 @@ function resetState(){
   state.dayTracking = { manna:0, water:0, wood:0, stone:0 };
   felled = new Set();
   state.defenseStore = { sentry:0, tower:0 }; state.defenseStoreLevels={sentry:[],tower:[]}; state.areaHarvest = 0; state.campSupply = null; state.crewHarvest = null; state.travelDay=null; state.collectionHistory = []; state.supplyHistory = []; state.battleCollectionHistory = []; state.campSites = [];
-  state.stationVisits = {}; state.haltVisits = {}; state.journeyDayOutcomes = []; state.journeyBuildGoals = {}; state.pendingStationDeparture = null;
+  state.stationVisits = {}; state.haltVisits = {}; state.legacyRouteComplete=false; state.lastLedStation=null; state.journeyDayOutcomes = []; state.journeyBuildGoals = {}; state.pendingStationDeparture = null;
   state.armyCasualties = 0; state.foeCamp = null; state.foesDefeated = [];
   state.raiderCamp = null; state.pendingSiegeRaid = false; state.lastMuster = null; state.watchOrder = null;
   state.courtNeglect = 0; state.courtNeglectDay = 0;
@@ -291,7 +347,7 @@ function resetState(){
   state.score = 0; state.speed = 1; state.keys = {}; state.log = [];
   state.explored = new Set(); state.exploreTimer = 0;
   state.duskDone = false; state.nightDone = false; state.mannaSpawned = false;
-  state.ruinedCampTents=[]; state.interaction = null; state.endShown = false; state.raidDefense = null; state.raidAlarm=null;state.activeDefenseBattle=null;state.perimeterDeployment=null;
+  state.ruinedCampTents=[]; state.campRepairJobs=[];state.campRepairSerial=0;state.campRepairDay=0; state.interaction = null; state.endShown = false; state.raidDefense = null; state.raidAlarm=null;state.activeDefenseBattle=null;state.perimeterDeployment=null;
   $('buildBanner').hidden = true;
   $('raidBanner').hidden = true;
   $('raidIndicator').hidden = true;
@@ -314,6 +370,7 @@ function resetState(){
     p.work = 0; p.stuck = 0; p.counselCd = 0; p.sick = false; p.deposited = false; p.gatheredMonth = 0;
   });
   state.sick = 0;
+  syncJourneyStation();
   camX = 0; camY = 0;
   revealAround(CAMP.x, CAMP.y, 6);
   say(t('Year 1, Month {m} ({d}/12). Israel has crossed the sea. Prepare the wilderness camp.', { m: monthName(), d: monthOfYear() }));

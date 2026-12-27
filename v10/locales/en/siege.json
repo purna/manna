@@ -274,5 +274,6 @@
   "All assigned clans deployed.": "All assigned clans deployed.",
   "Need {n} more points.": "Need {n} more points.",
   "No clans assigned.": "No clans assigned.",
-  "No squads available to deploy. Sound the horn to watch the raid.": "No squads available to deploy. Sound the horn to watch the raid."
+  "No squads available to deploy. Sound the horn to watch the raid.": "No squads available to deploy. Sound the horn to watch the raid.",
+  "{n} watch posts outside this surveyed field": "{n} watch posts outside this surveyed field"
 }

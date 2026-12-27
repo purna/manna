@@ -34,6 +34,7 @@ function crossPhases(a,b){
 }
 
 function dawn(){
+  if(typeof leadCampaignTargetIfReady==='function')leadCampaignTargetIfReady();
   syncNamedEncounterCamps();
   state.mannaSpawned = false;
   clearRaiders('The raiders withdraw at dawn.');
@@ -102,6 +103,7 @@ function duskMeal(){
   const yields = laborYields(totals);
   const yielded = [];
   const materials = deliverDailyCrewHarvest();
+  if(typeof processCampRepairs==='function')processCampRepairs();
   const source = localCampSupply();
   if (source && source.water === 0){
     state.faith = clamp(state.faith - 4,0,100);

@@ -92,9 +92,75 @@ function setSpeed(speed){
 
 /* ---------------------------- interactions --------------------------- */
 
+/* The opening stops are explicit, interactive historical panels. They are
+   recorded only on Continue; the wilderness world still starts after the
+   crossing. The terrain preview reads the actual authored station scene. */
+function drawPrologueTerrain(st){
+  const canvas=$('stationTerrainPreview');
+  if(!canvas) return;
+  canvas.hidden=true;
+  if(!st?.prologue)return;
+  const order=String(st.canonicalOrder).padStart(2,'0');
+  const path='assets/locations/stations/'+order+'-'+st.id+'.json';
+  void fetch(path).then(r=>r.ok?r.json():null).then(scene=>{
+    if(!scene || state.focusStation!==st || !Array.isArray(scene.grid))return;
+    const ctx=canvas.getContext('2d'); if(!ctx)return;
+    const colors={S:'#356c9c',s:'#5f9ab3',O:'#799854',G:'#b0a969',H:'#ad9677',M:'#8e7a68',D:'#e4c17e',C:'#bd905d',K:'#957652',B:'#d7b88e'};
+    const size=scene.grid.length, scale=Math.min(canvas.width,canvas.height)/size;
+    const left=(canvas.width-size*scale)/2,top=(canvas.height-size*scale)/2;
+    ctx.fillStyle='#241810';ctx.fillRect(0,0,canvas.width,canvas.height);
+    scene.grid.forEach((row,z)=>Array.from(row).forEach((cell,x)=>{
+      ctx.fillStyle=colors[cell]||colors.D;ctx.fillRect(left+x*scale,top+z*scale,Math.ceil(scale),Math.ceil(scale));
+    }));
+    ctx.strokeStyle='#f6d27c';ctx.lineWidth=2;ctx.strokeRect(left,top,size*scale,size*scale);
+    canvas.setAttribute('aria-label',t(st.name));canvas.hidden=false;
+  }).catch(()=>{});
+}
+function openCampaignPrologue(){
+  if(state.mode!=='playing'||state.trial)return false;
+  const st=campaignPrologueNext();
+  if(!st)return false;
+  state.stationIndex=STATIONS.indexOf(st);state.focusStation=st;state.mode='station';
+  $('stationKicker').textContent=t('Prologue')+' · '+st.canonicalOrder+'/42 · '+t(st.scripture);
+  $('stationTitle').textContent=t(st.name);
+  $('stationText').textContent=t(st.text);
+  $('stationTrial').textContent=t('Acknowledge this historical stop and continue the journey.');
+  $('stationBlessing').textContent='';
+  const badge=$('stationTaskComplete');if(badge)badge.hidden=true;
+  $('stationOverlay').classList.add('open');
+  drawPrologueTerrain(st);
+  updateHud(true);return true;
+}
+function closeCampaignPrologue(st){
+  const index=STATIONS.indexOf(st);
+  if(index<0||!st?.prologue)return false;
+  state.visited.add(index);
+  state.stationVisits ||= {};
+  state.stationVisits[st.id] ||= {d:state.day};
+  if(!state.routeLog.includes(st.id))state.routeLog.push(st.id);
+  state.focusStation=null;state.mode='playing';
+  const canvas=$('stationTerrainPreview');if(canvas)canvas.hidden=true;
+  syncJourneyStation();saveGame();
+  if(openCampaignPrologue())return true;
+  showQuest(currentStation());updateHud(true);
+  if(state.day===1&&!state.tutorialDone)beginTutorial();
+  return true;
+}
+/* A date-based halt may unlock at dawn without a separate narrative event. */
+function leadCampaignTargetIfReady(){
+  if(state.trial||state.mode!=='playing')return false;
+  const target=currentStation();
+  if(!target||target.prologue||state.lastLedStation===target.id)return false;
+  // Retry on a later dawn when a distant stop permits only a staged march.
+  if(leadToStation(target)){state.lastLedStation=target.id;return true;}
+  return false;
+}
+
 function openStation(){
   const s = currentStation();
   if (!s || !canEnterStation()) return;
+  if(!state.trial&&s.prologue){openCampaignPrologue();return;}
+  const stationPreview=$('stationTerrainPreview');if(stationPreview)stationPreview.hidden=true;
   state.mode = 'station';
   state.focusStation = s;
   state.visited.add(state.stationIndex);
@@ -102,11 +168,16 @@ function openStation(){
   // Remember when each halt was reached, so the journey chart can retell it.
   state.stationVisits = state.stationVisits || {};
   if (!state.stationVisits[s.id]) state.stationVisits[s.id] = { d: state.day };
+  if(!state.trial&&s.canonicalOrder){
+    const halt=typeof window!=='undefined'&&window.MANNA_ROUTE?.halts?.find(h=>h.id===s.id);
+    if(halt&&dist(CAMP,s)<=25)recordCampHaltVisit(halt);
+  }
   const completeBadge=$('stationTaskComplete');
   if(completeBadge)completeBadge.hidden=true;
-  $('stationKicker').textContent = t(s.scripture);
-  $('stationTitle').textContent = t(s.title);
-  $('stationText').textContent = t(s.text);
+  const narrative=state.trial&&s.standalone?s.standalone:s;
+  $('stationKicker').textContent = t(narrative.scripture);
+  $('stationTitle').textContent = t(narrative.title);
+  $('stationText').textContent = t(narrative.text);
   $('stationTrial').textContent = t(s.trial);
   const bits = [];
   const b = s.blessing || {};
@@ -139,12 +210,13 @@ function advanceStation(){
     return;
   }
   state.stationIndex = nextIdx;
+  if(openCampaignPrologue())return;
   const next = currentStation();
   if (!next){
     showQuest(null);
     saveGame(); updateHud(true); return;
   }
-  leadToStation(next);
+  if(state.trial)leadToStation(next);else leadCampaignTargetIfReady();
   saveGame(); updateHud(true);
 }
 
@@ -152,21 +224,46 @@ function leadToStation(next){
   // Decamp: the pillar leads to new ground near the next station. The
   // tabernacle and the tents travel and are re-pitched free; sentry posts
   // and watchtowers go into the store and must be built out again.
+  // Shift the existing streamed window towards the authored absolute anchor
+  // when both camp and target can fit. Entity coordinates are translated by
+  // recenterWindow; old saves and repair sites stay in the same world places.
+  if(!state.trial&&(next.x<16||next.y<16||next.x>N-17||next.y>N-17)){
+    recenterWindow({gx:Math.floor(next.ax/GSIZE),gz:Math.floor(next.ay/GSIZE)});
+  }
   const site = findCampSiteNear(next);
   if (site && migrateCamp(site)){
     say(t(sanctuaryReady() ? 'Israel breaks camp and follows the pillar to {name}. The tabernacle and the tents are re-pitched; set out the watchtowers and sentry posts again.' : 'Israel breaks camp and follows the pillar to {name}. The tents are re-pitched; set out the watchtowers and sentry posts again.', { name: t(next.name) }));
     playSfx('day', 0.3);
     revealAround(Math.floor(next.x), Math.floor(next.y), 7);
     markGridsSeen();
-  } else {
-    say(t('The pillar moves on to {name}. Follow the cloud.', { name: t(next.name) }));
+    showQuest(next);return true;
   }
+  // If the full pitch is beyond the current window, make a safe camp march
+  // inside it. At the following dawn the next window/pitch is attempted.
+  if(!state.trial && dist(CAMP,next)>25){
+    const d=dist(CAMP,next),dx=(next.x-CAMP.x)/d,dy=(next.y-CAMP.y)/d;
+    let march=null;
+    for(const steps of [15,12,9,6]){
+      if(march)break;
+      for(const lateral of [0,2,-2,4,-4]){
+        const x=CAMP.x+dx*steps-dy*lateral,y=CAMP.y+dy*steps+dx*lateral;
+        if(x>6&&y>6&&x<N-7&&y<N-7&&!blocked(x,y)&&placementGroundSafe(x,y,.8)){march={x,y};break;}
+      }
+    }
+    if(march&&migrateCamp(march)){
+      say(t('Israel marches a day toward {name}.',{name:t(next.name)}));showQuest(next);return false;
+    }
+  }
+  say(t('The pillar moves on to {name}. Follow the cloud.', { name: t(next.name) }));
   showQuest(next);
+  // The player may still walk to a landmark in reach of its nearby camp.
+  return dist(CAMP,next)<=25;
 }
 
 function closeStation(){
   $('stationOverlay').classList.remove('open');
   const s = state.focusStation || currentStation();
+  if(!state.trial&&s?.prologue){closeCampaignPrologue(s);return;}
   state.mode = 'playing';
   onStationLeft(s);
   advanceStation();
@@ -235,16 +332,11 @@ function openAbout(view='journey'){
    is a map disclosure limit only, not credit for actual game visits. */
 function journeyAtlasLimit(snapshot=state){
   if(snapshot.trial)return 42;
-  const milestones=[[5,'marah'],[6,'elim'],[8,'manna'],
-    [11,'rephidim-rock'],[12,'sinai-arrival'],[13,'quail-plague'],
-    [14,'miriam-aaron'],[15,'twelve-spies'],[33,'miriam-death'],
-    [34,'aaron-death'],[37,'bronze-serpent'],[38,'beer-well'],
-    [39,'sihon'],[42,'balaam-donkey']];
-  let limit=4;
-  for(const [order,id] of milestones){
-    const event=MannaStory.byId.get(id);
-    if(!event||snapshot.day<event.day)break;
-    limit=order;
+  let limit=0;
+  const canonical=JOURNEY_STATION_EVENTS.filter(pair=>pair[0]!=='shore');
+  for(const [i,[id]] of canonical.entries()){
+    if(snapshot.day<stationUnlockDay({id,canonicalOrder:i+1}))break;
+    limit=i+1;
   }
   return limit;
 }
@@ -255,18 +347,16 @@ function journeyAtlasRows(){
   const halts=window.MANNA_ROUTE?.halts||[];
   return geo.itinerary(mode).slice(0,journeyAtlasLimit()).map(row=>{
     const matches=halts.filter(h=>geo.station(h.id,mode)?.atlasOrder===row.atlasOrder);
-    const i=STATIONS.findIndex(st=>geo.station(st.id,mode)?.atlasOrder===row.atlasOrder);
+    const i=STATIONS.findIndex(st=>st.canonicalOrder===row.atlasOrder || (state.trial&&geo.station(st.id,mode)?.atlasOrder===row.atlasOrder));
     const historical=!state.trial&&row.atlasOrder<=4;
-    // The one playable Kadesh landmark represents the earlier scouting
-    // journey; the later Numbers 33 return needs a separate recorded camp.
-    const reached=!historical&&((i>=0&&row.atlasOrder!==33&&mapStationReached(i))||matches.some(h=>haltReached(h)));
+    const reached=i>=0&&(state.visited.has(i)||Number(state.stationVisits?.[STATIONS[i].id]?.d)>0);
     const historyId=historical?['rameses','succoth','etham','pihahirot'][row.atlasOrder-1]:null;
     return {...row,stationIndex:i,halt:matches[0]||null,reached,historical,historyId,
-      next:!historical&&!reached&&i>=0&&STATIONS[i]===next,tracked:!historical&&(i>=0||matches.length>0)};
+      next:!reached&&i>=0&&STATIONS[i]===next,tracked:i>=0};
   });
 }
 function journeyAtlasStatus(row){
-  return row.historical?'Before the game':row.reached?'Visited':row.next?'Next stop':row.tracked?'In the story':'Itinerary only';
+  return row.reached?'Visited':row.next?'Next stop':row.historical?'Prologue':row.tracked?'In the story':'Itinerary only';
 }
 let journeyAtlasView={zoom:1,x:.5,y:.5};
 function renderJourneyMap(c = $('aboutMapCanvas'), inset = 0, selected = null){
@@ -331,7 +421,7 @@ function renderJourneyMap(c = $('aboutMapCanvas'), inset = 0, selected = null){
   // The selected reference route includes the example's approximate Midian
   // approach waypoints, but does not claim Israel actually travelled them.
   for(let i=1;i<rows.length;i++){
-    const a=rows[i-1],b=rows[i],historical=a.historical&&b.historical,completed=a.reached&&b.reached;
+    const a=rows[i-1],b=rows[i],historical=a.historical&&b.historical&&a.reached&&b.reached,completed=a.reached&&b.reached;
     const coords=[[a.lat,a.lon],...(mode==='midian'&&b.atlasOrder===4?[[30.18,33.10],[29.62,33.85],[29.18,34.48]]:[]),[b.lat,b.lon]];
     mg.setLineDash([]);poly(coords,null,'rgba(250,240,214,.85)',5);
     mg.setLineDash(historical||completed?[]:[5*u,4*u]);poly(coords,null,historical?'#68617f':completed?color:mode==='midian'?'#4a8478':'#b77956',historical||completed?3:2.1);
@@ -380,7 +470,7 @@ function renderJourneyMap(c = $('aboutMapCanvas'), inset = 0, selected = null){
     const hot=typeof mapHotStop!=='undefined'&&c.id==='mapCanvas'&&mapHotStop?.kind==='atlas'&&mapHotStop.i===p.i;
     if(chosen||hot){mg.beginPath();mg.arc(p.x,p.y,r+5*u,0,Math.PI*2);mg.fillStyle=hot?'rgba(235,183,73,.65)':'rgba(176,125,43,.35)';mg.fill();}
     mg.save();mg.shadowColor='rgba(70,43,21,.32)';mg.shadowBlur=3*u;mg.shadowOffsetY=1.5*u;
-    mg.fillStyle=row.historical?'#68617f':row.reached?'#17655c':row.next?'#d69e35':row.tracked?'#f5e8cc':'#e1cda7';
+    mg.fillStyle=row.reached?'#17655c':row.next?'#d69e35':row.historical?'#68617f':row.tracked?'#f5e8cc':'#e1cda7';
     mg.strokeStyle=row.historical||row.reached?'#fff2d7':row.next?'#704a21':'#93764f';mg.lineWidth=1.4*u;
     mg.beginPath();mg.arc(p.x,p.y,r,0,Math.PI*2);mg.fill();mg.stroke();mg.restore();
     if(chosen||hot){mg.strokeStyle=hot?'#b67e26':'#512f18';mg.lineWidth=2*u;mg.beginPath();mg.arc(p.x,p.y,r+3*u,0,Math.PI*2);mg.stroke();}
@@ -397,10 +487,10 @@ function renderJourneyStations(box = $('journeyStations'), interactive = false, 
   if(!box)return;
   const rows=journeyAtlasRows();
   box.innerHTML=rows.map(row=>{
-    const cls=row.historical?'is-historical':row.reached?'is-visited':row.next?'is-next':'is-ahead';
+    const cls=row.reached?'is-visited':row.next?'is-next':row.historical?'is-historical':'is-ahead';
     const tag=interactive?'button':'div';
     const action=interactive?` type="button" data-route-station="${row.atlasOrder-1}" aria-pressed="${selected===row.atlasOrder-1}"`:'';
-    const status=row.historical
+    const status=row.historical&&row.reached
       ? `<span class="jm-historical-check" role="img" aria-label="${t('Historical journey completed')}" title="${t('Historical journey completed')}"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5 12 5 5 9-10" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>`
       : `<span class="jm-status">${t(journeyAtlasStatus(row))}</span>`;
     return `<${tag} class="jm-row ${cls}"${action}><b><span class="jm-number">${row.atlasOrder}</span> ${t(row.name)}</b>${status}</${tag}>`;
@@ -601,11 +691,11 @@ function endGame(win, reason, detail={}){
   $('endTitle').textContent = win ? t('story.promisedLand') : t('The journey ends');
   $('endReason').textContent = t(reason);
   renderJourneyFailure(win,detail);
-  const reached = state.visited.size;
+  const reached = journeyReachedCount();
   $('endStats').innerHTML = `
     <div><b>${yearOfMonth(Math.min(state.day,TOTAL_DAYS))}</b>${t('Year')}</div>
     <div><b>${monthOfYear(Math.min(state.day,TOTAL_DAYS))}/12</b>${t('Month')}</div>
-    <div><b>${reached}/8</b>${t('Stations')}</div>
+    <div><b>${reached}/${journeyStationTotal()}</b>${t('Stations')}</div>
     <div><b>${Math.round(state.faith)}%</b>${t('Faith')}</div>
     <div><b>${state.score}</b>${t('Renown')}</div>`;
   $('endOverlay').classList.add('open');

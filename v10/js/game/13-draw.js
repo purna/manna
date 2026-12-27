@@ -1148,7 +1148,6 @@ function build(){
 
 /* ---- tree and rock variation (hash driven so they never move, §10g) ---- */
 const TRCOL = [0x7a5a3a,0x6a4a2e,0x8a6a40], FRCOL = [0x5f8a3a,0x4f7a32,0x6f9a45];
-const RKCOL = [0x9a8a78,0xb09a7a,0x8a7a6a,0xb8a88c,0xa0665a,0xc4b9a0];
 const treeType = (x,z) => Math.floor(whash(x+17,z+29)*(gtype[x][z] === 1 ? 4 : 6));
 function drawTree(x, z, cx, cz){
   const tt = treeType(x,z), h3 = whash(x+19,z+5), tc = TRCOL[Math.floor(h3*3)], fc = FRCOL[Math.floor(whash(x+23,z+11)*3)];
@@ -1198,6 +1197,9 @@ function igniteTents(count = 1, reason = 'A tent is burning after the raid. It w
   for (let i=0;i<count && free.length;i++){
     const pick = free.splice(Math.floor(Math.random()*free.length), 1)[0];
     tentFires.push({ ref:pick.ref, x:pick.x, y:pick.y, start:now, until:now + 26 + Math.random()*22, phase:Math.random()*6.28 });
+    // Tactical target fires were already settled against their actual snapshot.
+    // Perimeter and unrest fires also leave real repair work, without a second hit.
+    if(!targets&&typeof recordCampRepair==='function')recordCampRepair(pick.ref,Math.min(.75,(pick.ref.integrity??1)*.75),{base:campTents.includes(pick.ref)});
     lit++;
   }
   if (lit){

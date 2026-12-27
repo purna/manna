@@ -265,5 +265,10 @@
   "Hide tools": "إخفاء الأدوات",
   "Show tools": "إظهار الأدوات",
   "Minimise survival and collection details": "طيّ تفاصيل البقاء والجمع",
-  "Show survival and collection details": "عرض تفاصيل البقاء والجمع"
+  "Show survival and collection details": "عرض تفاصيل البقاء والجمع",
+  "Camp repairs: {n} sites · {work} clan-days. Assign Camp clans to repair at dusk. Materials: {materials}.": "إصلاحات المحلّة: {n} مواقع · {work} أيام عمل للعشائر. كلّف عشائر بخدمة المحلّة للإصلاح عند الغروب. المواد: {materials}.",
+  "Camp clans repaired {n} sites.": "أصلحت عشائر المحلّة {n} مواقع.",
+  "Repair prioritised. Assign Camp clans at muster; repairs finish at dusk.": "أُعطيت الأولوية للإصلاح. كلّف عشائر بخدمة المحلّة عند الحشد؛ تكتمل الإصلاحات عند الغروب.",
+  "Reserve this ruined site for Camp repairs.": "اترك هذا الموقع المدمّر لإصلاحات المحلّة.",
+  "Prioritise repair": "إعطاء الأولوية للإصلاح"
 }

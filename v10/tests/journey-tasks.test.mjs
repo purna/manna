@@ -23,6 +23,7 @@ function fixture(lang='en'){
  });
  const src=read('js/game/04-state.js'),boot=read('js/game/01-boot-core.js');
  vm.runInContext(read('js/game/00-story-data.js')+'\n'+read('js/game/00-story-core.js')+'\n'+piece(boot,'const STATIONS =','const TRIBES =')+'\n'+piece(src,'const JOURNEY_STATION_EVENTS =',"/* A day's march")+'\n'+piece(src,'function stationRequirements','function resetState')+'\n'+piece(src,'function mannaEnabled','function spoilBasketFood')+'\n'+piece(boot,'function campTravelDay','// Only finite survival resources')+'\n'+read('js/game/21-journey-tasks.js'),ctx);
+ vm.runInContext('for(const st of STATIONS.filter(s=>s.prologue))state.visited.add(STATIONS.indexOf(st))',ctx);
  return {ctx,run:s=>vm.runInContext(s,ctx),state,$,toasts,saves,feedback};
 }
 test('actual Journey entry point renders truthful Day 1 tasks, in English and Spanish, and does not reveal future Sinai',()=>{
@@ -50,7 +51,7 @@ test('the first landmark appears only after its story acknowledgement and readin
  run('renderJourneyTasks()');
  assert.match($('journeyTaskCards').innerHTML,/4 of 4 checks ready/);
  assert.doesNotMatch($('journeyTaskCards').innerHTML,/Task complete/);
- assert.equal(state.visited.size,0);assert.equal(state.score,77);
+ assert.equal(state.visited.size,4);assert.equal(state.score,77);
 });
 test('only actual dusk results complete a camp task, once; reload does not replay feedback or award points',()=>{
  const {run,state,$,toasts,saves,feedback}=fixture();
@@ -108,6 +109,7 @@ test('mid-station saved acknowledgement restores the same modal, never replays s
  assert.equal(run('currentStation()'),null,'already reached; no duplicate blessing');
  let moves=0;ctx.syncWorldExtent=()=>{};ctx.updateHud=()=>{};ctx.showQuest=()=>{};ctx.leadToStation=target=>{moves++;assert.equal(target.id,'marah')};
  const survival=read('js/game/11-survival.js');
+ ctx.openCampaignPrologue=()=>false;ctx.leadCampaignTargetIfReady=()=>ctx.leadToStation(run('currentStation()'));
  vm.runInContext(piece(survival,'function advanceStation(){','function leadToStation(')+'\nadvanceStation()',ctx);
  assert.equal(moves,1);assert.equal(state.pendingStationDeparture,null);assert.equal(state.score,before);
  assert.equal(run('restorePendingStationDeparture()'),false);
@@ -147,7 +149,7 @@ test('only actual new player construction completes optional goals; old and repe
  assert.match($('journeyExtra').innerHTML,/Levantar un refugio familiar/);
  assert.match($('journeyExtra').innerHTML,/Completado el Año 1/);
  assert.match($('journeyTaskHistory').innerHTML,/Levantar un refugio familiar/);
- assert.match(read('js/game/10-muster.js'),/structures\.push\(\{ kind, x, y, s:[\s\S]*?\}\);\s*recordJourneyBuildGoal\(kind,fromStore\)/);
+ assert.match(read('js/game/10-muster.js'),/structures\.push\(\{ kind, x, y, s:[\s\S]*?\}\);[\s\S]{0,600}?recordJourneyBuildGoal\(kind,fromStore\)/);
  assert.match(read('js/game/12-save.js'),/validJourneyBuildGoals\(data\.journeyBuildGoals,state\.day\)/);
 });
 test('next steps distinguish a planned delivery from an actual shortage and show recovery history',()=>{

@@ -63,35 +63,35 @@ function dailyWaterNeed(day=state.day){
    window-local copy, retranslated whenever the loaded window shifts. */
 const STATIONS = [
   {
-    id:'sinai', name:'Mount Sinai', ax:215, ay:229, x:71, y:85, color:'#8a72b0',
+    id:'sinai', canonicalOrder:12, name:'Mount Sinai', ax:215, ay:229, x:71, y:85, color:'#8a72b0',
     scripture:'Exodus 19:16-20', title:'The mountain trembles',
     text:'Thunder and lightning, a thick cloud upon the mountain, and the sound of a trumpet growing louder. Moses goes up, and the Lord descends in fire.',
     trial:'Choose faithfulness. The covenant shapes the people you lead.',
     blessing:{ faith:14, health:10, manna:8 }
   },
   {
-    id:'rephidim', name:'Rephidim', ax:202, ay:242, x:58, y:98, color:'#b08a68',
+    id:'rephidim', canonicalOrder:11, name:'Rephidim', ax:202, ay:242, x:58, y:98, color:'#b08a68',
     scripture:'Exodus 17:1-7', title:'Water from the rock',
     text:'The people ran short of water and quarrelled with Moses. The Lord told him to strike the rock at Horeb, and water came out for the people to drink.',
     trial:'Strike the rock. Bring water to a dry and grumbling camp.',
     blessing:{ hydration:100, campWater:70, faith:7, health:12 }
   },
   {
-    id:'marah', name:'Waters of Marah', ax:174, ay:220, x:30, y:76, color:'#4f9a86',
+    id:'marah', canonicalOrder:5, name:'Waters of Marah', ax:174, ay:220, x:30, y:76, color:'#4f9a86',
     scripture:'Exodus 15:23-25', title:'The bitter water is made sweet',
     text:'Three days without water. At Marah the spring is bitter, and the people murmur. Moses cries to the Lord, and a tree is shown him; he casts it into the waters, and they become sweet.',
     trial:'Fill your waterskin at the spring and carry water to the thirsty.',
     blessing:{ hydration:100, campWater:55, faith:6, health:10 }
   },
   {
-    id:'elim', name:'Elim', ax:178, ay:202, x:34, y:58, color:'#6fae4f',
+    id:'elim', canonicalOrder:6, name:'Elim', ax:178, ay:202, x:34, y:58, color:'#6fae4f',
     scripture:'Exodus 15:27', title:'Twelve springs and seventy palms',
     text:'They came to Elim, where there were twelve springs of water and seventy palm trees, and they encamped there beside the waters.',
     trial:'Rest in the shade. Let the camp recover its strength.',
     blessing:{ health:22, faith:5, warmth:30, manna:6 }
   },
   {
-    id:'sin', name:'Wilderness of Sin', ax:184, ay:238, x:40, y:94, color:'#c9b46c',
+    id:'sin', canonicalOrder:8, name:'Wilderness of Sin', ax:184, ay:238, x:40, y:94, color:'#c9b46c',
     scripture:'Exodus 16:4-30', title:'Bread from heaven',
     text:'In the morning, a fine substance covered the ground. Moses explained that it was food provided by the Lord. Each household gathered what it needed. The sixth day brought a double portion for the Sabbath.',
     trial:'Gather manna for the household. Do not hoard what will spoil.',
@@ -105,20 +105,66 @@ const STATIONS = [
     blessing:{ faith:8, health:8 }
   },
   {
-    id:'kadesh', name:'Kadesh-Barnea', ax:210, ay:178, x:66, y:34, color:'#c98a4a',
-    scripture:'Numbers 13-14', title:'The report of the spies',
-    text:'The spies brought back fruit from the land. Ten gave a discouraging report, but Joshua and Caleb urged the people to trust the Lord. The people refused to enter and were sentenced to years of wandering.',
+    id:'kadesh', canonicalOrder:33, name:'Kadesh-Barnea', ax:210, ay:178, x:66, y:34, color:'#c98a4a',
+    scripture:'Numbers 13:25-33; 14; 20:1-13; 33:36-37', title:'Kadesh (Wilderness of Zin)',
+    text:"Kadesh is associated with the scouts' report and, later, the water crisis at Meribah.",
     trial:'Hold the camp together. Faith is harder than fear.',
-    blessing:{ faith:10, health:8, manna:6 }
+    blessing:{ faith:10, health:8, manna:6 },
+    standalone:{scripture:'Numbers 13-14',title:'The report of the spies',text:'The spies brought back fruit from the land. Ten gave a discouraging report, but Joshua and Caleb urged the people to trust the Lord. The people refused to enter and were sentenced to years of wandering.'}
   },
   {
-    id:'moab', name:'Plains of Moab', ax:252, ay:172, x:108, y:28, color:'#e0b24a',
+    id:'moab', canonicalOrder:42, name:'Plains of Moab', ax:252, ay:172, x:108, y:28, color:'#e0b24a',
     scripture:'Deuteronomy 34:1-4', title:'The Promised Land in sight',
     text:'Moses climbs Mount Nebo, where the Lord shows him the land promised to Abraham, Isaac and Jacob. Moses sees it but is not permitted to cross into it.',
     trial:'Lead the people home.',
     blessing:{ faith:20, health:20 }
   },
+  {"id": "rameses","canonicalOrder": 1,"name": "Rameses","ax": 227,"ay": 211,"x": 83,"y": 67,"color": "#b9a17d","scripture": "Exodus 1:11; 12:31-39; Numbers 33:3-5","title": "Rameses","text": "Israel left Rameses on the day after Passover and travelled to Succoth.","trial": "Reach the landmark","blessing": {},"prologue": true},
+  {"id": "succoth","canonicalOrder": 2,"name": "Succoth","ax": 216,"ay": 249,"x": 72,"y": 105,"color": "#b9a17d","scripture": "Exodus 12:37-39; 13:20; Numbers 33:5-6","title": "Succoth","text": "Succoth was the first named stop after leaving Rameses.","trial": "Reach the landmark","blessing": {},"prologue": true},
+  {"id": "etham","canonicalOrder": 3,"name": "Etham","ax": 222,"ay": 215,"x": 78,"y": 71,"color": "#b9a17d","scripture": "Exodus 13:17-22; Numbers 33:6-7","title": "Etham","text": "Israel camped at Etham on the edge of the wilderness.","trial": "Reach the landmark","blessing": {},"prologue": true},
+  {"id": "pihahirot","canonicalOrder": 4,"name": "Pi-hahirot","ax": 242,"ay": 236,"x": 98,"y": 92,"color": "#3f8fb0","scripture": "Exodus 14:1-31; Numbers 33:7-8","title": "Pi-hahirot","text": "The Israelites camped near the sea and were pursued by Pharaoh's army.","trial": "Reach the landmark","blessing": {},"prologue": true},
+  {"id": "by-red-sea","canonicalOrder": 7,"name": "By the Red Sea","ax": 246,"ay": 230,"x": 102,"y": 86,"color": "#b9a17d","scripture": "Numbers 33:10-11","title": "By the Red Sea","text": "A coastal stop listed after Elim and before the Wilderness of Sin.","trial": "Reach the landmark","blessing": {}},
+  {"id": "dophkah","canonicalOrder": 9,"name": "Dophkah","ax": 174,"ay": 246,"x": 30,"y": 102,"color": "#b9a17d","scripture": "Numbers 33:12-13","title": "Dophkah","text": "Dophkah was a camp between the Wilderness of Sin and Alush.","trial": "Reach the landmark","blessing": {}},
+  {"id": "alush","canonicalOrder": 10,"name": "Alush","ax": 178,"ay": 249,"x": 34,"y": 105,"color": "#b9a17d","scripture": "Numbers 33:13-14","title": "Alush","text": "Alush was the last named camp before Rephidim.","trial": "Reach the landmark","blessing": {}},
+  {"id": "kibroth","canonicalOrder": 13,"name": "Kibroth-hattaavah","ax": 207,"ay": 238,"x": 63,"y": 94,"color": "#b9a17d","scripture": "Numbers 11:4-35; 33:16-17","title": "Kibroth-hattaavah","text": "The people demanded meat, received quail and suffered a severe plague.","trial": "Reach the landmark","blessing": {}},
+  {"id": "hazeroth","canonicalOrder": 14,"name": "Hazeroth","ax": 219,"ay": 222,"x": 75,"y": 78,"color": "#b9a17d","scripture": "Numbers 12:1-16; 33:17-18","title": "Hazeroth","text": "Miriam and Aaron spoke against Moses, and the camp waited seven days for Miriam to return.","trial": "Reach the landmark","blessing": {}},
+  {"id": "rithmah","canonicalOrder": 15,"name": "Rithmah","ax": 210,"ay": 167,"x": 66,"y": 23,"color": "#c98a4a","scripture": "Numbers 13-14; 33:18-19","title": "Rithmah","text": "Rithmah is named after Hazeroth in the itinerary; some interpretations associate it with the scouting of Canaan.","trial": "Reach the landmark","blessing": {"faith": 5,"health": 4}},
+  {"id": "rimmon","canonicalOrder": 16,"name": "Rimmon-parek","ax": 204,"ay": 183,"x": 60,"y": 39,"color": "#c98a4a","scripture": "Numbers 33:19-20","title": "Rimmon-parek","text": "Israel moved from Rithmah to Rimmon-parek before continuing to Libnah.","trial": "Reach the landmark","blessing": {}},
+  {"id": "libnah","canonicalOrder": 17,"name": "Libnah","ax": 215,"ay": 166,"x": 71,"y": 22,"color": "#c98a4a","scripture": "Numbers 33:20-21; Joshua 10:29-32","title": "Libnah","text": "Libnah was a wilderness stop between Rimmon-parek and Rissah.","trial": "Reach the landmark","blessing": {}},
+  {"id": "rissah","canonicalOrder": 18,"name": "Rissah","ax": 230,"ay": 142,"x": 86,"y": -2,"color": "#b9a17d","scripture": "Numbers 33:21-22","title": "Rissah","text": "The encampment between Libnah and Kehelathah.","trial": "Reach the landmark","blessing": {}},
+  {"id": "kehelathah","canonicalOrder": 19,"name": "Kehelathah","ax": 222,"ay": 162,"x": 78,"y": 18,"color": "#c98a4a","scripture": "Numbers 33:22-23","title": "Kehelathah","text": "A wilderness waypoint between Rissah and Mount Shapher.","trial": "Reach the landmark","blessing": {}},
+  {"id": "mount-shapher","canonicalOrder": 20,"name": "Mount Shapher","ax": 250,"ay": 150,"x": 106,"y": 6,"color": "#8a72b0","scripture": "Numbers 33:23-24","title": "Mount Shapher","text": "A mountain encampment on the itinerary after Kehelathah.","trial": "Reach the landmark","blessing": {}},
+  {"id": "haradah","canonicalOrder": 21,"name": "Haradah","ax": 234,"ay": 146,"x": 90,"y": 2,"color": "#b9a17d","scripture": "Numbers 33:24-25","title": "Haradah","text": "A named stop between Mount Shapher and Makheloth.","trial": "Reach the landmark","blessing": {}},
+  {"id": "makheloth","canonicalOrder": 22,"name": "Makheloth","ax": 212,"ay": 169,"x": 68,"y": 25,"color": "#c98a4a","scripture": "Numbers 33:25-26","title": "Makheloth","text": "Makheloth followed Haradah and preceded Tahath.","trial": "Reach the landmark","blessing": {}},
+  {"id": "tahath","canonicalOrder": 23,"name": "Tahath","ax": 222,"ay": 172,"x": 78,"y": 28,"color": "#c98a4a","scripture": "Numbers 33:26-27","title": "Tahath","text": "Tahath was a camp between Makheloth and Terah.","trial": "Reach the landmark","blessing": {}},
+  {"id": "terah","canonicalOrder": 24,"name": "Terah","ax": 215,"ay": 166,"x": 71,"y": 22,"color": "#c98a4a","scripture": "Numbers 33:27-28","title": "Terah","text": "Terah, also spelled Tarah in the King James Version, was the next stop after Tahath.","trial": "Reach the landmark","blessing": {}},
+  {"id": "mithcah","canonicalOrder": 25,"name": "Mithcah","ax": 217,"ay": 167,"x": 73,"y": 23,"color": "#c98a4a","scripture": "Numbers 33:28-29","title": "Mithcah","text": "Mithcah was a camp between Terah and Hashmonah.","trial": "Reach the landmark","blessing": {}},
+  {"id": "hoshel","canonicalOrder": 26,"name": "Hashmonah","ax": 202,"ay": 207,"x": 58,"y": 63,"color": "#b9a17d","scripture": "Numbers 33:29-30","title": "Hashmonah","text": "Hashmonah was the stop after Mithcah and before Moseroth.","trial": "Reach the landmark","blessing": {}},
+  {"id": "moseroth","canonicalOrder": 27,"name": "Moseroth","ax": 231,"ay": 176,"x": 87,"y": 32,"color": "#c98a4a","scripture": "Numbers 33:30-31; Deuteronomy 10:6-7; Numbers 20:22-29","title": "Moseroth","text": "Moseroth appears in Israel's itinerary and in a related account in Deuteronomy.","trial": "Reach the landmark","blessing": {}},
+  {"id": "benejaakan","canonicalOrder": 28,"name": "Bene-jaakan","ax": 231,"ay": 162,"x": 87,"y": 18,"color": "#c98a4a","scripture": "Numbers 33:31-32; Deuteronomy 10:6","title": "Bene-jaakan","text": "Bene-jaakan was the stop after Moseroth in the Numbers itinerary.","trial": "Reach the landmark","blessing": {}},
+  {"id": "hor-haggidgad","canonicalOrder": 29,"name": "Hor-Haggidgad","ax": 238,"ay": 146,"x": 94,"y": 2,"color": "#b9a17d","scripture": "Numbers 33:32-33; Deuteronomy 10:7","title": "Hor-Haggidgad","text": "A wilderness stop after Bene-jaakan on the approach to Jotbathah.","trial": "Reach the landmark","blessing": {}},
+  {"id": "jotbathah","canonicalOrder": 30,"name": "Jotbathah","ax": 242,"ay": 214,"x": 98,"y": 70,"color": "#6fae4f","scripture": "Numbers 33:33-34; Deuteronomy 10:7","title": "Jotbathah","text": "An encampment associated in Deuteronomy with streams of water.","trial": "Reach the landmark","blessing": {}},
+  {"id": "abronah","canonicalOrder": 31,"name": "Abronah","ax": 258,"ay": 194,"x": 114,"y": 50,"color": "#6fae4f","scripture": "Numbers 33:34-35","title": "Abronah","text": "The waypoint after Jotbathah and before Ezion-Geber.","trial": "Reach the landmark","blessing": {}},
+  {"id": "ezion-geber","canonicalOrder": 32,"name": "Ezion-Geber","ax": 258,"ay": 210,"x": 114,"y": 66,"color": "#b9a17d","scripture": "Numbers 33:35-36; Deuteronomy 2:8; 1 Kings 9:26","title": "Ezion-Geber","text": "A southern waypoint near the head of the Gulf of Aqaba, before Kadesh.","trial": "Reach the landmark","blessing": {}},
+  {"id": "hor","canonicalOrder": 34,"name": "Mount Hor","ax": 232,"ay": 177,"x": 88,"y": 33,"color": "#8a72b0","scripture": "Numbers 20:22-29; 33:37-40","title": "Mount Hor","text": "Mount Hor was where Aaron died and Eleazar became high priest.","trial": "Reach the landmark","blessing": {}},
+  {"id": "zalmona","canonicalOrder": 35,"name": "Zalmona","ax": 236,"ay": 179,"x": 92,"y": 35,"color": "#6fae4f","scripture": "Numbers 33:41-42","title": "Zalmona","text": "Zalmona was the camp after Mount Hor and before Punon.","trial": "Reach the landmark","blessing": {}},
+  {"id": "punon","canonicalOrder": 36,"name": "Punon","ax": 256,"ay": 199,"x": 112,"y": 55,"color": "#6fae4f","scripture": "Numbers 33:42-43","title": "Punon","text": "Punon lay on Israel's recorded itinerary between Zalmona and Oboth.","trial": "Reach the landmark","blessing": {}},
+  {"id": "oboth","canonicalOrder": 37,"name": "Oboth","ax": 272,"ay": 155,"x": 128,"y": 11,"color": "#b9a17d","scripture": "Numbers 21:10-11, 16-18; 33:43-44","title": "Oboth","text": "Israel camped at Oboth before travelling towards the border of Moab.","trial": "Reach the landmark","blessing": {}},
+  {"id": "ieabarim","canonicalOrder": 38,"name": "Iye-abarim","ax": 249,"ay": 192,"x": 105,"y": 48,"color": "#6fae4f","scripture": "Numbers 21:11-13, 21-24; 33:44-45","title": "Iye-abarim","text": "Iye-abarim was a camp in the wilderness on the border of Moab.","trial": "Reach the landmark","blessing": {}},
+  {"id": "dibongad","canonicalOrder": 39,"name": "Dibon-gad","ax": 239,"ay": 182,"x": 95,"y": 38,"color": "#6fae4f","scripture": "Numbers 33:45-46; 32:1-5, 34","title": "Dibon-gad","text": "Dibon-gad was the next recorded camp after Iye-abarim.","trial": "Reach the landmark","blessing": {}},
+  {"id": "almon","canonicalOrder": 40,"name": "Almon-diblathaim","ax": 254,"ay": 151,"x": 110,"y": 7,"color": "#8a72b0","scripture": "Numbers 33:46-47","title": "Almon-diblathaim","text": "Almon-diblathaim was the camp before Israel reached the mountains of Abarim.","trial": "Reach the landmark","blessing": {}},
+  {"id": "nebo","canonicalOrder": 41,"name": "The mountains of Abarim / Nebo / Pisgah","ax": 247,"ay": 178,"x": 103,"y": 34,"color": "#6fae4f","scripture": "Numbers 27:12-14; 33:47-48; Deuteronomy 32:48-52; 34:1-12","title": "The mountains of Abarim / Nebo / Pisgah","text": "From Mount Nebo, Moses saw the Promised Land but did not enter it.","trial": "Reach the landmark","blessing": {}},
 ];
+// Generated editor exports are authoritative for canonical camp coordinates.
+if(typeof window!=='undefined')for(const st of STATIONS){
+  if(!st.canonicalOrder)continue;
+  const author=window.MANNA_ROUTE?.halts?.find(h=>h.id===st.id);
+  const scene=window.MANNA_STATION_CATALOG?.stations?.find(h=>h.id===st.id);
+  const anchor=scene?.anchor||author;
+  if(!anchor)continue;
+  st.ax=anchor.ax;st.ay=anchor.ay;st.x=anchor.ax-144;st.y=anchor.ay-144;
+  if(author){author.ax=anchor.ax;author.ay=anchor.ay;}
+}
 
 const TRIBES = [
   { name:'Reuben',   epithet:'Unstable as Water', color:'#C0392B', population:46500, silver:58, camp:'South',
@@ -679,12 +725,12 @@ function haltNearCamp(r = 12){
   const ax = CAMP.x + windowGX*GSIZE, ay = CAMP.y + windowGZ*GSIZE;
   let best = null, bd = 1e9;
   for (const h of halts){
-    if (!state.trial && h.order<=3) continue; // Egypt is historical only
+    if (!state.trial && h.order<=4) continue; // Opening cities/crossing are prologue only
     if (!haltChronologyAllows(h)) continue;
     const d = Math.hypot(h.ax-ax, h.ay-ay);
     if (d < bd){ bd = d; best = h; }
   }
-  return bd <= r ? (!state.trial && best?.order===4?{...best,name:'The Red Sea Shore'}:best) : null;
+  return bd <= r ? best : null;
 }
 function availableCampResource(kind){
   const supply = localCampSupply();
@@ -759,7 +805,7 @@ function beginMonthTracking(){
     health: state.health,
     manna: state.manna,
     campWater: state.campWater,
-    stations: (state.trial ? state.stationIndex : state.visited.size),
+    stations: (state.trial ? state.stationIndex : journeyReachedCount()),
     mannaGathered: 0,
     waterDrawn: 0,
     woodGathered: 0,
@@ -863,6 +909,7 @@ function practiceRaiderId(station, index){
   return `practice-${station.id}-${index + 1}`;
 }
 for (const station of STATIONS){
+  if(station.prologue)continue;
   PRACTICE_RAIDER_SITES.forEach((site,index) => {
     const id = practiceRaiderId(station, index);
     FOES[id] = {

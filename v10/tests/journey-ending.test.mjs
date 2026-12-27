@@ -4,7 +4,8 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 const read=p=>fs.readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const part=(path,start,end)=>{const src=read(path),a=src.indexOf(start),b=end?src.indexOf(end,a):src.length;assert.ok(a>=0&&b>a);return src.slice(a,b)};
-const source=part('js/game/04-state.js','const WELLBEING_CAUSES','function resetState()')+
+const source=part('js/game/04-state.js','const JOURNEY_STATION_EVENTS','function journeyEventReady')+
+  part('js/game/04-state.js','const WELLBEING_CAUSES','function resetState()')+
   part('js/game/09-gameplay.js','function updateVitals(','function updateManna(')+
   part('js/game/09-gameplay.js','function checkEnd(','function updateInteraction(')+
   part('js/game/11-survival.js','const WELLBEING_LABELS');
@@ -18,7 +19,7 @@ function fixture(locale='en'){
   const c=vm.createContext({state,$,t:(key,args={})=>Object.entries(args).reduce((s,[k,v])=>s.replaceAll('{'+k+'}',v),catalog[key]||key),escapeHtml:x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;'),
     CAMP:{x:0,y:0},TUNE:{fireRadius:3,hunger:0,hungerMove:0,hydration:0,hydrationDay:0,warmthGain:0,warmthNight:0,warmthDay:0,healthStarve:1,healthThirst:2,healthCold:1,faithCritical:0},
     clamp:(v,a,b)=>Math.max(a,Math.min(b,v)),traitCounts:()=>({faithful:0,murmurer:0,lazy:0}),totalHoard:()=>0,yearOfMonth:()=>1,monthOfYear:()=>2,TOTAL_DAYS:3360,
-    MannaStory:{events:[{id:'a'},{id:'b'}]},playSfx(){},localStorage:{removeItem(){}},SAVE_KEY:'test',SAVE_BACKUP_KEY:'backup'});
+    STATIONS:Array.from({length:42},(_,i)=>({canonicalOrder:i+1})),MannaStory:{events:[{id:'a'},{id:'b'}]},playSfx(){},localStorage:{removeItem(){}},SAVE_KEY:'test',SAVE_BACKUP_KEY:'backup'});
   vm.runInContext(source,c);
   return {state,c,$,classes,run:s=>vm.runInContext(s,c)};
 }

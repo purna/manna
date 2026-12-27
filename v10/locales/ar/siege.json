@@ -274,5 +274,6 @@
   "All assigned clans deployed.": "تم نشر جميع العشائر المكلّفة.",
   "Need {n} more points.": "يلزم {n} نقاط إضافية.",
   "No clans assigned.": "لم تُكلّف أي عشائر.",
-  "No squads available to deploy. Sound the horn to watch the raid.": "لا توجد وحدات متاحة للنشر. انفخ في البوق لمشاهدة الغارة."
+  "No squads available to deploy. Sound the horn to watch the raid.": "لا توجد وحدات متاحة للنشر. انفخ في البوق لمشاهدة الغارة.",
+  "{n} watch posts outside this surveyed field": "{n} مواقع حراسة خارج هذه المنطقة الممسوحة"
 }

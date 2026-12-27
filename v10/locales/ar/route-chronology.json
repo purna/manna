@@ -14,5 +14,11 @@
   "Year {y}, Month {m} ({d}/12) begins. Today’s task: {next}.": "تبدأ السنة {y}، الشهر {m} ({d}/12) المهمة اليوم: {next}.",
   "Prepare the wilderness camp": "إعداد المخيم في البرية",
   "Israel has crossed the sea. Assign the tribes, secure water and supplies, and help the households recover.": "لقد عبر بنو إسرائيل البحر. وزّع المهام على الأسباط ووفّر الماء والمؤن وساعد العائلات على التعافي.",
-  "Year 1, Month {m} ({d}/12). Israel has crossed the sea. Prepare the wilderness camp.": "السنة 1، الشهر {m} ({d}/12). لقد عبر بنو إسرائيل البحر. جهّز المخيم في البرية."
+  "Year 1, Month {m} ({d}/12). Israel has crossed the sea. Prepare the wilderness camp.": "السنة 1، الشهر {m} ({d}/12). لقد عبر بنو إسرائيل البحر. جهّز المخيم في البرية.",
+  "Prologue": "تمهيد",
+  "Acknowledge this historical stop and continue the journey.": "أقرّ بهذه المحطة التاريخية وواصل الرحلة.",
+  "Acknowledge the four prologue stops, then visit the wilderness stations in biblical order. The Red Sea Shore tutorial is not counted twice.": "أقرّ بمحطات التمهيد الأربع ثم زر محطات البرية بالترتيب الكتابي. لا تحتسب مرحلة التدريب على شاطئ البحر الأحمر مرتين.",
+  "Each month is a turn; twelve months make a year. Reach all 42 stations before the fortieth year ends.": "يتكوّن كل شهر في اللعبة من سبعة أيام وكل سنة من اثني عشر شهراً. بلغ المحطات الـ42 كلها قبل نهاية السنة الأربعين.",
+  "Israel marches a day toward {name}.": "يسير بنو إسرائيل يوماً نحو {name}.",
+  "This older journey can continue. Unvisited stations must still be reached.": "يمكن متابعة هذه الرحلة السابقة. لا بد من بلوغ المحطات التي لم تُزَر بعد."
 }

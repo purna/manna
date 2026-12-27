@@ -14,5 +14,11 @@
   "Year {y}, Month {m} ({d}/12) begins. Today’s task: {next}.": "Year {y}, Month {m} ({d}/12) begins. Today’s task: {next}.",
   "Prepare the wilderness camp": "Prepare the wilderness camp",
   "Israel has crossed the sea. Assign the tribes, secure water and supplies, and help the households recover.": "Israel has crossed the sea. Assign the tribes, secure water and supplies, and help the households recover.",
-  "Year 1, Month {m} ({d}/12). Israel has crossed the sea. Prepare the wilderness camp.": "Year 1, Month {m} ({d}/12). Israel has crossed the sea. Prepare the wilderness camp."
+  "Year 1, Month {m} ({d}/12). Israel has crossed the sea. Prepare the wilderness camp.": "Year 1, Month {m} ({d}/12). Israel has crossed the sea. Prepare the wilderness camp.",
+  "Prologue": "Prologue",
+  "Acknowledge this historical stop and continue the journey.": "Acknowledge this historical stop and continue the journey.",
+  "Acknowledge the four prologue stops, then visit the wilderness stations in biblical order. The Red Sea Shore tutorial is not counted twice.": "Acknowledge the four prologue stops, then visit the wilderness stations in biblical order. The Red Sea Shore tutorial is not counted twice.",
+  "Each month is a turn; twelve months make a year. Reach all 42 stations before the fortieth year ends.": "A game month contains seven days, and each game year contains twelve months. Reach all 42 stations before the fortieth year ends.",
+  "Israel marches a day toward {name}.": "Israel marches a day toward {name}.",
+  "This older journey can continue. Unvisited stations must still be reached.": "This older journey can continue. Unvisited stations must still be reached."
 }

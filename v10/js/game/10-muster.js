@@ -875,6 +875,7 @@ function renderRoleMuster(){
         ? `<span>${t("The sixth day — double manna falls tonight. Set twice the gatherers for the Sabbath table.")}</span>`
         : !mannaEnabled() ? `<span>${t('The camp survives on supplies brought from Egypt and scarce foraged food. Manna has not yet appeared.')}</span>` : '';
   if(typeof renderMusterObservances==='function')renderMusterObservances(totals);
+  const repairNotice=$('campRepairNotice');if(repairNotice){const text=typeof campRepairStatusText==='function'?campRepairStatusText():'';repairNotice.hidden=!text;repairNotice.textContent=text;}
   // The whole camp's reading — tonight's yields and every need — belongs to
   // the All tribes overview only; a single tribe's page stays clean.
   const overview = (musterView || 'overview') === 'overview';
@@ -1647,7 +1648,7 @@ function normalizeDefenseStoreLevels(counts,raw){
     const list=Array.isArray(raw?.[kind])?raw[kind].slice(0,count):[];
     out[kind]=Array.from({length:count},(_,i)=>{
       const item=list[i];
-      return {level:defenseProfile({kind,level:item?.level}).level,integrity:Number.isFinite(item?.integrity)?clamp(item.integrity,0,1):1};
+      return {level:defenseProfile({kind,level:item?.level}).level,integrity:Number.isFinite(item?.integrity)?clamp(item.integrity,0,1):1,...(Number.isInteger(item?.repairId)?{repairId:item.repairId}:{})};
     });
   }
   return out;
@@ -1655,14 +1656,15 @@ function normalizeDefenseStoreLevels(counts,raw){
 function storedDefenseInfo(kind){
   if(!(state.defenseStore?.[kind]>0))return null;
   const item=state.defenseStoreLevels?.[kind]?.[0];
-  return {level:defenseProfile({kind,level:item?.level}).level,integrity:Number.isFinite(item?.integrity)?clamp(item.integrity,0,1):1};
+  return {level:defenseProfile({kind,level:item?.level}).level,integrity:Number.isFinite(item?.integrity)?clamp(item.integrity,0,1):1,...(Number.isInteger(item?.repairId)?{repairId:item.repairId}:{})};
 }
 function packCampDefense(st){
   const profile=defenseProfile(st);if(!profile)return false;
   state.defenseStore||={sentry:0,tower:0};
   state.defenseStoreLevels=normalizeDefenseStoreLevels(state.defenseStore,state.defenseStoreLevels);
   state.defenseStore[st.kind]=(state.defenseStore[st.kind]||0)+1;
-  state.defenseStoreLevels[st.kind].push({level:profile.level,integrity:defenseCondition(st)});
+  state.defenseStoreLevels[st.kind].push({level:profile.level,integrity:defenseCondition(st),...(Number.isInteger(st.repairId)?{repairId:st.repairId}:{})});
+  if(st.repairId&&typeof campRepairJobs==='function'){const job=campRepairJobs().find(j=>j.id===st.repairId);if(job){job.packed=true;job.x=null;job.y=null;}}
   return true;
 }
 function remainingDefenseSlots(){
@@ -1789,6 +1791,7 @@ function defenseRepairCost(st){
 function repairCampDefense(x,y){
   const st = damagedDefenseAt(x,y);
   if (!st){ say(t('Select a damaged sentry post or watchtower.')); return; }
+  if(!state.trial&&typeof prioritizeCampRepair==='function'){prioritizeCampRepair(st);cancelBuild();renderDefenseTools();return;}
   const cost=defenseRepairCost(st);
   if(missingMaterials(cost,state).length){say(t('Repair needs {cost}.',{cost:materialCostLabel(cost)}));return;}
   spendMaterials(cost,state);
@@ -1948,7 +1951,7 @@ function renderSelectedDefense(){
     '<div class="defense-selected-actions">'+
     (next?'<button type="button" data-defense-piece="upgrade" '+(upgradeMissing.length?'disabled':'')+'>'+escapeHtml(t('Upgrade to level {n}',{n:next.level}))+'<small>'+escapeHtml(upgradeCost+' · '+t('Watch crews required at this level: {n}',{n:next.level})+' · '+t('Detection radius')+' '+Math.round(next.range*integrity*10)+' m')+'</small></button>':'<p>'+escapeHtml(t('This defense is already at its highest level.'))+'</p>')+
     (upgradeMissing.length?'<p class="defense-selected-warning" role="status">'+escapeHtml(t('Upgrade needs {list}.',{list:upgradeMissing.join(' '+t('and')+' ')}))+'</p>':'')+
-    (repairs?'<button type="button" data-defense-piece="repair" '+(missingMaterials(defenseRepairCost(st),state).length?'disabled':'')+'>'+escapeHtml(t('Repair'))+'<small>'+escapeHtml(repairCost)+'</small></button>':'')+
+    (repairs?'<button type="button" data-defense-piece="repair" '+(state.trial&&missingMaterials(defenseRepairCost(st),state).length?'disabled':'')+'>'+escapeHtml(t(state.trial?'Repair':'Prioritise repair'))+'<small>'+escapeHtml(repairCost)+'</small></button>':'')+
     (state.recentDefense===st?'<button type="button" data-defense-piece="move">'+escapeHtml(t('Move defense'))+'<small>'+escapeHtml(t('Free during this planning session'))+'</small></button>':'')+
     '<button type="button" data-defense-piece="back">'+escapeHtml(t('All defense tools'))+'</button></div>';
 }
@@ -1964,6 +1967,7 @@ function renderDefenseTools(){
     ` ${t("Deployed:")} ${cover.towers} ${t("watchtowers and")} ${cover.sentries} ${t("sentry posts.")} ` +
     `${t("In store:")} ${state.wood} ${t('wood')}, ${state.stone} ${t('stone')}, ${state.wool || 0} ${t('wool')}. ${t('Emergency defense:')} ${companyHostLabel(musterPoolTotal())}.`;
   $('defendSummary').textContent+=' '+t('Staffed: {staffed} / capacity {capacity} from Watch duty. Unstaffed defenses provide no active protection.',{staffed:defenseCompanyLabel(cover.staffed||0),capacity:defenseCompanyLabel(cover.capacity||0)})+' '+t('{n} new defenses fit within the camp limit.',{n:remainingDefenseSlots()})+' '+t('Watch clans staff each post in placement order, one clan each before adding another. Gray rings indicate unstaffed defenses.')+(state.trial?'':' '+sentryLimitLabel());
+  if(typeof campRepairStatusText==='function'&&campRepairStatus().count)$('defendSummary').textContent+=' '+campRepairStatusText();
   const tools = $('defendTools');
   // Tents and flock pens are managed by the tribes. The player plans defenses here.
   for (const [kind,id] of [['tower','defendTowerNote'],['sentry','defendSentryNote']]){
@@ -1982,7 +1986,7 @@ function renderDefenseTools(){
   const upgrade=defenseUpgradeStatus();
   tools.querySelector('[data-defense-tool="upgrade"]').disabled=!upgrade.enabled;
   $('defendUpgradeNote').textContent=upgrade.message;
-  const repairable=structures.some(st=>defenseProfile(st)&&defenseCondition(st)<1&&!missingMaterials(defenseRepairCost(st),state).length);
+  const repairable=structures.some(st=>defenseProfile(st)&&defenseCondition(st)<1&&(!state.trial||!missingMaterials(defenseRepairCost(st),state).length));
   tools.querySelector('[data-defense-tool="repair"]').disabled = !repairable;
   $('defendRepairNote').textContent = damaged
     ? t('{n} damaged; repair cost depends on level.',{n:damaged})+(repairable?'':' · '+t('Need collected repair materials'))
@@ -2127,6 +2131,7 @@ function structurePlacementIssue(x,y,kind,ignoreIndex=-1){
   if(sinaiG[Math.floor(x)]?.[Math.floor(y)])return 'The mountain of God is sacred ground — build no shelter there.';
   if(kind==='granary'){const gridIssue=granaryGridIssue(x,y,ignoreIndex);if(gridIssue)return gridIssue;}
   if(structures.some((s,i)=>i!==ignoreIndex&&Math.hypot(s.x-x,s.y-y)<1))return 'Something already stands there.';
+  if(typeof campRepairReservedSites==='function'&&campRepairReservedSites().some(s=>Math.hypot(s.x-x,s.y-y)<1))return 'Reserve this ruined site for Camp repairs.';
   if(campTents.some(s=>Math.hypot(s.x-x,s.y-y)<.9))return 'A tent already stands there.';
   if([...decor,...woodNodes,...rockNodes].some(s=>Math.hypot(s.x-x,s.y-y)<1))return 'Something already stands there.';
   return '';
@@ -2223,7 +2228,8 @@ function placeStructure(x,y){
   const tribe = kind === 'tent' || kind === 'pen' ? buildForTribe || quarterTribeAt(x,y) : undefined;
   const profile=defenseProfile(kind,storedInfo?.level||1);
   structures.push({ kind, x, y, s: kind === 'tent' ? 1.05 : 1, tribe,
-    ...(profile?{level:profile.level,integrity:storedInfo?.integrity??1}:{}) });
+    ...(profile?{level:profile.level,integrity:storedInfo?.integrity??1,...(storedInfo?.repairId?{repairId:storedInfo.repairId}:{})}:{}) });
+  if(storedInfo?.repairId&&typeof campRepairJobs==='function'){const job=campRepairJobs().find(j=>j.id===storedInfo.repairId);if(job){job.packed=false;job.x=x;job.y=y;}}
   recordJourneyBuildGoal(kind,fromStore);
   markRebuild();
   if (kind === 'tent') state.faith = clamp(state.faith + 1, 0, 100);
@@ -2371,7 +2377,7 @@ function redoLayoutMove(){
 }
 
 function snapshotStructures(){
-  return structures.map(s => ({ kind:s.kind, x:s.x, y:s.y, s:s.s, tribe:s.tribe, integrity:s.integrity, level:s.level, tribalAuto:s.tribalAuto }));
+  return structures.map(s => ({ kind:s.kind, x:s.x, y:s.y, s:s.s, tribe:s.tribe, integrity:s.integrity, level:s.level, tribalAuto:s.tribalAuto, ...(Number.isInteger(s.repairId)?{repairId:s.repairId}:{}) }));
 }
 
 function saveBlueprint(slot){

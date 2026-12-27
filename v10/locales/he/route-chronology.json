@@ -14,5 +14,11 @@
   "Year {y}, Month {m} ({d}/12) begins. Today’s task: {next}.": "שנה {y}, חודש {m} ({d}/12) מתחיל. משימת היום: {next}.",
   "Prepare the wilderness camp": "הכנת המחנה במדבר",
   "Israel has crossed the sea. Assign the tribes, secure water and supplies, and help the households recover.": "בני ישראל כבר חצו את הים. הקצו משימות לשבטים, דאגו למים ולאספקה ועזרו למשפחות להתאושש.",
-  "Year 1, Month {m} ({d}/12). Israel has crossed the sea. Prepare the wilderness camp.": "שנה 1, חודש {m} ({d}/12). בני ישראל כבר חצו את הים. הכינו את המחנה במדבר."
+  "Year 1, Month {m} ({d}/12). Israel has crossed the sea. Prepare the wilderness camp.": "שנה 1, חודש {m} ({d}/12). בני ישראל כבר חצו את הים. הכינו את המחנה במדבר.",
+  "Prologue": "מבוא",
+  "Acknowledge this historical stop and continue the journey.": "אשרו תחנה היסטורית זו והמשיכו במסע.",
+  "Acknowledge the four prologue stops, then visit the wilderness stations in biblical order. The Red Sea Shore tutorial is not counted twice.": "אשרו את ארבע תחנות המבוא ולאחר מכן בקרו בתחנות המדבר לפי הסדר המקראי. ההדרכה בחוף ים סוף אינה נספרת פעמיים.",
+  "Each month is a turn; twelve months make a year. Reach all 42 stations before the fortieth year ends.": "בכל חודש במשחק שבעה ימים ובכל שנה שנים עשר חודשים. הגיעו לכל 42 התחנות לפני תום השנה הארבעים.",
+  "Israel marches a day toward {name}.": "ישראל צועדת יום אחד לעבר {name}.",
+  "This older journey can continue. Unvisited stations must still be reached.": "אפשר להמשיך את המסע הישן. עדיין יש להגיע לתחנות שלא בוקרו."
 }

@@ -201,8 +201,8 @@ function renderJourneyTasks(){
   if(!box||!log||!summary||!actions)return;
   const objectives=journeyObjectiveData();
   summary.hidden=!!state.trial;
-  const reached=STATIONS.filter((st,i)=>mapStationReached(i)).length;
-  summary.innerHTML=`<span><small>${escapeHtml(t('Journey date'))}</small><b>${escapeHtml(journeyDate(state.day))}</b></span><span><small>${escapeHtml(t('Landmarks reached'))}</small><b>${reached} / ${STATIONS.length}</b></span><span><small>${escapeHtml(t('Journey progress'))}</small><b>${(MannaStory.finished(state.story)?100:Math.floor(100*(state.day-1)/TOTAL_DAYS))}%</b></span>`;
+  const reached=journeyReachedCount();
+  summary.innerHTML=`<span><small>${escapeHtml(t('Journey date'))}</small><b>${escapeHtml(journeyDate(state.day))}</b></span><span><small>${escapeHtml(t('Landmarks reached'))}</small><b>${reached} / ${journeyStationTotal()}</b></span><span><small>${escapeHtml(t('Journey progress'))}</small><b>${(MannaStory.finished(state.story)?100:Math.floor(100*(state.day-1)/TOTAL_DAYS))}%</b></span>`;
   box.innerHTML=renderJourneyTaskCard(objectives.station,'station')+renderJourneyTaskCard(objectives.camp,'camp')||
     `<p class="mi-hint">${escapeHtml(t('Continue the wilderness trial.'))}</p>`;
   renderJourneyExtra(objectives);

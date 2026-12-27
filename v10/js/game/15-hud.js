@@ -112,7 +112,7 @@ function updateHud(force){
     $('compassArrow').style.transform = `rotate(${degrees}deg)`;
   } else {
     const task = journeyCampTask();
-    $('stationName').textContent = t(state.visited.size >= STATIONS.length ? 'The Promised Land' : task.title);
+    $('stationName').textContent = t(campaignRouteComplete() ? 'The Promised Land' : task.title);
     $('stationMeta').textContent = t(task.text);
     $('compassCardinal').textContent = '—';
     $('compassArrow').style.transform = 'rotate(0deg)';
@@ -327,36 +327,7 @@ const ATLAS_LEGENDS = {
   crossing:[['water','Sea'],['shallows','Parted waters'],['shore','Dry crossing'],['desert','Desert'],['rock','Rocky ridges'],['path','Crossing route']],
   overview:[['fields','Egyptian fields'],['water','Water'],['shore','Dry crossing'],['desert','Desert'],['rock','High ground'],['path','Journey route']]
 };
-const ATLAS_SIZE = 28;
-const crossingPath = u => 13.5 + Math.sin(u/5)*1.35;
-const nileChannel = u => 8 + Math.sin(u/5)*1.8 + u*.09;
 
-function atlasCell(region,u,v){
-  const variation = isoHash(u,v);
-  if (region === 'egypt'){
-    const river = Math.abs(v-nileChannel(u));
-    if (river < 2.15) return ['water',.1];
-    if (river < 2.85 || (u > 4 && u < 22 && u%8 === 5 && river < 8)) return ['shallows',.2];
-    if (river < 3.7) return ['reeds',.65];
-    if (river < 8 && !(u >= 7 && u <= 15 && v >= 13 && v <= 18)) return ['fields',.78];
-    return river > 12 && variation > .35 ? ['dunes',1+variation*.8] : ['desert',.85+variation*.35];
-  }
-  if (region === 'crossing'){
-    const distance = Math.abs(v-crossingPath(u));
-    const coast = 3 + Math.sin(v*.4)*1.3;
-    if (u > coast && u < ATLAS_SIZE-coast-1){
-      if (distance < 1.55) return ['shore',.36];
-      if (distance < 2.7) return ['shallows',1.7+variation*.85];
-      return ['water',.07];
-    }
-    if (distance > 5 && variation > .33) return ['rock',1.35+variation*1.8];
-    return [distance < 2 ? 'shore' : 'desert',.56+variation*.37];
-  }
-  const mountain = Math.max(0,4-Math.hypot(u-12,v-10)*.5);
-  if (v > 23+Math.sin(u/4)*2) return ['water',.1];
-  if (mountain > 1.2) return ['rock',mountain];
-  return u > 18 && v < 15 ? ['fields',.9] : ['desert',.75+variation*.5];
-}
 
 
 /* A single borderless geographic-style atlas. The coastline and route are
@@ -903,7 +874,7 @@ const absOf = (v, w) => v + w*GSIZE;
    pillar target and a biblical itinerary index are not proof of arrival. */
 function mapStationReached(i){
   const st=STATIONS[i];
-  return !!st && (state.visited.has(i) || Number(state.stationVisits?.[st.id]?.d)>0);
+  return !!st && !st.prologue && (!state.trial||i<8) && (state.visited.has(i) || Number(state.stationVisits?.[st.id]?.d)>0);
 }
 function mapRecordedPoints(){
   const points=(state.campSites||[]).map((cs,i)=>({ax:absOf(cs.x,windowGX),ay:absOf(cs.y,windowGZ),d:Number(cs.d)||0,seq:i}));
@@ -1429,17 +1400,17 @@ function renderMapInfo(){
   }
   if (mapRegion === 'route'){
     const rows=journeyAtlasRows();
-    const count=STATIONS.filter((st,i)=>mapStationReached(i)).length;
+    const count=journeyReachedCount();
     const row=mapSelection?.kind==='atlas'?rows.find(r=>r.atlasOrder-1===mapSelection.i):null;
     if(mapSelection?.kind==='atlas'&&!row){mapSelection=null;mapLoreOpen=null;}
     if(!row){
-      box.innerHTML=`<h4>${t('{a} of {b} campaign landmarks reached',{a:count,b:STATIONS.length})}</h4><p>${t('The first four stations recount the Exodus before the game begins. Wilderness locations appear as the story advances.')}</p><p>${t('Select a marker or a station to see its progress.')}</p>`;
+      box.innerHTML=`<h4>${t('{a} of {b} campaign landmarks reached',{a:count,b:journeyStationTotal()})}</h4><p>${t('Acknowledge the four prologue stops, then visit the wilderness stations in biblical order. The Red Sea Shore tutorial is not counted twice.')}</p><p>${t('Select a marker or a station to see its progress.')}</p>`;
       return;
     }
     if(row.historical){
       const key='loc:'+row.historyId, article=LORE.byId[key];
       box.innerHTML=(article?loreArticleHTML(key,false):`<h4>${t(row.name)}</h4><p>${t(row.halt?.summary||'')}</p>`)+
-        `<div class="mi-visit">${t('Historical prologue — no game task or reward.')}</div>`;
+        `<div class="mi-visit">${t(row.reached?'Historical journey completed':'Acknowledge this historical stop and continue the journey.')}</div>`;
       return;
     }
     const st=row.stationIndex>=0?STATIONS[row.stationIndex]:null;
@@ -1450,7 +1421,7 @@ function renderMapInfo(){
     const refUrl=locale==='he'?'https://www.sefaria.org/'+ref.replace(' ','.').replace(':','.')+'?lang=he':'https://www.biblegateway.com/passage/?search='+encodeURIComponent(ref)+'&amp;version='+({es:'RVA',ar:'AVD'}[locale]||'KJV');
     const reading=`<div class="mi-scripture-links"><div class="mi-title">${t('Read the Bible passages')}</div><div><a href="${refUrl}" target="_blank" rel="noopener noreferrer" data-scripture="${ref}" data-scripture-locale="${locale}"><bdi>${t('Numbers')} ${ref.split(' ')[1]}</bdi></a></div></div>`;
     box.innerHTML=`<div class="mi-kicker">${t(ref)} · ${row.atlasOrder}/42</div><h4>${t(row.name)}</h4><div class="mi-title">${status}</div>`+
-      (row.reached?(st&&row.atlasOrder!==33&&mapStationReached(row.stationIndex)?`<p>${t(st.text)}</p><div class="mi-visit">${t('Reached · {when}',{when:isoVisitText(state.stationVisits?.[st.id]?.d)})}</div>`:row.halt?.summary?`<p>${t(row.halt.summary)}</p>`:'')+
+      (row.reached?(st&&mapStationReached(row.stationIndex)?`<p>${t(st.text)}</p><div class="mi-visit">${t('Reached · {when}',{when:isoVisitText(state.stationVisits?.[st.id]?.d)})}</div>`:row.halt?.summary?`<p>${t(row.halt.summary)}</p>`:'')+
         (lore?`<button class="mi-more" data-lore="${lore}">${t('Read more')}</button>`:''):
         `<p>${t(row.tracked?'This location appears in the story but has not been visited in your journey.':'Itinerary only — not a separately tracked game location.')}</p>`+(row.halt?.summary?`<p>${t(row.halt.summary)}</p>`:'')+(lore?`<button class="mi-more" data-lore="${lore}">${t('Read more')}</button>`:''))+reading;
     return;
@@ -1467,7 +1438,7 @@ function renderMapInfo(){
     return;
   }
   if (!mapSelection){
-    box.innerHTML = `<span class="mi-hint">${state.visited.size ? t('Tap a visited station or the camp — {a} of {b} stations reached.', { a: state.visited.size, b: STATIONS.length }) : t('Follow the pillar to the first station; its story will gather here.')}</span>`;
+    box.innerHTML = `<span class="mi-hint">${state.visited.size ? t('Tap a visited station or the camp — {a} of {b} stations reached.', { a: journeyReachedCount(), b: journeyStationTotal() }) : t('Follow the pillar to the first station; its story will gather here.')}</span>`;
     return;
   }
   if (mapSelection.kind === 'passage'){

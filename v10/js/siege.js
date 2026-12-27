@@ -200,7 +200,8 @@ let battleFrames=[],battleIds=new WeakMap(),nextBattleId=1,replay=null;
 })();
 let seed=11;
 const BATTLE_LIMIT = 240;
-const N=28,C=14,SQ=40,PI=Math.PI,TL=.7,D4=[[0,1],[1,0],[0,-1],[-1,0]];
+const BASE_FIELD_SIZE=28;let N=BASE_FIELD_SIZE,C=N/2,CX=C,CY=C;
+const SQ=40,PI=Math.PI,TL=.7,D4=[[0,1],[1,0],[0,-1],[-1,0]];
 const TCOST=[0,60,110,170,240],WR=l=>5+3.5*l,FR=l=>2.5+l,LOOT={granary:150,pen:100},CAP=640,RATE=22,TENTC=[0,15,25,45],TENTR=[0,1,2,4],TENTK=[0,20,40,80],TENTN=["","Small","Medium","Large"];
 const S={wall:{n:"Wall",hp:700,cost:6,blk:1,i:"A line of sentry posts. Raiders path to gaps or hack through if the detour is long."},tower:{n:"Watchtower",blk:1,i:"Early warning: a taller tower spots raiders further out, so troops start mustering sooner. Click a tower with a taller height selected to upgrade it."},spikes:{n:"Spike trench",hp:1,cost:12,i:"Slows raiders 60% and wounds them. Best placed in gaps."},granary:{n:"Grain store",hp:500,cost:40,i:"Your grain. Raiders try to steal it."},pen:{n:"Flock pen",hp:300,cost:30,i:"Your sheep and goats. Raiders try to steal them."},gate:{n:"Gate",hp:1200,cost:0,blk:1},house:{n:"House",hp:350,cost:0,blk:1},firebreak:{n:"Firebreak",hp:1,cost:10,i:"Cleared, wet sand. Fire cannot jump across it: leave one empty tile between two structures and fill the gap with a firebreak."},tent:{n:"Tent",hp:260,cost:25,blk:1,i:"Three sizes. Bigger tents house more troops: they raise muster speed and reserve cap more. Click a tent with a bigger size selected to upgrade it. Tents burn fast and fire jumps to neighbours, so space them apart. Raiders may hack through or torch them."},palace:{n:"Palace",hp:3000,cost:0,blk:1}};
 const T={spear:{n:"Spearmen",c:70,hp:30,d:2.6,r:1.6,sp:1.5,i:"Hold lines. Beat swordsmen. Weak to arrows."},sword:{n:"Swordsmen",c:80,hp:30,d:3,r:1.4,sp:1.9,i:"Beat archers, break walls. Weak to spears."},archer:{n:"Archers",c:90,hp:24,d:2.2,r:6,sp:1.6,i:"Volleys at range 6. Beat spears. Weak to swords."},water:{n:"Water carriers",c:50,hp:20,d:.5,r:1.2,sp:1.6,i:"Douse fires within about 14 tiles, saving tents and grain. Weak in a fight, and they never chase raiders."},ram:{n:"Battering ram",c:100,hp:45,d:6,ds:.8,r:1.3,sp:1,i:"Roofed ram crew: shrugs off tower arrows, smashes gates, walls and towers fast. Slow, and weak against soldiers."},ladder:{n:"Ladder team",c:70,hp:30,d:2,ds:2.4,r:1.4,sp:1.7,i:"Plant ladders on a wall: for a few seconds every squad can climb over at that spot. Defenders at the wall knock ladders down fast."},siege:{n:"Siege tower",c:150,hp:60,d:1,ds:.5,r:1.6,sp:.8,i:"Rolls up to a wall, drops its bridge and holds it open for 30 seconds. Troops pour out onto the wall. Takes half arrow damage, but boiling oil sets it alight."}};
@@ -237,11 +238,11 @@ const $=id=>document.getElementById(id),live=()=>G.mine.filter(b=>!b.dead),spent
 let CUR=null,SOFT=new Uint8Array(N*N);const soft=(x,y)=>x>=0&&y>=0&&x<N&&y<N&&SOFT[(x|0)+(y|0)*N];
 const inG=(x,y)=>x>=0&&y>=0&&x<N&&y<N,cellOK=(x,y)=>!CUR||!inG(x,y)||CUR.gtype[x][y]!=2,stepOK=(x0,y0,x1,y1)=>!CUR||!inG(x0,y0)||!inG(x1,y1)||(CUR.gtype[x1][y1]!=2&&Math.abs(CUR.ter[x0][y0]-CUR.ter[x1][y1])<2),
  reachOK=(x,y)=>!CUR||!CUR.reach||CUR.reach[x+y*N]==1,okBuild=(x,y)=>!CUR||(CUR.gtype[x][y]!=2&&!CUR.occ[x][y]&&CUR.FD[x][y]<.55),hgs=(x,y)=>CUR?hgAt(x-N/2,y-N/2):0,WRat=(l,x,y)=>WR(l)+(CUR&&inG(x,y)?Math.max(0,CUR.TH[x][y]-.05)*1.1:0);
-const WINDV=[.92,.39],FLAM=(n,mode)=>n.t=="tent"?.35:n.t=="house"&&mode=="attack"?.22:mode=="defend"?({granary:.25,tower:.15,wall:.03,pen:.15,palace:.1}[n.t]||0):0;
+const WINDV=[.92,.39],FLAM=(n,mode)=>n.campCentre?0:n.t=="tent"?.35:n.t=="house"&&mode=="attack"?.22:mode=="defend"?({granary:.25,tower:.15,wall:.03,pen:.15,palace:.1}[n.t]||0):0;
 let WA=.4,WS=1;function newWind(){WA=Math.random()*PI*2;WS=.6+Math.random()*1.1;WINDV[0]=Math.cos(WA);WINDV[1]=Math.sin(WA)}newWind();
 let snd=()=>{},ev=()=>{};
 const tentSum=(s,A)=>s.bl.reduce((a,b)=>a+(b.t=="tent"&&b.hp>0?A[b.lv]:0),0);
-function rg(s){s.g=[];s.fb=[];s.lad=[];s.bl.forEach(b=>{if(b.hp>0&&S[b.t].blk&&!(b.sentry&&b.lv===1)&&!(b.ladder>0))s.g[b.x+b.y*N]=b;if(b.ladder>0&&b.hp>0)s.lad[b.x+b.y*N]=b.bridge?2:1;if(b.t=="firebreak"&&!b.dead)s.fb[b.x+b.y*N]=1})}
+function rg(s){s.g=[];s.fb=[];s.lad=[];s.bl.forEach(b=>{if(b.hp>0&&!b.campCentre&&S[b.t].blk&&!(b.sentry&&b.lv===1)&&!(b.ladder>0))s.g[b.x+b.y*N]=b;if(b.ladder>0&&b.hp>0)s.lad[b.x+b.y*N]=b.bridge?2:1;if(b.t=="firebreak"&&!b.dead)s.fb[b.x+b.y*N]=1})}
 /* Snapshot only visual scalar state (never path fields, cargo pointers or
    campaign objects). Replay is a recording of the original battle, not a rerun. */
 function replayId(o){if(!battleIds.has(o))battleIds.set(o,nextBattleId++);return battleIds.get(o)}
@@ -264,7 +265,7 @@ function captureBattleFrame(s,force=false){
 function newSim(bl,sq,mode,res){battleFrames=[];battleIds=new WeakMap();nextBattleId=1;G.sim={bl,sq,arr:[],dust:[],t:0,go:mode=="defend",paused:false,over:false,mode,res,log:[],waves:[],dirty:1,np:0,alert:0,txt:"",warn:null,stolen:0,contact:0,ai:0,k:0,total:bl.reduce((a,b)=>a+(b.loot||0),0)};rg(G.sim);G.sel=null;
  if(mode==="attack"){
   const objective=bl.find(b=>b.t==="palace");
-  G.sim.pf=fld(G.sim,objective?.x??C,objective?.y??C);
+  G.sim.pf=fld(G.sim,objective?.x??CX,objective?.y??CY);
  }
 }
 const noEmo=t=>String(t).replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}]/gu,"").replace(/\s{2,}/g," ").trim();
@@ -275,8 +276,8 @@ function routeStep(x,y,a,b){
     (cellOK(a,y) && cellOK(x,b) && stepOK(x,y,a,y) && stepOK(x,y,x,b) &&
       stepOK(a,y,a,b) && stepOK(x,b,a,b));
 }
-function fld(s,tx,ty){const D=new Float32Array(N*N).fill(1e9),T0=tx+ty*N,q=[T0];D[T0]=0;
- while(q.length){const i=q.shift(),x=i%N,y=i/N|0,pen=s.g[i]&&i!=T0?(s.g[i].t=="gate"?8:s.g[i].stone?28:18):0;for(let dx=-1;dx<2;dx++)for(let dy=-1;dy<2;dy++){const a=x+dx,b=y+dy;if((!dx&&!dy)||a<0||b<0||a>=N||b>=N||!cellOK(a,b)||!routeStep(a,b,x,y))continue;const j=a+b*N,nd=D[i]+(dx&&dy?1.41:1)+pen+(SOFT[j]?.8:0);if(nd<D[j]){D[j]=nd;q.push(j)}}}return D}
+function fld(s,tx,ty){const D=new Float32Array(N*N).fill(1e9),T0=tx+ty*N,q=[T0];D[T0]=0;let head=0;
+ while(head<q.length){const i=q[head++],x=i%N,y=i/N|0,pen=s.g[i]&&i!=T0?(s.g[i].t=="gate"?8:s.g[i].stone?28:18):0;for(let dx=-1;dx<2;dx++)for(let dy=-1;dy<2;dy++){const a=x+dx,b=y+dy;if((!dx&&!dy)||a<0||b<0||a>=N||b>=N||!cellOK(a,b)||!routeStep(a,b,x,y))continue;const j=a+b*N,nd=D[i]+(dx&&dy?1.41:1)+pen+(SOFT[j]?.8:0);if(nd<D[j]){D[j]=nd;q.push(j)}}}return D}
 const arrow=(s,x,y,z,x2,y2,f)=>{snd("arrow");s.arr.push({a:[x,y,z],b:[x2,y2,.25],l:.55,m:.55,f})};
 const puff=(s,x,y,c,l,z=.1)=>s.dust.push({x,y,z,l,m:l,c});
 function mv(s,q,tx,ty,dt,sd=.1){const d=Math.hypot(tx-q.x,ty-q.y);if(d<=sd)return 0;q.fa=Math.atan2(tx-q.x,ty-q.y);const ux=(tx-q.x)/d,uy=(ty-q.y)/d,gr=CUR?(hgs(q.x+ux*.3,q.y+uy*.3)-hgs(q.x,q.y))/.3:0,
@@ -304,16 +305,16 @@ function march(s,q,dt){if(q.docked)return 2;const D=q.ot?q.of:(q.adv?s.pf:null);
  if(q.t=="ladder"&&bd.t=="wall"){q.pl=(q.pl||0)+dt;if(q.pl>=2){q.pl=0;bd.ladder=14;bd.ld=[q.x-bd.x-.5,q.y-bd.y-.5];s.dirty=1;say(t("🪜 Ladders are up against the wall!"))}return 2}bd.hp-=nn(q)*T[q.t].d*BM[q.t]*dt;if(bd.t=="tent"&&!(bd.fire>0)&&q.side=="A"&&Math.random()<.8*dt){bd.fire=12;say(t("🔥 Raiders torch a tent!"))}return 2}q.pathTile=bi;q.pathField=D;return mv(s,q,bi%N+.5,(bi/N|0)+.5,dt,.05)}
 function step(dt){const s=G.sim;if(!s||replay||s.over||!s.go||s.paused)return;captureBattleFrame(s);s.t+=dt;s.alert=Math.max(0,s.alert-dt);rg(s);WA+=(Math.random()-.5)*.5*dt;WS=Math.max(.4,Math.min(1.8,WS+(Math.random()-.5)*.3*dt));WINDV[0]=Math.cos(WA);WINDV[1]=Math.sin(WA);
  const pal=s.bl.find(b=>b.t=="palace");
- if(s.dirty){s.pf=fld(s,pal?.x ?? C,pal?.y ?? C);s.dirty=0;s.sq.forEach(q=>{if(q.ot)q.of=fld(s,q.ot[0],q.ot[1])})}
+ if(s.dirty){s.pf=fld(s,pal?.x ?? CX,pal?.y ?? CY);s.dirty=0;s.sq.forEach(q=>{if(q.ot)q.of=fld(s,q.ot[0],q.ot[1])})}
  while(s.waves.length&&s.waves[0].t<=s.t){const w=s.waves.shift();w.u.forEach((t,k)=>{const[ee,u]=pickSpawn(w.e,Math.max(3,Math.min(N-3,w.p+(k-1)*1.5))),p=[[u,-6],[-6,u],[N+6,u],[u,N+6]][ee];const pos=w.positions?.[k]||p;const q=mkq("A",t,pos[0],pos[1],(opts&&opts.raidMenPerSquad)||((opts&&opts.menPerSquad)||SQ));if(G.lv>=1&&k==0&&w.t>0)q.role="decoy";else if(Math.random()<[.15,.3,.45][G.lv])q.role="arson";s.sq.push(q)})}
  const A=s.sq.filter(q=>q.side=="A"&&q.hp>0),D=s.sq.filter(q=>q.side=="D"&&q.hp>0);
  s.bl.forEach(b=>{if(b.hp<=0||(b.t!="tower"&&!b.sentry))return;const power=postPower(b);if(!power)return;const r=protectiveRange(b);b.cd-=dt;let t=null,m=1e9;A.forEach(q=>{const k=Math.hypot(q.x-b.x-.5,q.y-b.y-.5);if(k<=r&&k<m){m=k;t=q}});
   if(t){t.hp-=power*(t.t=="ram"?.3:t.t=="siege"?.5:1)*dt;if(b.cd<=0){b.cd=.4;for(let i=0;i<3;i++)arrow(s,b.x+.5,b.y+.5,b.sentry?.5:b.lv*TL+.5,t.x+Math.random()-.5,t.y+Math.random()-.5)}}});
  A.forEach(q=>{if(q.seen)return;const tw=s.bl.find(b=>b.hp>0&&(b.t==="tower"||b.sentry)&&warningRange(b,s)>0&&Math.hypot(b.x+.5-q.x,b.y+.5-q.y)<=warningRange(b,s));
-  if(tw||(s.mode=="defend"&&Math.hypot(q.x-C,q.y-C)<=6)){q.seen=1;const first=s.warn==null;if(first){s.warn=s.t;ev("warn",q)}
+  if(tw||(s.mode=="defend"&&Math.hypot(q.x-CX,q.y-CY)<=6)){q.seen=1;const first=s.warn==null;if(first){s.warn=s.t;ev("warn",q)}
    if(s.mode=="defend"){s.alert=3;say(tw?(first?t("⚠ WARNING! "):t("⚠ More raiders: "))+t(T[q.t].n)+t(" spotted ")+Math.round(Math.hypot(tw.x+.5-q.x,tw.y+.5-q.y))+(tw.sentry?t(" tiles from a sentry post"):t(" tiles from a watchtower")):t("🔔 No warning — raiders are already at the camp!"))}else if(first)say(t("🔔 The enemy sounds the alarm! Reinforcements will muster."))}});
  if(s.warn!=null){if(s.mode=="defend"){s.rate=8+tentSum(s,TENTR);s.cap=320+tentSum(s,TENTK);const gained=Math.min(s.reinforcements??Infinity,s.rate*dt,Math.max(0,s.cap-s.res));s.res+=gained;if(s.reinforcements!=null)s.reinforcements-=gained}else if(s.k<8){s.ai+=([4,6,9,2][G.city]+.7*tentSum(s,TENTR)+.1*s.bl.filter(b=>b.t=="house"&&b.hp>0).length)*dt;if(s.ai>=70){s.ai-=70;s.sq.push(mkq("D",["spear","sword","archer"][s.k++%3],C+.5,C+1.5,G.mps));say(t("🥁 Enemy reinforcements muster at the palace"))}}}
- if(s.mode=="defend"&&s.warn!=null&&!s.contact&&A.some(q=>Math.hypot(q.x-C,q.y-C)<=9||q.carry>0)){s.contact=s.t;say(t("Raiders reach the camp — you had ")+(s.t-s.warn).toFixed(0)+t("s of warning (")+Math.floor(s.res)+t(" troop points mustered)"));if(G.pause){s.paused=true;s.contactPaused=true;ui()}}
+ if(s.mode=="defend"&&s.warn!=null&&!s.contact&&A.some(q=>Math.hypot(q.x-CX,q.y-CY)<=9||q.carry>0)){s.contact=s.t;say(t("Raiders reach the camp — you had ")+(s.t-s.warn).toFixed(0)+t("s of warning (")+Math.floor(s.res)+t(" troop points mustered)"));if(G.pause){s.paused=true;s.contactPaused=true;ui()}}
  s.sq.forEach(q=>{if(q.hp<=0)return;const d=T[q.t],foes=q.side=="A"?D:A;let foe=null,m=1e9;
   foes.forEach(f=>{const k=Math.hypot(f.x-q.x,f.y-q.y);if(k<m){m=k;foe=f}});
   q.slow=q.side=="A"&&s.bl.some(b=>b.t=="spikes"&&b.hp>0&&b.x==(q.x|0)&&b.y==(q.y|0));if(q.slow)q.hp-=30*dt;
@@ -407,11 +408,11 @@ const R=new THREE.WebGLRenderer({antialias:true});R.setPixelRatio(Math.min(devic
 R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=.83;
 document.getElementById("sgStage").appendChild(R.domElement);
 const SC=new THREE.Scene();SC.background=new THREE.Color(0xb49a70);SC.fog=new THREE.FogExp2(0xb49a70,.012);const CAM=new THREE.OrthographicCamera();let yaw=PI/4,yawT=PI/4,zoom=.8;const tgt={x:0,z:0};
-function proj(){const st=document.getElementById("sgStage"),sw=st.clientWidth||innerWidth,sh=st.clientHeight||innerHeight;R.setSize(sw,sh);const a=sw/sh,v=Math.max(12.5,N*.75/a)/zoom;Object.assign(CAM,{left:-v*a,right:v*a,top:v,bottom:-v,near:.1,far:140});CAM.updateProjectionMatrix()}
+function proj(){const st=document.getElementById("sgStage"),sw=st.clientWidth||innerWidth,sh=st.clientHeight||innerHeight;R.setSize(sw,sh);const a=sw/sh,v=Math.max(12.5,N*.45,N*.75/a)/zoom;Object.assign(CAM,{left:-v*a,right:v*a,top:v,bottom:-v,near:.1,far:Math.max(140,N*4)});CAM.updateProjectionMatrix()}
 let shake=0,slow=1,slowT=0,gt=0,focus=null,userMoved=0;
 function focusOn(x,z,d=2.6){if(G.cine&&!userMoved)focus={x,z,until:clk.elapsedTime+d}}
 function cam(){yaw+=(yawT-yaw)*.14;if(focus&&clk.elapsedTime<focus.until&&!userMoved){tgt.x+=(focus.x-tgt.x)*.05;tgt.z+=(focus.z-tgt.z)*.05}
- const d=44,el=.6155,sx=(Math.random()-.5)*shake,sz=(Math.random()-.5)*shake;shake*=.88;CAM.position.set(tgt.x+sx+Math.cos(yaw)*Math.cos(el)*d,Math.sin(el)*d,tgt.z+sz+Math.sin(yaw)*Math.cos(el)*d);CAM.lookAt(tgt.x+sx,0,tgt.z+sz)}
+ const d=Math.max(44,N*1.6),el=.6155,sx=(Math.random()-.5)*shake,sz=(Math.random()-.5)*shake;shake*=.88;CAM.position.set(tgt.x+sx+Math.cos(yaw)*Math.cos(el)*d,Math.sin(el)*d,tgt.z+sz+Math.sin(yaw)*Math.cos(el)*d);CAM.lookAt(tgt.x+sx,0,tgt.z+sz)}
 const hemiL=new THREE.HemisphereLight(0xfff1dc,0x957757,.67);SC.add(hemiL);const sun=new THREE.DirectionalLight(0xffe9c9,.88);sun.position.set(18,16,8);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-.0006;sun.shadow.normalBias=.05;Object.assign(sun.shadow.camera,{left:-24,right:24,top:24,bottom:-24,near:1,far:90});SC.add(sun);SC.add(sun.target);const moonL=new THREE.DirectionalLight(0x8fa8ff,0);moonL.position.set(-14,20,-10);SC.add(moonL);
 /* Time of day: the same Desert Outpost sky keyframes the camp scene uses,
    anchored to the game clock hour the battle opened at (opts.hour), so the
@@ -461,12 +462,19 @@ const zone = new THREE.Group(), zm=deploymentMaterial(deploymentGold);
 const entryDepth = 3;
 const attackEntry = (x,y) => Math.min(x,y,N-1-x,N-1-y) < entryDepth;
 const entryGeometry = new THREE.PlaneGeometry(.92,.92,6,6).rotateX(-PI/2);
-for (let x=0;x<N;x++) for (let y=0;y<N;y++){
-  if (!attackEntry(x,y) && Math.hypot(x-C,y-C)>13) continue;
-  const tile = new THREE.Mesh(entryGeometry.clone(),zm);
-  tile.userData = {x,y};tile.renderOrder=4;
-  tile.position.set(W(x),0,W(y)); zone.add(tile);
+function rebuildDeploymentZone(cfg={}){
+  for(const tile of [...zone.children]){zone.remove(tile);tile.geometry.dispose();}
+  const mirror=!!cfg.mirrorCamp,site=cfg.surveySite||cfg.site||{x:0,y:0};
+  const posts=mirror?(cfg.layout||[]).filter(b=>b.t==='tower'||b.t==='sentry').map(b=>[Math.round(b.x)-Math.round(site.x)+C,Math.round(b.y)-Math.round(site.y)+C]):[];
+  for(let x=0;x<N;x++)for(let y=0;y<N;y++){
+    const eligible=mirror?Math.hypot(x-CX,y-CY)<=6||posts.some(([a,b])=>Math.hypot(x-a,y-b)<=4):attackEntry(x,y)||Math.hypot(x-C,y-C)<=13;
+    if(!eligible)continue;
+    const tile=new THREE.Mesh(entryGeometry.clone(),zm);
+    tile.userData={x,y};tile.renderOrder=4;
+    tile.position.set(W(x),0,W(y));zone.add(tile);
+  }
 }
+rebuildDeploymentZone();
 SC.add(zone);
 const deployHover=new THREE.Mesh(entryGeometry.clone(),deploymentMaterial(deploymentValid));
 deployHover.visible=false;deployHover.renderOrder=6;SC.add(deployHover);
@@ -606,6 +614,26 @@ function stoneMdl(g,b,K,st,hs){const t=b.t,LS=0xd8cdb4,LD=0xb9ad94,LL=0xe8dec6,W
   for(const[sx,sz]of[[-1,-1],[1,-1],[-1,1],[1,1]])bb(sx*.32,y+.05,sz*.32,.1,.08,.1,0xc9a46c);bb(0,0,.37,.14,.22,.03,DK);bb(.2,.2,.37,.1,.08,.03,DK);if(hs>.6)bb(-.15,.22,.5,.4,.03,.2,0xb8472f,0,.25,0);
   mk();dmgFx(g,.4,.7,st,b.x*5+b.y);return}}
 function mdl(b,K,own){const g=new THREE.Group(),h=H(W(b.x),W(b.y));g.position.set(W(b.x),h,W(b.y));const hs=hash(b.x,b.y);{const fd=CUR&&inG(b.x,b.y)?CUR.FD[b.x][b.y]:0;if(fd>.03&&b.t!="spikes"&&b.t!="firebreak")B(g,.95,fd+.03,.95,0x9d8c75,0,-fd-.03,0)}
+ if(b.campCentre){
+  if(b.assemblyStage==='raised'){
+    // Linen courtyard and the sanctuary's low goatskin tent.
+    for(const [a,c] of D4)B(g,a?.035:1.8,.45,c?.035:1.15,0xe7d9b8,a*.9,.02,c*.575);
+    B(g,.8,.05,.7,0x645047,-.3,.6,0);for(const sx of[-.63,.04])for(const sz of[-.3,.3])B(g,.04,.6,.04,WOOD,sx,0,sz);
+  }else{
+    B(g,.9,.035,.64,0x47382b,-.18,.42,0,0,0,.1);
+    for(const sx of[-.56,.2])for(const sz of[-.27,.27])B(g,.035,.43,.035,WOOD,sx,0,sz);
+    for(const x of[.2,.45])for(const z of[-.33,.33])B(g,.22,.02,.18,0x926e46,x,0,z);
+  }return g;
+ }
+ if(b.exposedStock){
+  if(b.dead||!b.loot)return g;
+  const fraction=Math.max(0,Math.min(1,b.loot/Math.max(1,b.lootMax))),count=Math.max(1,Math.ceil(4*fraction));
+  for(let i=0;i<count;i++){
+    const x=(i%2-.5)*.38,z=((i/2|0)-.5)*.38;
+    if(b.t==='granary')Q(g,gS,.13,.16,.19,0xc4a36e,x,.13,z);
+    else {B(g,.21,.15,.14,0xe9e4d5,x,.08,z);B(g,.08,.08,.08,0x665144,x+.12,.12,z);B(g,.04,.08,.04,0x665144,x-.06,0,z);B(g,.04,.08,.04,0x665144,x+.06,0,z);}
+  }return g;
+ }
  if(b.dead){ruin(g,b,own);return g}if(b.t=="tent"||((own=="D"||opts?.rec||opts?.outpost)&&["palace","tower","wall","granary"].includes(b.t))){campMdl(g,b,K,dstage(b),hs,own);return g}if(b.stone||b.t=="gate"||b.t=="house"){stoneMdl(g,b,K,dstage(b),hs);return g}const st=dstage(b),fc=own=="D"?0x2a8f86:0xb8472f;
  const flag=(y)=>{B(g,.025,.5,.025,WOOD,0,y,0);B(g,.28,.16,.02,fc,.15,y+.32,0);B(g,.1,.1,.025,0xf5e9c8,.1,y+.35,0)};
  if(b.t=="wall"){const hh=st>1?.58:.78;B(g,.64,.1,.64,0x8a7a65,0,0,0);B(g,.44,hh,.44,0xc9a46c,0,.1,0);B(g,.52,.06,.52,0xb8996a,0,.1+hh,0);
@@ -631,7 +659,7 @@ function mdl(b,K,own){const g=new THREE.Group(),h=H(W(b.x),W(b.y));g.position.se
  return g}
 function fieldModel(b, neighbors, side) {
   const group = mdl(b, neighbors, side);
-  if (b.dead || b.hp < b.max * .75 || !window.MannaModels || Number.isFinite(b.staffed)) return group;
+  if (b.dead || b.campCentre || b.exposedStock || b.hp < b.max * .75 || !window.MannaModels || Number.isFinite(b.staffed)) return group;
   const city = side === 'E' && !opts?.outpost && !opts?.rec;
   const tents = ['shelter', 'family', 'tribal'];
   const key = b.t === 'tent' ? tents[Math.min(2, Math.max(0, b.lv - 1))]
@@ -871,12 +899,12 @@ function raidFieldStats(s){
   const secured=total?Math.min(100,Math.max(0,Math.round(assets/total*100))):100;
   const posts=live.filter(b=>b.t==='tower'||b.sentry), staffed=posts.filter(b=>b.staffed>0);
   const companies=Math.floor(staffed.reduce((sum,b)=>sum+b.staffed,0)/100);
-  return {secured,posts:posts.length,staffed:staffed.length,companies,wave:(s.wt||0)-(s.waves?.length||0),waves:s.wt||0,warning:s.warn!=null,contact:!!s.contact,lead:s.warn==null?null:Math.max(0,Math.round((s.contact||s.t)-s.warn)),ruins:s.bl.filter(b=>b.dead&&b.t!=='spikes'&&b.t!=='firebreak').length,damaged:live.filter(b=>b.hp<b.max*.99&&b.t!=='spikes'&&b.t!=='firebreak').length};
+  return {secured,posts:posts.length,staffed:staffed.length,companies,wave:(s.wt||0)-(s.waves?.length||0),waves:s.wt||0,warning:s.warn!=null,contact:!!s.contact,lead:s.warn==null?null:Math.max(0,Math.round((s.contact||s.t)-s.warn)),ruins:s.bl.filter(b=>b.dead&&!b.exposedStock&&!b.campCentre&&b.t!=='spikes'&&b.t!=='firebreak').length,damaged:live.filter(b=>b.hp<b.max*.99&&!b.exposedStock&&!b.campCentre&&b.t!=='spikes'&&b.t!=='firebreak').length};
 }
 function raidDashboardHTML(s){
   const d=raidFieldStats(s),exposed=typeof opts!=='undefined'&&opts?.raidApproach?.length,phase=!s.go?t('Prepare the watch'):d.contact?t('Raiders at the camp'):d.warning?t('Early warning — reserves mobilising'):t('Watching the approaches');
   const alarm=typeof opts!=='undefined'&&opts?.alarm;
-  const source=alarm&&Number.isFinite(alarm.distance)?'<small>'+t('Camp alarm: raiders spotted {n} metres away.',{n:Math.round(alarm.distance*10)})+'</small>':'';
+  const source=(alarm&&Number.isFinite(alarm.distance)?'<small>'+t('Camp alarm: raiders spotted {n} metres away.',{n:Math.round(alarm.distance*10)})+'</small>':'')+(typeof opts!=='undefined'&&opts?.remotePosts>0?'<small>'+t('{n} watch posts outside this surveyed field',{n:opts.remotePosts})+'</small>':'');
   return '<section class="sg-raid-dash"><b>'+phase+'</b>'+source+'<span>'+t(exposed?'Exposed grain and flocks secured: {p}%':'Grain and flocks secured: {p}%',{p:d.secured})+'</span><div class="sg-raid-meter" role="progressbar" aria-label="'+t('Grain and flocks secured')+'" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+d.secured+'"><i style="width:'+d.secured+'%"></i></div><div class="sg-raid-grid">'+
     '<div><small>'+t('Raid waves')+'</small><b>'+d.wave+'/'+d.waves+'</b></div><div><small>'+t('Staffed posts')+'</small><b>'+d.staffed+'/'+d.posts+'</b></div><div><small>'+t('Stationed clans')+'</small><b>'+d.companies+'</b></div><div><small>'+t('Reserve points')+'</small><b>'+Math.floor(s.res||0)+'</b></div><div><small>'+t('Ruins / damaged')+'</small><b>'+d.ruins+' / '+d.damaged+'</b></div><div><small>'+t('Warning lead')+'</small><b>'+(d.lead==null?'—':t('{n}s',{n:d.lead}))+'</b></div></div><div class="sg-raid-legend"><span class="warning">'+t('Gold: warning range')+'</span><span class="protect">'+t('Teal: active protection')+'</span></div></section>';
 }
@@ -981,7 +1009,7 @@ $("pn").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled)return;
  if(d.a==="replay"){startBattleReplay();return}
  if(replay)return;
  if(d.t){if(s&&deploymentAvailability(s,[d.t])[d.t])return;G.tool=d.t;G.sel=null}
- if(d.s2&&G.sel){const q=G.sel;if(q.side=="D"){q.st=d.s2;if(d.s2=="back"){q.hx=C+.5+(Math.random()-.5)*3;q.hy=C+1.5+Math.random()*2}if(d.s2=="hold"){q.hx=q.x;q.hy=q.y}}else if(d.s2=="fire")q.fire=!q.fire;else{q.adv=d.s2=="charge";q.ot=null}}if(d.l)G.tl=+d.l;if(d.ts)G.ts=+d.ts;
+ if(d.s2&&G.sel){const q=G.sel;if(q.side=="D"){q.st=d.s2;if(d.s2=="back"){q.hx=CX+.5+(Math.random()-.5)*3;q.hy=CY+1.5+Math.random()*2}if(d.s2=="hold"){q.hx=q.x;q.hy=q.y}}else if(d.s2=="fire")q.fire=!q.fire;else{q.adv=d.s2=="charge";q.ot=null}}if(d.l)G.tl=+d.l;if(d.ts)G.ts=+d.ts;
  if(d.a=="raid")runHostRaid();
    if(d.a=="done"){finish(s.result);return}if(d.a=="retreat"){if(!s.go){finish(null);return}if(!s.over)endBattle("retreat");return}
    if(d.a==="launch"&&s.mode==="defend"){s.go=true;say(t("The horn sounds. Hold the camp."));}
@@ -1038,7 +1066,7 @@ const okTile=(x,y)=>{
   if(s.bl.some(b=>!b.dead&&b.x===x&&b.y===y) ||
     s.sq.some(q=>q.hp>0&&Math.floor(q.x)===x&&Math.floor(q.y)===y)) return false;
   if(s.mode==="attack") return attackEntry(x,y) && s.pf[x+y*N]<1e9;
-  return Math.hypot(x-C,y-C)<=6 || s.bl.some(b=>b.hp>0&&(b.sentry||b.t==="tower")&&Math.hypot(x-b.x,y-b.y)<=4);
+  return Math.hypot(x-CX,y-CY)<=6 || s.bl.some(b=>b.hp>0&&(b.sentry||b.t==="tower")&&Math.hypot(x-b.x,y-b.y)<=4);
 };
 function deploymentBudgetIssue(s,c){
   if(!s||!c)return t('Select a troop type from the orders.');
@@ -1292,7 +1320,8 @@ const rdt=Math.min(clk.getDelta(),.05),elapsed=clk.elapsedTime;if(replay)advance
  R.render(SC,CAM);raf=requestAnimationFrame(loop)}
 function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 /* ---------- tilemap terrain (ported from the Desert Outpost v8 tile system): tile levels, smoothed hills, mesas with rounded cliffs, dunes, oasis, fine heightfield ---------- */
-const LVH=.8,S6=6,NS6=N*6,NV=N*6+1,TERRS={},ROCKC=new THREE.Color(0xc4a470),ci=a=>Math.max(0,Math.min(N-1,a)),cosi=u=>u*u*(3-2*u),Phi=t=>1/(1+Math.exp(-1.702*t));
+let S6=6,NS6=N*S6,NV=NS6+1;
+const LVH=.8,TERRS={},ROCKC=new THREE.Color(0xc4a470),ci=a=>Math.max(0,Math.min(N-1,a)),cosi=u=>u*u*(3-2*u),Phi=t=>1/(1+Math.exp(-1.702*t));
 let HG=null;
 const DSTAMPS=[["@"],["@@"],["@@@"],["@@","@@"],["@@@","@@@"],["@@@","@@@","@@@"],["@@@","-@@","--@"],["@@-","-@@","--@"],["@--","@@@"],["-@-","@@@","-@-"],["@@-","-@@"],["@-@","@@@"],["@@@","@--","@--"],["@@","@-","@@"],["@@@","@-@"]];
 function stampCells(pat,rot,flip){let cs=[];pat.forEach((row,r)=>{for(let c=0;c<row.length;c++)if(row[c]==='@')cs.push([c,r])});for(let i=0;i<rot;i++)cs=cs.map(([c,r])=>[-r,c]);if(flip)cs=cs.map(([c,r])=>[-c,r]);const mx=Math.min(...cs.map(a=>a[0])),mz=Math.min(...cs.map(a=>a[1]));return cs.map(([c,r])=>[c-mx,r-mz])}
@@ -1300,7 +1329,7 @@ function hgAt(x,z){const u=Math.max(0,Math.min(NS6,(x+N/2)*S6)),v=Math.max(0,Mat
  return(HG[j*NV+i]*(1-fu)+HG[j*NV+i+1]*fu)*(1-fv)+(HG[(j+1)*NV+i]*(1-fu)+HG[(j+1)*NV+i+1]*fu)*fv}
 function H(x,z){if(!HG)return 0;const e=Math.max(Math.abs(x),Math.abs(z))-N/2;if(e<=0)return hgAt(x,z);const k=sm(.3,9,e),o=1.5*(.5+.5*Math.sin(x*.27+1)*Math.cos(z*.31))+.35*Math.sin(x*.6+z*.55);return hgAt(x,z)*(1-k)+o*k}
 function terrainHit(r){const o=r.origin,d=r.direction,step=.2;let t=0;
- for(let i=0;i<800;i++){const x=o.x+d.x*t,y=o.y+d.y*t,z=o.z+d.z*t;
+ for(let i=0;i<Math.max(800,N*12);i++){const x=o.x+d.x*t,y=o.y+d.y*t,z=o.z+d.z*t;
   if(Math.abs(x)<N/2+2&&Math.abs(z)<N/2+2&&y<=H(x,z)){let a=Math.max(0,t-step),b=t;for(let k=0;k<10;k++){const m=(a+b)/2;if(o.y+d.y*m<=H(o.x+d.x*m,o.z+d.z*m))b=m;else a=m}return new THREE.Vector3(o.x+d.x*b,o.y+d.y*b,o.z+d.z*b)}
   t+=step}return null}
 const THc=(x,y)=>CUR?CUR.TH[x][y]+CUR.FD[x][y]:0;
@@ -1318,6 +1347,7 @@ function genTerrain(seed,key){
  const gtype=[],ter=[],hl=[],mesa=[],dune=[],palm=[],rock=[],bush=[],occ=[],TH=[],FD=[],TCo=[],TH0=[],tf=[];
  for(let x=0;x<N;x++){for(const a of[gtype,ter,hl,mesa,dune,palm,rock,bush,occ,TH,FD,TCo,TH0,tf])a[x]=[];for(let z=0;z<N;z++){gtype[x][z]=0;dune[x][z]=-1;palm[x][z]=false;rock[x][z]=false;bush[x][z]=false;occ[x][z]=false}}
  let ox,oz,pr,ring,flat;
+ const surveyed=G.sample?.surveyed===true;
  if(G.sample){
   // The campaign passed the real world grid around the battle site: the same
   // land the camp stands on (defend) or the foe's ground on the master map.
@@ -1327,8 +1357,9 @@ function genTerrain(seed,key){
   if(cnt){ox=Math.max(4,Math.min(N-5,Math.round(sx/cnt)));oz=Math.max(4,Math.min(N-5,Math.round(sz/cnt)));pr=Math.max(1.2,Math.min(3.4,Math.sqrt(cnt/PI)))}
   else{ox=mid;oz=mid;pr=0}
   ring=new Set();
-  for(let x=0;x<N;x++)for(let z=0;z<N;z++)if(pr>0&&gtype[x][z]===0&&Math.hypot(x-ox,z-oz)<pr+1.8){gtype[x][z]=1;ring.add(x+","+z)}
-  const FLR=G.sample.flat||0;
+  if(surveyed)pr=0;
+  for(let x=0;x<N;x++)for(let z=0;z<N;z++)if(!surveyed&&pr>0&&gtype[x][z]===0&&Math.hypot(x-ox,z-oz)<pr+1.8){gtype[x][z]=1;ring.add(x+","+z)}
+  const FLR=surveyed?0:G.sample.flat||0;
   if(FLR>0)for(let x=0;x<N;x++)for(let z=0;z<N;z++)if(Math.max(Math.abs(x-mid),Math.abs(z-mid))<=FLR){gtype[x][z]=0;hl[x][z]=0;mesa[x][z]=false;ter[x][z]=0}
   flat=(x,z)=>(FLR>0&&Math.max(Math.abs(x-mid),Math.abs(z-mid))<=FLR+1)||(pr>0&&Math.hypot(x-ox,z-oz)<pr+1.2);
  } else {
@@ -1343,15 +1374,17 @@ function genTerrain(seed,key){
   if(tell&&tc(x,z)<=8){L=tc(x,z)<=7?1:0;ms=false}else if(flat(x,z)||gtype[x][z]===2){L=0;ms=false}hl[x][z]=L;mesa[x][z]=ms;ter[x][z]=ms?Math.min(3,L+2):L}
  }
  // decor: trees (palms ring the oasis), rocks, bushes. Only outside the flat camp zone, so they never collide with a camp or city layout.
- for(let x=0;x<N;x++)for(let z=0;z<N;z++){if(dc(x,z)<10.5||ter[x][z]>=2)continue;const g=gtype[x][z],h=hh(x,z);
+ if(surveyed){
+  for(const d of G.sample.decor||[]){if(!inG(d.x,d.y)||gtype[d.x][d.y]===2||["market","fire","crate"].includes(d.kind))continue;const a=d.kind==="palm"||d.kind==="tree"?palm:d.kind==="rock"?rock:bush;a[d.x][d.y]=true;}
+ }else for(let x=0;x<N;x++)for(let z=0;z<N;z++){if(dc(x,z)<10.5||ter[x][z]>=2)continue;const g=gtype[x][z],h=hh(x,z);
   if(g!==2&&((h<.05&&g===0)||(ring.has(x+","+z)&&hh(x+71,z+13)<.4)))palm[x][z]=true;
   else if(g===0&&h>=.12&&h<.2)rock[x][z]=true;else if(g!==2&&h>=.3&&h<.4)bush[x][z]=true}
  // dune groups from stamps on free flat sand, then a second pass that piles sand against cliff bases
  const dunes=[];
- for(let n=0;n<260&&dunes.length<24;n++){const pat=DSTAMPS[Math.floor(Math.pow(r(),1.1)*DSTAMPS.length)],cs=stampCells(pat,Math.floor(r()*4),r()<.5),x0=1+Math.floor(r()*(N-5)),z0=1+Math.floor(r()*(N-5));
+ for(let n=0;!surveyed&&n<260&&dunes.length<24;n++){const pat=DSTAMPS[Math.floor(Math.pow(r(),1.1)*DSTAMPS.length)],cs=stampCells(pat,Math.floor(r()*4),r()<.5),x0=1+Math.floor(r()*(N-5)),z0=1+Math.floor(r()*(N-5));
   if(cs.some(([c,rr])=>{const x=x0+c,z=z0+rr;return x>=N-1||z>=N-1||gtype[x][z]!==0||palm[x][z]||rock[x][z]||bush[x][z]||dune[x][z]>=0||dc(x,z)<10.5||flat(x,z)||ter[x][z]!==ter[x0+cs[0][0]][z0+cs[0][1]]}))continue;
   const id=dunes.length;cs.forEach(([c,rr])=>dune[x0+c][z0+rr]=id);dunes.push(cs.map(([c,rr])=>[x0+c,z0+rr]))}
- for(let x=1;x<N-1;x++)for(let z=1;z<N-1;z++){if(gtype[x][z]!==0||palm[x][z]||rock[x][z]||bush[x][z]||dune[x][z]>=0||flat(x,z)||dc(x,z)<10.5||r()>.45)continue;
+ if(!surveyed)for(let x=1;x<N-1;x++)for(let z=1;z<N-1;z++){if(gtype[x][z]!==0||palm[x][z]||rock[x][z]||bush[x][z]||dune[x][z]>=0||flat(x,z)||dc(x,z)<10.5||r()>.45)continue;
   if(![[1,0],[-1,0],[0,1],[0,-1]].some(([a,b])=>ter[x+a][z+b]-ter[x][z]>=2))continue;const id=dunes.length;dune[x][z]=id;dunes.push([[x,z]])}
  for(let x=0;x<N;x++)for(let z=0;z<N;z++)occ[x][z]=palm[x][z]||rock[x][z];
  const SOFTa=new Uint8Array(N*N);for(let x=0;x<N;x++)for(let z=0;z<N;z++)SOFTa[x+z*N]=dune[x][z]>=0?1:0;
@@ -1362,20 +1395,21 @@ function genTerrain(seed,key){
  for(let x=0;x<N;x++)for(let z=0;z<N;z++){const g=gtype[x][z],h2=hh(x+3,z+9);TCo[x][z]=new THREE.Color(g===2?blues[h2<.5?0:1]:g===1?greens[h2<.5?0:1]:(tell?tc(x,z)<=7:dc(x,z)<3.8)?PACKc:tones[Math.floor(h2*3)]);
   let bump=0;if(dune[x][z]>=0){let n=0;for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){if((i||j)&&x+i>=0&&z+j>=0&&x+i<N&&z+j<N&&dune[x+i][z+j]===dune[x][z])n++}bump=.14+.05*n;TCo[x][z].lerp(new THREE.Color(0xf0d9a8),.3)}
   const sampled = G.sample?.heights?.[x]?.[z];
-  const height = Number.isFinite(sampled) && !flat(x,z)
+  const height = surveyed&&Number.isFinite(sampled)?sampled:Number.isFinite(sampled) && !flat(x,z)
     ? Math.max(0,sampled) + .12*tf[x][z] : tf[x][z]*LVH;
-  const ripple = !flat(x,z) ? .12*(1+Math.sin(x*.58+z*.38)) : 0;
+  const ripple = !surveyed&&!flat(x,z) ? .12*(1+Math.sin(x*.58+z*.38)) : 0;
   TH0[x][z]=g===2?-.06:height+bump+ripple;if((tf[x][z]>.01||mesa[x][z])&&g!==2)TCo[x][z].lerp(ROCKC,.14*tf[x][z]+(mesa[x][z]?.2:0))}
  // heightfield, 6 samples a tile: hills interpolate smoothly between tile heights; mesas use a blurred mask passed through a steep smoothstep (rounded cliffs)
  const HGn=new Float32Array(NV*NV),SIG=.42,JUMP=2*LVH;
  const tileV=(arr,x,z)=>{const u=x+N/2-.5,v=z+N/2-.5,i=Math.floor(u),j=Math.floor(v),fu=cosi(u-i),fv=cosi(v-j);return(arr[ci(i)][ci(j)]*(1-fu)+arr[ci(i+1)][ci(j)]*fu)*(1-fv)+(arr[ci(i)][ci(j+1)]*(1-fu)+arr[ci(i+1)][ci(j+1)]*fu)*fv};
  const mesaMask=(x,z)=>{const a=Math.floor(x+N/2),b=Math.floor(z+N/2);let m=0;for(let i=a-2;i<=a+2;i++)for(let j=b-2;j<=b+2;j++){if(!mesa[ci(i)][ci(j)])continue;const x0=i-N/2,z0=j-N/2;m+=(Phi((x0+1-x)/SIG)-Phi((x0-x)/SIG))*(Phi((z0+1-z)/SIG)-Phi((z0-z)/SIG))}return m};
- for(let iz=0;iz<NV;iz++)for(let ix=0;ix<NV;ix++){const x=ix/S6-N/2,z=iz/S6-N/2;HGn[iz*NV+ix]=tileV(TH0,x,z)+JUMP*sm(.36,.64,mesaMask(x,z))}
- for(let x=0;x<N;x++)for(let z=0;z<N;z++){TH[x][z]=HGn[(z*S6+S6/2)*NV+x*S6+S6/2];let mn=1e9;for(const[a,b]of[[1,1],[5,1],[1,5],[5,5],[3,1],[1,3],[5,3],[3,5]])mn=Math.min(mn,HGn[(z*S6+b)*NV+x*S6+a]);FD[x][z]=Math.max(0,TH[x][z]-mn)}
+ for(let iz=0;iz<NV;iz++)for(let ix=0;ix<NV;ix++){const x=ix/S6-N/2,z=iz/S6-N/2;HGn[iz*NV+ix]=tileV(TH0,x,z)+(surveyed?0:JUMP*sm(.36,.64,mesaMask(x,z)))}
+ const inner=Math.floor(S6/6),outer=S6-inner,midSample=S6/2;
+ for(let x=0;x<N;x++)for(let z=0;z<N;z++){TH[x][z]=HGn[(z*S6+midSample)*NV+x*S6+midSample];let mn=1e9;for(const[a,b]of[[inner,inner],[outer,inner],[outer,outer],[inner,outer],[midSample,inner],[outer,midSample],[midSample,outer],[inner,midSample]])mn=Math.min(mn,HGn[(z*S6+b)*NV+x*S6+a]);FD[x][z]=Math.max(0,TH[x][z]-mn)}
  HG=HGn;
  // ground mesh: fine 1/6 tile spacing over the playable grid, 1/2 tile spacing for the dunes beyond it, one seamless mesh
  const RKS=[0xd2b27a,0xc2975e,0xb88e58,0xa87a4c,0xc9a76e].map(hx),hS=1/S6,outC=hx(0xe2c48c),xs=[];
- for(let v=-30;v<-N/2-1e-6;v+=.5)xs.push(v);for(let i=0;i<=NS6;i++)xs.push(-N/2+i/S6);for(let v=N/2+.5;v<=30+1e-6;v+=.5)xs.push(v);
+ const edge=Math.max(30,N/2+12);for(let v=-edge;v<-N/2-1e-6;v+=.5)xs.push(v);for(let i=0;i<=NS6;i++)xs.push(-N/2+i/S6);for(let v=N/2+.5;v<=edge+1e-6;v+=.5)xs.push(v);
  const NX=xs.length,pos=new Float32Array(NX*NX*3),cols=new Float32Array(NX*NX*3);
  for(let iz=0;iz<NX;iz++)for(let ix=0;ix<NX;ix++){const k=iz*NX+ix,x=xs[ix],z=xs[iz],h=H(x,z);pos[k*3]=x;pos[k*3+1]=h;pos[k*3+2]=z;let r2,g2,b2;
   if(Math.abs(x)<=N/2&&Math.abs(z)<=N/2){const u=x+N/2-.5,v=z+N/2-.5,i=Math.floor(u),j=Math.floor(v),fu=cosi(u-i),fv=cosi(v-j);r2=g2=b2=0;
@@ -1404,7 +1438,21 @@ function genTerrain(seed,key){
   else if(rock[x][z]){const v=Math.floor(h1*4);m=new THREE.Mesh(geo("r"+v,()=>rockBlocks(v)),ruinMat)}
   else if(bush[x][z]){const v=Math.floor(h1*3);m=new THREE.Mesh(geo("b"+v,()=>bushBlocks(v)),ruinMat)}
   if(m){const px=W(x)+(hh(x,z+3)-.5)*.5,pz=W(z)+(hh(x+8,z)-.5)*.5;m.position.set(px,H(px,pz),pz);m.scale.setScalar(.8+.45*hh(x+4,z+4));m.rotation.y=hh(x,z+6)*6.28;m.castShadow=m.receiveShadow=true;grp.add(m)}}
- const reach=new Uint8Array(N*N),rq=[C+C*N];reach[C+C*N]=1;
+ if(surveyed)for(const d of G.sample.decor||[]){
+   if(!['market','fire','crate'].includes(d.kind)||!inG(d.x,d.y)||gtype[d.x][d.y]===2)continue;
+   const prop=new THREE.Group();
+   if(d.kind==='fire'){
+     Q(prop,gCone,.2,.34,.2,0xd87b29,0,.17,0);for(let i=0;i<6;i++){const a=i*PI/3;Q(prop,gS,.08,.055,.08,0x907353,Math.cos(a)*.28,.05,Math.sin(a)*.28);}
+   }else if(d.kind==='crate'){
+     B(prop,.25,.22,.3,0x876747,0,0,0);B(prop,.26,.02,.32,0xa9894f,0,.20,0);
+   }else{
+     B(prop,1.0,.035,.65,0x806249,0,.6,0);
+     for(const a of[-.43,.43])for(const c of[-.27,.27])B(prop,.04,.6,.04,WOOD,a,0,c);
+     B(prop,.55,.22,.32,0x8a6a40,0,0,0);
+   }
+   prop.position.set(W(d.x),H(W(d.x),W(d.y)),W(d.y));grp.add(prop);
+ }
+ const reach=new Uint8Array(N*N),rq=[CX+CY*N];reach[CX+CY*N]=1;
  while(rq.length){const i=rq.pop(),x=i%N,y=i/N|0;for(let dx=-1;dx<2;dx++)for(let dy=-1;dy<2;dy++){const a=x+dx,b=y+dy;if(a<0||b<0||a>=N||b>=N||reach[a+b*N]||gtype[a][b]===2||Math.abs(ter[x][y]-ter[a][b])>=2)continue;reach[a+b*N]=1;rq.push(a+b*N)}}
  return{key,seed,ter,gtype,dune,occ,TH,FD,HG:HGn,SOFT:SOFTa,reach,group:grp,ox,oz,pr}}
 function useTerrain(key){if(key.indexOf('field')===0)Object.keys(TERRS).forEach(k=>{if(k.indexOf('field')===0&&k!==key){const group = TERRS[k].group;
@@ -1436,12 +1484,13 @@ function modeLayout(cfg) {
   let cx = 0, cy = 0;
   lay.forEach(b => { cx += b.x + .5; cy += b.y + .5; });
   if (!lay.length) { cx = cy = C; } else { cx /= lay.length; cy /= lay.length; }
-  const sx = C-Math.round(Number.isFinite(cfg.site?.x)?cfg.site.x:cx), sy = C-Math.round(Number.isFinite(cfg.site?.y)?cfg.site.y:cy), bl = [];
+  const center=cfg.surveySite||cfg.site;const sx=C-Math.round(Number.isFinite(center?.x)?center.x:cx),sy=C-Math.round(Number.isFinite(center?.y)?center.y:cy),bl=[];
   lay.forEach(b => {
-    let x = Math.max(1, Math.min(N - 2, Math.round(b.x) + sx));
-    let y = Math.max(1, Math.min(N - 2, Math.round(b.y) + sy));
-    let guard = 0;
-    if(bl.some(o=>o.x===x&&o.y===y)){
+    let x=Math.round(b.x)+sx,y=Math.round(b.y)+sy;
+    if(cfg.mirrorCamp){
+      if(x<1||y<1||x>N-2||y>N-2)throw Error('Camp snapshot outside surveyed field');
+    }else{x=Math.max(1,Math.min(N-2,x));y=Math.max(1,Math.min(N-2,y));}
+    if(!cfg.mirrorCamp&&bl.some(o=>o.x===x&&o.y===y)){
       const ax=x,ay=y;let found=false;
       for(let r=1;r<N&&!found;r++)for(let dy=-r;dy<=r&&!found;dy++)for(let dx=-r;dx<=r;dx++){
         if(Math.max(Math.abs(dx),Math.abs(dy))!==r)continue;
@@ -1459,6 +1508,11 @@ function modeLayout(cfg) {
     if (Number.isInteger(b.defenseIndex)) nb.defenseIndex = b.defenseIndex;
     if (Number.isInteger(b.structureIndex)&&b.structureIndex>=0) nb.structureIndex=b.structureIndex;
     if(typeof b.campTentKey==='string')nb.campTentKey=b.campTentKey;
+    for(const key of ['worldX','worldY'])if(Number.isFinite(b[key]))nb[key]=b[key];
+    if(typeof b.worldKind==='string')nb.worldKind=b.worldKind;
+    if(b.exposedStock)nb.exposedStock=true;
+    if(b.campCentre){nb.campCentre=true;nb.assemblyStage=b.assemblyStage;}
+    if(b.lootMax!=null)nb.lootMax=b.lootMax;
     if (b.integrity != null) nb.hp = Math.max(1, Math.min(nb.max, Math.round(nb.max * b.integrity)));
     if (b.loot != null) nb.loot = b.loot;
     bl.push(nb);
@@ -1471,11 +1525,11 @@ function endBattle(reason) {
   ended = true;
 
   const s = G.sim;
-  const L = s.bl.filter(b => b.t !== 'spikes' && b.t !== 'firebreak');
+  const L = s.bl.filter(b => b.t !== 'spikes' && b.t !== 'firebreak' && !b.exposedStock && !b.campCentre);
   const destroyed = L.filter(b => b.dead).length;
   const lootLeft = s.bl.reduce((a, b) => a + (b.dead ? 0 : (b.loot || 0)), 0);
   const stolen = s.stolen || 0;
-  const savedPct = Math.round(100 * lootLeft / Math.max(1, s.total || 1));
+  const savedPct = s.total>0?Math.round(100 * lootLeft / s.total):100;
   const deadA = s.lostA || 0, deadD = s.lostD || 0;
   s.over = true;
   let win;
@@ -1494,7 +1548,7 @@ function endBattle(reason) {
   };
   if (s.mode === 'defend') {
     const d=raidFieldStats(s),posts=s.bl.filter(b=>Number.isInteger(b.defenseIndex));
-    result.tactical={tentsDestroyed:s.bl.filter(b=>b.t==='tent'&&b.dead).length,pensDestroyed:s.bl.filter(b=>b.t==='pen'&&b.dead).length,storesDestroyed:s.bl.filter(b=>b.t==='granary'&&b.dead).length,tentsBurning:s.bl.filter(b=>b.t==='tent'&&!b.dead&&b.fire>0).length,warningLead:d.lead??0,hadWarning:d.warning,hadContact:d.contact,waves:d.wave,escaped:s.escaped||0,stopped:Math.max(0,deadA-(s.escaped||0)),damaged:d.damaged,postsDestroyed:posts.filter(b=>b.dead).length,postsDamaged:posts.filter(b=>!b.dead&&b.hp<b.max*.99).length};
+    result.tactical={tentsDestroyed:s.bl.filter(b=>b.t==='tent'&&b.dead).length,pensDestroyed:L.filter(b=>b.t==='pen'&&b.dead).length,storesDestroyed:L.filter(b=>b.t==='granary'&&b.dead).length,tentsBurning:s.bl.filter(b=>b.t==='tent'&&!b.dead&&b.fire>0).length,warningLead:d.lead??0,hadWarning:d.warning,hadContact:d.contact,waves:d.wave,escaped:s.escaped||0,stopped:Math.max(0,deadA-(s.escaped||0)),damaged:d.damaged,postsDestroyed:posts.filter(b=>b.dead).length,postsDamaged:posts.filter(b=>!b.dead&&b.hp<b.max*.99).length};
     const lossFraction=kind=>{const sites=s.bl.filter(b=>b.t===kind),initial=sites.reduce((n,b)=>n+(b.lootMax||0),0);
       return initial?Math.max(0,Math.min(1,1-sites.reduce((n,b)=>n+(b.dead?0:b.loot||0),0)/initial)):0;};
     result.storeLoss={grain:lossFraction('granary'),flocks:lossFraction('pen')};
@@ -1503,11 +1557,14 @@ function endBattle(reason) {
     // Tactical stores represent the stock exposed to this raid, not every
     // animal in the nation. Larger raiding bands threaten a greater share.
     if(opts.raidApproach?.length)result.exposure=Math.min(1,.12+.09*opts.raidApproach.length);
+    const identity=b=>({...(Number.isFinite(b.worldX)?{worldX:b.worldX}:{}),...(Number.isFinite(b.worldY)?{worldY:b.worldY}:{}),...(b.worldKind?{kind:b.worldKind}:{})});
+    const integrity=b=>b.dead?0:Math.max(0,Math.min(1,b.hp/b.max));
     result.baseTentLosses=s.bl.filter(b=>b.dead&&b.campTentKey).map(b=>b.campTentKey);
-    result.burningTentSites=s.bl.filter(b=>b.t==='tent'&&!b.dead&&b.fire>0).map(b=>({campTentKey:b.campTentKey,structureIndex:b.structureIndex}));
-    result.buildingLosses=s.bl.filter(b=>Number.isInteger(b.structureIndex)).map(b=>({index:b.structureIndex,destroyed:!!b.dead}));
+    result.baseTentDamage=s.bl.filter(b=>b.campTentKey&&(b.dead||b.hp<b.max||b.fire>0)).map(b=>({campTentKey:b.campTentKey,...identity(b),integrity:integrity(b),destroyed:!!b.dead}));
+    result.burningTentSites=s.bl.filter(b=>b.t==='tent'&&!b.dead&&b.fire>0).map(b=>({campTentKey:b.campTentKey,structureIndex:b.structureIndex,...identity(b),integrity:integrity(b)}));
+    result.buildingLosses=s.bl.filter(b=>Number.isInteger(b.structureIndex)&&!Number.isInteger(b.defenseIndex)).map(b=>({index:b.structureIndex,...identity(b),integrity:integrity(b),destroyed:!!b.dead}));
     result.defenses = s.bl.filter(b => Number.isInteger(b.defenseIndex)).map(b => ({
-      index: b.defenseIndex, integrity: b.dead ? 0 : Math.max(0, Math.min(1, b.hp / b.max))
+      index:b.defenseIndex,...identity(b),integrity:integrity(b)
     }));
     result.blurb = t(result.exposure!=null?'{win}{p}% of exposed grain and flocks secured{warned} ({d} structures in ruins).':'{win}{p}% of grain and flocks secured{warned} ({d} structures in ruins).', {
       win: win ? t('Raid repelled — ') : t('The raid breaks through — '), p: savedPct,
@@ -1570,7 +1627,7 @@ function close() {
 
 /* Defend waves sized by campaign level, honouring host storm/reserve. */
 function runHostRaid() {
-  const bl = (G.mine || []).map(b => ({ ...b, hp: b.dead ? 0 : b.hp, cd: 0, loot: b.lootMax || b.loot || 0 }));
+  const bl = (G.mine || []).map(b => ({ ...b, hp: b.dead ? 0 : b.hp, cd: 0, loot: b.lootMax ?? b.loot ?? 0 }));
   const tw = bl.filter(b => b.t === 'tower' && !b.dead), ring = [];
   bl.forEach(b => { if (b.t !== 'tent' || b.dead) return;
     if (!tw.some(t => Math.hypot(t.x - b.x, t.y - b.y) < 9)) ring.push(b); });
@@ -1587,12 +1644,13 @@ function runHostRaid() {
   for (let k = 0; k * 3 < sq.length; k++)
     waves.push({ t: 4 + k * 16, e: edges[k % 4], p: 6 + (k * 7) % 16, u: sq.slice(k * 3, k * 3 + 3) });
   const approach=Array.isArray(opts.raidApproach)?opts.raidApproach:[];
+  const campX=typeof CX==="number"?CX:C,campY=typeof CY==="number"?CY:C;
   if(approach.length){
     waves.length=0;
     const types=['sword','spear','archer'];
     // Each raiding band becomes two tactical squads on the actual approach.
     for(let i=0;i<approach.length;i++){
-      const a=approach[i], x=Math.max(-5,Math.min(N+5,C+.5+a.x)),y=Math.max(-5,Math.min(N+5,C+.5+a.y));
+      const a=approach[i], x=Math.max(-5,Math.min(N+5,campX+.5+a.x)),y=Math.max(-5,Math.min(N+5,campY+.5+a.y));
       waves.push({t:i===0?0:i*2,e:0,p:C,u:[types[i%3],types[(i+1)%3]],positions:[[x,y],[x+.4,y+.4]]});
     }
   }
@@ -1604,16 +1662,16 @@ function runHostRaid() {
   s.go = false;
   s.reinforcements = 0;
   G.showW = true;
-  s.waves = waves; s.wt = waves.length; s.raidSquads=waves.reduce((n,w)=>n+w.u.length,0);if(opts.alarm){s.warn=0;s.alert=3;} s.weak = (ring[0] && ring[0].x < C) ? 3 : 1;
+  s.waves = waves; s.wt = waves.length; s.raidSquads=waves.reduce((n,w)=>n+w.u.length,0);if(opts.alarm){s.warn=0;s.alert=3;} s.weak = (ring[0] && ring[0].x < campX) ? 3 : 1;
   s.storm = opts && opts.storm != null ? !!opts.storm : (lvl >= 1 && Math.random() < .4);
   s.lostA = 0; s.lostD = 0; s.recAmt = 0;
   // The campaign has already budgeted these stationed clans in its
   // garrison. Place the additional squads beside the post (or at the
   // edge for remote posts), without spending or duplicating mobile reserve.
   for(const post of opts.postReinforcements||[]){
-    const site=opts.site||{x:0,y:0};
-    const px=Math.max(1,Math.min(N-2,C+Math.round(post.x-site.x)));
-    const py=Math.max(1,Math.min(N-2,C+Math.round(post.y-site.y)));
+    const site=opts.surveySite||opts.site||{x:0,y:0};
+    const px=Math.max(1,Math.min(N-2,C+Math.round(post.x)-Math.round(site.x)));
+    const py=Math.max(1,Math.min(N-2,C+Math.round(post.y)-Math.round(site.y)));
     const candidates=[];
     for(let x=1;x<N-1;x++)for(let y=1;y<N-1;y++)
       if(reachOK(x,y)&&!s.g[x+y*N])candidates.push({x,y,d:Math.hypot(x-px,y-py)});
@@ -1641,6 +1699,18 @@ function open(cfg, cb) {
   seed = (opts.seed || 11) | 0;
   fieldRevision++;
   G.mode = opts.mode === "attack" ? "attack" : "defend";
+  const requested=Number(opts.fieldSize);
+  N=G.mode==='defend'&&opts.mirrorCamp&&Number.isInteger(requested)&&requested>=BASE_FIELD_SIZE&&requested<=144&&requested%2===0?requested:BASE_FIELD_SIZE;
+  C=N/2;
+  const survey=opts.surveySite||opts.site||{x:0,y:0},camp=opts.site||survey;
+  CX=G.mode==='defend'&&opts.mirrorCamp?C+Math.round(camp.x)-Math.round(survey.x):C;
+  CY=G.mode==='defend'&&opts.mirrorCamp?C+Math.round(camp.y)-Math.round(survey.y):C;
+  CX=Math.max(0,Math.min(N-1,CX));CY=Math.max(0,Math.min(N-1,CY));
+  S6=N<=28?6:N<=42?4:2;NS6=N*S6;NV=NS6+1;
+  const shadowRadius=Math.max(24,N*.67);
+  Object.assign(sun.shadow.camera,{left:-shadowRadius,right:shadowRadius,top:shadowRadius,bottom:-shadowRadius,far:Math.max(90,N*2)});
+  sun.shadow.camera.updateProjectionMatrix();
+  rebuildDeploymentZone(opts);
   G.hov = null;
   clearPtr();
   G.sample = (cfg.terrain && Array.isArray(cfg.terrain.ter)) ? cfg.terrain : null;

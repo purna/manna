@@ -352,49 +352,87 @@ function siegeMenPerSquad(scale){
 /* Convert the living camp into a tactical battle field: tents, sentries
    and watchtowers take their real positions; the tabernacle stands as the
    hall tent; the stores carry the camp's manna and livestock. */
-function defenseInCampBattle(st){
-  const x=Math.round(st.x)-Math.round(CAMP.x)+14,y=Math.round(st.y)-Math.round(CAMP.y)+14;
-  return x>=1&&y>=1&&x<=26&&y<=26;
+// Defense fields follow the actual camp footprint. Offensive terrain keeps
+// its own 28-tile battlefield; a legitimate camp has a bounded civic radius.
+function campaignBattleSurvey(pieces){
+  const world=typeof N==='number'&&N>=28?N:144;
+  const camp={x:Math.round(CAMP.x),y:Math.round(CAMP.y)};
+  // A tower may be anywhere on the currently surveyed 3x3 window. Bounding
+  // the actual pieces (rather than doubling the distance from camp) keeps
+  // a far post visible without manufacturing a larger unsurveyed desert.
+  const sites=[camp,...pieces.map(st=>({x:Math.round(st.x),y:Math.round(st.y)})).filter(st=>st.x>=1&&st.y>=1&&st.x<=world-2&&st.y<=world-2)];
+  const minX=Math.min(...sites.map(p=>p.x)),maxX=Math.max(...sites.map(p=>p.x)),minY=Math.min(...sites.map(p=>p.y)),maxY=Math.max(...sites.map(p=>p.y));
+  const need=Math.max(maxX-minX+1,maxY-minY+1)+6;
+  const size=Math.min(world-(world%2),Math.max(28,2*Math.ceil(need/2)));
+  const centre=(a,b)=>Math.max(size/2,Math.min(world-size/2,Math.round((a+b)/2)));
+  return {size,surveySite:{x:centre(minX,maxX),y:centre(minY,maxY)}};
+}
+function defenseInCampBattle(st,size=28,site=CAMP){
+  const c=size/2,x=Math.round(st.x)-Math.round(site.x)+c,y=Math.round(st.y)-Math.round(site.y)+c;
+  return x>=1&&y>=1&&x<=size-2&&y<=size-2;
 }
 function campaignBattleField(){
-  const lay = [];
-  const cs = CAMP;
-  lay.push({ t:'palace', x:cs.x, y:cs.y });
-  const staff=campDefenseStaffing(), tents=new Set(),postReinforcements=[];
+  const lay = [], cs = CAMP, mirrorCamp=!state.trial;
+  const actualTents=typeof campTents!=='undefined'?campTents:[];
+  const civic=structures.filter(st=>['tent','pen','granary','sentry','tower'].includes(st.kind));
+  const {size,surveySite}=mirrorCamp?campaignBattleSurvey([...actualTents,...civic]):{size:28,surveySite:{x:cs.x,y:cs.y}};
+  const inside=st=>defenseInCampBattle(st,size,surveySite);
+  const remotePosts=structures.filter(st=>defenseProfile(st)&&!inside(st)).length;
+  const identity=(st,index,kind=st.kind)=>({worldX:st.x,worldY:st.y,worldKind:kind,...(index>=0?{structureIndex:index}:{})});
+  // The central scene is the assembly shade before the sanctuary is raised.
+  // It is scenery, not an independently destructible player-built structure.
+  lay.push({ t:'palace', x:Math.round(cs.x), y:Math.round(cs.y), ...(mirrorCamp?{campCentre:true,assemblyStage:typeof sanctuaryVisualStage==='function'?sanctuaryVisualStage():'assembly'}:{}) });
+  const staff=campDefenseStaffing(),tents=new Set(),postReinforcements=[];
   const addTent=st=>{
-    const x=Math.round(st.x),y=Math.round(st.y),key=x+','+y;
-    if(tents.has(key)||(x===Math.round(cs.x)&&y===Math.round(cs.y))||!defenseInCampBattle(st))return;
-    tents.add(key);lay.push({t:'tent',x,y,lv:1,structureIndex:structures.indexOf(st),campTentKey:structures.includes(st)?null:key});
+    const x=Math.round(st.x),y=Math.round(st.y),key=x+','+y,index=structures.indexOf(st);
+    if(tents.has(key)||!inside(st)||(!mirrorCamp&&x===Math.round(cs.x)&&y===Math.round(cs.y)))return;
+    tents.add(key);
+    lay.push({t:'tent',x,y,lv:1,integrity:st.integrity??1,...identity(st,index,'tent'),campTentKey:index<0?key:null});
   };
-  if(typeof campTents!=='undefined')campTents.forEach(addTent);
-  (structures || []).forEach((st, defenseIndex) => {
-    if (st.kind === 'tent') addTent(st);
-    else {
-      const p=defenseProfile(st);
-      if(p){
-        const local=defenseInCampBattle(st),men=staff.get(st)||0;
-        // Local upgraded posts retain a basic guard and muster their other
-        // staffed clans as field reinforcements. Remote posts send their
-        // stationed clans to the field edge without teleporting a building.
-        const stationary=state.trial?men:local?Math.min(100,men):0;
-        const staffedProfile=typeof staffedDefenseProfile==='function'?staffedDefenseProfile(st,stationary):p;
-        if(local)lay.push({t:st.kind,x:Math.round(st.x),y:Math.round(st.y),defenseIndex,
-          integrity:defenseCondition(st),lv:p.level,range:staffedProfile?.range||p.range,strength:staffedProfile?.strength||p.strength,height:p.height,
-          capacity:p.capacity,staffed:stationary});
-        if(!state.trial&&men>stationary)postReinforcements.push({x:st.x,y:st.y,clans:Math.floor((men-stationary)/100)});
-      }
-    }
+  actualTents.forEach(addTent);
+  structures.forEach((st,defenseIndex)=>{
+    if(st.kind==='tent'){addTent(st);return;}
+    const p=defenseProfile(st);
+    if(!p)return;
+    const local=inside(st),men=staff.get(st)||0;
+    const stationary=state.trial?men:local?Math.min(100,men):0;
+    const staffedProfile=typeof staffedDefenseProfile==='function'?staffedDefenseProfile(st,stationary):p;
+    if(local)lay.push({t:st.kind,x:Math.round(st.x),y:Math.round(st.y),defenseIndex,...identity(st,defenseIndex),
+      integrity:defenseCondition(st),lv:p.level,range:staffedProfile?.range||p.range,strength:staffedProfile?.strength||p.strength,height:p.height,
+      capacity:p.capacity,staffed:stationary});
+    if(!state.trial&&men>stationary)postReinforcements.push({x:st.x,y:st.y,clans:Math.floor((men-stationary)/100)});
   });
-  // The nation's grain and flocks: four stores around the centre.
-  const mannaStore = Math.max(30, Math.round(state.manna));
-  const flockStore = Math.max(20, Math.round(totalLivestock()/50));
-  for (const [kind, amount, flank] of [['granary',mannaStore/4,-2],['pen',flockStore,2]]){
-    const placed = structures.filter(st => st.kind === kind&&defenseInCampBattle(st));
-    const locations = placed.length ? placed : [-2,2].map(dx => ({x:cs.x+dx,y:cs.y+flank}));
-    const share = amount/locations.length;
-    for (const st of locations) lay.push({t:kind,x:st.x,y:st.y,loot:share,lootMax:share,structureIndex:structures.indexOf(st)});
+  // Real stores stay at their surveyed positions, even when empty. If grain
+  // or flocks have no built storage, represent them by exposed sacks/animals
+  // instead of conjuring new granaries or pens.
+  const mannaStore=state.manna>0?Math.max(30,Math.round(state.manna)):0;
+  const flocks=totalLivestock(),flockStore=flocks>0?Math.max(20,Math.round(flocks/50)):0;
+  const exposedSite=(kind,flank)=>{
+    const x0=Math.round(cs.x),y0=Math.round(cs.y),spots=[];
+    for(let r=2;r<=Math.min(10,size/2-2);r++)for(let dx=-r;dx<=r;dx++)for(let dy=-r;dy<=r;dy++){
+      if(Math.max(Math.abs(dx),Math.abs(dy))!==r)continue;
+      const x=x0+dx,y=y0+dy;
+      if(!inside({x,y}))continue;
+      if(typeof gtype!=='undefined'&&(!gtype[x]||gtype[x][y]===2))continue;
+      if(lay.some(b=>b.x===x&&b.y===y)||civic.some(b=>Math.round(b.x)===x&&Math.round(b.y)===y))continue;
+      if(typeof ter!=='undefined'&&(!ter[x]||ter[x][y]>=2))continue;
+      spots.push({x,y,score:Math.abs(dx-2)+Math.abs(dy-flank)});
+    }
+    spots.sort((a,b)=>a.score-b.score||a.x-b.x||a.y-b.y);
+    return spots[0]||{x:x0,y:y0};
+  };
+  for(const [kind,amount,flank] of [['granary',mannaStore/4,-2],['pen',flockStore,2]]){
+    const placed=structures.filter(st=>st.kind===kind&&inside(st));
+    if(placed.length){
+      const share=amount/placed.length;
+      for(const st of placed)lay.push({t:kind,x:st.x,y:st.y,loot:share,lootMax:share,integrity:st.integrity??1,...identity(st,structures.indexOf(st))});
+    }else if(mirrorCamp){
+      if(amount>0){const st=exposedSite(kind,flank);lay.push({t:kind,x:st.x,y:st.y,loot:amount,lootMax:amount,exposedStock:true});}
+    }else{
+      for(const dx of [-2,2])lay.push({t:kind,x:cs.x+dx,y:cs.y+flank,loot:amount/2,lootMax:amount/2});
+    }
   }
-  return { layout: lay, mannaStore, flockStore,postReinforcements,garrison:campDefenseGarrison(state.watchDuty,state.trial?defenseInCampBattle:()=>true) };
+  return {layout:lay,size,surveySite,mirrorCamp,remotePosts,mannaStore,flockStore,postReinforcements,garrison:campDefenseGarrison(state.watchDuty,state.trial?inside:()=>true)};
 }
 
 /* The active garrison occupies the existing posts. Only the distinct mobile
@@ -416,20 +454,35 @@ let siegeCtx = null;
 /* The battlefield ground is the real land: sample the world's terrain and
    water grids around the battle site (the camp, or the foe's place on the
    master map) so the fight is fought on the same country the host marched
-   through. 28 tiles square, centred on the site. */
-function battleTerrainAt(cx, cy){
+   through. Centered on the site; defense can include a larger civic camp. */
+function battleTerrainAt(cx, cy, size=28, surveyed=false){
   if (!Number.isFinite(cx)) cx = CAMP.x;
   if (!Number.isFinite(cy)) cy = CAMP.y;
   const t = [], g = [], heights = [];
-  for (let x=0;x<28;x++){ t.push(new Array(28)); g.push(new Array(28)); heights.push(new Array(28)); }
-  for (let x=0;x<28;x++) for (let z=0;z<28;z++){
-    const wx = Math.round(cx) + x - 14, wz = Math.round(cy) + z - 14;
+  for (let x=0;x<size;x++){ t.push(new Array(size)); g.push(new Array(size)); heights.push(new Array(size)); }
+  for (let x=0;x<size;x++) for (let z=0;z<size;z++){
+    const wx = Math.round(cx) + x - size/2, wz = Math.round(cy) + z - size/2;
     const ok = wx>=0 && wz>=0 && wx<N && wz<N;
     t[x][z] = ok ? ter[wx][wz] : 0;
     g[x][z] = ok ? gtype[wx][wz] : 0;
     heights[x][z] = ok ? gyAt(wx,wz) : 0;
   }
-  return { ter:t, gtype:g, heights };
+  const result={ter:t,gtype:g,heights,size,surveyed};
+  if(surveyed){
+    const nearby=[
+      ...(typeof decor==='undefined'?[]:decor),
+      ...(typeof woodNodes==='undefined'?[]:woodNodes.filter(d=>d.wood>0).map(d=>({...d,kind:'tree'}))),
+      ...(typeof rockNodes==='undefined'?[]:rockNodes.filter(d=>d.stone>0).map(d=>({...d,kind:'rock'})))
+    ];
+    result.decor=nearby.filter(d=>['palm','rock','bush','tree','shrub','fire','market','crate'].includes(d.kind)).map(d=>({
+      x:Math.round(d.x)-Math.round(cx)+size/2,y:Math.round(d.y)-Math.round(cy)+size/2,kind:d.kind
+    })).filter(d=>d.x>=0&&d.y>=0&&d.x<size&&d.y<size);
+    if(typeof palm!=='undefined')for(let x=0;x<size;x++)for(let y=0;y<size;y++){
+      const wx=Math.round(cx)+x-size/2,wy=Math.round(cy)+y-size/2;
+      if(palm[wx]?.[wy]&&!result.decor.some(d=>d.x===x&&d.y===y))result.decor.push({x,y,kind:'palm'});
+    }
+  }
+  return result;
 }
 
 function siegeCampaignReport(context,res,muster=siegeCtx?.muster){
@@ -530,35 +583,57 @@ function launchSiegeRaid(){
   state.activeDefenseBattle='monthly';
   beginSiege({
     mode:'defend', title:'Raid on the camp', subtitle:title, level, resultContext:{kind:'monthly'},
-    layout:field.layout, garrisonMen:field.garrison.total,reserve:siegeReserveForMen(muster.total, scale),
+    layout:field.layout, fieldSize:field.size,mirrorCamp:field.mirrorCamp,surveySite:field.surveySite,remotePosts:field.remotePosts,terrain:battleTerrainAt(field.surveySite.x,field.surveySite.y,field.size,field.mirrorCamp),garrisonMen:field.garrison.total,reserve:siegeReserveForMen(muster.total, scale),
     menPerSquad:Math.min(menPerSquad,muster.total||100),
     day:(yearOfMonth()-1)*12+monthOfYear(), site:CAMP, seed:state.raidSeed, muster
   }, res => {state.activeDefenseBattle=null;applyRaidResult(res, field);});
 }
 
-function applyRaidDefenseDamage(results,buildingLosses=[],baseTentLosses=[]){
-  const ruined = new Set(),damage={camp:{x:CAMP.x,y:CAMP.y},tents:0,pens:0,stores:0,postsDestroyed:0,postsDamaged:0,markers:[]};
+function applyRaidDefenseDamage(results,buildingLosses=[],baseTentLosses=[],baseTentDamage=[],burningSites=[]){
+  buildingLosses=Array.isArray(buildingLosses)?buildingLosses:[];baseTentLosses=Array.isArray(baseTentLosses)?baseTentLosses:[];baseTentDamage=Array.isArray(baseTentDamage)?baseTentDamage:[];burningSites=Array.isArray(burningSites)?burningSites:[];
+  const ruined=new Set(),damage={camp:{x:CAMP.x,y:CAMP.y},tents:0,pens:0,stores:0,postsDestroyed:0,postsDamaged:0,buildingsDamaged:0,markers:[]};
   const mark=(st,kind)=>damage.markers.push({x:st.x,y:st.y,kind});
-  for (const result of results || []){
-    const st = structures[result.index];
-    if (!st || !CAMP_DEFENSE_RANGE[st.kind] || !Number.isFinite(result.integrity)) continue;
-    if (result.integrity <= 0){if(!ruined.has(result.index)){damage.postsDestroyed++;mark(st,"destroyed");}ruined.add(result.index);}
-    else {if(result.integrity<defenseCondition(st)-.001){damage.postsDamaged++;mark(st,"damaged");}st.integrity = clamp(result.integrity, 0, 1);}
+  const persist=(st,integrity,base=false)=>{if(typeof recordCampRepair==='function')recordCampRepair(st,integrity,{base});};
+  // Current tactical snapshots carry the actual world position and kind.
+  // Validate identity before using an index, since removed/moved pieces can
+  // otherwise point at the wrong building. Older fixture results use indices.
+  const resolve=(r,allowed)=>{
+    const match=st=>st&&allowed.includes(st.kind)&&(!r.kind||st.kind===r.kind)&&
+      (!Number.isFinite(r.worldX)||Math.abs(st.x-r.worldX)<.01)&&(!Number.isFinite(r.worldY)||Math.abs(st.y-r.worldY)<.01);
+    if(match(structures[r.index]))return structures[r.index];
+    return Number.isFinite(r.worldX)&&Number.isFinite(r.worldY)?structures.find(match):null;
+  };
+  for(const r of results||[]){
+    const st=resolve(r,['sentry','tower']);if(!st||!Number.isFinite(r.integrity))continue;
+    if(r.integrity<=0){if(!ruined.has(st)){damage.postsDestroyed++;mark(st,'destroyed');persist(st,0);ruined.add(st);}}
+    else if(r.integrity<defenseCondition(st)-.001){damage.postsDamaged++;mark(st,'damaged');persist(st,r.integrity);st.integrity=clamp(r.integrity,0,1);}
   }
+  const burnAt=st=>burningSites.some(b=>!b.campTentKey&&
+    (Number.isFinite(b.worldX)&&Number.isFinite(b.worldY)?Math.abs(st.x-b.worldX)<.01&&Math.abs(st.y-b.worldY)<.01:structures[b.structureIndex]===st));
   for(const r of buildingLosses){
-    const st=structures[r.index];
-    if(st&&['tent','pen','granary'].includes(st.kind)&&r.destroyed&&!ruined.has(r.index)){ruined.add(r.index);damage[{tent:'tents',pen:'pens',granary:'stores'}[st.kind]]++;mark(st,'destroyed');}
+    const st=resolve(r,['tent','pen','granary']);if(!st||ruined.has(st))continue;
+    if(r.destroyed){ruined.add(st);damage[{tent:'tents',pen:'pens',granary:'stores'}[st.kind]]++;mark(st,'destroyed');persist(st,0);}
+    else {const integrity=Math.min(Number.isFinite(r.integrity)?r.integrity:1,burnAt(st)?.75:1);
+      if(integrity<(Number.isFinite(st.integrity)?st.integrity:1)-.001){damage.buildingsDamaged++;mark(st,'damaged');persist(st,integrity);st.integrity=integrity;}
+    }
   }
-  if(baseTentLosses.length&&typeof campTents!=='undefined'){
-    const keys=new Set(baseTentLosses.filter(k=>typeof k==='string'));
-    state.ruinedCampTents=[...new Set([...(state.ruinedCampTents||[]),...keys])].slice(0,240);
-    campTents=campTents.filter(st=>{if(!keys.has(Math.round(st.x)+','+Math.round(st.y)))return true;damage.tents++;mark(st,"destroyed");return false;});
-    markRebuild();
+  if(typeof campTents!=='undefined'){
+    const lost=new Set(baseTentLosses.filter(k=>typeof k==='string')),reported=new Map(baseTentDamage.filter(r=>typeof r.campTentKey==='string').map(r=>[r.campTentKey,r]));
+    campTents=campTents.filter(st=>{
+      const key=Math.round(st.x)+','+Math.round(st.y),r=reported.get(key);
+      // When the full result has coordinates, reject a mismatched identity.
+      if(r&&((Number.isFinite(r.worldX)&&Math.abs(st.x-r.worldX)>=.01)||(Number.isFinite(r.worldY)&&Math.abs(st.y-r.worldY)>=.01)))return true;
+      if(lost.has(key)||r?.destroyed){
+        damage.tents++;mark(st,'destroyed');persist(st,0,true);
+        state.ruinedCampTents=[...new Set([...(state.ruinedCampTents||[]),key])];return false;
+      }
+      const burning=burningSites.some(b=>b.campTentKey===key),integrity=Math.min(Number.isFinite(r?.integrity)?r.integrity:1,burning?.75:1);
+      if(integrity<(Number.isFinite(st.integrity)?st.integrity:1)-.001){damage.buildingsDamaged++;mark(st,'damaged');persist(st,integrity,true);st.integrity=integrity;}
+      return true;
+    });
   }
-  if (ruined.size){
-    structures = structures.filter((st,index) => !ruined.has(index));
-    markRebuild();
-  }
+  if(ruined.size)structures=structures.filter(st=>!ruined.has(st));
+  if(damage.markers.length)markRebuild();
   return damage;
 }
 
@@ -618,7 +693,7 @@ function creditRecoveredRaidLoot(manna, silver, flocks = 0){
 /* Resolve what the raiders actually stole from the campaign stores. */
 function applyRaidResult(res, field){
   if (!res){ say(t('The raid is unresolved. The camp waits for your defense.')); state.pendingSiegeRaid = true; return; }
-  applyRaidDefenseDamage(res.defenses,res.buildingLosses,res.baseTentLosses);
+  applyRaidDefenseDamage(res.defenses,res.buildingLosses,res.baseTentLosses,res.baseTentDamage,res.burningTentSites);
   const won = !!res.win;
   const {manna:mannaStolen, silver:silverStolen, flocks:flocksStolen} = takeRaidPlunder(res.savedPct,res.storeLoss,res.exposure);
   const fallen = tacticalBattleFallen(res);
@@ -659,7 +734,7 @@ function launchPerimeterDefense(muster){
   state.activeDefenseBattle='perimeter';
   beginSiege({
     mode:'defend', title:'Raid on the camp', subtitle:state.raidAlarm?.monthly?'Monthly raid — hold the line':'Night raid — hold the line', level:Math.min(2,Math.floor((raiders.length-1)/3)), resultContext:{kind:'perimeter'},
-    layout:field.layout, garrisonMen:field.garrison.total,postReinforcements:field.postReinforcements, alarm:state.raidAlarm,
+    layout:field.layout,fieldSize:field.size,mirrorCamp:field.mirrorCamp,surveySite:field.surveySite,remotePosts:field.remotePosts,terrain:battleTerrainAt(field.surveySite.x,field.surveySite.y,field.size,field.mirrorCamp),garrisonMen:field.garrison.total,postReinforcements:field.postReinforcements,alarm:state.raidAlarm,
     raidApproach:raiders.map(r=>({x:r.x-CAMP.x,y:r.y-CAMP.y})),
     reserve:Math.min(26,availableCompanies)*90, menPerSquad:100,raidMenPerSquad:Math.min(150,60+Math.floor(yearOfMonth()/5)*10),
     day:(yearOfMonth()-1)*12+monthOfYear(), site:CAMP, seed:state.raidSeed, muster:host
@@ -688,7 +763,7 @@ function applyPerimeterRaidResult(res){
   const deployment=state.perimeterDeployment||{};
   state.perimeterDeployment=null;
   const burningTargets=(res.burningTentSites||[]).map(b=>b.campTentKey?campTents.find(st=>Math.round(st.x)+","+Math.round(st.y)===b.campTentKey):structures[b.structureIndex]).filter(Boolean);
-  const damage=applyRaidDefenseDamage(res.defenses,res.buildingLosses,res.baseTentLosses);
+  const damage=applyRaidDefenseDamage(res.defenses,res.buildingLosses,res.baseTentLosses,res.baseTentDamage,res.burningTentSites);
   const won = !!res.win;
   const {manna:mannaStolen, silver:silverStolen, flocks:flocksStolen} = takeRaidPlunder(res.savedPct,res.storeLoss,res.exposure);
   const fallen = tacticalBattleFallen(res);

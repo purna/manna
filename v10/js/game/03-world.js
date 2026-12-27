@@ -59,9 +59,11 @@ const K = (x,z) => inMap(x,z) ? kind[x][z] : 0;
    oasis or plain; the scene generates its water, cliffs and greenery from
    it, and the wilderness map paints the same cells. One tile is 25 m. */
 // Imported viewer scenes are merged before any map lookup or terrain build.
-const GEO = window.MannaTerrainScene
-  ? window.MannaTerrainScene.resolveMap(window.MANNA_LOCATION_MAP,window.MANNA_TERRAIN_SCENES)
-  : (window.MANNA_LOCATION_MAP || null);
+const GEO = window.MANNA_STATION_TERRAIN
+  ? {...window.MANNA_LOCATION_MAP,grid:window.MANNA_STATION_TERRAIN.grid,heightLevels:window.MANNA_STATION_TERRAIN.heightLevels}
+  : window.MannaTerrainScene
+    ? window.MannaTerrainScene.resolveMap(window.MANNA_LOCATION_MAP,window.MANNA_TERRAIN_SCENES)
+    : (window.MANNA_LOCATION_MAP || null);
 const GEO_CELLS = GEO?.world?.cells || 0;
 const GEO_CELL = GEO?.world?.cellTiles || 4;
 const GEO_TILES = GEO?.world?.tiles || 0;
@@ -627,6 +629,7 @@ function translateWindowEntities(dx, dz){
   for (const p of pens) t(p);
   for (const st of STATIONS){ st.x += dx; st.y += dz; }
   CAMP.x += dx; CAMP.y += dz;
+  if(typeof translateCampRepairSites==="function")translateCampRepairSites(dx,dz);
   for (const cs of state.campSites || []) { cs.x += dx; cs.y += dz; }
   for (const f of tentFires) t(f);
   const shiftKey = k => {
@@ -818,8 +821,11 @@ function findCampSiteNear(st){
     if (x < 6 || y < 6 || x > N-7 || y > N-7) continue;
     if (blocked(x, y)||!placementGroundSafe(x,y,.8)) continue;
     if (Math.hypot(x-st.x, y-st.y) < 5.5) continue;
-    if (STATIONS.some(o => o !== st && Math.hypot(x-o.x, y-o.y) < 13)) continue;
-    if ((state.campSites||[]).some(c => Math.hypot(x-c.x, y-c.y) < 10)) continue;
+    // Dense canonical halts are separately authored. Unreached/future markers
+    // must not veto every possible pitch near the currently requested stop.
+    if (STATIONS.some((o,j)=>o!==st&&!o.prologue&&
+      (state.trial?j<8:state.visited.has(j))&&Math.hypot(x-o.x,y-o.y)<(state.trial?13:3.2))) continue;
+    if ((state.campSites||[]).some(c => Math.hypot(x-c.x, y-c.y) < (state.trial?10:2.5))) continue;
     let open = 0, waterNear = 0;
     for (let dx=-6;dx<=6;dx+=2) for (let dy=-6;dy<=6;dy+=2){
       const tx = Math.floor(x)+dx, ty = Math.floor(y)+dy;
@@ -878,7 +884,9 @@ function migrateCamp(site){
   state.campSites.push({ x:CAMP.x, y:CAMP.y, d:state.day });
   if (state.campSites.length > 8) state.campSites.shift();
   const oldX = CAMP.x, oldY = CAMP.y;
-  CAMP.x = target.x; CAMP.y = target.y; state.ruinedCampTents=[];
+  CAMP.x = target.x; CAMP.y = target.y;
+  if(typeof relocateCampRepairSites==="function")relocateCampRepairSites(oldX,oldY,CAMP.x,CAMP.y);
+  else state.ruinedCampTents=[];
   syncWorldExtent();
 
   flattenAt(CAMP.x, CAMP.y, 8.5);
@@ -923,6 +931,7 @@ function migrateCamp(site){
     if(spot)Object.assign(st,spot);
   }
 
+  if(typeof applyCampRepairPitchDeficits==="function")applyCampRepairPitchDeficits();
   syncTribalCampBuildings();
   placePlayerAtCamp();
   camX = 0; camY = 0;
@@ -998,14 +1007,21 @@ function planStartingTents(isOpen){
 function tribeCampBuildingTargets(tribe,row){
   const population=Math.max(0,Number(row?.population)||0);
   const livestock=Math.max(0,Number(row?.livestock)||0);
+  // Stagger symbolic household thresholds across the tribes so a healthy
+  // growing nation adds a few pitches each year instead of all twelve
+  // tribes crossing the same integer boundary together. A declining tribe
+  // never gains pitches merely because of the calendar.
+  const index=Math.max(0,TRIBES.findIndex(t=>t.name===tribe.name));
+  const threshold=(index+.5)/Math.max(1,TRIBES.length);
   return {
-    tent:population>0?Math.min(32,Math.max(1,Math.ceil(10*population/Math.max(1,tribe.population))+(row.familyProjects?.tent||0))):0,
+    tent:population>0?Math.min(32,Math.max(1,Math.floor(10*population/Math.max(1,tribe.population)+threshold)+(row.familyProjects?.tent||0))):0,
     pen:livestock>0?Math.min(8,Math.ceil(livestock/25)):0
   };
 }
-function syncTribalCampBuildings({pensOnly=false,rows=state.tribeStats}={}){
+function syncTribalCampBuildings({pensOnly=false,rows=state.tribeStats,ignoreRepairs=false}={}){
   if(state.trial)return false;
-  const onPad=tabernaclePad(), occupied=()=>[...campTents,...structures,...decor,...woodNodes,...rockNodes];
+  const onPad=tabernaclePad(), occupied=()=>[...campTents,...structures,...decor,...woodNodes,...rockNodes,
+    ...(!ignoreRepairs&&typeof campRepairReservedSites==="function"?campRepairReservedSites():[])];
   let changed=false;
   for(const tribe of TRIBES){
     const row=rows?.[tribe.name];
@@ -1015,7 +1031,11 @@ function syncTribalCampBuildings({pensOnly=false,rows=state.tribeStats}={}){
       const matches=structures.filter(s=>s.kind===type&&s.tribe===tribe.name);
       const base=type==='tent'?campTents.filter(t=>t.tribe===tribe.name).length:0;
       const automatic=matches.filter(s=>s.tribalAuto);
-      const needed=Math.max(0,targets[type]-base-(matches.length-automatic.length));
+      // Damaged pitches remain part of the requested layout, but missing
+      // buildings require their assigned recovery crews; do not automatically
+      // replace them at dawn or grow a replacement elsewhere.
+      const deficit=!ignoreRepairs&&typeof campRepairDeficit==="function"?campRepairDeficit(type,tribe.name):0;
+      const needed=Math.max(0,targets[type]-base-(matches.length-automatic.length)-deficit);
       if(automatic.length>needed){
         const remove=new Set(automatic.slice(needed));
         structures=structures.filter(s=>!remove.has(s));changed=true;
@@ -1026,14 +1046,23 @@ function syncTribalCampBuildings({pensOnly=false,rows=state.tribeStats}={}){
       const angle=(TRIBES.indexOf(tribe)/TRIBES.length)*Math.PI*2;
       const ux=dx||dy?dx:Math.cos(angle),uy=dx||dy?dy:Math.sin(angle);
       const tx=CAMP.x+ux*(type==='pen'?9:7),ty=CAMP.y+uy*(type==='pen'?9:7);
-      const taken=occupied(), candidates=[];
+      // Candidate centers are integer tiles. Index only centers within the
+      // original <1 distance from each occupied position, avoiding a full
+      // scan of every existing tent for every candidate in a growing camp.
+      const taken=new Set(), candidates=[];
+      for(const st of occupied()){
+        if(!Number.isFinite(st.x)||!Number.isFinite(st.y))continue;
+        for(let x=Math.ceil(st.x-1);x<=Math.floor(st.x+1);x++)
+          for(let y=Math.ceil(st.y-1);y<=Math.floor(st.y+1);y++)
+            if(Math.hypot(st.x-x,st.y-y)<1)taken.add(x+','+y);
+      }
       const radius=campAutoPlacementRadius();
       for(let x=Math.max(1,Math.floor(CAMP.x-radius));x<=Math.min(N-2,Math.ceil(CAMP.x+radius));x++)
         for(let y=Math.max(1,Math.floor(CAMP.y-radius));y<=Math.min(N-2,Math.ceil(CAMP.y+radius));y++){
           const d=Math.hypot(x-CAMP.x,y-CAMP.y);
           if(d<5||d>radius||onPad(x,y)||ter[x][y]!==0||!placementGroundSafe(x,y,.65))continue;
           if(STATIONS.some(s=>Math.hypot(s.x-x,s.y-y)<2.4))continue;
-          if(taken.some(s=>Math.hypot(s.x-x,s.y-y)<1)||kind[x][y]===K_PEN)continue;
+          if(taken.has(x+','+y)||kind[x][y]===K_PEN)continue;
           candidates.push({x,y,score:Math.hypot(x-tx,y-ty)});
         }
       candidates.sort((a,b)=>a.score-b.score||a.x-b.x||a.y-b.y);
@@ -1093,7 +1122,8 @@ function buildDecor(){
     addProp('crate',market.x+Math.cos(a)*1.15,market.y+Math.sin(a)*1.15,.25,.7,a);
   }
   // Reserve pens before the dense tent rows use every flat pitch.
-  syncTribalCampBuildings({pensOnly:true,rows:seedTribeStats()});
+  // Base pitches are generated deterministically before saved damage is restored.
+  syncTribalCampBuildings({pensOnly:true,rows:seedTribeStats(),ignoreRepairs:true});
   for(const st of structures)used.add(key(st.x,st.y));
   campTents=planStartingTents((x,y)=>free(x,y,.65));
   for(const tent of campTents)used.add(key(tent.x,tent.y));

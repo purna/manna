@@ -44,7 +44,9 @@ export function validateAuthoredSite(scene, map, root=ROOT){
   if(!entry||path.basename(entry.file)!==entry.file) throw Error('Unknown authored viewer site '+scene.siteId+' ('+scene.siteKind+').');
   const dossier=readJSON(path.join(dir,entry.file));
   if(dossier.id!==scene.siteId||dossier.kind!==scene.siteKind) throw Error('Authored site dossier does not match index.');
-  const expected=snapSite(map,dossier);
+  const catalogFile=path.join(root,'examples/location/stations/manifest.json');
+  const canonical=existsSync(catalogFile)?readJSON(catalogFile).stations?.find(s=>s.id===scene.siteId&&s.center):null;
+  const expected=canonical?.center||snapSite(map,dossier);
   if(expected.x!==scene.center.x||expected.z!==scene.center.z) throw Error('Export center does not match the authored viewer site: expected ('+expected.x+', '+expected.z+'). Regenerate the export against the current base map.');
   return scene;
 }

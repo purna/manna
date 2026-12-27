@@ -216,7 +216,6 @@ function buildMapLegend(){
    chart; tap one and the card beneath tells its story: the scripture, what
    happened there, the blessing received and when the camp reached it. */
 const ISO_ELEV = { S:0, s:.55, B:1.9, D:2.6, K:3.1, C:2.4, G:2.8, O:2.2, H:5.6, M:8.6 };
-const ISO_WATER = .8;                 // codes at or below this depth sit at sea level
 const BLESSING_NAMES = { faith:'Faith', health:'Strength', stamina:'Vigour', hydration:'Water', warmth:'Warmth', manna:'Manna', campWater:'Camp water' };
 let mapHotspots = [];                 // {x,y,r,kind,i,d} tap targets, rebuilt each draw
 let mapSelection = null;              // wilderness station, camp or foe
@@ -359,112 +358,6 @@ function atlasCell(region,u,v){
   return u > 18 && v < 15 ? ['fields',.9] : ['desert',.75+variation*.5];
 }
 
-function drawAtlasLandmark(ctx, region, x, y, scale, detailed=false){
-  /* Flat cartographic chart after the map_04 atlas: parchment washes, ink
-     glyphs and a bronze coast — no raised relief. */
-  const pt = (u,v) => [x+u*scale, y+v*scale];
-  const cell = u => u;
-  const kindAt = (u,v) => u < 0 || v < 0 || u >= ATLAS_SIZE || v >= ATLAS_SIZE
-    ? 'desert' : atlasCell(region,u,v)[0];
-  const buildings = region === 'egypt' ? [[8,14,2.4,1.7],[10,16,2.2,1.5],[8,17,1.2,1.25],
-    [12,14,1.3,1.3],[13.5,15,1.1,1],[14,17,1.35,1.3],[20,17,1.2,1.05],[21.5,18,1.4,1.2]] : [];
-  const isWater = k => k === 'water' || k === 'shallows';
-  // The washes.
-  for (let v=0; v<ATLAS_SIZE; v++){
-    for (let u=0; u<ATLAS_SIZE; u++){
-      const kind = kindAt(u,v);
-      const [px,py] = pt(u,v);
-      ctx.fillStyle = shadeMix(ATLAS_COLORS[kind],(isoHash(u,v)-.5)*.08);
-      ctx.fillRect(px,py,scale+.6,scale+.6);
-    }
-  }
-  // The coast: ink on every land/water edge.
-  ctx.strokeStyle = '#8c755d'; ctx.lineWidth = Math.max(.9, scale*.09); ctx.lineCap = 'round';
-  ctx.beginPath();
-  for (let v=0; v<ATLAS_SIZE; v++){
-    for (let u=0; u<ATLAS_SIZE; u++){
-      const wet = isWater(kindAt(u,v));
-      const [px,py] = pt(u,v);
-      const edge = (x1,y1,x2,y2,nu,nv) => {
-        if (wet === isWater(kindAt(nu,nv))) return;
-        ctx.moveTo(px+x1,py+y1); ctx.lineTo(px+x2,py+y2);
-      };
-      edge(0,0,scale,0, u,v-1); edge(scale,0,scale,scale, u+1,v);
-      edge(scale,scale,0,scale, u,v+1); edge(0,scale,0,0, u-1,v);
-    }
-  }
-  ctx.stroke();
-  // The glyphs.
-  for (let v=0; v<ATLAS_SIZE; v++){
-    for (let u=0; u<ATLAS_SIZE; u++){
-      const kind = kindAt(u,v);
-      const texture = isoHash(u*3+1,v*5+2);
-      if (texture > .62) continue;
-      const [px,py] = pt(u+.5,v+.5);
-      if (kind === 'fields' && region === 'egypt'){
-        ctx.strokeStyle = 'rgba(122,144,86,.55)'; ctx.lineWidth = .65;
-        ctx.beginPath();
-        for (const row of [.22,.52,.82]){ ctx.moveTo(px-scale*.4,py+(row-.5)*scale); ctx.lineTo(px+scale*.4,py+(row-.5)*scale); }
-        ctx.stroke();
-      } else if (kind === 'water' || kind === 'shallows'){
-        ctx.strokeStyle = kind === 'shallows' ? 'rgba(90,120,116,.5)' : 'rgba(150,172,168,.7)'; ctx.lineWidth = .8;
-        ctx.beginPath(); ctx.moveTo(px-scale*.2,py); ctx.quadraticCurveTo(px-scale*.1,py-scale*.08,px,py);
-        ctx.quadraticCurveTo(px+scale*.1,py+scale*.08,px+scale*.2,py); ctx.stroke();
-      } else if (kind === 'reeds'){
-        ctx.fillStyle = 'rgba(101,124,83,.55)';
-        ctx.beginPath(); ctx.arc(px,py,scale*.09,0,6.28); ctx.arc(px+scale*.14,py+scale*.08,scale*.06,0,6.28); ctx.fill();
-      } else if (kind === 'rock'){
-        const mw2 = scale*.42, mh2 = scale*.36;
-        ctx.fillStyle = 'rgba(155,127,100,.85)';
-        ctx.beginPath(); ctx.moveTo(px,py-mh2); ctx.lineTo(px-mw2,py+mh2*.45); ctx.lineTo(px,py+mh2*.45); ctx.closePath(); ctx.fill();
-        ctx.fillStyle = 'rgba(110,86,65,.78)';
-        ctx.beginPath(); ctx.moveTo(px,py-mh2); ctx.lineTo(px+mw2,py+mh2*.45); ctx.lineTo(px,py+mh2*.45); ctx.closePath(); ctx.fill();
-      } else if (kind === 'dunes'){
-        ctx.strokeStyle = 'rgba(176,139,99,.66)'; ctx.lineWidth = 1.05; ctx.lineCap = 'round';
-        const w = scale*.36;
-        ctx.beginPath(); ctx.moveTo(px-w,py-w*.3); ctx.quadraticCurveTo(px-w*.45,py-w*.72,px,py-w*.3);
-        ctx.quadraticCurveTo(px+w*.45,py-w*.72,px+w,py-w*.3); ctx.stroke();
-      }
-    }
-  }
-  // Settlements: flat inked squares, not blocks.
-  for (const [a,b,w,d] of buildings){
-    const [px,py] = pt(a,b);
-    ctx.fillStyle = ATLAS_COLORS.buildings; ctx.strokeStyle = 'rgba(42,26,16,.7)'; ctx.lineWidth = .8;
-    ctx.fillRect(px,py,w*scale,d*scale); ctx.strokeRect(px,py,w*scale,d*scale);
-  }
-
-  const labels = region === 'egypt' ? [[9,15,'Rameses'],[21,18,'Succoth'],[16,7,'Nile Delta']]
-    : [[2,14,'Egyptian shore'],[13,14,'Dry crossing'],[26,12,'Far shore']];
-  if (region === 'crossing'){
-    ctx.setLineDash([3,3]);
-    const route = Array.from({length:49},(_,i) => {
-      const u = 2+i*.5,v = crossingPath(u)+.5;
-      return [u,v];
-    });
-    ctx.strokeStyle = ATLAS_COLORS.path; ctx.lineWidth = 1.6; ctx.beginPath();
-    route.forEach(([u,v],i) => { const [px,py] = pt(u,v); i ? ctx.lineTo(px,py) : ctx.moveTo(px,py); });
-    ctx.stroke();
-    ctx.setLineDash([]);
-  } else if (region === 'egypt'){
-    ctx.setLineDash([3,3]);
-    ctx.strokeStyle = ATLAS_COLORS.path; ctx.lineWidth = 1.5; ctx.beginPath();
-    [[9,18],[13,20],[17,20],[21,19]].forEach(([u,v],i) => { const [px,py] = pt(u,v); i ? ctx.lineTo(px,py) : ctx.moveTo(px,py); });
-    ctx.stroke();
-    ctx.setLineDash([]);
-  }
-
-  if (!detailed) return;
-  ctx.font = '700 11px Cinzel, Georgia, "Manna Hebrew", "Manna Arabic", serif';
-  ctx.textAlign = 'center';
-  labels.forEach(([u,v,label]) => {
-    const [px,py] = pt(u,v);
-    ctx.fillStyle = '#8c5d32'; ctx.strokeStyle = '#f5ddaa'; ctx.lineWidth = 1.4;
-    ctx.beginPath(); ctx.arc(px,py,3,0,Math.PI*2); ctx.fill(); ctx.stroke();
-    ctx.lineWidth = 2.5; ctx.strokeText(label,px,py-8);
-    ctx.fillStyle = '#352417'; ctx.fillText(label,px,py-8);
-  });
-}
 
 /* A single borderless geographic-style atlas. The coastline and route are
    schematic interpretations of the map_04 chart, not a surveyed Exodus route.

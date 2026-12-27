@@ -1,5 +1,5 @@
 {
-  "status": "running",
+  "status": "complete",
   "started": "2026-12-27T17:12:28.621Z",
   "durationSeconds": 240,
   "operator": "automated UI interactions; real WebGL and campaign clock on fresh save",
@@ -185,6 +185,32 @@
       "contextLost": false,
       "elapsedSeconds": 192,
       "playingSeconds": 136
+    },
+    {
+      "mode": "playing",
+      "modal": null,
+      "day": 2,
+      "hour": 21.078319999999533,
+      "story": null,
+      "faith": 84.94156249999557,
+      "health": 100,
+      "hunger": 97.62678999999994,
+      "hydration": 96.75686400000058,
+      "food": 10,
+      "water": 26,
+      "position": {
+        "x": 48.15949476263111,
+        "y": 86.84050523736889
+      },
+      "fps": 2,
+      "quality": "high-performance",
+      "geometries": 886,
+      "textures": 56,
+      "triangles": 1224818,
+      "heapMB": 117,
+      "contextLost": false,
+      "elapsedSeconds": 215,
+      "playingSeconds": 149
     }
   ],
   "actions": [
@@ -392,5 +418,7 @@
   "errors": [],
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
   "build": "46a3ffb62f92",
-  "runStarted": "2026-12-27T17:13:46.348Z"
+  "runStarted": "2026-12-27T17:13:46.348Z",
+  "playingSeconds": 154,
+  "finished": "2026-12-27T17:17:49.620Z"
 }

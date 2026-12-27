@@ -84,14 +84,6 @@ function interact(){
   say(t('Nothing to draw from here. Look for the blue springs.'));
 }
 
-function waitHour(){
-  if (state.mode !== 'playing' || (typeof campPlanningPaused==='function'&&campPlanningPaused())) return;
-  addGameTime(1);
-  state.hunger = clamp(state.hunger - 2.5, 0, 100);
-  state.hydration = clamp(state.hydration - 3, 0, 100);
-  say(t('You wait an hour.'));
-  updateHud(true);
-}
 
 function setSpeed(speed){
   state.speed = [1,2,4,8].includes(Number(speed)) ? Number(speed) : 1;

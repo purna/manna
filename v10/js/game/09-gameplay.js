@@ -1276,7 +1276,15 @@ function raidOutcomeHTML(result){
   ])+(result.recoverable?group('Recoverable from the raider camp','flocks','recovery',[['Manna',result.recoverable.manna,'manna'],['Silver',result.recoverable.silver,'silver'],['Flocks',result.recoverable.flocks,'flocks']]):'')+group('Defence expenditure','defend','expense',[
     ['Manna spent on defense',result.mannaSpent,'manna'],['Water spent on defense',result.waterSpent,'water'],['Wood spent on defense',result.woodSpent,'wood'],['Tribute paid in silver',result.tribute,'silver']
   ])+group('Damage and casualties','wellbeing','damage',[
-    ['Moses’s health lost',result.healthLost,'wellbeing'],['Tents set alight',result.tentsLit,'fire'],['Men lost',0,'souls']
+    ['Moses’s health lost',result.healthLost,'wellbeing'],['Tents set alight',result.tentsLit,'fire'],['Men lost',result.soulsLost,'souls'],
+    // These are persisted campaign losses, not a second tactical report.
+    ...[
+      ['Tents destroyed',result.damage?.tents,'fire'],
+      ['Flock pens destroyed',result.damage?.pens,'flocks'],
+      ['Grain stores destroyed',result.damage?.stores,'manna'],
+      ['Defense posts destroyed',result.damage?.postsDestroyed,'defend'],
+      ['Defense posts damaged',result.damage?.postsDamaged,'defend']
+    ].filter(([,count])=>Number(count)>0)
   ]);
 }
 

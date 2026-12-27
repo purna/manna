@@ -87,12 +87,28 @@ test('quick raid outcome preserves final real amounts and pauses until Return to
   let saved=0;
   const ctx=vm.createContext({state,raiders,t,$,needIcon:()=>'<svg></svg>',dsIcon:()=>'<svg></svg>',SVG:()=>'<svg></svg>',updateStageMenu(){},updateHud(){},updateCampUI(){},saveGame(){saved++}});
   vm.runInContext(read('09-gameplay')+"\nrenderRaidLog=()=>{};",ctx);
-  vm.runInContext("renderQuickRaidOutcome({label:'Stationed companies',success:false,stolen:2,silverLost:1,flocksLost:3,recoveredManna:0,recoveredSilver:0,woodSpent:2,healthLost:7,tentsLit:1})",ctx);
+  vm.runInContext("renderQuickRaidOutcome({label:'Stationed companies',success:false,stolen:2,silverLost:1,flocksLost:3,recoveredManna:0,recoveredSilver:0,woodSpent:2,healthLost:7,tentsLit:1,soulsLost:100})",ctx);
   assert.equal(state.mode,'raid-result');assert.equal(saved,1);assert.equal($('raidRetreat').hidden,false);assert.equal($('raidRetreat').textContent,'Return to camp');
   assert.match($('raidScout').innerHTML,/Manna lost<\/span><\/dt><dd>2/);assert.match($('raidScout').innerHTML,/Flocks lost<\/span><\/dt><dd>3/);
   assert.match($('raidScout').innerHTML,/Moses’s health lost<\/span><\/dt><dd>7/);assert.match($('raidScout').innerHTML,/Tents set alight<\/span><\/dt><dd>1/);
+  assert.match($('raidScout').innerHTML,/Men lost<\/span><\/dt><dd>100/);
+  assert.equal(state.lastRaidReceipt.soulsLost,100);
+
   assert.equal(($('raidScout').innerHTML.match(/class="raid-outcome-group/g)||[]).length,4);
   assert.equal(($('raidScout').innerHTML.match(/class="raid-outcome-metric/g)||[]).length,12);
+  // A saved receipt reopened from Defend must display actual campaign damage
+  // and losses, and must not settle them again.
+  state.lastRaidReceipt.damage={tents:2,pens:1,stores:0,postsDestroyed:1,postsDamaged:3};
+  vm.runInContext('renderQuickRaidOutcome(state.lastRaidReceipt,true)',ctx);
+  const damage=$('raidScout').innerHTML;
+  assert.match(damage,/Men lost<\/span><\/dt><dd>100/);
+  assert.match(damage,/Tents destroyed<\/span><\/dt><dd>2/);
+  assert.match(damage,/Flock pens destroyed<\/span><\/dt><dd>1/);
+  assert.match(damage,/Defense posts destroyed<\/span><\/dt><dd>1/);
+  assert.match(damage,/Defense posts damaged<\/span><\/dt><dd>3/);
+  assert.doesNotMatch(damage,/Grain stores destroyed/);
+  assert.equal((damage.match(/class="raid-outcome-metric/g)||[]).length,16);
+  assert.equal(saved,1);
   vm.runInContext('update(100)',ctx);assert.equal(state.hour,21);
   vm.runInContext('closeRaidDefense()',ctx);assert.equal(state.mode,'playing');
 });

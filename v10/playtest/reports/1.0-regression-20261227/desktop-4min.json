@@ -29,6 +29,110 @@
       "contextLost": false,
       "elapsedSeconds": 0,
       "playingSeconds": 0
+    },
+    {
+      "mode": "playing",
+      "modal": null,
+      "day": 1,
+      "hour": 12.055679999999903,
+      "story": null,
+      "faith": 71.90446299999945,
+      "health": 100,
+      "hunger": 94.91073999999973,
+      "hydration": 92.19646800000069,
+      "food": 14,
+      "water": 34,
+      "position": {
+        "x": 71.5,
+        "y": 75.5
+      },
+      "fps": 19,
+      "quality": "high-performance",
+      "geometries": 445,
+      "textures": 44,
+      "triangles": 862080,
+      "heapMB": 117,
+      "contextLost": false,
+      "elapsedSeconds": 46,
+      "playingSeconds": 25
+    },
+    {
+      "mode": "map",
+      "modal": "mapOverlay",
+      "day": 1,
+      "hour": 15.448359999999857,
+      "story": null,
+      "faith": 72.03168849999916,
+      "health": 100,
+      "hunger": 92.36622999999963,
+      "hydration": 88.29488600000103,
+      "food": 14,
+      "water": 34,
+      "position": {
+        "x": 71.5,
+        "y": 75.5
+      },
+      "fps": 17,
+      "quality": "high-performance",
+      "geometries": 445,
+      "textures": 44,
+      "triangles": 862088,
+      "heapMB": 117,
+      "contextLost": false,
+      "elapsedSeconds": 65,
+      "playingSeconds": 44
+    },
+    {
+      "mode": "playing",
+      "modal": null,
+      "day": 1,
+      "hour": 21.427479999999825,
+      "story": null,
+      "faith": 73.75590549999852,
+      "health": 98.29687200000053,
+      "hunger": 97.42530999999984,
+      "hydration": 96.41709800000064,
+      "food": 11,
+      "water": 30,
+      "position": {
+        "x": 70.25549206511171,
+        "y": 76.74450793488829
+      },
+      "fps": 18,
+      "quality": "high-performance",
+      "geometries": 445,
+      "textures": 44,
+      "triangles": 866310,
+      "heapMB": 117,
+      "contextLost": false,
+      "elapsedSeconds": 91,
+      "playingSeconds": 61
+    },
+    {
+      "mode": "map",
+      "modal": "mapOverlay",
+      "day": 2,
+      "hour": 2.8071999999997903,
+      "story": null,
+      "faith": 78.60689499999788,
+      "health": 97.62405000000066,
+      "hunger": 93.34884999999971,
+      "hydration": 91.05737800000169,
+      "food": 11,
+      "water": 30,
+      "position": {
+        "x": 94.5,
+        "y": 88.5
+      },
+      "fps": 16,
+      "quality": "high-performance",
+      "geometries": 633,
+      "textures": 56,
+      "triangles": 1125082,
+      "heapMB": 117,
+      "contextLost": false,
+      "elapsedSeconds": 120,
+      "playingSeconds": 74
     }
   ],
   "actions": [
@@ -88,6 +192,94 @@
     {
       "at": "2026-12-27T17:14:23.528Z",
       "action": "Dismiss onboarding after opening campaign"
+    },
+    {
+      "at": "2026-12-27T17:14:44.612Z",
+      "action": "Inspect journey map"
+    },
+    {
+      "at": "2026-12-27T17:14:52.545Z",
+      "action": "Entered map",
+      "day": 1,
+      "hour": 15.448359999999857
+    },
+    {
+      "at": "2026-12-27T17:14:58.246Z",
+      "action": "Return from map"
+    },
+    {
+      "at": "2026-12-27T17:14:59.748Z",
+      "action": "Entered playing",
+      "day": 1,
+      "hour": 16.001639999999878
+    },
+    {
+      "at": "2026-12-27T17:15:01.665Z",
+      "action": "Short keyboard movement",
+      "key": "a"
+    },
+    {
+      "at": "2026-12-27T17:15:22.326Z",
+      "action": "Short keyboard movement",
+      "key": "d"
+    },
+    {
+      "at": "2026-12-27T17:15:26.502Z",
+      "action": "Entered event",
+      "day": 2,
+      "hour": 0.013999999999764867
+    },
+    {
+      "at": "2026-12-27T17:15:27.258Z",
+      "action": "Choose first narrative response"
+    },
+    {
+      "at": "2026-12-27T17:15:28.076Z",
+      "action": "Confirm narrative choice"
+    },
+    {
+      "at": "2026-12-27T17:15:36.223Z",
+      "action": "UI action superseded by campaign transition",
+      "selector": "#eventChoices [data-event-action=\"story:continue\"]",
+      "before": {
+        "mode": "event",
+        "modal": "eventOverlay"
+      },
+      "after": {
+        "mode": "playing",
+        "modal": null
+      }
+    },
+    {
+      "at": "2026-12-27T17:15:43.070Z",
+      "action": "Entered playing",
+      "day": 2,
+      "hour": 2.2404799999998057
+    },
+    {
+      "at": "2026-12-27T17:15:45.549Z",
+      "action": "Inspect journey map"
+    },
+    {
+      "at": "2026-12-27T17:15:46.528Z",
+      "action": "Entered map",
+      "day": 2,
+      "hour": 2.8071999999997903
+    },
+    {
+      "at": "2026-12-27T17:15:47.341Z",
+      "action": "Return from map"
+    },
+    {
+      "at": "2026-12-27T17:15:48.356Z",
+      "action": "Entered playing",
+      "day": 2,
+      "hour": 3.2071599999997766
+    },
+    {
+      "at": "2026-12-27T17:15:49.707Z",
+      "action": "Short keyboard movement",
+      "key": "d"
     }
   ],
   "errors": [],

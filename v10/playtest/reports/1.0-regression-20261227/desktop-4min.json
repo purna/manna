@@ -1,9 +1,97 @@
 {
-  "status": "starting",
+  "status": "running",
   "started": "2026-12-27T17:12:28.621Z",
   "durationSeconds": 240,
   "operator": "automated UI interactions; real WebGL and campaign clock on fresh save",
-  "samples": [],
-  "actions": [],
-  "errors": []
+  "samples": [
+    {
+      "mode": "event",
+      "modal": "eventOverlay",
+      "day": 1,
+      "hour": 5.25,
+      "story": "exodus-passover",
+      "faith": 68,
+      "health": 100,
+      "hunger": 100,
+      "hydration": 100,
+      "food": 12,
+      "water": 34,
+      "position": {
+        "x": 71.5,
+        "y": 75.5
+      },
+      "fps": 0,
+      "quality": "full",
+      "geometries": 430,
+      "textures": 42,
+      "triangles": 1724226,
+      "heapMB": 117,
+      "contextLost": false,
+      "elapsedSeconds": 0,
+      "playingSeconds": 0
+    }
+  ],
+  "actions": [
+    {
+      "at": "2026-12-27T17:13:46.347Z",
+      "action": "Begin new campaign"
+    },
+    {
+      "at": "2026-12-27T17:13:49.351Z",
+      "action": "Entered event",
+      "day": 1,
+      "hour": 5.25
+    },
+    {
+      "at": "2026-12-27T17:13:51.578Z",
+      "action": "Choose first narrative response"
+    },
+    {
+      "at": "2026-12-27T17:13:54.837Z",
+      "action": "Confirm narrative choice"
+    },
+    {
+      "at": "2026-12-27T17:14:01.733Z",
+      "action": "Acknowledge narrative"
+    },
+    {
+      "at": "2026-12-27T17:14:03.656Z",
+      "action": "Entered playing",
+      "day": 1,
+      "hour": 5.929919999999983
+    },
+    {
+      "at": "2026-12-27T17:14:07.947Z",
+      "action": "Short keyboard movement",
+      "key": "d"
+    },
+    {
+      "at": "2026-12-27T17:14:10.188Z",
+      "action": "Entered roles",
+      "day": 1,
+      "hour": 6.016559999999985
+    },
+    {
+      "at": "2026-12-27T17:14:12.018Z",
+      "action": "Assign work"
+    },
+    {
+      "at": "2026-12-27T17:14:13.759Z",
+      "action": "Begin day"
+    },
+    {
+      "at": "2026-12-27T17:14:15.242Z",
+      "action": "Entered playing",
+      "day": 1,
+      "hour": 6.643119999999968
+    },
+    {
+      "at": "2026-12-27T17:14:23.528Z",
+      "action": "Dismiss onboarding after opening campaign"
+    }
+  ],
+  "errors": [],
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "build": "46a3ffb62f92",
+  "runStarted": "2026-12-27T17:13:46.348Z"
 }

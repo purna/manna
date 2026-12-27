@@ -159,6 +159,32 @@
       "contextLost": false,
       "elapsedSeconds": 152,
       "playingSeconds": 95
+    },
+    {
+      "mode": "map",
+      "modal": "mapOverlay",
+      "day": 2,
+      "hour": 19.23831999999957,
+      "story": null,
+      "faith": 85.22256249999587,
+      "health": 100,
+      "hunger": 99.06012999999994,
+      "hydration": 98.59686400000022,
+      "food": 10,
+      "water": 26,
+      "position": {
+        "x": 94.95254833995939,
+        "y": 88.04745166004061
+      },
+      "fps": 14,
+      "quality": "high-performance",
+      "geometries": 671,
+      "textures": 56,
+      "triangles": 1127724,
+      "heapMB": 117,
+      "contextLost": false,
+      "elapsedSeconds": 192,
+      "playingSeconds": 136
     }
   ],
   "actions": [
@@ -334,6 +360,31 @@
     },
     {
       "at": "2026-12-27T17:16:34.851Z",
+      "action": "Short keyboard movement",
+      "key": "d"
+    },
+    {
+      "at": "2026-12-27T17:16:57.805Z",
+      "action": "Inspect journey map"
+    },
+    {
+      "at": "2026-12-27T17:17:00.629Z",
+      "action": "Entered map",
+      "day": 2,
+      "hour": 19.23831999999957
+    },
+    {
+      "at": "2026-12-27T17:17:06.613Z",
+      "action": "Return from map"
+    },
+    {
+      "at": "2026-12-27T17:17:08.818Z",
+      "action": "Entered playing",
+      "day": 2,
+      "hour": 19.90499999999954
+    },
+    {
+      "at": "2026-12-27T17:17:10.577Z",
       "action": "Short keyboard movement",
       "key": "d"
     }

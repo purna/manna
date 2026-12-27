@@ -2,8 +2,6 @@
 
 
 /* ── Detailed isometric tile textures (inspired by structures.js) ── */
-const TILE_TEX_SIZE = 48;
-const tileTextureCache = new Map();
 
 function tileHash2(x, y, seed){
   let n = (x * 374761393 + y * 668265263 + seed * 69069) | 0;
@@ -1189,22 +1187,6 @@ function drawStump(x, z, cx, cz){
   const h3 = whash(x+19, z+5);
   box(gC,.12,.1,.12,0x8a6a45,cx,GROUND_Y+.05,cz,h3*6);
   box(gS,.09,.02,.09,0xb89a6a,cx,GROUND_Y+.101,cz,h3*6);
-}
-function drawRock(x, z, cx, cz){
-  const rt = Math.floor(whash(x+41,z+7)*6), c = RKCOL[Math.floor(whash(x+3,z+43)*6)];
-  const c2 = RKCOL[Math.floor(whash(x+5,z+47)*6)], s = .8+whash(x+9,z+13)*.5, ry = whash(x,z)*20;
-  if (rt === 0) box(gB,.32*s,.2*s,.26*s,c,cx,GROUND_Y+.08*s,cz,ry);
-  else if (rt === 1) box(gS,.2*s,.15*s,.18*s,c,cx,GROUND_Y+.02,cz,ry);
-  else if (rt === 2) box(gB,.12*s,.42*s,.2*s,c,cx,GROUND_Y+.2*s,cz,ry,0,.1);
-  else if (rt === 3){
-    box(gB,.2*s,.12,.16*s,c,cx-.1,GROUND_Y+.06,cz,ry);
-    box(gB,.14*s,.1,.12*s,c2,cx+.08,GROUND_Y+.05,cz+.06,ry+1);
-    box(gB,.1,.07,.1,c,cx+.02,GROUND_Y+.035,cz-.1,ry+2);
-  } else if (rt === 4) box(gB,.5*s,.07,.4*s,c,cx,GROUND_Y+.035,cz,ry);
-  else {
-    box(gB,.3*s,.16,.26*s,c,cx,GROUND_Y+.08,cz,ry);
-    box(gB,.16*s,.12,.14*s,c2,cx+.03,GROUND_Y+.22,cz-.02,ry+.7);
-  }
 }
 function igniteTents(count = 1, reason = 'A tent is burning after the raid. It will smoulder for a while.',targets=null){
   const now = performance.now()/1000;

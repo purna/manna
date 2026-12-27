@@ -689,9 +689,6 @@ function markGridsSeen(){
 const EXT_STEP = 8;
 
 
-function worldNFor(rings){
-  return Math.min(N_MAX, N0 + Math.max(0, Math.floor(rings)) * EXT_STEP);
-}
 
 function syncWorldExtent(){
   // The 3x3 window is always fully materialised; the world grows by shifting

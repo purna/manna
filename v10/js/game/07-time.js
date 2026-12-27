@@ -1,12 +1,5 @@
 /* ------------------------------ time --------------------------------- */
 
-function phaseName(h){
-  if (h >= 21 || h < 5) return 'Night';
-  if (h >= 18) return 'Dusk · camp rations';
-  if (h >= 10) return 'Daylight';
-  if (h >= 6) return mannaEnabled()?'Dawn · gather manna':'Dawn · forage for provisions';
-  return 'Before dawn';
-}
 
 function addGameTime(hours){
   if((typeof campPlanningPaused==='function'&&campPlanningPaused())||state.mode==='raid'||state.mode==='raid-result'||state.mode==='battle'||state.mode==='battle-briefing'||state.mode==='siege'||(typeof musterState!=='undefined'&&musterState)||(state.raidAlarm&&typeof raiders!=='undefined'&&raiders.length))return;

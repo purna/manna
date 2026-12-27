@@ -18,9 +18,6 @@ const CAMP_GRID = 4;
 let N = WIN;
 let windowGX = CAMP_GRID-1, windowGZ = CAMP_GRID-1;   // window origin grid
 const absTileX = x => x + windowGX*GSIZE, absTileY = y => y + windowGZ*GSIZE;
-const HW = 32;               // half tile width
-const HH = 16;               // half tile height
-const ELEV = 13;             // screen pixels per terrain height level
 const CAMP = { x: 72, y: 72 };   // window-local: the camp grid is centred
 const FIREP = { x: CAMP.x+3.2, y: CAMP.y+3.6 };  // the campfire, clear of the tabernacle fence
 const QUOTA = 22;            // manna the camp eats each day

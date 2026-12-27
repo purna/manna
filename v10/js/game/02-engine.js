@@ -92,7 +92,6 @@ function screenToWorld(sx, sy){
   if (!p) return { x: state.player.x, y: state.player.y };
   return { x: p.x + N/2 - .5, y: p.z + N/2 - .5 };
 }
-function viewPivot(){ return W2S(state.player.x, state.player.y); }
 
 function resize(){
   DPR = perfActive ? 1 : Math.min(2, window.devicePixelRatio || 1);

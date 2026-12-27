@@ -503,7 +503,6 @@ function applyPerfMode(){
 function setMotionMode(mode){
   motionPreference = ['system','full','quiet','off'].includes(mode) ? mode : 'system'; applyReducedMotion(); saveAppSettings(); updateSettingsUI();
 }
-function cycleMotionMode(){ setMotionMode(motionMode === 'full' ? 'quiet' : motionMode === 'quiet' ? 'off' : 'full'); }
 function cyclePerfMode(){
   perfMode = perfMode === 'auto' ? 'on' : perfMode === 'on' ? 'off' : 'auto';
   if (perfMode !== 'auto') perfActive = perfMode === 'on';
@@ -539,8 +538,6 @@ function perfFrame(dt){
 }
 const ICON_SPEAKER = SVG(`<path d="M4 9.5v5h4l5 4.5V5L8 9.5z" fill="#2b1a0c"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11" stroke="#2b1a0c" stroke-width="1.7" fill="none" stroke-linecap="round"/>`);
 const ICON_MUTED = SVG(`<path d="M4 9.5v5h4l5 4.5V5L8 9.5z" fill="#2b1a0c"/><path d="M16.5 9.5l5 5M21.5 9.5l-5 5" stroke="#e0584a" stroke-width="2" stroke-linecap="round"/>`);
-const ICON_SOULS = SVG(`<circle cx="12" cy="7.2" r="3" fill="${IC}"/><path d="M6 19.6c.7-4 3-6 6-6s5.3 2 6 6" stroke="${IC}" stroke-width="2.2" fill="none" stroke-linecap="round"/>`);
-const ICON_FLOCK = SVG(`<ellipse cx="11" cy="12.6" rx="5.4" ry="3.6" fill="${IC}"/><circle cx="17.6" cy="10.6" r="2" fill="${IC}"/><path d="M7.5 16v3M14.5 16v3" stroke="${IC}" stroke-width="1.8" stroke-linecap="round"/>`);
 const ICON_GEAR = SVG(`<path d="M12 8.2a3.8 3.8 0 1 0 0 7.6 3.8 3.8 0 0 0 0-7.6z" fill="#2b1a0c" stroke="#2b1a0c" stroke-width="1.4"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.2 5.2l2.1 2.1M16.7 16.7l2.1 2.1M18.8 5.2l-2.1 2.1M7.3 16.7l-2.1 2.1" stroke="#2b1a0c" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="12" r="1.6" fill="#2b1a0c"/>`);
 
 function updateSettingsUI(){

@@ -58,6 +58,7 @@ function savePayload(){
     felled:[...felled],
     explored:[...state.explored],
     monthTracking:state.monthTracking, yearTracking:state.yearTracking, dayTracking:state.dayTracking,
+    journeyReviewLedger:state.journeyReviewLedger||null,
     monthOffenders:state.monthOffenders,
     blueprints:state.blueprints, raidLog:state.raidLog, lastRaidReceipt:state.lastRaidReceipt, pendingRaidReceipt:!!state.pendingRaidReceipt, raidSeed:state.raidSeed,
     lastHaltOrder:state.lastHaltOrder || 0, haltSceneId:state.haltScene?.id || null,
@@ -253,6 +254,7 @@ function applySaveData(data){
   else if (savedVersion === 2) state.day = ((data.day || 1) - 1) * DAYS_PER_MONTH + 1;
   else state.day = ((data.day || 1) - 1) * MONTHS_PER_YEAR * DAYS_PER_MONTH + 1;
   state.day = clamp(state.day, 1, TOTAL_DAYS);
+  state.journeyReviewLedger=typeof MannaJourneyReview!=='undefined'?MannaJourneyReview.hydrate(data.journeyReviewLedger,state.day,!!data.monthTracking):null;
   state.collectionHistory = normalizeCollectionHistory(data.collectionHistory,state.day);
   state.supplyHistory = normalizeSupplyHistory(data.supplyHistory,state.day);
   state.battleCollectionHistory = normalizeBattleCollectionHistory(data.battleCollectionHistory,state.day);
@@ -597,6 +599,7 @@ function consumeShareLink(){
 function applySharedToNewGame(p){
   if (!p) return;
   state.day = clamp(p.day, 1, TOTAL_DAYS);
+  state.journeyReviewLedger=typeof MannaJourneyReview!=='undefined'?MannaJourneyReview.create(state.day):null;
   state.hour = 6;
   state.stationIndex = clamp(p.station, 0, STATIONS.length - 1);
   state.visited = new Set((p.visited || []).map(id => STATIONS.findIndex(st => st.id === id)).filter(i => i >= 0));

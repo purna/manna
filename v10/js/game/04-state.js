@@ -18,7 +18,7 @@ const state = {
   watchOrder:null,   // the standing watch: defenders tribe by tribe { byTribe }
   gateBand:null, harvestMod:1, courtNeglect:0, courtNeglectDay:0,
   tribeStats: seedTribeStats(),
-  monthTracking:null, yearTracking:null, dayTracking:null, lastReport:null,
+  monthTracking:null, yearTracking:null, dayTracking:null, lastReport:null, journeyReviewLedger:null,
   events:{ rock:false, law:false, calf:false, jordan:false }, story:MannaStory.newProgress(), observances:{},
   tutorialStep:-1, tutorialDone:false, tutorialCampSeen:false, tutorialMapSeen:false, tutorialWatchSeen:false, guidedCampaign:false, starterPlanPrepared:false,
   ruinedCampTents:[], campRepairJobs:[], campRepairSerial:0, campRepairDay:0, buildMode:null, defenseDraft:null, defenseSelection:null, recentDefense:null, clickMode:'walk', mouseWorld:null, raidDefense:null, raidAlarm:null, activeDefenseBattle:null, perimeterDeployment:null,
@@ -333,6 +333,7 @@ function resetState(){
   state.events = { rock:false, law:false, calf:false, jordan:false };
   state.story = MannaStory.newProgress(); state.observances = {};
   state.monthTracking = null; state.yearTracking = null; state.lastReport = null;
+  state.journeyReviewLedger=typeof MannaJourneyReview!=='undefined'?MannaJourneyReview.create(1):null;
   state.tutorialStep = -1; state.tutorialDone = false; state.tutorialCampSeen = false; state.tutorialMapSeen=false; state.tutorialWatchSeen=false; state.guidedCampaign=true; state.starterPlanPrepared=false;
   $('tutorialPanel').hidden = true;
   $('trialPanel').hidden = true;

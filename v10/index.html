@@ -59,6 +59,7 @@
 <link rel="stylesheet" href="css/hebrew.css">
 <link rel="stylesheet" href="css/mobile-layout.css">
 <link rel="stylesheet" href="css/accessibility.css">
+<link rel="stylesheet" href="css/ending-review.css">
 </head>
 <body class="menu-open">
 
@@ -225,6 +226,7 @@
       <div class="menuBtns">
         <button class="primary" id="menuBegin" data-i18n="Begin the Exodus">Begin the Exodus</button>
         <button class="ghost" id="menuContinue" hidden data-i18n="Continue Year 1">Continue Year 1</button>
+        <button type="button" class="ghost" id="menuReviewJourney" hidden data-i18n="Review last journey">Review last journey</button>
       </div>
       <div id="saveHint"></div>
       <div class="manna-public-controls menu-secondary-actions">
@@ -963,17 +965,33 @@
 
 <!-- End -->
 <div class="overlay" id="endOverlay">
-  <div class="sheet">
+  <div class="sheet wide ending-sheet">
     <div class="kicker" id="endKicker"></div>
     <h2 id="endTitle"></h2>
-    <div class="panel-body">
+    <nav id="endReviewTabs" class="ending-tabs" role="tablist" aria-label="Journey review" data-i18n-aria="Journey review">
+      <button type="button" id="endTab-epilogue" data-ending-tab="epilogue" role="tab" aria-controls="endEpilogue" aria-selected="true" data-i18n="Epilogue">Epilogue</button>
+      <button type="button" id="endTab-route" data-ending-tab="route" role="tab" aria-controls="endRoute" aria-selected="false" tabindex="-1" data-i18n="Journey">Journey</button>
+      <button type="button" id="endTab-choices" data-ending-tab="choices" role="tab" aria-controls="endChoices" aria-selected="false" tabindex="-1" data-i18n="Choices">Choices</button>
+      <button type="button" id="endTab-results" data-ending-tab="results" role="tab" aria-controls="endResults" aria-selected="false" tabindex="-1" data-i18n="Results">Results</button>
+    </nav>
+    <div class="panel-body ending-body">
       <p id="endReason"></p>
       <div id="endStats"></div>
-      <div id="endDetails" hidden></div>
+      <p id="endArchiveNote" hidden role="status" data-i18n="This review could not be saved automatically. Download it from Results before leaving.">This review could not be saved automatically. Download it from Results before leaving.</p>
+      <section id="endEpilogue" role="tabpanel" aria-labelledby="endTab-epilogue"></section>
+      <section id="endRoute" role="tabpanel" aria-labelledby="endTab-route" hidden></section>
+      <section id="endChoices" role="tabpanel" aria-labelledby="endTab-choices" hidden></section>
+      <section id="endResults" role="tabpanel" aria-labelledby="endTab-results" hidden>
+        <div id="endDetails" hidden></div>
+        <div id="endResultsContent"></div>
+      </section>
     </div>
     <footer class="panel-footer">
       <div class="return-divider" aria-hidden="true"></div>
-      <button class="primary" id="endRestart" data-i18n="Begin again">Begin again</button>
+      <div class="ending-footer">
+        <button type="button" class="ghost" id="endReviewMenu" data-i18n="Return to menu">Return to menu</button>
+        <button type="button" class="primary" id="endRestart" data-i18n="Play again">Play again</button>
+      </div>
     </footer>
   </div>
 </div>
@@ -1032,6 +1050,7 @@
 <script src="js/game/28-accessibility.js"></script>
 <script src="js/game/29-playtest.js"></script>
 <script src="js/game/30-camp-repairs.js"></script>
+<script src="js/game/31-journey-review.js"></script>
 <script src="js/game/18-loop.js"></script>
 <script src="js/game/19-muster.js"></script>
 <script src="js/game/23-scroll-cues.js"></script>

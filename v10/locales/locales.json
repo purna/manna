@@ -27,7 +27,8 @@
       "journey-tasks",
       "muster-priority",
       "reading",
-      "observances"
+      "observances",
+      "ending-review"
     ],
     "events": "events/en/common.json",
     "eventsDir": "events/en"
@@ -60,7 +61,8 @@
       "journey-tasks",
       "muster-priority",
       "reading",
-      "observances"
+      "observances",
+      "ending-review"
     ],
     "events": "events/es/common.json",
     "eventsDir": "events/es"
@@ -93,7 +95,8 @@
       "journey-tasks",
       "muster-priority",
       "reading",
-      "observances"
+      "observances",
+      "ending-review"
     ],
     "events": "events/he/common.json",
     "eventsDir": "events/he",
@@ -127,7 +130,8 @@
       "journey-tasks",
       "muster-priority",
       "reading",
-      "observances"
+      "observances",
+      "ending-review"
     ],
     "events": "events/ar/common.json",
     "eventsDir": "events/ar",

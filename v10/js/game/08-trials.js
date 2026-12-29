@@ -1033,6 +1033,7 @@ function endDay(){
     // Standalone trials retain their original monthly battle trigger.
     if(state.trial)state.pendingSiegeRaid = true;
     report = buildMonthReport();
+    if(typeof recordJourneyReviewMonth==='function')recordJourneyReviewMonth();
     // If the ground around the camp is spent, Israel packs up before the new
     // week-month begins and pitches the camp on fresh ground.
     if (state.trial) checkMigration(); // Campaign relocation is a player decision.

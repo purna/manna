@@ -673,11 +673,11 @@ function journeyFailureReport(snapshot, detail={}){
   }
   return {why,rows,evidence,advice};
 }
-function renderJourneyFailure(win,detail){
+function renderJourneyFailure(win,detail,snapshot=state){
   const panel=$('endDetails');
   panel.hidden=!!win;
   if(win){panel.innerHTML='';return;}
-  const report=journeyFailureReport(state,detail);
+  const report=journeyFailureReport(snapshot,detail);
   const lines=items=>items.map(item=>'<li>'+escapeHtml(item)+'</li>').join('');
   panel.innerHTML='<p class="end-explanation">'+escapeHtml(report.why)+'</p>'+
     (report.rows.length?'<div class="end-vitals">'+report.rows.map(([label,v])=>'<div><span>'+escapeHtml(t(label))+'</span><b class="'+(v==='0%'?'end-critical':'')+'">'+escapeHtml(v)+'</b></div>').join('')+'</div>':'')+
@@ -711,6 +711,8 @@ function endGame(win, reason, detail={}){
   state.tutorialStep = -1;
   globalThis.MannaAudio?.cue?.(win?'complete':'defeat');
   playSfx(win ? 'coins' : 'over', 0.5);
-  try { localStorage.removeItem(SAVE_KEY); localStorage.removeItem(SAVE_BACKUP_KEY); } catch (_) {}
+  const archived=typeof beginEndingReview==='function'?beginEndingReview(win,reason,detail):true;
+  // Keep recovery possible if the review could not be written to storage.
+  if(archived)try { localStorage.removeItem(SAVE_KEY); localStorage.removeItem(SAVE_BACKUP_KEY); } catch (_) {}
 }
 

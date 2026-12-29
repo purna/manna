@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added a three-scene Joshua epilogue after successful completion, with the recorded 42-station route, story choices and their consequences, campaign successes/setbacks, and an archived review available after replay. Completed monthly totals are recorded once; older saves label their actual coverage. Failure retains the existing explanation and never displays the crossing as a successful outcome.
+
 - New journeys open with an action-linked, resumable tutorial and a paused first-day planning window; a compact starter crew draft can be confirmed or edited. The first scheduled raid is on night five. From month two, select survival, reserves, camp repairs or Watch as a draft focus; risky plans in new campaigns require an explicit review before proceeding. Existing saves retain their original raid and confirmation behavior. All four locales supported.
 
 - Expanded the Numbers 33 itinerary to 42 distinct station terrain JSONs, with canonical route progression and an interactive opening sequence. The existing Red Sea Shore tutorial remains supplemental.

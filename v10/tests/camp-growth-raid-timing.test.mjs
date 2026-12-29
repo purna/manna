@@ -30,3 +30,10 @@ test('nightfall triggers a scheduled night raid once, not all nights',()=>{
  const planned=vm.runInContext('scheduledRaidNights(0,20261115).length',ctx);
  assert.equal(calls.length,planned);assert.ok(calls.every(a=>a[0]===false&&a[1]===true));
 });
+
+test('new campaign starts with one announced raid on day five and then uses seeded nights',()=>{
+ const ctx=vm.createContext({state:{guidedCampaign:true,day:1,worldSeed:20261115}}),run=s=>vm.runInContext(s,ctx);
+ run(part(read('07-time'),'function scheduledRaidNights(','function nightFalls()'));
+ assert.deepEqual(Array.from({length:7},(_,i)=>run('isScheduledNightRaid('+String(i+1)+')')),[false,false,false,false,true,false,false]);
+ for(let i=8;i<=21;i++)assert.equal(run('isScheduledNightRaid('+i+')'),run('scheduledRaidNights('+Math.floor((i-1)/7)+',state.worldSeed).includes('+((i-1)%7+1)+')'));
+});

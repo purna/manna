@@ -410,12 +410,12 @@ const HEBREW_NAMES = [
 ];
 
 const TUTORIAL_STEPS = [
-  { title:'Assign food crews', text:'Forage for scarce provisions until manna arrives. At morning assignments, select food crews to help feed the camp by dusk.' },
-  { title:'Assign water crews', text:'Water crews draw from the local source. When it runs dry, move camp or ask God for water.' },
-  { title:'Lead the camp', text:'Open the Camp panel with C. Review the tribes, counsel murmurers with E, and discipline hoarders.' },
-  { title:'Follow the pillar', text:'The compass points to the next station. Approach the pillar to hear its story; the camp must have enough food, water and faith.' },
-  { title:'Prepare defenses', text:'Assign Watch crews before placing sentry posts from Defend. Each Watch crew allows one sentry post; watchtowers require materials.' },
-  { title:'Read the monthly report', text:'Every seven days the month ends. Review successes, failures, who to punish, and what to fix next.' }
+  { title:'Your first day', text:'You lead Moses and the twelve tribes. Each morning, assign crews; at dusk, everyone needs food and water. Start with a prepared plan and confirm it.', action:'Open assignments' },
+  { title:'Move Moses', text:'Click or tap dry ground to walk. On a keyboard, use WASD or the arrow keys. Approach a person or landmark and press E or tap Interact.', action:'Next tip' },
+  { title:'Look after the camp', text:'Open Camp to see the tribes, supplies and jobs. Camp crews keep order and repair damage; gatherers bring food, water and building materials.', action:'Open camp' },
+  { title:'Follow the pillar', text:'Open the map to see the route. Follow the pillar and visit each unlocked station. Before taking the camp onward, check its food, water and faith.', action:'Open map' },
+  { title:'Prepare the watch', text:'Night raiders threaten the camp. Assign Watch crews, then open Defend to prepare the camp. A warning pauses play so you can choose what to do.', action:'Open Defend' },
+  { title:'Review and adapt', text:'Every seven days, the report shows what went well and what needs attention. Your first month is guided; afterwards choose your own work priorities.', action:'Finish' }
 ];
 
 /* Self-contained lessons. Each trial snapshots the real journey, applies a

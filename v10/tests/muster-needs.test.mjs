@@ -465,3 +465,39 @@ test('voluntary travel discards communal and reserved materials, blocks one dail
  assert.ok(run('deliverDailyCrewHarvest().wood')>0);
  assert.equal(run('voluntaryMoveTravelDay()'),12,'after delivery, travel must occupy the following day');
 });
+
+test('progressive planning covers survival first and leaves discretionary jobs to the player',()=>{
+ const run=priorityFixture();
+ run('state.day=10;state.manna=0;state.campWater=0;state.campSupply={water:100,wood:100,stone:100};');
+ const basic=run('buildAutoMusterPlan("essentials")');
+ const reserves=run('buildAutoMusterPlan("stores")');
+ const repair=run('buildAutoMusterPlan("repair")');
+ const watch=run('buildAutoMusterPlan("watch")');
+ const count=p=>Object.values(p.totals).reduce((n,v)=>n+v,0);
+ for(const plan of [basic,reserves,repair,watch]){
+   assert.ok(plan.projection.food>=plan.context.foodTarget);
+   assert.ok(plan.projection.water>=plan.context.waterTarget);
+   assert.ok(count(plan)<=plan.capacity);
+   assert.equal(plan.roles.Levi.watch,0);
+ }
+ assert.ok(count(basic)<basic.capacity);
+ assert.equal(basic.totals.watch,0);
+ assert.equal(basic.totals.camp,0);
+ assert.ok(reserves.totals.wood+reserves.totals.stone>basic.totals.wood+basic.totals.stone);
+ assert.ok(repair.totals.camp>reserves.totals.camp);
+ assert.ok(watch.totals.watch>repair.totals.watch);
+ assert.equal(run('state.manna'),0,'drafts never deliver supplies');
+});
+
+test('risk review starts after the first month and reflects actual shortages and unassigned crews',()=>{
+ const run=priorityFixture();
+ run('state.guidedCampaign=true;state.day=1;state.tribeRoles=emptyTribeRoles();state.manna=0;state.campWater=0;state.campSupply={water:100,wood:100,stone:100};');
+ assert.equal(run('campaignPlanningRisk()'),null);
+ run('state.day=8;state.roleDay=7');
+ const risk=run('campaignPlanningRisk()');
+ assert.ok(risk.food>0&&risk.water>0&&risk.free>0);
+ run('state.tribeRoles=buildAutoMusterPlan("balanced").roles;');
+ assert.equal(run('campaignPlanningRisk()'),null);
+ run('state.guidedCampaign=false;state.tribeRoles=emptyTribeRoles()');
+ assert.equal(run('campaignPlanningRisk()'),null,'existing saves keep their prior confirmation behavior');
+});

@@ -143,7 +143,7 @@ function closeCampaignPrologue(st){
   syncJourneyStation();saveGame();
   if(openCampaignPrologue())return true;
   showQuest(currentStation());updateHud(true);
-  if(state.day===1&&!state.tutorialDone)beginTutorial();
+  if(state.day===1&&!state.tutorialDone){beginTutorial();saveGame();}
   return true;
 }
 /* A date-based halt may unlock at dawn without a separate narrative event. */
@@ -575,6 +575,7 @@ function closeCredits(){
 
 function openMap(purpose = 'journey'){
   if (state.mode !== 'playing') return;
+  if(purpose==='journey')state.tutorialMapSeen=true;
   if (purpose === 'attack' && preparePracticeRaiderCamps()) saveGame();
   if (typeof playSfx === 'function') playSfx('ui');
   // Re-opening with the same purpose keeps the reader's place; changing

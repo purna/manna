@@ -5,7 +5,10 @@ function update(dt){
   if (checkRaidAlarm()) return;
   if(state.raidAlarm&&raiders.length){openRaidDefense(raiders[0],state.raidAlarm);return;}
   if (maybeOpenStory()) return;
-  if(state.pendingSiegeRaid&&(!state.trial)&&(state.tutorialDone||state.tutorialStep<0)){maybeSiegeMonth();if(state.mode!=='playing')return;}
+  // New players can read the opening instruction without losing time or
+  // wellbeing. Confirm a real work plan or dismiss guidance to start play.
+  if(state.guidedCampaign&&state.day===1&&state.tutorialStep===0&&state.roleDay!==state.day){updateHud(false);return;}
+  if(state.pendingSiegeRaid&&!state.trial){maybeSiegeMonth();if(state.mode!=='playing')return;}
   if (tentFires.length){
     const now = performance.now()/1000;
     tentFires = tentFires.filter(f => f.until > now);

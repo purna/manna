@@ -830,3 +830,22 @@
 .restart-sheet #restartConfirm{background:linear-gradient(#823f2b,#53261c);border:1px solid #d97b53;color:#ffe5c8}
 .restart-sheet #restartConfirm:hover{background:#974c34}
 @media(max-width:620px){.restart-actions button{flex:1}}
+
+/* First-day summary and progressive morning decisions. Only the first
+   prepared draft hides the detailed editor; tabs remain available. */
+.muster-learning-guide{border:1px solid #ab8548;border-radius:9px;background:#342714;padding:10px 12px;margin:0 0 10px;display:grid;gap:7px;text-align:start}
+.muster-learning-guide[hidden]{display:none}
+.muster-learning-guide h3{margin:0;color:#f2cc6b;font-size:calc(13px * var(--manna-text-scale,1))}
+.muster-learning-guide p{margin:0;color:#eee0be;font-size:calc(12px * var(--manna-text-scale,1));line-height:1.35}
+.learning-metrics,.learning-role-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.learning-role-grid{grid-template-columns:repeat(6,minmax(0,1fr))}
+.learning-metrics>span,.learning-role-grid>span{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:7px 3px;border:1px solid #795b33;border-radius:6px;background:#21180e;text-align:center;min-width:0}
+.learning-metrics small,.learning-role-grid small{font-size:calc(11px * var(--manna-text-scale,1));line-height:1.15;overflow-wrap:anywhere;color:#ddcaa2}
+.learning-metrics b,.learning-role-grid b{color:#ffdb7e;font-size:calc(14px * var(--manna-text-scale,1))}
+.learning-metrics .met b{color:#b9d79d}.learning-metrics .short b{color:#ffae96}
+.learning-role-grid svg{width:23px;height:23px}
+.muster-learning-guide select{width:100%;min-height:44px;background:#241a10;color:#f6e5bc;border:1px solid #a88447;border-radius:6px;padding:6px;font:inherit}
+.muster-learning-guide label{font-size:calc(11px * var(--manna-text-scale,1));color:#e5bc6b}
+.muster-learning-guide button{min-height:44px;justify-self:start}
+.roles-body[data-first-plan=compact] :is(.muster-layout,.mobile-muster-picker,#roleSummary,#roleHint){display:none!important}
+@media(max-width:650px){.learning-role-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.muster-learning-guide{padding:8px}}

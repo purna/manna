@@ -4,6 +4,7 @@ let musterView = 'overview'; // 'overview' or a tribe name
 let musterTribeTab = 'work';
 let musterOverviewTab = 'tribes';
 let autoMusterUndo = null, autoMusterNotice = '';
+let musterPlanFocus='essentials', starterPlanExpanded=false, planningRiskAck='';
 let musterStoresView = 'forecast';
 let musterHistoryRange = 'days';
 let musterPriority = '';
@@ -61,6 +62,7 @@ const forecastIcon=id=>'<span class="forecast-icon" aria-hidden="true">'+(FORECA
 
 
 function selectMusterOverviewTab(tab, focus){
+  if(tab!=='tribes')starterPlanExpanded=true;
   musterOverviewTab = tab;
   renderRoleMuster();
   $('rolesOverlay').querySelector('.roles-body').scrollTop = 0;
@@ -583,7 +585,7 @@ function autoMusterProjection(roles,context){
   const reserve=Math.max(0,context.food+incoming.manna-Math.max(0,context.meal-incoming.householdManna));
   return {food,water,wood:(state.wood||0)+incoming.wood,stone:(state.stone||0)+incoming.stone,reserve};
 }
-function buildAutoMusterPlan(){
+function buildAutoMusterPlan(focus='balanced'){
   const context=autoMusterPlanningContext(),roles=emptyTribeRoles();
   const capacity=TRIBES.reduce((n,tr)=>n+tribeCrewCap(tr.name),0);
   let totals=laborTotals(roles),projection=autoMusterProjection(roles,context);
@@ -619,6 +621,31 @@ function buildAutoMusterPlan(){
   // A player can manually commit more crews for the much more expensive
   // maximum forage, at the cost of other assignments.
   if(!mannaEnabled(context.snapshot)){const target=context.food+(context.snapshot.day<=3?2:1);while(projection.food<target&&add('manna','food',target)){}}
+  // After the first month the player chooses what to do with remaining crews.
+  // Essentials is intentionally only a starting draft, not a complete plan.
+  if(focus!=='balanced'){
+    const repairs=typeof campRepairStatus==='function'?campRepairStatus():{work:0,cost:{}};
+    const rest=typeof MannaObservances!=='undefined'&&MannaObservances.today(context.snapshot).some(i=>i.rest);
+    const fill=(role,limit)=>{while(totals[role]<limit&&add(role)){}};
+    const materials=(factor=1)=>{
+      if(rest||campTravelDay(context.snapshot))return;
+      for(const kind of BUILD_MATERIALS){
+        const base=Math.max(0,...CAMP_BUILDINGS.map(k=>costOf(k)[kind]||0),nextDefenseMaterialNeed(kind));
+        const target=Math.max(base*factor,repairs.cost[kind]||0);
+        while(projection[kind]<target&&add(kind,kind,target)){}
+      }
+    };
+    if(focus==='stores'){
+      while(projection.water<context.waterTarget*3&&add('water','water',context.waterTarget*3)){}
+      materials(3);fill('watch',2);fill('camp',Math.ceil(capacity/4));
+    }else if(focus==='repair'){
+      materials();fill('camp',Math.max(Math.ceil(capacity*.55),repairs.work));fill('watch',2);
+    }else if(focus==='watch'){
+      fill('watch',Math.ceil(capacity*.4));materials();fill('camp',Math.ceil(capacity/4));
+    }
+    projection=autoMusterProjection(roles,context);
+    return {roles,context,projection,totals:laborTotals(roles),capacity};
+  }
   // A modest standing watch, followed by one camp crew per tribe whenever
   // capacity permits. No military crew can come from Levi.
   while(totals.watch<2&&add('watch')){}
@@ -645,7 +672,7 @@ function changeAutoMuster(action){
     state.tribeRoles=autoMusterUndo;autoMusterUndo=null;
     autoMusterNotice=t('Previous crew plan restored.');
   }else{
-    const plan=buildAutoMusterPlan();
+    const plan=buildAutoMusterPlan(state.day<=7?'balanced':musterPlanFocus);
     if(JSON.stringify(state.tribeRoles)!==JSON.stringify(plan.roles)){
       autoMusterUndo=Object.fromEntries(TRIBES.map(tr=>[tr.name,{...state.tribeRoles[tr.name]}]));
       state.tribeRoles=plan.roles;
@@ -849,6 +876,49 @@ function selectMobileMusterTribe(value){
   $('rolesOverlay').querySelector('.roles-body').scrollTop=0;
   $('mobileMusterTribe').focus({preventScroll:true});
 }
+function campaignPlanningRisk(){
+  if(!state.guidedCampaign||state.trial||state.day<=7||state.roleDay===state.day)return null;
+  const context=autoMusterPlanningContext(),p=autoMusterProjection(state.tribeRoles,context);
+  const free=TRIBES.reduce((n,tr)=>n+tribeCrewCap(tr.name)-roleAllocationTotal(state.tribeRoles[tr.name]||{}),0);
+  const cap=TRIBES.reduce((n,tr)=>n+tribeCrewCap(tr.name),0);
+  const food=Math.ceil(Math.max(0,context.foodTarget-p.food,context.reserve-p.reserve)),water=Math.ceil(Math.max(0,context.waterTarget-p.water));
+  if(!food&&!water&&free<=Math.max(3,Math.floor(cap*.3)))return null;
+  return {food,water,free,key:JSON.stringify([state.day,state.tribeRoles,food,water,free])};
+}
+function syncPlanningRisk(){
+  const warning=$('rolePlanWarning');if(!warning)return;
+  const risk=campaignPlanningRisk(),ack=!!risk&&risk.key===planningRiskAck;
+  warning.hidden=!ack;
+  if(ack)warning.textContent=t('Review before continuing: {food} food short, {water} water short, {free} free crews. Improve the plan or begin anyway.',risk);
+  else planningRiskAck='';
+  const button=$('rolesConfirm');const label=ack?'Begin anyway':'Begin the day';button.setAttribute('data-i18n',label);button.textContent=t(label);
+}
+function firstMusterCompact(){
+  return state.guidedCampaign&&state.day===1&&state.roleDay!==state.day&&musterView==='overview'&&!starterPlanExpanded&&musterOverviewTab==='tribes';
+}
+function renderPlanningGuide(totalCap,assigned,totals){
+  const el=$('musterLearningGuide');if(!el)return;
+  const compact=firstMusterCompact();
+  $('rolesOverlay').querySelector('.roles-body')?.setAttribute('data-first-plan',compact?'compact':'full');
+  el.hidden=state.trial||musterView!=='overview'||musterOverviewTab!=='tribes';
+  if(el.hidden)return;
+  const ctx=autoMusterPlanningContext(),p=autoMusterProjection(state.tribeRoles,ctx);
+  const cell=(label,available,target)=>'<span class="'+(available>=target?'met':'short')+'"><small>'+escapeHtml(t(label))+'</small><b>'+Math.floor(available)+' / '+target+'</b></span>';
+  const metrics='<div class="learning-metrics">'+cell('Food for the evening',p.food,ctx.foodTarget)+cell('Water for the evening',p.water,ctx.waterTarget)+
+    '<span><small>'+escapeHtml(t('Free crews'))+'</small><b>'+Math.max(0,totalCap-assigned)+'</b></span></div>';
+  if(compact){
+    const roles=LABOR_ROLES.map(r=>'<span>'+r.icon+'<small>'+escapeHtml(musterRoleShort(r))+'</small><b>'+totals[r.id]+'</b></span>').join('');
+    el.innerHTML='<h3>'+escapeHtml(t('First-day starter plan'))+'</h3><p>'+escapeHtml(t('Your crews have a suggested plan. Food and water come first; the remaining crews support the camp. Choose Begin the day to put them to work, or edit the plan.'))+'</p>'+metrics+
+      '<div class="learning-role-grid">'+roles+'</div><button type="button" data-starter-edit>'+escapeHtml(t('Edit assignments'))+'</button>';
+  }else if(state.day<=7){
+    const tip=state.day===1?'Check the food and water totals, then begin the day.':state.guidedCampaign&&state.day<5?'Use Camp needs to spot shortages. Keep some Watch crews ready for the first raid on night five.':state.guidedCampaign&&state.day===5?'The first night raid is due today. Review Watch crews before dusk.':state.day<5?'Review the camp needs and Watch crews before dusk.':'Use the monthly report to decide what to improve next.';
+    el.innerHTML='<h3>'+escapeHtml(t('Learning the camp'))+'</h3><p>'+escapeHtml(t(tip))+'</p>'+metrics;
+  }else{
+    const focusOptions=[['essentials','Survival essentials'],['stores','Build reserves'],['repair','Camp work and repairs'],['watch','Watch readiness']];
+    el.innerHTML='<h3>'+escapeHtml(t('Choose your own priorities'))+'</h3><p>'+escapeHtml(t('Assign covers basic needs, then follows your chosen focus. Remaining crews are yours to allocate. Review supplies and camp needs before confirming.'))+'</p>'+metrics+
+      '<label for="musterPlanFocus">'+escapeHtml(t('Planning focus'))+'</label><select id="musterPlanFocus">'+focusOptions.map(([id,label])=>'<option value="'+id+'"'+(id===musterPlanFocus?' selected':'')+'>'+escapeHtml(t(label))+'</option>').join('')+'</select>';
+  }
+}
 function renderRoleMuster(){
   const totals = laborTotals();
   const yields = laborYields(totals,musterAssignmentSnapshot());
@@ -857,6 +927,8 @@ function renderRoleMuster(){
   const totalCap = TRIBES.reduce((sum, t) => sum + tribeCrewCap(t.name), 0);
   const assigned = LABOR_ROLES.reduce((sum, role) => sum + totals[role.id], 0);
   const needs = musterNeeds();
+  renderPlanningGuide(totalCap,assigned,totals);
+  syncPlanningRisk();
   $('rolesKicker').textContent = t('Year {y} · Month {m} · Day {d} · morning muster', { y: yearOfMonth(), m: monthName(), d: dayOfMonth() });
   const delivered = state.crewHarvest?.day === state.day;
   $('musterBanner').hidden = !sabbath && !sixth && !musterCopyFrom && !delivered && !campTravelPending() && mannaEnabled();
@@ -1122,6 +1194,10 @@ function openDailyRoles(force = false, tribe = null){
   if (!state.tribeRoles || !Object.keys(state.tribeRoles).length) state.tribeRoles = emptyTribeRoles();
   musterCopyFrom = null;
   autoMusterUndo=null;autoMusterNotice='';
+  musterPlanFocus='essentials';starterPlanExpanded=false;planningRiskAck='';
+  if(state.guidedCampaign&&state.day===1&&state.roleDay!==state.day&&!state.starterPlanPrepared){
+    state.tribeRoles=buildAutoMusterPlan('balanced').roles;state.starterPlanPrepared=true;
+  }
   mobileMusterNotice = '';musterMovePrompt=null;musterMoveNotice='';
   state.rolesReturn = state.mode === 'camp' ? 'camp' : 'playing';
   state.raidDefense = null;
@@ -1141,6 +1217,11 @@ function openDailyRoles(force = false, tribe = null){
 }
 
 function confirmDailyRoles(){
+  if(state.guidedCampaign){
+    const risk=campaignPlanningRisk();
+    if(risk&&planningRiskAck!==risk.key){planningRiskAck=risk.key;syncPlanningRisk();$('rolesConfirm').focus({preventScroll:true});return false;}
+    planningRiskAck='';syncPlanningRisk();
+  }
   state.roleDay = state.day;
   state.watchDuty=Object.fromEntries(TRIBES.map(tribe=>[tribe.name,tribe.name==='Levi'?0:Math.max(0,Math.min(tribeCrewCap(tribe.name),Math.floor(state.tribeRoles?.[tribe.name]?.watch||0)))]));
   deliverDailyCrewHarvest();
@@ -1149,12 +1230,14 @@ function confirmDailyRoles(){
   clearMusterCaseVerdicts();
   $('rolesOverlay').classList.remove('open');
   state.mode = state.rolesReturn === 'camp' ? 'camp' : 'playing';
+  if(state.tutorialStep===0&&typeof updateTutorial==='function')updateTutorial();
   if (state.mode === 'camp'){ updateCampUI(); updateHud(true); }
   else {
     say(t('Day {d} begins. The tribes take up their assigned work.', { d: dayOfMonth() }));
     updateHud(true);
   }
   saveGame();
+  return true;
 }
 
 function musterDefendShortcut(stored=false){
@@ -1178,6 +1261,7 @@ function musterOpenDefend(stored=false){
 }
 function musterOpenWatchAssignments(){
   if(state.mode!=='roles'||state.trial)return;
+  starterPlanExpanded=true;
   musterView='overview';musterOverviewTab='tribes';musterTribeTab='work';
   renderRoleMuster();
   $('rolesOverlay').querySelector('.roles-body').scrollTop=0;
@@ -2003,6 +2087,7 @@ function renderDefenseTools(){
 
 function openDefendMenu(focusCamp=true){
   if (state.mode !== 'playing') return;
+  state.tutorialWatchSeen=true;
   if (state.layoutEdit) closeLayoutEditor();
   cancelBuild();
   defenseTab='add';defenseFolded=false;

@@ -64,6 +64,8 @@ function savePayload(){
     dayLog:state.dayLog,   // daily summaries with attack outcomes — localStorage save
     tribeRoles:state.tribeRoles, watchDuty:state.watchDuty, roleDay:state.roleDay, leviBlessDay:state.leviBlessDay,
     judgesYear:state.judgesYear,
+    guidedCampaign:!!state.guidedCampaign,starterPlanPrepared:!!state.starterPlanPrepared,
+    tutorialStep:state.tutorialStep,tutorialDone:!!state.tutorialDone,tutorialCampSeen:!!state.tutorialCampSeen,tutorialMapSeen:!!state.tutorialMapSeen,tutorialWatchSeen:!!state.tutorialWatchSeen,
     weekly:(state.weekly && window.MannaWeekly) ? MannaWeekly.saveWeekly(state.weekly) : null,
     haptics:state.haptics !== false, sfxOn:state.sfxOn !== false, reducedMotion:!!state.reducedMotion
   };
@@ -431,7 +433,11 @@ function applySaveData(data){
   $('settingsOverlay').classList.remove('open');
   $('stationOverlay').classList.remove('open');
   $('tutorialPanel').hidden = true;
-  state.tutorialStep = -1; state.tutorialDone = true;
+  state.guidedCampaign=data.guidedCampaign===true; state.starterPlanPrepared=data.starterPlanPrepared===true;
+  state.tutorialDone=data.tutorialDone===true||(!state.guidedCampaign&&data.tutorialDone!==false);
+  state.tutorialStep=!state.tutorialDone&&Number.isInteger(data.tutorialStep)&&data.tutorialStep>=0&&data.tutorialStep<TUTORIAL_STEPS.length?data.tutorialStep:-1;
+  state.tutorialCampSeen=data.tutorialCampSeen===true;state.tutorialMapSeen=data.tutorialMapSeen===true;state.tutorialWatchSeen=data.tutorialWatchSeen===true;
+  tutorialMoveStart=null;
   state.monthOffenders = Array.isArray(data.monthOffenders) ? data.monthOffenders : [];
   /* MannaWeekly comes from js/weekly.js; if that script failed to load or an
      old save predates the system, fall back to a fresh weekly state instead
@@ -453,6 +459,8 @@ function applySaveData(data){
   if (state.raidAlarm&&raiders.length){openRaidDefense(raiders[0],state.raidAlarm);updateHud(true);return;}
   if(state.pendingRaidReceipt&&state.lastRaidReceipt){renderQuickRaidOutcome(state.lastRaidReceipt,true);return;}
   if(openCampaignPrologue())return;
+  if(state.tutorialStep>=0){renderTutorial();if(typeof setMobileGuide==='function')setMobileGuide(true);}
+  else if(state.guidedCampaign&&state.day===1&&!state.tutorialDone)beginTutorial();
   updateHud(true);
   if (!maybeOpenStory()){
     syncNamedEncounterCamps();
@@ -625,6 +633,7 @@ function startGame(){
   if (builtWorldSeed !== state.worldSeed)buildTerrain();
   buildDecor(); markRebuild();
   if (shared){
+    state.guidedCampaign=false;state.tutorialDone=true;
     applySharedToNewGame(shared);
     state.sharedJourney = null;
   }

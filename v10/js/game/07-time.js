@@ -174,6 +174,8 @@ function scheduledRaidNights(week,seed=20261115){
   return nights.sort((a,b)=>a.r-b.r||a.d-b.d).slice(0,count).map(o=>o.d);
 }
 function isScheduledNightRaid(day=state.day,seed=state.worldSeed){
+  // A single announced practice night gives new players four days to learn.
+  if(state.guidedCampaign && day<=7)return day===5;
   return scheduledRaidNights(Math.floor((day-1)/7),seed).includes((day-1)%7+1);
 }
 function nightFalls(){
@@ -191,47 +193,66 @@ function nightFalls(){
   else if(isScheduledNightRaid())spawnRaid(false,true);
 }
 
+let tutorialMoveStart=null;
 function renderTutorial(){
   const step = TUTORIAL_STEPS[state.tutorialStep];
   if (!step){ $('tutorialPanel').hidden = true; return; }
   $('tutorialPanel').hidden = false;
   $('tutorialStepNum').textContent = state.tutorialStep + 1;
-  $('tutorialText').innerHTML = `<b>${t(step.title)}.</b> ${t(step.text)}`;
-  $('tutorialNext').textContent = t(state.tutorialStep === TUTORIAL_STEPS.length - 1 ? 'Finish' : 'Next');
+  $('tutorialText').innerHTML = '<b>'+escapeHtml(t(step.title))+'.</b> '+escapeHtml(t(step.text));
+  $('tutorialNext').dataset.i18n=step.action;
+  $('tutorialNext').textContent = t(step.action);
+  if(state.tutorialStep===1&&!tutorialMoveStart)tutorialMoveStart={x:state.player.x,y:state.player.y};
 }
 function beginTutorial(){
   if (state.mode !== 'playing') return;
   state.tutorialStep = 0;
   state.tutorialDone = false;
   state.tutorialCampSeen = false;
+  state.tutorialMapSeen = false;
+  state.tutorialWatchSeen = false;
+  tutorialMoveStart=null;
   renderTutorial();
+  if(typeof setMobileGuide==='function')setMobileGuide(true);
 }
 function hideTutorial(){
   state.tutorialStep = -1;
   state.tutorialDone = true;
   $('tutorialPanel').hidden = true;
+  if(typeof saveGame==='function')saveGame();
 }
 function advanceTutorial(){
   if (state.tutorialStep < 0) return;
   state.tutorialStep++;
+  tutorialMoveStart=null;
   if (state.tutorialStep >= TUTORIAL_STEPS.length){
     hideTutorial();
     say(t('Guidance complete. Lead the people well.'));
     return;
   }
   renderTutorial();
-  say(`${t("Guidance:")} ${t(TUTORIAL_STEPS[state.tutorialStep].title)}.`);
+  say(t('Guidance:')+' '+t(TUTORIAL_STEPS[state.tutorialStep].title)+'.');
+  if(typeof saveGame==='function')saveGame();
+}
+function tutorialAction(){
+  if(state.mode!=='playing'||state.tutorialStep<0)return;
+  switch(state.tutorialStep){
+    case 0: openDailyRoles(true); break;
+    case 2: openCamp(); break;
+    case 3: openMap('journey'); break;
+    case 4: openDefendMenu(); break;
+    default: advanceTutorial();
+  }
 }
 function updateTutorial(){
   if (state.tutorialStep < 0) return;
   const step = state.tutorialStep;
   let done = false;
-  if (step === 0) done = (state.monthTracking?.mannaGathered || 0) > 0 || state.manna > 0;
-  else if (step === 1) done = (state.monthTracking?.waterDrawn || 0) > 0;
+  if (step === 0) done = state.roleDay===state.day || state.day>1;
+  else if (step === 1) done = !!tutorialMoveStart && Math.hypot(state.player.x-tutorialMoveStart.x,state.player.y-tutorialMoveStart.y)>1.5;
   else if (step === 2) done = state.tutorialCampSeen;
-  else if (step === 3) done = state.visited.size > 0 || (currentStation() && dist(state.player, currentStation()) < 15);
-  else if (step === 4) done = structures.some(s => s.kind === 'tower' || s.kind === 'sentry');
+  else if (step === 3) done = state.tutorialMapSeen;
+  else if (step === 4) done = state.tutorialWatchSeen;
   else if (step === 5) done = state.mode === 'report';
   if (done) advanceTutorial();
 }
-

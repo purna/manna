@@ -99,6 +99,8 @@ I18N.onChange(lang => {
   state.log = []; renderLog(); // old transient notices were generated in the previous language
   updateHud(true);
   if (state.mode === 'about'){ clearTribeAction(); if(activeAboutTab==='journey'){renderJourneyTasks();renderJourneyStations();selectAboutTab('journey');}else renderTribeStats(); }
+  if(state.tutorialStep>=0)renderTutorial();
+  if(state.mode==='roles')renderRoleMuster();
   if (defenseDockOpen()) renderDefenseTools();
 });
 $('setGamePace').addEventListener('change',e=>{setSpeed(e.target.value);saveGame();});
@@ -205,7 +207,11 @@ $('musterDetail').addEventListener('click', (e) => {
   $("muster-panel-cases")?.focus({preventScroll:true});
 });
 $('mobileMusterTribe').addEventListener('change',e=>selectMobileMusterTribe(e.target.value));
+$('rolesOverlay').addEventListener('change',e=>{
+  if(e.target.id==='musterPlanFocus'&&['essentials','stores','repair','watch'].includes(e.target.value))musterPlanFocus=e.target.value;
+});
 $('rolesOverlay').addEventListener('click', e => {
+  if(e.target.closest('[data-starter-edit]')){starterPlanExpanded=true;renderRoleMuster();$('roleSummary').querySelector('[data-auto-muster="assign"]')?.focus({preventScroll:true});return;}
   const auto=e.target.closest('[data-auto-muster]');
   if(auto){changeAutoMuster(auto.dataset.autoMuster);return;}
   const bulk=e.target.closest('[data-bulk-role]');
@@ -348,7 +354,7 @@ $('campTabs').addEventListener('keydown', event => {
 
 $('reportContinue').addEventListener('click', closeReport);
 $('gateClose').addEventListener('click', closeGateCourt);
-$('tutorialNext').addEventListener('click', advanceTutorial);
+$('tutorialNext').addEventListener('click', tutorialAction);
 $('tutorialSkip').addEventListener('click', hideTutorial);
 $('eventOverlay').addEventListener('click', e => {
   const btn = e.target.closest('button[data-event-action]');

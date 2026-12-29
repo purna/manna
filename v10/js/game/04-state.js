@@ -20,7 +20,7 @@ const state = {
   tribeStats: seedTribeStats(),
   monthTracking:null, yearTracking:null, dayTracking:null, lastReport:null,
   events:{ rock:false, law:false, calf:false, jordan:false }, story:MannaStory.newProgress(), observances:{},
-  tutorialStep:-1, tutorialDone:false, tutorialCampSeen:false,
+  tutorialStep:-1, tutorialDone:false, tutorialCampSeen:false, tutorialMapSeen:false, tutorialWatchSeen:false, guidedCampaign:false, starterPlanPrepared:false,
   ruinedCampTents:[], campRepairJobs:[], campRepairSerial:0, campRepairDay:0, buildMode:null, defenseDraft:null, defenseSelection:null, recentDefense:null, clickMode:'walk', mouseWorld:null, raidDefense:null, raidAlarm:null, activeDefenseBattle:null, perimeterDeployment:null,
   keys:{}, log:[], explored:new Set(), exploreTimer:0,
   duskDone:false, nightDone:false, mannaSpawned:false,
@@ -333,7 +333,7 @@ function resetState(){
   state.events = { rock:false, law:false, calf:false, jordan:false };
   state.story = MannaStory.newProgress(); state.observances = {};
   state.monthTracking = null; state.yearTracking = null; state.lastReport = null;
-  state.tutorialStep = -1; state.tutorialDone = false; state.tutorialCampSeen = false;
+  state.tutorialStep = -1; state.tutorialDone = false; state.tutorialCampSeen = false; state.tutorialMapSeen=false; state.tutorialWatchSeen=false; state.guidedCampaign=true; state.starterPlanPrepared=false;
   $('tutorialPanel').hidden = true;
   $('trialPanel').hidden = true;
   state.trial = null; state.layoutEdit = null; state.layoutUndo = []; state.layoutRedo = [];

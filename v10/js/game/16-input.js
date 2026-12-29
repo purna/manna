@@ -16,7 +16,7 @@
 function stageLeaveMode(){
   if (state.layoutEdit){ closeLayoutEditor(); return true; }
   switch (state.mode){
-    case 'roles':    confirmDailyRoles(); return true;
+    case 'roles':    return confirmDailyRoles()!==false;
     case 'camp':     closeCamp(); return true;
     case 'map':      closeMap(); return true;
     case 'gate':     closeGateCourt(); return true;

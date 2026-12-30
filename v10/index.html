@@ -283,24 +283,18 @@
 
 <!-- Raid defense -->
 <aside class="defend-dock" id="defendOverlay" aria-labelledby="defendTitle">
-  <div class="defense-coverage-legend" id="defenseCoverageLegend" hidden aria-label="Protection ranges" data-i18n-aria="Protection ranges">
-    <span><i class="coverage-swatch tower" aria-hidden="true"></i><span data-i18n="Watchtower">Watchtower</span></span>
-    <span><i class="coverage-swatch sentry" aria-hidden="true"></i><span data-i18n="Sentry post">Sentry post</span></span>
-    <span><i class="coverage-swatch damaged" aria-hidden="true"></i><span data-i18n="Damaged">Damaged</span></span>
-    <span><i class="coverage-swatch unstaffed" aria-hidden="true"></i><span data-i18n="Unstaffed">Unstaffed</span></span>
-  </div>
   <div class="sheet">
     <div class="defend-dock-head">
       <div class="defend-dock-heading">
         <h2 id="defendTitle" data-i18n="Camp defenses">Camp defenses</h2>
-        <p class="defend-placement" title="Clock paused while planning defenses" data-i18n-title="Clock paused while planning defenses"><span data-i18n="Paused">Paused</span></p>
+        <p class="defend-placement" title="Clock paused while planning defenses" data-i18n-title="Clock paused while planning defenses"><span data-i18n="Paused">Paused</span> <span id="defendWatchStatus"></span></p>
       </div>
       <button type="button" id="defendFold" aria-expanded="true" aria-controls="defendBody defendTabs" title="Hide tools" data-i18n-title="Hide tools" data-i18n-aria="Hide tools" aria-label="Hide tools"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 7 7-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       <button type="button" id="defendClose" data-i18n="Done">Done</button>
     </div>
     <div class="defend-tabs" id="defendTabs" role="tablist" aria-label="Camp defenses" data-i18n-aria="Camp defenses">
-      <button type="button" role="tab" id="defendTabAdd" data-defense-tab="add" aria-selected="true" aria-controls="defendAdd" data-i18n="Add defenses">Add defenses</button>
-      <button type="button" role="tab" id="defendTabControls" data-defense-tab="controls" aria-selected="false" aria-controls="defendControls" tabindex="-1" data-i18n="Controls">Controls</button>
+      <button type="button" role="tab" id="defendTabAdd" data-defense-tab="add" aria-selected="true" aria-controls="defendAdd" data-i18n="Build">Build</button>
+      <button type="button" role="tab" id="defendTabControls" data-defense-tab="controls" aria-selected="false" aria-controls="defendControls" tabindex="-1" data-i18n="Manage">Manage</button>
       <button type="button" role="tab" id="defendTabOverview" data-defense-tab="overview" aria-selected="false" aria-controls="defendOverview" tabindex="-1" data-i18n="Overview">Overview</button>
     </div>
     <div class="panel-body" id="defendBody">
@@ -318,10 +312,17 @@
         </section>
       </div>
       <section id="defendOverview" role="tabpanel" aria-labelledby="defendTabOverview" hidden>
-        <p id="defendSummary"></p>
+        <div id="defendQuickStats" class="defend-quick-stats" aria-live="polite"></div>
+        <details class="defend-extra"><summary data-i18n="Protection details">Protection details</summary><p id="defendSummary"></p><p id="defendInstruction" class="defend-placement" data-i18n="Place a defense on suitable ground anywhere in the playable wilderness. Click an existing defense to inspect its detection radius, upgrade or repair it.">Place a defense on suitable ground anywhere in the playable wilderness. Click an existing defense to inspect its detection radius, upgrade or repair it.</p></details>
         <button type="button" class="ghost" id="defendRaidReport" hidden data-i18n="Raid report">Raid report</button>
-        <p class="defend-placement" id="defendInstruction" data-i18n="Place a defense on suitable ground anywhere in the playable wilderness. Click an existing defense to inspect its detection radius, upgrade or repair it.">Place a defense on suitable ground anywhere in the playable wilderness. Click an existing defense to inspect its detection radius, upgrade or repair it.</p>
+
       </section>
+  <div class="defense-coverage-legend" id="defenseCoverageLegend" hidden aria-label="Protection ranges" data-i18n-aria="Protection ranges">
+    <span><i class="coverage-swatch tower" aria-hidden="true"></i><span data-i18n="Watchtower">Watchtower</span></span>
+    <span><i class="coverage-swatch sentry" aria-hidden="true"></i><span data-i18n="Sentry post">Sentry post</span></span>
+    <span><i class="coverage-swatch damaged" aria-hidden="true"></i><span data-i18n="Damaged">Damaged</span></span>
+    <span><i class="coverage-swatch unstaffed" aria-hidden="true"></i><span data-i18n="Unstaffed">Unstaffed</span></span>
+  </div>
     </div>
   </div>
 </aside>
@@ -685,6 +686,7 @@
         <div id="roleSummary" class="role-summary"></div>
       </div>
       <div id="campRepairNotice" class="muster-banner" role="status" hidden></div>
+      <div id="campCareNotice" class="muster-banner" role="status" hidden></div>
       <div id="musterObservances" hidden></div>
       <section id="musterOverviewTribes" role="tabpanel" aria-labelledby="musterOverviewTab-tribes">
         <div class="mobile-muster-picker">
@@ -698,13 +700,15 @@
         <p id="roleHint" class="role-preview"></p>
       </section>
       <section id="musterOverviewNeeds" role="tabpanel" aria-labelledby="musterOverviewTab-needs" hidden>
-        <p id="rolesIntro" data-i18n="Use Assign to fill a shortfall with idle crews.">Use Assign to fill a shortfall with idle crews.</p>
         <div id="roleNeeds" class="need-groups" aria-label="Today’s camp needs" data-i18n-aria="Today’s camp needs"></div>
         <div id="roleAssignmentStatus" role="status"></div>
+        <p id="rolesIntro" data-i18n="Use Assign to fill a shortfall with idle crews.">Use Assign to fill a shortfall with idle crews.</p>
+
       </section>
       <section id="musterOverviewStores" role="tabpanel" aria-labelledby="musterOverviewTab-stores" hidden>
         <div id="musterSupplies" class="muster-materials"></div>
       </section>
+      <div id="musterBackground"></div>
     </div>
     <div class="roles-footer panel-footer">
       <p id="rolePlanWarning" class="muster-banner" role="status" hidden></p>

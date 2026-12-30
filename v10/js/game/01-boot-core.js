@@ -541,6 +541,17 @@ function campRelocationReason(supply = localCampSupply()){
 // What the camp needs this day, translated into crews. Food dominates: on the
 // sixth day the Sabbath table is set from a double gather; on the Sabbath no
 // manna falls at all.
+// Camp duty represents rest, care, teaching and maintaining order. The
+// minimum scales with the workforce, not the number of rendered people.
+function campCareRequirement(snapshot=state){
+  if(snapshot.trial||campTravelDay(snapshot)||musterDayInfo(snapshot).sabbath)return 0;
+  return Math.ceil(TRIBES.reduce((n,tr)=>n+tribeCrewCap(tr.name),0)/4);
+}
+function normalizeCampCare(raw,day){
+  const lastDay=Number.isInteger(raw?.lastDay)&&raw.lastDay>=0&&raw.lastDay<=day?raw.lastDay:0;
+  return {lastDay,streak:lastDay?Math.max(0,Math.min(lastDay,Math.floor(Number(raw?.streak)||0))):0,
+    judgement:!!lastDay&&raw?.judgement===true,healthLost:lastDay?Math.max(0,Math.min(100,Number(raw?.healthLost)||0)):0};
+}
 function musterNeeds(){
   const { sabbath, sixth } = musterDayInfo();
   const quota = dailyGatherFoodTarget(),travelling=campTravelDay();
@@ -606,7 +617,7 @@ function musterNeeds(){
         (material === 'stone' ? ' · '+t('Stone is for defense upgrades and repairs. Holding spare stone is optional.') : '') +
         (depleted && material === 'stone' ? ' · '+t('No local stone. This limits construction, not the camp’s ability to stay.') : '') +
         (relocate ? ' · '+t('Wood supplies are exhausted. Moving is optional if more wood is needed.') : ''),
-      crews:delivered||travelling ? 0 : crews, met:short === 0, urgent:false, depleted, relocate, target, short
+      crews:delivered||travelling ? 0 : crews, met:short === 0, urgent:false, depleted, relocate, optionalRelocate:material==='wood'&&depleted&&short>0&&!campTravelPending(), target, short
     });
   }
   const raidRecent = (state.raidLog || []).some(r => state.day - (r.day || 0) <= 10);
@@ -636,13 +647,15 @@ function musterNeeds(){
     urgent: !!storedDefenses
   });
   const avgUnrest = TRIBES.reduce((s,t) => s + Math.round(state.tribeStats?.[t.name]?.unrest || 0), 0) / TRIBES.length;
-  const campCrews = avgUnrest >= 35 ? Math.ceil(avgUnrest/18) : 0;
+  const careTarget=campCareRequirement(typeof musterAssignmentSnapshot==='function'?musterAssignmentSnapshot():state);
+  const campCrews = Math.max(careTarget,avgUnrest >= 35 ? Math.ceil(avgUnrest/18) : 0);
   needs.push({
     id:'camp', label:t('Order'),
-    text: avgUnrest >= 35 ? (totals.camp >= campCrews ? t('camp crews assigned') : t('{n}% unrest in camp', { n: Math.round(avgUnrest) })) : t('the camp is calm'),
+    text: totals.camp<careTarget?t('{n} more Camp crews needed',{n:careTarget-totals.camp}):avgUnrest >= 35 ? (totals.camp >= campCrews ? t('camp crews assigned') : t('{n}% unrest in camp', { n: Math.round(avgUnrest) })) : t('the camp is calm'),
+    note:careTarget?t('{assigned}/{target} Camp crews · prolonged neglect can lead to unrest, loss of faith and a simulated plague.',{assigned:totals.camp,target:careTarget}):'',
     crews: Math.max(0, campCrews-totals.camp),
-    met: avgUnrest < 35 || totals.camp >= campCrews,
-    urgent: avgUnrest >= 35
+    met: totals.camp >= campCrews,
+    urgent: avgUnrest >= 35 || (totals.camp<careTarget&&(state.campCare?.streak||0)>=2)
   });
   return needs;
 }

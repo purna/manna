@@ -59,5 +59,12 @@
   "Recruit": "Recruit",
   "Recruit · 6 silver": "Recruit · 6 silver",
   "Choose a representative": "Choose a representative",
-  "Send {name} home": "Send {name} home"
+  "Send {name} home": "Send {name} home",
+  "Select a person to send home": "Select a person to send home",
+  "Speak with representatives in camp to strengthen faith. Choose a name to send home, or recruit another.": "Speak with representatives in camp to strengthen faith. Choose a name to send home, or recruit another.",
+  "How representatives work": "How representatives work",
+  "Approach a representative and press E or tap Offer counsel. Successful counsel strengthens the person’s commitment and Israel’s faith. Losing their support may increase unrest by up to 2 points. A new representative costs 6 tribal silver; their response to counsel is not guaranteed.": "Approach a representative and press E or tap Offer counsel. Successful counsel strengthens the person’s commitment and Israel’s faith. Losing their support may increase unrest by up to 2 points. A new representative costs 6 tribal silver; their response to counsel is not guaranteed.",
+  "Losing this representative’s support raises unrest.": "Losing this representative’s support raises unrest.",
+  "Spend six silver from this tribe’s treasury. A new representative joins the camp.": "Spend six silver from this tribe’s treasury. A new representative joins the camp.",
+  "{name} joined the camp.": "{name} joined the camp."
 }

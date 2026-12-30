@@ -332,6 +332,7 @@ function buildMonthReport(){
     if (tracking.stolen) failures.push(t("{n} manna stolen by raiders.",{n:tracking.stolen}));
     if (tracking.flocksLost) failures.push(t("{n} flocks lost or stolen.",{n:tracking.flocksLost}));
   }
+  if(tracking.campCareJudgements)failures.push(t('{n} simulated plagues followed persistent neglect of Camp duties.',{n:tracking.campCareJudgements}));
   if (tracking.tribeRebellions) failures.push(t("{n} tribal rebellions broke out.",{n:tracking.tribeRebellions}));
   if (state.monthTracking && Array.isArray(state.monthTracking.fatigued) && state.monthTracking.fatigued.length){
     const names = state.monthTracking.fatigued.join(', ');
@@ -847,13 +848,14 @@ function resolveTribeDay(){
     /* Rotation and fatigue: crews kept on hard gathering work without a
        rotation or rest grow weary — wellbeing, satisfaction and order all
        feel it. Camp or watch duty breaks the streak (workforce plan §7). */
-    if (hard >= assigned) row.hardStreak = (row.hardStreak || 0) + 1;
+    if (campTravelDay()||musterDayInfo().sabbath) row.hardStreak=0;
+    else if (assigned>0&&hard >= assigned) row.hardStreak = (row.hardStreak || 0) + 1;
     else row.hardStreak = 0;
     const fatigue = Math.max(0, (row.hardStreak || 0) - 2);
     if (!assigned){
       delta = 2.6;
     } else {
-      delta = -0.85 - camp * 0.7 - watch * 0.35 - fatigue * 0.45;
+      delta = -0.85 - camp * 0.7 - watch * 0.35 + Math.min(3,fatigue * 0.45);
       if (hard >= assigned) delta += 1.0;
     }
     if (fatigue >= 4 && state.monthTracking){
@@ -894,6 +896,44 @@ function recordCampHaltVisit(halt){
   say(t('The camp rests at {name}.',{name:t(halt.name)}));
   return true;
 }
+// Repeated neglect creates a simulated spiritual crisis, without inventing
+// another historical Golden Calf event. Penalties use today's confirmed
+// crew receipt rather than edits to tomorrow's assignments.
+function resolveCampCare(){
+  const target=campCareRequirement(),receipt=state.crewHarvest;
+  if(!target||receipt?.day!==state.day||!Number.isFinite(receipt.counts?.camp))return 0;
+  const care=normalizeCampCare(state.campCare,state.day);
+  if(care.lastDay===state.day)return 0;
+  care.lastDay=state.day;care.judgement=false;care.healthLost=0;
+  const assigned=Math.max(0,receipt.counts.camp);
+  if(assigned>=target){
+    if(care.streak)say(t('Camp care restored. The people regain order and confidence.'));
+    care.streak=0;state.campCare=care;return 0;
+  }
+  care.streak++;
+  const deficit=(target-assigned)/target;
+  const unrest=1+Math.ceil(deficit*3),faithLost=1+Math.ceil(deficit*2);
+  for(const row of Object.values(state.tribeStats||{}))row.unrest=clamp((row.unrest||0)+unrest,0,100);
+  state.faith=clamp(state.faith-faithLost,0,100);
+  if(state.monthTracking)state.monthTracking.campNeglectDays=(state.monthTracking.campNeglectDays||0)+1;
+  say(t('Camp care neglected: {assigned}/{target} crews. Unrest rises and faith falls.',{assigned,target}));
+  if(care.streak%3===0){
+    const loss=3+Math.ceil(deficit*5);
+    for(const row of Object.values(state.tribeStats||{})){
+      const before=clamp(row.health??100,0,100);
+      row.health=Math.max(0,before-loss);care.healthLost=Math.max(care.healthLost,before-row.health);
+    }
+    care.judgement=true;
+    state.faith=clamp(state.faith-3,0,100);
+    sickenCitizens(Math.ceil(deficit*3));
+    loseWellbeing('discipline',2);
+    if(state.monthTracking)state.monthTracking.campCareJudgements=(state.monthTracking.campCareJudgements||0)+1;
+    say(t('Divine judgement (game simulation): prolonged disobedience brings a plague. Tribal health falls by up to {n} points.',{n:Math.round(care.healthLost*10)/10}));
+    playSfx('hurt',.3);
+  }
+  state.campCare=care;
+  return 2+Math.ceil(deficit*6);
+}
 function endDay(){
   const monthEnd = state.day % DAYS_PER_MONTH === 0;
   // Arriving at a halt of the march: adopt its scene — the location JSON
@@ -926,6 +966,7 @@ function endDay(){
   }
   if (state.rot > 0) state.rot = Math.max(0, state.rot - 2);
   resolveTribeDay();
+  const neglectPressure=resolveCampCare();
 
   if (state.faith < 50 && Math.random() < 0.36){
     const n = 1 + Math.floor(Math.random()*3);
@@ -935,10 +976,10 @@ function endDay(){
     playSfx('hurt', 0.3);
   }
   if (state.faith < 25){
-    state.calf = clamp(state.calf + 12 + traitCounts().murmurer*2, 0, 100);
+    state.calf = clamp(state.calf + 12 + traitCounts().murmurer*2 + neglectPressure, 0, 100);
     say(t('story.unrestWarning'));
   } else {
-    state.calf = Math.max(0, state.calf - 6);
+    state.calf = clamp(state.calf+(neglectPressure||-6),0,100);
   }
   if (state.calf >= 100){
     endGame(false, 'story.unrestFailure', {kind:'unrest'});

@@ -501,3 +501,90 @@ test('risk review starts after the first month and reflects actual shortages and
  run('state.guidedCampaign=false;state.tribeRoles=emptyTribeRoles()');
  assert.equal(run('campaignPlanningRisk()'),null,'existing saves keep their prior confirmation behavior');
 });
+
+test('exhausted stone releases exactly surplus crews without changing receipts or other jobs',()=>{
+ const run=priorityFixture();
+ run(`state.day=10;state.campSupply={water:20,wood:20,stone:0};state.tribeRoles=emptyTribeRoles();
+ let left=13;for(const tr of TRIBES){const n=Math.min(left,tribeCrewCap(tr.name));state.tribeRoles[tr.name].stone=n;left-=n;}
+ state.tribeRoles.Judah.watch=1;state.wood=4;state.stone=2;state.watchDuty={Judah:1};deliverDailyCrewHarvest();`);
+ assert.equal(run('laborTotals().stone'),13);
+ assert.equal(run('laborYields().stone'),0);
+ assert.equal(run('dailyCrewReadings().stone.count'),13);
+ assert.equal(run("musterFiniteRoleInfo('stone').excess"),13);
+ assert.equal(run("canAdjustMusterRole('Dan','stone',1)"),false);
+ const before=run('JSON.stringify({receipt:state.crewHarvest,history:state.collectionHistory,wood:state.wood,stone:state.stone,watch:state.watchDuty})');
+ assert.equal(run("releaseExcessMusterCrews('stone')"),13);
+ assert.equal(run('laborTotals().stone'),0);
+ assert.equal(run('laborTotals().watch'),1);
+ assert.equal(run('JSON.stringify({receipt:state.crewHarvest,history:state.collectionHistory,wood:state.wood,stone:state.stone,watch:state.watchDuty})'),before);
+ assert.equal(run("releaseExcessMusterCrews('stone')"),0);
+ run('state.day++;state.campSupply.stone=3;state.tribeRoles.Reuben.stone=2;state.tribeRoles.Simeon.stone=3;');
+ assert.equal(run("releaseExcessMusterCrews('stone')"),2);
+ assert.equal(run('laborTotals().stone'),3);
+ assert.equal(run('laborYields().stone'),3);
+ assert.equal(run("canAdjustMusterRole('Dan','stone',1)"),false);
+ run('deliverDailyCrewHarvest()');
+ assert.equal(run('state.stone'),5);
+ assert.equal(run('state.campSupply.stone'),0);
+ assert.equal(run('dailyCrewReadings().stone.gathered'),3);
+});
+
+test('confirmed Camp care shortages escalate on the third workday and recover when properly staffed',()=>{
+ const run=priorityFixture();
+ const trials=readFileSync(new URL('../js/game/08-trials.js',import.meta.url),'utf8');
+ run(trials.slice(trials.indexOf('function resolveCampCare'),trials.indexOf('function endDay')));
+ run(`state.day=10;state.health=100;state.faith=90;state.sick=0;state.campCare=null;state.monthTracking={};state.tribeRoles=emptyTribeRoles();
+   globalThis.sickenCitizens=n=>{state.sick+=n};globalThis.loseWellbeing=(cause,n)=>{state.health-=n};`);
+ const needed=run('campCareRequirement()');
+ assert.ok(needed>=1);
+ assert.equal(run("musterNeeds().find(n=>n.id==='camp').crews"),needed);
+ run('state.crewHarvest={day:10,counts:{camp:0}};');
+ assert.ok(run('resolveCampCare()')>0);
+ assert.equal(run('state.campCare.streak'),1);
+ assert.equal(run('state.campCare.judgement'),false);
+ assert.equal(run('state.tribeStats.Judah.health'),100);
+ const once=run('state.faith');
+ assert.equal(run('resolveCampCare()'),0);assert.equal(run('state.faith'),once);
+ run('state.day=11;state.crewHarvest={day:11,counts:{camp:0}};resolveCampCare()');
+ assert.equal(run('state.campCare.streak'),2);
+ run('state.day=12;state.crewHarvest={day:12,counts:{camp:0}};resolveCampCare()');
+ assert.equal(run('state.campCare.streak'),3);
+ assert.equal(run('state.campCare.judgement'),true);
+ assert.equal(run('state.tribeStats.Judah.health'),92);
+ assert.equal(run('state.health'),98);
+ assert.equal(run('state.monthTracking.campCareJudgements'),1);
+ assert.equal(run('state.sick'),3);
+ assert.equal(run('normalizeCampCare(JSON.parse(JSON.stringify(state.campCare)),state.day).streak'),3);
+ assert.equal(run('normalizeCampCare(null,state.day).streak'),0);
+ // Adequate draft alone cannot alter a confirmed day. Recovery starts with
+ // an actual sufficient receipt, and no additional plague is charged.
+ run('state.day=13;state.crewHarvest={day:13,counts:{camp:campCareRequirement()}};resolveCampCare()');
+ assert.equal(run('state.campCare.streak'),0);
+ assert.equal(run('state.monthTracking.campCareJudgements'),1);
+ run('state.day=14;state.crewHarvest={day:14,counts:{camp:0}};resolveCampCare()');
+ assert.equal(run('state.campCare.streak'),0);
+ run('state.day=15;state.travelDay=15;state.crewHarvest={day:15,counts:{camp:0}};resolveCampCare()');
+ assert.equal(run('state.campCare.streak'),0);
+});
+
+test('a small remaining wood stock never forces relocation but permits an explicit move for a construction shortfall',()=>{
+ const run=priorityFixture();
+ run('state.day=4;state.wood=1;state.stone=0;state.campSupply={water:22,wood:0,stone:0};state.tribeRoles=emptyTribeRoles()');
+ assert.equal(run('campRelocationReason()'),null);
+ assert.equal(run("musterNeeds().find(n=>n.id==='wood').optionalRelocate"),true);
+ assert.equal(run("musterRequestedMoveReason(localCampSupply(),'wood')"),'wood');
+ assert.equal(run("musterRequestedMoveReason(localCampSupply(),'stone')"),null);
+ run("resolveCampWaterChoice('move','wood')");
+ assert.equal(run('musterMovePrompt'),'wood');
+ assert.equal(run('state.wood'),1);
+ run("resolveCampWaterChoice('cancel-move')");
+ assert.equal(run('musterMovePrompt'),null);
+ run('globalThis.saveGame=()=>{};state.tribeStats.Reuben.familyMaterials={wood:5,stone:2};');
+ assert.equal(run("musterMaterialChoice('wood').name"),'Reuben');
+ run("sendReservedMaterialToCamp('Reuben','wood')");
+ assert.equal(run('state.wood'),6);
+ assert.equal(run('state.tribeStats.Reuben.familyMaterials.wood'),0);
+ assert.equal(run('state.tribeStats.Reuben.familyMaterials.stone'),2);
+ assert.equal(run("musterNeeds().find(n=>n.id==='wood').met"),true);
+ assert.equal(run("musterNeeds().find(n=>n.id==='wood').optionalRelocate"),false);
+});

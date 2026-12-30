@@ -24,7 +24,7 @@ const root=path.resolve(__dirname,'../dist');
 
   const sizes=[[1440,900],[768,1024],[430,932],[390,844],[320,568],[568,320],[844,390]];
   const panel='#aboutPanel-tribe-1';
-  let rows=0,confirmations=0;
+  let rows=0,confirmations=0,pickers=0;
   const snap=()=>page.evaluate(()=>({silver:state.tribeStats.Simeon.silver,unrest:state.tribeStats.Simeon.unrest,members:people.filter(p=>p.tribe==='Simeon').map(p=>p.name)}));
   async function inspect(selector,lang,width,height,scale){
     const m=await page.evaluate(sel=>{
@@ -45,7 +45,7 @@ const root=path.resolve(__dirname,'../dist');
     },lang);
     assert.equal(await page.locator(panel+' [data-section="representatives"]').getAttribute('open'),null);
     assert.equal(await page.locator(panel+' .rep-actions').isVisible(),false);
-    await page.locator(panel+' [data-section="representatives"] summary').click();
+    await page.locator(panel+' [data-section="representatives"] > summary').click();
     assert.ok(await page.locator(panel+' .rep-actions').isVisible());
     const before=await snap();
     for(const [width,height] of sizes)for(const scale of ['100','140']){
@@ -67,21 +67,29 @@ const root=path.resolve(__dirname,'../dist');
     await page.locator('[data-tribe-review="confirm"]').evaluate(e=>e.click());
     const recruited=await snap();assert.equal(recruited.silver,60);assert.equal(recruited.members.length,2);
     await page.locator('[data-tribe-review="cancel"]').evaluate(e=>e.click());
-    const picker=page.locator(panel+' [data-rep-picker]');assert.equal(await picker.locator('option').count(),2);
+    const picker=page.locator(panel+' [data-rep-picker]');assert.equal(await picker.count(),2);
+    assert.deepEqual(await page.locator(panel+' .rep-name-card span').allTextContents(),recruited.members);
     assert.equal(await page.locator(panel+' [data-rep-summon]').count(),1);
-    const name=recruited.members[1];await picker.selectOption(name);
+    const name=recruited.members[1];await picker.nth(1).check();
     assert.equal(await page.locator(panel+' [data-rep-recall]').getAttribute('data-rep-name'),name);
     await page.locator(panel+' [data-rep-recall]').evaluate(e=>e.click());
     assert.deepEqual(await snap(),recruited);
     await page.locator('[data-tribe-review="confirm"]').evaluate(e=>e.click());
     const recalled=await snap();assert.deepEqual(recalled.members,['Joshua']);assert.equal(recalled.silver,60);
     await page.locator('[data-tribe-review="cancel"]').evaluate(e=>e.click());
+    await page.evaluate(()=>{const p=people.find(p=>p.tribe==='Simeon');people.push({...p,name:'Salmon',trait:'murmurer'},{...p,name:'Gaddiel',trait:'ordinary'});renderTribeStats()});
+    for(const [width,height] of sizes)for(const scale of ['100','140']){
+      await page.setViewportSize({width,height});await page.evaluate(s=>{document.documentElement.dataset.textSize=s;document.documentElement.style.setProperty('--manna-text-scale',String(+s/100))},scale);
+      const pickerInfo=await page.locator(panel+' .rep-name-grid').evaluate(e=>({names:[...e.querySelectorAll('span')].map(x=>x.textContent),fit:e.scrollWidth<=e.clientWidth+2,cards:[...e.querySelectorAll('label')].every(x=>x.getBoundingClientRect().height>=44)}));
+      assert.deepEqual(pickerInfo.names,['Joshua','Salmon','Gaddiel']);assert.ok(pickerInfo.fit&&pickerInfo.cards,JSON.stringify({lang,width,height,scale,pickerInfo}));pickers++;
+      if(lang==='en'&&width===390&&scale==='100'){await page.locator(panel+' .rep-name-grid').scrollIntoViewIfNeeded();await page.screenshot({path:'/tmp/manna-representative-names-390.png'});}
+    }
     await page.evaluate(()=>{people=people.filter(p=>p.tribe!=='Simeon');state.tribeStats.Simeon.silver=5;renderTribeStats()});
     assert.equal(await page.locator(panel+' [data-rep-recall]').isDisabled(),true);
     assert.equal(await page.locator(panel+' [data-rep-summon]').isDisabled(),true);
     await page.evaluate(()=>closeAbout());
   }
   assert.deepEqual(errors,[]);
-  console.log('Representatives: '+rows+' paired action layouts, '+confirmations+' paired confirmation layouts; four locale recruitment, selected recall, cancellation and disabled checks passed.');
+  console.log('Representatives: '+rows+' paired action layouts, '+confirmations+' paired confirmation layouts, '+pickers+' names-only card layouts; four locale recruitment, selected recall, cancellation and disabled checks passed.');
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

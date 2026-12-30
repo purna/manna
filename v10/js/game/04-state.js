@@ -9,7 +9,7 @@ const state = {
   health:100, hunger:100, hydration:100, warmth:100, stamina:100, faith:68, wellbeingHistory:[],
   manna:0, departureProvisions:0, waterskin:0, campWater:34, silver:18,
   score:0, speed:1, muted:false, musicOn:true, sfxOn:true, reducedMotion:false,
-  wood:0, stone:0, wool:0, sick:0, rot:0, calf:0, raidSpawned:false, order:'Optimal',
+  wood:0, stone:0, wool:0, sick:0, rot:0, calf:0, campCare:{lastDay:0,streak:0,judgement:false,healthLost:0}, raidSpawned:false, order:'Optimal',
   campFed:false, lastFoodShort:0, lastWaterShort:0, stationWarnCd:0,
   defenseStore:{ sentry:0, tower:0 }, defenseStoreLevels:{ sentry:[], tower:[] }, areaHarvest:0, campSupply:null, crewHarvest:null, travelDay:null, collectionHistory:[], supplyHistory:[], battleCollectionHistory:[], campSites:[], armyCasualties:0, foeCamp:null, foesDefeated:[],
   stationVisits:{}, haltVisits:{}, journeyDayOutcomes:[], journeyBuildGoals:{}, pendingStationDeparture:null,
@@ -320,7 +320,7 @@ function resetState(){
   state.health = 100; state.hunger = 100; state.hydration = 100; state.warmth = 100;
   state.stamina = 100; state.faith = 68; state.wellbeingHistory = [];
   state.manna = DEPARTURE_PROVISIONS; state.departureProvisions = DEPARTURE_PROVISIONS; state.waterskin = 0; state.campWater = 34; state.silver = 18;
-  state.wood = BUILD_COSTS.tower.wood; state.stone = 0; state.wool = 0; state.sick = 0; state.rot = 0; state.calf = 0;
+  state.wood = BUILD_COSTS.tower.wood; state.stone = 0; state.wool = 0; state.sick = 0; state.rot = 0; state.calf = 0; state.campCare=normalizeCampCare(null,state.day);
   state.dayTracking = { manna:0, water:0, wood:0, stone:0 };
   felled = new Set();
   state.defenseStore = { sentry:0, tower:0 }; state.defenseStoreLevels={sentry:[],tower:[]}; state.areaHarvest = 0; state.campSupply = null; state.crewHarvest = null; state.travelDay=null; state.collectionHistory = []; state.supplyHistory = []; state.battleCollectionHistory = []; state.campSites = [];

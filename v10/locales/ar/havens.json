@@ -59,5 +59,12 @@
   "Recruit": "استدعاء",
   "Recruit · 6 silver": "استدعاء · 6 فضة",
   "Choose a representative": "اختر ممثلًا",
-  "Send {name} home": "إرسال {name} إلى الخيام"
+  "Send {name} home": "إرسال {name} إلى الخيام",
+  "Select a person to send home": "اختر شخصًا لإعادته إلى أهله",
+  "Speak with representatives in camp to strengthen faith. Choose a name to send home, or recruit another.": "تحدث مع الممثلين في المخيم لتعزيز الإيمان. اختر اسمًا لإعادته إلى أهله أو استدعِ ممثلًا آخر.",
+  "How representatives work": "كيف يعمل الممثلون",
+  "Approach a representative and press E or tap Offer counsel. Successful counsel strengthens the person’s commitment and Israel’s faith. Losing their support may increase unrest by up to 2 points. A new representative costs 6 tribal silver; their response to counsel is not guaranteed.": "اقترب من ممثل واضغط E أو زر تقديم المشورة. تعزز المشورة الناجحة التزام الشخص وإيمان إسرائيل. فقدان دعمه قد يزيد الاضطراب بما يصل إلى نقطتين. يكلف الممثل الجديد 6 فضة من السبط؛ ولا تضمن استجابته للمشورة.",
+  "Losing this representative’s support raises unrest.": "فقدان دعم هذا الممثل يزيد الاضطراب.",
+  "Spend six silver from this tribe’s treasury. A new representative joins the camp.": "أنفق ست فضة من خزانة هذا السبط. ينضم ممثل جديد إلى المخيم.",
+  "{name} joined the camp.": "انضم {name} إلى المخيم."
 }

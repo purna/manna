@@ -225,12 +225,12 @@ function tribeActionPlan(name,kind,personName){
   }else if(kind==='recall'){
     const person=before.members.find(p=>p.name===personName);if(!person)return null;
     label='Send home';
-    detail=t(person.trait==='faithful'?'A faithful representative will leave the active camp. Losing their support raises unrest.':'This representative will leave the active camp. Tribal population and silver are unchanged.');
+    detail=t(person.trait==='faithful'?'Losing this representative’s support raises unrest.':'This representative will leave the active camp. Tribal population and silver are unchanged.');
     after.members=before.members.filter(p=>p!==person);after.unrest=Math.min(100,before.unrest+(person.trait==='faithful'?2:0));
     fields.push('members','unrest');
   }else if(kind==='summon'){
     if(before.silver<6)return null;
-    label='Recruit';detail=t('Spend six silver from this tribe’s treasury. A new representative joins the camp with a randomly assigned disposition.');
+    label='Recruit';detail=t('Spend six silver from this tribe’s treasury. A new representative joins the camp.');
     after.silver-=6;after.members=[...before.members,{}];fields.push('silver','members');
   }else return null;
   return {name,kind,personName,label,detail,before,after,fields};
@@ -274,7 +274,7 @@ function finishTribeAction(){
   let note='';
   if(plan.kind==='summon'){
     const member=after.members.find(p=>!plan.before.members.some(q=>q.name===p.name))||after.members.at(-1);
-    if(member)note=t('{name} joined the camp. Disposition: {trait}.',{name:member.name,trait:t((TRAITS[member.trait]||TRAITS.ordinary).label)});
+    if(member)note=t('{name} joined the camp.',{name:member.name});
   }else if(plan.kind==='recall')note=t('{name} returned to the tents.',{name:plan.personName});
   else if(plan.kind==='provisions')note=t('The tribe received food from your basket.');
   else if(plan.kind==='flocks')note=t('The purchased flocks are now part of the tribe’s herd.');
@@ -370,20 +370,13 @@ function renderTribeStats(){
     const share = totalPop ? (st.population / totalPop) * 100 : 0;
     const flockShare = totalLive ? (st.livestock / totalLive) * 100 : 0;
     const perFlock = st.livestock ? Math.round(st.population / st.livestock) : 0;
-    const repNotes = p => {
-      const notes=[t((TRAITS[p.trait]||TRAITS.ordinary).label)];
-      if(p.sick)notes.push(t('sick'));
-      if(p.hoard)notes.push(`${t('hoarding')} ${p.hoard} ${t('manna')}`);
-      return notes.join(' · ');
-    };
-    // Sending someone home acts on a person; recruitment acts on the
-    // tribe. Keep one action pair, selecting a named representative only
-    // when there is more than one, rather than duplicating Recruit.
+    // Choose a person by name only; the action review shows any actual
+    // effects on the tribe without labelling the representative.
     const first=members[0];
     const roster=members.length>1
-      ? `<label class="rep-picker"><span>${t('Choose a representative')}</span><select data-rep-picker aria-label="${escapeHtml(t('Choose a representative'))}">${members.map(p=>`<option value="${escapeHtml(p.name)}">${escapeHtml(p.name)} · ${escapeHtml(repNotes(p))}</option>`).join('')}</select></label>`
+      ? `<fieldset class="rep-picker"><legend>${t('Select a person to send home')}</legend><div class="rep-name-grid">${members.map((p,n)=>`<label class="rep-name-card"><input type="radio" name="rep-${i}" data-rep-picker value="${escapeHtml(p.name)}" ${n===0?'checked':''}><span>${escapeHtml(p.name)}</span></label>`).join('')}</div></fieldset>`
       : first
-        ? `<div class="tribe-person"><b style="color:${(TRAITS[first.trait]||TRAITS.ordinary).color}">${escapeHtml(first.name)}</b><span>${escapeHtml(repNotes(first))}</span></div>`
+        ? `<div class="tribe-person"><b>${escapeHtml(first.name)}</b></div>`
         : `<div class="report-empty">${t('No representative from this tribe walks with the camp.')}</div>`;
     const canSummon = (st.silver || 0) >= 6;
     const disclosure=(section,label,badge='')=>`<details class="tribe-disclosure" data-section="${section}" ${opened.has(tribe.name+':'+section)?'open':''}><summary><span>${t(label)}</span>${badge?`<b class="tribe-disclosure-count">${escapeHtml(badge)}</b>`:''}</summary><div class="tribe-disclosure-body">`;
@@ -433,12 +426,13 @@ function renderTribeStats(){
           `<p>${t('Camp crews help reduce unrest.')} ${t('Choose what goes to the camp. Households use their food and water today and save building materials.')}</p>` +
         closeDisclosure +
         disclosure('representatives','Representatives in camp',String(members.length)) +
-        `<p class="rep-note">${t('These representatives of {tribe} travel with the column. Approach them and press E or tap Offer counsel; successful counsel makes them faithful and raises faith. Returning a faithful representative raises unrest by up to 2 points. Calling another costs 6 tribal silver; their disposition is not guaranteed.',{tribe:t(tribe.name)})}</p>` +
+        `<p class="rep-note">${t('Speak with representatives in camp to strengthen faith. Choose a name to send home, or recruit another.')}</p>` +
         `<div class="tribe-people">${roster}</div>` +
         `<div class="rep-actions" role="group" aria-label="${escapeHtml(t('Representatives in camp'))}">` +
           `<button type="button" class="rep-btn rep-recall" data-rep-recall="${tribe.name}" data-rep-name="${escapeHtml(first?.name||'')}" aria-label="${escapeHtml(first?t('Send {name} home',{name:first.name}):t('Send home'))}" ${first?'':'disabled'}>${t('Send home')}</button>` +
           `<button type="button" class="rep-btn rep-summon" data-rep-summon="${tribe.name}" ${canSummon?'':'disabled'}>${t('Recruit · 6 silver')}</button></div>` +
         (canSummon ? '' : `<span class="aid-shortfall">${t("The treasury holds")} ${st.silver || 0} ${t("— raid spoils fill it")}</span>`) +
+        `<details class="rep-explanation"><summary>${t('How representatives work')}</summary><p>${t('Approach a representative and press E or tap Offer counsel. Successful counsel strengthens the person’s commitment and Israel’s faith. Losing their support may increase unrest by up to 2 points. A new representative costs 6 tribal silver; their response to counsel is not guaranteed.')}</p></details>` +
         closeDisclosure +
         disclosure('statistics','Tribe statistics') +
         `<div class="tribe-report-stats tribe-extra-stats">` +

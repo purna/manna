@@ -59,5 +59,12 @@
   "Recruit": "Reclutar",
   "Recruit · 6 silver": "Reclutar · 6 de plata",
   "Choose a representative": "Elige un representante",
-  "Send {name} home": "Enviar a {name} a casa"
+  "Send {name} home": "Enviar a {name} a casa",
+  "Select a person to send home": "Elige a quién enviar a casa",
+  "Speak with representatives in camp to strengthen faith. Choose a name to send home, or recruit another.": "Habla con los representantes del campamento para fortalecer la fe. Elige un nombre para enviarlo a casa o recluta a otra persona.",
+  "How representatives work": "Cómo funcionan los representantes",
+  "Approach a representative and press E or tap Offer counsel. Successful counsel strengthens the person’s commitment and Israel’s faith. Losing their support may increase unrest by up to 2 points. A new representative costs 6 tribal silver; their response to counsel is not guaranteed.": "Acércate a un representante y pulsa E o toca Aconsejar. Si acepta el consejo, aumenta su compromiso y la fe de Israel. Perder su apoyo puede aumentar el descontento hasta 2 puntos. Un nuevo representante cuesta 6 monedas de plata de la tribu; no se garantiza su respuesta al consejo.",
+  "Losing this representative’s support raises unrest.": "Perder el apoyo de este representante aumenta el descontento.",
+  "Spend six silver from this tribe’s treasury. A new representative joins the camp.": "Gasta seis monedas de plata del tesoro de esta tribu. Un nuevo representante se une al campamento.",
+  "{name} joined the camp.": "{name} se ha unido al campamento."
 }

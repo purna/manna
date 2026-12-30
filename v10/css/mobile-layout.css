@@ -298,3 +298,97 @@ body:not(.mobile-field-layout) #mobileFieldBottom #journeyCompleteToast{align-se
 }
 .journey-context-action kbd{display:grid;place-items:center;min-width:23px;height:25px;padding:0 3px;flex:none;border:1px solid #6e4c22;border-radius:5px;background:#4d341a;color:#ffebba;font:700 15px system-ui}
 .journey-context-action span{min-width:0;overflow-wrap:anywhere;text-align:center}
+
+/* Placement is a single focused planning step. The existing dock remains
+   logically open (the clock stays paused), but the review replaces its tools
+   until confirmation/cancellation instead of obscuring them with another card. */
+body:has(#buildBanner.defense-armed:not([hidden])) .defend-dock.open{
+  visibility:hidden;pointer-events:none
+}
+body:not(.mobile-field-layout) #buildBanner.defense-armed{
+  left:auto;right:58px;transform:none;width:min(380px,calc(100vw - 132px));
+  max-height:min(58dvh,calc(100dvh - var(--field-top-clearance,90px) - var(--field-bottom-clearance,68px) - 10px));
+  overflow:auto;white-space:normal;pointer-events:auto;text-align:start
+}
+#buildBanner.placement-review:not([hidden]){
+  display:flex;flex-direction:column;gap:7px;overflow:hidden;min-width:0
+}
+#buildBanner.placement-review .placement-review-copy{
+  flex:1 1 auto;min-height:0;min-width:0;display:grid;gap:5px;overflow:auto;
+  overscroll-behavior:contain;touch-action:pan-y;overflow-wrap:anywhere
+}
+#buildBanner.placement-review .placement-review-actions{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));flex:none;gap:7px;
+  margin-top:0
+}
+#buildBanner.placement-review .placement-review-actions button{
+  min-width:0;min-height:44px;margin:0;white-space:normal;overflow-wrap:anywhere;
+  line-height:1.15;font-size:calc(12px * var(--manna-text-scale,1))
+}
+
+#buildBanner.placement-review .placement-review-status{
+  flex:none;min-width:0;overflow-wrap:anywhere;font-size:calc(11px * var(--manna-text-scale,1));line-height:1.2
+}
+
+/* Defense planning uses the left side on desktop and a compact lower drawer
+   on touch/narrow screens. Free the survival HUD's desktop column while the
+   planner is open; it returns unchanged when Done is pressed. */
+body:not(.mobile-field-layout):has(#defendOverlay.open){--defense-sidebar-width:clamp(258px,25vw,360px)}
+body:not(.mobile-field-layout):has(#defendOverlay.open) #hud{--field-survival-width:var(--defense-sidebar-width)}
+body:not(.mobile-field-layout):has(#defendOverlay.open) #mobileHudStack,
+body:not(.mobile-field-layout):has(#defendOverlay.open) #appVersion{display:none}
+body:not(.mobile-field-layout):has(#defendOverlay.open) #mobileFieldBottom{left:calc(var(--defense-sidebar-width) + 18px)}
+body:not(.mobile-field-layout) #defendOverlay.open{
+  left:8px;right:auto;top:calc(env(safe-area-inset-top,0px) + 8px);bottom:calc(env(safe-area-inset-bottom,0px) + 8px);
+  width:var(--defense-sidebar-width);pointer-events:none
+}
+body:not(.mobile-field-layout) #defendOverlay .sheet{
+  height:100%;max-height:none!important;padding:14px;gap:12px;pointer-events:auto
+}
+body:not(.mobile-field-layout) #defendOverlay:has(#defendFold[aria-expanded="false"]) .sheet{height:auto}
+body:not(.mobile-field-layout) #defendOverlay .defend-tools{grid-template-columns:1fr;gap:9px}
+body:not(.mobile-field-layout) #defendOverlay .defend-tools button{
+  display:grid;min-height:78px;padding:10px;gap:5px;text-align:start
+}
+body:not(.mobile-field-layout) #defendOverlay .defend-tool-head{justify-content:flex-start}
+body:not(.mobile-field-layout) #defendOverlay .defend-tool-head>span{font-size:calc(15px * var(--manna-text-scale,1))}
+body:not(.mobile-field-layout) #defendOverlay .defend-tool-icon{width:40px;height:40px}
+body:not(.mobile-field-layout) #defendOverlay .defend-tool-icon svg{width:29px;height:29px}
+body:not(.mobile-field-layout) #defendOverlay .defend-tools button>span{font-size:calc(14px * var(--manna-text-scale,1));padding-inline-start:4px;color:#e2ccaa}
+body:not(.mobile-field-layout) #buildBanner.defense-armed{left:8px;right:auto;width:var(--defense-sidebar-width);top:calc(env(safe-area-inset-top,0px) + 8px);bottom:auto;max-height:85dvh}
+body:not(.mobile-field-layout) #buildBanner.defense-armed:not(.placement-review) .defense-tool-cancel{display:block;width:100%;min-height:44px;margin-top:8px}
+#defendOverlay .defend-tabs button{min-height:44px;font-weight:600}
+#defendOverlay .defend-dock-head button{min-height:44px}
+#defendOverlay #defendFold{width:44px}
+#defendOverlay .defense-coverage-legend{position:static;margin-top:8px}
+.defend-quick-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-bottom:8px}
+.defend-quick-stats>div{padding:8px;border:1px solid #c99b5155;border-radius:8px;display:grid;gap:3px;min-width:0}
+.defend-quick-stats small{font-size:calc(11px * var(--manna-text-scale,1));overflow-wrap:anywhere;color:#dbc6a1}
+.defend-quick-stats b{font-size:calc(18px * var(--manna-text-scale,1));color:#f3cb75}
+.defend-extra summary{cursor:pointer;color:#e8bc60;min-height:44px;align-content:center}
+#defendOverlay #defendControls button>span{white-space:normal}
+.mobile-field-layout #defendOverlay .sheet{max-height:min(max(176px,34dvh),var(--mobile-dock-max-height,42dvh))!important}
+.mobile-field-layout #defendOverlay .defend-tools button{min-height:58px;padding:6px;gap:3px}
+.mobile-field-layout #defendOverlay .defend-tool-head{flex-direction:row;justify-content:flex-start;align-items:center;text-align:start}
+.mobile-field-layout #defendOverlay .defend-tool-head>span{font-size:calc(12px * var(--manna-text-scale,1))}
+.mobile-field-layout #defendOverlay .defend-tools button>span{font-size:calc(11px * var(--manna-text-scale,1));line-height:1.15}
+.mobile-field-layout #defendOverlay .defend-tool-icon{width:28px;height:28px}
+@media(max-height:460px){
+ .mobile-field-layout #defendOverlay .sheet{max-height:min(max(145px,42dvh),var(--mobile-dock-max-height,48dvh))!important}
+ .mobile-field-layout #defendOverlay .sheet{gap:4px}
+ .mobile-field-layout #defendOverlay .defend-dock-heading p{margin:0}
+}
+@media(max-height:460px){
+ .mobile-field-layout #defendOverlay .sheet{max-height:min(max(165px,49dvh),var(--mobile-dock-max-height,52dvh))!important}
+ .mobile-field-layout #defendOverlay .defend-dock-heading h2{font-size:clamp(12px,calc(12px * var(--manna-text-scale,1)),15px);line-height:1.1}
+ .mobile-field-layout #defendOverlay .defend-dock-heading p{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11px}
+}
+#defendOverlay .defend-tools,#defendOverlay .defend-tools button,#defendOverlay .defend-tool-head,#defendOverlay .defend-tool-head>span{
+ min-width:0;max-width:100%;overflow-wrap:anywhere
+}
+#defendOverlay .defend-tools button>span{min-width:0;max-width:100%;overflow-wrap:anywhere}
+@media(max-height:460px){
+ .mobile-field-layout #defendOverlay .defend-tool-head{flex-direction:row;gap:3px}
+ .mobile-field-layout #defendOverlay .defend-tool-head>span{font-size:calc(10.5px * var(--manna-text-scale,1))}
+ .mobile-field-layout #defendOverlay .defend-tools button>span{font-size:calc(10px * var(--manna-text-scale,1))}
+}

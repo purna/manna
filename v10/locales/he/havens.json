@@ -59,5 +59,12 @@
   "Recruit": "גיוס",
   "Recruit · 6 silver": "גיוס · 6 כסף",
   "Choose a representative": "בחרו נציג",
-  "Send {name} home": "שליחת {name} הביתה"
+  "Send {name} home": "שליחת {name} הביתה",
+  "Select a person to send home": "בחרו אדם לשליחה הביתה",
+  "Speak with representatives in camp to strengthen faith. Choose a name to send home, or recruit another.": "דברו עם הנציגים במחנה כדי לחזק את האמונה. בחרו שם כדי לשלוח אדם הביתה, או גייסו נציג נוסף.",
+  "How representatives work": "כיצד פועלים הנציגים",
+  "Approach a representative and press E or tap Offer counsel. Successful counsel strengthens the person’s commitment and Israel’s faith. Losing their support may increase unrest by up to 2 points. A new representative costs 6 tribal silver; their response to counsel is not guaranteed.": "התקרבו לנציג ולחצו E או על כפתור הייעוץ. ייעוץ מוצלח מחזק את מחויבותו ואת אמונת ישראל. אובדן תמיכתו עשוי להעלות את אי־השקט עד 2 נקודות. נציג חדש עולה 6 כסף מהשבט; תגובתו לייעוץ אינה מובטחת.",
+  "Losing this representative’s support raises unrest.": "אובדן תמיכתו של נציג זה מעלה את אי־השקט.",
+  "Spend six silver from this tribe’s treasury. A new representative joins the camp.": "הוציאו שישה כסף מאוצר השבט. נציג חדש מצטרף למחנה.",
+  "{name} joined the camp.": "{name} הצטרף למחנה."
 }

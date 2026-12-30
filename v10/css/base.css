@@ -584,3 +584,16 @@ body:has(#journeyActionFeedback:not([hidden])) #log{display:none!important}
  .tribe-summary .tribe-primary-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
  .tribe-disclosure-body .tribe-extra-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+
+/* Native radio cards are easier to scan and tap than a system dropdown. */
+fieldset.rep-picker{margin:0;padding:0;border:0;min-inline-size:0}
+.rep-picker legend{padding:0 0 5px;font-size:calc(14px * var(--manna-text-scale,1));color:#e7cfab}
+.rep-name-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(112px,100%),1fr));gap:6px}
+.rep-name-card{display:flex;align-items:center;gap:8px;min-width:0;min-height:44px;padding:8px 10px;
+  border:1px solid #98713d;border-radius:8px;background:#362719;color:#f7e8bf;cursor:pointer;font-size:calc(15px * var(--manna-text-scale,1));}
+.rep-name-card input{width:17px;height:17px;flex:none;margin:0;accent-color:#e8b84a}
+.rep-name-card span{min-width:0;overflow-wrap:anywhere}
+.rep-name-card:has(input:checked){background:#5b421f;border-color:#f5c85f}
+.rep-name-card:has(input:focus-visible){outline:2px solid #ffe197;outline-offset:2px}
+.rep-explanation{font-size:calc(13px * var(--manna-text-scale,1));color:#d7c097;margin-top:4px;}
+.rep-explanation summary{cursor:pointer;min-height:44px;align-content:center;color:#e8c87a}

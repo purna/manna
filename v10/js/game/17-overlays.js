@@ -58,8 +58,8 @@ $('aboutPanel-all').addEventListener('keydown', e => {
   }
 });
 $('aboutTribePanels').addEventListener('change',e=>{
-  const picker=e.target.closest('select[data-rep-picker]');
-  if(!picker)return;
+  const picker=e.target.closest('input[type=radio][data-rep-picker]');
+  if(!picker||!picker.checked)return;
   const recall=picker.closest('[data-dossier-tribe]')?.querySelector('[data-rep-recall]');
   if(!recall)return;
   recall.dataset.repName=picker.value;
@@ -236,6 +236,13 @@ $('rolesOverlay').addEventListener('click', e => {
   if(e.target.closest('[data-starter-edit]')){starterPlanExpanded=true;renderRoleMuster();$('roleSummary').querySelector('[data-auto-muster="assign"]')?.focus({preventScroll:true});return;}
   const auto=e.target.closest('[data-auto-muster]');
   if(auto){changeAutoMuster(auto.dataset.autoMuster);return;}
+  const release=e.target.closest('[data-release-gather-crews]');
+  if(release){
+    releaseExcessMusterCrews(release.dataset.releaseGatherCrews);
+    const row=$('musterDetail').querySelector('[data-mobile-role="'+release.dataset.releaseGatherCrews+'"]');
+    if(row){row.tabIndex=-1;row.focus({preventScroll:true});}
+    return;
+  }
   const bulk=e.target.closest('[data-bulk-role]');
   if(bulk){
     const {bulkRole:key,bulkDelta:delta}=bulk.dataset;
@@ -249,10 +256,16 @@ $('rolesOverlay').addEventListener('click', e => {
   const defend=e.target.closest('[data-muster-defend]');
   if(defend){musterOpenDefend(defend.dataset.musterDefend==='stored');return;}
   if(e.target.closest('[data-muster-watch]')){musterOpenWatchAssignments();return;}
+  const roleFix=e.target.closest('[data-muster-role]');
+  if(roleFix){musterOpenRoleAssignments(roleFix.dataset.musterRole);return;}
+  const materialFix=e.target.closest('[data-review-material]');
+  if(materialFix){openMusterMaterial(materialFix.dataset.reviewMaterial);return;}
+  const woodReserve=e.target.closest('[data-reserve-wood]');
+  if(woodReserve){sendReservedMaterialToCamp(woodReserve.dataset.reserveWood,'wood');return;}
   const reserve=e.target.closest('[data-reserve-stone]');
   if(reserve){sendReservedStoneToCamp(reserve.dataset.reserveStone);return;}
   const waterChoice = e.target.closest('[data-water-choice]');
-  if (waterChoice){ resolveCampWaterChoice(waterChoice.dataset.waterChoice); return; }
+  if (waterChoice){ resolveCampWaterChoice(waterChoice.dataset.waterChoice,waterChoice.dataset.waterResource); return; }
   const priority = e.target.closest('[data-crew-priority]');
   if (priority){ changeMusterPriority('select',priority.dataset.crewPriority); return; }
   if (e.target.closest('[data-apply-crew-priority]')){ changeMusterPriority('apply'); return; }

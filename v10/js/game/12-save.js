@@ -45,7 +45,7 @@ function savePayload(){
     health:state.health, hunger:state.hunger, hydration:state.hydration, wellbeingHistory:normalizeWellbeingHistory(state.wellbeingHistory,state.day),
     warmth:state.warmth, stamina:state.stamina, faith:state.faith,
     manna:state.manna, departureProvisions:state.departureProvisions, waterskin:state.waterskin, campWater:state.campWater,
-    silver:state.silver, wood:state.wood, stone:state.stone, wool:state.wool, sick:state.sick, rot:state.rot, calf:state.calf,
+    silver:state.silver, wood:state.wood, stone:state.stone, wool:state.wool, sick:state.sick, rot:state.rot, calf:state.calf, campCare:normalizeCampCare(state.campCare,state.day),
     defenseStore:state.defenseStore, defenseStoreLevels:state.defenseStoreLevels, areaHarvest:state.areaHarvest, campSupply:state.campSupply, crewHarvest:state.crewHarvest, travelDay:state.travelDay, collectionHistory:state.collectionHistory, supplyHistory:state.supplyHistory, battleCollectionHistory:state.battleCollectionHistory, campSites:state.campSites,
     stationVisits:state.stationVisits, haltVisits:state.haltVisits, lastLedStation:state.lastLedStation||null, journeyDayOutcomes:state.journeyDayOutcomes, journeyBuildGoals:state.journeyBuildGoals, pendingStationDeparture:state.pendingStationDeparture,
     gateBand:state.gateBand, harvestMod:state.harvestMod,
@@ -368,6 +368,7 @@ function applySaveData(data){
   state.sick = data.sick ?? 0;
   state.rot = data.rot ?? 0;
   state.calf = data.calf ?? 0;
+  state.campCare=normalizeCampCare(data.campCare,state.day);
   state.raiderCamp = data.raiderCamp && Number.isFinite(Number(data.raiderCamp.level))
     ? { manna:Math.max(0, Number(data.raiderCamp.manna)||0), flocks:Math.max(0, Number(data.raiderCamp.flocks)||0),
         silver:Math.max(0, Number(data.raiderCamp.silver)||0),

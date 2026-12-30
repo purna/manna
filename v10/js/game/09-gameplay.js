@@ -936,7 +936,7 @@ function updateInteraction(){
     : nearest?.type === 'wood' ? `${t("Acacia wood:")} ${nearest.node.wood} ${t("remaining.")}`
     : nearest?.type === 'rock' ? `${t("A boulder —")} ${nearest.node.stone} ${t("stone remaining.")}`
     : nearest?.type === 'foe' ? `${FOES[nearest.foe.id]?.name || t('The enemy')} ${t(touch?"camped nearby.":"camped near the camp — press E for war counsel.")}`
-    : nearest?.type === 'citizen' ? `${nearest.citizen.tribe} · ${t(TRAITS[nearest.citizen.trait].label)}${touch?'':t('. Counsel with E.')}`
+    : nearest?.type === 'citizen' ? `${nearest.citizen.name?nearest.citizen.name+' · ':''}${t(nearest.citizen.tribe)}${touch?'':t('. Counsel with E.')}`
     : nearest?.type === 'water' ? t(state.trial ? 'A spring — draw water into the waterskin and the camp stores.' : 'A water source — assign water crews at muster.')
     : nearest?.type === 'fire' ? t('The campfire — warm yourself and recover.')
     : nearest?.type === 'market' ? foodSentence('The market stall — trade surplus manna and tithe silver.','The market stall — trade surplus provisions and tithe silver.')

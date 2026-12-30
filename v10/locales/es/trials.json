@@ -196,5 +196,7 @@
   "Year {year} complete: {m} manna gathered · {w} water carried · {fed}/12 months fed · {defeated}/{raids} raiders defeated · {stolen} manna stolen · {flocks} flocks lost · {rebellions} tribal rebellions.": "Año {year} completado: {m} de maná recogido · {w} de agua transportada · {fed}/12 meses con alimento · {defeated}/{raids} saqueadores derrotados · {stolen} de maná robado · {flocks} rebaños perdidos · {rebellions} rebeliones tribales.",
   "The camp packed up and moved to fresh ground {n} times.[one]": "El campamento se levantó y se trasladó una vez a nuevas tierras.",
   "Raiders attacked on {n} nights.[one]": "Los saqueadores atacaron durante {n} noche.",
-  "{n} tribal rebellions broke out.[one]": "Estalló {n} rebelión tribal."
+  "{n} tribal rebellions broke out.[one]": "Estalló {n} rebelión tribal.",
+  "Moses’ health": "Salud de Moisés",
+  "Moses’ stamina": "Resistencia de Moisés"
 }

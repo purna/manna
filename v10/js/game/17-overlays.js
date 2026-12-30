@@ -207,6 +207,7 @@ $('campGranaryAssign')?.addEventListener('click',()=> {
   else openDailyRoles(true);
 });
 $('campOverviewWork')?.addEventListener('click', () => openDailyRoles(true));
+$('campMoveOverview')?.addEventListener('click',e=>{if(!e.target.closest('[data-water-choice="move"]'))return;openDailyRoles(true);if(state.mode==='roles'){selectMusterOverviewTab('needs');resolveCampWaterChoice('move','voluntary');}});
 $('campDefend').addEventListener('click', () => setStage('raid'));
 wireTablist($('musterOverviewTabs'), 'overviewTab', ['tribes','needs','stores'], (tab,focus) => selectMusterOverviewTab(tab,focus));
 wireTablist($('musterDetail'), 'musterTab', ['work','cases'], tab => selectMusterTribeTab(tab,true));
@@ -229,7 +230,7 @@ $('musterDetail').addEventListener('click', (e) => {
 });
 $('mobileMusterTribe').addEventListener('change',e=>selectMobileMusterTribe(e.target.value));
 $('rolesOverlay').addEventListener('change',e=>{
-  if(e.target.id==='musterPlanFocus'&&['essentials','stores','repair','watch'].includes(e.target.value))musterPlanFocus=e.target.value;
+  if(e.target.id==='musterPlanFocus'&&['balanced','essentials','stores','repair','watch'].includes(e.target.value))musterPlanFocus=e.target.value;
 });
 $('rolesOverlay').addEventListener('click', e => {
   if(e.target.closest('[data-granary-assign]')){assignGranaryWoodCrews();return;}
@@ -435,7 +436,7 @@ $('defendTools').addEventListener('click', e => {
 $('raidRetreat').addEventListener('click', closeRaidDefense);
 $('raidInspect').addEventListener('click',()=>{
   if(state.mode!=='raid-result')return;
-  closeRaidDefense();openDefendMenu();state.inspectRaidDamage=true;selectDefenseTab('overview');zoomT3=1.1;
+  closeRaidDefense();openDefendMenu();state.inspectRaidDamage=true;selectDefenseTab('overview');renderDefenseTools();zoomT3=1.1;
 });
 $('defendRaidReport').addEventListener('click',()=>{
   if(!state.lastRaidReceipt)return;

@@ -839,13 +839,13 @@ function findCampSiteNear(st){
   return best;
 }
 
-function findCampSite(requireWater = false, requireWood = false){
+function findCampSite(requireWater = false, requireWood = false, relaxed = false){
   let best = null, bestScore = -1;
   const consider=(x,y)=>{
     if (blocked(x,y)||!placementGroundSafe(x,y,.8)) return;
-    if (Math.hypot(x-CAMP.x, y-CAMP.y) < 13) return;
-    if (STATIONS.some(s => Math.hypot(x-s.x, y-s.y) < 9)) return;
-    if ((state.campSites||[]).some(c => Math.hypot(x-c.x, y-c.y) < 10)) return;
+    if (Math.hypot(x-CAMP.x, y-CAMP.y) < (relaxed?9:13)) return;
+    if (STATIONS.some((s,i) => (!relaxed||state.visited.has(i)||s===currentStation())&&Math.hypot(x-s.x,y-s.y)<(relaxed?5:9))) return;
+    if ((state.campSites||[]).some(c => Math.hypot(x-c.x, y-c.y) < (relaxed?5:10))) return;
     if (requireWater && !waterNearCamp({x,y})) return;
     if (requireWood && !woodNodes.some(n => n.wood>0 && Math.hypot(n.x-x,n.y-y)<=18)) return;
     // Open sand scores best; a nearby water source is a small bonus.
@@ -863,7 +863,7 @@ function findCampSite(requireWater = false, requireWood = false){
   // Random sampling can miss a narrow wooded shore. Search actual grid
   // locations as a fallback, respecting every original safety constraint.
   if(!best&&(requireWater||requireWood)){
-    for(let x=5;x<N-5;x+=2)for(let y=5;y<N-5;y+=2)consider(x,y);
+    for(let x=5;x<N-5;x+=(relaxed?1:2))for(let y=5;y<N-5;y+=(relaxed?1:2))consider(x,y);
   }
   return best;
 }

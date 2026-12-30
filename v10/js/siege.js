@@ -127,6 +127,18 @@ let battleFrames=[],battleIds=new WeakMap(),nextBattleId=1,replay=null;
 #siegeOverlay .sg-orders-header,#siegeOverlay .sg-actions{flex:none}
 #siegeOverlay .sg-actions:empty{display:none}
 #siegeOverlay .sg-actions{display:flex;flex-wrap:wrap;gap:6px;padding:9px 0;background:#1d130c;border-top:1px solid #785a31}
+/* Deployment has one primary action. Keep it in the fixed footer, with a
+   strongly contrasted horn and full-width touch target. */
+#siegeOverlay .sg-deploy-actions{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;padding:10px 0 2px}
+#siegeOverlay .sg-deploy-actions button.sg-horn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:58px;padding:9px 12px;border:2px solid #ffdf91;border-radius:10px;background:linear-gradient(#ffe29a,#dfac42);color:#261708;font:700 calc(17px * var(--manna-text-scale,1))/1.2 Cinzel,Georgia,serif;text-align:center;white-space:normal;overflow-wrap:anywhere;box-shadow:0 3px 12px #e8b84a35}
+#siegeOverlay .sg-horn svg{width:32px;height:32px;flex:none}
+#siegeOverlay .sg-horn span{min-width:0}
+#siegeOverlay .sg-deploy-actions button.sg-horn:hover:not(:disabled){background:linear-gradient(#fff0bb,#efbf59);border-color:#fff0bb;box-shadow:0 3px 14px #e8b84a66}
+#siegeOverlay .sg-deploy-actions button.sg-horn:disabled{background:linear-gradient(#68532d,#49371e);border-color:#8f7340;color:#e0c797;box-shadow:none;opacity:.65;cursor:not-allowed}
+#siegeOverlay .sg-deploy-actions button[data-a="retreat"]{justify-self:center;min-height:44px;width:100%;max-width:100%;background:#21160e;border-color:#785a31;overflow-wrap:anywhere}
+@media(max-width:740px){#siegeOverlay .sg-deploy-actions button.sg-horn{min-height:48px;padding:6px 9px;font-size:calc(15px * var(--manna-text-scale,1))}#siegeOverlay .sg-horn svg{width:26px;height:26px}}
+@media(max-height:500px) and (orientation:landscape){#siegeOverlay .sg-deploy-actions{grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:6px;padding:5px 0 0}#siegeOverlay .sg-deploy-actions button.sg-horn{min-height:48px;padding:5px 8px;font-size:calc(14px * var(--manna-text-scale,1));gap:5px}#siegeOverlay .sg-horn svg{width:25px;height:25px}#siegeOverlay .sg-deploy-actions button[data-a="retreat"]{min-height:44px;padding:4px 7px}}
+
 #siegeOverlay.panel-closed #pn{display:none}
 #siegeOverlay.panel-closed #sgStage{inset:0}
 #siegeOverlay.panel-closed #sgTopTools{right:12px}
@@ -413,14 +425,16 @@ let shake=0,slow=1,slowT=0,gt=0,focus=null,userMoved=0;
 function focusOn(x,z,d=2.6){if(G.cine&&!userMoved)focus={x,z,until:clk.elapsedTime+d}}
 function cam(){yaw+=(yawT-yaw)*.14;if(focus&&clk.elapsedTime<focus.until&&!userMoved){tgt.x+=(focus.x-tgt.x)*.05;tgt.z+=(focus.z-tgt.z)*.05}
  const d=Math.max(44,N*1.6),el=.6155,sx=(Math.random()-.5)*shake,sz=(Math.random()-.5)*shake;shake*=.88;CAM.position.set(tgt.x+sx+Math.cos(yaw)*Math.cos(el)*d,Math.sin(el)*d,tgt.z+sz+Math.sin(yaw)*Math.cos(el)*d);CAM.lookAt(tgt.x+sx,0,tgt.z+sz)}
-const hemiL=new THREE.HemisphereLight(0xfff1dc,0x957757,.67);SC.add(hemiL);const sun=new THREE.DirectionalLight(0xffe9c9,.88);sun.position.set(18,16,8);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-.0006;sun.shadow.normalBias=.05;Object.assign(sun.shadow.camera,{left:-24,right:24,top:24,bottom:-24,near:1,far:90});SC.add(sun);SC.add(sun.target);const moonL=new THREE.DirectionalLight(0x8fa8ff,0);moonL.position.set(-14,20,-10);SC.add(moonL);
+const hemiL=new THREE.HemisphereLight(0xfff1dc,0x957757,.67);SC.add(hemiL);const sun=new THREE.DirectionalLight(0xffe9c9,.88);sun.position.set(18,16,8);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-.0006;sun.shadow.normalBias=.05;Object.assign(sun.shadow.camera,{left:-24,right:24,top:24,bottom:-24,near:1,far:90});SC.add(sun);SC.add(sun.target);const moonL=new THREE.DirectionalLight(0xadc6ff,0);moonL.position.set(-14,20,-10);SC.add(moonL);
+// A gentle cool bounce keeps shaded models readable without flattening the night palette.
+const moonFill=new THREE.DirectionalLight(0x9eb7e7,0);moonFill.position.set(19,10,14);SC.add(moonFill);
 /* Time of day: the same Desert Outpost sky keyframes the camp scene uses,
    anchored to the game clock hour the battle opened at (opts.hour), so the
    fight starts under the same light the player just left. */
 const TOD=[[5,0xf4c49a,0xffd9b8,0x8a6a50,0xffb070,.5,.5],[6.5,0xf3dcae,0xfff0d6,0xb08a5a,0xffe2b0,.9,.75],[12.5,0xecd9a8,0xfff0d6,0xb08a5a,0xffe0a8,.82,.55],[17,0xf0d7a4,0xfff0d6,0xb08a5a,0xffd9a0,.9,.75],[18.75,0xe8a070,0xffb890,0x6a5060,0xff9a55,.6,.5],[20.5,0x1a2342,0x3a4a7a,0x1a1a2a,0x8fa8ff,0,.3],[28.5,0x1a2342,0x3a4a7a,0x1a1a2a,0x8fa8ff,0,.3],[29.4,0x5a4a70,0x7a6a98,0x2a2030,0xffb070,0,.38],[29.99,0xf4c49a,0xffd9b8,0x8a6a50,0xffb070,.5,.5]];
 let todSun=.95;const _t1=new THREE.Color(),_t2=new THREE.Color();
 function applyTod(){
-  const h0=(opts&&opts.hour)||12.5,h=h0<5?h0+24:h0;
+  const h0=Number.isFinite(opts?.hour)?opts.hour:12.5,h=h0<5?h0+24:h0;
   let i=0;while(i<TOD.length-2&&h>=TOD[i+1][0])i++;
   const a=TOD[i],b=TOD[i+1],u=Math.max(0,Math.min(1,(h-a[0])/Math.max(.001,b[0]-a[0])));
   const mix=k=>_t1.set(a[k]).lerp(_t2.set(b[k]),u);
@@ -432,7 +446,11 @@ function applyTod(){
   const ang=Math.max(0,Math.min(1,(h-5.5)/14))*PI;
   sun.position.set(tgt.x+Math.cos(ang)*22,4+Math.sin(ang)*15,tgt.z+9);
   sun.target.position.set(tgt.x,0,tgt.z);sun.target.updateMatrixWorld();
-  moonL.intensity=.34*(h>=20.5?Math.min(1,(h-20.5)/1.5):h<5?Math.min(1,(5-h)/1.5):0);
+  const night=Math.max(0,Math.min(1,(h-18.5)/2,(30-h)/1.5));
+  // Blend after twilight keyframes; the day scene retains its original lighting.
+  hemiL.color.lerp(_t1.set(0x8fa9df),night);hemiL.groundColor.lerp(_t2.set(0x58566f),night);
+  hemiL.intensity+=(.54-hemiL.intensity)*night;
+  moonL.intensity=.65*night;moonFill.intensity=.18*night;
   fogS.color.copy(mix(1));
 }
 const mats={},M=c=>mats[c]||(mats[c]=new THREE.MeshStandardMaterial({color:c,roughness:.9,flatShading:true}));
@@ -940,8 +958,8 @@ function renderBattleOrders(panel,s){
     <small id="sgUnitHint">${selected ? t(selected.i) : blocked ? t('No squads available to deploy.') : t('Select a gold entry tile after choosing a unit.')}</small>
     ${orders}
     </div>
-    <div class="sg-actions">${!s.go
-      ? `<button class="go" data-a="launch" ${defending||deployed ? '' : 'disabled'}>${t('Sound the horn')}</button><button data-a="retreat">${t('Return to camp')}</button>`
+    <div class="sg-actions${!s.go?' sg-deploy-actions':''}">${!s.go
+      ? `<button class="go sg-horn" type="button" data-a="launch" ${defending||deployed ? '' : 'disabled'}><svg viewBox="0 0 32 32" aria-hidden="true" fill="none"><path d="M5 20c5 1 10-1 14-6 2.5-3 3.7-6 3.8-9l5.7 2.4c-1 6-3.9 10.9-8.3 14.2C15.6 25 9 25.5 4 23z" fill="currentColor" opacity=".85"/><path d="m22.6 5 5.9 2.4M4 19.5l-1 4.3M24.5 16.1l4.4.5M26 12l3.1-1.2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M7 21.5c6.2-.2 10.9-3 14.1-7.2" stroke="#ffe7a3" stroke-width="1.2" stroke-linecap="round"/></svg><span>${t('Sound the horn')}</span></button><button data-a="retreat">${t('Return to camp')}</button>`
       : `<button class="sg-live-control" data-a="pause">${s.paused ? t('Resume') : t('Pause')}</button><button class="sg-live-control" data-a="speed">${t('Speed ×{n}', { n: G.spd })}</button>${s.mode === 'attack' ? `<button data-a="retreat">${t('Retreat')}</button>` : ''}`}</div>`;
   panel.querySelector(".sg-orders-body").scrollTop = scroll;
   if (focus) panel.querySelector(`[data-t="${focus}"],[data-a="${focus}"]`)?.focus({preventScroll:true});

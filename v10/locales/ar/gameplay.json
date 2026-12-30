@@ -270,5 +270,14 @@
   "Camp clans repaired {n} sites.": "أصلحت عشائر المحلّة {n} مواقع.",
   "Repair prioritised. Assign Camp clans at muster; repairs finish at dusk.": "أُعطيت الأولوية للإصلاح. كلّف عشائر بخدمة المحلّة عند الحشد؛ تكتمل الإصلاحات عند الغروب.",
   "Reserve this ruined site for Camp repairs.": "اترك هذا الموقع المدمّر لإصلاحات المحلّة.",
-  "Prioritise repair": "إعطاء الأولوية للإصلاح"
+  "Prioritise repair": "إعطاء الأولوية للإصلاح",
+  "Camp clock paused": "ساعة المخيم متوقفة",
+  "Raid details": "تفاصيل الغارة",
+  "Call Watch clans": "استدعاء عشائر الحراسة",
+  "Use assigned Watch": "استخدام الحرس المعيّن",
+  "No extra clans": "دون عشائر إضافية",
+  "Pay tribute": "دفع الجزية",
+  "Unchanged values": "القيم التي لم تتغير",
+  "No recorded changes": "لم تُسجّل أي تغييرات",
+  "Not yet recovered": "لم تُسترد بعد"
 }

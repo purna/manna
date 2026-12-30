@@ -313,6 +313,7 @@
       </div>
       <section id="defendOverview" role="tabpanel" aria-labelledby="defendTabOverview" hidden>
         <div id="defendQuickStats" class="defend-quick-stats" aria-live="polite"></div>
+        <div id="defendDamageSummary" class="defend-damage-summary" aria-live="polite" hidden></div>
         <details class="defend-extra"><summary data-i18n="Protection details">Protection details</summary><p id="defendSummary"></p><p id="defendInstruction" class="defend-placement" data-i18n="Place a defense on suitable ground anywhere in the playable wilderness. Click an existing defense to inspect its detection radius, upgrade or repair it.">Place a defense on suitable ground anywhere in the playable wilderness. Click an existing defense to inspect its detection radius, upgrade or repair it.</p></details>
         <button type="button" class="ghost" id="defendRaidReport" hidden data-i18n="Raid report">Raid report</button>
 
@@ -332,13 +333,18 @@
     <div class="kicker" id="raidKicker" data-i18n="Night raid">Night raid</div>
     <h2 class="raid-title"><span class="raid-metric-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m12 2 8 3v6.5c0 5-3.5 8.3-8 10.5-4.5-2.2-8-5.5-8-10.5V5z" fill="#e8b84a" opacity=".35"/><path d="m12 2 8 3v6.5c0 5-3.5 8.3-8 10.5-4.5-2.2-8-5.5-8-10.5V5zM8 12l3 3 5-6" fill="none" stroke="#f2cc6b" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span id="raidHeading" data-i18n="Defend the camp">Defend the camp</span></h2>
     <div class="panel-body">
-      <div class="raid-label"><span class="raid-metric-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><g fill="#e8b84a" opacity=".35"><circle cx="6" cy="6" r="3"/><circle cx="18" cy="6" r="3"/><path d="M1 18v-3c0-3 2-5 5-5s5 2 5 5v3zm12 0v-3c0-3 2-5 5-5s5 2 5 5v3z"/></g><circle cx="12" cy="8" r="3.2" fill="#f2cc6b"/><path d="M6 21v-4c0-3.2 2.7-5.5 6-5.5s6 2.3 6 5.5v4z" fill="#f2cc6b"/></svg></span><span data-i18n="Choose a tribe to defend">Choose a tribe to defend</span></div>
-      <div id="raidCards" class="raid-cards"></div>
-      <div id="raidSpecials" class="raid-specials"></div>
       <p id="raidIntro" class="raid-intro"></p>
-      <div id="raidScout" class="raid-scout"></div>
-      <p id="raidHint" class="raid-hint"></p>
-      <div id="raidLog" class="raid-log"></div>
+      <div id="raidChoices" class="raid-choices">
+        <div id="raidCards" class="raid-cards"></div>
+        <div id="raidSpecials" class="raid-specials"></div>
+      </div>
+      <details id="raidMore" class="raid-more">
+        <summary data-i18n="Raid details">Raid details</summary>
+        <p id="raidBriefDetail" class="raid-intro"></p>
+        <div id="raidScout" class="raid-scout"></div>
+        <p id="raidHint" class="raid-hint"></p>
+        <div id="raidLog" class="raid-log"></div>
+      </details>
     </div>
     <footer class="panel-footer">
       <button class="ghost" id="raidInspect" type="button" hidden data-i18n="Inspect camp damage">Inspect camp damage</button>
@@ -442,14 +448,7 @@
           <summary><span data-i18n="Map legend">Map legend</span></summary>
           <aside id="mapLegend" aria-label="Map legend" data-i18n-aria="Map legend" tabindex="0" hidden>
             <ul id="mapLegendMarkers">
-              <li><i style="background:#53416f"></i><span data-i18n="Moses">Moses</span></li>
-              <li><i style="background:#e8b84a"></i><span data-i18n="Pillar">Pillar</span></li>
-              <li><i style="background:#86591f"></i><span data-i18n="Camp">Camp</span></li>
-              <li><i style="background:#28694e"></i><span data-i18n="Visited">Visited</span></li>
-              <li><i style="background:#e8b84a"></i><span data-i18n="Pillar leads">Pillar leads</span></li>
               <li title="Select a foe camp on the map to seek counsel" data-i18n-title="Select a foe camp on the map to seek counsel"><i style="background:#a13a2d"></i><span data-i18n="Foe camp">Foe camp</span></li>
-            </ul>
-            <ul id="mapLegendWarMarkers">
               <li><i style="background:#a13a2d;border-radius:2px"></i><span data-i18n="Foe city">Foe city</span></li>
               <li><i style="background:#356d8a;border-radius:2px"></i><span data-i18n="Passage">Passage</span></li>
             </ul>
@@ -460,10 +459,9 @@
               <li><i style="background:#f5e8cc;border:1px solid #93764f"></i><span data-i18n="In the story">In the story</span></li>
               <li><i style="background:#e1cda7;border:1px solid #93764f"></i><span data-i18n="Itinerary only">Itinerary only</span></li>
             </ul>
-            <ul id="mapTerrainLegend" hidden></ul>
-            <p id="mapScaleInfo" hidden></p>
           </aside>
         </details>
+        <p id="mapScaleInfo" class="map-scale-sr" hidden></p>
       </div>
       <div class="map-sidebar">
 
@@ -511,10 +509,10 @@
       <div id="reportSummary" class="report-summary"></div>
       <div id="reportAnnual" class="report-annual"></div>
       <div class="report-tabs" role="tablist" aria-label="Monthly report sections" data-i18n-aria="Monthly report sections">
-        <button class="report-tab" role="tab" id="reportTab-successes" aria-controls="reportPanel-successes" aria-selected="true" tabindex="0" data-report-tab="successes"><span data-i18n="Successes">Successes</span> <span class="tab-count" id="reportCount-successes">0</span></button>
-        <button class="report-tab tab-failures" role="tab" id="reportTab-failures" aria-controls="reportPanel-failures" aria-selected="false" tabindex="-1" data-report-tab="failures"><span data-i18n="Failures">Failures</span> <span class="tab-count" id="reportCount-failures">0</span></button>
-        <button class="report-tab" role="tab" id="reportTab-fixes" aria-controls="reportPanel-fixes" aria-selected="false" tabindex="-1" data-report-tab="fixes"><span data-i18n="Fix Next">Fix Next</span> <span class="tab-count" id="reportCount-fixes">0</span></button>
-        <button class="report-tab" role="tab" id="reportTab-discipline" aria-controls="reportPanel-discipline" aria-selected="false" tabindex="-1" data-report-tab="discipline"><span data-i18n="Discipline">Discipline</span> <span class="tab-count" id="reportCount-discipline">0</span></button>
+        <button class="report-tab" role="tab" id="reportTab-successes" aria-controls="reportPanel-successes" aria-selected="true" tabindex="0" data-report-tab="successes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 12 5 5L20 6" stroke="currentColor" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="Successes">Successes</span> <span class="tab-count" id="reportCount-successes">0</span></button>
+        <button class="report-tab tab-failures" role="tab" id="reportTab-failures" aria-controls="reportPanel-failures" aria-selected="false" tabindex="-1" data-report-tab="failures"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 10 18H2z" fill="currentColor" opacity=".2"/><path d="m12 3 10 18H2zM12 9v5m0 3h.01" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></svg><span data-i18n="Failures">Failures</span> <span class="tab-count" id="reportCount-failures">0</span></button>
+        <button class="report-tab" role="tab" id="reportTab-fixes" aria-controls="reportPanel-fixes" aria-selected="false" tabindex="-1" data-report-tab="fixes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7" stroke="currentColor" fill="none" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="Fix Next">Fix Next</span> <span class="tab-count" id="reportCount-fixes">0</span></button>
+        <button class="report-tab" role="tab" id="reportTab-discipline" aria-controls="reportPanel-discipline" aria-selected="false" tabindex="-1" data-report-tab="discipline"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v17M5 6h14M6 6l-4 8h8L6 6m12 0-4 8h8l-4-8M8 21h8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="Discipline">Discipline</span> <span class="tab-count" id="reportCount-discipline">0</span></button>
       </div>
       <div class="report-panels">
         <section class="report-panel active" role="tabpanel" id="reportPanel-successes" aria-labelledby="reportTab-successes" tabindex="0">
@@ -607,6 +605,7 @@
       <label class="camp-mobile-tribe"><span data-i18n="Tribe">Tribe</span><select id="campMobileTribe" aria-label="Tribe" data-i18n-aria="Tribe"></select></label>
       <section class="camp-main">
         <div id="campSummary" class="camp-summary"></div>
+        <div id="campMoveOverview" hidden></div>
         <div class="camp-overview-actions" aria-label="Assign the day's work" data-i18n-aria="Assign the day&#x27;s work">
           <button type="button" id="campOverviewWork"><b data-i18n="Assign work">Assign work</b><span data-i18n="Set each tribe's crews to manna, water, wood, stone, camp and watch">Set each tribe's crews to manna, water, wood, stone, camp and watch</span></button>
         </div>
@@ -679,6 +678,7 @@
       <button type="button" id="musterOverviewTab-stores" data-overview-tab="stores" role="tab" aria-selected="false" aria-controls="musterOverviewStores" tabindex="-1" data-i18n="Projected stores">Projected stores</button>
     </div>
     <div class="roles-body panel-body" data-muster-view="overview">
+      <section id="musterRelocation" class="muster-relocation" hidden></section>
       <section id="granaryWoodGuide" class="granary-wood-guide" aria-live="polite" hidden></section>
       <section id="musterLearningGuide" class="muster-learning-guide" hidden></section>
       <div class="muster-toolbar">

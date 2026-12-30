@@ -94,7 +94,8 @@ test('quick raid outcome preserves final real amounts and pauses until Return to
   assert.match($('raidScout').innerHTML,/Men lost<\/span><\/dt><dd>100/);
   assert.equal(state.lastRaidReceipt.soulsLost,100);
 
-  assert.equal(($('raidScout').innerHTML.match(/class="raid-outcome-group/g)||[]).length,4);
+  assert.match($('raidScout').innerHTML,/<details class="raid-zero-details">/);
+  assert.equal(($('raidScout').innerHTML.split('<details class="raid-zero-details">')[0].match(/class="raid-outcome-group/g)||[]).length,3);
   assert.equal(($('raidScout').innerHTML.match(/class="raid-outcome-metric/g)||[]).length,12);
   // A saved receipt reopened from Defend must display actual campaign damage
   // and losses, and must not settle them again.

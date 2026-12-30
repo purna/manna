@@ -1102,38 +1102,36 @@ function renderRaidDefense(){
   const reserve=musterPoolTotal('defend-raid'),garrison=campDefenseGarrison().total;
   const who = foe ? `<b>${t('{n} of {name}',{n:count,name:foeDisplayName(foe)})}</b> (${t(foe.scripture)})` : `<b>${t(count===1?'{n} raider':'{n} raiders', { n: count })}</b>`;
   $('raidIntro').innerHTML =
-    raidBriefHeading('clock',t('Camp clock paused — choose a defense before the raiders advance.')) +
-    `${t('{source} raised the alarm at about {n} metres from camp.',{source:raidAlarmSource(),n:Math.round((state.raidAlarm?.distance||0)*10)})} ` +
-    `${t(protection.companies===1?'{n} stationed clan protects this approach.':'{n} stationed clans protect this approach.',{n:protection.companies})} ` +
-    `${t(count===1?'{who} is approaching camp.':'{who} are approaching camp.', { who })} ` +
-    `${t('Choose stationed defenders, call available Watch clans, or negotiate tribute.')} ` +
-    `<span class="raid-brief-line ${prior.flocks||prior.manna||prior.silver?'raid-brief-loss':''}">${raidBriefIcon('loss')}<span>${t('Already carried away before the alarm: {f} flocks, {m} manna, {s} silver.',{f:prior.flocks,m:prior.manna,s:prior.silver})}</span></span>` +
-    `<span class="raid-brief-line">${raidBriefIcon('companies')}<span>${t('Mobile Watch clans available: {n}.',{n:Math.floor(reserve/100)})} ${t('Raiding squads expected: {n}.',{n:count*2})}</span></span>` +
-    (!reserve&&!garrison?`<span class="raid-brief-line raid-brief-loss">${raidBriefIcon('weak')}<strong>${t('No clans are ready. The camp may be overwhelmed.')}</strong></span>`:'') +
-    `${t('The camp may lose further supplies, buildings and lives during the defense.')}` +
-    (foe ? ` <br><span style="color:#a8916a">${t(foe.text)}</span>` : '');
+    '<span class="raid-summary-top">'+raidBriefHeading('clock',t('Camp clock paused'))+
+    '<span class="raid-summary-threat">'+t(count===1?'{who} is approaching camp.':'{who} are approaching camp.',{who})+'</span></span>'+
+    ((prior.flocks||prior.manna||prior.silver)?`<span class="raid-brief-line raid-brief-loss">${raidBriefIcon('loss')}<span>${t('Already carried away before the alarm: {f} flocks, {m} manna, {s} silver.',{f:prior.flocks,m:prior.manna,s:prior.silver})}</span></span>`:'')+
+    (!reserve&&!garrison?`<span class="raid-brief-line raid-brief-loss">${raidBriefIcon('weak')}<strong>${t('No clans are ready. The camp may be overwhelmed.')}</strong></span>`:'');
+  $('raidBriefDetail').hidden=false;
+  $('raidBriefDetail').innerHTML =
+    `${t('{source} raised the alarm at about {n} metres from camp.',{source:raidAlarmSource(),n:Math.round((state.raidAlarm?.distance||0)*10)})} `+
+    `${t(protection.companies===1?'{n} stationed clan protects this approach.':'{n} stationed clans protect this approach.',{n:protection.companies})} `+
+    `${t('Mobile Watch clans available: {n}.',{n:Math.floor(reserve/100)})} ${t('Raiding squads expected: {n}.',{n:count*2})} `+
+    `${t('The camp may lose further supplies, buildings and lives during the defense.')}`+
+    (foe?` <br><span style="color:#a8916a">${t(foe.text)}</span>`:'');
+  $('raidChoices').hidden=false;
+  $('raidMore').classList.remove('raid-outcome-details');$('raidMore').open=false;
   $('raidRetreat').hidden=true;
   $('raidInspect').hidden=true;
   $('raidRetreat').classList.remove('primary');
   $('raidRetreat').classList.add('ghost');
-  if($('raidCards').previousElementSibling)$('raidCards').previousElementSibling.hidden=false;
-  $('raidSpecials').innerHTML =
-    `<button data-raid-action="watch">${raidBriefHeading('defend',t('Defend with the standing watch'))}<span>${t('Play the defense with no additional clans')}</span></button>` +
-    `<button data-raid-action="tribute" ${state.silver >= 6 ? '' : 'disabled'}>${raidBriefHeading('silver',t('Tribute'))}<span>${t('6 silver')}</span></button>`;
 
-  // The tribal muster: one popup lists every tribe with the men it can
-  // send; the committed force is what holds the line.
+  $('raidSpecials').innerHTML =
+    `<button type="button" class="raid-choice ${reserve?'':'raid-choice-primary'}" data-raid-action="watch">${raidBriefHeading('defend',t('Use assigned Watch'))}<span class="raid-choice-detail">${t('No extra clans')}</span></button>` +
+    `<button type="button" class="raid-choice" data-raid-action="tribute" ${state.silver >= 6 ? '' : 'disabled'}>${raidBriefHeading('silver',t('Pay tribute'))}<span class="raid-choice-detail">${t('6 silver')}</span></button>`;
+
   const prevDraft = musterDraftFor('defend-raid');
   const musterOpt = reserve > 0 ? musteredDefenseOption({ byTribe: prevDraft }) : null;
   $('raidCards').innerHTML =
-    `<button class="raid-card muster-call" data-raid-muster="1" style="--tribe:#e8b84a" ` +
-      `title="${t('Choose how many clans each tribe sends to defend the camp')}" ${reserve?'':'disabled'}>` +
-      `<span class="raid-card-name raid-brief-heading">${raidBriefIcon('companies')}<span>${t('Clans from each tribe')}</span></span>` +
-      `<span class="raid-card-epithet">${t('Open the tribal muster — commit available Watch clans, then play the defense on the field')}</span>` +
-      `<span class="raid-card-stats"><span class="raid-card-chance">${t('{n} clans available',{n:Math.floor(reserve/100)})}</span>` +
-      `<span class="raid-card-cost">${musterOpt ? t('{m} manna · {w} water', { m: musterOpt.manna, w: musterOpt.water }) : t('no men to muster')}</span></span>` +
-      `<span class="raid-card-note">${t('The result depends on the actual fighting and supplies protected.')}</span>` +
-    `</button>`;
+    `<button type="button" class="raid-choice raid-choice-primary" data-raid-muster="1" ${reserve?'':'disabled'}>`+
+      raidBriefHeading('companies',t('Call Watch clans'))+
+      `<span class="raid-choice-detail">${t('{n} clans available',{n:Math.floor(reserve/100)})}</span>`+
+      `<span class="raid-choice-cost">${musterOpt?t('{m} manna · {w} water',{m:musterOpt.manna,w:musterOpt.water}):t('no men to muster')}</span>`+
+    '</button>';
   const cover = coverageSummary();
   const scout = $('raidScout');
   if (scout){
@@ -1242,28 +1240,45 @@ function raidOutcomeIcon(kind){
   return '<span class="raid-metric-icon" aria-hidden="true">'+art+'</span>';
 }
 function raidOutcomeHTML(result){
-  const group=(name,kind,tone,rows)=>'<section class="raid-outcome-group '+tone+'"><h3>'+raidOutcomeIcon(kind)+t(name)+'</h3><dl class="raid-outcome-values">'+rows.map(([label,value,icon])=>{
-    const n=Number(value||0),formatted=n.toLocaleString(typeof I18N!=='undefined'?I18N.locale:'en');
-    return '<div class="raid-outcome-metric '+(n===0?'zero':'changed')+'"><dt>'+raidOutcomeIcon(icon)+'<span>'+t(label)+'</span></dt><dd>'+formatted+'</dd></div>';
-  }).join('')+'</dl></section>';
-  return group('Supplies lost','flocks','loss',[
-    ['Manna lost',result.stolen,'manna'],['Silver stolen',result.silverLost,'silver'],['Flocks lost',result.flocksLost,'flocks']
-  ])+group('Recovered goods','silverGained','recovery',[
-    ['Manna recovered',result.recoveredManna,'manna'],['Silver recovered',result.recoveredSilver,'silverGained']
-  ])+(result.recoverable?group('Recoverable from the raider camp','flocks','recovery',[['Manna',result.recoverable.manna,'manna'],['Silver',result.recoverable.silver,'silver'],['Flocks',result.recoverable.flocks,'flocks']]):'')+group('Defence expenditure','defend','expense',[
-    ['Manna spent on defense',result.mannaSpent,'manna'],['Water spent on defense',result.waterSpent,'water'],['Wood spent on defense',result.woodSpent,'wood'],['Tribute paid in silver',result.tribute,'silver']
-  ])+group('Damage and casualties','wellbeing','damage',[
-    ['Moses’s health lost',result.healthLost,'wellbeing'],['Tents set alight',result.tentsLit,'fire'],['Men lost',result.soulsLost,'souls'],
-    // These are persisted campaign losses, not a second tactical report.
-    ...[
-      ['Tents destroyed',result.damage?.tents,'fire'],
-      ['Flock pens destroyed',result.damage?.pens,'flocks'],
-      ['Grain stores destroyed',result.damage?.stores,'manna'],
-      ['Defense posts destroyed',result.damage?.postsDestroyed,'defend'],
-      ['Defense posts damaged',result.damage?.postsDamaged,'defend'],
-      ['Structures damaged',result.damage?.buildingsDamaged,'fire']
-    ].filter(([,count])=>Number(count)>0)
-  ]);
+  const group=(name,kind,tone,rows,note='')=>'<section class="raid-outcome-group '+tone+'"><h3>'+raidOutcomeIcon(kind)+'<span>'+t(name)+'</span></h3>'+
+    (note?'<p class="raid-outcome-note">'+t(note)+'</p>':'')+'<dl class="raid-outcome-values">'+rows.map(([label,value,icon])=>{
+      const n=Number(value||0),formatted=n.toLocaleString(typeof I18N!=='undefined'?I18N.locale:'en');
+      return '<div class="raid-outcome-metric '+(n===0?'zero':'changed')+'"><dt>'+raidOutcomeIcon(icon)+'<span>'+t(label)+'</span></dt><dd>'+formatted+'</dd></div>';
+    }).join('')+'</dl></section>';
+  const groups=[
+    ['Supplies lost','flocks','loss',[
+      ['Manna lost',result.stolen,'manna'],['Silver stolen',result.silverLost,'silver'],['Flocks lost',result.flocksLost,'flocks']
+    ]],
+    ...(result.recoverable?[['Recoverable from the raider camp','flocks','recoverable',[
+      ['Manna',result.recoverable.manna,'manna'],['Silver',result.recoverable.silver,'silver'],['Flocks',result.recoverable.flocks,'flocks']
+    ],'Not yet recovered']]:[]),
+    ['Damage and casualties','wellbeing','damage',[
+      ['Moses’s health lost',result.healthLost,'wellbeing'],['Tents set alight',result.tentsLit,'fire'],['Men lost',result.soulsLost,'souls'],
+      // Persisted campaign losses, not another tactical report.
+      ...[
+        ['Tents destroyed',result.damage?.tents,'fire'],
+        ['Flock pens destroyed',result.damage?.pens,'flocks'],
+        ['Grain stores destroyed',result.damage?.stores,'manna'],
+        ['Defense posts destroyed',result.damage?.postsDestroyed,'defend'],
+        ['Defense posts damaged',result.damage?.postsDamaged,'defend'],
+        ['Structures damaged',result.damage?.buildingsDamaged,'fire']
+      ].filter(([,count])=>Number(count)>0)
+    ]],
+    ['Recovered goods','silverGained','recovery',[
+      ['Manna recovered',result.recoveredManna,'manna'],['Silver recovered',result.recoveredSilver,'silverGained']
+    ]],
+    ['Defence expenditure','defend','expense',[
+      ['Manna spent on defense',result.mannaSpent,'manna'],['Water spent on defense',result.waterSpent,'water'],['Wood spent on defense',result.woodSpent,'wood'],['Tribute paid in silver',result.tribute,'silver']
+    ]]
+  ];
+  const changed=[],unchanged=[];
+  for(const [name,kind,tone,rows,note] of groups){
+    const active=rows.filter(([,v])=>Number(v||0)!==0),zeros=rows.filter(([,v])=>Number(v||0)===0);
+    if(active.length)changed.push(group(name,kind,tone,active,note));
+    if(zeros.length)unchanged.push(group(name,kind,'neutral',zeros));
+  }
+  return (changed.join('')||'<p class="raid-no-changes">'+t('No recorded changes')+'</p>')+
+    (unchanged.length?'<details class="raid-zero-details"><summary>'+t('Unchanged values')+'</summary><div class="raid-zero-grid">'+unchanged.join('')+'</div></details>':'');
 }
 
 /* Quick choices still settle real resources immediately, but the campaign
@@ -1288,11 +1303,12 @@ function renderQuickRaidOutcome(result,review=false){
   state.mode='raid-result';
   $('raidHeading').dataset.i18n='Raid report';$('raidHeading').textContent=t('Raid report');
   $('raidIntro').innerHTML='<span class="raid-result-banner '+(result.tribute?'expense':result.success?'recovery':'loss')+'">'+
-    raidOutcomeIcon(result.tribute?'silver':'defend')+'<span><b>'+t(result.tribute?'Tribute paid':result.success?'Raid held':'The camp was breached')+'</b><span class="raid-result-subtitle">'+
+    (result.success||result.tribute?raidOutcomeIcon(result.tribute?'silver':'defend'):raidBriefIcon('weak'))+'<span><b>'+t(result.tribute?'Tribute paid':result.success?'Raid held':'The camp was breached')+'</b><span class="raid-result-subtitle">'+
     t('Defense: {name}',{name:t(result.label)})+' · '+t('Review the results before returning to camp.')+'</span></span></span>';
   $('raidSpecials').innerHTML='';
   $('raidCards').innerHTML='';
-  if($('raidCards').previousElementSibling)$('raidCards').previousElementSibling.hidden=true;
+  $('raidChoices').hidden=true;$('raidBriefDetail').hidden=true;
+  $('raidMore').classList.add('raid-outcome-details');$('raidMore').open=true;
   $('raidScout').classList.remove('raid-brief-grid');
   $('raidScout').classList.add('raid-outcome-grid');
   $('raidScout').innerHTML=raidOutcomeHTML(result);

@@ -194,5 +194,7 @@
   "Year {year} complete: {m} manna gathered · {w} water carried · {fed}/12 months fed · {defeated}/{raids} raiders defeated · {stolen} manna stolen · {flocks} flocks lost · {rebellions} tribal rebellions.": "Year {year} complete: {m} manna gathered · {w} water carried · {fed}/12 months fed · {defeated}/{raids} raiders defeated · {stolen} manna stolen · {flocks} flocks lost · {rebellions} tribal rebellions.",
   "The camp packed up and moved to fresh ground {n} times.[one]": "The camp packed up and moved to fresh ground once.",
   "Raiders attacked on {n} nights.[one]": "Raiders attacked on {n} night.",
-  "{n} tribal rebellions broke out.[one]": "{n} tribal rebellion broke out."
+  "{n} tribal rebellions broke out.[one]": "{n} tribal rebellion broke out.",
+  "Moses’ health": "Moses’ health",
+  "Moses’ stamina": "Moses’ stamina"
 }

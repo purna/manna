@@ -270,5 +270,14 @@
   "Camp clans repaired {n} sites.": "Los clanes del campamento repararon {n} lugares.",
   "Repair prioritised. Assign Camp clans at muster; repairs finish at dusk.": "Reparación prioritaria. Asigna clanes al campamento en la reunión; las reparaciones terminan al anochecer.",
   "Reserve this ruined site for Camp repairs.": "Reserva este lugar en ruinas para las reparaciones del campamento.",
-  "Prioritise repair": "Priorizar reparación"
+  "Prioritise repair": "Priorizar reparación",
+  "Camp clock paused": "Reloj del campamento en pausa",
+  "Raid details": "Detalles de la incursión",
+  "Call Watch clans": "Convocar clanes de guardia",
+  "Use assigned Watch": "Usar la guardia asignada",
+  "No extra clans": "Sin clanes adicionales",
+  "Pay tribute": "Pagar tributo",
+  "Unchanged values": "Valores sin cambios",
+  "No recorded changes": "No se registraron cambios",
+  "Not yet recovered": "Aún no recuperado"
 }

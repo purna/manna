@@ -530,8 +530,9 @@ function consumeCampFood(amount){
 
 // Only finite survival resources justify a resource-driven camp move.
 function campRelocationReason(supply = localCampSupply()){
-  if (!supply||campTravelPending()) return null;
+  if (!supply||campTravelPending()||state.lastCampMoveDay===state.day) return null;
   if (supply.water === 0) return 'water';
+  if (!mannaEnabled()&&supply.food===0) return 'food';
   // Wood is optional: do not uproot a well-stocked camp just because nearby
   // trees have been harvested. Stone is for construction, not survival.
   if (supply.wood === 0 && !(state.wood > 0)) return 'wood';
@@ -579,12 +580,13 @@ function musterNeeds(){
     id:'manna', label: sabbath ? t('Sabbath') : (sixth ? t('Sabbath table ×2') : t('Food')),
     text: foodShort > 0 ? (sixth?t('{n} manna short of the two-day supply',{n:foodShort}):foodSentence('{n} manna short of tonight’s table','{n} provisions short of tonight’s table', { n: foodShort }))
       : t('the table is set'),
-    note: travelling ? t('Travelling — no collection') : !mannaEnabled() ? t('Foraging needs {c} crews per ration, up to {n} rations today. More food means fewer crews for other duties.',{c:provisionsForageCrewCost(),n:provisionsForageLimit()})
+    note: travelling ? t('Travelling — no collection') : !mannaEnabled() ? t('Foraging needs {c} crews per ration, up to {n} rations today. More food means fewer crews for other duties.',{c:provisionsForageCrewCost(),n:provisionsForageLimit()})+(Number.isFinite(availableCampResource('food'))?' · '+t('Forage remaining here: {n} rations.',{n:availableCampResource('food')}):'')
       : sabbath ? (foodShort > 0 ? foodNote+' · ' : '')+t('no manna falls today')
       : (foodShort > 0 ? foodNote+' · ' : '')+t('Manna is renewed each gathering day; assign crews to collect it.'),
     crews: mannaCrews,
-    met: foodShort === 0,
-    urgent: foodShort > 0
+    met: foodShort === 0 && (mannaEnabled()||availableCampResource('food')!==0),
+    urgent: foodShort > 0,
+    relocate:!mannaEnabled()&&availableCampResource('food')===0
   });
   const waterTarget = dailyWaterNeed() - state.campWater;
   const source = availableCampResource('water');
@@ -716,6 +718,7 @@ function localCampSupply(){
     const near = n => Math.hypot(n.x-CAMP.x,n.y-CAMP.y) <= 18;
     state.campSupply = {
       water:waterNearCamp(CAMP) ? Math.max(24,dailyWaterNeed()*8) : 0,
+      food:18,
       wood:woodNodes.filter(near).reduce((sum,n)=>sum+Math.max(0,n.wood),0),
       stone:rockNodes.filter(near).reduce((sum,n)=>sum+Math.max(0,n.stone),0),
       prayed:false
@@ -729,6 +732,7 @@ function localCampSupply(){
       if (q.stone) state.campSupply.stone += q.stone*6;
     }
   }
+  if(!Number.isFinite(state.campSupply.food))state.campSupply.food=18;
   return state.campSupply;
 }
 /* The halt of the Numbers 33 march nearest the camp's tents, within r cells. */
@@ -747,7 +751,7 @@ function haltNearCamp(r = 12){
 }
 function availableCampResource(kind){
   const supply = localCampSupply();
-  return supply ? supply[kind] : Infinity;
+  return supply&&Number.isFinite(supply[kind]) ? supply[kind] : Infinity;
 }
 function mannaCrewHarvest(crews,snapshot=state){
   if (!mannaEnabled(snapshot)||campTravelDay(snapshot)) return 0;
@@ -760,7 +764,7 @@ function mannaCrewHarvest(crews,snapshot=state){
 // Scarce ordinary food is a gameplay abstraction, not manna. The same
 // per-day receipt bounds it across relocation, reload and revising plans.
 function provisionsForageLimit(snapshot=state){
-  return mannaEnabled(snapshot)||campTravelDay(snapshot)?0:snapshot.day<=3?5:4;
+  return mannaEnabled(snapshot)||campTravelDay(snapshot)?0:Math.min(snapshot.day<=3?5:4,availableCampResource("food"));
 }
 function provisionsForageCrewCost(snapshot=state){return snapshot.day<=3?3:5;}
 function foodCrewHarvest(crews,snapshot=state){

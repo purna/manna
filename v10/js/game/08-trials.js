@@ -247,9 +247,26 @@ function dismissMusterCaseVerdict(index){
 function clearMusterCaseVerdicts(){
   musterCaseVerdicts = [];
 }
+function campDisciplineIcon(kind){
+  const paths={
+    punish:'<path d="M12 3v17M5 6h14M6 6l-4 8h8L6 6m12 0-4 8h8l-4-8M8 21h8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>',
+    assign:'<path d="M5 4h14v16H5z" fill="currentColor" opacity=".2"/><path d="M8 9l2 2 5-5M8 15h8M8 18h8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>',
+    counsel:'<path d="M3 4h18v12h-8l-5 5v-5H3z" fill="currentColor" opacity=".22"/><path d="M3 4h18v12h-8l-5 5v-5H3zM7 9h10M7 12h6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>',
+    forgive:'<path d="M12 20 4 12a5 5 0 0 1 8-6 5 5 0 0 1 8 6z" fill="currentColor" opacity=".24"/><path d="M12 20 4 12a5 5 0 0 1 8-6 5 5 0 0 1 8 6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>',
+    faith:'<path d="M12 3c1 5 6 7 5 12a5 5 0 0 1-10 0c0-3 3-5 5-12z" fill="currentColor" opacity=".8"/>',
+    health:'<path d="M12 20 4 12a5 5 0 0 1 8-6 5 5 0 0 1 8 6z" fill="currentColor" opacity=".24"/><path d="M6 12h4l2-4 2 7 2-3h2" fill="none" stroke="currentColor" stroke-width="1.6"/>',
+    order:'<path d="m12 2 8 3v7c0 5-5 8-8 10-3-2-8-5-8-10V5z" fill="currentColor" opacity=".28"/><path d="m7 12 3 3 7-7" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/>',
+    stamina:'<path d="m13 2-9 12h7l-1 8 10-13h-7z" fill="currentColor" opacity=".75"/>'
+  };
+  return '<svg viewBox="0 0 24 24" aria-hidden="true">'+(paths[kind]||paths.order)+'</svg>';
+}
 function campDisciplineEffectsHTML(effects){
   if(!effects)return '';
-  return '<div class="trial-effects">'+Object.entries(effects).map(([key,delta])=>'<span class="'+(delta>0?'story-up':delta<0?'story-down':'')+'">'+t(key==='stamina'?'Energy':key==='faith'?'Faith':'Health')+' '+(delta>0?'+':'')+delta+'</span>').join('')+'</div>';
+  const labels={faith:'Faith',health:'Moses’ health',order:'Order',stamina:'Moses’ stamina'};
+  const rows=Object.keys(labels).filter(k=>Number.isFinite(effects[k])&&effects[k]!==0).map(k=>{
+    const delta=effects[k];return '<span class="'+(delta>0?'story-up':'story-down')+'">'+campDisciplineIcon(k)+escapeHtml(t(labels[k])+' '+(delta>0?'+':'')+delta)+'</span>';
+  });
+  return '<div class="trial-effects">'+(rows.join('')||'<span>'+t('No recorded changes')+'</span>')+'</div>';
 }
 /* The settled case as a verdict card: same face as the question, but the
    response buttons give way to what Moses decided. */
@@ -408,12 +425,12 @@ function renderReportOffenders(report){
       return `<div class="report-offender resolved">${head}<div class="report-result"><b>${t(o.result)}</b>${campDisciplineEffectsHTML(o.effects)}</div></div>`;
     }
     const second = o.trait === 'lazy'
-      ? `<button class="calm" data-offender="${o.index}" data-action="assign" title="${t('Assign to work')}">${t('Assign')}</button>`
-      : `<button class="calm" data-offender="${o.index}" data-action="counsel" title="${t('Counsel them; may reform')}">${t('Counsel')}</button>`;
+      ? `<button class="calm" data-offender="${o.index}" data-action="assign" title="${t('Assign to work')}">${campDisciplineIcon('assign')}<span>${t('Assign')}</span></button>`
+      : `<button class="calm" data-offender="${o.index}" data-action="counsel" title="${t('Counsel them; may reform')}">${campDisciplineIcon('counsel')}<span>${t('Counsel')}</span></button>`;
     return `<div class="report-offender">${head}<div class="report-offender-actions">` +
-      `<button class="danger" data-offender="${o.index}" data-action="punish" title="${t('Punish publicly: order rises, wellbeing falls')}">${t('Punish')}</button>` +
+      `<button class="danger" data-offender="${o.index}" data-action="punish" title="${t('Punish publicly: order rises, wellbeing falls')}">${campDisciplineIcon('punish')}<span>${t('Punish')}</span></button>` +
       second +
-      `<button class="mercy" data-offender="${o.index}" data-action="forgive" title="${t('Forgive: mercy, but the offence may return')}">${t('Forgive')}</button>` +
+      `<button class="mercy" data-offender="${o.index}" data-action="forgive" title="${t('Forgive: mercy, but the offence may return')}">${campDisciplineIcon('forgive')}<span>${t('Forgive')}</span></button>` +
       `</div></div>`;
   }).join('');
 }
@@ -469,7 +486,8 @@ function disciplineOffender(index, action, fromMuster = false){
   if (!o || o.resolved) return;
   if(!['punish','counsel','assign','forgive'].includes(action))return;
   const before={faith:state.faith,health:state.health,stamina:state.stamina};
-  let result = '';
+  const orderBefore=state.weekly?.tracks?.order;
+  let result = '',orderDelta=0;
   if (action === 'punish'){
     c.hoard = 0;
     c.trait = 'ordinary';
@@ -477,7 +495,7 @@ function disciplineOffender(index, action, fromMuster = false){
     state.faith = clamp(state.faith + 1.5, 0, 100);
     loseWellbeing('discipline',0.5);
     state.score += 5;
-    result = 'Punished — order restored.';
+    result = 'Punished — order restored.';orderDelta=1.5;
   } else if (action === 'counsel'){
     if(Number.isFinite(state.stamina))state.stamina=clamp(state.stamina-2,0,100);
     c.counselCd = 20;
@@ -486,10 +504,10 @@ function disciplineOffender(index, action, fromMuster = false){
       c.trait = 'faithful';
       state.faith = clamp(state.faith + 1.2, 0, 100);
       state.score += 3;
-      result = 'Counseled — they repented.';
+      result = 'Counseled — they repented.';orderDelta=2;
     } else {
       state.faith = clamp(state.faith - 0.5, 0, 100);
-      result = 'Counsel refused — they remain defiant.';
+      result = 'Counsel refused — they remain defiant.';orderDelta=-.5;
     }
   } else if (action === 'assign'){
     if(Number.isFinite(state.stamina))state.stamina=clamp(state.stamina-1,0,100);
@@ -500,13 +518,17 @@ function disciplineOffender(index, action, fromMuster = false){
     c.task = 'idle';
     c.t = 0;
     state.faith = clamp(state.faith + 0.3, 0, 100);
-    result = 'Assigned to work.';
+    result = 'Assigned to work.';orderDelta=1;
   } else if (action === 'forgive'){
     state.health = clamp(state.health + 0.5, 0, 100);
     state.faith = clamp(state.faith - 0.4, 0, 100);
-    result = 'Forgiven — mercy shown.';
+    result = 'Forgiven — mercy shown.';orderDelta=-.5;
   }
   const effects=Object.fromEntries(Object.keys(before).filter(k=>Number.isFinite(before[k])&&Number.isFinite(state[k])).map(k=>[k,Math.round((state[k]-before[k])*10)/10]));
+  if(Number.isFinite(orderBefore)){
+    state.weekly.tracks.order=clamp(orderBefore+orderDelta,0,100);
+    effects.order=Math.round((state.weekly.tracks.order-orderBefore)*10)/10;
+  }
   o.resolved = action;
   o.result = result;
   o.effects = effects;
@@ -531,7 +553,7 @@ function disciplineOffender(index, action, fromMuster = false){
 function showReport(report){
   state.lastReport = report;
   state.mode = 'report';
-  $('reportKicker').textContent = t('Year {y} · {month}', { y: report.year, month: MONTH_NAMES[report.month-1] });
+  $('reportKicker').textContent = t('Year {y} · {month}', { y: report.year, month: t('Month {m}',{m:report.month})+' · '+t(MONTH_NAMES[report.month-1]) });
   $('reportTitle').textContent = report.month === 12 ? t('Year {y} Complete', { y: report.year }) : t('Month {m} Report', { m: report.month });
   // Put full labels and values on separate, responsive cards rather than
   // compressed abbreviations in a single chip.
@@ -564,7 +586,7 @@ function showReport(report){
   $('reportCount-fixes').textContent = report.fixes.length;
   $('reportCount-discipline').textContent = report.offenders.length;
   selectReportTab('successes');
-  $('reportContinue').textContent = t('Continue to Year {y}, {m}', { y: report.nextYear, m: MONTH_NAMES[report.nextMonth-1] });
+  $('reportContinue').textContent = t('Continue to Year {y}, {m}', { y: report.nextYear, m: t('Month {m}',{m:report.nextMonth})+' ('+t(MONTH_NAMES[report.nextMonth-1])+')' });
   $('reportOverlay').classList.add('open');
   if (state.tutorialStep === 5) advanceTutorial();
 }
@@ -837,8 +859,10 @@ function resolveTribeDay(){
   for (const t of TRIBES){
     const row = state.tribeStats[t.name];
     if (!row) continue;
-    const lack = (state.lastFoodShort > 0 ? 1 : 0) + (state.lastWaterShort > 0 || state.campWater <= 0 ? 1 : 0);
-    row.health = clamp((row.health ?? 100) + (lack ? -1.5 * lack : state.campFed ? 0.8 : 0), 0, 100);
+    const lack = (state.lastFoodShort > 0 ? 1 : 0) + (state.lastWaterShort > 0 ? 1 : 0);
+    const severe=!state.trial&&lack===2&&state.manna<=0&&state.campWater<=0;
+    row.health = clamp((row.health ?? 100) + (lack ? -(severe?6:1.5) * lack : state.campFed ? 0.8 : 0), 0, 100);
+    if(severe&&row.health<50&&row.population>0)row.population=Math.max(0,row.population-Math.ceil(row.population*.01));
     const alloc = state.tribeRoles[t.name] || emptyTribeRoles()[t.name];
     const assigned = roleAllocationTotal(alloc);
     const hard = (alloc.manna || 0) + (alloc.water || 0) + (alloc.wood || 0) + (alloc.stone || 0);

@@ -97,6 +97,13 @@ const root=path.resolve(__dirname,'../../dist');
     await page.locator('#mapZoomIn').click();
     const local=await page.evaluate(()=>({z:localMapView.zoom,purpose:mapPurpose,region:mapRegion,scale:lastLocalViewport.A}));
     assert.ok(await page.locator('#mapLegendDisclosure').isVisible());
+    for(const [width,height] of [[1440,900],[390,844],[320,568]]){
+      await page.setViewportSize({width,height});await page.evaluate(()=>{$('mapLegendDisclosure').open=true;drawMap()});
+      const legend=await page.evaluate(()=>({keys:[...$('mapLegend').querySelectorAll('li:not([hidden]) [data-i18n]')].filter(e=>e.getBoundingClientRect().height>0).map(e=>e.dataset.i18n),terrain:!!$('mapTerrainLegend'),scaleInside:$('mapLegend').contains($('mapScaleInfo')),fit:$('mapLegend').scrollWidth<=$('mapLegend').clientWidth+3}));
+      assert.deepEqual(legend.keys,['Foe camp','Foe city','Passage']);
+      assert.ok(!legend.terrain&&!legend.scaleInside&&legend.fit,JSON.stringify({lang,width,height,legend}));
+      if(lang==='en'&&width===1440){await page.locator('#mapLegend').scrollIntoViewIfNeeded();await page.screenshot({path:'/tmp/manna-war-council-legend.png'});}
+    }
     assert.equal(local.purpose,'attack');assert.equal(local.region,'wilderness');assert.ok(local.z>1&&local.scale>0);
     await page.locator('#mapZoomReset').click();assert.equal(await page.evaluate(()=>localMapView.zoom),1);assert.equal(await page.evaluate(()=>mapPurpose),'attack');
     assert.ok(await page.locator('#mapZoomOut').isDisabled());

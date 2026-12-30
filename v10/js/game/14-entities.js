@@ -1057,7 +1057,12 @@ function skyAt(){
   sunL.position.set(tgt.x + Math.cos(ang)*22, 4 + Math.sin(ang)*15, tgt.z + 9);
   sunL.target.position.set(tgt.x, 0, tgt.z);
   sunL.target.updateMatrixWorld();
-  moonL.intensity = .34 * (h >= 20.5 ? clamp((h-20.5)/1.5, 0, 1) : h < 5 ? clamp((5-h)/1.5, 0, 1) : 0);
+  // Gentle dusk/dawn transitions preserve the original daylight keyframes.
+  // Moonlight stays readable through midnight; fires retain their warm glow.
+  const night=Math.max(0,Math.min(1,(h-18.5)/2,(30-h)/1.5));
+  hemi.color.lerp(_c1.set(0x8fa9df),night);hemi.groundColor.lerp(_c2.set(0x58566f),night);
+  hemi.intensity+=(.54-hemi.intensity)*night;
+  moonL.intensity=.65*night;moonFill.intensity=.18*night;
 }
 /* ---- flocks of sheep and goats (Desert Outpost §5.10) ---- */
 let animals = [];
@@ -1307,6 +1312,55 @@ function drawDefenseProtection(){
   g.restore();
 }
 /* Overlay labels projected from the 3D camera. */
+/* Single source for outstanding site markers and the inspection legend.
+   The modern repair ledger replaces a stale last-raid list after repairs. */
+function campDamageMarkers(){
+  const damage=state.lastRaidReceipt?.damage;
+  const pending=typeof campRepairMarkers==='function'?campRepairMarkers():[];
+  const historic=state.inspectRaidDamage&&damage?.camp?.x===CAMP.x&&damage.camp.y===CAMP.y&&(state.trial||typeof campRepairMarkers!=='function')?(damage.markers||[]):[];
+  return [...pending,...historic.filter(m=>!pending.some(p=>Math.abs(p.x-m.x)<.01&&Math.abs(p.y-m.y)<.01))];
+}
+/* Merge nearby projected sites. A small badge represents a cluster rather
+   than stacking many large, overlapping labels at the same screen position. */
+function clusterCampDamage(points,radius=38){
+  const groups=[];
+  for(const p of points){
+    let nearest=null,best=radius*radius;
+    for(const c of groups){
+      const d=(c.x-p.x)**2+(c.y-p.y)**2;
+      if(d<best){nearest=c;best=d;}
+    }
+    if(!nearest){nearest={x:p.x,y:p.y,count:0,destroyed:0,damaged:0,burning:0};groups.push(nearest);}
+    const n=nearest.count;nearest.x=(nearest.x*n+p.x)/(n+1);nearest.y=(nearest.y*n+p.y)/(n+1);nearest.count++;
+    if(p.kind==='destroyed')nearest.destroyed++;else if(p.kind==='burning')nearest.burning++;else nearest.damaged++;
+  }
+  return groups;
+}
+function drawCampDamageMarkers(){
+  // Do not clutter ordinary journeys with past damage; inspection is opt-in.
+  if(!state.inspectRaidDamage)return;
+  const markers=campDamageMarkers();
+  const points=[];
+  for(const m of markers){
+    const p=W2S(m.x,m.y);if(p.x<15||p.x>W-15||p.y<16||p.y>H-16||p.z<-1||p.z>1)continue;
+    points.push({x:p.x,y:p.y-6,kind:m.kind});
+  }
+  if(!points.length)return;
+  g.save();g.textAlign='center';g.textBaseline='middle';g.font='700 10px system-ui,sans-serif';
+  for(const c of clusterCampDamage(points)){
+    const mixed=Number(c.destroyed>0)+Number(c.damaged>0)+Number(c.burning>0)>1;
+    const color=c.destroyed?'#ff9b80':c.burning?'#ffad65':'#f2cc6b';
+    const symbol=c.destroyed?'×':c.burning?'!':'◆';
+    const text=c.count===1?symbol:symbol+' '+c.count;
+    const w=c.count===1?15:Math.ceil(g.measureText(text).width)+10,h=16,x=c.x-w/2,y=c.y-h/2;
+    g.globalAlpha=.94;
+    g.fillStyle='rgba(33,22,15,.86)';g.fillRect(x,y,w,h);
+    g.strokeStyle=color;g.lineWidth=1;g.strokeRect(x+.5,y+.5,w-1,h-1);
+    if(mixed){g.fillStyle='#f2cc6b';g.fillRect(x+w-3,y+2,2,h-4);}
+    g.fillStyle=color;g.fillText(text,c.x,c.y+.5);
+  }
+  g.restore();
+}
 function drawLabels(){
   const ts = performance.now()/1000;
   // The central site's name follows its chronological visual phase.
@@ -1384,22 +1438,8 @@ function drawLabels(){
     g.font = '700 9.5px Georgia, serif';
     g.fillText(t(foe.name).toUpperCase(), p.x, p.y-47);
   }
-  // Mark recorded damage at the actual affected sites while inspecting the camp.
-  const damage=state.lastRaidReceipt?.damage;
-  const pendingRepairs=typeof campRepairMarkers==='function'?campRepairMarkers():[];
-  const inspection=state.inspectRaidDamage&&damage?.camp?.x===CAMP.x&&damage.camp.y===CAMP.y&&(state.trial||typeof campRepairMarkers!=='function')?damage.markers:[];
-  const repairMarkers=[...pendingRepairs,...inspection.filter(m=>!pendingRepairs.some(p=>Math.abs(p.x-m.x)<.01&&Math.abs(p.y-m.y)<.01))];
-  if(repairMarkers.length){
-    for(const m of repairMarkers){
-      const p=W2S(m.x,m.y);if(p.x<0||p.x>W||p.y<0||p.y>H)continue;
-      const color=m.kind==='destroyed'?'#ff8a6a':'#f2cc6b';
-      g.strokeStyle=color;g.lineWidth=2;g.beginPath();g.ellipse(p.x,p.y,15,7,0,0,PI*2);g.stroke();
-      if(!state.inspectRaidDamage&&Math.hypot(m.x-state.player.x,m.y-state.player.y)>8)continue;
-      const text=t(m.kind==='destroyed'?'Destroyed':m.kind==='damaged'?'Damaged':'Tents set alight');
-      g.font='700 11px Georgia,serif';g.textAlign='center';const w=g.measureText(text).width+10;
-      g.fillStyle='rgba(25,13,8,.9)';g.fillRect(p.x-w/2,p.y-31,w,17);g.fillStyle=color;g.fillText(text,p.x,p.y-19);
-    }
-  }
+  // Compact, clustered marks only; no per-site circles or words.
+  drawCampDamageMarkers();
   // Raider markers: alert ring, exclamation, health bar.
   for (const r of raiders){
     const p = W2S(r.x, r.y);

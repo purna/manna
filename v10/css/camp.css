@@ -859,3 +859,94 @@
 #campWorkshop .camp-granary-buttons button:disabled{opacity:.55;color:#cbb894;background:#281b10;border-color:#e8b84a33}
 #campGranaryAssign[hidden],#campGranaryWoodStatus[hidden]{display:none!important}
 @media(max-width:500px){#campWorkshop .camp-granary-buttons{grid-template-columns:minmax(0,1fr)}}
+
+
+/* Night raid briefing: show the decision first, keep the full report one tap away. */
+#raidOverlay .raid-summary-top{display:flex;align-items:center;justify-content:space-between;gap:9px;flex-wrap:wrap;border:1px solid #d6a34d77;border-radius:9px;padding:8px 10px;background:#48361e55}
+#raidOverlay .raid-summary-top .raid-brief-heading{font:600 calc(12px * var(--manna-text-scale,1))/1.25 Cinzel,serif}
+#raidOverlay .raid-summary-threat{font-size:calc(14px * var(--manna-text-scale,1));color:#f5dfbb}
+#raidOverlay .raid-choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:12px 0 14px}
+#raidOverlay .raid-choices[hidden]{display:none}
+#raidOverlay .raid-choices #raidCards,#raidOverlay .raid-choices #raidSpecials{display:contents}
+#raidOverlay .raid-choices button.raid-choice{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:5px;width:100%;min-width:0;max-width:none;min-height:118px;padding:10px;border:1px solid #c89a50;border-radius:10px;background:linear-gradient(150deg,#48321d,#21150e);color:#f4d88d;cursor:pointer;white-space:normal;overflow-wrap:anywhere}
+#raidOverlay .raid-choice .raid-brief-heading{display:flex;flex-direction:column;gap:5px;font:700 calc(15px * var(--manna-text-scale,1))/1.25 Cinzel,serif;color:inherit;text-align:center}
+#raidOverlay .raid-choice .raid-metric-icon{width:34px;height:34px}
+#raidOverlay .raid-choice .raid-choice-detail{font-size:calc(13px * var(--manna-text-scale,1));line-height:1.2;color:#e4d0aa}
+#raidOverlay .raid-choice .raid-choice-cost{font-size:calc(11px * var(--manna-text-scale,1));color:#e4d0aa}
+#raidOverlay .raid-choices button.raid-choice-primary:not(:disabled){background:linear-gradient(#ffe9ac,#dfae42);border:1px solid #ffdf91;color:#291909;box-shadow:0 3px 11px #e8b84a33}
+#raidOverlay .raid-choice-primary:not(:disabled) .raid-choice-detail,#raidOverlay .raid-choice-primary:not(:disabled) .raid-choice-cost{color:#5b411c}
+#raidOverlay .raid-choice-primary:not(:disabled) svg{filter:brightness(.43) saturate(.85)}
+#raidOverlay .raid-choices button.raid-choice:hover:not(:disabled){border-color:#ffdc86;filter:brightness(1.14)}
+#raidOverlay .raid-choices button.raid-choice:disabled{opacity:.58;cursor:not-allowed}
+#raidOverlay .raid-more{border:1px solid #8c6b3d;border-radius:9px;background:#21160e;padding:0 10px;text-align:start}
+#raidOverlay .raid-more summary{min-height:44px;align-content:center;color:#f2cc6b;font-weight:700;cursor:pointer}
+#raidOverlay .raid-more .raid-intro{margin:8px 0}
+#raidOverlay .raid-more.raid-outcome-details{padding:0;border:0;background:transparent}
+#raidOverlay .raid-more.raid-outcome-details>summary,#raidOverlay #raidBriefDetail[hidden]{display:none}
+@media(max-width:620px){
+ #raidOverlay .raid-choices{grid-template-columns:minmax(0,1fr);gap:7px;margin:9px 0}
+ #raidOverlay .raid-choices button.raid-choice{min-height:68px;padding:8px 10px;gap:4px}
+ #raidOverlay .raid-choice .raid-brief-heading{flex-direction:row;font-size:calc(14px * var(--manna-text-scale,1))}
+ #raidOverlay .raid-choice .raid-metric-icon{width:26px;height:26px}
+ #raidOverlay .raid-choice .raid-choice-detail,#raidOverlay .raid-choice .raid-choice-cost{font-size:calc(12px * var(--manna-text-scale,1))}
+}
+
+
+/* Raid results emphasise changed values; unchanged values remain available
+   in one disclosure, and recoverable goods are not counted as returned. */
+#raidScout.raid-outcome-grid{align-items:stretch;gap:10px}
+#raidScout .raid-outcome-group{display:flex;flex-direction:column;gap:4px;padding:10px 12px;border-radius:10px}
+#raidScout .raid-outcome-group h3{font-size:calc(14px * var(--manna-text-scale,1));margin:0 0 5px;gap:8px}
+#raidScout .raid-outcome-group h3 .raid-metric-icon{width:34px;height:34px;padding:3px;border-radius:7px;background:#21170e}
+#raidScout .raid-outcome-metric{border:0;border-block-end:1px solid #bb97552a;border-radius:0;background:transparent;padding:7px 0;gap:8px}
+#raidScout .raid-outcome-metric:last-child{border-block-end:0}
+#raidScout .raid-outcome-metric dt{font-size:calc(14px * var(--manna-text-scale,1));gap:10px}
+#raidScout .raid-outcome-metric dt .raid-metric-icon{width:36px;height:36px;padding:3px;border:1px solid #9e773944;background:#120c0755;border-radius:8px}
+#raidScout .raid-outcome-metric dd{font-size:calc(23px * var(--manna-text-scale,1))}
+#raidScout .raid-outcome-group.loss .changed,#raidScout .raid-outcome-group.damage .changed,#raidScout .raid-outcome-group.recovery .changed,#raidScout .raid-outcome-group.expense .changed{background:transparent;border-block-end-color:#bb97552a}
+#raidScout .raid-outcome-group.loss,#raidScout .raid-outcome-group.damage{border-color:#bb716377}
+#raidScout .raid-outcome-group.recoverable,#raidScout .raid-outcome-group.expense{border-color:#cba85d88}
+#raidScout .raid-outcome-group.recoverable .changed dd{color:#f0cb7c}
+#raidScout .raid-outcome-note{font-size:calc(11px * var(--manna-text-scale,1));color:#d4bb8a;margin:0 0 2px}
+#raidScout .raid-zero-details,#raidScout .raid-no-changes{grid-column:1/-1;padding:0 10px;border:1px solid #8c6b3d;border-radius:9px;background:#21160e;text-align:start}
+#raidScout .raid-zero-details summary{min-height:44px;align-content:center;cursor:pointer;color:#d9c19a;font-weight:700}
+#raidScout .raid-zero-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding-bottom:10px}
+#raidScout .raid-zero-grid .raid-outcome-group{background:#1b130d}
+#raidScout .raid-no-changes{padding:10px 12px;color:#b9d18f;margin:0}
+.raid-result-banner .raid-metric-icon{width:48px;height:48px}
+@media(max-width:620px){#raidScout .raid-zero-grid{grid-template-columns:minmax(0,1fr)}#raidScout .raid-outcome-group{padding:9px 10px}#raidScout .raid-outcome-metric dt .raid-metric-icon{width:32px;height:32px}#raidScout .raid-outcome-metric dd{font-size:calc(21px * var(--manna-text-scale,1))}}
+
+/* At large text on very short screens the sheet is the sole scroller;
+   keep the report's return action visible rather than below the report. */
+@media(max-height:470px){
+ html:is([data-text-size="120"],[data-text-size="140"]) #raidOverlay .raid-sheet>.panel-footer{
+   position:sticky;bottom:0;z-index:2;background:linear-gradient(#291c11,#1d130c);padding:5px 0
+ }
+ html:is([data-text-size="120"],[data-text-size="140"]) #raidOverlay .raid-sheet>.panel-footer button{margin:0;min-height:44px;padding:7px 12px}
+}
+
+#raidOverlay .raid-result-banner .raid-metric-icon{width:48px;height:48px;flex:none}
+@media(max-width:620px){#raidOverlay .raid-result-banner .raid-metric-icon{width:40px;height:40px}}
+/* An unmatched final result card uses the whole row, not half the space. */
+@media(min-width:621px){
+ #raidScout.raid-outcome-grid>.raid-outcome-group:nth-child(odd):is(:last-child,:has(+ .raid-zero-details)){
+  grid-column:1/-1
+ }
+ #raidScout.raid-outcome-grid>.raid-outcome-group:nth-child(odd):is(:last-child,:has(+ .raid-zero-details))>.raid-outcome-values{
+  grid-template-columns:repeat(2,minmax(0,1fr));gap:0 15px
+ }
+}
+
+
+/* Matching icons and neutral gold controls instead of colour-only choices. */
+#reportOverlay .report-tab svg{width:20px;height:20px;flex:none}
+#reportOverlay .report-tab.tab-failures[aria-selected=true]{background:#5c4021;border-color:#e8b84a;box-shadow:inset 0 -3px #e8b84a}
+#reportOverlay .report-offender-actions button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:58px;border:1px solid #a17c45;background:linear-gradient(#3a291a,#24170f);color:#f6dfae}
+#reportOverlay .report-offender-actions button:hover:not(:disabled){background:#513719;border-color:#e8b84a}
+#reportOverlay .report-offender-actions button svg{width:24px;height:24px;color:#e8bc60;flex:none}
+.trial-effects>span{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-width:0;flex-wrap:wrap}
+.trial-effects>span svg{width:16px;height:16px;flex:none}
+#reportOverlay .trial-effects>span{padding:6px 8px}
+
+#reportOverlay .report-result .trial-effects{display:flex;flex-wrap:wrap;gap:5px}
+#reportOverlay .report-result .trial-effects>span{flex:1 1 100px}

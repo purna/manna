@@ -270,5 +270,14 @@
   "Camp clans repaired {n} sites.": "בתי האב של המחנה תיקנו {n} אתרים.",
   "Repair prioritised. Assign Camp clans at muster; repairs finish at dusk.": "התיקון קיבל עדיפות. הקצו בתי אב לעבודת המחנה במסדר; התיקונים יושלמו עם רדת הערב.",
   "Reserve this ruined site for Camp repairs.": "שמרו את האתר ההרוס לתיקוני המחנה.",
-  "Prioritise repair": "מתן עדיפות לתיקון"
+  "Prioritise repair": "מתן עדיפות לתיקון",
+  "Camp clock paused": "שעון המחנה מושהה",
+  "Raid details": "פרטי הפשיטה",
+  "Call Watch clans": "זימון בתי אב למשמר",
+  "Use assigned Watch": "שימוש במשמר שהוקצה",
+  "No extra clans": "ללא בתי אב נוספים",
+  "Pay tribute": "תשלום מס",
+  "Unchanged values": "ערכים ללא שינוי",
+  "No recorded changes": "לא נרשמו שינויים",
+  "Not yet recovered": "טרם הוחזרו"
 }

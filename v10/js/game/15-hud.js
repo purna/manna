@@ -194,19 +194,6 @@ function updateHud(force){
    from (js/location-map.json): sea, shallows, shore, desert, dunes, scrub,
    hills, mountains, oasis and plains, at a true scale — one tile is 25 m.
    No satellite plate: the map can no longer promise land the scene lacks. */
-let mapLegendKey = '';
-function buildMapLegend(){
-  const terrain = $('mapTerrainLegend');
-  const geography = mapRegion === 'wilderness';
-  const key = (geography ? `${mapRegion}:${!!GEO}` : mapRegion) + ':' + (typeof I18N !== 'undefined' ? I18N.locale : 'en');
-  if (key === mapLegendKey) return;
-  const entries = geography ? Object.entries(GEO?.legend || {}).map(([code,e]) => ({ ...e, color: CARTO_WASH[code] || e.color })) : [];
-  terrain.innerHTML = entries.map(entry =>
-    `<li title="${t(entry.note || '')}"><i style="background:${entry.color}"></i>${t(entry.name)}</li>`).join('');
-  terrain.hidden = !entries.length;
-  mapLegendKey = key;
-}
-
 /* The journey map is drawn as a raised relief chart. The location map's
    terrain codes become isometric cells at a regional scale — one cell is
    100 metres — with the sea lying low and hills and mountains standing
@@ -616,9 +603,7 @@ function renderMapNavigation(){
   $('mapLegendDisclosure').hidden=!showLegend;
   if(!showLegend)$('mapLegendDisclosure').open=false;
   $('mapLegend').hidden=!showLegend;
-  $('mapLegendMarkers').hidden = !local;
-  $('mapLegendWarMarkers').hidden = !local || mapPurpose !== 'attack';
-  $('mapLegendMarkers').querySelectorAll('li').forEach(li => { if (li.querySelector('[data-i18n="Foe camp"]')) li.hidden = mapPurpose !== 'attack'; else if (li.querySelector('[data-i18n="Pillar"], [data-i18n="Pillar leads"]')) li.hidden = true; });
+  $('mapLegendMarkers').hidden = !local || !attackMap;
   $('mapCanvas').setAttribute('aria-label',local?t('Wilderness relief map'):t('Journey route so far'));
   if(local)$('mapCanvas').setAttribute('aria-describedby','mapScaleInfo');
   else $('mapCanvas').removeAttribute('aria-describedby');
@@ -1212,7 +1197,6 @@ function drawMap(){
   const c = $('mapCanvas');
   const mg = c.getContext('2d');
   const fit = mapCanvasSize(c);
-  buildMapLegend();
   const scaleInfo=$('mapScaleInfo');if(scaleInfo)scaleInfo.hidden=true;
   mg.setTransform(1,0,0,1,0,0);
   if (mapRegion !== 'wilderness'){
@@ -1429,14 +1413,14 @@ function drawMap(){
   const scaleDistance=fmtDist(metres/25);
   const scaleLabel=t('{scale} · one cell = 100 m',{scale:scaleDistance});
   const area=t('the charted lands run {x} by {y}',{x:fmtDist(view.x1-view.x0),y:fmtDist(view.y1-view.y0)});
-  if(scaleInfo){scaleInfo.hidden=false;scaleInfo.textContent=t('Illustrative local game terrain')+' · '+scaleLabel+' · '+area;}
+  if(scaleInfo){scaleInfo.hidden=false;scaleInfo.textContent=scaleLabel+' · '+area;}
   mg.fillStyle = 'rgba(42,26,16,.8)';
   mg.fillRect(16, mh-20, barPx, 4);
   mg.fillStyle = 'rgba(42,26,16,.85)';
   mg.font = '10px Cinzel, Georgia, "Manna Hebrew", "Manna Arabic", serif'; mg.textAlign = 'left';
   const room=mw-98;
   // On narrow maps use a short scale and dimensions rather than letting the
-  // two captions collide; the full descriptive values remain in the legend.
+  // two captions collide; the full descriptive values remain available to screen readers.
   let leftLabel=scaleLabel,rightLabel=focus?'':area;
   if(mg.measureText(leftLabel).width+mg.measureText(rightLabel).width+12>room){
     leftLabel=scaleDistance;rightLabel=focus?'':fmtDist(view.x1-view.x0)+' × '+fmtDist(view.y1-view.y0);

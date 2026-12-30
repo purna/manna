@@ -59,7 +59,10 @@ const gB = sharedSceneResource(new THREE.BoxGeometry(1,1,1)), gP = sharedSceneRe
 const GR3 = new THREE.Group(), T3 = new THREE.Group(), FL3 = new THREE.Group(), RG3 = new THREE.Group();
 S3.add(GR3, T3, FL3, RG3);
 const hemi = new THREE.HemisphereLight(0xfff0d6, 0xb08a5a, .8); S3.add(hemi);
-const moonL = new THREE.DirectionalLight(0x8fa8ff, 0); moonL.position.set(-12,16,-8); S3.add(moonL);
+const moonL = new THREE.DirectionalLight(0xadc6ff, 0); moonL.position.set(-12,16,-8); S3.add(moonL);
+// Match the tactical night palette: cool overhead moonlight and a softer
+// opposite-side bounce, without adding costly shadow maps.
+const moonFill = new THREE.DirectionalLight(0x9eb7e7, 0); moonFill.position.set(19,10,14); S3.add(moonFill);
 const sunL = new THREE.DirectionalLight(0xffe2b0, .95); sunL.castShadow = true; sunL.shadow.mapSize.set(2048,2048);
 Object.assign(sunL.shadow.camera, { left:-26, right:26, top:26, bottom:-26, near:1, far:120 });
 S3.add(sunL); S3.add(sunL.target);

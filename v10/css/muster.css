@@ -793,7 +793,6 @@ html[dir="rtl"] #roleSummary [data-auto-muster="undo"] svg{transform:scaleX(-1)}
  .forecast-ledger .forecast-build{grid-template-columns:minmax(0,.64fr) minmax(0,.36fr)}
  .forecast-ledger .forecast-build-info{grid-column:1/-1}
 }
-#mapScaleInfo:not([hidden]){margin:8px 4px 2px;color:#d8c5a0;font-size:calc(12px * var(--manna-text-scale,1));line-height:1.4;text-align:start}
 /* One disclosure preserves the longer resource explanations without
    forcing every status row to repeat a separate details control. */
 .forecast-ledger .forecast-resource-manna .forecast-card-status small:first-child,.forecast-ledger .forecast-resource-water .forecast-card-status small:first-child{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
@@ -970,3 +969,16 @@ html[dir="rtl"] #roleSummary [data-auto-muster="undo"] svg{transform:scaleX(-1)}
 #roleNeeds .need-construction .need-note{margin-bottom:6px}
 @media(min-width:620px){#roleNeeds .need-chips.duty-needs-grid:not(.calm){grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:440px){#roleNeeds .duty-need-card .need-card-heading{gap:5px}#roleNeeds .duty-need-card .need-card-badge{margin-inline-start:auto}}
+
+
+/* One consistent move action, prioritised when the camp faces a shortage. */
+#musterRelocation[hidden],#campMoveOverview[hidden]{display:none}
+.camp-move-summary{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 8px;padding:8px 10px;border:1px solid #a8885066;border-radius:9px;background:#21170f;text-align:start}
+.camp-move-summary>div{flex:1 1 180px;min-width:0}.camp-move-summary b{font-family:Cinzel,serif;color:#f2cc6b;font-size:calc(14px * var(--manna-text-scale,1))}
+.camp-move-summary p{margin:4px 0 0;color:#e6d4af;font-size:calc(12px * var(--manna-text-scale,1));line-height:1.4}
+.camp-move-summary.warning{border-color:#e8b84a;background:#47351d}
+.camp-move-summary.critical{border-color:#e88f78;background:#48271c}
+.camp-move-summary.critical b{color:#ffc6b7}
+.camp-move-summary button{min-height:44px;margin:0;padding:8px 14px;white-space:normal}
+#musterRelocation .muster-move-confirm{margin-bottom:8px;padding:9px;border:1px solid #e8b84a88;border-radius:9px}
+@media(max-width:520px){.camp-move-summary button{width:100%}}

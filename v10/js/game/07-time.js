@@ -148,6 +148,10 @@ function duskMeal(){
     state.faith = clamp(state.faith - fLoss - wLoss, 0, 100);
     loseWellbeing('foodShort',foodShort*0.7);
     loseWellbeing('waterShort',waterShort*0.22);
+    if(!state.trial&&foodShort>0&&waterShort>0&&state.manna<=0&&state.campWater<=0){
+      loseWellbeing('waterShort',6);
+      say(t('The camp has no food or water. Staying without supplies will cost lives. Move camp or restore supplies.'));
+    }
     const bits = [];
     if (foodShort) bits.push(t('{n} households hungry',{n:foodShort}));
     if (waterShort) bits.push(t('the water is short'));

@@ -9,11 +9,13 @@ const root=path.resolve(__dirname,'../../dist');
   page.on('pageerror',e=>errors.push(String(e)));
   page.on('response',r=>{if(r.url().includes('/assets/locations/stations/')&&r.status()===200)requests.push(new URL(r.url()).pathname)});
   await page.addInitScript(()=>{window.requestAnimationFrame=()=>1;window.Audio=class{constructor(){this.paused=true;this.volume=0;this.readyState=1}play(){this.paused=false;return Promise.resolve()}pause(){this.paused=true}addEventListener(){}}});
+  let staleMarkup=false;
   await page.route('**/*',async route=>{
    const u=new URL(route.request().url());if(u.hostname!=='manna.test')return route.abort();
    const f=path.resolve(root,'.'+(u.pathname==='/'?'/game.html':u.pathname));
    if(!f.startsWith(root+path.sep)||!fs.existsSync(f)||!fs.statSync(f).isFile())return route.fulfill({status:404,body:''});
    let body=fs.readFileSync(f);
+   if(staleMarkup&&f.endsWith('game.html'))body=body.toString().replace(/<button[^>]*id="campGranaryAssign"[^>]*>[\s\S]*?<\/button>/,'');
    if(f.endsWith('three.min.js'))body=body.toString()+';THREE.WebGLRenderer=class{constructor(o){this.domElement=o?.canvas||document.createElement("canvas");this.shadowMap={};this.info={render:{},memory:{}};}setSize(){}setPixelRatio(){}render(){}};';
    const mime={'.js':'application/javascript','.html':'text/html','.css':'text/css','.json':'application/json','.svg':'image/svg+xml','.woff':'font/woff','.ttf':'font/ttf','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp','.mp3':'audio/mpeg'}[path.extname(f)]||'application/octet-stream';
    return route.fulfill({status:200,body,contentType:mime});
@@ -79,7 +81,28 @@ const root=path.resolve(__dirname,'../../dist');
    assert.ok(await page.locator('#musterOverviewNeeds').isVisible());
    assert.equal(await page.locator('[data-muster-need="wood"]').count(),0);
   }
+  // Reproduce the reported mixed-build failure: current script, older HTML
+  // without the new button. All subsequent overlay handlers must still bind.
+  staleMarkup=true;
+  await page.evaluate(()=>localStorage.clear());
+  await page.goto('http://manna.test/game.html?lang=en',{waitUntil:'domcontentloaded'});
+  await page.waitForFunction(()=>typeof groundMeshes!=='undefined'&&groundMeshes.length===9,{},{timeout:120000,polling:120});
+  assert.equal(await page.locator('#campGranaryAssign').count(),0);
+  await page.evaluate(async()=>{
+    await I18N.setLocale('en');document.querySelectorAll('.overlay.open').forEach(e=>e.classList.remove('open'));
+    state.started=true;state.mode='playing';state.day=1;state.story=MannaStory.hydrate(null,1);state.trial=null;state.raidAlarm=null;state.guidedCampaign=false;
+    state.visited=new Set(STATIONS.map((s,i)=>s.prologue?i:null).filter(i=>i!==null));
+    state.tribeRoles=emptyTribeRoles();state.campSupply={water:40,wood:20,stone:12,prayed:false};state.wood=0;state.roleDay=0;
+    openCamp();selectCampTab($('campBuildTab'));
+  });
+  await page.locator('#campRoles').click();
+  assert.equal(await page.evaluate(()=>state.mode),'roles');
+  await page.locator('#rolesConfirm').click();
+  assert.equal(await page.evaluate(()=>state.mode),'camp');
+  await page.locator('#campDefend').click();
+  assert.notEqual(await page.evaluate(()=>state.mode),'camp');
   assert.deepEqual(errors,[]);
+  console.log('PASS: mixed-build shell without optional button; later overlay handlers still work.');
   console.log('PASS: '+views+' localized card and targeted plan layouts; exact six idle crews, genuine harvest, no duplicate delivery, exhausted source feedback.');
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exit(1)});

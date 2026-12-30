@@ -9,7 +9,9 @@ const origin = 'https://purna.github.io';
 const request = (path, mode = 'same-origin') => ({ url: origin + '/manna/' + path, mode, method: 'GET' });
 const index = './index.html';
 
-function harness({ network = async () => { throw Error('offline'); } } = {}) {
+function harness({ network = async () => { throw Error('offline'); }, revision=null, shellRevision=revision } = {}) {
+  const activeSource=revision?source.replace(current,'manna-iso-'+revision):source;
+  const activeCache=revision?'manna-iso-'+revision:current;
   const handlers = new Map();
   const asset = request('js/iso-core.js').url;
   const missing = request('unavailable.html', 'navigate').url;
@@ -17,13 +19,13 @@ function harness({ network = async () => { throw Error('offline'); } } = {}) {
     ['holy-week-app-older', new Map([[asset, 'wrong asset'], [index, 'wrong index'], [missing, 'wrong page']])],
     ['unrelated-offline-cache', new Map()],
     ['manna-iso-old', new Map([[asset, 'old asset']])],
-    [current, new Map([[asset, 'current asset'], [index, 'current index']])],
+    [activeCache, new Map([[asset, 'current asset'], [index, 'current index']])],
   ]);
-  const lookups = [], installed=[];
+  const lookups = [], installed=[], installModes=[];
   let claimed = false;
   let skipped = false;
-  vm.runInNewContext(source, {
-    URL, location: { origin }, fetch: network,
+  vm.runInNewContext(activeSource, {
+    URL, Request: class { constructor(url,options){this.url=url;this.cache=options.cache;} }, location: { origin }, fetch: network,
     self: {
       registration:{scope:origin+"/manna/"},addEventListener: (name, handler) => handlers.set(name, handler),
       clients: { claim: async () => { claimed = true; } },
@@ -41,14 +43,18 @@ function harness({ network = async () => { throw Error('offline'); } } = {}) {
       open: async name => {
         if (!storage.has(name)) storage.set(name, new Map());
         return {
-          addAll: async entries=>installed.push(...entries),
+          addAll: async entries=>{
+            installed.push(...entries.map(e=>e.url));installModes.push(...entries.map(e=>e.cache));
+            if(revision)storage.get(name).set(index,{text:async()=>'<meta name="manna-build" content="'+shellRevision+'">'});
+          },
+          match: async key=>storage.get(name).get(key),
           put: async (key, value) => storage.get(name).set(key.url ?? key, value),
         };
       },
     },
   });
   return {
-    storage, lookups, installed,
+    storage, lookups, installed, installModes,
     get claimed() { return claimed; },
     get skipped() { return skipped; },
     async activate() {
@@ -128,4 +134,16 @@ test('first offline install has the map shell and explicit precache placeholder'
  const h=harness();await h.install();
  assert.ok(h.installed.includes('./index.html')&&h.installed.includes('./assets/maps/wilderness.svg'));
  assert.match(source,/const PRECACHE = \[\]/);
+});
+
+test('precache bypasses stale HTTP cache and verifies the expected game shell',async()=>{
+  const h=harness({revision:'abcdef123456'});await h.install();
+  assert.ok(h.installModes.length>0&&h.installModes.every(mode=>mode==='reload'));
+  assert.ok(h.storage.has('manna-iso-abcdef123456'));
+});
+test('a mismatched cached game shell prevents activation of the incomplete release',async()=>{
+  const h=harness({revision:'abcdef123456',shellRevision:'fedcba654321'});
+  await assert.rejects(h.install(),/different release/);
+  assert.ok(!h.storage.has('manna-iso-abcdef123456'));
+  assert.ok(h.storage.has('manna-iso-old')&&h.storage.has('holy-week-app-older'));
 });

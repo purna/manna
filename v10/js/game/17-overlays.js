@@ -185,7 +185,11 @@ $('campAllTribes').addEventListener('click', e => {
   $('campBuildTribe').focus();
 });
 $('campRoles').addEventListener('click', () => openDailyRoles(true));
-$('campGranaryAssign').addEventListener('click',openGranaryWoodAssignments);
+// A cached game shell can briefly predate this optional shortcut during an update.
+$('campGranaryAssign')?.addEventListener('click',()=> {
+  if(typeof openGranaryWoodAssignments==='function')openGranaryWoodAssignments();
+  else openDailyRoles(true);
+});
 $('campOverviewWork')?.addEventListener('click', () => openDailyRoles(true));
 $('campDefend').addEventListener('click', () => setStage('raid'));
 wireTablist($('musterOverviewTabs'), 'overviewTab', ['tribes','needs','stores'], (tab,focus) => selectMusterOverviewTab(tab,focus));

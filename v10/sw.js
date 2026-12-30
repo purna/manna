@@ -14,7 +14,24 @@ self.addEventListener('install', (event) => {
   // "waiting" state so the page can show the "Reload" banner. The page
   // sends SKIP_WAITING only when the player accepts, and a stray worker
   // that skipped waiting would make the banner a false positive.
-  event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll([...new Set([...SHELL,...PRECACHE])])));
+  event.waitUntil((async()=>{
+    const cache=await caches.open(CACHE);
+    // A newly installed worker must not reuse a stale HTTP-cached game shell.
+    // Fetch fresh copies and reject a shell from a different release before
+    // the player is offered that update. The active worker/save stay intact.
+    try{
+      await cache.addAll([...new Set([...SHELL,...PRECACHE])].map(url=>new Request(url,{cache:'reload'})));
+      const expected=CACHE.match(/^manna-iso-([a-f0-9]{12})$/)?.[1];
+      if(expected){
+        const shell=await cache.match(GAME_SHELL);
+        const actual=(await shell?.text())?.match(/<meta name="manna-build" content="([a-f0-9]+)">/i)?.[1];
+        if(actual!==expected)throw Error('Manna game shell belongs to a different release');
+      }
+    }catch(error){
+      await caches.delete(CACHE);
+      throw error;
+    }
+  })());
 });
 
 // Cache Storage is origin-wide, including other GitHub Pages projects.

@@ -20,5 +20,11 @@
   "Crew plan prepared for tomorrow.": "تم إعداد خطة الفرق ليوم غد.",
   "Crew plan prepared for today.": "تم إعداد خطة الفرق لهذا اليوم.",
   "Some essential supplies are still short. Review camp needs.": "لا تزال بعض المؤن الأساسية ناقصة. راجع احتياجات المخيم.",
-  "Review or adjust the plan before confirming.": "راجع الخطة أو عدّلها قبل التأكيد."
+  "Review or adjust the plan before confirming.": "راجع الخطة أو عدّلها قبل التأكيد.",
+  "Reorder resources. Food and water for the evening come first; extra collection follows this order. Camp and Watch crews stay in place.": "أعد ترتيب الموارد. الطعام والماء للمساء أولًا؛ ثم يتبع الجمع الإضافي هذا الترتيب. تبقى طواقم المخيم والحراسة في أماكنها.",
+  "Move {resource} up": "رفع {resource}",
+  "Move {resource} down": "خفض {resource}",
+  "Assign collection": "تعيين طواقم الجمع",
+  "Collection priority updated.": "تم تحديث أولوية الجمع.",
+  "Collection crews assigned in priority order. Camp and Watch unchanged.": "تم تعيين طواقم الجمع حسب الأولوية. لا تغيير في المخيم والحراسة."
 }

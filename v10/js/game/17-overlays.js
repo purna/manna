@@ -268,10 +268,9 @@ $('rolesOverlay').addEventListener('click', e => {
   if(reserve){sendReservedStoneToCamp(reserve.dataset.reserveStone);return;}
   const waterChoice = e.target.closest('[data-water-choice]');
   if (waterChoice){ resolveCampWaterChoice(waterChoice.dataset.waterChoice,waterChoice.dataset.waterResource); return; }
-  const priority = e.target.closest('[data-crew-priority]');
-  if (priority){ changeMusterPriority('select',priority.dataset.crewPriority); return; }
-  if (e.target.closest('[data-apply-crew-priority]')){ changeMusterPriority('apply'); return; }
-  if (e.target.closest('[data-cancel-crew-priority]')){ changeMusterPriority('cancel'); return; }
+  const priority=e.target.closest('[data-priority-move]');
+  if(priority&&!priority.disabled){changeCollectionPriority(priority.closest('[data-priority-resource]').dataset.priorityResource,priority.dataset.priorityMove);return;}
+  if(e.target.closest('[data-assign-collection]')){assignCollectionPriority();return;}
   const storesView = e.target.closest('[data-stores-view]');
   if (storesView){ selectMusterStoresView(storesView.dataset.storesView); return; }
   const historyRange = e.target.closest('[data-history-range]');
@@ -524,3 +523,16 @@ $('mClose').addEventListener('click', closeMarket);
 const raidCampChip = $('rRaidCamp');
 if (raidCampChip) raidCampChip.addEventListener('click', () => openRaiderCampRaid());
 
+
+
+let draggedCollectionPriority=null;
+$('rolesOverlay').addEventListener('dragstart',e=>{
+  const row=e.target.closest('[data-priority-resource]');if(!row)return;
+  draggedCollectionPriority=row.dataset.priorityResource;e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',draggedCollectionPriority);
+});
+$('rolesOverlay').addEventListener('dragover',e=>{if(draggedCollectionPriority&&e.target.closest('[data-priority-resource]')){e.preventDefault();e.dataTransfer.dropEffect='move';}});
+$('rolesOverlay').addEventListener('drop',e=>{
+  const row=e.target.closest('[data-priority-resource]');if(!row||!draggedCollectionPriority)return;
+  e.preventDefault();const dragged=draggedCollectionPriority;draggedCollectionPriority=null;changeCollectionPriority(dragged,row.dataset.priorityResource);
+});
+$('rolesOverlay').addEventListener('dragend',()=>{draggedCollectionPriority=null;});

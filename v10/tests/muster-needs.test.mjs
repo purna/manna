@@ -112,7 +112,7 @@ test('the tribal harvest splits pooled food, water and wool without creating or 
 });
 
 test('manna forecast shows the real day-one target and exact remaining crew count', () => {
-  const context = createContext({mannaEnabled:()=>true,sabbathMannaEnabled:()=>true,foodLabel:()=>"Manna",foodSentence:(text,other,vars)=>Object.entries(vars||{}).reduce((out,[k,v])=>out.replaceAll("{"+k+"}",v),text),window:{},t:(s,v={})=>s.replace(/\{(\w+)\}/g,(_,k)=>v[k]??''),state:{day:1,manna:0,campWater:34,wood:6,stone:6,harvestMod:1}});
+  const context = createContext({mannaEnabled:()=>true,sabbathMannaEnabled:()=>true,foodLabel:()=>"Manna",foodSentence:(text,other,vars)=>Object.entries(vars||{}).reduce((out,[k,v])=>out.replaceAll("{"+k+"}",v),text),window:{},escapeHtml:s=>String(s),t:(s,v={})=>s.replace(/\{(\w+)\}/g,(_,k)=>v[k]??''),state:{day:1,manna:0,campWater:34,wood:6,stone:6,harvestMod:1}});
   const run = src => runInContext(src,context);
   for (const file of ['01-boot-core.js','10-muster.js']) run(readFileSync(new URL('../js/game/'+file,import.meta.url),'utf8'));
   run("state.tribeStats=seedTribeStats(); state.tribeRoles=emptyTribeRoles(); let remaining=2; for(const tribe of TRIBES){const n=Math.min(remaining,tribeCrewCap(tribe.name));state.tribeRoles[tribe.name].manna=n;remaining-=n;}");
@@ -135,7 +135,7 @@ test('manna forecast shows the real day-one target and exact remaining crew coun
 
 
 test('finite crew deliveries count today, are capped, and cannot be claimed twice', () => {
-  const ctx=createContext({mannaEnabled:()=>true,sabbathMannaEnabled:()=>true,foodLabel:()=>"Manna",foodSentence:(text,other,vars)=>Object.entries(vars||{}).reduce((out,[k,v])=>out.replaceAll("{"+k+"}",v),text),window:{},t:(s,v={})=>s.replace(/\{(\w+)\}/g,(_,k)=>v[k]??''),state:{day:1,mode:'roles',manna:0,campWater:0,wood:0,stone:0,wool:0,dayTracking:{},monthTracking:{},campSupply:{water:1,wood:1,stone:0,prayed:false}},
+  const ctx=createContext({mannaEnabled:()=>true,sabbathMannaEnabled:()=>true,foodLabel:()=>"Manna",foodSentence:(text,other,vars)=>Object.entries(vars||{}).reduce((out,[k,v])=>out.replaceAll("{"+k+"}",v),text),window:{},escapeHtml:s=>String(s),t:(s,v={})=>s.replace(/\{(\w+)\}/g,(_,k)=>v[k]??''),state:{day:1,mode:'roles',manna:0,campWater:0,wood:0,stone:0,wool:0,dayTracking:{},monthTracking:{},campSupply:{water:1,wood:1,stone:0,prayed:false}},
     waterNearCamp:()=>true,woodNodes:[],rockNodes:[],say(){},updateHud(){},saveGame(){}});
   const run = code=>runInContext(code,ctx);
   for(const file of ['01-boot-core.js','10-muster.js'])run(readFileSync(new URL('../js/game/'+file,import.meta.url),'utf8'));
@@ -174,7 +174,7 @@ test('rebellion handles translated notices rather than shadowing the translation
 
 function priorityFixture(){
   const ctx=createContext({mannaEnabled:()=>true,sabbathMannaEnabled:()=>true,foodLabel:()=>'Manna',
-    window:{},t:(s,v={})=>s.replace(/\{(\w+)\}/g,(_,k)=>v[k]??''),
+    window:{},escapeHtml:s=>String(s),t:(s,v={})=>s.replace(/\{(\w+)\}/g,(_,k)=>v[k]??''),
     document:{getElementById:()=>({querySelector:()=>null})},playSfx(){},say(){},updateHud(){},
     waterNearCamp:()=>true,state:{mode:'roles',day:10,manna:3,campWater:4,wood:0,stone:0,wool:0,
       dayTracking:{},monthTracking:{},campSupply:{water:10,wood:10,stone:10}}
@@ -193,8 +193,8 @@ test('collection priority moves one crew, previews the real result, and leaves s
   run('state.tribeRoles.Reuben.camp--;state.tribeRoles.Reuben.wood++;changeMusterPriority("select","stone")');
   const p=run('previewMusterPriority("stone")');
   assert.equal(p.tribe,'Reuben');assert.equal(p.from,'wood');assert.equal(p.gain,1);assert.equal(p.cost,1);
-  assert.match(run("musterForecastHTML([])"), /Wood <b>1 → 0<\/b>/);
-  assert.match(run("musterForecastHTML([])"), /Stone <b>0 → 1<\/b>/);
+  assert.match(run("musterForecastHTML([])"), /collection-priority-list/);
+  assert.doesNotMatch(run("musterForecastHTML([])"), /Apply crew change/);
   assert.equal(run('state.tribeRoles.Reuben.stone'),0);
   run('changeMusterPriority("cancel");changeMusterPriority("apply")');
   assert.equal(run('state.tribeRoles.Reuben.wood'),1);
@@ -617,4 +617,25 @@ test('ordinary Assign defaults to a complete balanced crew plan after the first 
  assert.ok(total.camp>0&&total.watch>=2&&total.manna>=3);assert.equal(total.water,0);
  assert.equal(run('state.manna'),0);assert.equal(run('state.crewHarvest'),undefined);
  run('changeAutoMuster("undo")');assert.equal(run('Object.values(laborTotals()).reduce((n,v)=>n+v,0)'),0);
+});
+
+test('ranked collection reorders without assigning, then respects priorities and preserves Camp and Watch',()=>{
+  const run=priorityFixture();
+  run("state.tribeRoles=emptyTribeRoles();state.tribeRoles.Reuben.camp=2;state.tribeRoles.Judah.watch=3;state.campWater=20;state.campSupply={water:30,wood:30,stone:30};state.collectionPriority=['manna','water','wood','stone']");
+  const roles=run('JSON.stringify(state.tribeRoles)');
+  run("changeCollectionPriority('wood','up');changeCollectionPriority('wood','up')");
+  assert.equal(run('collectionPriorityOrder().join(",")'),'wood,manna,water,stone');
+  assert.equal(run('JSON.stringify(state.tribeRoles)'),roles);
+  run('assignCollectionPriority()');
+  assert.equal(run('state.tribeRoles.Reuben.camp'),2);
+  assert.equal(run('state.tribeRoles.Judah.watch'),3);
+  assert.ok(run('laborTotals(state.tribeRoles).wood>laborTotals(state.tribeRoles).stone'));
+  assert.equal(run('state.wood'),0);
+  run("changeCollectionPriority('stone','wood');assignCollectionPriority()");
+  assert.ok(run('laborTotals(state.tribeRoles).stone>laborTotals(state.tribeRoles).wood'));
+  assert.equal(run('state.stone'),0);
+  assert.equal(run("collectionPriorityOrder(['wood','wood','bogus']).join(',')"),'wood,manna,water,stone');
+  run("state.campSupply.stone=0;assignCollectionPriority()");
+  assert.equal(run('laborTotals(state.tribeRoles).stone'),0);
+  assert.ok(run('laborTotals(state.tribeRoles).wood>0'));
 });

@@ -1075,7 +1075,6 @@ function scriptureToggle(a){
    more.hidden=shown>=result.rows.length;more.textContent=t('Show more verses')+' ('+shown+'/'+result.rows.length+')';
   };
   more.addEventListener('click',render);box.append(more);render();
-  const note=document.createElement('div');note.className='scripture-inline-note';note.textContent='Free Use Bible API';box.append(note);
  }).catch(()=>{
   if(!box.isConnected)return;
   box.textContent=t('The passage is temporarily unavailable.');

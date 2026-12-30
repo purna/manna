@@ -20,5 +20,11 @@
   "Crew plan prepared for tomorrow.": "Crew plan prepared for tomorrow.",
   "Crew plan prepared for today.": "Crew plan prepared for today.",
   "Some essential supplies are still short. Review camp needs.": "Some essential supplies are still short. Review camp needs.",
-  "Review or adjust the plan before confirming.": "Review or adjust the plan before confirming."
+  "Review or adjust the plan before confirming.": "Review or adjust the plan before confirming.",
+  "Reorder resources. Food and water for the evening come first; extra collection follows this order. Camp and Watch crews stay in place.": "Reorder resources. Food and water for the evening come first; extra collection follows this order. Camp and Watch crews stay in place.",
+  "Move {resource} up": "Move {resource} up",
+  "Move {resource} down": "Move {resource} down",
+  "Assign collection": "Assign collection",
+  "Collection priority updated.": "Collection priority updated.",
+  "Collection crews assigned in priority order. Camp and Watch unchanged.": "Collection crews assigned in priority order. Camp and Watch unchanged."
 }

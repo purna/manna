@@ -593,6 +593,9 @@ function musterStoreProjection(roles = state.tribeRoles){
 }
 
 const MUSTER_PRIORITIES = ['manna','water','wood','stone'];
+function collectionPriorityOrder(raw=state.collectionPriority){
+  return [...new Set([...(Array.isArray(raw)?raw.filter(k=>MUSTER_PRIORITIES.includes(k)):[]),...MUSTER_PRIORITIES])];
+}
 
 /* Automatic assignment is a draft, not a delivery. It uses the same crew
    caps, site limits and material levies as manual work. When a receipt
@@ -628,8 +631,13 @@ function autoMusterProjection(roles,context){
   const reserve=Math.max(0,context.food+incoming.manna-Math.max(0,context.meal-incoming.householdManna));
   return {food,water,wood:(state.wood||0)+incoming.wood,stone:(state.stone||0)+incoming.stone,reserve};
 }
-function buildAutoMusterPlan(focus='balanced'){
+function buildAutoMusterPlan(focus='balanced',preserveRoles=state.tribeRoles){
   const context=autoMusterPlanningContext(),roles=emptyTribeRoles();
+  // Collection-only assignment leaves the separately chosen Camp and Watch
+  // allocations exactly intact. Only the four gathering duties are rebuilt.
+  if(focus==='collection')for(const tr of TRIBES)for(const kind of ['camp','watch']){
+    roles[tr.name][kind]=Math.max(0,Math.min(tribeCrewCap(tr.name)-roleAllocationTotal(roles[tr.name]),Math.floor(preserveRoles?.[tr.name]?.[kind]||0)));
+  }
   const capacity=TRIBES.reduce((n,tr)=>n+tribeCrewCap(tr.name),0);
   let totals=laborTotals(roles),projection=autoMusterProjection(roles,context);
   function add(role,metric=null,target=0){
@@ -664,6 +672,28 @@ function buildAutoMusterPlan(focus='balanced'){
   // A player can manually commit more crews for the much more expensive
   // maximum forage, at the cost of other assignments.
   if(!mannaEnabled(context.snapshot)){const target=context.food+(context.snapshot.day<=3?2:1);while(projection.food<target&&add('manna','food',target)){}}
+  // Rank discretionary gathering after tonight's meal and water, which
+  // remain protected regardless of the chosen order.
+  const rankedCollection=(explicit=false)=>{
+    const repairs=typeof campRepairStatus==='function'?campRepairStatus():{cost:{}};
+    const rest=typeof MannaObservances!=='undefined'&&MannaObservances.today(context.snapshot).some(i=>i.rest);
+    for(const kind of collectionPriorityOrder()){
+      if(kind==='manna'){
+        if(explicit){const target=Math.max(context.foodTarget,context.food+foodCrewHarvest(capacity,context.snapshot));while(projection.food<target&&add('manna','food',target)){}}
+      }else if(kind==='water'){
+        const target=explicit?100:context.waterTarget*3;
+        while(projection.water<target&&add('water','water',target)){}
+      }else if(!rest&&!campTravelDay(context.snapshot)){
+        const base=Math.max(0,...CAMP_BUILDINGS.map(k=>costOf(k)[kind]||0),nextDefenseMaterialNeed(kind));
+        const local=availableCampResource(kind),target=explicit&&Number.isFinite(local)?(state[kind]||0)+local:Math.max(base*2,repairs.cost[kind]||0);
+        while(projection[kind]<target&&add(kind,kind,target)){}
+      }
+    }
+  };
+  if(focus==='collection'){
+    rankedCollection(true);projection=autoMusterProjection(roles,context);
+    return {roles,context,projection,totals:laborTotals(roles),capacity};
+  }
   // After the first month the player chooses what to do with remaining crews.
   // Essentials is intentionally only a starting draft, not a complete plan.
   if(focus!=='balanced'){
@@ -698,15 +728,7 @@ function buildAutoMusterPlan(focus='balanced'){
     const a=roles[tr.name];if(!a.camp&&roleAllocationTotal(a)<tribeCrewCap(tr.name)&&canAssignRole(tr.name,'camp'))a.camp++;
   }
   totals=laborTotals(roles);
-  const appointedRest=typeof MannaObservances!=='undefined'&&MannaObservances.today(context.snapshot).some(i=>i.rest);
-  const repairs=typeof campRepairStatus==='function'?campRepairStatus():{cost:{}};
-  for(const kind of BUILD_MATERIALS){
-    if(appointedRest&&['wood','stone'].includes(kind))continue;
-    const target=Math.max(0,...CAMP_BUILDINGS.map(k=>costOf(k)[kind]||0),nextDefenseMaterialNeed(kind));
-    const buffer=Math.max(target*2,repairs.cost[kind]||0);
-    while(projection[kind]<buffer&&add(kind,kind,buffer)){}
-  }
-  while(projection.water<context.waterTarget*3&&add('water','water',context.waterTarget*3)){}
+  rankedCollection();
   while(add('camp')){}
   projection=autoMusterProjection(roles,context);
   return {roles,context,projection,totals:laborTotals(roles),capacity};
@@ -770,30 +792,34 @@ function previewMusterPriority(kind){
 }
 
 function musterPriorityHTML(labels){
-  const delivered = state.crewHarvest?.day === state.day;
-  const keys = MUSTER_PRIORITIES.filter(k=>k!=='manna' || !mannaCrewLocked());
-  const buttons = keys.map(k=>'<button type="button" data-crew-priority="'+k+'" aria-pressed="'+String(k===musterPriority)+'"'+(delivered?' disabled':'')+'>'+forecastIcon(k)+labels[k]+'</button>').join('');
-  let proposal = '';
-  if (musterPriority && !delivered){
-    const p = previewMusterPriority(musterPriority);
-    if (p.status==='ready'){
-      const changes = TRIBE_RESOURCES.map(k=>({kind:k,a:p.before.projected[k],b:p.after.projected[k]})).filter(row=>row.a!==row.b)
-        .map(row=>'<span>'+labels[row.kind]+' <b>'+row.a+' → '+row.b+'</b></span>');
-      for (const [key,label] of [['householdManna',t('Household food')],['householdWater',t('Household water')]]){
-        if (p.before.incoming[key]!==p.after.incoming[key]) changes.push('<span>'+label+' <b>'+p.before.incoming[key]+' → '+p.after.incoming[key]+'</b></span>');
-      }
-      const movement = p.from==='idle' ? t('{tribe}: assign one idle crew to {to}.',{tribe:t(p.tribe),to:labels[p.kind]})
-        : t('{tribe}: move one crew from {from} to {to}.',{tribe:t(p.tribe),from:labels[p.from],to:labels[p.kind]});
-      proposal='<p>'+movement+'</p><div class="priority-deltas" aria-label="'+t('Change in projected stores')+'">'+changes.join('')+'</div>'+
-        '<div class="forecast-actions"><button type="button" data-apply-crew-priority>'+t('Apply crew change')+'</button><button type="button" data-cancel-crew-priority>'+t('Cancel preview')+'</button></div>';
-    } else {
-      proposal='<p>'+t(p.status==='short'?'Cover food and water first, including the Sabbath reserve on the sixth day.':p.status==='locked'?'This resource cannot be gathered today.':'No crew move would increase this resource without putting food or water at risk. Check the local supply and tribe contributions.')+'</p>';
-    }
-  }
+  const order=collectionPriorityOrder();
   return '<section class="muster-priority" aria-labelledby="musterPriorityTitle"><h3 class="forecast-heading" id="musterPriorityTitle">'+forecastIcon('priority')+t('Collection priority')+'</h3>'+
-    '<p>'+t(delivered?'Today’s crew deliveries are complete. Choose a priority at the next morning muster.':'Preview one crew change at a time. Camp and watch crews stay in place.')+'</p>'+
-    '<div class="forecast-actions" role="group" aria-label="'+t('Choose a resource')+'">'+buttons+'</div>'+
-    '<div aria-live="polite">'+proposal+(musterPriorityNotice?'<p class="priority-applied">'+musterPriorityNotice+'</p>':'')+'</div></section>';
+    '<p>'+t('Reorder resources. Food and water for the evening come first; extra collection follows this order. Camp and Watch crews stay in place.')+'</p>'+
+    '<ol class="collection-priority-list">'+order.map((kind,i)=>'<li draggable="true" data-priority-resource="'+kind+'"><span class="collection-priority-rank">'+(i+1)+'</span>'+forecastIcon(kind)+'<b>'+labels[kind]+'</b>'+
+      '<div class="collection-priority-controls"><button type="button" data-priority-move="up" aria-label="'+escapeHtml(t('Move {resource} up',{resource:labels[kind]}))+'" '+(i===0?'disabled':'')+'>↑</button>'+
+      '<button type="button" data-priority-move="down" aria-label="'+escapeHtml(t('Move {resource} down',{resource:labels[kind]}))+'" '+(i===order.length-1?'disabled':'')+'>↓</button></div></li>').join('')+'</ol>'+
+    '<button type="button" class="primary collection-priority-assign" data-assign-collection>'+forecastIcon('priority')+t('Assign collection')+'</button>'+
+    (musterPriorityNotice?'<p class="priority-applied" role="status">'+escapeHtml(musterPriorityNotice)+'</p>':'')+'</section>';
+}
+function changeCollectionPriority(kind,target){
+  if(state.mode!=='roles'||musterView!=='overview'||state.trial)return;
+  const order=collectionPriorityOrder(),from=order.indexOf(kind);
+  if(from<0)return;
+  const to=target==='up'?from-1:target==='down'?from+1:order.indexOf(target);
+  if(to===from||to<0||to>=order.length)return;
+  order.splice(from,1);order.splice(to,0,kind);state.collectionPriority=order;
+  musterPriorityNotice=t('Collection priority updated.');renderRoleMuster();
+  $('musterSupplies').querySelector('[data-priority-resource="'+kind+'"] button:not(:disabled)')?.focus({preventScroll:true});
+}
+function assignCollectionPriority(){
+  if(state.mode!=='roles'||musterView!=='overview'||state.trial)return;
+  const plan=buildAutoMusterPlan('collection',state.tribeRoles);
+  if(JSON.stringify(plan.roles)!==JSON.stringify(state.tribeRoles)){
+    autoMusterUndo=Object.fromEntries(TRIBES.map(tr=>[tr.name,{...state.tribeRoles[tr.name]}]));state.tribeRoles=plan.roles;
+  }
+  musterPriorityNotice=t('Collection crews assigned in priority order. Camp and Watch unchanged.');
+  renderRoleMuster();playSfx('click',.15);
+  $('musterSupplies').querySelector('[data-assign-collection]')?.focus({preventScroll:true});
 }
 
 function changeMusterPriority(action, kind){

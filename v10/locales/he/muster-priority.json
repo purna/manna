@@ -20,5 +20,11 @@
   "Crew plan prepared for tomorrow.": "תוכנית הצוותים למחר מוכנה.",
   "Crew plan prepared for today.": "תוכנית הצוותים להיום מוכנה.",
   "Some essential supplies are still short. Review camp needs.": "עדיין חסרה אספקה חיונית. בדקו את צורכי המחנה.",
-  "Review or adjust the plan before confirming.": "בדקו או התאימו את התוכנית לפני האישור."
+  "Review or adjust the plan before confirming.": "בדקו או התאימו את התוכנית לפני האישור.",
+  "Reorder resources. Food and water for the evening come first; extra collection follows this order. Camp and Watch crews stay in place.": "סדרו את המשאבים מחדש. מזון ומים לערב קודמים; איסוף נוסף ייעשה לפי הסדר הזה. צוותי המחנה והמשמר נשארים במקומם.",
+  "Move {resource} up": "העלאת {resource}",
+  "Move {resource} down": "הורדת {resource}",
+  "Assign collection": "הקצאת צוותי איסוף",
+  "Collection priority updated.": "עדיפות האיסוף עודכנה.",
+  "Collection crews assigned in priority order. Camp and Watch unchanged.": "צוותי האיסוף הוקצו לפי סדר העדיפות. המחנה והמשמר ללא שינוי."
 }

@@ -20,5 +20,11 @@
   "Crew plan prepared for tomorrow.": "Plan de cuadrillas preparado para mañana.",
   "Crew plan prepared for today.": "Plan de cuadrillas preparado para hoy.",
   "Some essential supplies are still short. Review camp needs.": "Aún faltan algunos suministros esenciales. Revisa las necesidades del campamento.",
-  "Review or adjust the plan before confirming.": "Revisa o ajusta el plan antes de confirmarlo."
+  "Review or adjust the plan before confirming.": "Revisa o ajusta el plan antes de confirmarlo.",
+  "Reorder resources. Food and water for the evening come first; extra collection follows this order. Camp and Watch crews stay in place.": "Reordena los recursos. Primero van la comida y el agua de la cena; la recolección adicional sigue este orden. Las cuadrillas de campamento y guardia no cambian.",
+  "Move {resource} up": "Subir {resource}",
+  "Move {resource} down": "Bajar {resource}",
+  "Assign collection": "Asignar recolección",
+  "Collection priority updated.": "Prioridad de recolección actualizada.",
+  "Collection crews assigned in priority order. Camp and Watch unchanged.": "Cuadrillas de recolección asignadas por prioridad. Campamento y guardia sin cambios."
 }

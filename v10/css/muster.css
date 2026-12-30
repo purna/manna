@@ -991,3 +991,18 @@ html[dir="rtl"] #roleSummary [data-auto-muster="undo"] svg{transform:scaleX(-1)}
 @media(max-width:600px){.planning-focus-row{grid-template-columns:minmax(0,1fr) auto}.planning-focus-row label{grid-column:1/-1}.planning-focus-row .planning-focus-assign{min-width:78px}}
 .planning-focus-row{align-items:stretch}
 .planning-focus-row label{align-self:center}
+
+
+/* Collection priority is a real ordered list; arrows work without dragging. */
+.collection-priority-list{display:grid;gap:6px;list-style:none;margin:8px 0 12px;padding:0}
+.collection-priority-list li{display:grid;grid-template-columns:26px 30px minmax(0,1fr) auto;align-items:center;gap:7px;padding:6px 8px;border:1px solid #947343;border-radius:8px;background:#2d1f14;min-width:0;cursor:grab}
+.collection-priority-list li:active{cursor:grabbing}
+.collection-priority-list li>.forecast-icon{width:26px;height:26px}
+.collection-priority-rank{display:grid;place-items:center;width:25px;height:25px;border:1px solid #aa884b;border-radius:6px;color:#f2cc6b;font-weight:700}
+.collection-priority-list b{font-size:calc(14px * var(--manna-text-scale,1));color:#f7e5ba;overflow-wrap:anywhere}
+.collection-priority-controls{display:flex;gap:4px}
+.collection-priority-controls button{min-width:44px;min-height:44px;padding:4px 9px;margin:0;font:700 21px/1 system-ui,sans-serif}
+.collection-priority-controls button:disabled{opacity:.3}
+.collection-priority-assign{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;min-height:44px;margin:0}
+.collection-priority-assign .forecast-icon{filter:brightness(.45)}
+@media(max-width:420px){.collection-priority-list li{grid-template-columns:22px 24px minmax(0,1fr) auto;padding:5px;gap:4px}.collection-priority-list li>.forecast-icon{width:22px;height:22px}.collection-priority-rank{width:22px;height:22px}}

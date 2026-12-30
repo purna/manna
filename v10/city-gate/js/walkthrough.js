@@ -222,10 +222,12 @@
     const wrap = document.createElement('div');
     wrap.innerHTML = `
 <header class="cgw-bar">
-  <span class="cgw-chip" data-w="hud-standing"></span>
-  <span class="cgw-spacer"></span>
-  <span class="cgw-chip" data-w="hud-diff"></span>
   <span class="cgw-chip" data-w="hud-petition"></span>
+  <details class="cgw-session-meta">
+    <summary>Court information</summary>
+    <span class="cgw-chip" data-w="hud-standing"></span>
+    <span class="cgw-chip" data-w="hud-diff"></span>
+  </details>
 </header>
 <nav class="cgw-rail" data-w="rail">
   <span data-step="1">1 · Read and rule</span><span data-step="2">2 · Review verdict</span><span data-step="3">3 · Court summary</span>
@@ -585,11 +587,6 @@
           `<div class="cgw-v-hero"><span class="cgw-v-medal">${verdictIcon}</span><div>` +
             `<h4 class="cgw-v-title">${esc(feedback.title)}</h4>` +
             `<p class="cgw-v-issue">The issue: ${esc(v.title)}</p></div></div>` +
-          `<div class="cgw-v-stats">` +
-            `<span class="cgw-v-stat"><b class="${v.standingDelta >= 0 ? 'up' : 'down'}">${sign(v.standingDelta)}</b><small>Standing</small></span>` +
-            `<span class="cgw-v-stat"><b class="up">+${v.renown}</b><small>Renown</small></span>` +
-            (v.streak ? `<span class="cgw-v-stat"><b>${v.streak}</b><small>Righteous run</small></span>` : '') +
-          `</div>` +
           `<div class="cgw-v-rows">` +
             `<div class="cgw-v-row"><span class="k">Your ruling</span><span class="t">${esc(v.chosenLabel || 'No ruling given')}</span></div>` +
             (shownTorah ? `<div class="cgw-v-row torah"><span class="k">${esc(translate('Supported ruling'))}</span><span class="t">${esc(v.correctLabel)}</span></div>` : '') +
@@ -598,7 +595,13 @@
           (feedback.rationale ? '<blockquote class="cgw-v-quote">'+esc(caseReading(current, feedback.rationale))+'</blockquote>' : '') +
           (v.campEffects?'<div class="cgw-practical-report"><strong>'+esc(translate('Practical effects at adjournment:'))+'</strong><p>'+esc(caseReading(current,v.campExplanation||''))+'</p><p>'+campEffectLine(v.campEffects)+'</p><small>'+esc(translate('Game trade-offs are separate from the legal ruling; stat limits apply.'))+'</small></div>':'') +
           (current.citations?.length ? '<p class="cgw-small">'+esc(translate('Source:'))+' '+esc(current.citations.map(x => caseReading(current, x)).join(' · '))+'</p>' : '') +
-          (v.breakdown && v.breakdown.length ? `<p class="cgw-v-weigh">${v.breakdown.map((b) => `<em>${esc(b)}</em>`).join('')}</p>` : '');
+          '<details class="cgw-score-details"><summary>'+esc(translate('Score details'))+'</summary>' +
+          `<div class="cgw-v-stats">` +
+            `<span class="cgw-v-stat"><b class="${v.standingDelta >= 0 ? 'up' : 'down'}">${sign(v.standingDelta)}</b><small>Standing</small></span>` +
+            `<span class="cgw-v-stat"><b class="up">+${v.renown}</b><small>Renown</small></span>` +
+            (v.streak ? `<span class="cgw-v-stat"><b>${v.streak}</b><small>Righteous run</small></span>` : '') +
+          `</div>` +
+          (v.breakdown && v.breakdown.length ? `<p class="cgw-v-weigh">${v.breakdown.map((b) => `<em>${esc(b)}</em>`).join('')}</p>` : '') + '</details>';
         const more = s.index < s.cases.length - 1;
         $('v-note').textContent = more ? `Petition ${s.index + 2} of ${s.cases.length} awaits.` : 'That was the last petition — the court will adjourn.';
         $('v-continue').textContent = more ? 'Next petition' : 'Finish the sitting';

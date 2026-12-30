@@ -1078,5 +1078,8 @@
   "story.joshua-appointed.tribal-transition-meetings.consequence": "Conversar juntos sobre el cambio reduce las dudas y fortalece la unidad, pero las reuniones dejan menos tiempo para trabajar y recuperarse. El nombramiento de Josué ante Eleazar y la congregación sigue siendo el resultado bíblico.",
   "story.joshua-appointed.delegated-transition": "Enviar ancianos de confianza para explicar el cambio gradualmente",
   "story.joshua-appointed.delegated-transition.tradeoff": "Las explicaciones graduales evitan trabajo adicional a los hogares, pero una comunicación lenta permite que crezcan la incertidumbre y los rumores.",
-  "story.joshua-appointed.delegated-transition.consequence": "Las explicaciones graduales evitan trabajo adicional a los hogares, pero una comunicación lenta permite que crezcan la incertidumbre y los rumores. El nombramiento de Josué ante Eleazar y la congregación sigue siendo el resultado bíblico."
+  "story.joshua-appointed.delegated-transition.consequence": "Las explicaciones graduales evitan trabajo adicional a los hogares, pero una comunicación lenta permite que crezcan la incertidumbre y los rumores. El nombramiento de Josué ante Eleazar y la congregación sigue siendo el resultado bíblico.",
+  "story.gameDetails": "Cómo calcula el juego los efectos",
+  "story.choiceSelected": "Respuesta seleccionada. Confirma para continuar.",
+  "story.simulationBrief": "Tu decisión afecta al campamento, no al relato bíblico."
 }

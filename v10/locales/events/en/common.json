@@ -68,7 +68,7 @@
   "story.annualLoadError": "The year could not be loaded; close and reopen it to retry.",
   "story.annualNoScheduledEncounters": "No named tactical encounter scheduled",
   "story.explanation": "Why your choice mattered",
-  "story.simulatedEffects": "This is a simulated camp response, not a change to the account in Scripture. The figures below show the actual recorded changes; they may be smaller than expected when a condition is near its limit. Tribal health is distinct from Moses’ own health.",
+  "story.simulatedEffects": "This is a simulated camp response, not a change to the account in Scripture. The figures show the actual recorded changes; they may be smaller than expected when a condition is near its limit. Tribal health is distinct from Moses’ own health.",
   "story.waterReliefExplanation": "The water relief at Rephidim is independent of your decision. The recorded replenishment of camp water and Moses’ hydration appears separately below.",
   "story.gameDateLabel": "Game date",
   "story.sourceHeading": "Biblical timing and passages",
@@ -92,5 +92,8 @@
   "story.timing.aaron-date": "Aaron dies on day 1 of month 5 of year 40 (Numbers 33:38).",
   "story.timing.review-date": "Moses begins his address on day 1 of month 11 of year 40 (Deuteronomy 1:3).",
   "story.timing.review-sequence": "These teachings follow the opening of Moses’ address in the eleventh month of year 40. Individual speeches are not assigned precise dates.",
-  "story.timing.jordan-date": "Joshua 4:19 dates the crossing to day 10 of the first month, after Moses’ death and the wilderness journey. The game shows it as an epilogue."
+  "story.timing.jordan-date": "Joshua 4:19 dates the crossing to day 10 of the first month, after Moses’ death and the wilderness journey. The game shows it as an epilogue.",
+  "story.gameDetails": "How the game calculates effects",
+  "story.choiceSelected": "Choice selected. Confirm to continue.",
+  "story.simulationBrief": "Your decision affects the camp, not the biblical account."
 }

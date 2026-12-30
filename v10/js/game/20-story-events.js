@@ -101,7 +101,11 @@ function storyChoiceExplanation(parent, ev, record){
   storyNode('p',explanation,card);
   if (ev.waterRelief && (Object.hasOwn(record.effects,'water') || Object.hasOwn(record.effects,'hydration')))
     storyNode('p',t('story.waterReliefExplanation'),card);
-  storyNode('p',t('story.simulatedEffects'),card,'story-muted');
+  storyNode('p',t('story.simulationBrief'),card,'story-simulation-brief');
+  const details=storyNode('details',null,card,'story-game-details');
+  storyNode('summary',t('story.gameDetails'),details);
+  storyNode('p',t('story.simulatedEffects'),details,'story-muted');
+  storyNode('p',t('story.average'),details,'story-muted');
 }
 function storyEffects(parent, record){
   if (!record.effects){
@@ -109,7 +113,6 @@ function storyEffects(parent, record){
     return;
   }
   storyNode('h3', t('story.consequence'), parent);
-  storyNode('p', t('story.average'), parent, 'story-muted');
   const row = storyNode('div', null, parent, 'story-effects');
   for (const [key, delta] of Object.entries(record.effects)){
     if (!Number.isFinite(delta) || !['morale','health','faith','water','hydration'].includes(key)) continue;
@@ -117,6 +120,13 @@ function storyEffects(parent, record){
     storyIcon(key === 'hydration' ? 'water' : key,chip);
     storyNode('span', t('story.'+key), chip);
     storyNode('b', (delta > 0 ? '+' : '') + delta, chip, delta > 0 ? 'story-up' : delta < 0 ? 'story-down' : '');
+  }
+  const details=parent.querySelector('.story-choice-consequence > .story-game-details');
+  if(details)parent.append(details);
+  else{
+    const note=storyNode('details',null,parent,'story-game-details');
+    storyNode('summary',t('story.gameDetails'),note);
+    storyNode('p',t('story.average'),note,'story-muted');
   }
 }
 /* Narrative calendar and Scripture dates are deliberately separate.
@@ -161,7 +171,7 @@ function storyRender(error){
     storyButton('story.continue','story:continue',actions,'primary');
   } else {
     const item = storyNode('li', null, body);
-    storyNode('h3', storyText(ev.id,'prompt'), item);
+    storyNode('h3', storyText(ev.id,'prompt'), item,'story-decision-heading');
     const choices = storyNode('div',null,item,'story-choice-grid');
     for (const choice of ev.choices){
       const btn = storyButton('story.'+ev.id+'.'+choice.id,'story:select:'+choice.id,choices,'story-option');
@@ -179,6 +189,9 @@ function storyRender(error){
       btn.classList.toggle('selected',choice.id === storyChoice);
     }
     storySourceDetails(item,ev);
+    const status=storyNode('p',t(storyChoice?'story.choiceSelected':'story.choose'),actions,'story-decision-status');
+    status.setAttribute('role','status');
+    status.classList.toggle('is-selected',!!storyChoice);
     const confirm = storyButton('story.confirm','story:confirm',actions,'primary');
     confirm.disabled = !storyChoice;
   }
@@ -289,6 +302,9 @@ async function handleEventAction(action){
         btn.classList.toggle('selected',selected);
       }
       $('eventChoices').querySelector('button[data-event-action="story:confirm"]').disabled = false;
+      const status=$('eventChoices').querySelector('.story-decision-status');
+      if(status){status.textContent=t('story.choiceSelected');status.classList.add('is-selected');}
+
     }
     return;
   }

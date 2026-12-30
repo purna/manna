@@ -92,5 +92,8 @@
   "story.timing.aaron-date": "Aarón muere el día 1 del mes 5 del año 40 (Números 33:38).",
   "story.timing.review-date": "Moisés comienza su discurso el día 1 del mes 11 del año 40 (Deuteronomio 1:3).",
   "story.timing.review-sequence": "Estas enseñanzas siguen al inicio del discurso de Moisés en el mes 11 del año 40. No se asignan fechas exactas a cada discurso.",
-  "story.timing.jordan-date": "Josué 4:19 fecha el cruce el día 10 del primer mes, después de la muerte de Moisés y del viaje por el desierto. El juego lo presenta como epílogo."
+  "story.timing.jordan-date": "Josué 4:19 fecha el cruce el día 10 del primer mes, después de la muerte de Moisés y del viaje por el desierto. El juego lo presenta como epílogo.",
+  "story.gameDetails": "Cómo calcula el juego los efectos",
+  "story.choiceSelected": "Respuesta seleccionada. Confirma para continuar.",
+  "story.simulationBrief": "Tu decisión afecta al campamento, no al relato bíblico."
 }

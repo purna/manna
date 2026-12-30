@@ -46,7 +46,7 @@ const root=path.resolve(__dirname,'../../dist');
   assert.equal(await page.locator('.ending-route-list li').count(),42);
   await page.screenshot({path:'/tmp/manna-ending-route.png'});
   await page.locator('#endTab-choices').click();
-  await page.waitForFunction(()=>document.querySelectorAll('#endChoices details').length===MannaStory.events.length,null,{polling:100});
+  await page.waitForFunction(()=>document.querySelectorAll('#endChoices details.ending-choice').length===MannaStory.events.length,null,{polling:100});
   assert.ok(await page.locator('#endChoices').getByText('Joshua leads across the Jordan',{exact:false}).count());
   await page.locator('#endTab-results').click();
   assert.ok(await page.locator('#endResultsContent').getByText('Days fully provided for',{exact:true}).count());

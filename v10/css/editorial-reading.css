@@ -1,0 +1,149 @@
+/* MANNA — comfortable editorial reading, without enlarging the playing field.
+   100% now uses a readable baseline; the existing 120/140% setting multiplies it. */
+:root{--reading-copy:17px;--reading-lead:19px;--reading-label:15px;--reading-meta:13px}
+@media(max-width:760px),(pointer:coarse) and (max-width:1000px){
+ :root{--reading-copy:19px;--reading-lead:21px;--reading-label:16px;--reading-meta:14px}
+}
+.sheet,.cgw-root{font-size:calc(var(--reading-copy) * var(--manna-text-scale,1))}
+.sheet :is(p,blockquote),.sheet .panel-body li,.sheet .camp-scroll li,.sheet .roles-body li{
+ font-size:calc(var(--reading-copy) * var(--manna-text-scale,1));line-height:1.55;color:#f1e6cf;overflow-wrap:anywhere
+}
+.sheet :is(.panel-body,.camp-scroll,.roles-body) :is(summary,label){font-size:calc(var(--reading-label) * var(--manna-text-scale,1));line-height:1.45;overflow-wrap:anywhere}
+.sheet :is(.panel-body,.camp-scroll,.roles-body) summary{min-height:44px;cursor:pointer;padding-block:9px}
+.sheet .panel-body :is(h3,h4){font-size:calc(var(--reading-lead) * var(--manna-text-scale,1));line-height:1.3;overflow-wrap:anywhere}
+.sheet button.primary,.sheet button.ghost{min-height:44px;font-size:calc(var(--reading-label) * var(--manna-text-scale,1));line-height:1.2;letter-spacing:.025em;white-space:normal;overflow-wrap:anywhere}
+.sheet .panel-body button:not(.icon-btn):not(.primary):not(.ghost){line-height:1.35}
+.sheet :is(.settings-row small,.mi-hint,.rep-note,.story-muted){color:#d9c7a8}
+.sheet :is(.kicker,.tagline){font-size:calc(var(--reading-meta) * var(--manna-text-scale,1));letter-spacing:.09em;line-height:1.3}
+.sheet .settings-row small,.sheet .settings-note,.sheet .rep-note,.sheet .mi-hint{font-size:calc(var(--reading-label) * var(--manna-text-scale,1));line-height:1.5}
+#eventOverlay:not(.chronicle-open) .sheet{width:min(720px,100%)}
+#eventOverlay #eventText,#eventOverlay .event-list p,#endOverlay .ending-scene-copy{
+ font-size:calc(var(--reading-copy) * var(--manna-text-scale,1));line-height:1.6;color:#f4e9d2
+}
+#eventOverlay .event-list h3{font-size:calc(var(--reading-lead) * var(--manna-text-scale,1));line-height:1.3;letter-spacing:0}
+#eventOverlay .story-decision-heading{background:#d9b15e12;border-inline-start:3px solid #e8b84a;border-radius:6px;padding:12px;margin:14px 0 10px;color:#ffde91}
+#eventOverlay .story-option{
+ font-size:calc(var(--reading-copy) * var(--manna-text-scale,1));line-height:1.45;padding:14px;
+ display:block;border-inline-start:3px solid #957139
+}
+#eventOverlay .story-option.selected{border-inline-start-color:#ffda80;box-shadow:none;background:#493419}
+#eventOverlay .story-option.selected::after{content:'✓';display:inline-grid;place-items:center;color:#ffe1a0;font-size:1em;font-weight:bold;float:inline-end;margin-inline-start:8px}
+#eventOverlay .story-choice-tradeoff{font-size:calc(var(--reading-label) * var(--manna-text-scale,1));color:#e1cfac;line-height:1.5}
+#eventOverlay .story-choice-forecast{justify-content:flex-start}
+#eventOverlay .story-choice-forecast>span{font-size:calc(var(--reading-meta) * var(--manna-text-scale,1));letter-spacing:0}
+#eventOverlay .story-choice-consequence{padding:14px;border-left:0;border-inline-start:4px solid #e8b84a;background:#dcb45d13}
+#eventOverlay .story-effect{font-size:calc(var(--reading-label) * var(--manna-text-scale,1));width:auto;flex:1 1 120px;min-width:0;gap:8px}
+.story-game-details,.cgw-score-details{border:1px solid #d2aa5760;background:#e8b84a08;border-radius:8px;margin:12px 0;padding:0 12px}
+.story-game-details summary,.cgw-score-details summary{color:#eccc85;font-weight:600;cursor:pointer;min-height:44px;padding-block:10px;font-size:calc(var(--reading-label) * var(--manna-text-scale,1))}
+.story-game-details p{font-size:calc(var(--reading-label) * var(--manna-text-scale,1));color:#d9c7a8}
+#eventChoices .story-decision-status{font-size:calc(var(--reading-label) * var(--manna-text-scale,1));line-height:1.3;color:#ead8b4;text-align:center;margin:0 0 4px}
+#eventChoices .story-decision-status.is-selected{color:#cce2a9}
+#eventOverlay #eventChoices button.primary{margin-top:4px}
+#gateOverlay #cityGateRoot .cgw-guide{font-size:calc(var(--reading-label) * var(--manna-text-scale,1));line-height:1.5;padding:10px 12px;color:#fff0d0;background:#e8b84a1c}
+#gateOverlay #cityGateRoot .cgw-guide strong{display:block;color:#f5cf78;font-weight:700}
+#gateOverlay #cityGateRoot :is(.cgw-petition p,[data-w="p-witness"],[data-w="p-evidence2"],.cgw-stage p,.cgw-v-row .t,.cgw-v-quote,.cgw-hint){
+ font-size:calc(var(--reading-copy) * var(--manna-text-scale,1));line-height:1.55;overflow-wrap:anywhere;color:#f0e4cd
+}
+#gateOverlay #cityGateRoot [data-w="p-question"]{font-size:calc(var(--reading-lead) * var(--manna-text-scale,1));line-height:1.3;border-inline-start:3px solid #e8b84a;padding:10px;background:#e8b84a12;color:#ffdc8a}
+#gateOverlay #cityGateRoot .cgw-opt{min-height:50px;font-size:calc(var(--reading-copy) * var(--manna-text-scale,1));line-height:1.45;padding:12px}
+#gateOverlay #cityGateRoot .cgw-opt small{font-size:calc(var(--reading-label) * var(--manna-text-scale,1));line-height:1.5;color:#d9c7a8}
+#gateOverlay #cityGateRoot .cgw-opt>span:last-child{min-width:0;overflow-wrap:anywhere}
+#gateOverlay #cityGateRoot .cgw-v-row{grid-template-columns:1fr;gap:4px}
+#gateOverlay #cityGateRoot .cgw-v-row .k{font-size:calc(var(--reading-meta) * var(--manna-text-scale,1));letter-spacing:.05em}
+#gateOverlay #cityGateRoot .cgw-v-quote{border-left:none;border-inline-start:4px solid #9dbb74;background:#9dbb7414;font-style:normal}
+#gateOverlay #cityGateRoot .cgw-disclosure summary,#gateOverlay #cityGateRoot .cgw-score-details summary{font-size:calc(var(--reading-label) * var(--manna-text-scale,1));line-height:1.4}
+#gateOverlay #cityGateRoot .cgw-register-list{font-size:calc(var(--reading-label) * var(--manna-text-scale,1));line-height:1.5}
+#gateOverlay .gate-footer button{font-size:calc(var(--reading-label) * var(--manna-text-scale,1));letter-spacing:0;min-height:44px}
+#gateOverlay #cityGateRoot .cgw-chip{font-size:calc(var(--reading-meta) * var(--manna-text-scale,1));white-space:normal;overflow-wrap:anywhere}
+#gateOverlay #cityGateRoot .cgw-rail span{font-size:calc(var(--reading-meta) * var(--manna-text-scale,1));letter-spacing:0;white-space:normal;overflow-wrap:anywhere;line-height:1.25}
+#rolesOverlay :is(.muster-banner,#roleAssignmentStatus,.auto-muster-notice,.muster-priority p){font-size:calc(var(--reading-label) * var(--manna-text-scale,1));line-height:1.5;color:#f1e5cc}
+#rolesOverlay .muster-banner:not([hidden]),#rolesOverlay #roleAssignmentStatus:not(:empty){border-inline-start:3px solid #e8b84a;background:#e8b84a12;padding:10px}
+#rolesOverlay .muster-priority button{font-size:calc(var(--reading-label) * var(--manna-text-scale,1));line-height:1.3;min-height:44px}
+#campOverlay #campBuildNote,#campOverlay #campAutoBuildings,#musterOverlay #musterIntro{font-size:calc(var(--reading-copy) * var(--manna-text-scale,1));line-height:1.55}
+#reportOverlay .report-list li,#endOverlay .ending-route-list li,#endOverlay .ending-choice p,#endOverlay .ending-scene-copy p{font-size:calc(var(--reading-copy) * var(--manna-text-scale,1));line-height:1.55}
+@media(max-width:760px){
+ .overlay .sheet{padding-inline:14px}
+ .overlay .sheet>h2{font-size:calc(clamp(20px,5.8vw,25px) * var(--manna-text-scale,1));line-height:1.16;letter-spacing:0;overflow-wrap:anywhere}
+ .overlay .sheet>h2::after{height:10px;margin-top:4px}
+ .overlay .sheet>.kicker{margin-bottom:5px}
+ .sheet .panel-body{padding-inline-end:5px;scrollbar-gutter:auto}
+ #eventOverlay .sheet>h2{margin-bottom:6px}
+ #eventOverlay .event-choices{padding-top:13px;background-size:min(220px,78%) 10px}
+ #eventOverlay .story-option{padding:12px}
+ #eventOverlay .story-source-links a{min-height:44px}
+ #gateOverlay #cityGateRoot .cgw-stage{padding:9px}
+ #gateOverlay #cityGateRoot .cgw-v-medal{width:45px;height:45px}
+ #gateOverlay #cityGateRoot .cgw-v-medal svg{width:33px;height:33px}
+ #gateOverlay #cityGateRoot .cgw-v-title{font-size:calc(22px * var(--manna-text-scale,1))}
+ .mobile-field-layout .tutorial-text,.mobile-field-layout #trialPanel p{font-size:16px;line-height:1.45;color:#fff2d2}
+ .mobile-field-layout #contextNote{font-size:15px;line-height:1.4;max-height:4.3em;overflow-y:auto;touch-action:pan-y;pointer-events:auto;white-space:normal;background:#21170cdb;border-inline-start:3px solid #e8b84a;padding:5px 8px}
+ .mobile-field-layout #log{font-size:13px;line-height:1.4}
+ .mobile-field-layout .journey-station strong{font-size:17px}
+ .mobile-field-layout .journey-station span{font-size:14px}
+ .mobile-field-layout .journey-station small{font-size:12px;letter-spacing:.06em}
+ .mobile-field-layout #hudPanel :is(.hud-year,.hud-mana){font-size:16px}
+ .mobile-field-layout #hudPanel .hud-place{font-size:13px}
+ .mobile-field-layout #hudPanel .hud-vitals .vital{grid-template-columns:62px minmax(20px,1fr) 26px;font-size:13px}
+ .mobile-field-layout #hudPanel .hud-vitals .vital span,.mobile-field-layout #hudPanel .vital-val{font-size:13px}
+ .mobile-field-layout #dailyHud .dh-title,.mobile-field-layout #dailyHud .dh-colheading{font-size:12px}
+ .mobile-field-layout #dailyHud .dh-row>span,.mobile-field-layout #dailyHud .dh-row>b{font-size:14px}
+ .mobile-field-layout #dailyHud .dh-crew-status{font-size:13px}
+ .mobile-field-layout #resources .chip{font-size:12px}
+}
+@media(max-height:470px){
+ .overlay .sheet>h2{font-size:calc(20px * var(--manna-text-scale,1))}
+ #eventOverlay .sheet>h2::after{height:8px;margin:2px auto}
+ #eventOverlay .event-choices{padding-top:8px;background:none}
+}
+#eventOverlay .event-list .story-simulation-brief{font-size:calc(var(--reading-label) * var(--manna-text-scale,1));color:#d9c7a8;line-height:1.45}
+@media(max-width:500px){
+ #eventOverlay .sheet>h2,#gateOverlay .sheet>h2{font-size:clamp(20px,5.7vw,24px);line-height:1.16}
+ #eventOverlay .sheet>.kicker,#gateOverlay .sheet>.kicker{font-size:12px;letter-spacing:.06em;line-height:1.2}
+ #eventOverlay .sheet>h2::after,#gateOverlay .sheet>h2::after{height:7px;margin-top:3px}
+ #eventChoices .story-decision-status{font-size:calc(14px * var(--manna-text-scale,1));margin:0;line-height:1.2}
+ #eventChoices button.primary{padding:9px 14px;letter-spacing:0}
+ #eventOverlay .sheet{padding-block:12px}
+}
+@media(max-height:470px){
+ #eventOverlay .sheet>h2,#gateOverlay .sheet>h2{font-size:20px;line-height:1.1}
+ #eventOverlay .sheet>.kicker,#gateOverlay .sheet>.kicker{font-size:11px;line-height:1.1;margin-bottom:3px}
+ #eventOverlay .sheet>h2::after,#gateOverlay .sheet>h2::after{height:6px;margin:2px auto}
+ #eventChoices .story-decision-status{font-size:14px;line-height:1.2}
+}
+#gateOverlay #cityGateRoot .cgw-stage .cgw-kicker{font-size:calc(var(--reading-meta) * var(--manna-text-scale,1));line-height:1.3;color:#d6b77e;letter-spacing:.08em}
+#gateOverlay #cityGateRoot .cgw-bar{align-items:start;gap:8px;justify-content:space-between}
+#gateOverlay #cityGateRoot .cgw-session-meta{min-width:0;max-width:100%;text-align:end}
+#gateOverlay #cityGateRoot .cgw-session-meta summary{font-size:calc(var(--reading-meta) * var(--manna-text-scale,1));line-height:1.4;color:#eccc85;cursor:pointer;padding:5px 8px;border:1px solid #d2aa5760;border-radius:8px}
+#gateOverlay #cityGateRoot .cgw-session-meta[open]{flex-basis:100%;text-align:start}
+#gateOverlay #cityGateRoot .cgw-session-meta[open] .cgw-chip{display:inline-block;margin:6px 0 0;max-width:100%}
+#settingsOverlay :is(.settings-list,.settings-panel){min-width:0;max-width:100%;grid-template-columns:minmax(0,1fr)}
+#settingsOverlay .settings-row{min-width:0;max-width:100%}
+#settingsOverlay .settings-row>span{min-width:0;overflow-wrap:anywhere}
+#settingsOverlay .settings-row>button{min-width:0;max-width:52%;white-space:normal;overflow-wrap:anywhere;flex-shrink:1}
+#settingsOverlay .settings-row>select{min-width:0;max-width:52%}
+#settingsOverlay .settings-row label{font-size:calc(var(--reading-label) * var(--manna-text-scale,1));line-height:1.4}
+#settingsOverlay .settings-row small{overflow-wrap:anywhere}
+@media(max-width:500px){
+ #settingsOverlay .settings-row{flex-wrap:wrap;gap:7px}
+ #settingsOverlay .settings-row>span:first-child{flex:1 1 100%}
+ #settingsOverlay .settings-row :is(button,select){min-height:44px;max-width:100%}
+ #settingsOverlay .settings-row .settings-select{width:auto;max-width:100%}
+ .mobile-field-layout #stageMenu .stage-btn b{font-size:clamp(10px,2.8vw,13px)}
+}
+/* Scripture is primary reading, not a small caption. */
+.sheet .scripture-inline .scripture-verses p{font-size:calc(var(--reading-copy) * var(--manna-text-scale,1));line-height:1.65;color:#f5e8ce}
+.sheet .scripture-inline-note{font-size:calc(var(--reading-meta) * var(--manna-text-scale,1));color:#d9c7a8;line-height:1.4}
+#reportOverlay .report-block li,#reportOverlay .report-person-text{font-size:calc(var(--reading-copy) * var(--manna-text-scale,1));line-height:1.45}
+#reportOverlay .discipline-hint,#reportOverlay .report-result{font-size:calc(var(--reading-label) * var(--manna-text-scale,1));line-height:1.5}
+#reportOverlay .report-tab,#reportOverlay .report-offender-actions button{font-size:calc(var(--reading-meta) * var(--manna-text-scale,1));line-height:1.3;min-height:44px}
+#campWorkshop .camp-build-card h4{font-size:calc(var(--reading-lead) * var(--manna-text-scale,1));line-height:1.25}
+#campWorkshop .camp-build-card>p:not(.camp-build-cost){font-size:calc(var(--reading-copy) * var(--manna-text-scale,1));line-height:1.5}
+#campWorkshop .camp-build-card>button{min-height:44px;font-size:calc(var(--reading-label) * var(--manna-text-scale,1))}
+#campSummary small{font-size:calc(var(--reading-meta) * var(--manna-text-scale,1));line-height:1.35}
+#campSummary b{font-size:calc(var(--reading-label) * var(--manna-text-scale,1));line-height:1.25}
+#rolesOverlay .mobile-role-heading b{font-size:calc(var(--reading-label) * var(--manna-text-scale,1));line-height:1.35}
+#rolesOverlay :is(.mobile-role-heading small,.mobile-role-availability){font-size:calc(var(--reading-meta) * var(--manna-text-scale,1));line-height:1.4}
+#rolesOverlay .mobile-muster-bulk p{font-size:calc(var(--reading-copy) * var(--manna-text-scale,1));line-height:1.5}
+#rolesOverlay .muster-overview-tabs button{font-size:calc(var(--reading-meta) * var(--manna-text-scale,1));line-height:1.3}
+#endOverlay .ending-choice summary{font-size:calc(var(--reading-label) * var(--manna-text-scale,1));line-height:1.4}
+#endOverlay .ending-body #endReason{font-size:calc(var(--reading-copy) * var(--manna-text-scale,1));line-height:1.5}

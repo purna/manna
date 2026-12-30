@@ -813,7 +813,7 @@
   "story.beer-well.small-groups": "Make short rotating turns for small groups",
   "story.beer-well.small-groups.tradeoff": "Orderly movement reduces fatigue and crowding, but repeated changes of turn frustrate some households.",
   "story.explanation": "Why your choice mattered",
-  "story.simulatedEffects": "This is a simulated camp response, not a change to the account in Scripture. The figures below show the actual recorded changes; they may be smaller than expected when a condition is near its limit. Tribal health is distinct from Moses’ own health.",
+  "story.simulatedEffects": "This is a simulated camp response, not a change to the account in Scripture. The figures show the actual recorded changes; they may be smaller than expected when a condition is near its limit. Tribal health is distinct from Moses’ own health.",
   "story.waterReliefExplanation": "The water relief at Rephidim is independent of your decision. The recorded replenishment of camp water and Moses’ hydration appears separately below.",
   "story.exodus-passover.support.consequence": "Sharing the story in every household gives families a common identity and teaches children why deliverance is remembered, strengthening both solidarity and trust in God. This is instruction rather than physical relief.",
   "story.exodus-passover.neglect.consequence": "Leaving remembrance to a few elders means some families never understand why the memorial matters. The camp loses a shared sense of purpose and trust in God's deliverance weakens, although nobody is physically harmed by this decision.",
@@ -1078,5 +1078,8 @@
   "story.joshua-appointed.tribal-transition-meetings.consequence": "Discussing the change together reduces doubts and builds unity, but extra meetings leave fewer hours for daily work and recovery. Joshua’s appointment before Eleazar and the congregation remains the recorded biblical outcome.",
   "story.joshua-appointed.delegated-transition": "Send trusted elders to explain the transition gradually",
   "story.joshua-appointed.delegated-transition.tradeoff": "Gradual briefings protect households from extra work, but slower communication gives uncertainty and rumours more time to grow between tribes.",
-  "story.joshua-appointed.delegated-transition.consequence": "Gradual briefings protect households from extra work, but slower communication gives uncertainty and rumours more time to grow between tribes. Joshua’s appointment before Eleazar and the congregation remains the recorded biblical outcome."
+  "story.joshua-appointed.delegated-transition.consequence": "Gradual briefings protect households from extra work, but slower communication gives uncertainty and rumours more time to grow between tribes. Joshua’s appointment before Eleazar and the congregation remains the recorded biblical outcome.",
+  "story.gameDetails": "How the game calculates effects",
+  "story.choiceSelected": "Choice selected. Confirm to continue.",
+  "story.simulationBrief": "Your decision affects the camp, not the biblical account."
 }

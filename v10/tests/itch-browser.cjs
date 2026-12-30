@@ -17,16 +17,32 @@ const server=http.createServer((req,res)=>{
  let browser;
  try{
   await new Promise(r=>server.listen(0,'127.0.0.1',r));const base='http://127.0.0.1:'+server.address().port;
-  browser=await chromium.launch({headless:true,args:['--mute-audio','--no-sandbox','--disable-dev-shm-usage']});
+  browser=await chromium.launch({headless:true,executablePath:process.env.CHROME_PATH||undefined,args:['--mute-audio','--no-sandbox','--disable-dev-shm-usage']});
   const ctx=await browser.newContext({viewport:{width:1280,height:720}}),page=await ctx.newPage(),errors=[],bad=[];
   // Stop the animation loop to isolate iframe navigation; use real WebGL initialization.
   await ctx.addInitScript(()=>{window.requestAnimationFrame=()=>1;});
   page.on('pageerror',e=>errors.push(String(e)));
   page.on('response',r=>{if(r.url().startsWith(base)&&r.status()>=400)bad.push(r.status()+' '+r.url())});
   await page.goto(base,{waitUntil:'domcontentloaded'});
-  await page.frameLocator('iframe').locator('#menuOverlay').waitFor({state:'attached',timeout:90000});
+  await page.frameLocator('iframe').locator('.language-grid').waitFor({state:'visible',timeout:90000});
   const frame=page.frames().find(f=>f.url().includes(prefix));assert.ok(frame);
-  await frame.waitForFunction(()=>typeof groundMeshes!=='undefined'&&groundMeshes.length===9&&typeof state!=='undefined'&&state.mode==='menu',{},{timeout:45000,polling:100}).catch(async err=>{console.error('iframe boot diagnostics',JSON.stringify({errors,bad,url:frame.url(),state:await frame.evaluate(()=>({mesh:typeof groundMeshes==='undefined'?null:groundMeshes.length,mode:typeof state==='undefined'?null:state.mode,body:document.body.textContent.slice(0,220)})).catch(()=>null)}));throw err;});
+  for(const [width,height] of [[1280,720],[390,844],[320,568],[568,320]]){
+   await page.setViewportSize({width,height});
+   await page.waitForTimeout(250);
+   const layout=await frame.evaluate(()=>{const links=[...document.querySelectorAll('.language-grid a')];return {count:links.length,overflow:document.documentElement.scrollWidth-document.documentElement.clientWidth,targets:links.map(a=>{const r=a.getBoundingClientRect();return [r.width,r.height]})}});
+   assert.equal(layout.count,4);assert.ok(layout.overflow<=2&&layout.targets.every(([w,h])=>w>=44&&h>=44),JSON.stringify({width,height,layout}));
+   if(width===1280||width===390)await page.screenshot({path:'/tmp/manna-itch-language-'+width+'.png'});
+  }
+  for(const lang of ['es','he','ar','en']){
+   await page.setViewportSize(lang==='ar'||lang==='he'?{width:390,height:844}:{width:1280,height:720});
+   await frame.locator('.language-grid a[hreflang="'+lang+'"]').click();
+   await frame.waitForFunction(l=>typeof groundMeshes!=='undefined'&&groundMeshes.length===9&&typeof state!=='undefined'&&state.mode==='menu'&&I18N.locale===l&&document.documentElement.lang===l,lang,{timeout:90000,polling:100});
+   assert.equal(new URL(frame.url()).pathname,prefix+'game.html');
+   assert.equal(new URL(frame.url()).searchParams.get('lang'),lang);
+   assert.equal(await frame.locator('html').getAttribute('dir'),['he','ar'].includes(lang)?'rtl':'ltr');
+   assert.ok(await frame.locator('#menuBegin').isVisible());
+   if(lang!=='en'){await frame.goto(base+prefix+'index.html',{waitUntil:'domcontentloaded'});await frame.locator('.language-grid').waitFor({state:'visible'});}
+  }
   await frame.evaluate(()=>document.querySelector('#menuSettings').click());
   await frame.locator('#setLang').waitFor();
   for(const lang of ['es','he','ar','en']){
@@ -46,6 +62,6 @@ const server=http.createServer((req,res)=>{
   await frame.evaluate(()=>document.querySelector('#menuBegin').click());
   await frame.waitForFunction(()=>state.mode!=='menu',{},{timeout:20000,polling:100});
   assert.deepEqual(bad,[]);assert.deepEqual(errors,[]);
-  console.log('PASS: itch ZIP UI booted in sandboxed iframe (WebGL initialized, animation loop held) at nested path; all four languages, Credits, mobile menu and journey start; no missing local resources or JS errors.');
+  console.log('PASS: itch ZIP UI booted in sandboxed iframe (WebGL initialized, animation loop held) at nested path; four launcher sizes, direct launches in all four languages, Credits, mobile menu and journey start; no missing local resources or JS errors.');
  }finally{await browser?.close();server.close();fs.rmSync(dir,{recursive:true,force:true});}
 })().catch(e=>{console.error(e);process.exitCode=1});

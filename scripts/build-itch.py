@@ -23,7 +23,12 @@ with TemporaryDirectory(prefix='manna-itch-') as tmp:
     html = re.sub(r'<link\b[^>]*\brel=["\']manifest["\'][^>]*>\s*', '', html)
     html = re.sub(r'<link\b[^>]*href=["\']https://fonts\.(?:googleapis|gstatic)\.com/[^>]*>\s*', '', html)
     html = html.replace('</head>', '<link rel="stylesheet" href="itch.css">\n</head>')
-    (stage / 'index.html').write_text(html)
+    (stage / 'game.html').write_text(html)
+    # Keep the original game assets and native-language launcher in the
+    # same sandboxed iframe. No external fonts, trailers, or press files.
+    shutil.copy2(repo / 'scripts/itch-landing.html', stage / 'index.html')
+    shutil.copy2(repo / 'scripts/itch-landing.css', stage / 'itch-landing.css')
+    shutil.copy2(repo / 'v10/press-kit/hero-scene.jpg', stage / 'assets/itch-hero.jpg')
     (stage / 'itch.css').write_text('@font-face{font-family:Cinzel;src:url("fonts/Cinzel-Regular.woff") format("woff");font-weight:400;font-display:swap;}\n[data-manna-install],#swUpdate{display:none!important}\n')
     loop = stage / 'js/game/18-loop.js'
     src = loop.read_text()
@@ -39,7 +44,7 @@ with TemporaryDirectory(prefix='manna-itch-') as tmp:
     src = src.replace("const installSupported=()=>['https:','http:'].includes(location.protocol)&&window.isSecureContext&&!mobileStandalone();", "const installSupported=()=>false;")
     public.write_text(src)
     # Verify local critical HTML references, case-sensitive, and platform limits.
-    for ref in re.findall(r'(?:src|href)="([^"]+)"',html):
+    for ref in re.findall(r'(?:src|href)="([^"]+)"',html + (stage / 'index.html').read_text()):
         if ref.startswith(('http:','https:','#','data:','mailto:')): continue
         target=ref.split('?')[0].split('#')[0]
         if not target or target.endswith('/'): continue
@@ -54,7 +59,7 @@ with TemporaryDirectory(prefix='manna-itch-') as tmp:
     with ZipFile(temp,'w',compression=ZIP_DEFLATED,compresslevel=6) as z:
         for p in items: z.write(p,p.relative_to(stage).as_posix())
     with ZipFile(temp) as z:
-        assert z.testzip() is None and 'index.html' in z.namelist()
+        assert z.testzip() is None and {'index.html','game.html','itch-landing.css','assets/itch-hero.jpg'} <= set(z.namelist())
         assert not any(n.startswith(('promo/','press/')) or n.endswith(('.webmanifest','/sw.js')) or n=='sw.js' for n in z.namelist())
     shutil.copy2(temp,archive)
     print(f'{archive}: {len(items)} files; {sum(sizes)/1e6:.1f} MB extracted; {archive.stat().st_size/1e6:.1f} MB ZIP')

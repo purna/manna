@@ -1,0 +1,36 @@
+@font-face{font-family:Cinzel;src:url("fonts/Cinzel-Regular.woff") format("woff");font-display:swap}
+@font-face{font-family:"EB Garamond";src:url("fonts/EB-Garamond-400-normal.ttf") format("truetype");font-display:swap}
+@font-face{font-family:"Noto Hebrew";src:url("fonts/NotoSansHebrew-variable.ttf") format("truetype");font-display:swap}
+@font-face{font-family:"Noto Arabic";src:url("fonts/NotoSansArabic-variable.ttf") format("truetype");font-display:swap}
+:root{color-scheme:dark;--text:#f5e7c6;--gold:#eec267}
+*{box-sizing:border-box}
+html,body{min-height:100%;margin:0}
+body{color:var(--text);background:#21160e;font:18px/1.35 "EB Garamond",Georgia,serif}
+.launch{min-height:100vh;min-height:100dvh;display:flex;align-items:center;padding:max(20px,env(safe-area-inset-top)) clamp(20px,6vw,84px) max(20px,env(safe-area-inset-bottom));background:linear-gradient(90deg,#170f09 0%,#22160fe8 40%,#21160e38 75%),url("assets/itch-hero.jpg") center center/cover}
+.launch-panel{width:min(100%,540px);padding:clamp(18px,3.3vw,36px);background:linear-gradient(150deg,#302015ed,#20150eeb);border:1px solid #c69a4e91;border-radius:14px;box-shadow:0 16px 52px #100a06a8}
+.brand{display:block;width:100%;height:auto;margin:0 auto 18px;max-width:480px}
+.ornament{display:flex;align-items:center;justify-content:center;gap:9px;color:var(--gold)}
+.ornament:before,.ornament:after{content:"";display:block;width:35%;height:1px;background:linear-gradient(90deg,transparent,#cead65)}
+.ornament:after{transform:scaleX(-1)}
+h1{font-family:Cinzel,Georgia,serif;font-weight:400;font-size:clamp(20px,3vw,29px);text-align:center;color:var(--gold);margin:14px 0 18px}
+.language-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.language-grid a{position:relative;display:flex;flex-direction:column;justify-content:center;min-width:0;min-height:89px;padding:12px 29px 12px 15px;text-align:start;color:var(--text);background:linear-gradient(#4d361e,#2e2016);border:1px solid #b78d43;border-radius:9px;text-decoration:none;transition:background .15s,border-color .15s}
+.language-grid a[dir=rtl]{padding:12px 15px 12px 29px}
+.language-grid strong{font-size:clamp(21px,2.2vw,25px);font-weight:700;color:#ffe09a;overflow-wrap:anywhere}
+.language-grid small{font-size:15px;color:#e2d1b0;margin-top:4px;overflow-wrap:anywhere}
+.language-grid a span{position:absolute;inset-inline-end:11px;top:50%;transform:translateY(-50%);font:32px/1 Georgia,serif;color:#e9b95b}
+.language-grid a:hover,.language-grid a:focus-visible{background:linear-gradient(#ffe6a2,#d9a743);border-color:#ffe8b1;color:#29190b}
+.language-grid a:hover strong,.language-grid a:hover small,.language-grid a:hover span,.language-grid a:focus-visible strong,.language-grid a:focus-visible small,.language-grid a:focus-visible span{color:#29190b}
+.language-grid a:focus-visible{outline:3px solid #fff0b8;outline-offset:3px}
+.language-grid [lang=he]{font-family:"Noto Hebrew",sans-serif}
+.language-grid [lang=ar]{font-family:"Noto Arabic",sans-serif}
+.edition{margin:18px 0 0;text-align:center;text-transform:uppercase;letter-spacing:.14em;color:#c3a978;font:11px Cinzel,Georgia,serif}
+@media(max-width:700px){.launch{justify-content:center;align-items:center;padding:max(16px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));background:linear-gradient(180deg,#23170e64,#21160e91),url("assets/itch-hero.jpg") center center/cover}.launch-panel{padding:20px 14px}.language-grid a{min-height:85px}.brand{margin-bottom:12px}}
+@media(max-width:350px){.language-grid{gap:7px}.language-grid a{padding-inline:9px 23px}.language-grid a[dir=rtl]{padding-inline:9px 23px}.language-grid small{font-size:13px}.language-grid strong{font-size:20px}}
+@media(max-height:430px) and (min-width:550px){.launch{padding:8px 24px}.launch-panel{padding:12px 18px;width:min(100%,620px)}.brand{max-width:330px;margin-bottom:4px}h1{margin:5px 0 8px;font-size:20px}.language-grid a{min-height:62px;padding-top:5px;padding-bottom:5px}.edition{margin-top:8px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.launch{background-repeat:no-repeat;background-color:#21160e}
+.language-grid a span{direction:ltr;unicode-bidi:isolate}
+
+.language-grid a[dir=rtl] span{left:11px;right:auto}

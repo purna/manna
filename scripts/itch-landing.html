@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#21160e">
+<meta name="description" content="Choose your language and begin MANNA: Forty Years in the Wilderness.">
+<title>MANNA — Choose your language</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="stylesheet" href="itch-landing.css">
+<script>
+  // Preserve old direct-play and shared-journey addresses at index.html.
+  if (['en','es','he','ar'].includes(new URLSearchParams(location.search).get('lang')) || location.hash.startsWith('#journey=')) {
+    location.replace('game.html' + location.search + location.hash);
+  }
+</script>
+</head>
+<body>
+<main class="launch">
+  <section class="launch-panel" aria-labelledby="language-title">
+    <img class="brand" src="assets/graphics/brand/lockup-horizontal.svg" width="1100" height="256" alt="MANNA — Forty Years in the Wilderness">
+    <div class="ornament" aria-hidden="true"><span>◇</span></div>
+    <h1 id="language-title">Choose your language</h1>
+    <nav class="language-grid" aria-labelledby="language-title">
+      <a href="game.html?lang=en" lang="en" hreflang="en"><strong>English</strong><small>Play in English</small><span aria-hidden="true">›</span></a>
+      <a href="game.html?lang=es" lang="es" hreflang="es"><strong>Español</strong><small>Jugar en español</small><span aria-hidden="true">›</span></a>
+      <a href="game.html?lang=he" lang="he" hreflang="he" dir="rtl"><strong>עברית</strong><small>שחקו בעברית</small><span aria-hidden="true">‹</span></a>
+      <a href="game.html?lang=ar" lang="ar" hreflang="ar" dir="rtl"><strong>العربية</strong><small>العب بالعربية</small><span aria-hidden="true">‹</span></a>
+    </nav>
+    <p class="edition">MANNA · HTML5 edition</p>
+  </section>
+</main>
+</body>
+</html>

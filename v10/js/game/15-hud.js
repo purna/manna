@@ -711,6 +711,8 @@ $('mapStopList').addEventListener('pointerleave', () => {
    future story content; touch selects exactly the same marker or row. */
 function mapHotspotAt(event){
   const {x,y}=mapCanvasPoint(event);
+  const label=mapHotspots.find(h=>h.labelBounds&&x>=h.labelBounds.x&&x<=h.labelBounds.x+h.labelBounds.w&&y>=h.labelBounds.y&&y<=h.labelBounds.y+h.labelBounds.h);
+  if(label)return label;
   let best=null,bd=Infinity;
   for(const h of mapHotspots){
     const d=Math.hypot(h.x-x,h.y-y);
@@ -723,12 +725,12 @@ function hideMapTooltip(){
 }
 function showMapTooltip(h){
   if(!h){hideMapTooltip();return;}
-  const name=h.region?MAP_REGIONS[h.region]?.name:h.kind==='atlas'?h.row?.name:h.kind==='station'?STATIONS[h.i]?.name:h.kind==='halt'?window.MANNA_ROUTE?.halts?.[h.i]?.name:h.kind==='passage'?MAP_PASSAGES[h.i]?.name:h.kind==='foe'?foeTargetName(FOES[foeCamps[h.i]?.id]):h.i<0?'The camp of Israel':'Earlier camp';
+  const name=h.region?MAP_REGIONS[h.region]?.name:h.kind==='atlas'?h.row?.name:h.kind==='station'?STATIONS[h.i]?.name:h.kind==='halt'?window.MANNA_ROUTE?.halts?.[h.i]?.name:h.kind==='passage'?MAP_PASSAGES[h.i]?.name:h.kind==='foe'?foeTargetName(FOES[foeCamps[h.i]?.id]):h.kind==='moses'?'Moses':h.i<0?'The camp of Israel':'Earlier camp';
   if(!name)return hideMapTooltip();
   const el=$('mapTooltip'),c=$('mapCanvas');
   const title=h.kind==='atlas'?h.row.atlasOrder+' · '+t(name):t(name);
   el.querySelector('b').textContent=title;
-  el.querySelector('small').textContent=t(h.kind==='atlas'?journeyAtlasStatus(h.row):h.region?'Select a region':'Select a marker');
+  el.querySelector('small').textContent=h.kind==='moses'?'':t(h.kind==='atlas'?journeyAtlasStatus(h.row):h.region?'Select a region':'Select a marker');
   el.hidden=false;
   const x=h.x/mapDrawWidth*c.clientWidth,y=h.y/mapDrawHeight*c.clientHeight;
   const left=Math.max(7,Math.min(c.clientWidth-el.offsetWidth-7,x-el.offsetWidth/2));
@@ -793,7 +795,7 @@ $('mapCanvas').addEventListener('pointermove',e=>{
   }
   if(e.pointerType==='touch')return;
   const best=mapHotspotAt(e);setMapHover(best,true);
-  e.currentTarget.style.cursor=best?'pointer':mapRegion==='route'&&journeyAtlasView.zoom>1?'grab':'default';
+  e.currentTarget.style.cursor=best&&best.kind!=='moses'?'pointer':mapRegion==='route'&&journeyAtlasView.zoom>1?'grab':'default';
 });
 function finishJourneyDrag(e){
   if(mapDrag?.id!==e.pointerId)return;
@@ -862,6 +864,113 @@ function isoLabelPlacer(mg,bounds=null){
       return false;
     }
   };
+}
+/* Important points are laid out in screen space, with a leader back to the
+   exact world coordinate when labels or pins would otherwise collide. */
+function layoutWildernessPins(raw,w,h,unit=1){
+  const laid=[], margin=9*unit, top=39, compass={x:w-78,y:6,w:72,h:72};
+  const free=(x,y,r)=>x-r>=margin&&x+r<=w-margin&&y-r>=top&&y+r<=h-margin&&
+    !(x+r>compass.x&&x-r<compass.x+compass.w&&y+r>compass.y&&y-r<compass.y+compass.h)&&
+    laid.every(p=>Math.hypot(x-p.x,y-p.y)>=r+p.radius+5*unit);
+  const ranks=[...raw].sort((a,b)=>a.priority-b.priority);
+  for(const item of ranks){
+    const origin={x:item.x,y:item.y},r=item.radius*unit;
+    if(origin.x< -r||origin.x>w+r||origin.y< -r||origin.y>h+r)continue;
+    let x=Math.max(margin+r,Math.min(w-margin-r,origin.x)),y=Math.max(top+r,Math.min(h-margin-r,origin.y));
+    let found=free(x,y,r);
+    if(!found){
+      search:for(let ring=1;ring<=20;ring++)for(let k=0;k<24;k++){
+        const theta=k*Math.PI/12,rr=ring*7*unit,nx=x+Math.cos(theta)*rr,ny=y+Math.sin(theta)*rr;
+        if(free(nx,ny,r)){x=nx;y=ny;found=true;break search;}
+      }
+    }
+    laid.push({...item,x,y,radius:r,origin,clear:found});
+  }
+  return laid;
+}
+function paintWildernessPins(mg,raw,w,h,unit=1,labelScale=1){
+  const pins=layoutWildernessPins(raw,w,h,unit);
+  const taken=[{x:0,y:0,w,h:37},{x:w-78,y:0,w:78,h:78}];
+  const hits=(x,y,ww,hh)=>taken.some(b=>x<b.x+b.w&&b.x<x+ww&&y<b.y+b.h&&b.y<y+hh);
+  for(const p of pins){
+    const r=p.radius+4*unit;taken.push({x:p.x-r,y:p.y-r,w:r*2,h:r*2});
+  }
+  function leader(x1,y1,x2,y2,color){
+    mg.beginPath();mg.moveTo(x1,y1);mg.lineTo(x2,y2);mg.strokeStyle='#f5e7cbcc';mg.lineWidth=3*unit;mg.stroke();
+    mg.strokeStyle=color;mg.lineWidth=1.4*unit;mg.stroke();
+  }
+  // Leaders sit under the badges; both endpoints remain tied to the real tile.
+  for(const p of pins){
+    if(Math.hypot(p.x-p.origin.x,p.y-p.origin.y)>2*unit){
+      leader(p.origin.x,p.origin.y,p.x,p.y,p.color);
+      mg.beginPath();mg.arc(p.origin.x,p.origin.y,2.1*unit,0,Math.PI*2);mg.fillStyle=p.color;mg.fill();
+    }
+  }
+  for(const p of [...pins].reverse()){
+    const {x,y,radius:r}=p;
+    mg.save();mg.shadowColor='#2c1a1260';mg.shadowBlur=3*unit;mg.shadowOffsetY=1.3*unit;
+    mg.beginPath();mg.arc(x,y,r,0,Math.PI*2);mg.fillStyle=p.color;mg.fill();mg.strokeStyle='#fff4d9';mg.lineWidth=2*unit;mg.stroke();mg.restore();
+    if(p.selected||p.hovered){mg.beginPath();mg.arc(x,y,r+3*unit,0,Math.PI*2);mg.strokeStyle=p.selected?'#d99827':'#5b3522';mg.lineWidth=2*unit;mg.stroke();}
+    mg.save();mg.translate(x,y);mg.scale(r/10,r/10);mg.fillStyle='#fff0cf';mg.strokeStyle='#fff0cf';mg.lineWidth=1.6;mg.lineCap='round';mg.lineJoin='round';
+    const path=(pts,fill=true)=>{mg.beginPath();pts.forEach(([a,b],i)=>i?mg.lineTo(a,b):mg.moveTo(a,b));if(fill){mg.closePath();mg.fill();}else mg.stroke();};
+    if(p.symbol==='moses'){
+      mg.beginPath();mg.arc(0,-3.8,2.3,0,6.28);mg.fill();path([[-4,5],[0,-1],[4,5]]);path([[5,-4],[5,6]],false);
+    }else if(p.symbol==='camp'||p.symbol==='foe'){
+      path([[-6,4],[0,-5],[6,4]]);mg.fillStyle=p.color;path([[-2,4],[0,0],[2,4]]);
+      if(p.symbol==='foe'){mg.strokeStyle='#fff0cf';path([[2,-6],[6,-6],[6,-2]],false);}
+    }else if(p.symbol==='city'){
+      path([[-6,5],[-6,-5],[-2,-5],[-2,-2],[1,-2],[1,-5],[5,-5],[5,5]]);mg.fillStyle=p.color;mg.fillRect(-2,1,3,4);
+    }else if(p.symbol==='passage'){
+      path([[-5,5],[-5,-4],[5,-4],[5,5]],false);path([[-3,0],[3,0]],false);path([[0,-2],[3,0],[0,2]],false);
+    }else if(p.symbol==='halt'){
+      mg.font='700 10px Georgia,serif';mg.textAlign='center';mg.textBaseline='middle';mg.fillText(String(p.number),0,0);
+    }else{
+      mg.beginPath();mg.arc(0,-1,3.5,0,6.28);mg.fill();path([[-3,1],[0,6],[3,1]]);
+    }
+    mg.restore();
+  }
+  const font=13*unit*labelScale, line=15.5*unit*labelScale, pad=5*unit;
+  mg.font='700 '+font+'px "EB Garamond", Georgia, "Manna Hebrew", "Manna Arabic", serif';
+  for(const p of pins){
+    if(!p.label)continue;
+    const maxWidth=Math.max(75*unit,Math.min(175*unit,w*.44));
+    const words=String(p.label).split(/\s+/),lines=[];let current='';
+    for(const word of words){const next=current?current+' '+word:word;if(current&&mg.measureText(next).width>maxWidth){lines.push(current);current=word;}else current=next;}
+    if(current)lines.push(current);if(!lines.length)continue;
+    const ww=Math.min(maxWidth,Math.max(...lines.map(x=>mg.measureText(x).width)))+2*pad,hh=lines.length*line+2*pad;
+    let found=null;
+    // Try neighbouring positions, then expand around the anchor without
+    // painting over other markers or previously placed labels.
+    search:for(let ring=0;ring<9;ring++){
+      const d=p.radius+8*unit+ring*8*unit;
+      const tries=[[p.x+d,p.y-hh/2],[p.x-d-ww,p.y-hh/2],[p.x-ww/2,p.y-d-hh],[p.x-ww/2,p.y+d],[p.x+d*.72,p.y-d-hh],[p.x-d*.72-ww,p.y-d-hh],[p.x+d*.72,p.y+d],[p.x-d*.72-ww,p.y+d]];
+      for(const [x,y] of tries){
+        if(x<9*unit||x+ww>w-9*unit||y<39||y+hh>h-9*unit||hits(x,y,ww,hh))continue;
+        found={x,y,w:ww,h:hh};break search;
+      }
+    }
+    if(!found&&p.priority<3){
+      // Dense small screens: use the nearest free callout elsewhere in the
+      // visible map, rather than silently losing a current target label.
+      let best=Infinity;
+      for(let y=39;y+hh<=h-9*unit;y+=6*unit)for(let x=9*unit;x+ww<=w-9*unit;x+=6*unit){
+        if(hits(x,y,ww,hh))continue;
+        const d=Math.hypot(x+ww/2-p.x,y+hh/2-p.y);
+        if(d<best){best=d;found={x,y,w:ww,h:hh};}
+      }
+    }
+    if(!found)continue; // On a dense late-game map the pin and sidebar still identify the location.
+    taken.push({...found,x:found.x-2*unit,y:found.y-2*unit,w:found.w+4*unit,h:found.h+4*unit});
+    const {x,y}=found;
+    const endX=Math.max(x,Math.min(x+ww,p.x)),endY=Math.max(y,Math.min(y+hh,p.y));
+    const dx=endX-p.x,dy=endY-p.y,dist=Math.hypot(dx,dy)||1;
+    leader(p.x+dx/dist*(p.radius+1*unit),p.y+dy/dist*(p.radius+1*unit),endX,endY,p.color);
+    mg.save();mg.beginPath();if(typeof mg.roundRect==='function')mg.roundRect(x,y,ww,hh,4*unit);else mg.rect(x,y,ww,hh);mg.fillStyle='#332314f2';mg.fill();mg.strokeStyle=p.color;mg.lineWidth=1.4*unit;mg.stroke();
+    mg.fillStyle='#fff2d1';mg.textAlign='center';mg.textBaseline='middle';
+    lines.forEach((text,i)=>mg.fillText(text,x+ww/2,y+pad+(i+.5)*line,maxWidth));mg.restore();
+    p.labelBounds=found;
+  }
+  return pins.map(p=>({...p,r:Math.max(p.radius+5*unit,16*unit)}));
 }
 function isoCellElev(ax, ay){
   const cx = Math.floor(ax/GEO_CELL), cz = Math.floor(ay/GEO_CELL);
@@ -1026,6 +1135,7 @@ function drawMap(){
   const mg = c.getContext('2d');
   const fit = mapCanvasSize(c);
   buildMapLegend();
+  const scaleInfo=$('mapScaleInfo');if(scaleInfo)scaleInfo.hidden=true;
   mg.setTransform(1,0,0,1,0,0);
   if (mapRegion === 'route'){
     mapDrawWidth=c.width; mapDrawHeight=c.height;
@@ -1101,21 +1211,6 @@ function drawMap(){
 
   const view=fitMapViewport({ax0,ax1,ay0,ay1},mw,mh,legendSpace,GEO_CELLS*GEO_CELL,focus,20,36);
   const {A,pt}=view;
-  const labelNb=isoLabelPlacer(mg,{left:10,right:mw-10,top:12,bottom:mh-40});
-  // Reserve the actual panel overlay/compass. On mobile the legend sits
-  // below the map, so every part of the canvas can carry labels.
-  if(legendSpace){
-    const mapRect=c.getBoundingClientRect(),legendRect=$('mapLegend')?.getBoundingClientRect?.();
-    const legendHeight=legendRect&&legendRect!==mapRect?Math.min(mh,legendRect.height*mh/Math.max(1,mapRect.height)+12):mh*.82;
-    labelNb.block(0,0,legendSpace,legendHeight);
-  }
-  labelNb.block(mw-77,8,70,80);
-  // Moses' dot is known before the labels are laid: reserve its place.
-  {
-    const mq = pt(mAX, mAY, isoCellElev(mAX, mAY));
-    labelNb.block(mq.x-4, mq.y-8, 8, 12);
-  }
-
   const elevAt = (cx, cz) => {
     if (cx<0 || cz<0 || cx>=GEO_CELLS || cz>=GEO_CELLS) return 0;
     return ISO_ELEV[GEO_GRID[cz][cx]] ?? ISO_ELEV.D;
@@ -1181,140 +1276,45 @@ function drawMap(){
       mg.lineCap='round';mg.setLineDash([]);mg.strokeStyle='rgba(140,93,50,.85)';mg.lineWidth=2.3;
       mg.beginPath();pts.forEach((q,i)=>i?mg.lineTo(q.x,q.y):mg.moveTo(q.x,q.y));mg.stroke();
     }
-    halts.forEach((h,i)=>{
-      if(!haltReached(h) || haltStationIdx(h)>=0) return;
-      const q=pt(h.ax,h.ay);
-      mg.beginPath();mg.arc(q.x,q.y,5.8,0,6.28);mg.fillStyle='#c9a45e';mg.fill();mg.strokeStyle='#533821';mg.lineWidth=1.2;mg.stroke();
-      mg.fillStyle='#2a1a10';mg.font='700 8px Cinzel, Georgia, "Manna Hebrew", "Manna Arabic", serif';mg.textAlign='center';mg.fillText(String(h.order),q.x,q.y+2.8);
-      labelNb.block(q.x-6,q.y-6,12,12);labelNb.place(q.x,q.y-9,t(h.name),false);
-      mapHotspots.push({x:q.x,y:q.y,r:10,kind:'halt',i});
+  }
+
+  // Collect exactly the same disclosed locations as before, then lay every
+  // marker before drawing its label. Moses and the live camp have priority.
+  const markers=[];
+  const add=(ax,ay,kind,i,style)=>{
+    const q=pt(ax,ay,isoCellElev(ax,ay));
+    const selected=mapSelection?.kind===kind&&mapSelection.i===i;
+    const hovered=mapHotStop?.kind===kind&&mapHotStop.i===i;
+    markers.push({...q,kind,i,selected,hovered,...style,priority:style.priority-(selected?0.4:0)});
+  };
+  add(mAX,mAY,'moses',-1,{symbol:'moses',color:'#53416f',label:t('Moses'),radius:10,priority:0});
+  add(campAX,campAY,'camp',-1,{symbol:'camp',color:'#86591f',label:t('Camp'),radius:11,priority:0.5,d:0});
+  (state.campSites||[]).forEach((cs,i)=>{
+    add(absOf(cs.x,windowGX),absOf(cs.y,windowGZ),'camp',i,{symbol:'camp',color:'#79664c',label:mapSelection?.kind==='camp'&&mapSelection.i===i?t('Earlier camp'):'',radius:6.5,priority:5,d:cs.d});
+  });
+  if(mapPurpose!=='attack') halts.forEach((h,i)=>{
+    if(!haltReached(h)||haltStationIdx(h)>=0)return;
+    add(h.ax,h.ay,'halt',i,{symbol:'halt',number:h.order,color:'#28694e',label:t(h.name),radius:7.5,priority:4});
+  });
+  STATIONS.forEach((st,i)=>{
+    if(!mapStationReached(i))return;
+    add(st.ax,st.ay,'station',i,{symbol:'station',color:'#28694e',label:t(st.name),radius:8.5,priority:3});
+  });
+  if(mapPurpose==='attack'){
+    foeCamps.forEach((c,i)=>{
+      const foe=FOES[c.id];if(!foe||!namedFoeAvailable(c.id))return;
+      add(absOf(c.x,windowGX),absOf(c.y,windowGZ),'foe',i,{symbol:FOE_CITY_NAME[foe.id]?'city':'foe',color:'#a13a2d',label:mapFoeShortName(foe),radius:10,priority:1});
+    });
+    MAP_PASSAGES.forEach((passage,i)=>{
+      const site=mapPassagePoint(passage);if(!site)return;
+      add(site.ax,site.ay,'passage',i,{symbol:'passage',color:'#356d8a',label:t(passage.name),radius:9.5,priority:2});
     });
   }
-
-  // Camps pitched along the journey: a tent on every site; the live camp carries its name.
-  const tentAt = (axq, ayq) => {
-    const q = pt(axq, ayq, isoCellElev(axq, ayq));
-    mg.fillStyle = 'rgba(20,10,4,.22)';
-    mg.beginPath(); mg.ellipse(q.x,q.y+1,4.5,2.1,0,0,6.28); mg.fill();
-    mg.fillStyle = '#cfb98d'; mg.strokeStyle = 'rgba(42,26,16,.85)'; mg.lineWidth = 1.2;
-    mg.beginPath(); mg.moveTo(q.x-4.5,q.y+2.5); mg.lineTo(q.x,q.y-4.2); mg.lineTo(q.x+4.5,q.y+2.5); mg.closePath();
-    mg.fill(); mg.stroke();
-    return q;
-  };
-  (state.campSites||[]).forEach((cs,k) => {
-    const axq = absOf(cs.x, windowGX), ayq = absOf(cs.y, windowGZ);
-    const q = tentAt(axq, ayq);
-    mapHotspots.push({ x:q.x, y:q.y-4, r:16, kind:'camp', i:k, d:cs.d });
-  });
-  {
-    const q = tentAt(campAX, campAY);
-    mapHotspots.push({ x:q.x, y:q.y-4, r:18, kind:'camp', i:-1, d:0 });
-    mg.fillStyle = '#332112';
-    labelNb.place(q.x, q.y-9, t('Camp'), false);
-  }
-
-  // Stations: pins over every visited halt and the living pillar; the rest keep quiet.
-  STATIONS.forEach((st,i) => {
-    const visited = mapStationReached(i);
-    const active = state.stationIndex === i;
-    if (!visited) return;
-    const q = pt(st.ax, st.ay, isoCellElev(st.ax, st.ay));
-    if (active){
-      mg.strokeStyle = 'rgba(232,184,74,.6)'; mg.lineWidth = 1.8;
-      mg.beginPath(); mg.ellipse(q.x,q.y,12,5.6,0,0,6.28); mg.stroke();
-    }
-    mg.fillStyle = 'rgba(20,10,4,.25)';
-    mg.beginPath(); mg.ellipse(q.x,q.y,4.5,2,0,0,6.28); mg.fill();
-    mg.strokeStyle = 'rgba(24,14,8,.85)'; mg.lineWidth = 1.2;
-    mg.beginPath(); mg.moveTo(q.x,q.y); mg.lineTo(q.x,q.y-9); mg.stroke();
-    mg.beginPath(); mg.arc(q.x,q.y-11.5, visited ? 3.6 : 4.6, 0, 6.28);
-    mg.fillStyle = active ? '#e8b84a' : '#9dbb74'; mg.fill(); mg.stroke();
-    mg.fillStyle = '#332112';
-    labelNb.block(q.x-2.5, q.y-15, 5, 17);
-    labelNb.place(q.x, q.y-13, t(st.name), true);
-    mapHotspots.push({ x:q.x, y:q.y-9, r:20, kind:'station', i });
-    if (mapSelection && mapSelection.kind === 'station' && mapSelection.i === i){
-      mg.strokeStyle = '#f2cc6b'; mg.lineWidth = 2.2;
-      mg.beginPath(); mg.ellipse(q.x,q.y,16,7.4,0,0,6.28); mg.stroke();
-    }
-  });
-  if (mapSelection && mapSelection.kind === 'camp'){
-    const cs = mapSelection.i >= 0 ? (state.campSites||[])[mapSelection.i] : null;
-    const qx = cs ? absOf(cs.x, windowGX) : campAX, qy = cs ? absOf(cs.y, windowGZ) : campAY;
-    const q = pt(qx, qy, isoCellElev(qx, qy));
-    mg.strokeStyle = '#f2cc6b'; mg.lineWidth = 2.2;
-    mg.beginPath(); mg.ellipse(q.x,q.y,14,6.6,0,0,6.28); mg.stroke();
-  }
-  // Hover from the sidebar list: a lighter ring echoes the same marker.
-  if (mapHotStop && !(mapSelection && mapSelection.kind === mapHotStop.kind && mapSelection.i === mapHotStop.i)){
-    let ha = null, hb = null;
-    if (mapHotStop.kind === 'station'){ const st = STATIONS[mapHotStop.i]; if (st){ ha = st.ax; hb = st.ay; } }
-    else if (mapHotStop.kind === 'foe'){ const c = foeCamps[mapHotStop.i]; if (c){ ha = absOf(c.x, windowGX); hb = absOf(c.y, windowGZ); } }
-    else if (mapHotStop.kind === 'camp'){
-      const cs = mapHotStop.i >= 0 ? (state.campSites||[])[mapHotStop.i] : null;
-      ha = cs ? absOf(cs.x, windowGX) : campAX; hb = cs ? absOf(cs.y, windowGZ) : campAY;
-    }
-    else if (mapHotStop.kind === 'passage'){ const p = mapPassagePoint(MAP_PASSAGES[mapHotStop.i]); if (p){ ha = p.ax; hb = p.ay; } }
-    if (ha !== null){
-      const q = pt(ha, hb, isoCellElev(ha, hb));
-      mg.strokeStyle = 'rgba(246,233,208,.8)'; mg.lineWidth = 1.6; mg.setLineDash([4,3]);
-      mg.beginPath(); mg.ellipse(q.x,q.y,15,7,0,0,6.28); mg.stroke(); mg.setLineDash([]);
-    }
-  }
-
-  // Foe camps: a red tents pin warning of the foe — tap one to read its
-  // story and muster the army against it.
-  if (mapPurpose === 'attack') foeCamps.forEach((c, k) => {
-    const foe = FOES[c.id];
-    if (!foe || !namedFoeAvailable(c.id)) return;
-    const fax = absOf(c.x, windowGX), fay = absOf(c.y, windowGZ);
-    const q = pt(fax, fay, isoCellElev(fax, fay));
-    mg.fillStyle = 'rgba(40,12,6,.35)';
-    mg.beginPath(); mg.ellipse(q.x, q.y+1, 9, 4, 0, 0, 6.28); mg.fill();
-    mg.strokeStyle = 'rgba(224,88,74,.75)'; mg.lineWidth = 1.6;
-    mg.beginPath(); mg.ellipse(q.x, q.y+1, 9.5, 4.4, 0, 0, 6.28); mg.stroke();
-    const city = FOE_CITY_NAME[foe.id];
-    for (const dx of city ? [-6,-2,2] : [-3.6,3.6]){
-      mg.fillStyle = '#b8472f'; mg.strokeStyle = 'rgba(42,16,10,.9)'; mg.lineWidth = 1;
-      if (city){
-        mg.fillRect(q.x+dx,q.y-8,4,10); mg.strokeRect(q.x+dx,q.y-8,4,10);
-        continue;
-      }
-      mg.beginPath(); mg.moveTo(q.x+dx, q.y-4); mg.lineTo(q.x+dx+3, q.y+2.4); mg.lineTo(q.x+dx-3, q.y+2.4);
-      mg.closePath(); mg.fill(); mg.stroke();
-    }
-    const chosen = mapSelection && mapSelection.kind === 'foe' && mapSelection.i === k;
-    if (chosen){
-      mg.strokeStyle = '#e0584a'; mg.lineWidth = 2.2;
-      mg.beginPath(); mg.ellipse(q.x, q.y, 13, 6, 0, 0, 6.28); mg.stroke();
-    }
-    mg.fillStyle = '#5a1c12';
-    labelNb.block(q.x-3, q.y-14, 6, 15);
-    if(chosen || (mapHotStop?.kind==='foe'&&mapHotStop.i===k))labelNb.place(q.x, q.y-12, mapFoeShortName(foe), true);
-    mapHotspots.push({ x:q.x, y:q.y-6, r:18, kind:'foe', i:k });
-  });
-
-  if (mapPurpose === 'attack') MAP_PASSAGES.forEach((passage,i) => {
-    const site = mapPassagePoint(passage);
-    if (!site) return;
-    const q = pt(site.ax, site.ay, isoCellElev(site.ax, site.ay));
-    mg.fillStyle = '#457d89'; mg.strokeStyle = '#203c41'; mg.lineWidth = 1;
-    mg.fillRect(q.x-4,q.y-8,8,8); mg.strokeRect(q.x-4,q.y-8,8,8);
-    mg.fillStyle = '#203c41';
-    labelNb.block(q.x-4,q.y-8,8,8);
-    labelNb.place(q.x,q.y-9,passage.name,true);
-    mapHotspots.push({x:q.x,y:q.y-4,r:14,kind:'passage',i});
-  });
-
-  // Moses.
-  {
-    const q = pt(mAX, mAY, isoCellElev(mAX, mAY));
-    mg.fillStyle = '#f6e9d0';
-    mg.beginPath(); mg.arc(q.x,q.y,3.8,0,6.28); mg.fill();
-    mg.strokeStyle = '#2a1a10'; mg.lineWidth = 1.5; mg.stroke();
-    mg.fillStyle = '#2a1a10';
-    labelNb.place(q.x, q.y-8, t('Moses'), false);
-  }
+  const canvasWidth=c.getBoundingClientRect().width||mw;
+  const textScale=typeof document==='undefined'?1:Math.min(1.25,Math.max(1,parseFloat(document.documentElement.style.getPropertyValue('--manna-text-scale'))||1));
+  const markerUnit=Math.max(1,mw/canvasWidth);
+  const labelScale=Math.min(canvasWidth<370?1.12:1.25,textScale);
+  mapHotspots=paintWildernessPins(mg,markers,mw,mh,markerUnit,labelScale);
 
   // Compass rose after the atlas example: twin rings — the inner dashed —
   // and a four-point star whose north needle carries the accent.
@@ -1343,14 +1343,25 @@ function drawMap(){
   // Choose a true scale bar that fits even on close camp selections.
   const metres=[1000,500,250,100,50,25].find(m=>m/25*A<=mw*.34)||25;
   const barPx=metres/25*A;
-  const scaleLabel=metres===1000?t('1 km · one cell = 100 m'):t('1 km · one cell = 100 m').replace('1 km',metres+' m');
+  const scaleDistance=fmtDist(metres/25);
+  const scaleLabel=t('{scale} · one cell = 100 m',{scale:scaleDistance});
+  const area=t('the charted lands run {x} by {y}',{x:fmtDist(view.x1-view.x0),y:fmtDist(view.y1-view.y0)});
+  if(scaleInfo){scaleInfo.hidden=false;scaleInfo.textContent=scaleLabel+' · '+area;}
   mg.fillStyle = 'rgba(42,26,16,.8)';
   mg.fillRect(16, 28, barPx, 4);
   mg.fillStyle = 'rgba(42,26,16,.85)';
   mg.font = '10px Cinzel, Georgia, "Manna Hebrew", "Manna Arabic", serif'; mg.textAlign = 'left';
-  mg.fillText(scaleLabel, 16, 23);
-  mg.textAlign = 'right';
-  if (!focus) mg.fillText(t('the charted lands run {x} by {y}',{x:fmtDist(view.x1-view.x0),y:fmtDist(view.y1-view.y0)}), mw-82, 23);
+  const room=mw-98;
+  // On narrow maps use a short scale and dimensions rather than letting the
+  // two captions collide; the full descriptive values remain in the legend.
+  let leftLabel=scaleLabel,rightLabel=focus?'':area;
+  if(mg.measureText(leftLabel).width+mg.measureText(rightLabel).width+12>room){
+    leftLabel=scaleDistance;rightLabel=focus?'':fmtDist(view.x1-view.x0)+' × '+fmtDist(view.y1-view.y0);
+  }
+  mg.fillText(leftLabel,16,23,Math.max(30,room));
+  mg.textAlign='right';
+  if(rightLabel&&mg.measureText(leftLabel).width+mg.measureText(rightLabel).width+12<=room)mg.fillText(rightLabel,mw-82,23);
+
 }
 
 /* Tap a pin: the card beneath the chart retells that place's story. */
@@ -1526,6 +1537,7 @@ $('mapCanvas').addEventListener('click', e => {
   if(mapSuppressClick){mapSuppressClick=false;return;}
   const best=mapHotspotAt(e);
   if (!best) return;
+  if(best.kind==='moses'){showMapTooltip(best);return;}
   if (best.region) selectMapRegion(best.region);
   else selectMapRegion(mapRegion, true, {kind:best.kind,i:best.i,d:best.d});
 });

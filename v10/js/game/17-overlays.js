@@ -185,6 +185,7 @@ $('campAllTribes').addEventListener('click', e => {
   $('campBuildTribe').focus();
 });
 $('campRoles').addEventListener('click', () => openDailyRoles(true));
+$('campGranaryAssign').addEventListener('click',openGranaryWoodAssignments);
 $('campOverviewWork')?.addEventListener('click', () => openDailyRoles(true));
 $('campDefend').addEventListener('click', () => setStage('raid'));
 wireTablist($('musterOverviewTabs'), 'overviewTab', ['tribes','needs','stores'], (tab,focus) => selectMusterOverviewTab(tab,focus));
@@ -211,6 +212,8 @@ $('rolesOverlay').addEventListener('change',e=>{
   if(e.target.id==='musterPlanFocus'&&['essentials','stores','repair','watch'].includes(e.target.value))musterPlanFocus=e.target.value;
 });
 $('rolesOverlay').addEventListener('click', e => {
+  if(e.target.closest('[data-granary-assign]')){assignGranaryWoodCrews();return;}
+  if(e.target.closest('[data-granary-adjust]')){focusGranaryWoodControls();return;}
   if(e.target.closest('[data-starter-edit]')){starterPlanExpanded=true;renderRoleMuster();$('roleSummary').querySelector('[data-auto-muster="assign"]')?.focus({preventScroll:true});return;}
   const auto=e.target.closest('[data-auto-muster]');
   if(auto){changeAutoMuster(auto.dataset.autoMuster);return;}

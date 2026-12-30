@@ -164,10 +164,12 @@ function restorePendingStationDeparture(){
   $('stationTitle').textContent=t(st.title);
   $('stationText').textContent=t(st.text);
   $('stationTrial').textContent=t(st.trial);
+  const instruction=$('stationInstruction');if(instruction)instruction.hidden=false;
   $('stationBlessing').textContent=t('Blessing already received.');
   const badge=$('stationTaskComplete');
   if(badge){badge.hidden=false;badge.textContent=t('Arrival recorded. Continue the journey.');}
   $('stationOverlay').classList.add('open');
+  if(typeof drawStationRoute==='function')drawStationRoute(st);
   return true;
 }
 function renderJourneyTaskCard(card,type){

@@ -1,11 +1,11 @@
-/* Built-game canonical prologue: real DOM controls and individual native JSON
- * requests, with the unrelated 3D display loop suppressed for determinism.
+/* Built-game canonical prologue: real DOM controls, route progress and individual native JSON
+ * validation, with the unrelated 3D display loop suppressed for determinism.
  * This is not a physical 42-stop walk-through. */
 const {chromium}=require(process.env.PLAYWRIGHT_PATH||'playwright');
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 const root=path.resolve(__dirname,'../../dist');
 (async()=>{
- const browser=await chromium.launch({headless:true,args:['--no-sandbox','--mute-audio']});
+ const browser=await chromium.launch({headless:true,executablePath:process.env.CHROME_PATH||undefined,args:['--no-sandbox','--mute-audio']});
  try{
   const page=await browser.newPage({viewport:{width:390,height:844},serviceWorkers:'block'}),errors=[],requests=[];
   page.on('pageerror',e=>errors.push(String(e)));
@@ -29,11 +29,15 @@ const root=path.resolve(__dirname,'../../dist');
    await page.waitForFunction(id=>state.mode==='station'&&state.focusStation?.id===id,id);
    const current=await page.evaluate(()=>({visited:journeyReachedCount(),day:state.day,kicker:$('stationKicker').textContent}));
    assert.equal(current.visited,i);assert.equal(current.day,1);assert.ok(current.kicker.includes((i+1)+'/42'));
-   await page.waitForFunction(()=>!$('stationTerrainPreview').hidden);
-   previews.push(await page.locator('#stationTerrainPreview').evaluate(c=>c.toDataURL()));
+   await page.waitForFunction(()=>!$('stationRoute').hidden);
+   const trail=await page.evaluate(()=>({rows:stationRouteRows(state.focusStation).map(r=>r.atlasOrder),names:[...$('stationRouteStops').querySelectorAll('li')].map(n=>n.textContent),hidden:$('stationInstruction').hidden,canvas:$('stationRouteMap').toDataURL()}));
+   assert.deepEqual(trail.rows,Array.from({length:i+1},(_,n)=>n+1));assert.equal(trail.names.length,i+1);assert.equal(trail.hidden,true);
+   previews.push(trail.canvas);
+   // Authored scenes still exist and are individually loadable, but are not the illustration.
+   assert.equal(await page.evaluate(async ({id,i})=>{const r=await fetch('assets/locations/stations/'+String(i+1).padStart(2,'0')+'-'+id+'.json');const scene=await r.json();return r.ok&&Array.isArray(scene.grid);},{id,i}),true);
    await page.locator('#stationContinue').evaluate(e=>e.click());
   }
-  assert.equal(new Set(previews).size,4,'four individual authored terrain previews');
+  assert.equal(new Set(previews).size,4,'four distinct progress maps');
   assert.equal(new Set(requests).size,4,'four distinct successful scene JSON requests');
   const opening=await page.evaluate(()=>({count:journeyReachedCount(),route:state.routeLog,day:state.day,mode:state.mode,current:currentStation()?.id,camp:{x:absTileX(CAMP.x),y:absTileY(CAMP.y)}}));
   assert.equal(opening.count,4);assert.equal(opening.day,1);assert.equal(opening.mode,'playing');assert.equal(opening.current,undefined);assert.deepEqual(opening.camp,camp);
@@ -47,6 +51,6 @@ const root=path.resolve(__dirname,'../../dist');
    return {shore,count,marah:marah.id,anchor,actual:{ax:marah.ax,ay:marah.ay},total:journeyStationTotal(),visited:journeyReachedCount()};
   });
   assert.equal(pathState.shore,'shore');assert.equal(pathState.count,4);assert.equal(pathState.marah,'marah');assert.equal(pathState.visited,4);assert.equal(pathState.total,42);assert.deepEqual(pathState.actual,pathState.anchor);assert.deepEqual(errors,[]);
-  console.log('PASS: four interactive location previews, no automatic visits/camp move, shore supplementary, Marah authored anchor and canonical 42 count.');
+  console.log('PASS: four interactive progress maps and authored location files, no automatic visits/camp move, shore supplementary, Marah authored anchor and canonical 42 count.');
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

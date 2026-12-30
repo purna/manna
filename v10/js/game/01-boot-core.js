@@ -606,7 +606,7 @@ function musterNeeds(){
         (material === 'stone' ? ' · '+t('Stone is for defense upgrades and repairs. Holding spare stone is optional.') : '') +
         (depleted && material === 'stone' ? ' · '+t('No local stone. This limits construction, not the camp’s ability to stay.') : '') +
         (relocate ? ' · '+t('Wood supplies are exhausted. Moving is optional if more wood is needed.') : ''),
-      crews:delivered||travelling ? 0 : crews, met:short === 0, urgent:false, depleted, relocate
+      crews:delivered||travelling ? 0 : crews, met:short === 0, urgent:false, depleted, relocate, target, short
     });
   }
   const raidRecent = (state.raidLog || []).some(r => state.day - (r.day || 0) <= 10);

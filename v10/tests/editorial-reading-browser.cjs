@@ -59,12 +59,10 @@ const root=path.resolve(__dirname,'../../dist');
    assert.equal(await page.locator('.story-decision-status').textContent(),await page.evaluate(()=>t('story.choiceSelected')));
    await page.locator('[data-event-action="story:confirm"]').click();
    await page.waitForFunction(()=>!storyBusy&&document.querySelector('#eventList .story-choice-consequence'),null,{polling:100});
-   assert.equal(await page.locator('#eventList .story-game-details').getAttribute('open'),null);
-   assert.ok(await page.locator('#eventList .story-simulation-brief').isVisible());
-   await page.locator('#eventList .story-game-details summary').click();
-   assert.ok(await page.locator('#eventList .story-game-details p').first().isVisible());
-   assert.equal(await page.locator('#eventList .story-game-details p').first().textContent(),await page.evaluate(()=>t('story.simulatedEffects')));
-   await page.locator('#eventList .story-game-details summary').click();
+   assert.equal(await page.locator('#eventList .story-game-details').count(),0);
+   assert.ok(!(await page.locator('#eventList').textContent()).includes(await page.evaluate(()=>t('story.sourceNote'))));
+   assert.ok((await page.locator('.settings-effects').textContent()).includes(await page.evaluate(()=>t('story.simulatedEffects'))));
+   assert.ok((await page.locator('.settings-calendar').textContent()).includes(await page.evaluate(()=>t('story.sourceNote'))));
    await sizes('#eventOverlay','#eventList .story-choice-consequence>p',lang,'feedback');
    // Court's actual case and actual ruling.
    await page.evaluate(async()=>{
@@ -84,6 +82,6 @@ const root=path.resolve(__dirname,'../../dist');
    await sizes('#gateOverlay','.cgw-v-row .t',lang,'verdict');
   }
   assert.deepEqual(errors,[]);
-  console.log('PASS: '+checks+' localized reading layouts; story decision instructions, original optional commentary, court reasoning and expandable score details.');
+  console.log('PASS: '+checks+' localized reading layouts; story decision instructions, technical notes retained in Settings, court reasoning and expandable score details.');
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1});

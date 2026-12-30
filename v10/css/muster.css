@@ -375,24 +375,6 @@
 .muster-overview-tabs{flex:none;justify-content:center;margin:4px 0 10px}
 .muster-overview-tabs[hidden],.roles-body > [role="tabpanel"][hidden]{display:none}
 
-/* Morning muster: a non-grid wrapper prevents the two need groups from
-   being squeezed into the columns intended for individual cards. */
-#roleNeeds.need-groups{display:flex;flex-direction:column;gap:12px;width:100%;max-width:1040px;margin:10px auto;align-items:stretch;min-width:0}
-#roleNeeds .need-chips{width:100%;max-width:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:10px;margin:0;align-items:start}
-#roleNeeds .need-chips.calm{grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr))}
-#roleNeeds .need-chip{min-width:0;min-height:0;padding:12px 14px;gap:8px}
-/* Keep the heading separate from the explanation. Translated labels must
-   never consume the whole width and force the status into a letter column. */
-#roleNeeds .need-chip .need-head{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:start;gap:6px 8px;min-width:0}
-#roleNeeds .need-chip .need-state{grid-column:1/-1;display:flex;align-items:flex-start;text-align:start;min-width:0;overflow-wrap:break-word;font-size:calc(13px * var(--manna-text-scale, 1));line-height:1.35}
-#roleNeeds .need-chip .need-state .need-flag{align-self:flex-start;margin-top:3px}
-#roleNeeds .need-chip .need-state .need-copy{min-width:0;flex:1;white-space:normal;overflow-wrap:break-word}
-#roleNeeds .need-chip b{font-size:calc(13px * var(--manna-text-scale, 1));min-width:0;white-space:normal;overflow-wrap:break-word;line-height:1.25}
-#roleNeeds .need-chip .need-note{white-space:normal;overflow-wrap:break-word}
-#roleNeeds .need-chip button{padding:7px 12px;max-width:100%;white-space:normal}
-#roleNeeds .need-chips.calm .need-chip{display:flex;flex-direction:column;align-items:stretch;padding:9px 12px}
-@media(max-width:600px){#roleNeeds .need-chips,#roleNeeds .need-chips.calm{grid-template-columns:minmax(0,1fr)}}
-
 /* Direct crew assignment: one readable table, with a dedicated scroll area
    on narrow screens rather than shrinking interactive controls. */
 #musterDetail .ov-list{display:block;width:100%;max-width:1200px;margin:auto;overflow-x:auto;padding:2px}
@@ -632,38 +614,9 @@
 #rolesOverlay button:focus-visible{outline:2px solid #ffe4a0;outline-offset:2px}
 @media(max-width:650px){.forecast-metrics dt{flex-direction:column;gap:3px}.forecast-build b .forecast-icon{width:34px;height:34px}}
 
-/* Larger readable resource badges and explicit status groups. */
-#roleNeeds .need-group-title{display:flex;align-items:center;gap:8px;font-family:Cinzel,serif;font-size:calc(15px * var(--manna-text-scale,1));margin:2px 0 0;color:#f2cc6b}
-#roleNeeds .need-group-title .forecast-icon{width:25px;height:25px}
-#roleNeeds .need-chip .need-icon{width:34px;height:34px;padding:5px;background:#e8b84a14;border:1px solid #e8b84a44;border-radius:8px}
-#roleNeeds .need-chip .need-head{align-items:center}
-#roleNeeds .need-chip b{font-size:calc(14px * var(--manna-text-scale,1))}
-#roleNeeds .need-chip .need-state{padding-top:4px}
 #musterOverviewTabs button{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:0;white-space:normal}
 #musterOverviewTabs button>.forecast-icon{width:20px;height:20px}
 @media(max-width:500px){#musterOverviewTabs button>.forecast-icon{width:16px;height:16px}#musterOverviewTabs button{gap:4px;padding-inline:8px}#roleNeeds .need-chip .need-icon{width:30px;height:30px}}
-
-/* Compact actionable rows; the ready cards fill a balanced wrapping grid. */
-#roleNeeds.need-groups{gap:9px}
-#roleNeeds .need-main{min-width:0;display:grid;gap:5px}
-#roleNeeds .need-main .need-note{display:block;line-height:1.35;margin:0}
-#roleNeeds .need-actions{display:flex;flex-wrap:wrap;align-items:center;gap:7px;min-width:0}
-#roleNeeds .need-actions:empty{display:none}
-#roleNeeds .need-chips:not(.calm){grid-template-columns:minmax(0,1fr)}
-#roleNeeds .need-chips:not(.calm) .need-chip,#roleNeeds .need-chips.calm .need-chip[data-need-card="defend"]{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px 18px;padding:10px 14px}
-#roleNeeds .need-chips:not(.calm) .need-chip .need-head,#roleNeeds .need-chips.calm .need-chip[data-need-card="defend"] .need-head{grid-template-columns:34px minmax(0,1fr);gap:4px 8px}
-#roleNeeds .need-chips:not(.calm) .need-chip .need-state,#roleNeeds .need-chips.calm .need-chip[data-need-card="defend"] .need-state{grid-column:2;padding:0}
-#roleNeeds .need-chips:not(.calm) .need-chip .need-note,#roleNeeds .need-chips.calm .need-chip[data-need-card="defend"] .need-note{padding-inline-start:42px}
-#roleNeeds .need-chips.calm{display:flex;flex-wrap:wrap;align-items:stretch;justify-content:stretch;gap:9px}
-#roleNeeds .need-chips.calm .need-chip{flex:1 1 calc((100% - 20px)/3);min-width:min(100%,210px);padding:10px 12px;justify-content:space-between}
-#roleNeeds .need-chips.calm .need-chip[data-need-card="defend"]{flex-basis:100%}
-#roleNeeds .need-chip .need-actions button{margin:0}
-@media(max-width:650px){
- #roleNeeds .need-chips.calm .need-chip{flex-basis:100%}
- #roleNeeds .need-chips:not(.calm) .need-chip,#roleNeeds .need-chips.calm .need-chip[data-need-card="defend"]{grid-template-columns:minmax(0,1fr);gap:8px}
- #roleNeeds .need-chips:not(.calm) .need-chip .need-note,#roleNeeds .need-chips.calm .need-chip[data-need-card="defend"] .need-note{padding-inline-start:0}
- #roleNeeds .need-actions button{flex:1 1 auto}
-}
 
 #roleSummary .auto-muster-actions{display:flex;flex-wrap:nowrap;align-items:stretch;gap:6px;margin-inline-end:auto}
 #roleSummary .auto-muster-actions button{display:inline-flex;align-items:center;gap:7px;padding:7px 12px;font-size:calc(12px * var(--manna-text-scale,1));white-space:normal;text-align:start}
@@ -707,3 +660,164 @@ html[dir="rtl"] #roleSummary [data-auto-muster="undo"] svg{transform:scaleX(-1)}
  .muster-toolbar:has(>#musterBanner[hidden]) #roleSummary .muster-attack-host{grid-row:1}
  .muster-toolbar:has(>#musterBanner[hidden]) #roleSummary .auto-muster-notice{grid-row:2}
 }
+
+/* Camp needs: one coherent status ledger, not a set of independent cards.
+   The same resource/status/action grid remains in both status groups. */
+#rolesOverlay .roles-body:has(>#musterOverviewNeeds:not([hidden])) .muster-toolbar{width:100%;max-width:1040px;margin:0 auto 10px}
+#rolesOverlay .roles-body:has(>#musterOverviewNeeds:not([hidden])) .muster-toolbar #musterBanner:not([hidden]){text-align:start;border:0;background:transparent;padding:5px 9px}
+#rolesOverlay #musterOverviewNeeds:not([hidden]){width:100%;max-width:1040px;margin:0 auto 8px;min-width:0;border:1px solid #c39a5466;border-radius:11px;background:#160f0a;overflow:hidden;text-align:start}
+#rolesOverlay #musterOverviewNeeds #rolesIntro{margin:0;padding:12px 16px;border-bottom:1px solid #e8b84a30;text-align:start;color:#e2d0ad;font-size:calc(var(--reading-label) * var(--manna-text-scale,1));line-height:1.45;background:#e8b84a09}
+#roleNeeds.need-groups{display:flex;flex-direction:column;gap:0;margin:0;width:100%;min-width:0;max-width:none;text-align:start}
+#roleNeeds .need-group-title{display:flex;align-items:center;gap:9px;margin:0;padding:9px 14px;border-block-end:1px solid #e8b84a2b;color:#f2cc6b;background:#e8b84a12;font:700 calc(14px * var(--manna-text-scale,1))/1.35 Cinzel,Georgia,serif}
+#roleNeeds .need-group-title .forecast-icon{width:22px;height:22px;flex:none}
+#roleNeeds .need-group-count{margin-inline-start:auto;display:inline-grid;place-items:center;min-width:1.6em;height:1.6em;border:1px solid #e8b84a66;border-radius:999px;color:#f4d88d;background:#e8b84a13;font-family:inherit}
+#roleNeeds .need-chips,#roleNeeds .need-chips.calm,#roleNeeds .need-chips:not(.calm){display:grid;grid-template-columns:minmax(0,1fr);gap:0;margin:0;width:100%;max-width:none;align-items:stretch}
+#roleNeeds .need-chip,#roleNeeds .need-chips.calm .need-chip,#roleNeeds .need-chips:not(.calm) .need-chip{display:grid;grid-template-columns:minmax(0,.23fr) minmax(0,.43fr) minmax(0,.34fr);align-items:center;gap:12px;margin:0;padding:12px 13px;min-width:0;min-height:0;border:0;border-block-end:1px solid #e8b84a22;border-inline-start:3px solid transparent;border-radius:0;background:transparent}
+#roleNeeds .need-chip:last-child{border-block-end:0}
+#roleNeeds .need-chip.warn{border-inline-start-color:#d6a34d;background:#e8b84a06}
+#roleNeeds .need-chip.short{border-inline-start-color:#dd7c66;background:#e0584a09}
+#roleNeeds .need-chip.met{border-inline-start-color:#8aa66d}
+#roleNeeds .need-main{display:contents}
+#roleNeeds .need-chip .need-head{display:flex;flex-flow:row nowrap;justify-content:flex-start;align-items:center;gap:9px;min-width:0}
+#roleNeeds .need-chip .need-icon{width:32px;height:32px;padding:4px;background:#e8b84a12;border:1px solid #e8b84a33;border-radius:7px;flex:none}
+#roleNeeds .need-chip b{font-size:calc(15px * var(--manna-text-scale,1));line-height:1.25;flex:0 1 auto;min-width:0;overflow-wrap:anywhere}
+#roleNeeds .need-description{display:grid;gap:4px;min-width:0;max-width:100%}
+#roleNeeds .need-chip:not(:has(.need-actions)) .need-description{grid-column:2/-1}
+#roleNeeds .need-chip .need-state{display:flex;align-items:baseline;text-align:start;gap:7px;padding:0;min-width:0;font-size:calc(16px * var(--manna-text-scale,1));line-height:1.4;font-weight:600;color:#f0dbb3}
+#roleNeeds .need-chip.short .need-state{color:#ffc5a3}
+#roleNeeds .need-chip.met .need-state{color:#c2d79b}
+#roleNeeds .need-chip .need-flag{align-self:baseline;flex:none;width:14px;height:14px}
+#roleNeeds .need-chip .need-copy{min-width:0;overflow-wrap:anywhere}
+#roleNeeds .need-chip .need-note{display:block;margin:0;padding:0;color:#cbb894;font-size:calc(14px * var(--manna-text-scale,1));line-height:1.45;overflow-wrap:anywhere}
+#roleNeeds .need-actions,#roleNeeds .muster-resource-actions{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:8px;min-width:0}
+#roleNeeds .need-actions:empty{display:none}
+#roleNeeds .muster-resource-actions{width:100%}
+#roleNeeds .need-actions button{margin:0;min-width:0;min-height:44px;max-width:100%;padding:7px 11px;white-space:normal;overflow-wrap:anywhere;line-height:1.25;font-size:calc(14px * var(--manna-text-scale,1));align-self:stretch;text-align:center}
+#roleNeeds .muster-resource-actions>button{flex:1 1 100px}
+#roleNeeds .need-actions small{flex:1 0 100%;text-align:start;overflow-wrap:anywhere}
+#roleNeeds .muster-move-confirm{width:100%}
+#roleNeeds .needs-none,#roleNeeds #musterMoveNotice{padding:10px 14px;margin:0;border-radius:0;text-align:start}
+#rolesOverlay #musterOverviewNeeds #roleAssignmentStatus:not(:empty){margin:0;padding:9px 14px}
+@media(max-width:850px){
+ #roleNeeds .need-chip,#roleNeeds .need-chips.calm .need-chip,#roleNeeds .need-chips:not(.calm) .need-chip{grid-template-columns:minmax(0,1fr);gap:7px;padding:12px 13px}
+ #roleNeeds .need-chip:not(:has(.need-actions)) .need-description{grid-column:auto}
+ #roleNeeds .need-chip .need-head{gap:8px}
+ #roleNeeds .need-chip .need-description{padding-inline-start:40px}
+ #roleNeeds .need-actions{justify-content:stretch;padding-inline-start:40px}
+ #roleNeeds .need-actions button{flex:1 1 120px}
+}
+@media(max-width:520px){
+ #rolesOverlay #musterOverviewNeeds #rolesIntro{padding:10px 12px}
+ #roleNeeds .need-chip,#roleNeeds .need-chips.calm .need-chip,#roleNeeds .need-chips:not(.calm) .need-chip{padding:10px 11px}
+ #roleNeeds .need-chip b{font-size:calc(17px * var(--manna-text-scale,1))}
+ #roleNeeds .need-chip .need-state{font-size:calc(16px * var(--manna-text-scale,1))}
+ #roleNeeds .need-chip .need-note{font-size:calc(14px * var(--manna-text-scale,1))}
+ #roleNeeds .need-chip .need-description,#roleNeeds .need-actions{padding-inline-start:0}
+ #roleNeeds .need-actions button{font-size:calc(15px * var(--manna-text-scale,1))}
+}
+
+/* Expected supplies: an aligned ledger and a clear next action rather than
+   nested, differently-sized resource cards. Collection history is unchanged. */
+#rolesOverlay .roles-body:has(>#musterOverviewStores:not([hidden])) .muster-toolbar{width:100%;max-width:1040px;margin:0 auto 10px}
+#rolesOverlay .roles-body:has(>#musterOverviewStores:not([hidden])) .muster-toolbar #musterBanner:not([hidden]){text-align:start;border:0;background:transparent;padding:5px 9px}
+#musterSupplies:has(.forecast-ledger){width:100%;max-width:1040px;margin:0 auto 8px;padding:0;border:1px solid #c39a5466;overflow:hidden;background:#160f0a;border-radius:11px;text-align:start}
+.forecast-ledger>.collection-header{padding:12px 14px;margin:0;align-items:center;gap:8px}
+#musterSupplies .forecast-ledger>.collection-header h3{margin:0;font-size:calc(16px * var(--manna-text-scale,1))}
+.forecast-ledger>.collection-header button{min-height:44px}
+#musterSupplies .forecast-intro{padding:0 14px 10px;margin:0;font-size:calc(14px * var(--manna-text-scale,1));line-height:1.45}
+.forecast-next-steps{margin:0;padding:12px 14px;border-block:1px solid #e8b84a2b;border-inline-start:3px solid #9dbb74;background:#9dbb740b}
+.forecast-next-steps.warn{border-inline-start-color:#e0ad52;background:#e8b84a0d}
+.forecast-next-steps.short{border-inline-start-color:#dd7c66;background:#e0584a0d}
+#musterSupplies .forecast-next-steps h3{display:flex;align-items:center;gap:7px;margin:0;font-size:calc(17px * var(--manna-text-scale,1))}
+.forecast-next-steps ul{list-style:none;margin:7px 0 10px;padding:0;display:grid;gap:4px;font-size:calc(16px * var(--manna-text-scale,1));line-height:1.45;color:#eeddb9}
+.forecast-next-steps li{display:flex;gap:7px;min-width:0;overflow-wrap:anywhere}
+.forecast-next-steps li:before{content:'◆';flex:none;font-size:.6em;margin-top:.4em;color:#d7ac53}
+.forecast-ledger .forecast-actions button{min-height:44px;white-space:normal;overflow-wrap:anywhere;padding:8px 12px;line-height:1.3;font-size:calc(14px * var(--manna-text-scale,1))}
+.forecast-next-steps [data-forecast-tab=needs]{color:#ffe8ad;background:#553c1c;border-color:#d9ac56;font-weight:700}
+.forecast-ledger .forecast-resource-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:0;margin:0;width:100%}
+.forecast-ledger-header,.forecast-ledger .forecast-resource{display:grid;grid-template-columns:minmax(0,.24fr) minmax(0,.37fr) minmax(0,.39fr);gap:12px;align-items:center;width:100%;min-width:0;padding:10px 14px}
+.forecast-ledger-header{border-block:1px solid #e8b84a2b;background:#e8b84a12;font-size:calc(13px * var(--manna-text-scale,1));font-weight:700;line-height:1.25;color:#d6c19a}
+.forecast-ledger-header>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;text-align:center}
+.forecast-ledger-header>div span:last-child{color:#f2cc6b}
+.forecast-ledger .forecast-resource{grid-column:auto;border:0;border-block-end:1px solid #e8b84a24;border-inline-start:3px solid #8aa66d;border-radius:0;background:transparent;margin:0}
+.forecast-ledger .forecast-resource.short{border-inline-start-color:#dd7c66;background:#e0584a09}
+.forecast-ledger .forecast-resource.warn{border-inline-start-color:#d6a34d;background:#e8b84a06}
+.forecast-ledger .forecast-resource h4{font-size:calc(16px * var(--manna-text-scale,1));line-height:1.35;gap:8px;min-width:0;overflow-wrap:anywhere}
+.forecast-ledger .forecast-resource h4 span:last-child{min-width:0;overflow-wrap:anywhere}
+.forecast-ledger .forecast-resource h4 .forecast-icon{width:32px;height:32px}
+.forecast-ledger .forecast-metrics{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;min-width:0;align-items:center;text-align:center}
+.forecast-ledger .forecast-metrics>div{border:0;background:transparent;padding:4px 2px;gap:3px;min-width:0}
+.forecast-ledger .forecast-metrics dt{position:absolute;width:1px;height:1px;padding:0;clip-path:inset(50%);overflow:hidden;white-space:nowrap}
+.forecast-ledger .forecast-metrics dd{font-size:calc(21px * var(--manna-text-scale,1));line-height:1.2}
+.forecast-ledger .forecast-metrics .forecast-dusk{border:1px solid #e8b84a33;background:#e8b84a0e}
+.forecast-ledger .forecast-card-status{border:0;padding:0;margin:0;align-items:flex-start;line-height:1.4}
+.forecast-ledger .forecast-card-status strong{font-weight:600;font-size:calc(16px * var(--manna-text-scale,1));overflow-wrap:anywhere}
+#musterSupplies .forecast-ledger .forecast-card-status small{font-size:calc(13px * var(--manna-text-scale,1));color:#d2bc98;line-height:1.4}
+.forecast-ledger .forecast-card-status .need-flag{width:14px;height:14px;flex:none;margin-top:5px}
+.forecast-resource-details{margin-top:4px;color:#cfb991}
+.forecast-resource-details summary,.forecast-advanced summary{cursor:pointer;font-size:calc(14px * var(--manna-text-scale,1));line-height:1.4;color:#f1d18b;min-height:34px;padding:5px 0;overflow-wrap:anywhere}
+#musterSupplies .forecast-resource-details p{font-size:calc(14px * var(--manna-text-scale,1));margin:3px 0;line-height:1.45;color:#cbb894}
+.forecast-advanced{padding:10px 14px;border-block-end:1px solid #e8b84a2b}
+.forecast-advanced>summary{min-height:44px;font-weight:700;font-size:calc(16px * var(--manna-text-scale,1))}
+.forecast-advanced .muster-priority{margin:0;padding:8px 0;border:0;border-radius:0;background:transparent}
+.forecast-advanced .muster-priority h3{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.forecast-construction{padding:12px 14px}
+#musterSupplies .forecast-construction h3{margin:0 0 8px}
+.forecast-ledger .forecast-build-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:0;padding:0;margin:0 0 10px;border:1px solid #e8b84a35;border-radius:8px;overflow:hidden}
+.forecast-ledger .forecast-build{display:grid;grid-template-columns:minmax(0,.35fr) minmax(0,.22fr) minmax(0,.43fr);gap:9px;text-align:start;padding:10px;align-items:center;border:0;border-block-end:1px solid #e8b84a22;border-radius:0;background:#e8b84a05;min-width:0}
+.forecast-ledger .forecast-build:last-child{border-block-end:0}
+.forecast-ledger .forecast-build b{flex-direction:row;justify-content:flex-start;align-items:center;font-size:calc(15px * var(--manna-text-scale,1));min-width:0;overflow-wrap:anywhere}
+.forecast-ledger .forecast-build b .forecast-icon{width:29px;height:29px;padding:4px}
+.forecast-build-count{display:grid;text-align:center;gap:3px;min-width:0}
+.forecast-build-count strong{font-size:calc(22px * var(--manna-text-scale,1))}
+.forecast-build-info{min-width:0;overflow-wrap:anywhere}
+.forecast-ledger .forecast-build .forecast-costs{justify-content:flex-start;gap:5px}
+.forecast-ledger .forecast-construction-notes{padding:6px 0;border:0}
+.forecast-ledger .forecast-construction-notes p{margin:4px 0 8px}
+@media(max-width:850px){
+ .forecast-ledger-header{display:none}
+ .forecast-ledger .forecast-resource{grid-template-columns:minmax(0,1fr);gap:8px;padding:12px 14px}
+ .forecast-ledger .forecast-resource h4{font-size:calc(18px * var(--manna-text-scale,1))}
+ .forecast-ledger .forecast-metrics dt{position:static;width:auto;height:auto;clip-path:none;overflow:visible;white-space:normal;display:flex;flex-direction:row;justify-content:center;align-items:center;text-align:center;font-size:calc(12px * var(--manna-text-scale,1));line-height:1.35}
+ .forecast-ledger .forecast-metrics dt .forecast-icon{width:14px;height:14px}
+ .forecast-ledger .forecast-metrics>div{padding:6px 3px}
+ .forecast-ledger .forecast-card-status{padding-top:6px;border-top:1px solid #e8b84a20}
+ .forecast-ledger .forecast-next-steps ul{font-size:calc(17px * var(--manna-text-scale,1))}
+}
+@media(max-width:520px){
+ .forecast-ledger>.collection-header,.forecast-construction,.forecast-next-steps{padding:10px 11px}
+ .forecast-ledger>.collection-header button{font-size:calc(14px * var(--manna-text-scale,1));flex:1}
+ .forecast-ledger .forecast-resource{padding:10px 11px}
+ .forecast-ledger .forecast-actions button{flex:1 1 125px}
+ .forecast-ledger .forecast-metrics dt .forecast-icon{display:none}
+ .forecast-ledger .forecast-build{grid-template-columns:minmax(0,.64fr) minmax(0,.36fr)}
+ .forecast-ledger .forecast-build-info{grid-column:1/-1}
+}
+#mapScaleInfo:not([hidden]){margin:8px 4px 2px;color:#d8c5a0;font-size:calc(12px * var(--manna-text-scale,1));line-height:1.4;text-align:start}
+/* One disclosure preserves the longer resource explanations without
+   forcing every status row to repeat a separate details control. */
+.forecast-ledger .forecast-resource-manna .forecast-card-status small:first-child,.forecast-ledger .forecast-resource-water .forecast-card-status small:first-child{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.forecast-ledger .forecast-resource{padding-block:9px}
+.forecast-all-resource-details>div{border-block-start:1px solid #e8b84a22;margin-top:8px;padding-top:8px}
+.forecast-all-resource-details>div>b{color:#f2cc6b;font-size:calc(15px * var(--manna-text-scale,1))}
+#musterSupplies .forecast-all-resource-details p{margin:4px 0;line-height:1.45}
+#musterSupplies .forecast-ledger>.collection-header h3>span:last-child{min-width:0;overflow-wrap:anywhere}
+.forecast-ledger>.collection-header button>span:last-child{min-width:0;overflow-wrap:anywhere;line-height:1.25}
+@media(max-width:520px){
+ .forecast-ledger>.collection-header{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:8px}
+ #musterSupplies .forecast-ledger>.collection-header h3{font-size:calc(15px * var(--manna-text-scale,1));min-width:0;gap:5px}
+ .forecast-ledger>.collection-header button{min-width:0;gap:5px;padding:6px;font-size:calc(13px * var(--manna-text-scale,1))}
+ .forecast-ledger>.collection-header button>.forecast-icon{width:17px;height:17px}
+ .forecast-ledger .forecast-next-steps ul{gap:2px;margin:5px 0 8px;font-size:calc(16px * var(--manna-text-scale,1));line-height:1.4}
+}
+
+.granary-wood-guide[hidden]{display:none!important}
+.granary-wood-guide{width:100%;max-width:1040px;margin:0 auto 10px;padding:12px 14px;border:1px solid #e8b84a66;border-inline-start:3px solid #e8b84a;border-radius:9px;background:#e8b84a0e;text-align:start;min-width:0}
+.granary-wood-guide h3{display:flex;align-items:center;gap:8px;color:#f2cc6b;font-size:calc(18px * var(--manna-text-scale,1));line-height:1.3;margin:0 0 6px}
+.granary-wood-guide p{font-size:calc(16px * var(--manna-text-scale,1));line-height:1.45;color:#e6d5b5;margin:5px 0;overflow-wrap:anywhere}
+.granary-wood-guide .granary-wood-guidance{color:#f3d990}
+.granary-wood-controls{display:flex;flex-wrap:wrap;gap:8px;margin-top:9px}
+.granary-wood-controls button{min-height:44px;white-space:normal;overflow-wrap:anywhere;font-size:calc(15px * var(--manna-text-scale,1));padding:8px 12px}
+.granary-wood-controls [data-granary-assign]{color:#2d1b0b;background:linear-gradient(#ffe6a2,#e8b84a);font-weight:700;border-color:#e8b84a}
+.granary-wood-notice{color:#c5db9b!important;border-inline-start:2px solid #9dbb74;padding-inline-start:8px}
+@media(max-width:520px){.granary-wood-controls button{flex:1 1 125px}}

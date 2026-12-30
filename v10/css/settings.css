@@ -33,3 +33,18 @@
  #settingsTabs .settings-tab-label{display:none}
  .settings-tab-title{display:block}
 }
+
+/* Credits: readable developer attribution, concise source lists, optional technical detail. */
+.credit-developer,.credit-section,.credit-more{margin:0 0 12px;padding:clamp(12px,2vw,16px);border:1px solid #e8b84a44;border-radius:10px;background:#e8b84a08;text-align:start;min-width:0}
+.credit-developer h3,.credit-section h3{margin:0 0 8px;color:var(--gold,#e8b84a);font-size:calc(18px * var(--manna-text-scale,1));line-height:1.3;overflow-wrap:anywhere}
+.credit-developer a{display:inline-flex;align-items:center;min-height:44px;font-weight:700;font-size:calc(17px * var(--manna-text-scale,1))}
+.credit-list{list-style:none;padding:0;margin:0;display:grid;gap:9px}
+.credit-list li{min-width:0;overflow-wrap:anywhere}
+.credit-list li+li{border-top:1px solid #e8b84a22;padding-top:9px}
+.credit-list strong,.credit-list a{font-size:calc(16px * var(--manna-text-scale,1));line-height:1.5}
+.credit-list p{margin:3px 0 0;color:#dbc9a8;font-size:calc(15px * var(--manna-text-scale,1));line-height:1.5}
+.credit-developer a,.credit-list a{color:#f4d37f;text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}
+.credit-more summary{min-height:44px;cursor:pointer;color:#f2cc6b;font-weight:700;line-height:1.5;font-size:calc(16px * var(--manna-text-scale,1))}
+.credit-more[open] summary{margin-bottom:10px}
+.credit-more .credit-list{padding-top:3px}
+@media(max-width:760px),(pointer:coarse){.credit-developer h3,.credit-section h3{font-size:calc(19px * var(--manna-text-scale,1))}.credit-developer a,.credit-list strong,.credit-list a,.credit-more summary{font-size:calc(17px * var(--manna-text-scale,1))}.credit-list p{font-size:calc(16px * var(--manna-text-scale,1))}}

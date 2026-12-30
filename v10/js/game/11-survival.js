@@ -92,30 +92,52 @@ function setSpeed(speed){
 
 /* ---------------------------- interactions --------------------------- */
 
-/* The opening stops are explicit, interactive historical panels. They are
-   recorded only on Continue; the wilderness world still starts after the
-   crossing. The terrain preview reads the actual authored station scene. */
-function drawPrologueTerrain(st){
-  const canvas=$('stationTerrainPreview');
-  if(!canvas) return;
-  canvas.hidden=true;
-  if(!st?.prologue)return;
-  const order=String(st.canonicalOrder).padStart(2,'0');
-  const path='assets/locations/stations/'+order+'-'+st.id+'.json';
-  void fetch(path).then(r=>r.ok?r.json():null).then(scene=>{
-    if(!scene || state.focusStation!==st || !Array.isArray(scene.grid))return;
-    const ctx=canvas.getContext('2d'); if(!ctx)return;
-    const colors={S:'#356c9c',s:'#5f9ab3',O:'#799854',G:'#b0a969',H:'#ad9677',M:'#8e7a68',D:'#e4c17e',C:'#bd905d',K:'#957652',B:'#d7b88e'};
-    const size=scene.grid.length, scale=Math.min(canvas.width,canvas.height)/size;
-    const left=(canvas.width-size*scale)/2,top=(canvas.height-size*scale)/2;
-    ctx.fillStyle='#241810';ctx.fillRect(0,0,canvas.width,canvas.height);
-    scene.grid.forEach((row,z)=>Array.from(row).forEach((cell,x)=>{
-      ctx.fillStyle=colors[cell]||colors.D;ctx.fillRect(left+x*scale,top+z*scale,Math.ceil(scale),Math.ceil(scale));
-    }));
-    ctx.strokeStyle='#f6d27c';ctx.lineWidth=2;ctx.strokeRect(left,top,size*scale,size*scale);
-    canvas.setAttribute('aria-label',t(st.name));canvas.hidden=false;
-  }).catch(()=>{});
+/* The station map reveals only the recorded route and the stop being read.
+   Each location's authored terrain remains in the individual scene JSONs. */
+function stationRouteRows(st){
+  if(!st?.canonicalOrder || state.trial)return [];
+  const geo=window.MannaJourneyGeography;
+  if(!geo)return [];
+  const mode=geo.normalize(typeof mapRouteMode==='undefined'?'midian':mapRouteMode);
+  return geo.itinerary(mode).filter(row=>row.atlasOrder<=st.canonicalOrder).flatMap(row=>{
+    const index=STATIONS.findIndex(s=>s.canonicalOrder===row.atlasOrder);
+    if(index<0)return [];
+    const reached=state.visited.has(index)||Number(state.stationVisits?.[STATIONS[index].id]?.d)>0;
+    const current=row.atlasOrder===st.canonicalOrder;
+    return reached||current?[{...row,name:STATIONS[index].name,reached,next:current,historical:row.atlasOrder<=4,tracked:true,current}]:[];
+  });
 }
+function drawStationRoute(st){
+  const figure=$('stationRoute'),canvas=$('stationRouteMap'),list=$('stationRouteStops');
+  if(!figure||!canvas||!list)return;
+  const rows=stationRouteRows(st);
+  figure.hidden=!rows.length;
+  if(!rows.length)return;
+  const width=Math.max(235,Math.round(canvas.getBoundingClientRect().width||640));
+  canvas.width=width;canvas.height=Math.round(width*.60);
+  renderJourneyMap(canvas,0,st.canonicalOrder-1,{rows,station:true});
+  list.replaceChildren();
+  const show=rows.length>4?rows.slice(-3):rows;
+  if(rows.length>4){
+    const earlier=document.createElement('li');earlier.className='station-route-earlier';
+    earlier.textContent=t('{n} earlier stops',{n:rows.length-3});list.append(earlier);
+  }
+  for(const row of show){
+    const li=document.createElement('li'),pin=document.createElement('bdi'),name=document.createElement('span');
+    pin.textContent=row.atlasOrder;name.textContent=t(row.name);
+    li.append(pin,name);if(row.current)li.setAttribute('aria-current','step');list.append(li);
+  }
+  canvas.setAttribute('aria-label',t('Journey so far')+': '+rows.map(r=>r.atlasOrder+' '+t(r.name)).join(' · '));
+}
+if(typeof window!=='undefined'&&typeof window.addEventListener==='function'){
+  window.addEventListener('resize',()=>{if(state.mode==='station'&&state.focusStation)drawStationRoute(state.focusStation)});
+}
+const PROLOGUE_CONTEXT={
+  rameses:'After years of slavery, Pharaoh finally lets the people go.',
+  succoth:'They bring their flocks and herds and bake unleavened bread because they have left in haste.',
+  etham:'The Lord guides them with a pillar of cloud by day and a pillar of fire by night.',
+  pihahirot:'The Lord opens a way through the sea. Israel crosses on dry ground. Your wilderness journey begins on the far shore.'
+};
 function openCampaignPrologue(){
   if(state.mode!=='playing'||state.trial)return false;
   const st=campaignPrologueNext();
@@ -123,12 +145,13 @@ function openCampaignPrologue(){
   state.stationIndex=STATIONS.indexOf(st);state.focusStation=st;state.mode='station';
   $('stationKicker').textContent=t('Prologue')+' · '+st.canonicalOrder+'/42 · '+t(st.scripture);
   $('stationTitle').textContent=t(st.name);
-  $('stationText').textContent=t(st.text);
-  $('stationTrial').textContent=t('Acknowledge this historical stop and continue the journey.');
+  $('stationText').textContent=st.id==='rameses'?t(PROLOGUE_CONTEXT[st.id])+' '+t(st.text):t(st.text)+' '+t(PROLOGUE_CONTEXT[st.id]);
+  $('stationInstruction').hidden=true;
+  $('stationTrial').textContent='';
   $('stationBlessing').textContent='';
   const badge=$('stationTaskComplete');if(badge)badge.hidden=true;
   $('stationOverlay').classList.add('open');
-  drawPrologueTerrain(st);
+  drawStationRoute(st);
   updateHud(true);return true;
 }
 function closeCampaignPrologue(st){
@@ -139,7 +162,7 @@ function closeCampaignPrologue(st){
   state.stationVisits[st.id] ||= {d:state.day};
   if(!state.routeLog.includes(st.id))state.routeLog.push(st.id);
   state.focusStation=null;state.mode='playing';
-  const canvas=$('stationTerrainPreview');if(canvas)canvas.hidden=true;
+  const figure=$('stationRoute');if(figure)figure.hidden=true;
   syncJourneyStation();saveGame();
   if(openCampaignPrologue())return true;
   showQuest(currentStation());updateHud(true);
@@ -160,7 +183,8 @@ function openStation(){
   const s = currentStation();
   if (!s || !canEnterStation()) return;
   if(!state.trial&&s.prologue){openCampaignPrologue();return;}
-  const stationPreview=$('stationTerrainPreview');if(stationPreview)stationPreview.hidden=true;
+  const stationPreview=$('stationRoute');if(stationPreview)stationPreview.hidden=true;
+  const instruction=$('stationInstruction');if(instruction)instruction.hidden=false;
   state.mode = 'station';
   state.focusStation = s;
   state.visited.add(state.stationIndex);
@@ -190,6 +214,7 @@ function openStation(){
   state.score += 100;
   $('stationBlessing').textContent = bits.length ? t('Blessing: {list}', { list: bits.join(' · ') }) : '';
   $('stationOverlay').classList.add('open');
+  if(typeof drawStationRoute==='function')drawStationRoute(s);
   journeyStationCompleted(s);
   playSfx('coins', 0.3);
   revealAround(s.x, s.y, 6);
@@ -359,17 +384,18 @@ function journeyAtlasStatus(row){
   return row.reached?'Visited':row.next?'Next stop':row.historical?'Prologue':row.tracked?'In the story':'Itinerary only';
 }
 let journeyAtlasView={zoom:1,x:.5,y:.5};
-function renderJourneyMap(c = $('aboutMapCanvas'), inset = 0, selected = null){
+function renderJourneyMap(c = $('aboutMapCanvas'), inset = 0, selected = null, options = null){
   if(!c) return [];
-  const rows=journeyAtlasRows(), mg=c.getContext('2d');
-  if(c.id!=='mapCanvas'&&c.width<1200){c.width=1280;c.height=780;}
-  const w=c.width,h=c.height, u=Math.min(w/600,h/480);
+  const rows=options?.rows||journeyAtlasRows(), mg=c.getContext('2d');
+  if(!options?.station&&c.id!=='mapCanvas'&&c.width<1200){c.width=1280;c.height=780;}
+  const w=c.width,h=c.height, u=options?.station&&rows.length<=4?Math.max(.78,Math.min(w/600,h/480)):Math.min(w/600,h/480);
   const view=c.id==='mapCanvas'?journeyAtlasView:{zoom:1,x:.5,y:.5};
   mg.setTransform(1,0,0,1,0,0);
   // The reference chart uses Natural Earth physical geography, not the
   // synthetic playable terrain. Modern shorelines are illustrative, not a
   // claim to reconstruct the Bronze Age shoreline or locate biblical halts.
-  const west=29.7,east=37.15,north=32.85,south=26.5,aspect=.87;
+  let west=29.7,east=37.15,north=32.85,south=26.5;const aspect=.87;
+  if(options?.station&&rows.length<=4){west=Math.min(30,...rows.map(r=>r.lon-.55));east=Math.max(33,...rows.map(r=>r.lon+.85));north=Math.max(31.8,...rows.map(r=>r.lat+.6));south=Math.min(29.5,...rows.map(r=>r.lat-.65));}
   const A=Math.min((w-36*u)/((east-west)*aspect),(h-46*u)/(north-south))*view.zoom;
   const ox=(w-(east-west)*aspect*A)/2+(.5-view.x)*w*view.zoom,oy=(h-(north-south)*A)/2+(.5-view.y)*h*view.zoom;
   const pt=(lat,lon)=>({x:ox+(lon-west)*aspect*A,y:oy+(north-lat)*A});
@@ -390,7 +416,7 @@ function renderJourneyMap(c = $('aboutMapCanvas'), inset = 0, selected = null){
   poly([[30.1,31.24],[30.47,31.03],[30.83,30.86],[31.13,30.54],[31.44,30.36]],null,'#789e98',1.5);
   poly([[30.1,31.24],[30.5,31.39],[30.82,31.43],[31.13,31.62],[31.43,31.81]],null,'#789e98',1.5);
   const label=(lat,lon,key,size=12,color='#765e45',italic=false)=>{
-    const p=pt(lat,lon);mg.font=(italic?'italic ':'')+'600 '+size*u+'px Georgia, "Manna Hebrew", "Manna Arabic", serif';
+    const p=pt(lat,lon);if(options?.station&&(p.x<20*u||p.x>w-20*u||p.y<12*u||p.y>h-12*u))return;mg.font=(italic?'italic ':'')+'600 '+size*u+'px Georgia, "Manna Hebrew", "Manna Arabic", serif';
     mg.textAlign='center';mg.textBaseline='middle';mg.strokeStyle='rgba(244,232,205,.70)';mg.lineWidth=2.4*u;mg.lineJoin='round';mg.strokeText(t(key),p.x,p.y);mg.fillStyle=color;mg.fillText(t(key),p.x,p.y);
   };
   // Muted mountain symbols and desert/oasis washes echo the example atlas.
@@ -470,11 +496,11 @@ function renderJourneyMap(c = $('aboutMapCanvas'), inset = 0, selected = null){
     const hot=typeof mapHotStop!=='undefined'&&c.id==='mapCanvas'&&mapHotStop?.kind==='atlas'&&mapHotStop.i===p.i;
     if(chosen||hot){mg.beginPath();mg.arc(p.x,p.y,r+5*u,0,Math.PI*2);mg.fillStyle=hot?'rgba(235,183,73,.65)':'rgba(176,125,43,.35)';mg.fill();}
     mg.save();mg.shadowColor='rgba(70,43,21,.32)';mg.shadowBlur=3*u;mg.shadowOffsetY=1.5*u;
-    mg.fillStyle=row.reached?'#17655c':row.next?'#d69e35':row.historical?'#68617f':row.tracked?'#f5e8cc':'#e1cda7';
+    mg.fillStyle=options?.station&&row.current?'#d69e35':row.reached?'#17655c':row.next?'#d69e35':row.historical?'#68617f':row.tracked?'#f5e8cc':'#e1cda7';
     mg.strokeStyle=row.historical||row.reached?'#fff2d7':row.next?'#704a21':'#93764f';mg.lineWidth=1.4*u;
     mg.beginPath();mg.arc(p.x,p.y,r,0,Math.PI*2);mg.fill();mg.stroke();mg.restore();
     if(chosen||hot){mg.strokeStyle=hot?'#b67e26':'#512f18';mg.lineWidth=2*u;mg.beginPath();mg.arc(p.x,p.y,r+3*u,0,Math.PI*2);mg.stroke();}
-    mg.fillStyle=row.historical||row.reached?'#fff7dd':'#4b321b';mg.font='700 '+11*u+'px Georgia, serif';mg.textAlign='center';mg.textBaseline='middle';mg.fillText(String(row.atlasOrder),p.x,p.y+.25*u);
+    mg.fillStyle=options?.station&&row.current?'#4b321b':row.historical||row.reached?'#fff7dd':'#4b321b';mg.font='700 '+11*u+'px Georgia, serif';mg.textAlign='center';mg.textBaseline='middle';mg.fillText(String(row.atlasOrder),p.x,p.y+.25*u);
   }
   mg.strokeStyle='rgba(90,60,30,.5)';mg.lineWidth=1.2*u;mg.strokeRect(5*u,5*u,w-10*u,h-10*u);
   mg.font='700 '+12*u+'px Georgia, "Manna Hebrew", "Manna Arabic", serif';mg.textAlign='center';mg.fillStyle='#69452d';

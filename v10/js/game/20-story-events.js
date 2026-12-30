@@ -101,11 +101,7 @@ function storyChoiceExplanation(parent, ev, record){
   storyNode('p',explanation,card);
   if (ev.waterRelief && (Object.hasOwn(record.effects,'water') || Object.hasOwn(record.effects,'hydration')))
     storyNode('p',t('story.waterReliefExplanation'),card);
-  storyNode('p',t('story.simulationBrief'),card,'story-simulation-brief');
-  const details=storyNode('details',null,card,'story-game-details');
-  storyNode('summary',t('story.gameDetails'),details);
-  storyNode('p',t('story.simulatedEffects'),details,'story-muted');
-  storyNode('p',t('story.average'),details,'story-muted');
+
 }
 function storyEffects(parent, record){
   if (!record.effects){
@@ -121,13 +117,7 @@ function storyEffects(parent, record){
     storyNode('span', t('story.'+key), chip);
     storyNode('b', (delta > 0 ? '+' : '') + delta, chip, delta > 0 ? 'story-up' : delta < 0 ? 'story-down' : '');
   }
-  const details=parent.querySelector('.story-choice-consequence > .story-game-details');
-  if(details)parent.append(details);
-  else{
-    const note=storyNode('details',null,parent,'story-game-details');
-    storyNode('summary',t('story.gameDetails'),note);
-    storyNode('p',t('story.average'),note,'story-muted');
-  }
+
 }
 /* Narrative calendar and Scripture dates are deliberately separate.
    Only the scheduled event's own references are revealed, never future ones. */
@@ -140,7 +130,6 @@ function storySourceDetails(parent,ev){
   const details=storyNode('details',null,parent,'story-source-details');
   storyNode('summary',t('story.sourceHeading'),details);
   storyNode('p',t('story.timing.'+(ev.biblicalTiming||'sequence')),details,'story-source-timing');
-  storyNode('p',t('story.sourceNote'),details,'story-muted');
   const links=storyNode('div',null,details,'story-source-links');
   const locale=typeof I18N==='undefined'?'en':I18N.locale;
   for(const reference of ev.passages){
@@ -537,7 +526,6 @@ function renderMusterObservances(totals){
     const details=storyNode('details',null,holder,'observance-card');details.dataset.day=String(date.day);
     details.open=previous.get(details.dataset.day)??false;
     const summary=storyNode('summary',items.map(i=>t('observance.'+i.id+'.title')).join(' · '),details);storyIcon('scroll',summary);
-    storyNode('p',t('observance.calendarNote'),details,'story-muted');
     if(date.day!==state.day)storyNode('p',t('observance.tomorrow'),details,'observance-date');
     items.forEach(item=>observanceDetails(details,item));
     const record=state.observances?.[date.day];
@@ -559,7 +547,6 @@ function renderObservanceCalendar(parent){
   const details=storyNode('details',null,item,'chron-year');
   storyNode('summary',t('observance.calendarTitle'),details);
   const section=storyNode('div',null,details,'chron-annual');
-  storyNode('p',t('observance.calendarNote'),section,'story-muted');
   for(const definition of MannaObservances.definitions)observanceDetails(section,definition);
   storyNode('p',t('observance.sabbath'),section);
   storyNode('p',t('observance.simulation'),section,'story-muted');

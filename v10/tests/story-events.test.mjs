@@ -450,12 +450,12 @@ test('outcome and Chronicle render the saved choice explanation, keep history se
     vm.runInContext(code+'\nstoryChoiceExplanation(parent,ev,record)',ctx);
     assert.equal(parent[0].children[0].text,copy['story.explanation']);
     assert.equal(parent[0].children[1].text,copy['story.exodus-passover.neglect.consequence']);
-    assert.equal(parent[0].children[2].text,copy['story.simulationBrief']);
-    const methodological=parent[0].children[3];
-    assert.equal(methodological.tag,'details');
-    assert.equal(methodological.children[0].text,copy['story.gameDetails']);
-    assert.equal(methodological.children[1].text,copy['story.simulatedEffects']);
-    assert.equal(methodological.children[2].text,copy['story.average']);
+    assert.equal(parent[0].children.length,2,'only the actual decision explanation belongs in the story result');
+    const settings=json('locales/'+lang+'/ui.json'),english=json('locales/events/en/common.json');
+    for(const key of ['story.simulationBrief','story.gameDetails','story.simulatedEffects','story.average','story.sourceNote']){
+      assert.equal(settings[english[key]],copy[key]);
+      assert.ok(src('index.html').includes(english[key]),key);
+    }
     ctx.ev=story.byId.get('elim');ctx.record={choiceId:'neglect',effects:{morale:-5,health:-4,faith:-2}};
     vm.runInContext('storyChoiceExplanation(parent,ev,record)',ctx);
     assert.equal(parent[1].children[1].text,copy['story.elim.neglect.consequence']);

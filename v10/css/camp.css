@@ -849,3 +849,13 @@
 .muster-learning-guide button{min-height:44px;justify-self:start}
 .roles-body[data-first-plan=compact] :is(.muster-layout,.mobile-muster-picker,#roleSummary,#roleHint){display:none!important}
 @media(max-width:650px){.learning-role-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.muster-learning-guide{padding:8px}}
+
+#campWorkshop .camp-granary-help{grid-column:1/-1;grid-row:4;align-self:end;min-width:0;display:grid;gap:8px}
+#campGranaryWoodStatus:not([hidden]){font-size:calc(14px * var(--manna-text-scale,1));line-height:1.4;color:#decca7;margin:0;overflow-wrap:anywhere}
+#campWorkshop .camp-granary-buttons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;min-width:0}
+#campWorkshop .camp-granary-buttons:has(#campGranaryAssign[hidden]){grid-template-columns:minmax(0,1fr)}
+#campWorkshop .camp-granary-buttons button{min-height:44px;min-width:0;padding:8px 9px;font-size:calc(15px * var(--manna-text-scale,1));line-height:1.3;white-space:normal;overflow-wrap:anywhere}
+#campWorkshop .camp-granary-buttons button:not(:disabled){background:linear-gradient(135deg,#ffe6a2,#e8b84a);color:#332312;border-color:#e8b84a;font-weight:700}
+#campWorkshop .camp-granary-buttons button:disabled{opacity:.55;color:#cbb894;background:#281b10;border-color:#e8b84a33}
+#campGranaryAssign[hidden],#campGranaryWoodStatus[hidden]{display:none!important}
+@media(max-width:500px){#campWorkshop .camp-granary-buttons{grid-template-columns:minmax(0,1fr)}}

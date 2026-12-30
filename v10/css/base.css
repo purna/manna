@@ -219,8 +219,12 @@
 .jm-heading::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,rgba(232,184,74,.45),transparent)}
 #aboutMapCanvas{width:100%;height:auto;display:block;border-radius:12px;border:1px solid rgba(232,184,74,.45);
   box-shadow:0 0 0 4px rgba(232,184,74,.07),0 14px 34px rgba(0,0,0,.45)}
-.jm-legend{display:flex;flex-wrap:wrap;gap:6px 8px;margin:8px 0 2px;font-size:calc(11px * var(--manna-text-scale, 1));color:#e0cfa8}
-.jm-legend span{display:inline-flex;align-items:center;gap:6px;border:1px solid rgba(232,184,74,.25);border-radius:999px;padding:3px 12px;background:rgba(232,184,74,.05)}
+.jm-map-frame{position:relative;min-width:0}
+.jm-legend{position:absolute;left:10px;bottom:10px;display:flex;flex-direction:column;align-items:stretch;gap:4px;width:max-content;max-width:48%;margin:0;padding:7px 10px;border:1px solid #b08b4e;border-radius:8px;background:rgba(36,25,15,.93);box-shadow:0 4px 12px #0003;font-size:calc(13px * var(--manna-text-scale, 1));line-height:1.25;color:#f4e4c3;pointer-events:none;text-align:start}
+.jm-legend>span{display:flex;align-items:center;gap:7px;min-width:0}
+.jm-legend>span>span{min-width:0;overflow-wrap:anywhere}
+.jm-legend .jm-dot{width:10px;height:10px;flex:none;border:1px solid #f3e4c945}
+@media(max-width:600px){.jm-legend{left:6px;bottom:6px;gap:3px;padding:5px 7px;font-size:calc(11px * var(--manna-text-scale,1));max-width:52%}.jm-legend>span{gap:5px}.jm-legend .jm-dot{width:8px;height:8px}}
 .jm-dot{width:9px;height:9px;border-radius:50%;display:inline-block}
 .jm-dot-tent{background:transparent;border:1px solid #cfb98d;transform:rotate(45deg) scale(.8)}
 .journey-stations{display:grid;gap:5px}

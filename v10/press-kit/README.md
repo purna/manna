@@ -33,9 +33,10 @@ The page uses real development gameplay artwork as a cinematic hero backdrop,
 the existing MANNA brand masters, the game's Cinzel/EB Garamond font files and
 Hebrew/Arabic font files, ornamental gold rules, a three-stat introduction,
 section navigation, individually downloadable galleries, contrasting logo
-swatches and full-size archive downloads. The hero deliberately crops the
-existing gameplay image for layout; all original screenshots remain in the
-gallery and ZIP. The four languages use dedicated pages, with logical RTL
+swatches and full-size archive downloads. The hero uses hero-scene.jpg, a fresh 1600 × 900 UI-free capture of the actual
+MANNA 1.0 camp renderer. Its image fades into a dedicated title and text area;
+all original screenshots remain uncropped in the gallery and unchanged in the ZIP.
+The generator copies this press-only asset after game precache generation. The four languages use dedicated pages, with logical RTL
 layout and reduced-motion support. All 12 Chromium checks (1440, 390 and
 320 CSS pixels × four languages), actual ZIP downloads and five landing links
 passed in a disposable cloud checkout of commit ad8c56507a1c. Local beta

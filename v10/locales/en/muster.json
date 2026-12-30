@@ -514,5 +514,6 @@
   "Assign {n} Watch crews": "Assign {n} Watch crews",
   "Review crew assignments": "Review crew assignments",
   "Free crews: {n}": "Free crews: {n}",
-  "{n} Watch crews assigned to this defense.": "{n} Watch crews assigned to this defense."
+  "{n} Watch crews assigned to this defense.": "{n} Watch crews assigned to this defense.",
+  "{n} more Watch crews needed": "{n} more Watch crews needed"
 }

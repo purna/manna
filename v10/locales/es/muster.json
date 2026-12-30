@@ -523,5 +523,6 @@
   "Assign {n} Watch crews": "Asignar {n} clanes de vigilancia",
   "Review crew assignments": "Revisar asignaciones",
   "Free crews: {n}": "Clanes libres: {n}",
-  "{n} Watch crews assigned to this defense.": "Se han asignado {n} clanes de vigilancia a esta defensa."
+  "{n} Watch crews assigned to this defense.": "Se han asignado {n} clanes de vigilancia a esta defensa.",
+  "{n} more Watch crews needed": "Se necesitan {n} clanes de vigilancia más"
 }

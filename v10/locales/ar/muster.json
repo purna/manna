@@ -523,5 +523,6 @@
   "Assign {n} Watch crews": "تعيين {n} من فرق الحراسة",
   "Review crew assignments": "مراجعة توزيع الفرق",
   "Free crews: {n}": "الفرق الحرة: {n}",
-  "{n} Watch crews assigned to this defense.": "تم تعيين {n} من فرق الحراسة لهذا الدفاع."
+  "{n} Watch crews assigned to this defense.": "تم تعيين {n} من فرق الحراسة لهذا الدفاع.",
+  "{n} more Watch crews needed": "يلزم {n} من فرق الحراسة الإضافية"
 }

@@ -523,5 +523,6 @@
   "Assign {n} Watch crews": "הקצו {n} צוותי שמירה",
   "Review crew assignments": "בדיקת הקצאת צוותים",
   "Free crews: {n}": "צוותים פנויים: {n}",
-  "{n} Watch crews assigned to this defense.": "{n} צוותי שמירה הוקצו להגנה זו."
+  "{n} Watch crews assigned to this defense.": "{n} צוותי שמירה הוקצו להגנה זו.",
+  "{n} more Watch crews needed": "דרושים עוד {n} צוותי שמירה"
 }

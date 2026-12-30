@@ -81,7 +81,7 @@ const root=path.resolve(__dirname,'../../dist');
   await page.locator('[data-auto-muster=assign]').click();
   const basic=await page.evaluate(()=>laborTotals());
   await page.locator('#musterPlanFocus').selectOption('watch');
-  await page.locator('[data-auto-muster=assign]').click();
+  await page.locator('#musterFocusAssign').click();
   const watch=await page.evaluate(()=>laborTotals());
   assert.ok(watch.watch>basic.watch);
   await page.locator('[data-auto-muster=undo]').click();

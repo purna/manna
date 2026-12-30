@@ -687,6 +687,7 @@ function buildAutoMusterPlan(focus='balanced'){
     }else if(focus==='watch'){
       fill('watch',Math.ceil(capacity*.4));materials();fill('camp',Math.ceil(capacity/4));
     }
+    if(focus!=='essentials')fill('camp',capacity);
     projection=autoMusterProjection(roles,context);
     return {roles,context,projection,totals:laborTotals(roles),capacity};
   }
@@ -717,7 +718,7 @@ function changeAutoMuster(action){
     state.tribeRoles=autoMusterUndo;autoMusterUndo=null;
     autoMusterNotice=t('Previous crew plan restored.');
   }else{
-    const plan=buildAutoMusterPlan(state.day<=7?'balanced':musterPlanFocus);
+    const plan=buildAutoMusterPlan(action==='focus'?musterPlanFocus:'balanced');
     if(JSON.stringify(state.tribeRoles)!==JSON.stringify(plan.roles)){
       autoMusterUndo=Object.fromEntries(TRIBES.map(tr=>[tr.name,{...state.tribeRoles[tr.name]}]));
       state.tribeRoles=plan.roles;
@@ -728,7 +729,8 @@ function changeAutoMuster(action){
       t(short?'Some essential supplies are still short. Review camp needs.':'Review or adjust the plan before confirming.');
   }
   renderRoleMuster();playSfx('click',.15);
-  $('roleSummary').querySelector('[data-auto-muster="assign"]')?.focus({preventScroll:true});
+  if(action==='focus')$('musterFocusAssign')?.focus({preventScroll:true});
+  else $('roleSummary').querySelector('[data-auto-muster="assign"]')?.focus({preventScroll:true});
 }
 
 
@@ -1065,7 +1067,7 @@ function renderPlanningGuide(totalCap,assigned,totals){
     const focusOptions=[['balanced','Balanced plan'],['essentials','Survival essentials only'],['stores','Build reserves'],['repair','Camp work and repairs'],['watch','Watch readiness']];
     const expanded=el.querySelector?.('.planning-guide-help')?.open;
     el.innerHTML='<div class="planning-guide-metrics">'+metrics+'</div><details class="planning-guide-help" '+(expanded?'open':'')+'><summary>'+escapeHtml(t('Choose your own priorities'))+'</summary><p>'+escapeHtml(t('Assign prepares a full balanced plan by default. Choose another focus or adjust the crews before confirming.'))+'</p></details>'+
-      '<div class="planning-focus-row"><label for="musterPlanFocus">'+escapeHtml(t('Planning focus'))+'</label><select id="musterPlanFocus">'+focusOptions.map(([id,label])=>'<option value="'+id+'"'+(id===musterPlanFocus?' selected':'')+'>'+escapeHtml(t(label))+'</option>').join('')+'</select></div>';
+      '<div class="planning-focus-row"><label for="musterPlanFocus">'+escapeHtml(t('Planning focus'))+'</label><select id="musterPlanFocus">'+focusOptions.map(([id,label])=>'<option value="'+id+'"'+(id===musterPlanFocus?' selected':'')+'>'+escapeHtml(t(label))+'</option>').join('')+'</select><button type="button" class="planning-focus-assign" id="musterFocusAssign" data-auto-muster="focus">'+forecastIcon('priority')+escapeHtml(t('Assign'))+'</button></div>';
   }
 }
 function arrangeMusterReading(){

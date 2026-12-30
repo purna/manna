@@ -982,3 +982,12 @@ html[dir="rtl"] #roleSummary [data-auto-muster="undo"] svg{transform:scaleX(-1)}
 .camp-move-summary button{min-height:44px;margin:0;padding:8px 14px;white-space:normal}
 #musterRelocation .muster-move-confirm{margin-bottom:8px;padding:9px;border:1px solid #e8b84a88;border-radius:9px}
 @media(max-width:520px){.camp-move-summary button{width:100%}}
+
+/* The planning selector has an immediate, adjacent action of its own. */
+.planning-focus-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center}
+.planning-focus-row select{min-width:0;width:100%}
+.planning-focus-row .planning-focus-assign{display:flex;align-items:center;justify-content:center;gap:6px;min-width:92px;min-height:44px;margin:0;padding:8px 12px;background:linear-gradient(#ffe4a0,#d6a23c);color:#291b0b;border:1px solid #ffdc84;font-weight:700;white-space:normal}
+.planning-focus-assign .forecast-icon{width:19px;height:19px;filter:brightness(.45)}
+@media(max-width:600px){.planning-focus-row{grid-template-columns:minmax(0,1fr) auto}.planning-focus-row label{grid-column:1/-1}.planning-focus-row .planning-focus-assign{min-width:78px}}
+.planning-focus-row{align-items:stretch}
+.planning-focus-row label{align-self:center}

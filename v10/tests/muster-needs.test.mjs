@@ -588,3 +588,33 @@ test('a small remaining wood stock never forces relocation but permits an explic
  assert.equal(run("musterNeeds().find(n=>n.id==='wood').met"),true);
  assert.equal(run("musterNeeds().find(n=>n.id==='wood').optionalRelocate"),false);
 });
+
+test('finite ordinary forage runs out, and an emergency relocation permits one fresh collection without inventing stock',()=>{
+ const run=priorityFixture();
+ run(`mannaEnabled=()=>false;state.day=4;state.manna=0;state.campWater=0;state.wood=5;state.stone=4;state.campSupply={food:2,water:0,wood:10,stone:10};state.tribeRoles=emptyTribeRoles();for(const tr of TRIBES)state.tribeRoles[tr.name].manna=tribeCrewCap(tr.name);`);
+ assert.equal(run('laborYields().manna'),2);
+ run('deliverDailyCrewHarvest()');assert.equal(run('state.campSupply.food'),0);
+ run('state.day++;state.manna=0;state.campWater=0;state.duskDone=false;state.crewHarvest=null;state.tribeRoles=emptyTribeRoles();');
+ assert.equal(run('campMoveStatus().critical'),true);
+ assert.equal(run('campaignPlanningRisk().critical'),true);
+ run(`globalThis.findCampSite=()=>({x:20,y:20});globalThis.migrateCamp=()=>{state.campSupply={food:18,water:24,wood:20,stone:10};return true};globalThis.saveGame=()=>{};resolveCampWaterChoice('move','voluntary')`);
+ assert.equal(run('state.wood'),5);
+ run("resolveCampWaterChoice('confirm-move')");
+ assert.equal(run('state.lastCampMoveDay'),5);assert.equal(run('state.travelDay'),null);assert.equal(run('state.wood'),0);
+ assert.equal(run('state.campWater'),0);assert.equal(run('state.manna'),0);
+ assert.equal(run('campMoveStatus().available'),false);
+ run('state.tribeRoles=buildAutoMusterPlan("balanced").roles;deliverDailyCrewHarvest()');
+ const first=run('state.campWater+state.manna');
+ assert.ok(first>0);
+ run('deliverDailyCrewHarvest()');assert.equal(run('state.campWater+state.manna'),first);
+});
+
+test('ordinary Assign defaults to a complete balanced crew plan after the first month',()=>{
+ const run=priorityFixture();
+ run('state.day=8;state.manna=0;state.campWater=21;state.campSupply={water:0,wood:0,stone:10,food:18};state.tribeRoles=emptyTribeRoles();musterView="overview";musterPlanFocus="balanced";changeAutoMuster("assign")');
+ const total=run('laborTotals()');
+ assert.equal(Object.values(total).reduce((n,v)=>n+v,0),run('TRIBES.reduce((n,tr)=>n+tribeCrewCap(tr.name),0)'));
+ assert.ok(total.camp>0&&total.watch>=2&&total.manna>=3);assert.equal(total.water,0);
+ assert.equal(run('state.manna'),0);assert.equal(run('state.crewHarvest'),undefined);
+ run('changeAutoMuster("undo")');assert.equal(run('Object.values(laborTotals()).reduce((n,v)=>n+v,0)'),0);
+});

@@ -1164,7 +1164,7 @@ function renderRoleMuster(){
         const available = need.crews > 0 ? musterIdleCrews(need.id) : 0;
         const count = Math.min(need.crews, available);
         const action = count
-          ? `<button type="button" data-muster-need="${need.id}" aria-label="${t('Assign {n} idle crews to {role}', { n: count, role: need.label })}">${t('Assign {n} crews', { n: count })}</button>`
+          ? `<button type="button" data-muster-need="${need.id}" aria-label="${(count===1?t('Assign 1 idle crew to {role}', {role:need.label}):t('Assign {n} idle crews to {role}', {n:count,role:need.label}))}">${(count===1?t('Assign 1 crew'):t('Assign {n} crews',{n:count}))}</button>`
           : '';
         const shortfall = need.crews > available
           ? `<small>${t('{n} more crews needed — reassign from another job',{n:need.crews-available})}</small><button type="button" data-muster-role="${need.id}">${t('Adjust {role} crews',{role:need.label})}</button>`

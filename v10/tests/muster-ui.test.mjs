@@ -219,7 +219,7 @@ test('needs show relocation only for explicit survival-resource offers, with pra
   ];
   ctx.openDailyRoles(true);
   const html=$('roleNeeds').innerHTML;
-  const cards=html.split(/(?=<div class="need-chip )/);
+  const cards=html.split(/(?=<article class="need-chip )/);
   const stone=cards.find(c=>c.includes('data-need-card="stone"'));
   const wood=cards.find(c=>c.includes('data-need-card="wood"'));
   const water=cards.find(c=>c.includes('data-need-card="water"'));

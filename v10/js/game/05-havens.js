@@ -56,7 +56,7 @@ function showQuest(s){
   if (old) old.remove();
   const el = document.createElement('div');
   el.id = 'questBanner';
-  el.className = 'quest-banner';
+  el.className = 'quest-banner dismissible-notice';
   el.setAttribute('role', 'status');
   const heading = s ? t('Go up to {name}', { name: t(s.name) }) : t(task.title);
   const text = s ? t(s.trial || s.text || '') : t(task.text);
@@ -68,7 +68,7 @@ function showQuest(s){
     const cardinal = dirs[Math.round(degrees/45) % 8];
     where = `${fmtDist(dist(state.player, s))} ${t(cardinal)} · ${t('the compass follows the pillar')}`;
   }
-  el.innerHTML = `<small>${t(s ? 'A quest is given to Moses · the pillar points the way' : 'Moses’ task for the camp')}</small><strong>${escapeHtml(heading)}</strong><p>${escapeHtml(text)}</p><span>${where}</span>`;
+  el.innerHTML = `<small>${t(s ? 'A quest is given to Moses · the pillar points the way' : 'Moses’ task for the camp')}</small><strong>${escapeHtml(heading)}</strong><p>${escapeHtml(text)}</p><span>${where}</span><button type="button" class="notice-close" aria-label="${escapeHtml(t('Close'))}">×</button>`;
   document.body.appendChild(el);
   let gone = false;
   const dismiss = () => { if (gone) return; gone = true; el.classList.add('fade'); setTimeout(() => el.remove(), 900); };
@@ -246,18 +246,21 @@ function tribeActionChangeRows(plan,after){
 function clearTribeAction(){
   pendingTribeAction=null;
   const box=$('tribeActionReview');
-  if(box){box.hidden=true;box.innerHTML='';}
+  if(box){box.hidden=true;box.innerHTML='';box.classList.toggle('dismissible-notice',false);}
 }
 function showTribeAction(name,kind,personName){
   if(state.mode!=='about'||selectedTribeName()!==name)return;
   const plan=tribeActionPlan(name,kind,personName);
   if(!plan)return;
   pendingTribeAction=plan;
-  const box=$('tribeActionReview');box.hidden=false;
+  const box=$('tribeActionReview');box.hidden=false;box.classList.toggle('dismissible-notice',false);
   box.innerHTML='<h3>'+escapeHtml(t('Confirm for {tribe}',{tribe:t(name)}))+' · '+escapeHtml(t(plan.label))+(personName?' · '+escapeHtml(personName):'')+'</h3>'+
     '<p>'+escapeHtml(plan.detail)+'</p><div class="tribe-action-changes">'+tribeActionChangeRows(plan,plan.after)+'</div>'+
     '<div class="tribe-action-buttons"><button type="button" data-tribe-review="cancel">'+escapeHtml(t('Cancel'))+'</button><button type="button" class="primary" data-tribe-review="confirm">'+escapeHtml(t('Confirm'))+'</button></div>';
   box.querySelector('[data-tribe-review="cancel"]').focus({preventScroll:true});
+}
+function tribeReceiptCloseHTML(){
+  return '<button type="button" class="notice-close" data-tribe-review="cancel" aria-label="'+escapeHtml(t('Close'))+'">×</button>';
 }
 function finishTribeAction(){
   const pending=pendingTribeAction;
@@ -265,7 +268,8 @@ function finishTribeAction(){
   pendingTribeAction=null; // an intentional single settlement, even on double taps
   const plan=tribeActionPlan(pending.name,pending.kind,pending.personName),box=$('tribeActionReview');
   if(!plan){
-    box.innerHTML='<p role="alert">'+escapeHtml(t('This action is no longer available. Review the current resources and try again.'))+'</p><button type="button" data-tribe-review="cancel">'+escapeHtml(t('Dismiss'))+'</button>';return;
+    box.classList.toggle('dismissible-notice',true);
+    box.innerHTML='<p role="alert">'+escapeHtml(t('This action is no longer available. Review the current resources and try again.'))+'</p>'+tribeReceiptCloseHTML();box.querySelector('button').focus({preventScroll:true});return;
   }
   const ok=plan.kind==='recall'?recallRepresentative(plan.name,plan.personName):
     plan.kind==='summon'?summonRepresentative(plan.name):aidTribe(plan.name,plan.kind);
@@ -280,10 +284,10 @@ function finishTribeAction(){
   else if(plan.kind==='flocks')note=t('The purchased flocks are now part of the tribe’s herd.');
   else note=t('The blessing was received. Another will be available tomorrow.');
   saveGame();
-  box.hidden=false;
+  box.hidden=false;box.classList.toggle('dismissible-notice',true);
   box.innerHTML='<h3 role="status">'+escapeHtml(t('Action completed for {tribe}',{tribe:t(plan.name)}))+' · '+escapeHtml(t(plan.label))+'</h3>'+
     '<p>'+escapeHtml(note)+'</p><div class="tribe-action-changes">'+tribeActionChangeRows(plan,after)+'</div>'+
-    '<div class="tribe-action-buttons"><button type="button" data-tribe-review="cancel">'+escapeHtml(t('Dismiss'))+'</button></div>';
+    tribeReceiptCloseHTML();
   box.querySelector('button').focus({preventScroll:true});
 }
 

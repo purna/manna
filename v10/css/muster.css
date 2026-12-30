@@ -934,18 +934,18 @@ html[dir="rtl"] #roleSummary [data-auto-muster="undo"] svg{transform:scaleX(-1)}
  margin:7px 0 0;padding:4px 7px;border:0;text-align:center;background:transparent;color:#bca782
 }
 #roleNeeds.need-groups{gap:9px}
-#roleNeeds .duty-needs-summary{display:flex;flex-wrap:wrap;gap:8px;padding:0;background:transparent;border:0}
+#roleNeeds .need-group-title.duty-needs-summary{display:flex;flex-wrap:wrap;gap:8px;padding:0;background:transparent;border:0}
 #roleNeeds .duty-needs-summary>span{display:flex;align-items:center;gap:5px;border:1px solid #a7884870;border-radius:8px;padding:6px 9px;font-size:calc(12px * var(--manna-text-scale,1));flex:1 1 auto;min-width:0}
 #roleNeeds .duty-needs-summary>span:last-child{color:#c7d8a5;border-color:#8aa66d70}
 #roleNeeds .duty-needs-summary bdi{margin-inline-start:auto;font-weight:700}
-#roleNeeds .duty-needs-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:9px}
-#roleNeeds .duty-needs-grid .duty-need-card{
+#roleNeeds .need-chips.duty-needs-grid:not(.calm){display:grid;grid-template-columns:minmax(0,1fr);gap:9px}
+#roleNeeds .need-chips.duty-needs-grid:not(.calm) .need-chip.duty-need-card{
  display:flex;flex-direction:column;align-items:stretch;gap:8px;min-width:0;min-height:0;margin:0;padding:10px;
  border:1px solid color-mix(in srgb,var(--role-accent) 50%,#382818);border-radius:12px;
  background:linear-gradient(160deg,color-mix(in srgb,var(--role-accent) 12%,#2b1d12),#1d140c 68%)
 }
-#roleNeeds .duty-need-card.warn,#roleNeeds .duty-need-card.short{border-color:#dfb06a}
-#roleNeeds .duty-need-card.short{border-color:#e49a7e}
+#roleNeeds .need-chips.duty-needs-grid .duty-need-card.warn,#roleNeeds .need-chips.duty-needs-grid .duty-need-card.short{border-color:#dfb06a}
+#roleNeeds .need-chips.duty-needs-grid .duty-need-card.short{border-color:#e49a7e}
 #roleNeeds .duty-need-card .need-card-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap;min-width:0}
 #roleNeeds .duty-need-card .need-head{flex:1 1 auto;min-width:0}
 #roleNeeds .duty-need-card .need-head b{font-size:calc(16px * var(--manna-text-scale,1));color:#fff0cd}
@@ -968,5 +968,5 @@ html[dir="rtl"] #roleSummary [data-auto-muster="undo"] svg{transform:scaleX(-1)}
 #roleNeeds .duty-need-card details summary{min-height:44px;align-content:center;color:#e8c679;cursor:pointer}
 #roleNeeds .need-construction-status{margin:0 0 5px;color:#f1dcc0;font-weight:600;overflow-wrap:anywhere}
 #roleNeeds .need-construction .need-note{margin-bottom:6px}
-@media(min-width:620px){#roleNeeds .duty-needs-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:620px){#roleNeeds .need-chips.duty-needs-grid:not(.calm){grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:440px){#roleNeeds .duty-need-card .need-card-heading{gap:5px}#roleNeeds .duty-need-card .need-card-badge{margin-inline-start:auto}}

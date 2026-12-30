@@ -41,6 +41,8 @@ test('blessing gate, representative effects and insufficient treasury',()=>{
   assert.equal(c.people.length,0);assert.equal(c.state.tribeStats.Reuben.unrest,2);
   c.showTribeAction('Reuben','summon');c.finishTribeAction();assert.equal(c.people.length,1);assert.equal(c.state.tribeStats.Reuben.silver,18);
   assert.match(c.$('tribeActionReview').innerHTML,/joined the camp/);
+  assert.match(c.$('tribeActionReview').innerHTML,/class="notice-close"/);
+  assert.doesNotMatch(c.$('tribeActionReview').innerHTML,/tribe-action-buttons|>Dismiss</);
   assert.doesNotMatch(c.$('tribeActionReview').innerHTML,/Disposition:|Attitude:/);
   assert.equal(c.tribeActionPlan('Benjamin','summon'),null);
 });

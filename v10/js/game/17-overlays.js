@@ -90,6 +90,7 @@ $('aboutTribePanels').addEventListener('click', e => {
 });
 $('tribeActionReview').addEventListener('click',e=>{
   const button=e.target.closest('[data-tribe-review]');
+  if(e.currentTarget.classList.contains('dismissible-notice')){clearTribeAction();return;}
   if(!button)return;
   if(button.dataset.tribeReview==='confirm')finishTribeAction();
   else clearTribeAction();

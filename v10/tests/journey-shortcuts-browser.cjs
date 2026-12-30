@@ -1,7 +1,7 @@
 const {chromium}=require(process.env.PLAYWRIGHT_PATH||'playwright');const fs=require('fs'),path=require('path'),assert=require('assert/strict');
 const root=path.resolve(__dirname,'../dist');
 (async()=>{
- const browser=await chromium.launch({headless:true,args:['--disable-gpu','--disable-dev-shm-usage','--no-sandbox']});
+ const browser=await chromium.launch({headless:true,executablePath:process.env.CHROME_PATH||undefined,args:['--disable-gpu','--disable-dev-shm-usage','--no-sandbox']});
  try{
   const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true,serviceWorkers:'block'});
   const errors=[];page.on('pageerror',e=>errors.push(String(e)));
@@ -39,10 +39,10 @@ const root=path.resolve(__dirname,'../dist');
     await page.evaluate(()=>{state.manna=10;state.hunger=40;state.health=70;state.waterskin=2;state.hydration=25;updateHud(true);syncJourneyTouchControls();layoutMobileField(true)});
     await tap('journeyTouchEat');
     assert.deepEqual(await page.evaluate(()=>({manna:state.manna,hunger:state.hunger,health:state.health})),{manna:8,hunger:78,health:76});
-    assert.ok(await page.locator('#journeyActionFeedback').isVisible());assert.match(await page.locator('#journeyActionFeedback').innerText(),/40.*78/);
+    assert.ok(await page.locator('#journeyActionFeedback').isVisible());assert.match(await page.locator('#journeyActionFeedback .notice-message').innerText(),/40.*78/);
     await tap('journeyTouchDrink');
     assert.deepEqual(await page.evaluate(()=>({skin:state.waterskin,hydration:state.hydration,health:state.health})),{skin:1,hydration:65,health:78});
-    assert.match(await page.locator('#journeyActionFeedback').innerText(),/25.*65/);
+    assert.match(await page.locator('#journeyActionFeedback .notice-message').innerText(),/25.*65/);
     await page.evaluate(()=>{state.hunger=100;state.hydration=100;state.health=100;updateHud(true);syncJourneyTouchControls()});
     for(const id of ['journeyTouchEat','journeyTouchDrink']){
       assert.equal(await page.locator('#'+id).getAttribute('aria-disabled'),'true');
@@ -51,7 +51,7 @@ const root=path.resolve(__dirname,'../dist');
     assert.deepEqual(await page.evaluate(()=>({manna:state.manna,skin:state.waterskin})),{manna:8,skin:1});
     await page.evaluate(()=>{state.hunger=50;state.hydration=50;state.manna=0;state.waterskin=0;updateHud(true);syncJourneyTouchControls()});
     await tap('journeyTouchEat');assert.ok(await page.locator('#journeyActionFeedback.unavailable').isVisible());assert.equal(await page.evaluate(()=>state.hunger),50);
-    await tap('journeyTouchDrink');assert.equal(await page.locator('#journeyActionFeedback').innerText(),await page.evaluate(()=>drinkIssue()));
+    await tap('journeyTouchDrink');assert.equal(await page.locator('#journeyActionFeedback .notice-message').innerText(),await page.evaluate(()=>drinkIssue()));
     // Active feedback must fit when all lower HUD items are present,
     // including long localized text and 140% reading scale.
     for(const [width,height] of sizes)for(const scale of ['100','140']){
@@ -69,9 +69,11 @@ const root=path.resolve(__dirname,'../dist');
     await page.setViewportSize({width:390,height:844});
     await page.evaluate(()=>{document.documentElement.dataset.textSize='100';document.documentElement.style.setProperty('--manna-text-scale','1');journeyFreeCamera=true;camX=5;camY=-4;zoomT3=.8;draw(.05);layoutMobileField(true)});
     await tap('journeyTouchFocus');assert.deepEqual(await page.evaluate(()=>({x:camX,y:camY,z:zoomT3,free:journeyFreeCamera})),{x:0,y:0,z:1.7,free:false});
-    assert.equal(await page.locator('#journeyActionFeedback').innerText(),await page.evaluate(()=>t('View centred on Moses.')));
-    await tap('journeyTouchFocus');assert.equal(await page.locator('#journeyActionFeedback').innerText(),await page.evaluate(()=>t('Already centred on Moses.')));
-    await page.evaluate(()=>clearJourneyActionFeedback());
+    assert.equal(await page.locator('#journeyActionFeedback .notice-message').innerText(),await page.evaluate(()=>t('View centred on Moses.')));
+    await tap('journeyTouchFocus');assert.equal(await page.locator('#journeyActionFeedback .notice-message').innerText(),await page.evaluate(()=>t('Already centred on Moses.')));
+    const notice=page.locator('#journeyActionFeedback');const x=notice.locator('.notice-close');const b=await x.boundingBox();assert.ok(b&&b.width>=44&&b.height>=44);
+    await page.touchscreen.tap(b.x+b.width/2,b.y+b.height/2);assert.equal(await notice.isVisible(),false);
+    await tap('journeyTouchFocus');await notice.locator('.notice-message').tap();assert.equal(await notice.isVisible(),false);
   }
   assert.deepEqual(errors,[]);
   console.log('Journey shortcuts: 4 localized real touch action sequences; '+checked+' feedback layouts; resource costs, full meters, empty supplies and recenter validated.');

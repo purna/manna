@@ -484,5 +484,7 @@
   "Review supply options": "راجع خيارات الإمدادات",
   "Send {n} reserved wood to camp": "أرسل {n} خشبًا من الاحتياطي إلى المخيم",
   "{n} reserved wood from {tribe} is now in the camp store.": "أصبح {n} خشبًا من احتياطي {tribe} في مخزن المخيم.",
-  "Details": "التفاصيل"
+  "Details": "التفاصيل",
+  "Assign 1 crew": "تعيين طاقم واحد",
+  "Assign 1 idle crew to {role}": "تعيين طاقم متاح واحد إلى {role}"
 }

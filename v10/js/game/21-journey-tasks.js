@@ -110,7 +110,7 @@ function showJourneyComplete(title, detail, warning=false){
   // No new gameplay effects: visual/sound acknowledgement only.
   document.getElementById('journeyCompleteToast')?.remove();
   const toast=document.createElement('div');
-  toast.id='journeyCompleteToast';toast.className='journey-complete-toast'+(warning?' journey-warning-toast':'');
+  toast.id='journeyCompleteToast';toast.className='journey-complete-toast dismissible-notice'+(warning?' journey-warning-toast':'');
   toast.setAttribute('role','status');
   const icon=document.createElement('span');icon.className='journey-complete-check';icon.textContent=warning?'!':'✓';
   const copy=document.createElement('div');
@@ -118,12 +118,15 @@ function showJourneyComplete(title, detail, warning=false){
   const heading=document.createElement('strong');heading.textContent=title;
   const body=document.createElement('p');body.textContent=detail;
   copy.append(kicker,heading,body);toast.append(icon,copy);
+  const close=document.createElement('button');close.type='button';close.className='notice-close';close.setAttribute('aria-label',t('Close'));close.textContent='×';toast.append(close);
   const dock=document.getElementById('mobileFieldBottom');
   // Feedback occupies a real row, rather than covering the camera buttons.
   if(dock)dock.insertBefore(toast,document.getElementById('log'));else document.body.append(toast);
   if(typeof layoutMobileField==='function')layoutMobileField(true);
+  const dismiss=()=>{if(!toast.isConnected)return;toast.remove();if(typeof layoutMobileField==='function')layoutMobileField(true);};
+  toast.addEventListener('click',dismiss);
   setTimeout(()=>toast.classList.add('fade'),4500);
-  setTimeout(()=>toast.remove(),5200);
+  setTimeout(dismiss,5200);
 }
 function recordJourneyDayOutcome(){
   if(state.trial || !state.duskDone || journeyDayOutcome())return false;

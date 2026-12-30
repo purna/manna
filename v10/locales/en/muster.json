@@ -475,5 +475,7 @@
   "Review supply options": "Review supply options",
   "Send {n} reserved wood to camp": "Send {n} reserved wood to camp",
   "{n} reserved wood from {tribe} is now in the camp store.": "{n} reserved wood from {tribe} is now in the camp store.",
-  "Details": "Details"
+  "Details": "Details",
+  "Assign 1 crew": "Assign 1 crew",
+  "Assign 1 idle crew to {role}": "Assign 1 idle crew to {role}"
 }

@@ -255,13 +255,13 @@ function campDisciplineEffectsHTML(effects){
    response buttons give way to what Moses decided. */
 function trialVerdictHTML(v){
   const color = TRAITS[v.trait] ? TRAITS[v.trait].color : '#cbb894';
-  return `<div class="trial-event trial-verdict" data-verdict="${v.index}" role="button" tabindex="0" title="${t('Tap to dismiss')}">` +
+  return `<div class="trial-event trial-verdict dismissible-notice" data-verdict="${v.index}" title="${t('Tap to dismiss')}">` +
       `<div class="trial-event-head"><span class="trial-kicker">${t('The matter is settled')}</span>` +
         `<span class="trial-where">${t('The camp of {tribe} · morning', { tribe: v.tribe })}</span></div>` +
       `<div class="trial-person">${tribeBadge(v.tribe, 20)}<span><b style="color:${color}">${v.name}</b> ${t('— verdict')}</span></div>` +
       `<div class="trial-verdict-line">${t(v.result)}</div>` +
       campDisciplineEffectsHTML(v.effects) +
-      `<div class="trial-dismiss-hint">${t('Tap to put the matter away')}</div>` +
+      `<button type="button" class="notice-close" aria-label="${escapeHtml(t('Close'))}">×</button>` +
     `</div>`;
 }
 function trialEventHTML(o){

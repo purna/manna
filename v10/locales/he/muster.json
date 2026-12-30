@@ -484,5 +484,7 @@
   "Review supply options": "בדיקת אפשרויות אספקה",
   "Send {n} reserved wood to camp": "שליחת {n} עצים מהעתודה למחנה",
   "{n} reserved wood from {tribe} is now in the camp store.": "{n} עצים מעתודת {tribe} הועברו למחסן המחנה.",
-  "Details": "פרטים"
+  "Details": "פרטים",
+  "Assign 1 crew": "הקצאת צוות אחד",
+  "Assign 1 idle crew to {role}": "הקצאת צוות פנוי אחד ל{role}"
 }

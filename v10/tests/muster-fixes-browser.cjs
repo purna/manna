@@ -37,9 +37,12 @@ const root=path.resolve(__dirname,'../../dist');
       });
       assert.ok(order.before&&order.guide&&order.helpAfter&&order.fit<=3,JSON.stringify({lang,width,height,scale,order}));
       await page.evaluate(()=>selectMusterOverviewTab('needs'));
+      const layout=await page.evaluate(()=>{const cards=[...document.querySelectorAll('#roleNeeds .duty-need-card')],rects=cards.map(e=>e.getBoundingClientRect());return {ids:cards.map(e=>e.dataset.needCard),construction:!!cards[5]?.querySelector('.need-construction'),counts:[...document.querySelectorAll('#roleNeeds .duty-needs-summary bdi')].map(e=>Number(e.textContent)),two:Math.abs(rects[0].top-rects[1].top)<2,icons:cards.every(e=>!!e.querySelector('.need-icon svg'))}});
+      assert.deepEqual(layout.ids,['manna','water','wood','stone','camp','watch']);
+      assert.ok(layout.construction&&layout.counts.reduce((a,b)=>a+b,0)===6&&layout.two===(width>=620)&&layout.icons,JSON.stringify({lang,width,height,scale,layout}));
       const actions=await page.evaluate(()=>{const rows=[...$('roleNeeds').querySelectorAll('.need-chip:not(.met)')];return rows.map(e=>({id:e.dataset.needCard,buttons:[...e.querySelectorAll('button:not(:disabled)')].filter(b=>b.getBoundingClientRect().height>=43).length,width:e.scrollWidth-e.clientWidth}))});
       assert.ok(actions.length>=3&&actions.every(r=>r.buttons>0&&r.width<=3),JSON.stringify({lang,width,height,scale,actions}));checks++;
-      if(lang==='en'&&width===390&&scale===100)await page.screenshot({path:'/tmp/manna-needs-fixes-390.png'});
+      if(lang==='en'&&[390,945].includes(width)&&scale===100)await page.screenshot({path:'/tmp/manna-needs-fixes-'+width+'.png'});
     }
     await page.setViewportSize({width:390,height:844});
     const wood=page.locator('[data-need-card="wood"]');

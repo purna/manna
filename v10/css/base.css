@@ -597,3 +597,21 @@ fieldset.rep-picker{margin:0;padding:0;border:0;min-inline-size:0}
 .rep-name-card:has(input:focus-visible){outline:2px solid #ffe197;outline-offset:2px}
 .rep-explanation{font-size:calc(13px * var(--manna-text-scale,1));color:#d7c097;margin-top:4px;}
 .rep-explanation summary{cursor:pointer;min-height:44px;align-content:center;color:#e8c87a}
+
+
+/* Informational receipts, verdicts and notices close on a tap anywhere.
+   Preserve a real keyboard-accessible 44px close control; explicit
+   confirmations never receive this class. */
+.dismissible-notice{box-sizing:border-box;cursor:pointer;pointer-events:auto}
+.tribe-action-review.dismissible-notice,.trial-verdict.dismissible-notice,.journey-action-feedback.dismissible-notice{position:relative}
+.dismissible-notice:is(#tribeActionReview,.trial-verdict,#questBanner,#journeyActionFeedback,#journeyCompleteToast){padding-right:50px;min-height:48px}
+.dismissible-notice:hover{border-color:#e8b84a}
+.dismissible-notice .notice-close,.sheet .dismissible-notice .notice-close{
+ position:absolute;top:2px;right:2px;display:grid;place-items:center;
+ width:44px;height:44px;min-width:44px;min-height:44px;margin:0;padding:0;
+ font:400 26px/1 Arial,sans-serif;color:#f5dfab;background:transparent;border:0;border-radius:8px;box-shadow:none;cursor:pointer;z-index:1
+}
+.dismissible-notice .notice-close:hover,.sheet .dismissible-notice .notice-close:hover{background:#e8b84a25;color:#fff4d0;transform:none}
+.dismissible-notice .notice-close:focus-visible{outline:2px solid #ffe09a;outline-offset:-3px}
+#journeyActionFeedback.dismissible-notice{display:flex;align-items:center}
+#journeyActionFeedback.dismissible-notice[hidden]{display:none!important}

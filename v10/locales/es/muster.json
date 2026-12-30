@@ -484,5 +484,7 @@
   "Review supply options": "Revisar opciones de suministros",
   "Send {n} reserved wood to camp": "Enviar {n} de leña reservada al campamento",
   "{n} reserved wood from {tribe} is now in the camp store.": "{n} de leña reservada de {tribe} está ahora en el almacén del campamento.",
-  "Details": "Detalles"
+  "Details": "Detalles",
+  "Assign 1 crew": "Asignar 1 cuadrilla",
+  "Assign 1 idle crew to {role}": "Asignar 1 cuadrilla libre a {role}"
 }

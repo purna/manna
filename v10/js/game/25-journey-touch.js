@@ -187,7 +187,10 @@ function showJourneyActionFeedback(result){
   if(!result?.message)return;
   const el=$('journeyActionFeedback');if(!el)return;
   if(journeyFeedbackTimer!==null)clearTimeout(journeyFeedbackTimer);
-  el.classList.toggle('unavailable',!result.ok);el.hidden=false;el.textContent=result.message;
+  el.classList.toggle('unavailable',!result.ok);el.classList.add('dismissible-notice');el.hidden=false;el.textContent='';
+  const message=document.createElement('span');message.className='notice-message';message.textContent=result.message;el.append(message);
+  const close=document.createElement('button');close.type='button';close.className='notice-close';close.setAttribute('aria-label',t('Close'));close.textContent='×';el.append(close);
+  el.onclick=()=>{clearJourneyActionFeedback();if(typeof layoutMobileField==='function')layoutMobileField(true);};
   journeyFeedbackTimer=setTimeout(clearJourneyActionFeedback,4200);
   if(typeof layoutMobileField==='function')layoutMobileField(true);
 }

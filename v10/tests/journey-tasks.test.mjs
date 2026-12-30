@@ -9,7 +9,7 @@ function fixture(lang='en'){
  const dict=Object.assign({},...manifest[lang].files.map(f=>JSON.parse(read('locales/'+lang+'/'+f+'.json'))));
  const t=(s,args={})=>Object.entries(args).reduce((v,[k,x])=>v.split('{'+k+'}').join(String(x)),dict[s]??s);
  const els=new Map(),toasts=[],feedback=[],saves=[];
- const make=()=>({hidden:false,innerHTML:'',textContent:'',children:[],parentElement:{hidden:false},classList:{add(){}},append(...nodes){this.children.push(...nodes)},setAttribute(){},remove(){},querySelectorAll(){return[]}});
+ const make=()=>({hidden:false,innerHTML:'',textContent:'',children:[],parentElement:{hidden:false},classList:{add(){}},append(...nodes){this.children.push(...nodes)},setAttribute(){},addEventListener(){},remove(){},querySelectorAll(){return[]}});
  const $=id=>{if(!els.has(id))els.set(id,make());return els.get(id)};
  const state={day:1,hour:8,stationIndex:5,visited:new Set(),routeLog:[],stationVisits:{},journeyDayOutcomes:[],story:{completed:{}},trial:null,player:{x:0,y:0},manna:48,campWater:34,faith:68,roleDay:0,crewHarvest:null,duskDone:false,lastFoodShort:0,lastWaterShort:0,score:77};
  const ctx=vm.createContext({state,t,$,TOTAL_DAYS:3360,TUNE:{stationRadius:3.1},

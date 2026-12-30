@@ -392,3 +392,6 @@ body:not(.mobile-field-layout) #buildBanner.defense-armed:not(.placement-review)
  .mobile-field-layout #defendOverlay .defend-tool-head>span{font-size:calc(10.5px * var(--manna-text-scale,1))}
  .mobile-field-layout #defendOverlay .defend-tools button>span{font-size:calc(10px * var(--manna-text-scale,1))}
 }
+
+/* Keep the close target clear even in the short landscape notification row. */
+#mobileFieldBottom #journeyCompleteToast.dismissible-notice{padding-right:50px;min-height:48px}

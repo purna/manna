@@ -287,10 +287,6 @@ body.menu-open #hud{opacity:0;pointer-events:none}
 @media(max-width:420px){#endDetails .end-vitals div{flex-basis:calc((100% - 6px)/2)}#endDetails section{padding:10px 12px}#endStats{gap:9px}}
 
 /* Full itinerary controls and numbered reference stations. */
-#mapRouteOptions:not([hidden]){display:grid;gap:6px;padding:10px 12px;margin-bottom:10px;border:1px solid #e8b84a44;border-radius:9px;text-align:start}
-#mapRouteOptions label{color:#e8c87a;font-weight:700;font-size:calc(12px * var(--manna-text-scale,1))}
-#mapRouteChoice{width:100%;min-width:0;color:#f6e9d0;background:#342416;border:1px solid #a17c39;border-radius:7px;padding:7px;font:inherit}
-#mapRouteOptions p{margin:0;color:#cbb894;font-size:calc(11px * var(--manna-text-scale,1));line-height:1.35}
 #mapStationList .jm-row b,#journeyStations .jm-row b{white-space:normal;overflow-wrap:anywhere}
 #mapStationList .jm-status,#journeyStations .jm-status{white-space:normal;max-width:13ch}
 .jm-number{display:inline-grid;place-items:center;min-width:1.7em;padding:.16em;border-radius:50%;color:#efd9a6;background:#583d20;font-variant-numeric:tabular-nums}
@@ -332,7 +328,7 @@ html[dir=rtl] .map-tooltip{direction:rtl}
 @media(max-width:560px){#mapLegend:not([hidden]){left:6px;bottom:6px;max-width:calc(100% - 12px);padding:5px 7px;font-size:calc(10px * var(--manna-text-scale,1));gap:4px}#mapLegend ul{gap:4px 7px}}
 
 /* A little more height for geographic labels on narrow phones. */
-@media(max-width:560px){#mapWrap[data-region="route"] #mapCanvas{aspect-ratio:6/5}}
+@media(max-width:560px){#mapWrap #mapCanvas{aspect-ratio:6/5}}
 
 /* Keep the journey sheet a single vertical scroller. The stop-list grid
    must be allowed to shrink below the min-content width of its labels. */
@@ -393,15 +389,12 @@ html:is([data-text-size="120"],[data-text-size="140"]) .map-sheet{overflow-x:hid
 .map-disclosure[open]>summary::after{transform:rotate(225deg);margin-bottom:-3px}
 .map-disclosure summary:focus-visible{outline:2px solid #f2cc6b;outline-offset:-2px;border-radius:7px}
 .map-count{font-variant-numeric:tabular-nums;color:#f2cc6b;background:#e8b84a15;padding:2px 7px;border-radius:99px;flex:none}
-#mapStopsLabel:not([hidden]),#mapRouteOptions:not([hidden]){display:block;padding:0;margin:0}
-#mapStopsLabel:not([open])>#mapStopList,#mapRouteStations:not([open])>#mapStationList,#mapRouteOptions:not([open])>:not(summary),#mapLegendDisclosure:not([open])>#mapLegend,.mi-encounter-details:not([open])>:not(summary){display:none}
+#mapStopsLabel:not([hidden]){display:block;padding:0;margin:0}
+#mapStopsLabel:not([open])>#mapStopList,#mapRouteStations:not([open])>#mapStationList,#mapLegendDisclosure:not([open])>#mapLegend,.mi-encounter-details:not([open])>:not(summary){display:none}
 #mapStopList,#mapStationList{padding:0 7px 7px;gap:5px;max-height:none;overflow:visible}
 #mapStopList .map-stop{min-height:44px;padding:6px 9px;flex-wrap:wrap;gap:3px 8px}
 #mapStopList .map-stop b{white-space:normal;overflow-wrap:anywhere;flex:1 1 60%;overflow:visible}
 #mapStopList .map-stop small{white-space:normal;overflow-wrap:anywhere;font-size:calc(10px * var(--manna-text-scale,1));text-transform:none;letter-spacing:0}
-#mapRouteOptions label,#mapRouteOptions p{display:block;padding:0 10px}
-#mapRouteOptions select{width:calc(100% - 20px);margin:0 10px}
-#mapRouteOptions[open]{padding-bottom:8px}
 .map-legend-disclosure{margin-top:6px}
 #mapLegendDisclosure #mapLegend:not([hidden]){position:static;width:auto;max-width:none;max-height:none;margin:0 8px 8px;box-shadow:none;border:0;padding:4px;background:transparent;backdrop-filter:none}
 #mapLegendDisclosure #mapLegend ul{gap:5px 9px}
@@ -447,3 +440,5 @@ html:is([data-text-size="120"],[data-text-size="140"]) .map-sheet{overflow-x:hid
 .mi-encounter-details .mi-lore{display:block;width:calc(100% - 20px);margin:6px 10px 10px}
 @media(max-width:860px){#mapOverlay[data-purpose="attack"] #mapCanvas{height:auto;aspect-ratio:720/520}}
 @media(max-height:500px) and (min-width:861px){#mapOverlay[data-purpose="attack"] #mapCanvas{height:220px}}
+
+.map-zoom-tools button{width:44px;height:44px;min-height:44px}

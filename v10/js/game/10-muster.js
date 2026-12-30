@@ -819,8 +819,8 @@ function musterForecastHTML(needs){
     (defenseBuildAvailability(projected,projectedWatchDuty()).length ? '<div class="forecast-actions">'+musterDefendShortcut()+'</div>' : '')+'</section></div>';
 }
 
-/* One step for every eligible tribe, never moves a crew from another job.
-   The same predicate is used by single-tribe and bulk actions. */
+/* Each tap moves one crew in total. Keep duties balanced among eligible tribes.
+   Never take a crew from another job. */
 function canAdjustMusterRole(name,key,delta){
   const alloc=state.tribeRoles?.[name];
   if(!alloc || !LABOR_ROLES.some(r=>r.id===key) || ![-1,1].includes(delta))return false;
@@ -834,10 +834,14 @@ function bulkMusterTargets(key,delta){
 function changeBulkMusterRole(key,delta){
   const targets=bulkMusterTargets(key,delta);
   if(!targets.length)return 0;
-  for(const name of targets)state.tribeRoles[name][key]=(state.tribeRoles[name][key]||0)+delta;
-  mobileMusterNotice=t(delta>0?'Added one {role} crew to {n} tribes.':'Removed one {role} crew from {n} tribes.',{role:musterRoleLabel(LABOR_ROLES.find(r=>r.id===key)),n:targets.length});
+  const count=name=>state.tribeRoles[name][key]||0;
+  const free=name=>tribeCrewCap(name)-roleAllocationTotal(state.tribeRoles[name]);
+  targets.sort((a,b)=>delta>0?count(a)-count(b)||free(b)-free(a):count(b)-count(a)||free(a)-free(b));
+  const name=targets[0];
+  state.tribeRoles[name][key]=count(name)+delta;
+  mobileMusterNotice=t(delta>0?'Added one crew to {role} · {tribe}':'Released one crew from {role} · {tribe}',{role:musterRoleLabel(LABOR_ROLES.find(r=>r.id===key)),tribe:t(name)});
   renderRoleMuster();playSfx('click',.15);
-  return targets.length;
+  return 1;
 }
 function musterRoleReadings(yields){
   return {
@@ -869,17 +873,22 @@ function selectMusterRoleColumn(roleId){
   if(info)info.innerHTML=musterRoleFocusHTML(selected);
 }
 function mobileMusterBulkHTML(totals,readings=musterRoleReadings(laborYields(totals,musterAssignmentSnapshot()))){
+  const available=TRIBES.reduce((sum,tr)=>sum+tribeCrewCap(tr.name),0);
+  const used=LABOR_ROLES.reduce((sum,role)=>sum+(totals[role.id]||0),0);
+  const free=Math.max(0,available-used),pct=available?Math.min(100,Math.round(100*used/available)):0;
+  const helpOpen=$('musterDetail')?.querySelector('.bulk-assignment-help')?.open;
   return '<section class="mobile-muster-bulk" aria-label="'+t('All tribes')+'">'+
-    '<h3>'+t('All tribes · crew assignments')+'</h3>'+
-    '<p>'+t('Each + or − adds or removes one crew per eligible tribe. Full tribes and restricted duties are skipped.')+'</p>'+
-    LABOR_ROLES.map(role=>{
+    '<div class="bulk-assignment-header"><div><h3>'+t('All tribes · crew assignments')+'</h3><p>'+t('Each tap moves one crew.')+'</p></div><div class="bulk-crew-capacity"><span>'+t('Free crews')+'</span><b>'+free+'</b><progress max="100" value="'+pct+'" aria-label="'+t('Crews')+' '+used+'/'+available+'"></progress><small>'+used+'/'+available+' '+t('Crews')+'</small></div></div>'+
+    '<details class="bulk-assignment-help" '+(helpOpen?'open':'')+'><summary>'+t('How assignments work')+'</summary><p>'+t('Add or remove one crew at a time. Crews are balanced across eligible tribes. Other duties stay unchanged.')+'</p></details>'+
+    '<p class="mobile-muster-status" role="status" aria-live="polite">'+escapeHtml(mobileMusterNotice)+'</p>'+
+    '<div class="bulk-role-grid">'+LABOR_ROLES.map(role=>{
       const minus=bulkMusterTargets(role.id,-1).length,plus=bulkMusterTargets(role.id,1).length;
       const button=(delta,n)=>'<button type="button" class="muster-stepper bulk-stepper" data-bulk-role="'+role.id+'" data-bulk-delta="'+delta+'" '+(n?'':'disabled')+
-        ' aria-label="'+t(delta>0?'Add one {role} crew to {n} tribes':'Remove one {role} crew from {n} tribes',{role:musterRoleLabel(role),n})+'">'+(delta>0?'+':'−')+'</button>';
-      return '<div class="mobile-role-row" data-mobile-role="'+role.id+'"><div class="mobile-role-heading">'+role.icon+'<div><b>'+musterRoleLabel(role)+'</b><small>'+musterRoleHint(role)+'</small></div></div>'+
-        '<div class="mobile-role-controls">'+button(-1,minus)+'<output aria-label="'+t('Total crews')+'">'+totals[role.id]+'</output>'+button(1,plus)+'</div>'+
-        '<small class="mobile-role-availability">'+t('{add} tribes can add · {remove} can remove',{add:plus,remove:minus})+' · <b>'+readings[role.id].label+' '+readings[role.id].value+'</b></small></div>';
-    }).join('')+'<p class="mobile-muster-status" role="status" aria-live="polite">'+mobileMusterNotice+'</p></section>';
+        ' aria-label="'+t(delta>0?'Add one crew: {role}':'Remove one crew: {role}',{role:musterRoleLabel(role)})+'"><span dir="ltr">'+(delta>0?'+':'−')+'1'+'</span></button>';
+      return '<div class="mobile-role-row" data-mobile-role="'+role.id+'" style="--role-accent:'+(role.color||'#e8b84a')+'"><div class="mobile-role-heading"><span class="bulk-role-icon" aria-hidden="true">'+role.icon+'</span><div><b>'+musterRoleLabel(role)+'</b><small>'+musterRoleHint(role)+'</small></div></div>'+
+        '<div class="mobile-role-availability"><b>'+readings[role.id].label+' '+readings[role.id].value+'</b><span class="sr-only">'+t('{add} tribes can add · {remove} can remove',{add:plus,remove:minus})+'</span></div>'+
+        '<div class="mobile-role-controls">'+button(-1,minus)+'<div class="bulk-role-count"><output aria-label="'+t('Total crews')+'">'+totals[role.id]+'</output><small>'+t('Crews')+'</small></div>'+button(1,plus)+'</div></div>';
+    }).join('')+'</div></section>';
 }
 function selectMobileMusterTribe(value){
   if(value!=='overview' && !TRIBES.some(tribe=>tribe.name===value))return;
@@ -1000,11 +1009,13 @@ function renderPlanningGuide(totalCap,assigned,totals){
       '<div class="learning-role-grid">'+roles+'</div><button type="button" data-starter-edit>'+escapeHtml(t('Edit assignments'))+'</button>';
   }else if(state.day<=7){
     const tip=state.day===1?'Check the food and water totals, then begin the day.':state.guidedCampaign&&state.day<5?'Use Camp needs to spot shortages. Keep some Watch crews ready for the first raid on night five.':state.guidedCampaign&&state.day===5?'The first night raid is due today. Review Watch crews before dusk.':state.day<5?'Review the camp needs and Watch crews before dusk.':'Use the monthly report to decide what to improve next.';
-    el.innerHTML='<h3>'+escapeHtml(t('Learning the camp'))+'</h3><p>'+escapeHtml(t(tip))+'</p>'+metrics;
+    const expanded=el.querySelector?.('.planning-guide-help')?.open;
+    el.innerHTML='<div class="planning-guide-metrics">'+metrics+'</div><details class="planning-guide-help" '+(expanded?'open':'')+'><summary>'+escapeHtml(t('Learning the camp'))+'</summary><p>'+escapeHtml(t(tip))+'</p></details>';
   }else{
     const focusOptions=[['essentials','Survival essentials'],['stores','Build reserves'],['repair','Camp work and repairs'],['watch','Watch readiness']];
-    el.innerHTML='<h3>'+escapeHtml(t('Choose your own priorities'))+'</h3><p>'+escapeHtml(t('Assign covers basic needs, then follows your chosen focus. Remaining crews are yours to allocate. Review supplies and camp needs before confirming.'))+'</p>'+metrics+
-      '<label for="musterPlanFocus">'+escapeHtml(t('Planning focus'))+'</label><select id="musterPlanFocus">'+focusOptions.map(([id,label])=>'<option value="'+id+'"'+(id===musterPlanFocus?' selected':'')+'>'+escapeHtml(t(label))+'</option>').join('')+'</select>';
+    const expanded=el.querySelector?.('.planning-guide-help')?.open;
+    el.innerHTML='<div class="planning-guide-metrics">'+metrics+'</div><details class="planning-guide-help" '+(expanded?'open':'')+'><summary>'+escapeHtml(t('Choose your own priorities'))+'</summary><p>'+escapeHtml(t('Assign covers basic needs, then follows your chosen focus. Remaining crews are yours to allocate. Review supplies and camp needs before confirming.'))+'</p></details>'+
+      '<div class="planning-focus-row"><label for="musterPlanFocus">'+escapeHtml(t('Planning focus'))+'</label><select id="musterPlanFocus">'+focusOptions.map(([id,label])=>'<option value="'+id+'"'+(id===musterPlanFocus?' selected':'')+'>'+escapeHtml(t(label))+'</option>').join('')+'</select></div>';
   }
 }
 function renderRoleMuster(){
@@ -1034,7 +1045,7 @@ function renderRoleMuster(){
       ? `<span>${t("The Sabbath — no manna falls today. Set crews to keep order and guard the camp.")}</span>`
       : sixth
         ? `<span>${t("The sixth day — double manna falls tonight. Set twice the gatherers for the Sabbath table.")}</span>`
-        : !mannaEnabled() ? `<span>${t('The camp survives on supplies brought from Egypt and scarce foraged food. Manna has not yet appeared.')}</span>` : '';
+        : !mannaEnabled() ? (state.day===1?`<span>${t('The camp survives on supplies brought from Egypt and scarce foraged food. Manna has not yet appeared.')}</span>`:`<details class="muster-context-disclosure"><summary>${t('Before manna · forage for food')}</summary><p>${t('The camp survives on supplies brought from Egypt and scarce foraged food. Manna has not yet appeared.')}</p></details>`) : '';
   if(typeof renderMusterObservances==='function')renderMusterObservances(totals);
   const repairNotice=$('campRepairNotice');if(repairNotice){const text=typeof campRepairStatusText==='function'?campRepairStatusText():'';repairNotice.hidden=!text;repairNotice.textContent=text;}
   // The whole camp's reading — tonight's yields and every need — belongs to

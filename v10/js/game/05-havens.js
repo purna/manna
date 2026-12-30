@@ -86,6 +86,7 @@ function selectAboutTab(name, focus){
   activeAboutTab = name;
   const journey = name === 'journey';
   $('aboutOverlay').classList.toggle('journey-only', journey);
+  $('aboutOverlay').classList.toggle('tribe-dossier',name.startsWith('tribe-'));
   $('journeyStoryChronicle').hidden = !journey || !!state.trial;
   $('aboutKicker').textContent = t(journey ? 'The Journey' : 'The Twelve Tribes');
   const mobilePicker = $('aboutMobileTab');
@@ -96,6 +97,7 @@ function selectAboutTab(name, focus){
     overlay.querySelector('.panel-body').scrollTop=0;
     overlay.querySelector('.about-content').scrollTop=0;
     overlay.querySelector('.about-sheet').scrollTop=0;
+    overlay.querySelectorAll?.('.tribe-disclosure[open]').forEach(d=>d.open=false);
   }
   const heading=$('aboutHeading');
   if(heading) heading.textContent=name.startsWith('tribe-')
@@ -113,7 +115,8 @@ function selectAboutTab(name, focus){
   }
   if (focus){
     const tab = $('aboutTab-' + name);
-    if (tab) tab.focus({preventScroll:true});
+    if(name.startsWith('tribe-')&&mobilePicker)mobilePicker.focus({preventScroll:true});
+    else if (tab) tab.focus({preventScroll:true});
   }
 }
 
@@ -288,6 +291,7 @@ function renderTribeStats(){
   const rail = $('aboutTribeTabs');
   const panels = $('aboutTribePanels');
   if (!rail || !panels) return;
+  const opened=new Set([...panels.querySelectorAll('.tribe-disclosure[open]')].map(d=>d.closest('[data-dossier-tribe]').dataset.dossierTribe+':'+d.dataset.section));
   const totalPop = totalPopulation();
   const totalLive = totalLivestock();
   const healthy = state.campFed && state.faith >= 50 && state.campWater > 0;
@@ -382,30 +386,34 @@ function renderTribeStats(){
         ? `<div class="tribe-person"><b style="color:${(TRAITS[first.trait]||TRAITS.ordinary).color}">${escapeHtml(first.name)}</b><span>${escapeHtml(repNotes(first))}</span></div>`
         : `<div class="report-empty">${t('No representative from this tribe walks with the camp.')}</div>`;
     const canSummon = (st.silver || 0) >= 6;
+    const disclosure=(section,label,badge='')=>`<details class="tribe-disclosure" data-section="${section}" ${opened.has(tribe.name+':'+section)?'open':''}><summary><span>${t(label)}</span>${badge?`<b class="tribe-disclosure-count">${escapeHtml(badge)}</b>`:''}</summary><div class="tribe-disclosure-body">`;
+    const closeDisclosure='</div></details>';
+    const provisionCost='5 '+foodSentence('manna','provisions');
+    const provisionShort=state.manna<5? `<small class="aid-shortfall">${t('Need {n} more',{n:5-state.manna})} ${foodSentence('manna','provisions')}</small>` : '';
+    const flockShort=(st.silver||0)<12?`<small class="aid-shortfall">${t('Need {n} more',{n:12-(st.silver||0)})} ${t('silver')}</small>`:'';
     return `<section class="about-panel" data-dossier-tribe="${tribe.name}" role="tabpanel" id="aboutPanel-tribe-${i}" aria-labelledby="aboutTab-tribe-${i}" tabindex="0" hidden>` +
-      `<div class="tribe-report">` +
-        `<div class="tribe-report-head">` +
-          `${tribeBadge(tribe.name, 68)}` +
-          `<span class="tribe-report-banner" style="background:linear-gradient(180deg,${tribe.color},${tribe.color}88)"></span>` +
-          `<div><h3>${t(tribe.name)} <em>${t(tribeEpithetDisplay(tribe))}</em></h3>` +
-            (showMotif ? `<p class="tribe-motif">${t(tribe.name === 'Levi' && !priesthoodReady() ? 'Later emblem: priestly breastplate' : motif)}</p>` : '') +
-            `<p>${t(tribeNoteDisplay(tribe))}</p></div>` +
-        `</div>` +
-        `<div class="tribe-report-stats">` +
-          `<div><i class="dsr-icon" aria-hidden="true">${dsIcon('souls')}</i><span>${t(censusPopulationLabel())}</span><b>${censusPopulationText(st.population)}</b></div>` +
-          `<div><i class="dsr-icon" aria-hidden="true">${dsIcon('flocks')}</i><span>${t("Flocks")}</span><b>${st.livestock.toLocaleString()}</b></div>` +
-          `<div><i class="dsr-icon" aria-hidden="true">${dsIcon('share')}</i><span>${t("Share of Israel")}</span><b>${share.toFixed(1)}%</b></div>` +
-          `<div><i class="dsr-icon" aria-hidden="true">${dsIcon('perFlock')}</i><span>${t("Souls per flock")}</span><b>${perFlock ? perFlock.toLocaleString() : '—'}</b></div>` +
-          `<div><i class="dsr-icon" aria-hidden="true">${dsIcon('unrest')}</i><span>${t('Unrest')}</span><b style="color:${unrestColor(st.unrest || 0)}">${Math.round(st.unrest || 0)}%</b></div>` +
-          `<div><i class="dsr-icon" aria-hidden="true">${dsIcon('goodwill')}</i><span>${t("Goodwill")}</span><b>${st.goodwill || 0}/10</b></div>` +
-          `<div><i class="dsr-icon" aria-hidden="true">${dsIcon('silver')}</i><span title="${t('Silver carried out of Egypt, plus this tribe’s share of raid spoils')}">${t("Tribe silver")}</span><b>${(st.silver || 0).toLocaleString()}</b></div>` +
-        `</div>` +
-        tribeBattleCollectionsHTML(tribe.name) +
-        `<div class="tribe-report-meta"><span><i class="dsr-icon" aria-hidden="true">${dsIcon('encampment')}</i>${t("Encampment")} <b>${t(tribeCampDisplay(tribe))}</b></span><span><i class="dsr-icon" aria-hidden="true">${dsIcon('flocks')}</i>${t("Share of flocks")} <b>${flockShare.toFixed(1)}%</b></span><span><i class="dsr-icon" aria-hidden="true">${dsIcon('work')}</i>${t("Today's work")} <b>${roleSummaryForTribe(tribe.name)}</b></span></div>` +
+      `<div class="tribe-report tribe-summary">` +
+        `<div class="tribe-report-head tribe-summary-head">${tribeBadge(tribe.name,48)}<div><h3>${t(tribeEpithetDisplay(tribe))}</h3><span>${t(tribeCampDisplay(tribe))}</span></div></div>` +
         `<div class="tribe-report-status" style="border-color:${tribeStatus.color}55;color:${tribeStatus.color}">` +
           `<b>${t(tribeStatus.label)}</b><span>${t(tribeStatus.text)}</span>` +
         `</div>` +
-        `<h4>${t("Conditions for growth")}</h4>` +
+        `<div class="tribe-report-stats tribe-primary-stats">` +
+          `<div><i class="dsr-icon" aria-hidden="true">${dsIcon('souls')}</i><span>${t(censusPopulationLabel())}</span><b>${censusPopulationText(st.population)}</b></div>` +
+          `<div><i class="dsr-icon" aria-hidden="true">${dsIcon('flocks')}</i><span>${t("Flocks")}</span><b>${st.livestock.toLocaleString()}</b></div>` +
+          `<div><i class="dsr-icon" aria-hidden="true">${dsIcon('unrest')}</i><span>${t('Unrest')}</span><b style="color:${unrestColor(st.unrest || 0)}">${Math.round(st.unrest || 0)}%</b></div>` +
+          `<div><i class="dsr-icon" aria-hidden="true">${dsIcon('silver')}</i><span title="${t('Silver carried out of Egypt, plus this tribe’s share of raid spoils')}">${t("Tribe silver")}</span><b>${(st.silver || 0).toLocaleString()}</b></div>` +
+        `</div>` +
+
+        `<section class="tribe-aid-primary"><h4>${t('Aid {tribe}',{tribe:t(tribe.name)})}</h4>` +
+        `<div class="aid-list tribe-aid-actions">` +
+          `<button type="button" data-tribe-aid="${tribe.name}" data-aid="provisions" ${state.manna>=5?'':'disabled'}><b>${t('Share provisions')}</b><small>${provisionCost}</small>${provisionShort}</button>` +
+          `<button type="button" data-tribe-aid="${tribe.name}" data-aid="flocks" ${(st.silver||0)>=12?'':'disabled'}><b>${t('Buy flocks')}</b><small>12 ${t('silver')} · +2 ${t('flocks')}</small>${flockShort}</button>` +
+          (priesthoodReady() ? `<button type="button" data-tribe-aid="${tribe.name}" data-aid="blessing" ${state.leviBlessDay===state.day?'disabled':''}><b>${t("Levi's blessing")}</b><small>${t(state.leviBlessDay===state.day?'Available tomorrow':'Once a day')}</small></button>`:'') +
+          `<button type="button" data-tribe-plan="work" data-plan-tribe="${tribe.name}" ${state.trial?'disabled':''}><b>${t('Assign crews')}</b><small>${t('Camp crews help reduce unrest.')}</small></button>` +
+          `<button type="button" data-tribe-plan="harvest" data-plan-tribe="${tribe.name}" ${state.trial?'disabled':''}><b>${t('Share the harvest')}</b><small>${t('Keep supplies with households.')}</small></button>` +
+        `</div></section>` +
+        `<div class="tribe-disclosures">` +
+        disclosure('growth','Conditions for growth') +
         `<div class="tribe-conditions">` +
           `<span class="${state.campFed ? 'ok' : 'bad'}"><i class="dsr-icon" aria-hidden="true">${dsIcon('fed')}</i>${t('Fed at dusk')} <b>${t(state.campFed ? 'Yes' : 'No')}</b></span>` +
           `<span class="${state.campWater > 0 ? 'ok' : 'bad'}"><i class="dsr-icon" aria-hidden="true">${dsIcon('water')}</i>${t('Camp water')} <b>${Math.round(state.campWater)}</b></span>` +
@@ -416,20 +424,38 @@ function renderTribeStats(){
           `<b>${populationTrend > 0 ? '+' : ''}${populationTrend}%</b> (${populationTrend > 0 ? '+' : ''}${Math.round(st.population * populationTrend / 100).toLocaleString()} ${t("souls) ·")} ` +
           `${t("flocks")} <b>${flockTrend > 0 ? '+' : ''}${flockTrend}%</b> (${flockTrend > 0 ? '+' : ''}${Math.round(st.livestock * flockTrend / 100).toLocaleString()}).` +
         `</p>` +
-        `<h4>${t('Aid {tribe}',{tribe:t(tribe.name)})}</h4>` +
-        `<div class="aid-list">` +
-          `<button type="button" data-tribe-aid="${tribe.name}" data-aid="provisions" ${state.manna >= 5 ? '' : 'disabled'}>${t('Share provisions')}<small class="aid-source">${foodSentence('From your manna basket —','From your provisions basket —')} ${state.manna} ${foodSentence("gathered today","stored")}</small><small>${foodSentence('5 manna → their people. Unrest −10 · goodwill +1','5 provisions → their people. Unrest −10 · goodwill +1')}</small>${state.manna < 5 ? `<span class="aid-shortfall">${t("Basket holds")} ${state.manna} ${t("— gather")} ${5-state.manna} ${foodSentence("more manna","more provisions")}</span>` : ''}</button>` +
-          `<button type="button" data-tribe-aid="${tribe.name}" data-aid="flocks" ${(st.silver || 0) >= 12 ? '' : 'disabled'}>${t('Buy flocks')}<small class="aid-source">${t('Treasury of {tribe}: {n} silver (Egypt’s spoils and raid shares)',{tribe:t(tribe.name),n:st.silver||0})}</small><small>${t('12 silver → +2 flocks for their herds. Goodwill +1')}</small>${(st.silver || 0) < 12 ? `<span class="aid-shortfall">${t("Treasury holds")} ${st.silver || 0} ${t("— win raids to add silver")}</span>` : ''}</button>` +
-          (priesthoodReady() ? `<button data-tribe-aid="${tribe.name}" data-aid="blessing" ${state.leviBlessDay === state.day ? 'disabled' : ''}>${t("Levi's blessing")}<small class="aid-source">${t("Paid by Levi's house — costs you nothing")}</small><small>${t('Unrest −12 · goodwill +2 · faith +1')}</small>${state.leviBlessDay === state.day ? `<span class="aid-shortfall">${t('Available tomorrow')}</span>` : `<small>${t('Once a day')}</small>`}</button>` : `<p class="rep-note">${t('Priestly aid becomes available after consecration.')}</p>`) +
-        `</div>` +
-        `<h4>${t("Representatives in camp")}</h4>` +
-        `<p class="rep-note">${t('These representatives of {tribe} travel with the column. Approach them and press E to offer counsel; successful counsel makes them faithful and raises faith. Returning a faithful representative raises unrest by up to 2 points. Calling another costs 6 tribal silver; their disposition is not guaranteed.',{tribe:t(tribe.name)})}</p>` +
+        closeDisclosure +
+        disclosure('aid','Aid details') +
+
+          `<p><b>${t('Share provisions')}</b> · ${foodSentence('From your manna basket —','From your provisions basket —')} ${state.manna} ${foodSentence("gathered today","stored")}. ${foodSentence('5 manna → their people. Unrest −10 · goodwill +1','5 provisions → their people. Unrest −10 · goodwill +1')}</p>` +
+          `<p><b>${t('Buy flocks')}</b> · ${t('Treasury of {tribe}: {n} silver (Egypt’s spoils and raid shares)',{tribe:t(tribe.name),n:st.silver||0})}. ${t('12 silver → +2 flocks for their herds. Goodwill +1')}</p>` +
+          (priesthoodReady()?`<p><b>${t("Levi's blessing")}</b> · ${t("Paid by Levi's house — costs you nothing")}. ${t('Unrest −12 · goodwill +2 · faith +1')}. ${t('Once a day')}</p>`:`<p>${t('Priestly aid becomes available after consecration.')}</p>`) +
+          `<p>${t('Camp crews help reduce unrest.')} ${t('Choose what goes to the camp. Households use their food and water today and save building materials.')}</p>` +
+        closeDisclosure +
+        disclosure('representatives','Representatives in camp',String(members.length)) +
+        `<p class="rep-note">${t('These representatives of {tribe} travel with the column. Approach them and press E or tap Offer counsel; successful counsel makes them faithful and raises faith. Returning a faithful representative raises unrest by up to 2 points. Calling another costs 6 tribal silver; their disposition is not guaranteed.',{tribe:t(tribe.name)})}</p>` +
         `<div class="tribe-people">${roster}</div>` +
         `<div class="rep-actions" role="group" aria-label="${escapeHtml(t('Representatives in camp'))}">` +
           `<button type="button" class="rep-btn rep-recall" data-rep-recall="${tribe.name}" data-rep-name="${escapeHtml(first?.name||'')}" aria-label="${escapeHtml(first?t('Send {name} home',{name:first.name}):t('Send home'))}" ${first?'':'disabled'}>${t('Send home')}</button>` +
           `<button type="button" class="rep-btn rep-summon" data-rep-summon="${tribe.name}" ${canSummon?'':'disabled'}>${t('Recruit · 6 silver')}</button></div>` +
         (canSummon ? '' : `<span class="aid-shortfall">${t("The treasury holds")} ${st.silver || 0} ${t("— raid spoils fill it")}</span>`) +
+        closeDisclosure +
+        disclosure('statistics','Tribe statistics') +
+        `<div class="tribe-report-stats tribe-extra-stats">` +
+          `<div><i class="dsr-icon" aria-hidden="true">${dsIcon('share')}</i><span>${t("Share of Israel")}</span><b>${share.toFixed(1)}%</b></div>` +
+          `<div><i class="dsr-icon" aria-hidden="true">${dsIcon('perFlock')}</i><span>${t("Souls per flock")}</span><b>${perFlock ? perFlock.toLocaleString() : '—'}</b></div>` +
+          `<div><i class="dsr-icon" aria-hidden="true">${dsIcon('goodwill')}</i><span>${t("Goodwill")}</span><b>${st.goodwill || 0}/10</b></div>` +
+        `</div>` +
+        `<div class="tribe-report-meta"><span><i class="dsr-icon" aria-hidden="true">${dsIcon('encampment')}</i>${t("Encampment")} <b>${t(tribeCampDisplay(tribe))}</b></span><span><i class="dsr-icon" aria-hidden="true">${dsIcon('flocks')}</i>${t("Share of flocks")} <b>${flockShare.toFixed(1)}%</b></span><span><i class="dsr-icon" aria-hidden="true">${dsIcon('work')}</i>${t("Today's work")} <b>${roleSummaryForTribe(tribe.name)}</b></span></div>` +
+        tribeBattleCollectionsHTML(tribe.name) +
+        closeDisclosure +
+
+        disclosure('story','Tribe story and Scripture') +
+          (showMotif ? `<p class="tribe-motif">${t(tribe.name === 'Levi' && !priesthoodReady() ? 'Later emblem: priestly breastplate' : motif)}</p>` : '') +
+          `<p>${t(tribeNoteDisplay(tribe))}</p>` +
         `<blockquote class="tribe-verse">“${t(tribe.verse)}”<span>${t(tribe.verseRef)} · ${I18N.locale==='es'?'Reina-Valera':I18N.locale==='he' && /[\u0590-\u05ff]/.test(t(tribe.verse))?'תנ״ך':I18N.locale==='ar' && /[\u0600-\u06ff]/.test(t(tribe.verse))?'فاندايك':'KJV'}</span></blockquote>` +
+        closeDisclosure +
+        `</div>` +
       `</div>` +
     `</section>`;
   }).join('');
@@ -479,6 +505,7 @@ function saveAppSettings(){
 }
 function setMapRouteMode(value){
   mapRouteMode = MannaJourneyGeography.normalize(value);
+  if(typeof resetJourneyAtlasCamera==='function')resetJourneyAtlasCamera();
   updateSettingsUI();
   saveAppSettings();
 }

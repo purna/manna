@@ -28,7 +28,7 @@ function fixture(){
     ISO_ELEV:{D:2.6},CARTO_WASH:{D:'#e6d3af'},FOES:{foe:{id:'foe'}},foeCamps:[{id:'foe',x:70,y:40}],FOE_CITY_NAME:{},
     haltChronologyAllows:()=>true,MAP_PASSAGES:[],mapPassagePoint:()=>null,namedFoeAvailable:()=>true,foeTargetName:()=> 'VISIBLE-ENCOUNTER',
     fmtDist:x=>x+'km',t:(s,v)=>v?Object.keys(v).reduce((r,k)=>r.replace('{'+k+'}',v[k]),s):s,
-    $:()=>c,buildMapLegend(){},N:100,gtype:[],ter:[],mapRegion:'wilderness',mapPurpose:'journey',mapHotspots:[],mapSelection:null,mapHotStop:null,
+    $:id=>id==='mapZoomTools'?{getBoundingClientRect:()=>({width:0,height:0})}:c,buildMapLegend(){},updateMapZoomTools(){},localMapView:{zoom:1,x:null,y:null},lastLocalViewport:null,N:100,gtype:[],ter:[],mapRegion:'wilderness',mapPurpose:'journey',mapHotspots:[],mapSelection:null,mapHotStop:null,
     MAP_REGIONS:{egypt:{name:'Egypt'},crossing:{name:'Red Sea Crossing'},wilderness:{name:'Wilderness'}},mapRouteMode:'midian'
   });
   vm.runInContext(geography,ctx);
@@ -40,19 +40,25 @@ function fixture(){
     part(survival,'function journeyAtlasLimit(','\nfunction closeAbout()'),ctx);
   return {ctx,state,halts,labels,arcs,rects,images,c,run:s=>vm.runInContext(s,ctx)};
 }
-test('continuous overview has exactly three circular region hotspots and route choices move crossing and wilderness',()=>{
+test('regional tabs use exactly the same atlas projection and geographic route',()=>{
   const f=fixture();
-  f.run("mapRegion='overview';drawMap()");
+  f.run("mapRegion='route';drawMap()");
   assert.equal(f.c.width,1200);assert.equal(f.c.height,960);
   const midian=JSON.parse(JSON.stringify(f.ctx.mapHotspots));
-  assert.deepEqual(midian.map(h=>h.region),['egypt','crossing','wilderness']);
-  assert.ok(midian.every(h=>f.arcs.some(a=>a.x===h.x&&a.y===h.y&&a.r>6)));
-  const point=f.run(`mapCanvasPoint({clientX:10+${midian[1].x},clientY:20+${midian[1].y}})`);
-  assert.ok(Math.abs(point.x-midian[1].x)<.01);assert.ok(Math.abs(point.y-midian[1].y)<.01);
+  assert.ok(midian.length>0&&midian.every(p=>p.kind==='atlas'));
+  for(const region of ['overview','egypt','crossing']){
+    f.run("mapRegion='"+region+"';drawMap()");
+    assert.deepEqual(JSON.parse(JSON.stringify(f.ctx.mapHotspots)),midian,region);
+  }
+  const target=midian[3];
+  const point=f.run(`mapCanvasPoint({clientX:10+${target.x/2},clientY:20+${target.y/2}})`);
+  assert.ok(Math.abs(point.x-target.x)<.01);assert.ok(Math.abs(point.y-target.y)<.01);
   f.run("mapRouteMode='traditional';drawMap()");
-  assert.equal(f.ctx.mapHotspots.length,3);
-  assert.notEqual(f.ctx.mapHotspots[1].x,midian[1].x);
-  assert.notEqual(f.ctx.mapHotspots[2].x,midian[2].x);
+  assert.notEqual(f.ctx.mapHotspots[3].row.lon,target.row.lon);
+  f.run("const targetRow=journeyAtlasRows()[3];journeyAtlasView=journeyCameraAt(targetRow.lat,targetRow.lon,4,1200,960);drawMap()");
+  const zoomed=f.ctx.mapHotspots.find(p=>p.i===3);
+  assert.ok(zoomed&&Math.abs(zoomed.origin.x-600)<10&&Math.abs(zoomed.origin.y-480)<10);
+  assert.ok(f.labels.includes(target.row.name));
 });
 test('wilderness map ignores inferred progress, future destinations and undiscovered battle targets',()=>{
   const f=fixture();
@@ -120,7 +126,7 @@ test('full canvas geography covers all corners at overview and focused camp/foe 
  }
 });
 
-test('editable vector assets are loaded as base art while live overlay pins remain interactive',()=>{
+test('regional artwork is retained for authoring while the current atlas and local terrain use live geography',()=>{
  const f=fixture();
  f.ctx.Image=class{constructor(){this.complete=true;this.naturalWidth=this.naturalHeight=2160;}};
  f.ctx.window.MANNA_LOCATION_MAP={grid:f.ctx.GEO_GRID.map(row=>row.slice())};
@@ -128,9 +134,9 @@ test('editable vector assets are loaded as base art while live overlay pins rema
   const asset=fs.readFileSync(new URL('../assets/maps/'+file,import.meta.url),'utf8');
   assert.match(asset,/<svg [^>]*viewBox=/);assert.match(asset,/inkscape:groupmode="layer"/);
   f.images.length=0;f.run(`mapRegion='${region}';drawMap()`);
-  assert.equal(f.images.length,1);assert.equal(f.images[0][0].src,'assets/maps/'+file);
-  if(region==='overview')assert.equal(f.ctx.mapHotspots.filter(p=>p.region).length,3);
+  if(region!=='wilderness'){assert.equal(f.images.length,0);assert.ok(f.ctx.mapHotspots.every(p=>p.kind==='atlas'));}
   if(region==='wilderness'){
+   assert.equal(f.images.length,1);assert.equal(f.images[0][0].src,'assets/maps/'+file);
    assert.equal(f.images[0].length,9);
    assert.equal(f.ctx.mapHotspots.filter(p=>p.kind==='camp').length,2);
    assert.equal(f.ctx.mapHotspots.filter(p=>p.kind==='station').length,2);

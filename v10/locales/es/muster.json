@@ -439,5 +439,11 @@
   "The wood plan covers the grain store. Place it after delivery.": "El plan de madera cubre el granero. Colócalo tras la entrega.",
   "Assigning these crews would bring the camp to {n}/{target} wood.": "Asignar estos equipos dejaría al campamento con {n}/{target} de madera.",
   "Free a crew from another duty, or review the tribes’ wood contributions.": "Libera algún equipo de otra tarea o revisa las contribuciones de madera de las tribus.",
-  "Confirm the crew plan to put them to work.": "Confirma el plan de equipos para que empiecen a trabajar."
+  "Confirm the crew plan to put them to work.": "Confirma el plan de equipos para que empiecen a trabajar.",
+  "Each tap moves one crew.": "Cada toque mueve una cuadrilla.",
+  "Add or remove one crew at a time. Crews are balanced across eligible tribes. Other duties stay unchanged.": "Añade o quita una cuadrilla cada vez. Se reparten entre las tribus disponibles. Las demás tareas no cambian.",
+  "Added one crew to {role} · {tribe}": "Una cuadrilla asignada a {role} · {tribe}",
+  "Released one crew from {role} · {tribe}": "Una cuadrilla liberada de {role} · {tribe}",
+  "Add one crew: {role}": "Añadir una cuadrilla: {role}",
+  "Remove one crew: {role}": "Quitar una cuadrilla: {role}"
 }

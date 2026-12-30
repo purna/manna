@@ -122,8 +122,7 @@ function storyEffects(parent, record){
 /* Narrative calendar and Scripture dates are deliberately separate.
    Only the scheduled event's own references are revealed, never future ones. */
 function storySourceUrl(reference,locale){
-  if(locale==='he')return 'https://www.sefaria.org/'+reference.replace(' ','.').replaceAll(':','.')+'?lang=he';
-  return 'https://www.biblegateway.com/passage/?search='+encodeURIComponent(reference)+'&version='+({es:'RVA',ar:'AVD'}[locale]||'KJV');
+  return scriptureSourceUrl(reference,locale);
 }
 function storySourceDetails(parent,ev){
   if(!ev?.passages?.length)return;
@@ -164,16 +163,8 @@ function storyRender(error){
     const choices = storyNode('div',null,item,'story-choice-grid');
     for (const choice of ev.choices){
       const btn = storyButton('story.'+ev.id+'.'+choice.id,'story:select:'+choice.id,choices,'story-option');
-      if(ev.tradeoff){
-        storyNode('small',storyText(ev.id,choice.id+'.tradeoff'),btn,'story-choice-tradeoff');
-        const stats=storyNode('span',null,btn,'story-choice-forecast');
-        for(const key of ['morale','health','faith']){
-          if(!choice[key])continue;
-          const chip=storyNode('span',null,stats,choice[key]>0?'story-up':'story-down');
-          storyNode('span',t('story.'+key),chip);
-          const value=storyNode('bdi',(choice[key]>0?'+':'')+choice[key],chip);value.setAttribute('dir','ltr');
-        }
-      }
+      // Before confirmation, present only the decision itself. The recorded
+      // response below teaches why it mattered and shows actual (not forecast) effects.
       btn.setAttribute('aria-pressed', String(choice.id === storyChoice));
       btn.classList.toggle('selected',choice.id === storyChoice);
     }

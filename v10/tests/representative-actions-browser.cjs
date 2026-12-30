@@ -1,7 +1,7 @@
 const {chromium}=require(process.env.PLAYWRIGHT_PATH||'playwright');const fs=require('fs'),path=require('path'),assert=require('assert/strict');
 const root=path.resolve(__dirname,'../dist');
 (async()=>{
- const browser=await chromium.launch({headless:true,args:['--disable-gpu','--disable-dev-shm-usage','--no-sandbox']});
+ const browser=await chromium.launch({headless:true,executablePath:process.env.CHROME_PATH||undefined,args:['--disable-gpu','--disable-dev-shm-usage','--no-sandbox']});
  try{
   const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true,serviceWorkers:'block'});
   const errors=[];page.on('pageerror',e=>errors.push(String(e)));
@@ -43,6 +43,10 @@ const root=path.resolve(__dirname,'../dist');
       people=people.filter(p=>p.tribe!=='Simeon');people.push(p);state.tribeStats.Simeon.silver=66;
       openAbout('all');selectAboutTab('tribe-1');
     },lang);
+    assert.equal(await page.locator(panel+' [data-section="representatives"]').getAttribute('open'),null);
+    assert.equal(await page.locator(panel+' .rep-actions').isVisible(),false);
+    await page.locator(panel+' [data-section="representatives"] summary').click();
+    assert.ok(await page.locator(panel+' .rep-actions').isVisible());
     const before=await snap();
     for(const [width,height] of sizes)for(const scale of ['100','140']){
       await page.setViewportSize({width,height});await page.evaluate(s=>{document.documentElement.dataset.textSize=s;document.documentElement.style.setProperty('--manna-text-scale',String(+s/100));},scale);

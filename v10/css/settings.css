@@ -48,3 +48,21 @@
 .credit-more[open] summary{margin-bottom:10px}
 .credit-more .credit-list{padding-top:3px}
 @media(max-width:760px),(pointer:coarse){.credit-developer h3,.credit-section h3{font-size:calc(19px * var(--manna-text-scale,1))}.credit-developer a,.credit-list strong,.credit-list a,.credit-more summary{font-size:calc(17px * var(--manna-text-scale,1))}.credit-list p{font-size:calc(16px * var(--manna-text-scale,1))}}
+
+/* Stable settings shell: only the content scrolls; short tabs never pull
+   the header or Return button toward the middle. Respect the safe-area padding. */
+#settingsOverlay>.sheet{height:min(760px,100%);max-height:100%;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+#settingsOverlay>.sheet>.panel-body{flex:1 1 0;min-height:0;overflow:auto}
+@media(max-width:720px),(pointer:coarse){
+  #settingsOverlay .settings-tab-title{min-height:1.25em}
+}
+
+@media(max-height:470px){
+ #settingsOverlay>.sheet{padding-block:8px}
+ #settingsOverlay>.sheet>.kicker{font-size:11px;line-height:1.2;margin:0 0 2px}
+ #settingsOverlay>.sheet>h2{font-size:21px;line-height:1.2;margin:0 0 3px}
+ #settingsOverlay>.sheet>h2::after{height:6px;margin:3px auto}
+ #settingsOverlay>.sheet>.panel-footer{padding-top:4px}
+ #settingsOverlay>.sheet>.panel-footer .return-divider{display:none}
+ #settingsOverlay #settingsClose{min-height:44px;line-height:1.2;padding:7px 16px}
+}

@@ -1,7 +1,7 @@
 const {chromium}=require(process.env.PLAYWRIGHT_PATH||'playwright');const fs=require('fs'),path=require('path'),assert=require('assert/strict');
 const root=path.resolve(__dirname,'../dist');
 (async()=>{
- const browser=await chromium.launch({headless:true,args:['--disable-gpu','--disable-dev-shm-usage','--no-sandbox']});
+ const browser=await chromium.launch({headless:true,executablePath:process.env.CHROME_PATH||undefined,args:['--disable-gpu','--disable-dev-shm-usage','--no-sandbox']});
  try{
   const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true,serviceWorkers:'block'});
   const errors=[];page.on('pageerror',e=>errors.push(String(e)));
@@ -39,9 +39,36 @@ const root=path.resolve(__dirname,'../dist');
   await page.evaluate(()=>{state.mode='playing';openMap();const box=$('mapInfo');box.replaceChildren();const a=document.createElement('a');a.href='https://www.biblegateway.com/';a.dataset.scripture='Exodus 12-13';a.dataset.scriptureLocale='en';a.textContent='Exodus 12-13';box.append(a);a.click()});
   await page.waitForFunction(()=>document.querySelectorAll('#mapInfo .scripture-verses p').length===40,{},{polling:100,timeout:15000});
   await page.locator('#mapInfo .scripture-more').evaluate(e=>e.click());assert.equal(await page.locator('#mapInfo .scripture-verses p').count(),73);
+  await page.evaluate(()=>{closeMap();openSettings()});
+  assert.equal(await page.locator('#setBibleVersion').inputValue(),'auto');
+  for(const [value,edition,dir] of [['en','eng_kjv','ltr'],['web','eng_webpb','ltr'],['asv','eng_asv','ltr'],['es','spa_r09','ltr'],['he','hbo_wlc','rtl'],['ar','arb_vdv','rtl']]){
+    await page.locator('#setBibleVersion').selectOption(value);
+    await page.evaluate(()=>{closeSettings();state.mode='playing';openMap('journey');mapRegion='route';mapSelection={kind:'atlas',i:0};mapLoreOpen=null;renderMapInfo()});
+    const a=page.locator('#mapInfo a[data-scripture="Exodus 1:11"]');await a.evaluate(e=>e.click());
+    await page.waitForFunction(()=>document.querySelector('#mapInfo .scripture-verses p'),{},{timeout:15000,polling:100});
+    const r=await page.evaluate(async v=>({locale:I18N.locale,edition:(await scriptureCorpus(v)).edition,dir:document.querySelector('#mapInfo .scripture-inline').dir,title:document.querySelector('#mapInfo .scripture-inline-note').textContent}),value);
+    assert.equal(r.edition,edition);assert.equal(r.dir,dir);assert.equal(r.locale,'ar');assert.ok(r.title);
+    await page.evaluate(()=>{closeMap();openSettings()});
+  }
+  for(const version of ['niv','nivuk']){
+    await page.locator('#setBibleVersion').selectOption(version);
+    await page.evaluate(()=>{closeSettings();state.mode='playing';openMap('journey');mapRegion='route';mapSelection={kind:'atlas',i:0};mapLoreOpen=null;renderMapInfo()});
+    await page.locator('#mapInfo a[data-scripture="Exodus 1:11"]').evaluate(e=>e.click());
+    assert.equal(await page.locator('#mapInfo .scripture-verses').count(),0);
+    const href=await page.locator('#mapInfo .scripture-inline a').getAttribute('href');
+    assert.equal(new URL(href).searchParams.get('version'),version.toUpperCase());
+    assert.equal(new URL(href).searchParams.get('search'),'Exodus 1:11');
+    assert.equal(page.context().pages().length,1);
+    await page.evaluate(()=>{closeMap();openSettings()});
+  }
+  await page.locator('#setBibleVersion').selectOption('web');
+  // Simulate a fresh launch using the same isolated browser profile.
+  await page.reload({waitUntil:'domcontentloaded'});await page.waitForFunction(()=>typeof groundMeshes!=='undefined'&&groundMeshes.length===9,{},{timeout:90000,polling:120});
+  assert.equal(await page.locator('#setBibleVersion').inputValue(),'web');assert.equal(await page.evaluate(()=>effectiveScriptureVersion(I18N.locale)),'web');
+  await page.evaluate(()=>setScriptureVersion('auto'));
   assert.deepEqual(errors,[]);
   assert.equal(await page.locator('#musterMoses').count(),0);
-  await page.evaluate(()=>closeMap());await page.setViewportSize({width:1440,height:900});await page.evaluate(()=>draw(.05));
+  await page.evaluate(()=>{document.querySelectorAll('.overlay.open').forEach(e=>e.classList.remove('open'));document.body.classList.remove('menu-open');state.mode='playing';state.started=true;});await page.setViewportSize({width:1440,height:900});await page.evaluate(()=>draw(.05));
   assert.equal(await page.locator('#stageMenu .mobile-stage-icon:visible').count(),5);
   await page.setViewportSize({width:390,height:844});await page.evaluate(()=>layoutMobileField(true));
   const pos=await page.evaluate(()=>[...$('topBtns').querySelectorAll('button')].map(e=>{const r=e.getBoundingClientRect();return [r.x,r.y]}));

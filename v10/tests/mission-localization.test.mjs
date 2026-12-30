@@ -33,6 +33,7 @@ async function setup(){
     part('11-survival','function openStation','function advanceStation')+
     part('08-trials','function openTrials','function closeTrials')+
     '\nfunction currentStation(){return STATIONS[state.stationIndex]}',ctx);
+  vm.runInContext(part('01-boot-core','const SCRIPTURE_TEXT_CACHE','function scriptureToggle'),ctx);
   return {ctx,state,$,getBanner:()=>banner};
 }
 test('all eight quests use localized station names and description in the actual banner',async()=>{
@@ -143,14 +144,16 @@ test('map article renderer shows clear bilingual biblical summaries and route en
   let html=vm.runInContext("loreArticleHTML('halts')",ctx);
   assert.match(html,/Paradas del viaje de Israel/);
   assert.match(html,/Resumen bíblico \(no es una cita textual\)/);
-  assert.match(html,/no una ruta histórica confirmada/);
+  assert.doesNotMatch(html,/no una ruta histórica confirmada/);
+  assert.match(html,/data-scripture="Numbers 33:1-49"/);
   html=vm.runInContext("loreArticleHTML('loc:rithmah')",ctx);
   assert.match(html,/Diez exploradores/);
   await vm.runInContext("I18N.setLocale('en')",ctx);
   html=vm.runInContext("loreArticleHTML('halts')",ctx);
   assert.match(html,/Stops along Israel’s journey/);
   assert.match(html,/Bible summary \(not a direct quotation\)/);
-  assert.doesNotMatch(html,/Read them as the journey reads you|forty years measured in place names/);
+  assert.doesNotMatch(html,/Read them as the journey reads you|forty years measured in place names|confirmed historical route|Select a camp or a visited location/);
+  assert.match(html,/data-scripture="Numbers 33:1-49"/);
   const route=vm.runInNewContext(read('js/locations-route.js')+'\nwindow.MANNA_ROUTE',{window:{}});
   for(const halt of route.halts){
     const article=loc.locations.find(row=>row.id===halt.id);

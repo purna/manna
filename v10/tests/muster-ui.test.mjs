@@ -132,20 +132,24 @@ test('history survives JSON round trips, skips invalid/future entries and preser
   assert.match(read('js/game/04-state.js'),/state.collectionHistory = \[\]/);
 });
 
-test('bulk mobile adjustments apply once per eligible tribe, respect capacity and Levi watch restriction',()=>{
+test('all-tribe mobile adjustments move exactly one crew per tap, respect capacity and Levi watch restriction',()=>{
   const {ctx,state,$}=setup();
   ctx.openDailyRoles(true);
   assert.match($('mobileMusterTribe').innerHTML,/value="overview"/);
   assert.match($('mobileMusterTribe').innerHTML,/value="Dan"/);
   assert.match($('musterDetail').innerHTML,/data-bulk-role="wood"/);
-  assert.equal(ctx.changeBulkMusterRole('wood',1),2);
+  assert.equal(ctx.changeBulkMusterRole('wood',1),1);
+  assert.equal(state.tribeRoles.Dan.wood+state.tribeRoles.Levi.wood,1);
+  assert.equal(ctx.changeBulkMusterRole('wood',1),1);
   assert.equal(state.tribeRoles.Dan.wood,1);
   assert.equal(state.tribeRoles.Levi.wood,1);
   assert.equal(ctx.changeBulkMusterRole('watch',1),1);
   assert.equal(state.tribeRoles.Dan.watch,1);
   assert.equal(state.tribeRoles.Levi.watch,0);
   assert.equal(ctx.changeBulkMusterRole('water',1),0);
-  assert.equal(ctx.changeBulkMusterRole('wood',-1),2);
+  assert.equal(ctx.changeBulkMusterRole('wood',-1),1);
+  assert.equal(state.tribeRoles.Dan.wood+state.tribeRoles.Levi.wood,1);
+  assert.equal(ctx.changeBulkMusterRole('wood',-1),1);
   assert.equal(ctx.changeBulkMusterRole('wood',-1),0);
   state.day=7;
   assert.equal(ctx.changeBulkMusterRole('manna',1),0);

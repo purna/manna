@@ -201,6 +201,22 @@ function syncJourneyActionButton(id,action,issue){
   const title=t(action)+(issue?' · '+issue:'');
   if(button.title!==title)button.title=title;
 }
+function journeyInteractionLabel(it){
+  switch(it?.type){
+    case 'citizen':return 'Offer counsel';
+    case 'raider':return 'Defend';
+    case 'foe':return 'War council';
+    case 'wood':return 'Gather wood';
+    case 'rock':return 'Gather stone';
+    case 'market':return 'Open market';
+    case 'fire':return 'Warm up';
+    case 'water':return state.trial?'Fill waterskin':'Water source';
+    default:return '';
+  }
+}
+function sameJourneyInteraction(a,b){
+  return !!a&&!!b&&a.type===b.type&&a.citizen===b.citizen&&a.raider===b.raider&&a.foe===b.foe&&a.node===b.node;
+}
 function syncJourneyTouchControls(){
   const panel=$('journeyTouchControls'),stick=$('journeyStick');if(!panel||!stick)return;
   const available=journeyFieldAvailable(),visible=available&&journeyTouchDevice();
@@ -211,7 +227,19 @@ function syncJourneyTouchControls(){
     syncJourneyActionButton('journeyTouchEat','Eat',eatIssue());
     syncJourneyActionButton('journeyTouchDrink','Drink',drinkIssue());
   }
-  const action=$('journeyTouchInteract');if(action)action.hidden=!state.interaction;
+  const action=$('journeyTouchInteract'),label=journeyInteractionLabel(state.interaction);
+  if(action){
+    action.hidden=!visible||!label;
+    if(visible&&label){
+      const translated=t(label),caption=$('journeyTouchInteractLabel');
+      if(caption&&caption.textContent!==translated)caption.textContent=translated;
+      const badge=action.querySelector('kbd'),key=typeof KEYS!=='undefined'?keyLabel(KEYS.interact):'E';
+      if(badge&&badge.textContent!==key)badge.textContent=key;
+      action.dataset.interaction=state.interaction.type;
+      if(action.title!==translated)action.title=translated;
+      if(action.getAttribute('aria-label')!==translated)action.setAttribute('aria-label',translated);
+    }
+  }
 }
 function setJourneyTouchMode(mode){
   journeyTouchMode=mode==='stick'?'stick':'tap';clearJourneyStick();
@@ -286,7 +314,13 @@ for(const name of ['pointerup','pointercancel','lostpointercapture'])$('journeyS
 window.addEventListener('blur',()=>{clearJourneyStick();journeyTouches.clear();journeyGesture=null;});
 $('journeyTouchEat').addEventListener('click',()=>{if(journeyFieldAvailable()){showJourneyActionFeedback(eat());syncJourneyTouchControls();}});
 $('journeyTouchDrink').addEventListener('click',()=>{if(journeyFieldAvailable()){showJourneyActionFeedback(drink());syncJourneyTouchControls();}});
-$('journeyTouchInteract').addEventListener('click',()=>{if(journeyFieldAvailable()){cancelJourneyRoute();updateInteraction();interact()}});
+$('journeyTouchInteract').addEventListener('click',()=>{if(journeyFieldAvailable()){
+    const requested=state.interaction;
+    cancelJourneyRoute();updateInteraction();
+    if(sameJourneyInteraction(requested,state.interaction))interact();
+    else showJourneyActionFeedback({ok:false,message:t('The target is no longer within reach. Tap it again.')});
+    updateInteraction();syncJourneyTouchControls();
+  }});
 $('journeyTouchFocus').addEventListener('click',()=>{if(journeyFieldAvailable()){
   const issue=journeyFocusIssue();
   if(!issue)focusPlayer();

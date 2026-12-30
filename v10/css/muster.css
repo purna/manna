@@ -821,3 +821,82 @@ html[dir="rtl"] #roleSummary [data-auto-muster="undo"] svg{transform:scaleX(-1)}
 .granary-wood-controls [data-granary-assign]{color:#2d1b0b;background:linear-gradient(#ffe6a2,#e8b84a);font-weight:700;border-color:#e8b84a}
 .granary-wood-notice{color:#c5db9b!important;border-inline-start:2px solid #9dbb74;padding-inline-start:8px}
 @media(max-width:520px){.granary-wood-controls button{flex:1 1 125px}}
+
+/* Touch-first assignment cards. Role colours and large symbols make the
+   six duties recognizable; the number on each stepper is the actual
+   number of eligible tribes, not a misleading increment of one. */
+@media(max-width:1000px){
+ #rolesOverlay .mobile-muster-bulk{gap:9px}
+ .bulk-assignment-header{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;min-width:0}
+ .bulk-assignment-header h3{margin:0 0 4px}
+ #rolesOverlay .bulk-assignment-header p{font-size:calc(13px * var(--manna-text-scale,1));line-height:1.35;margin:0;color:#d8c8aa}
+ .bulk-crew-capacity{display:grid;grid-template-columns:auto auto;gap:3px 7px;align-items:center;padding:7px 10px;min-width:94px;border:1px solid #e8b84a60;border-radius:9px;background:#e8b84a0b;text-align:start}
+ .bulk-crew-capacity span,.bulk-crew-capacity small{font-size:calc(11px * var(--manna-text-scale,1));color:#d3bc96;line-height:1.25}
+ .bulk-crew-capacity b{font-size:calc(21px * var(--manna-text-scale,1));font-family:Cinzel,serif;color:#f2cc6b}
+ .bulk-crew-capacity progress{width:100%;height:6px;grid-column:1/-1;accent-color:#e8b84a}
+ .bulk-crew-capacity small{grid-column:1/-1;text-align:center}
+ .bulk-assignment-help{border-bottom:1px solid #e8b84a26;padding:0 0 5px}
+ .bulk-assignment-help summary{cursor:pointer;color:#e8c679;font-size:calc(13px * var(--manna-text-scale,1));min-height:35px;line-height:1.4;padding:5px}
+ #rolesOverlay .bulk-assignment-help p{font-size:calc(13px * var(--manna-text-scale,1));line-height:1.35;padding:3px 6px}
+ .bulk-role-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:9px;min-width:0}
+ #musterDetail .mobile-role-row{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"heading yield" "controls controls";gap:8px;align-items:center;padding:10px;border:1px solid color-mix(in srgb,var(--role-accent) 44%,#382818);border-radius:12px;background:linear-gradient(160deg,color-mix(in srgb,var(--role-accent) 12%,#2b1d12),#1d140c 68%);min-width:0}
+ #musterDetail .mobile-role-heading{grid-area:heading;gap:9px;align-items:center;min-width:0}
+ .bulk-role-icon{display:grid;place-items:center;width:54px;height:54px;flex:none;border:1px solid color-mix(in srgb,var(--role-accent) 45%,#22170c);border-radius:11px;background:color-mix(in srgb,var(--role-accent) 16%,#1c1209);box-shadow:inset 0 1px #ffffff13}
+ #musterDetail .bulk-role-icon svg{width:40px;height:40px;display:block;filter:drop-shadow(0 2px 3px #0006)}
+ #rolesOverlay #musterDetail .mobile-role-heading b{font-size:calc(16px * var(--manna-text-scale,1));line-height:1.2;color:#fff0cd}
+ #rolesOverlay #musterDetail .mobile-role-heading small{font-size:calc(12px * var(--manna-text-scale,1));line-height:1.3;color:#d9c5a4}
+ #musterDetail .mobile-role-availability{grid-area:yield;max-width:105px;text-align:end;min-width:0;overflow-wrap:anywhere;padding:6px 8px;border-radius:8px;border:1px solid color-mix(in srgb,var(--role-accent) 48%,#352719);background:#120d08aa;align-self:start}
+ #musterDetail .mobile-role-availability b{font-size:calc(14px * var(--manna-text-scale,1));line-height:1.25;color:var(--role-accent)}
+ #musterDetail .mobile-role-controls{grid-area:controls;display:grid;grid-template-columns:minmax(48px,1fr) minmax(54px,1fr) minmax(48px,1fr);gap:5px;align-items:stretch;border-top:1px solid #e8b84a22;padding-top:7px}
+ #musterDetail .mobile-role-controls button{width:100%;min-width:48px;height:50px;min-height:50px;font-size:calc(22px * var(--manna-text-scale,1));line-height:1;display:grid;place-items:center;padding:0;border-radius:9px;font-weight:700;background:linear-gradient(#604522,#3b2816);border-color:#b68b4b}
+ #musterDetail .mobile-role-controls button[data-bulk-delta="1"]:not(:disabled){background:linear-gradient(135deg,#ffe6a4,#d9a448);border-color:#f5d47e;color:#3b2816;box-shadow:0 2px 6px #0004}
+ #musterDetail .mobile-role-controls button:disabled{background:#1b130d;border-color:#65543d;color:#a18a67;opacity:.65;box-shadow:none}
+ #musterDetail .mobile-role-controls button:not(:disabled):active{transform:scale(.96)}
+ #musterDetail .bulk-role-count{display:flex;flex-direction:column;justify-content:center;align-items:center;min-width:0}
+ #musterDetail .bulk-role-count output{font-size:calc(24px * var(--manna-text-scale,1));line-height:1.05}
+ .bulk-role-count small{font-size:calc(10px * var(--manna-text-scale,1));line-height:1.1;color:#ccb995}
+ #musterDetail .unit-cell{border-radius:11px;background:linear-gradient(130deg,#382719,#21170f);grid-template-columns:48px minmax(0,1fr) auto auto;padding:9px}
+ #musterDetail .unit-cell .u-ico{width:48px;height:48px;border-radius:9px;background:#e8b84a12}
+ #musterDetail .unit-cell .u-ico svg{width:36px;height:36px}
+ #musterDetail .tribe-cells .muster-stepper{width:48px;height:48px;min-width:48px}
+ #musterDetail .unit-cell .u-name{font-size:calc(15px * var(--manna-text-scale,1));line-height:1.25}
+}
+@media(min-width:620px) and (max-width:1000px){.bulk-role-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:440px){
+ .bulk-assignment-header{grid-template-columns:minmax(0,1fr)}
+ .bulk-crew-capacity{grid-template-columns:auto auto minmax(0,1fr) auto;gap:6px;align-items:center;padding:5px 8px}
+ .bulk-crew-capacity progress,.bulk-crew-capacity small{grid-column:auto}
+ #musterDetail .mobile-role-row{grid-template-columns:minmax(0,1fr);grid-template-areas:"heading" "yield" "controls";gap:5px;padding:9px}
+ #musterDetail .mobile-role-availability{max-width:none;width:100%;text-align:start;padding:4px 8px}
+ #musterDetail .mobile-role-heading{min-height:54px}
+ #musterDetail .unit-cell{grid-template-columns:48px minmax(0,1fr) auto}
+ #musterDetail .unit-cell .u-btns{grid-column:2/-1}
+}
+#rolesOverlay .muster-overview-tabs .forecast-icon{width:25px;height:25px}
+#rolesOverlay .muster-overview-tabs .forecast-icon svg{width:100%;height:100%}
+#musterDetail .role-column-button i svg{width:24px;height:24px}
+
+/* Keep the guidance close, without making experienced players scroll past
+   full paragraphs every morning. The first-day guided card stays intact. */
+#rolesOverlay .roles-body[data-first-plan="full"] .muster-learning-guide{padding:7px 9px;gap:5px}
+#rolesOverlay .roles-body[data-first-plan="full"] .learning-metrics>span{padding:5px 3px}
+.planning-guide-help summary,.muster-context-disclosure summary{cursor:pointer;color:#f2cc6b;font-size:calc(13px * var(--manna-text-scale,1));line-height:1.3}
+.planning-guide-help summary{min-height:30px;padding:5px 3px}
+.planning-guide-help[open] p,.muster-context-disclosure[open] p{padding:5px 0 0;margin:0}
+.planning-focus-row{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:7px;min-width:0}
+.planning-focus-row select{min-width:0}
+@media(max-width:1000px){
+ #rolesOverlay .muster-overview-tabs:not([hidden]){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+ #rolesOverlay .muster-overview-tabs button{gap:4px;min-height:52px;line-height:1.15;padding:4px;font-size:calc(12px * var(--manna-text-scale,1));word-break:normal;overflow-wrap:anywhere}
+ #rolesOverlay .mobile-muster-picker{padding:6px 8px;margin:5px 0 8px}
+ #rolesOverlay .mobile-muster-picker label{font-size:calc(12px * var(--manna-text-scale,1))}
+}
+@media(max-width:560px){
+ #rolesOverlay .muster-overview-tabs button{flex-direction:column;min-height:61px}
+ #rolesOverlay .muster-overview-tabs .forecast-icon{width:23px;height:23px}
+ #rolesOverlay .roles-body[data-first-plan="full"] .muster-learning-guide{padding:6px 7px;margin-bottom:6px}
+ #rolesOverlay .roles-body[data-first-plan="full"] .learning-metrics>span{padding:4px 2px}
+ #rolesOverlay .roles-body[data-first-plan="full"] .learning-metrics small{font-size:calc(10px * var(--manna-text-scale,1))}
+ .planning-guide-help summary{min-height:25px;padding:3px 0}
+ .muster-context-disclosure summary{font-size:calc(12px * var(--manna-text-scale,1))}
+}

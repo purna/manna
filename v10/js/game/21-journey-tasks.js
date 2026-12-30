@@ -117,7 +117,11 @@ function showJourneyComplete(title, detail, warning=false){
   const kicker=document.createElement('small');kicker.textContent=t(warning?'Camp needs attention':'Task complete');
   const heading=document.createElement('strong');heading.textContent=title;
   const body=document.createElement('p');body.textContent=detail;
-  copy.append(kicker,heading,body);toast.append(icon,copy);document.body.append(toast);
+  copy.append(kicker,heading,body);toast.append(icon,copy);
+  const dock=document.getElementById('mobileFieldBottom');
+  // Feedback occupies a real row, rather than covering the camera buttons.
+  if(dock)dock.insertBefore(toast,document.getElementById('log'));else document.body.append(toast);
+  if(typeof layoutMobileField==='function')layoutMobileField(true);
   setTimeout(()=>toast.classList.add('fade'),4500);
   setTimeout(()=>toast.remove(),5200);
 }

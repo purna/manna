@@ -66,6 +66,21 @@ $('aboutTribePanels').addEventListener('change',e=>{
   recall.setAttribute('aria-label',t('Send {name} home',{name:picker.value}));
 });
 $('aboutTribePanels').addEventListener('click', e => {
+  const plan=e.target.closest('[data-tribe-plan]');
+  if(plan&&!plan.disabled&&state.mode==='about'&&!state.trial&&selectedTribeName()===plan.dataset.planTribe){
+    const name=plan.dataset.planTribe,kind=plan.dataset.tribePlan;
+    closeAbout();openDailyRoles(true,name);
+    if(state.mode==='roles'){
+      const focusSection=()=>{
+        if(state.mode!=='roles'||musterView!==name)return;
+        const el=kind==='harvest'?$('musterDetail').querySelector('.muster-materials'):$('musterDetail').querySelector('[data-role-key="camp"]')?.closest('.unit-cell');
+        if(el){el.scrollIntoView({block:'center'});el.tabIndex=-1;el.focus({preventScroll:true});}
+      };
+      if(typeof MannaAccessibility!=='undefined')MannaAccessibility.sync();
+      focusSection();setTimeout(focusSection,0);
+    }
+    return;
+  }
   const btn = e.target.closest('[data-tribe-aid]');
   if (btn && !btn.disabled) { showTribeAction(btn.dataset.tribeAid, btn.dataset.aid); return; }
   const recall = e.target.closest('[data-rep-recall]');

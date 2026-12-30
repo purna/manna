@@ -411,7 +411,7 @@ const HEBREW_NAMES = [
 
 const TUTORIAL_STEPS = [
   { title:'Your first day', text:'You lead Moses and the twelve tribes. Each morning, assign crews; at dusk, everyone needs food and water. Start with a prepared plan and confirm it.', action:'Open assignments' },
-  { title:'Move Moses', text:'Click or tap dry ground to walk. On a keyboard, use WASD or the arrow keys. Approach a person or landmark and press E or tap Interact.', action:'Next tip' },
+  { title:'Move Moses', text:'Click or tap dry ground to walk. On a keyboard, use WASD or the arrow keys. Approach a person or landmark and press E or tap the labelled action button.', action:'Next tip' },
   { title:'Look after the camp', text:'Open Camp to see the tribes, supplies and jobs. Camp crews keep order and repair damage; gatherers bring food, water and building materials.', action:'Open camp' },
   { title:'Follow the pillar', text:'Open the map to see the route. Follow the pillar and visit each unlocked station. Before taking the camp onward, check its food, water and faith.', action:'Open map' },
   { title:'Prepare the watch', text:'Night raiders threaten the camp. Assign Watch crews, then open Defend to prepare the camp. A warning pauses play so you can choose what to do.', action:'Open Defend' },
@@ -444,7 +444,7 @@ const TRIALS = [
       structures:[{ kind:'tower', x:21, y:26 }, { kind:'sentry', x:27, y:21 }]
     },
     steps:[
-      { text:'Wait for the raiders to close on the camp, then press E near them or open the raid defense panel.', check:(t) => !raiders.length && state.raidLog.length > t.base.raidLog },
+      { text:'Wait for the raiders to close on the camp, then press E or tap Defend near them, or open the raid defense panel.', check:(t) => !raiders.length && state.raidLog.length > t.base.raidLog },
       { text:'Defeat at least one raider with the watchtower, sentry or a defender.', check:() => (state.monthTracking?.raidersDefeated || 0) > 0 },
       { text:'Break the raid and keep at least half the camp manna.', check:(t) => state.raidLog.length > t.base.raidLog && state.manna >= Math.max(1, Math.floor(t.base.manna / 2)) }
     ],
@@ -460,7 +460,7 @@ const TRIALS = [
     steps:[
       { text:'Raise faith to 45 with counsel, tithe or the campfire.', check:() => state.faith >= 45 },
       { text:'Reach 60% order by reducing murmuring or hoarding.', check:() => ['optimal','unrest'].includes(orderInfo().id) },
-      { text:'Speak with a murmurer (walk close and press E).', check:(t) => t.base.counsels < (state.trial?.counsels || 0) }
+      { text:'Speak with a murmurer. Walk close and press E or tap Offer counsel.', check:(t) => t.base.counsels < (state.trial?.counsels || 0) }
     ]
   }
 ];
@@ -955,7 +955,40 @@ const hash = (x,y) => { const h = Math.sin(x*127.1 + y*311.7) * 43758.5453; retu
    third-party connection. No API key, pop-up, or silent English substitution. */
 const SCRIPTURE_TEXT_CACHE=new Map();
 const SCRIPTURE_BOOKS={Genesis:'GEN',Exodus:'EXO',Leviticus:'LEV',Numbers:'NUM',Deuteronomy:'DEU',Joshua:'JOS'};
-const SCRIPTURE_EDITION={en:'eng_kjv',es:'spa_r09',he:'hbo_wlc',ar:'arb_vdv'};
+const SCRIPTURE_EDITION={en:'eng_kjv',es:'spa_r09',he:'hbo_wlc',ar:'arb_vdv',web:'eng_webpb',asv:'eng_asv'};
+const SCRIPTURE_VERSION_KEY='manna-scripture-version-v1';
+const SCRIPTURE_ONLINE={niv:'NIV',nivuk:'NIVUK'};
+const SCRIPTURE_OPTIONS={auto:'Match game language',en:'King James Version (KJV)',web:'World English Bible (WEB, British)',asv:'American Standard Version (ASV)',niv:'New International Version (NIV) · online',nivuk:'New International Version (NIV UK) · online',es:'Reina-Valera 1909 (RVA)',he:'Westminster Leningrad Codex (Hebrew)',ar:'Van Dyck (Arabic)'};
+let scriptureVersion='auto';
+try{const saved=localStorage.getItem(SCRIPTURE_VERSION_KEY);if(Object.hasOwn(SCRIPTURE_OPTIONS,saved))scriptureVersion=saved;}catch{}
+function effectiveScriptureVersion(locale){
+  if(scriptureVersion!=='auto')return scriptureVersion;
+  return ['en','es','he','ar'].includes(locale)?locale:'en';
+}
+function scriptureSourceUrl(reference,locale){
+  const version=effectiveScriptureVersion(locale);
+  if(version==='he')return 'https://www.sefaria.org/'+encodeURIComponent(reference.replace(' ','.').replaceAll(':','.'))+'?lang=he';
+  if(version==='web'){
+    const range=parseScriptureReference(reference);
+    if(range)return 'https://ebible.org/engwebpb/'+range.book+String(range.chapter).padStart(2,'0')+'.htm#V'+range.first;
+  }
+  const bibleGatewayVersion=SCRIPTURE_ONLINE[version]||({es:'RVA',ar:'AVD',asv:'ASV',web:'WEB'}[version]||'KJV');
+  return 'https://www.biblegateway.com/passage/?search='+encodeURIComponent(reference)+'&version='+bibleGatewayVersion;
+}
+function setScriptureVersion(version){
+  if(!Object.hasOwn(SCRIPTURE_OPTIONS,version))return false;
+  scriptureVersion=version;
+  try{localStorage.setItem(SCRIPTURE_VERSION_KEY,version);}catch{}
+  if(typeof document!=='undefined'){
+    const select=document.getElementById('setBibleVersion');if(select)select.value=version;
+    // An open passage must never retain text from the former edition.
+    for(const a of document.querySelectorAll('a[data-scripture]')){
+      a.href=scriptureSourceUrl(a.dataset.scripture,a.dataset.scriptureLocale||'en');
+      if(a.nextElementSibling?.classList.contains('scripture-inline')){a.nextElementSibling.remove();a.setAttribute('aria-expanded','false');}
+    }
+  }
+  return true;
+}
 function parseScriptureReference(reference){
  const m=String(reference).trim().match(/^(Genesis|Exodus|Leviticus|Numbers|Deuteronomy|Joshua)\s+(\d+)(?::(\d+))?(?:[-–](\d+)(?::(\d+))?)?$/);
  if(!m)return null;
@@ -988,15 +1021,26 @@ function scriptureFromCorpus(corpus,reference){
  return {title:corpus.title,source:corpus.source,rows};
 }
 async function fetchScriptureText(reference,locale){
- const corpus=await scriptureCorpus(locale);
+ const version=effectiveScriptureVersion(locale);
+ if(!Object.hasOwn(SCRIPTURE_EDITION,version))throw Error('Online edition is not bundled');
+ const corpus=await scriptureCorpus(version);
  return scriptureFromCorpus(corpus,reference);
 }
 function scriptureToggle(a){
  const existing=a.nextElementSibling;
  if(existing?.classList.contains('scripture-inline')){existing.remove();a.setAttribute('aria-expanded','false');return;}
  const reference=a.dataset.scripture,locale=a.dataset.scriptureLocale||'en';
+ const version=effectiveScriptureVersion(locale);
  const box=document.createElement('div');box.className='scripture-inline';
- box.dir=['he','ar'].includes(locale)?'rtl':'ltr';box.setAttribute('aria-live','polite');
+ box.dir=['he','ar'].includes(version)?'rtl':'ltr';box.lang=({he:'he',ar:'ar',es:'es'}[version]||'en');box.setAttribute('aria-live','polite');
+ a.href=scriptureSourceUrl(reference,locale);
+ if(Object.hasOwn(SCRIPTURE_ONLINE,version)){
+   const title=document.createElement('div');title.className='scripture-inline-note';title.textContent=t(SCRIPTURE_OPTIONS[version]);box.append(title);
+   const note=document.createElement('p');note.textContent=t('This edition is available on Bible Gateway. Internet access is required.');box.append(note);
+   const link=document.createElement('a');link.href=a.href;link.target='_blank';link.rel='noopener noreferrer';link.textContent=t('Read on Bible Gateway');box.append(link);
+   box.dir=document.documentElement.dir||'ltr';box.lang=locale;
+   a.setAttribute('aria-expanded','true');a.after(box);return;
+ }
  box.textContent=t('Loading the passage…');a.setAttribute('aria-expanded','true');a.after(box);
  fetchScriptureText(reference,locale).then(result=>{
   if(!box.isConnected)return;
@@ -1021,6 +1065,13 @@ function scriptureToggle(a){
   const retry=document.createElement('button');retry.type='button';retry.className='ghost';retry.textContent=t('Retry');retry.addEventListener('click',()=>{box.remove();scriptureToggle(a);});box.append(retry);
   const link=document.createElement('a');link.href=a.href;link.target='_blank';link.rel='noopener noreferrer';link.textContent=t('Open source website');box.append(link);
  });
+}
+if(typeof document!=='undefined'&&typeof document.addEventListener==='function'){
+ const selector=document.getElementById('setBibleVersion');
+ if(selector){
+   selector.value=scriptureVersion;
+   selector.addEventListener('change',()=>setScriptureVersion(selector.value));
+ }
 }
 if(typeof document!=='undefined'&&typeof document.addEventListener==='function')document.addEventListener('click', e => {
   const a = e.target.closest('a[data-scripture]');

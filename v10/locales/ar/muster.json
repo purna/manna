@@ -439,5 +439,11 @@
   "The wood plan covers the grain store. Place it after delivery.": "خطة جمع الخشب تكفي للمخزن. ضعه بعد التسليم.",
   "Assigning these crews would bring the camp to {n}/{target} wood.": "تخصيص هذه الفرق سيرفع مخزون الخشب إلى {n}/{target}.",
   "Free a crew from another duty, or review the tribes’ wood contributions.": "حرر فريقًا من مهمة أخرى أو راجع مساهمات الأسباط بالخشب.",
-  "Confirm the crew plan to put them to work.": "أكد خطة الفرق لبدء العمل."
+  "Confirm the crew plan to put them to work.": "أكد خطة الفرق لبدء العمل.",
+  "Each tap moves one crew.": "كل ضغطة تنقل فريقًا واحدًا.",
+  "Add or remove one crew at a time. Crews are balanced across eligible tribes. Other duties stay unchanged.": "أضف أو أزل فريقًا واحدًا في كل مرة. تُوزّع الفرق بين الأسباط المؤهلة. تبقى المهام الأخرى كما هي.",
+  "Added one crew to {role} · {tribe}": "تم تعيين فريق واحد لمهمة {role} · {tribe}",
+  "Released one crew from {role} · {tribe}": "تم تحرير فريق واحد من مهمة {role} · {tribe}",
+  "Add one crew: {role}": "إضافة فريق واحد: {role}",
+  "Remove one crew: {role}": "إزالة فريق واحد: {role}"
 }

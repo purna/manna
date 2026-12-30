@@ -87,10 +87,10 @@ test('both localized settings catalogs expose names, scope, and non-mutating rou
   assert.match(html,/<option value="traditional" data-i18n="Traditional Sinai">/);
   assert.ok(html.indexOf('js/journey-geography.js')<html.indexOf('js/game/01-boot-core.js'));
   assert.match(read('js/game/17-overlays.js'),/setRouteMode'\)\.addEventListener\('change', e => setMapRouteMode\(e.target.value\)\)/);
-  for(const lang of ['en','es']){
+  for(const lang of ['en','es','he','ar']){
     assert.ok(manifest[lang].files.includes('route-settings'));
     const strings=json('locales/'+lang+'/route-settings.json');
-    for(const key of ['Journey map route','Saudi / Midian','Traditional Sinai','Choose an illustrative geographical hypothesis; your camp, saved journey and story dates are unchanged.']) assert.ok(strings[key],key);
+    for(const key of ['Journey map route','Saudi / Midian','Traditional Sinai','Choose an illustrative geographical hypothesis; your camp, saved journey and story dates are unchanged.','Select a camp or a visited location to read a summary of its biblical account. Some places are named without further details; the game’s map is an interpretation, not a confirmed historical route.']) assert.ok(strings[key],key);
   }
   assert.equal(json('locales/es/route-settings.json')['Saudi / Midian'],'Arabia Saudí / Madián');
   assert.equal(json('locales/es/route-settings.json')['Traditional Sinai'],'Sinaí tradicional');

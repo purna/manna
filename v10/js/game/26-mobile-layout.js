@@ -1,6 +1,6 @@
 /* Mobile field layout: real measured regions instead of separately guessed
-   viewport offsets. Desktop retains its original absolute-positioned HUD. */
-const mobileFieldQuery=matchMedia('(max-width:820px), (max-width:1100px) and (pointer:coarse), (max-height:500px) and (pointer:coarse)');
+   viewport offsets. Both desktop and mobile reserve actual HUD regions. */
+const mobileFieldQuery=matchMedia('(max-width:820px), (max-width:1100px) and (pointer:coarse), (max-height:500px)');
 let mobileCameraOpen=false,mobileGuideExpanded=false,lastMobileLayout=0,cameraFoldedDefense=false;
 const mobileTop=document.createElement('div'),mobileBottom=document.createElement('div'),mobileHudStack=document.createElement('div');
 mobileTop.id='mobileFieldTop';mobileBottom.id='mobileFieldBottom';mobileHudStack.id='mobileHudStack';
@@ -62,7 +62,7 @@ function layoutMobileField(force=false){
   lastMobileLayout=now;
   const mobile=mobileFieldQuery.matches;
   document.body.classList.toggle('mobile-field-layout',mobile);
-  if(!mobile)return;
+
   if(state.mode!=='playing'&&mobileCameraOpen){
     mobileCameraOpen=false;cameraFoldedDefense=false;document.body.classList.remove('mobile-camera-open');cameraToggle.setAttribute('aria-expanded','false');
   }
@@ -72,6 +72,8 @@ function layoutMobileField(force=false){
   const bottomClearance=Math.max(0,innerHeight-bottom.top+6);
   set('--mobile-field-bottom-clearance',bottomClearance);
   set('--mobile-field-top-clearance',top.bottom+6);
+  set('--field-top-clearance',top.bottom+8);
+  set('--field-bottom-clearance',bottomClearance);
   // In portrait the right-side toolbar can share vertical space with the
   // narrow, left-aligned guidance/log. Reserve the full-width controls only.
   const blocking=['journeyTouchControls','viewPanel','stageMenu','trialPanel'].map(id=>$(id)).filter(el=>el&&!el.hidden&&getComputedStyle(el).display!=='none'&&getComputedStyle(el).visibility!=='hidden'&&el.getBoundingClientRect().height>0);
@@ -90,7 +92,7 @@ function layoutMobileField(force=false){
   if(banner&&!banner.hidden&&banner.classList.contains('defense-armed')){
     const rect=banner.getBoundingClientRect();if(horizontalClash(rect))lower=Math.min(lower,rect.top);
   }
-  set('--mobile-hud-height',Math.max(36,lower-top.bottom-12));
+  set('--mobile-hud-height',Math.max(36,lower-(mobile?top.bottom+6:hudRect.top)-6));
   set('--mobile-dock-max-height',Math.max(50,bottom.top-top.bottom-12));
 }
 const mobileFieldObserver=new ResizeObserver(()=>layoutMobileField(true));

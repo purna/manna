@@ -15,7 +15,7 @@ const mime={'.js':'application/javascript','.html':'text/html','.css':'text/css'
  await new Promise(r=>server.listen(0,'127.0.0.1',r));const base='http://127.0.0.1:'+server.address().port+'/manna/';
  let browser;
  try{
-  browser=await chromium.launch({headless:true,args:['--disable-gpu']});const ctx=await browser.newContext({viewport:{width:1280,height:900},serviceWorkers:'allow'});
+  browser=await chromium.launch({headless:true,executablePath:process.env.CHROME_PATH||undefined,args:['--disable-gpu']});const ctx=await browser.newContext({viewport:{width:1280,height:900},serviceWorkers:'allow'});
   const page=await ctx.newPage(),errors=[];page.on('pageerror',e=>errors.push(String(e)));
   await page.addInitScript(()=>{
     window.requestAnimationFrame=()=>1;let value;
@@ -54,6 +54,16 @@ const mime={'.js':'application/javascript','.html':'text/html','.css':'text/css'
     await page.waitForFunction(l=>I18N.locale===l,lang,{timeout:30000,polling:200});
     const status=await page.evaluate(async l=>{await I18N.ready;const year=await I18N.ensureEventsYear(40);const [locale,manifest,law]=await Promise.all([fetch('locales/'+l+'/observances.json'),fetch('manifest-'+l+'.webmanifest'),fetch('city-gate/data/laws/leviticus.json')]);return {language:I18N.locale,manifest:(await manifest.json()).start_url,locale:locale.ok,law:law.ok,save:readSave()?.data.day,events:year&&I18N.loadedYears[l]?.has("40"),meta:I18N.available[l],yearFetch:await fetch('locales/events/'+l+'/year-40.json').then(async r=>({ok:r.ok,status:r.status,keys:Object.keys(await r.json()).length})).catch(e=>String(e)),loaded:[...(I18N.loadedYears[l]||[])],cache:await caches.keys(),url:location.href,ready:I18N.eventsReady}},lang);
     console.log('Offline direct entry',{language:status.language,manifest:status.manifest,locale:status.locale,law:status.law,save:status.save,events:status.events});assert.equal(status.language,lang);assert.ok(status.locale&&status.law&&status.events);assert.equal(status.manifest,'./game.html?lang='+lang);assert.equal(status.save,101);
+  }
+  // Both additional public-domain editions are genuinely available offline.
+  for(const [version,edition] of [['web','eng_webpb'],['asv','eng_asv']]){
+    const result=await page.evaluate(async({version,edition})=>{
+      setScriptureVersion(version);
+      const corpus=await scriptureCorpus(version),passage=await fetchScriptureText('Exodus 1:11','ar');
+      return {edition:corpus.edition,title:passage.title,rows:passage.rows.length,locale:I18N.locale};
+    },{version,edition});
+    assert.equal(result.edition,edition);assert.equal(result.locale,'ar');assert.equal(result.rows,1);assert.ok(result.title);
+    console.log('Offline Bible version',result.title);
   }
   console.log('Page errors',errors);assert.equal(errors.length,0);
  }finally{await browser?.close();await new Promise(r=>server.close(r))}

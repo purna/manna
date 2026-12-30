@@ -200,9 +200,7 @@ function buildMapLegend(){
   const geography = mapRegion === 'wilderness';
   const key = (geography ? `${mapRegion}:${!!GEO}` : mapRegion) + ':' + (typeof I18N !== 'undefined' ? I18N.locale : 'en');
   if (key === mapLegendKey) return;
-  const entries = mapRegion === 'route' ? [] : geography
-    ? Object.entries(GEO?.legend || {}).map(([code,e]) => ({ ...e, color: CARTO_WASH[code] || e.color }))
-    : ATLAS_LEGENDS[mapRegion].map(([kind,name]) => ({name,color:ATLAS_COLORS[kind]}));
+  const entries = geography ? Object.entries(GEO?.legend || {}).map(([code,e]) => ({ ...e, color: CARTO_WASH[code] || e.color })) : [];
   terrain.innerHTML = entries.map(entry =>
     `<li title="${t(entry.note || '')}"><i style="background:${entry.color}"></i>${t(entry.name)}</li>`).join('');
   terrain.hidden = !entries.length;
@@ -293,6 +291,8 @@ const REGION_LORE = {
   }
 };
 let mapRegion = 'route';
+let localMapView={zoom:1,x:null,y:null},lastLocalViewport=null;
+const LOCAL_MAP_MAX_ZOOM=6;
 let mapPurpose = 'journey';
 let mapPassageInquiry = null;
 let mapFoeInquiry = null;
@@ -586,7 +586,7 @@ function mapFoeShortName(foe){
   return foe?.practice && foe.siteName ? t(foe.siteName==='Supply Camp'?'Raider supply camp':'Raider outpost') : foeTargetName(foe);
 }
 function resetMapDisclosures(){
-  for(const id of ['mapLegendDisclosure','mapStopsLabel','mapRouteStations','mapRouteOptions']) $(id).open=false;
+  for(const id of ['mapLegendDisclosure','mapStopsLabel','mapRouteStations']) $(id).open=false;
 }
 function renderMapNavigation(){
   const attackMap=mapPurpose==='attack';
@@ -602,26 +602,26 @@ function renderMapNavigation(){
   });
   $('mapRegionCaption').textContent=$('mapRegions').querySelector('[aria-pressed="true"] span')?.textContent||'';
   const local = mapRegion === 'wilderness';
-  const route = mapRegion === 'route';
+  const route = !local;
   $('mapRouteLegend').hidden = !route;
   $('mapRouteStations').hidden = !route;
   $('mapWrap').dataset.region=mapRegion;
-  $('mapRouteOptions').hidden = !route;
-  $('mapZoomTools').hidden = !route;
+  $('mapZoomTools').hidden = false;
   updateMapZoomTools();
   if (route){
-    $('mapRouteChoice').value=mapRouteMode;
     renderJourneyStations($('mapStationList'),true,mapSelection?.i);
     $('mapRouteCount').textContent=journeyAtlasRows().length;
   }
-  $('mapLegend').hidden = false;
+  const showLegend=!local||attackMap;
+  $('mapLegendDisclosure').hidden=!showLegend;
+  if(!showLegend)$('mapLegendDisclosure').open=false;
+  $('mapLegend').hidden=!showLegend;
   $('mapLegendMarkers').hidden = !local;
   $('mapLegendWarMarkers').hidden = !local || mapPurpose !== 'attack';
   $('mapLegendMarkers').querySelectorAll('li').forEach(li => { if (li.querySelector('[data-i18n="Foe camp"]')) li.hidden = mapPurpose !== 'attack'; else if (li.querySelector('[data-i18n="Pillar"], [data-i18n="Pillar leads"]')) li.hidden = true; });
-  $('mapCanvas').setAttribute('aria-label', local ? t('Wilderness relief map')
-    : route ? t('Journey route so far')
-    : mapRegion === 'overview' ? t('Isometric route from Egypt to the Red Sea Crossing and the Wilderness')
-    : t('Isometric view of {name}', { name: MAP_REGIONS[mapRegion].name }));
+  $('mapCanvas').setAttribute('aria-label',local?t('Wilderness relief map'):t('Journey route so far'));
+  if(local)$('mapCanvas').setAttribute('aria-describedby','mapScaleInfo');
+  else $('mapCanvas').removeAttribute('aria-describedby');
   const list = $('mapStopList');
   if (!local){ $('mapStopsLabel').hidden = true; return; }
   $('mapStopsLabel').hidden = false;
@@ -658,8 +658,26 @@ function renderMapNavigation(){
 
 function selectMapRegion(region, sound=true, selection=null){
   if(mapPurpose==='attack'&&region!=='wilderness')return;
-  if(mapRegion!==region){journeyAtlasView={zoom:1,x:.5,y:.5};resetMapDisclosures();}
-  mapRegion = region;
+  const changed=mapRegion!==region;
+  if(changed){resetMapDisclosures();}
+  mapRegion=region;
+  if(region==='wilderness'){
+    if(changed||!selection)localMapView={zoom:1,x:null,y:null};
+    else if(selection){localMapView.x=null;localMapView.y=null;}
+  }else if(changed||!selection){
+    const c=$('mapCanvas');mapCanvasSize(c);
+    const geo=window.MannaJourneyGeography,rows=geo.itinerary(mapRouteMode);
+    if(region==='route')journeyAtlasView={zoom:1,x:.5,y:.5};
+    else if(region==='overview'){
+      const reached=journeyAtlasRows(),first=reached[0]||rows[0],last=reached.at(-1)||first;
+      journeyAtlasView=journeyCameraAt((first.lat+last.lat)/2,(first.lon+last.lon)/2,1.5,c.width,c.height);
+    }else if(region==='egypt'){
+      const egypt=rows.slice(0,3),lat=egypt.reduce((n,r)=>n+r.lat,0)/egypt.length,lon=egypt.reduce((n,r)=>n+r.lon,0)/egypt.length;
+      journeyAtlasView=journeyCameraAt(lat,lon,3.6,c.width,c.height);
+    }else if(region==='crossing'){
+      journeyAtlasView=journeyCameraAt(rows[3].lat,rows[3].lon,4,c.width,c.height);
+    }
+  }
   mapSelection = selection;
   mapHotStop=null;hideMapTooltip();
   mapLoreOpen = null;
@@ -673,12 +691,15 @@ $('mapRegions').addEventListener('click', event => {
   const region = event.target.closest('button[data-region]')?.dataset.region;
   if (region) selectMapRegion(region);
 });
-$('mapRouteChoice').addEventListener('change',e=>{setMapRouteMode(e.target.value);journeyAtlasView={zoom:1,x:.5,y:.5};selectMapRegion('route',false,mapSelection);});
 $('mapStationList').addEventListener('click', event => {
   const button = event.target.closest('button[data-route-station]');
   if (!button) return;
   const i = Number(button.dataset.routeStation);
-  selectMapRegion('route', true, {kind:'atlas',i});
+  selectMapRegion(mapRegion==='wilderness'?'route':mapRegion, true, {kind:'atlas',i});
+  if(journeyAtlasView.zoom>1){
+    const row=journeyAtlasRows().find(r=>r.atlasOrder-1===i),c=$('mapCanvas');
+    if(row){journeyAtlasView=journeyCameraAt(row.lat,row.lon,journeyAtlasView.zoom,c.width,c.height);drawMap();}
+  }
   $('mapStationList').querySelector(`[data-route-station="${i}"]`)?.focus({preventScroll:true});
   $('mapInfo').scrollIntoView({block:'nearest'});
 });
@@ -751,34 +772,79 @@ routeRows.addEventListener('pointerover',e=>{const b=e.target.closest('[data-rou
 routeRows.addEventListener('pointerleave',()=>setMapHover(null));
 routeRows.addEventListener('focusin',e=>{const b=e.target.closest('[data-route-station]');if(b)setMapHover({kind:'atlas',i:Number(b.dataset.routeStation)});});
 routeRows.addEventListener('focusout',e=>{if(!routeRows.contains(e.relatedTarget))setMapHover(null);});
+function mapCurrentAtlasRow(){
+  const rows=journeyAtlasRows(),reached=rows.filter(r=>r.reached&&r.stationIndex>=0);
+  // The local map is illustrative rather than GPS registered: anchor the
+  // transition on the nearest genuinely reached station to the current camp.
+  if(reached.length&&typeof CAMP!=='undefined'){
+    const x=absOf(CAMP.x,windowGX),y=absOf(CAMP.y,windowGZ);
+    reached.sort((a,b)=>Math.hypot(STATIONS[a.stationIndex].ax-x,STATIONS[a.stationIndex].ay-y)-Math.hypot(STATIONS[b.stationIndex].ax-x,STATIONS[b.stationIndex].ay-y));
+    return reached[0];
+  }
+  return rows.filter(r=>r.reached).at(-1)||rows[0]||null;
+}
+function resetJourneyAtlasCamera(){journeyAtlasView={zoom:1,x:.5,y:.5};}
+function atlasCampInView(){
+  const row=mapCurrentAtlasRow(),c=$('mapCanvas');if(!row)return false;
+  const u=Math.min(c.width/600,c.height/480),p=journeyAtlasProjection(c.width,c.height,u,JOURNEY_ATLAS_BOUNDS,journeyAtlasView)(row.lat,row.lon);
+  return p.x>0&&p.x<c.width&&p.y>0&&p.y<c.height;
+}
 function updateMapZoomTools(){
-  const c=$('mapCanvas'),z=journeyAtlasView.zoom;
-  $('mapZoomIn').disabled=z>=3.5;
-  $('mapZoomOut').disabled=z<=1;
-  $('mapZoomReset').disabled=z<=1;
-  c.classList.toggle('map-zoomed',mapRegion==='route'&&z>1);
+  const c=$('mapCanvas'),local=mapRegion==='wilderness',z=local?localMapView.zoom:journeyAtlasView.zoom;
+  $('mapZoomIn').disabled=local?z>=LOCAL_MAP_MAX_ZOOM:z>=JOURNEY_ATLAS_MAX_ZOOM&&!atlasCampInView();
+  $('mapZoomOut').disabled=z<=1&&(!local||mapPurpose==='attack');
+  $('mapZoomReset').disabled=z<=1&&(local?mapPurpose==='attack':mapRegion==='route');
+  const zoomLabel=(id,key)=>{const el=$(id);el.dataset.i18nAria=key;el.dataset.i18nTitle=key;el.setAttribute('aria-label',t(key));el.title=t(key);};
+  zoomLabel('mapZoomOut',local&&z<=1&&mapPurpose==='journey'?'Return to journey map':'Zoom out');
+  zoomLabel('mapZoomIn',!local&&z>=JOURNEY_ATLAS_MAX_ZOOM&&atlasCampInView()?'Open local camp map':'Zoom in');
+  zoomLabel('mapZoomReset',mapPurpose==='attack'?'Fit local map':'Fit whole route');
+  c.classList.toggle('map-zoomed',z>1);
+}
+function revealCampAtlas(){
+  const row=mapCurrentAtlasRow();
+  selectMapRegion('route',false);
+  const c=$('mapCanvas');mapCanvasSize(c);
+  if(row)journeyAtlasView=journeyCameraAt(row.lat,row.lon,JOURNEY_ATLAS_MAX_ZOOM,c.width,c.height);
+  updateMapZoomTools();drawMap();
 }
 function setJourneyZoom(z){
-  const old=journeyAtlasView;
-  z=Math.max(1,Math.min(3.5,z));
-  if(z===1)journeyAtlasView={zoom:1,x:.5,y:.5};
-  else{
-    const pin=mapSelection?.kind==='atlas'&&mapHotspots.find(p=>p.i===mapSelection.i);
-    const x=pin?(pin.origin.x/mapDrawWidth-.5)/old.zoom+old.x:old.x;
-    const y=pin?(pin.origin.y/mapDrawHeight-.5)/old.zoom+old.y:old.y;
-    const edge=.5/z;
-    journeyAtlasView={zoom:z,x:Math.max(edge,Math.min(1-edge,x)),y:Math.max(edge,Math.min(1-edge,y))};
+  if(mapRegion==='wilderness'){
+    if(z<1&&mapPurpose==='journey'){revealCampAtlas();return;}
+    z=Math.max(1,Math.min(LOCAL_MAP_MAX_ZOOM,z));
+    if(z===1)localMapView={zoom:1,x:null,y:null};
+    else{
+      const v=lastLocalViewport;
+      localMapView={zoom:z,x:v?(v.x0+v.x1)/2:null,y:v?(v.y0+v.y1)/2:null};
+    }
+  }else{
+    const old=journeyAtlasView;
+    if(z>JOURNEY_ATLAS_MAX_ZOOM&&old.zoom>=JOURNEY_ATLAS_MAX_ZOOM&&atlasCampInView()){selectMapRegion('wilderness',false);return;}
+    z=Math.max(1,Math.min(JOURNEY_ATLAS_MAX_ZOOM,z));
+    if(z===1)journeyAtlasView={zoom:1,x:.5,y:.5};
+    else{
+      const pin=mapSelection?.kind==='atlas'&&mapHotspots.find(p=>p.kind==='atlas'&&p.i===mapSelection.i);
+      const x=pin?(pin.origin.x/mapDrawWidth-.5)/old.zoom+old.x:old.x;
+      const y=pin?(pin.origin.y/mapDrawHeight-.5)/old.zoom+old.y:old.y;
+      const edge=.5/z;
+      journeyAtlasView={zoom:z,x:Math.max(edge,Math.min(1-edge,x)),y:Math.max(edge,Math.min(1-edge,y))};
+    }
   }
   setMapHover(null);updateMapZoomTools();drawMap();
 }
-$('mapZoomIn').addEventListener('click',()=>setJourneyZoom(journeyAtlasView.zoom*1.5));
-$('mapZoomOut').addEventListener('click',()=>setJourneyZoom(journeyAtlasView.zoom/1.5));
-$('mapZoomReset').addEventListener('click',()=>setJourneyZoom(1));
+function mapZoomStep(factor){setJourneyZoom((mapRegion==='wilderness'?localMapView.zoom:journeyAtlasView.zoom)*factor);}
+$('mapZoomIn').addEventListener('click',()=>mapZoomStep(1.5));
+$('mapZoomOut').addEventListener('click',()=>mapZoomStep(1/1.5));
+$('mapZoomReset').addEventListener('click',()=>{
+  if(mapPurpose==='attack')setJourneyZoom(1);
+  else {journeyAtlasView={zoom:1,x:.5,y:.5};selectMapRegion('route',false);}
+});
 let mapDrag=null,mapSuppressClick=false;
 $('mapCanvas').addEventListener('pointerdown',e=>{
   mapSuppressClick=false;
-  if(mapRegion!=='route'||journeyAtlasView.zoom<=1||e.button!==0)return;
-  mapDrag={id:e.pointerId,x:e.clientX,y:e.clientY,view:{...journeyAtlasView},moved:false};
+  const local=mapRegion==='wilderness',z=local?localMapView.zoom:journeyAtlasView.zoom;
+  if(z<=1||e.button!==0)return;
+  mapDrag={id:e.pointerId,x:e.clientX,y:e.clientY,local,view:local?{...localMapView}: {...journeyAtlasView},localViewport:lastLocalViewport,moved:false};
+  if(local&&lastLocalViewport){mapDrag.view.x=(lastLocalViewport.x0+lastLocalViewport.x1)/2;mapDrag.view.y=(lastLocalViewport.y0+lastLocalViewport.y1)/2;}
   e.currentTarget.setPointerCapture(e.pointerId);
 });
 $('mapCanvas').addEventListener('pointermove',e=>{
@@ -786,27 +852,37 @@ $('mapCanvas').addEventListener('pointermove',e=>{
     const dx=e.clientX-mapDrag.x,dy=e.clientY-mapDrag.y;
     if(Math.hypot(dx,dy)>4)mapDrag.moved=true;
     if(mapDrag.moved){
-      const r=e.currentTarget.getBoundingClientRect(),z=journeyAtlasView.zoom,edge=.5/z;
-      journeyAtlasView.x=Math.max(edge,Math.min(1-edge,mapDrag.view.x-dx/r.width/z));
-      journeyAtlasView.y=Math.max(edge,Math.min(1-edge,mapDrag.view.y-dy/r.height/z));
+      const r=e.currentTarget.getBoundingClientRect();
+      if(mapDrag.local&&mapDrag.localViewport){
+        const v=mapDrag.localViewport;
+        localMapView.x=mapDrag.view.x-dx/r.width*(v.x1-v.x0);
+        localMapView.y=mapDrag.view.y-dy/r.height*(v.y1-v.y0);
+      }else{
+        const z=journeyAtlasView.zoom,edge=.5/z;
+        journeyAtlasView.x=Math.max(edge,Math.min(1-edge,mapDrag.view.x-dx/r.width/z));
+        journeyAtlasView.y=Math.max(edge,Math.min(1-edge,mapDrag.view.y-dy/r.height/z));
+      }
       hideMapTooltip();drawMap();
       e.currentTarget.style.cursor='grabbing';return;
     }
   }
   if(e.pointerType==='touch')return;
   const best=mapHotspotAt(e);setMapHover(best,true);
-  e.currentTarget.style.cursor=best&&best.kind!=='moses'?'pointer':mapRegion==='route'&&journeyAtlasView.zoom>1?'grab':'default';
+  const z=mapRegion==='wilderness'?localMapView.zoom:journeyAtlasView.zoom;
+  e.currentTarget.style.cursor=best&&best.kind!=='moses'?'pointer':z>1?'grab':'default';
 });
 function finishJourneyDrag(e){
   if(mapDrag?.id!==e.pointerId)return;
   mapSuppressClick=mapDrag.moved;mapDrag=null;
   e.currentTarget.style.cursor='grab';
-
 }
 $('mapCanvas').addEventListener('pointerup',finishJourneyDrag);
 $('mapCanvas').addEventListener('pointercancel',finishJourneyDrag);
 $('mapCanvas').addEventListener('pointerleave',()=>{if(!mapDrag)setMapHover(null);});
-
+$('mapCanvas').addEventListener('wheel',e=>{
+  if(!e.ctrlKey&&!e.metaKey)return;
+  e.preventDefault();mapZoomStep(e.deltaY<0?1.25:1/1.25);
+},{passive:false});
 function isoHash(a,b){
   let h = (a*73856093) ^ (b*19349663);
   h = Math.imul(h ^ (h>>>13), 0x45d9f3b); h ^= h>>>16;
@@ -867,10 +943,11 @@ function isoLabelPlacer(mg,bounds=null){
 }
 /* Important points are laid out in screen space, with a leader back to the
    exact world coordinate when labels or pins would otherwise collide. */
-function layoutWildernessPins(raw,w,h,unit=1){
+function layoutWildernessPins(raw,w,h,unit=1,reserved=null){
   const laid=[], margin=9*unit, top=39, compass={x:w-78,y:6,w:72,h:72};
   const free=(x,y,r)=>x-r>=margin&&x+r<=w-margin&&y-r>=top&&y+r<=h-margin&&
     !(x+r>compass.x&&x-r<compass.x+compass.w&&y+r>compass.y&&y-r<compass.y+compass.h)&&
+    !(reserved&&x+r>reserved.x&&x-r<reserved.x+reserved.w&&y+r>reserved.y&&y-r<reserved.y+reserved.h)&&
     laid.every(p=>Math.hypot(x-p.x,y-p.y)>=r+p.radius+5*unit);
   const ranks=[...raw].sort((a,b)=>a.priority-b.priority);
   for(const item of ranks){
@@ -888,9 +965,10 @@ function layoutWildernessPins(raw,w,h,unit=1){
   }
   return laid;
 }
-function paintWildernessPins(mg,raw,w,h,unit=1,labelScale=1){
-  const pins=layoutWildernessPins(raw,w,h,unit);
-  const taken=[{x:0,y:0,w,h:37},{x:w-78,y:0,w:78,h:78}];
+function paintWildernessPins(mg,raw,w,h,unit=1,labelScale=1,reserved=null){
+  const pins=layoutWildernessPins(raw,w,h,unit,reserved);
+  const taken=[{x:0,y:0,w,h:37},{x:w-78,y:0,w:78,h:78},{x:0,y:h-35,w,h:35}];
+  if(reserved)taken.push(reserved);
   const hits=(x,y,ww,hh)=>taken.some(b=>x<b.x+b.w&&b.x<x+ww&&y<b.y+b.h&&b.y<y+hh);
   for(const p of pins){
     const r=p.radius+4*unit;taken.push({x:p.x-r,y:p.y-r,w:r*2,h:r*2});
@@ -1137,10 +1215,10 @@ function drawMap(){
   buildMapLegend();
   const scaleInfo=$('mapScaleInfo');if(scaleInfo)scaleInfo.hidden=true;
   mg.setTransform(1,0,0,1,0,0);
-  if (mapRegion === 'route'){
+  if (mapRegion !== 'wilderness'){
     mapDrawWidth=c.width; mapDrawHeight=c.height;
-    mapHotspots = renderJourneyMap(c,fit.legendSpace*c.width/fit.logicalW,mapSelection?.i);
-    return;
+    mapHotspots = renderJourneyMap(c,fit.legendSpace*c.width/fit.logicalW,mapSelection?.kind==='atlas'?mapSelection.i:null);
+    updateMapZoomTools();return;
   }
   const mw = fit.logicalW, mh = fit.logicalH;
   mapDrawWidth=mw; mapDrawHeight=mh;
@@ -1154,11 +1232,6 @@ function drawMap(){
   mg.fillStyle = bg; mg.fillRect(0,0,mw,mh);
   mg.fillStyle = 'rgba(120,80,40,.07)';
   for (let i=0;i<520;i++) mg.fillRect((i*97)%mw, (i*53)%mh, 1.3, 1.3);
-
-  if (mapRegion !== 'wilderness'){
-    drawAtlas(mg, mw, mh);
-    return;
-  }
 
   const legendSpace = fit.legendSpace;
   if (!GEO_GRID.length){
@@ -1209,7 +1282,15 @@ function drawMap(){
   }
   ax0 -= 26; ax1 += 26; ay0 -= 26; ay1 += 26;
 
-  const view=fitMapViewport({ax0,ax1,ay0,ay1},mw,mh,legendSpace,GEO_CELLS*GEO_CELL,focus,20,36);
+  const worldSize=GEO_CELLS*GEO_CELL;
+  let view=fitMapViewport({ax0,ax1,ay0,ay1},mw,mh,legendSpace,worldSize,focus,20,36);
+  if(localMapView.zoom>1){
+    const A=view.A*localMapView.zoom,spanX=mw/A,spanY=mh/A;
+    const x0=Math.max(0,Math.min(worldSize-spanX,(localMapView.x??(view.x0+view.x1)/2)-spanX/2));
+    const y0=Math.max(0,Math.min(worldSize-spanY,(localMapView.y??(view.y0+view.y1)/2)-spanY/2));
+    view={A,x0,y0,x1:x0+spanX,y1:y0+spanY,pt:(ax,ay)=>({x:(ax-x0)*A,y:(ay-y0)*A})};
+  }
+  lastLocalViewport=view;updateMapZoomTools();
   const {A,pt}=view;
   const elevAt = (cx, cz) => {
     if (cx<0 || cz<0 || cx>=GEO_CELLS || cz>=GEO_CELLS) return 0;
@@ -1314,7 +1395,9 @@ function drawMap(){
   const textScale=typeof document==='undefined'?1:Math.min(1.25,Math.max(1,parseFloat(document.documentElement.style.getPropertyValue('--manna-text-scale'))||1));
   const markerUnit=Math.max(1,mw/canvasWidth);
   const labelScale=Math.min(canvasWidth<370?1.12:1.25,textScale);
-  mapHotspots=paintWildernessPins(mg,markers,mw,mh,markerUnit,labelScale);
+  const cr=c.getBoundingClientRect(),tr=$('mapZoomTools').getBoundingClientRect();
+  const reserved=cr.width&&tr.width?{x:(tr.left-cr.left)*mw/cr.width,y:(tr.top-cr.top)*mh/cr.height,w:tr.width*mw/cr.width,h:tr.height*mh/cr.height}:null;
+  mapHotspots=paintWildernessPins(mg,markers,mw,mh,markerUnit,labelScale,reserved);
 
   // Compass rose after the atlas example: twin rings — the inner dashed —
   // and a four-point star whose north needle carries the accent.
@@ -1346,9 +1429,9 @@ function drawMap(){
   const scaleDistance=fmtDist(metres/25);
   const scaleLabel=t('{scale} · one cell = 100 m',{scale:scaleDistance});
   const area=t('the charted lands run {x} by {y}',{x:fmtDist(view.x1-view.x0),y:fmtDist(view.y1-view.y0)});
-  if(scaleInfo){scaleInfo.hidden=false;scaleInfo.textContent=scaleLabel+' · '+area;}
+  if(scaleInfo){scaleInfo.hidden=false;scaleInfo.textContent=t('Illustrative local game terrain')+' · '+scaleLabel+' · '+area;}
   mg.fillStyle = 'rgba(42,26,16,.8)';
-  mg.fillRect(16, 28, barPx, 4);
+  mg.fillRect(16, mh-20, barPx, 4);
   mg.fillStyle = 'rgba(42,26,16,.85)';
   mg.font = '10px Cinzel, Georgia, "Manna Hebrew", "Manna Arabic", serif'; mg.textAlign = 'left';
   const room=mw-98;
@@ -1358,9 +1441,9 @@ function drawMap(){
   if(mg.measureText(leftLabel).width+mg.measureText(rightLabel).width+12>room){
     leftLabel=scaleDistance;rightLabel=focus?'':fmtDist(view.x1-view.x0)+' × '+fmtDist(view.y1-view.y0);
   }
-  mg.fillText(leftLabel,16,23,Math.max(30,room));
+  mg.fillText(leftLabel,16,mh-25,Math.max(30,room));
   mg.textAlign='right';
-  if(rightLabel&&mg.measureText(leftLabel).width+mg.measureText(rightLabel).width+12<=room)mg.fillText(rightLabel,mw-82,23);
+  if(rightLabel&&mg.measureText(leftLabel).width+mg.measureText(rightLabel).width+12<=room)mg.fillText(rightLabel,mw-16,mh-25);
 
 }
 
@@ -1368,12 +1451,12 @@ function drawMap(){
 function loreArticleHTML(key, showBack=true){
   const art = key === 'halts'
     ? { name:'The halts of Israel', scripture:'Numbers 33:1-49',
-        summary:LORE.intro, history:'The roll of the journeys is the plainest record in the Bible: station after station, forty years measured in place names. The places you have reached gather their own accounts here as the pillar leads the camp through them.' }
+        summary:LORE.intro }
     : key.startsWith('region:') ? REGION_LORE[key.slice(7)] || null : LORE.byId[key] || null;
   if (!art) return '';
   // These four stops happened before playable wilderness travel. Their
   // references are separate links, not a new mission or a claim of a visit.
-  const historical=key.startsWith('region:')||['loc:rameses','loc:succoth','loc:etham','loc:pihahirot'].includes(key);
+  const historical=key==='halts'||key.startsWith('region:')||['loc:rameses','loc:succoth','loc:etham','loc:pihahirot'].includes(key);
   const locale=typeof I18N==='undefined'?'en':I18N.locale;
   let book='';
   const passages=historical?art.scripture.split(';').map(part=>{
@@ -1382,8 +1465,7 @@ function loreArticleHTML(key, showBack=true){
     if(match[1])book=match[1];
     if(!book)return '';
     const ref=book+' '+match[2],label=t(book)+' '+match[2];
-    const href=locale==='he'?'https://www.sefaria.org/'+book+'.'+match[2].replace(':','.')+'?lang=he':
-      'https://www.biblegateway.com/passage/?search='+encodeURIComponent(ref)+'&amp;version='+({es:'RVA',ar:'AVD'}[locale]||'KJV');
+    const href=escapeHtml(scriptureSourceUrl(ref,locale));
     return `<a href="${href}" target="_blank" rel="noopener noreferrer" data-scripture="${ref}" data-scripture-locale="${locale}"><bdi>${label}</bdi></a>`;
   }).filter(Boolean).join(''):'';
   return `<div class="lore-article">` +
@@ -1392,7 +1474,7 @@ function loreArticleHTML(key, showBack=true){
     (art.also ? `<div class="mi-title">${t(art.also)}</div>` : '') +
     `<div class="mi-title">${t('Bible summary (not a direct quotation)')}</div>` +
     (art.summary ? `<p><b>${t(art.summary)}</b></p>` : '') +
-    `<p>${t(art.history || '')}</p>` +
+    (art.history ? `<p>${t(art.history)}</p>` : '') +
     (passages?`<div class="mi-scripture-links"><div class="mi-title">${t('Read the Bible passages')}</div><div>${passages}</div></div>`:'') +
     (showBack?`<button class="mi-back" data-lore-back="1">${t('Back')}</button>`:'') +
   `</div>`;
@@ -1405,11 +1487,11 @@ function renderMapInfo(){
   if(mapSelection?.kind==='halt'&&!haltReached((window.MANNA_ROUTE?.halts||[])[mapSelection.i])) {mapSelection=null;mapLoreOpen=null;}
   if(mapSelection?.kind==='foe'&&mapPurpose!=='attack') {mapSelection=null;mapLoreOpen=null;}
   if (mapLoreOpen){ box.innerHTML = loreArticleHTML(mapLoreOpen); return; }
-  if (mapRegion === 'overview'){
+  if (mapRegion === 'overview'&&mapSelection?.kind!=='atlas'){
     box.innerHTML = `<h4>${t('From Egypt to the Wilderness')}</h4><p>${t('Follow the route from the Nile Delta through the Red Sea. Select a region to see it up close, or open the wilderness chart to revisit the stations and camps you have reached.')}</p><button type="button" class="mi-more region-more" data-lore="region:overview">${t('Read more')}</button>`;
     return;
   }
-  if (mapRegion === 'route'){
+  if (mapRegion === 'route'||mapSelection?.kind==='atlas'){
     const rows=journeyAtlasRows();
     const count=journeyReachedCount();
     const row=mapSelection?.kind==='atlas'?rows.find(r=>r.atlasOrder-1===mapSelection.i):null;
@@ -1429,7 +1511,7 @@ function renderMapInfo(){
     const status=t(journeyAtlasStatus(row));
     const locale=typeof I18N==='undefined'?'en':I18N.locale;
     const ref=row.scripture||'Numbers 33:1-49';
-    const refUrl=locale==='he'?'https://www.sefaria.org/'+ref.replace(' ','.').replace(':','.')+'?lang=he':'https://www.biblegateway.com/passage/?search='+encodeURIComponent(ref)+'&amp;version='+({es:'RVA',ar:'AVD'}[locale]||'KJV');
+    const refUrl=escapeHtml(scriptureSourceUrl(ref,locale));
     const reading=`<div class="mi-scripture-links"><div class="mi-title">${t('Read the Bible passages')}</div><div><a href="${refUrl}" target="_blank" rel="noopener noreferrer" data-scripture="${ref}" data-scripture-locale="${locale}"><bdi>${t('Numbers')} ${ref.split(' ')[1]}</bdi></a></div></div>`;
     box.innerHTML=`<div class="mi-kicker">${t(ref)} · ${row.atlasOrder}/42</div><h4>${t(row.name)}</h4><div class="mi-title">${status}</div>`+
       (row.reached?(st&&mapStationReached(row.stationIndex)?`<p>${t(st.text)}</p><div class="mi-visit">${t('Reached · {when}',{when:isoVisitText(state.stationVisits?.[st.id]?.d)})}</div>`:row.halt?.summary?`<p>${t(row.halt.summary)}</p>`:'')+

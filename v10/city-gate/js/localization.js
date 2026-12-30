@@ -291,7 +291,9 @@
         }else node('p','Applicability has not been individually assessed. Read the whole passage before drawing a conclusion.');
         const a=node('a','Read the controlling verses');a.target='_blank';a.rel='noopener noreferrer';
         const ref=law.reading||law.reference,lang=language();
-        a.href=lang==='he'?'https://www.sefaria.org/'+ref.replace(' ','.').replaceAll(':','.')+'?lang=he':
+        if(typeof scriptureSourceUrl==='function'){
+          a.href=scriptureSourceUrl(ref,lang);a.dataset.scripture=ref;a.dataset.scriptureLocale=lang;
+        }else a.href=lang==='he'?'https://www.sefaria.org/'+ref.replace(' ','.').replaceAll(':','.')+'?lang=he':
           'https://www.biblegateway.com/passage/?search='+encodeURIComponent(ref)+'&version='+({es:'RVA',ar:'AVD'}[lang]||'KJV');
       }
 

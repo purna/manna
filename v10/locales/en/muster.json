@@ -430,5 +430,11 @@
   "The wood plan covers the grain store. Place it after delivery.": "The wood plan covers the grain store. Place it after delivery.",
   "Assigning these crews would bring the camp to {n}/{target} wood.": "Assigning these crews would bring the camp to {n}/{target} wood.",
   "Free a crew from another duty, or review the tribes’ wood contributions.": "Free a crew from another duty, or review the tribes’ wood contributions.",
-  "Confirm the crew plan to put them to work.": "Confirm the crew plan to put them to work."
+  "Confirm the crew plan to put them to work.": "Confirm the crew plan to put them to work.",
+  "Each tap moves one crew.": "Each tap moves one crew.",
+  "Add or remove one crew at a time. Crews are balanced across eligible tribes. Other duties stay unchanged.": "Add or remove one crew at a time. Crews are balanced across eligible tribes. Other duties stay unchanged.",
+  "Added one crew to {role} · {tribe}": "Added one crew to {role} · {tribe}",
+  "Released one crew from {role} · {tribe}": "Released one crew from {role} · {tribe}",
+  "Add one crew: {role}": "Add one crew: {role}",
+  "Remove one crew: {role}": "Remove one crew: {role}"
 }

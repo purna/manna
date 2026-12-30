@@ -1,7 +1,7 @@
 const {chromium}=require(process.env.PLAYWRIGHT_PATH||'playwright');const fs=require('fs'),path=require('path'),assert=require('assert/strict');
 const root=path.resolve(__dirname,'../dist');
 (async()=>{
- const browser=await chromium.launch({headless:true,args:['--disable-gpu','--disable-dev-shm-usage','--no-sandbox']});
+ const browser=await chromium.launch({headless:true,executablePath:process.env.CHROME_PATH||undefined,args:['--disable-gpu','--disable-dev-shm-usage','--no-sandbox']});
  try{
   const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true,serviceWorkers:'block'});
   const errors=[];page.on('pageerror',e=>errors.push(String(e)));
@@ -82,8 +82,15 @@ const root=path.resolve(__dirname,'../dist');
     await page.locator('#mapRouteStations summary').click();
     const row=page.locator('#mapStationList [data-route-station]').first();await row.click();
     assert.equal(await page.locator('#mapInfo h4').count(),1);
-    await page.locator('#mapRouteOptions summary').click();
-    assert.equal(await page.locator('#mapRouteChoice').isVisible(),true);
+    assert.equal(await page.locator('#mapRouteOptions,#mapRouteChoice').count(),0);
+    await page.evaluate(()=>{closeMap();openSettings()});
+    assert.ok(await page.locator('#setRouteMode').isVisible());
+    const priorRoute=await page.locator('#setRouteMode').inputValue();
+    const newRoute=priorRoute==='midian'?'traditional':'midian';
+    await page.locator('#setRouteMode').selectOption(newRoute);
+    assert.equal(await page.evaluate(()=>mapRouteMode),newRoute);
+    await page.locator('#setRouteMode').selectOption(priorRoute);
+    await page.evaluate(()=>{closeSettings();openMap('journey')});
     assert.deepEqual(await page.evaluate(()=>({day:state.day,army:armySize(),faith:state.faith,manna:state.manna,silver:state.silver})),stateBefore);
     await page.evaluate(()=>closeMap());
   }

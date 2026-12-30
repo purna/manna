@@ -6,7 +6,7 @@ function eatIssue(){
   return '';
 }
 function drinkIssue(){
-  if(state.waterskin<=0)return t(state.trial?'The waterskin is empty. Draw water at a spring with E.':'Waterskin empty. It refills at dusk when the camp has enough water.');
+  if(state.waterskin<=0)return t(state.trial?'The waterskin is empty. Approach a spring to refill it.':'Waterskin empty. It refills at dusk when the camp has enough water.');
   if(Math.round(state.hydration)>=100&&Math.round(state.health)>=100)return t('Moses is already fully hydrated and healthy.');
   return '';
 }
@@ -383,7 +383,19 @@ function journeyAtlasRows(){
 function journeyAtlasStatus(row){
   return row.reached?'Visited':row.next?'Next stop':row.historical?'Prologue':row.tracked?'In the story':'Itinerary only';
 }
+const JOURNEY_ATLAS_BOUNDS={west:29.7,east:37.15,north:32.85,south:26.5,aspect:.87};
+const JOURNEY_ATLAS_MAX_ZOOM=8;
 let journeyAtlasView={zoom:1,x:.5,y:.5};
+function journeyAtlasProjection(w,h,u,bounds=JOURNEY_ATLAS_BOUNDS,view={zoom:1,x:.5,y:.5}){
+  const {west,east,north,south,aspect}=bounds;
+  const A=Math.min((w-36*u)/((east-west)*aspect),(h-46*u)/(north-south))*view.zoom;
+  const ox=(w-(east-west)*aspect*A)/2+(.5-view.x)*w*view.zoom,oy=(h-(north-south)*A)/2+(.5-view.y)*h*view.zoom;
+  return (lat,lon)=>({x:ox+(lon-west)*aspect*A,y:oy+(north-lat)*A});
+}
+function journeyCameraAt(lat,lon,zoom,w,h){
+  const u=Math.min(w/600,h/480),p=journeyAtlasProjection(w,h,u)(lat,lon),edge=.5/zoom;
+  return {zoom,x:Math.max(edge,Math.min(1-edge,p.x/w)),y:Math.max(edge,Math.min(1-edge,p.y/h))};
+}
 function renderJourneyMap(c = $('aboutMapCanvas'), inset = 0, selected = null, options = null){
   if(!c) return [];
   const rows=options?.rows||journeyAtlasRows(), mg=c.getContext('2d');
@@ -394,11 +406,9 @@ function renderJourneyMap(c = $('aboutMapCanvas'), inset = 0, selected = null, o
   // The reference chart uses Natural Earth physical geography, not the
   // synthetic playable terrain. Modern shorelines are illustrative, not a
   // claim to reconstruct the Bronze Age shoreline or locate biblical halts.
-  let west=29.7,east=37.15,north=32.85,south=26.5;const aspect=.87;
+  let {west,east,north,south,aspect}=JOURNEY_ATLAS_BOUNDS;
   if(options?.station&&rows.length<=4){west=Math.min(30,...rows.map(r=>r.lon-.55));east=Math.max(33,...rows.map(r=>r.lon+.85));north=Math.max(31.8,...rows.map(r=>r.lat+.6));south=Math.min(29.5,...rows.map(r=>r.lat-.65));}
-  const A=Math.min((w-36*u)/((east-west)*aspect),(h-46*u)/(north-south))*view.zoom;
-  const ox=(w-(east-west)*aspect*A)/2+(.5-view.x)*w*view.zoom,oy=(h-(north-south)*A)/2+(.5-view.y)*h*view.zoom;
-  const pt=(lat,lon)=>({x:ox+(lon-west)*aspect*A,y:oy+(north-lat)*A});
+  const pt=journeyAtlasProjection(w,h,u,{west,east,north,south,aspect},view);
   const poly=(points,fill,stroke,width=1)=>{
     mg.beginPath();points.forEach(([lat,lon],i)=>{const p=pt(lat,lon);i?mg.lineTo(p.x,p.y):mg.moveTo(p.x,p.y);});
     if(fill){mg.closePath();mg.fillStyle=fill;mg.fill();}
@@ -416,8 +426,10 @@ function renderJourneyMap(c = $('aboutMapCanvas'), inset = 0, selected = null, o
   poly([[30.1,31.24],[30.47,31.03],[30.83,30.86],[31.13,30.54],[31.44,30.36]],null,'#789e98',1.5);
   poly([[30.1,31.24],[30.5,31.39],[30.82,31.43],[31.13,31.62],[31.43,31.81]],null,'#789e98',1.5);
   const label=(lat,lon,key,size=12,color='#765e45',italic=false)=>{
-    const p=pt(lat,lon);if(options?.station&&(p.x<20*u||p.x>w-20*u||p.y<12*u||p.y>h-12*u))return;mg.font=(italic?'italic ':'')+'600 '+size*u+'px Georgia, "Manna Hebrew", "Manna Arabic", serif';
-    mg.textAlign='center';mg.textBaseline='middle';mg.strokeStyle='rgba(244,232,205,.70)';mg.lineWidth=2.4*u;mg.lineJoin='round';mg.strokeText(t(key),p.x,p.y);mg.fillStyle=color;mg.fillText(t(key),p.x,p.y);
+    const p=pt(lat,lon);mg.font=(italic?'italic ':'')+'600 '+size*u+'px Georgia, "Manna Hebrew", "Manna Arabic", serif';
+    const text=t(key),half=mg.measureText(text).width/2;
+    if(p.x-half<6*u||p.x+half>w-6*u||p.y<size*u/2||p.y>h-size*u/2)return;
+    mg.textAlign='center';mg.textBaseline='middle';mg.strokeStyle='rgba(244,232,205,.70)';mg.lineWidth=2.4*u;mg.lineJoin='round';mg.strokeText(text,p.x,p.y);mg.fillStyle=color;mg.fillText(text,p.x,p.y);
   };
   // Muted mountain symbols and desert/oasis washes echo the example atlas.
   const ranges=[[28.5,33.92],[28.87,34.08],[29.23,33.75],[28.45,35.6],[28.88,35.69],[29.28,35.52],[30.06,35.65],[30.4,35.75],[31.1,35.86],[31.9,35.92]];
@@ -435,6 +447,19 @@ function renderJourneyMap(c = $('aboutMapCanvas'), inset = 0, selected = null, o
   label(30.95,31.14,'Nile Delta',11,'#527d77',true);label(29.45,30.6,'Nile',11,'#527d77',true);
   label(28.6,32.65,'Gulf of Suez',10,'#426c68',true);label(28.0,34.79,'Gulf of Aqaba',10,'#426c68',true);
   label(27.29,34.52,'Red Sea',18,'#426c68',true);
+  // At closer scales use local water labels and subtle schematic field
+  // marks near the Delta, not invented ancient city or coast coordinates.
+  if(view.zoom>=2){
+    label(29.06,32.58,'Gulf of Suez',12,'#426c68',true);
+    label(28.65,34.58,'Gulf of Aqaba',12,'#426c68',true);
+    for(let i=0;i<14;i++){
+      const p=pt(30.54+isoHash(i,56)*.52,30.86+isoHash(i,78)*.66);
+      const a=(3+isoHash(i,27)*3)*u;
+      mg.fillStyle='rgba(112,142,82,.22)';mg.fillRect(p.x-a,p.y-a/2,a*2,a);
+      mg.strokeStyle='rgba(92,120,74,.28)';mg.lineWidth=.6*u;
+      for(let j=-1;j<=1;j++){mg.beginPath();mg.moveTo(p.x-a,p.y+j*a/3);mg.lineTo(p.x+a,p.y+j*a/3);mg.stroke();}
+    }
+  }
   label(32.5,34.75,'Canaan',15);label(31.25,36.32,'Moab',12);label(28.12,36.3,'Midian',14);
   label(30.05,36.28,'Edom',12);label(30.9,33.48,'Wilderness of Shur',10);label(29.91,33.12,'Wilderness of Paran',11);
   // Fine warm paper and subdued relief, without obscuring route ink.
@@ -469,11 +494,17 @@ function renderJourneyMap(c = $('aboutMapCanvas'), inset = 0, selected = null, o
   // Number every station. In dense areas offset pins slightly and attach
   // fine leaders to their real reference points, so adjacent stops stay clickable.
   const pins=[], r=10*u;
+  // The zoom toolbar is a fixed-size DOM overlay; reserve its actual
+  // rectangle at every pixel ratio so no selectable pin ends up beneath it.
+  const tools=c.id==='mapCanvas'&&typeof document!=='undefined'?document.getElementById('mapZoomTools'):null;
+  const cr=c.getBoundingClientRect?.(),tr=tools?.getBoundingClientRect();
+  const reserved=cr?.width&&tr?.width?{x:(tr.left-cr.left)*w/cr.width,y:(tr.top-cr.top)*h/cr.height,w:tr.width*w/cr.width,h:tr.height*h/cr.height}:null;
+  const hitsTools=(x,y,rr)=>reserved&&x+rr>reserved.x&&x-rr<reserved.x+reserved.w&&y+rr>reserved.y&&y-rr<reserved.y+reserved.h;
   for(const row of rows){
     const origin=pt(row.lat,row.lon);
     if(view.zoom>1&&(origin.x<r||origin.x>w-r||origin.y<r||origin.y>h-r))continue;
     let p=origin;
-    const free=q=>q.x>=r+9*u&&q.x<=w-r-9*u&&q.y>=r+9*u&&q.y<=h-r-9*u&&pins.every(pin=>Math.hypot(pin.x-q.x,pin.y-q.y)>=2*r+3*u);
+    const free=q=>q.x>=r+9*u&&q.x<=w-r-9*u&&q.y>=r+9*u&&q.y<=h-r-9*u&&!hitsTools(q.x,q.y,r+2*u)&&pins.every(pin=>Math.hypot(pin.x-q.x,pin.y-q.y)>=2*r+3*u);
     if(!free(p)){
       search:for(let ring=1;ring<=12;ring++){
         const radius=ring*9*u;
@@ -501,6 +532,29 @@ function renderJourneyMap(c = $('aboutMapCanvas'), inset = 0, selected = null, o
     mg.beginPath();mg.arc(p.x,p.y,r,0,Math.PI*2);mg.fill();mg.stroke();mg.restore();
     if(chosen||hot){mg.strokeStyle=hot?'#b67e26':'#512f18';mg.lineWidth=2*u;mg.beginPath();mg.arc(p.x,p.y,r+3*u,0,Math.PI*2);mg.stroke();}
     mg.fillStyle=options?.station&&row.current?'#4b321b':row.historical||row.reached?'#fff7dd':'#4b321b';mg.font='700 '+11*u+'px Georgia, serif';mg.textAlign='center';mg.textBaseline='middle';mg.fillText(String(row.atlasOrder),p.x,p.y+.25*u);
+  }
+  if(c.id==='mapCanvas'&&view.zoom>=2){
+    // More information appears as the player approaches, never beyond the
+    // same chronology-filtered route. Keep labels clear of markers and tools.
+    const placed=[];
+    mg.font='600 '+14*u+'px Georgia, "Manna Hebrew", "Manna Arabic", serif';
+    mg.textAlign='center';mg.textBaseline='middle';
+    for(const pin of [...pins].sort((a,b)=>(b.i===selected)-(a.i===selected))){
+      const name=t(pin.row.name),tw=mg.measureText(name).width+10*u,th=20*u;
+      const candidates=[[pin.x+r+5*u+tw/2,pin.y],[pin.x-r-5*u-tw/2,pin.y],[pin.x,pin.y+r+th/2+4*u],[pin.x,pin.y-r-th/2-4*u]];
+      const fits=([x,y])=>{
+        const b={x:x-tw/2,y:y-th/2,w:tw,h:th};
+        if(b.x<12*u||b.y<8*u||b.x+b.w>w-12*u||b.y+b.h>h-12*u)return false;
+        if(reserved&&b.x<reserved.x+reserved.w&&b.x+b.w>reserved.x&&b.y<reserved.y+reserved.h&&b.y+b.h>reserved.y)return false;
+        if(pins.some(p=>p.x+r+2*u>b.x&&p.x-r-2*u<b.x+b.w&&p.y+r+2*u>b.y&&p.y-r-2*u<b.y+b.h))return false;
+        if(placed.some(q=>q.x+q.w>b.x&&q.x<b.x+b.w&&q.y+q.h>b.y&&q.y<b.y+b.h))return false;
+        return b;
+      };
+      for(const q of candidates){const b=fits(q);if(!b)continue;
+        placed.push(b);pin.labelBounds=b;mg.fillStyle='rgba(249,236,204,.91)';mg.fillRect(b.x,b.y,b.w,b.h);
+        mg.strokeStyle='#9b805e';mg.lineWidth=.65*u;mg.strokeRect(b.x,b.y,b.w,b.h);mg.fillStyle='#59422e';mg.fillText(name,q[0],q[1]);break;
+      }
+    }
   }
   mg.strokeStyle='rgba(90,60,30,.5)';mg.lineWidth=1.2*u;mg.strokeRect(5*u,5*u,w-10*u,h-10*u);
   mg.font='700 '+12*u+'px Georgia, "Manna Hebrew", "Manna Arabic", serif';mg.textAlign='center';mg.fillStyle='#69452d';

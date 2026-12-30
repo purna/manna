@@ -1,7 +1,7 @@
 const {chromium}=require(process.env.PLAYWRIGHT_PATH||'playwright');const fs=require('fs'),path=require('path'),assert=require('assert/strict');
 const root=path.resolve(__dirname,'../dist');
 (async()=>{
- const browser=await chromium.launch({headless:true,args:['--disable-gpu','--disable-dev-shm-usage','--no-sandbox']});
+ const browser=await chromium.launch({headless:true,executablePath:process.env.CHROME_PATH||undefined,args:['--disable-gpu','--disable-dev-shm-usage','--no-sandbox']});
  try{
   const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true,serviceWorkers:'block'});
   const errors=[];page.on('pageerror',e=>errors.push(String(e)));
@@ -35,6 +35,7 @@ const root=path.resolve(__dirname,'../dist');
     for(const [width,height] of sizes)for(const scale of ['100','140']){
       await page.setViewportSize({width,height});
       await page.evaluate(s=>{document.documentElement.dataset.textSize=s;document.documentElement.style.setProperty('--manna-text-scale',String(+s/100));openSettings();},scale);
+      let baseline;
       for(const id of tabs){
         await page.locator('[data-settings-tab="'+id+'"]').evaluate(e=>e.click());
         const r=await page.evaluate(id=>{
@@ -42,9 +43,12 @@ const root=path.resolve(__dirname,'../dist');
           const box=e=>{const r=e.getBoundingClientRect();return {x:r.x,y:r.y,r:r.right,b:r.bottom,w:r.width,h:r.height}};
           const g=box(group),b=buttons.map(box),active=buttons.find(e=>e.getAttribute('aria-selected')==='true');
           const compact=matchMedia('(max-width:720px),(pointer:coarse)').matches;
-          return {g,b,compact,labels:buttons.every(e=>e.getAttribute('aria-label')===t(e.dataset.i18nAria)&&e.title===t(e.dataset.i18nTitle)&&!!e.querySelector('svg[aria-hidden="true"]')),caption:caption.textContent===active.getAttribute('aria-label')&&(!compact||getComputedStyle(caption).display!=='none'),active:active.dataset.settingsTab===id&& !$('settingsPanel-'+id).hidden,oneRow:b.every(e=>e.x>=g.x-1&&e.r<=g.r+1&&Math.abs(e.y-b[0].y)<1&&e.h>=44&&e.w>=43.5),noOverflow:group.scrollWidth<=group.clientWidth+2&&sheet.scrollWidth<=sheet.clientWidth+2&&body.scrollWidth<=body.clientWidth+3};
+          return {sheet:box(sheet),foot:box($('settingsClose')),body:box(body),g,b,compact,labels:buttons.every(e=>e.getAttribute('aria-label')===t(e.dataset.i18nAria)&&e.title===t(e.dataset.i18nTitle)&&!!e.querySelector('svg[aria-hidden="true"]')),caption:caption.textContent===active.getAttribute('aria-label')&&(!compact||getComputedStyle(caption).display!=='none'),active:active.dataset.settingsTab===id&& !$('settingsPanel-'+id).hidden,oneRow:b.every(e=>e.x>=g.x-1&&e.r<=g.r+1&&Math.abs(e.y-b[0].y)<1&&e.h>=44&&e.w>=43.5),noOverflow:group.scrollWidth<=group.clientWidth+2&&sheet.scrollWidth<=sheet.clientWidth+2&&body.scrollWidth<=body.clientWidth+3};
         },id);
         assert.ok(r.labels&&r.caption&&r.active&&r.oneRow&&r.noOverflow,JSON.stringify({lang,width,height,scale,id,r}));
+        if(!baseline)baseline=r;
+        for(const region of ['sheet','foot','body'])for(const part of ['y','b','h'])assert.ok(Math.abs(r[region][part]-baseline[region][part])<=1.5,JSON.stringify({lang,width,height,scale,id,region,part,baseline:baseline[region],current:r[region]}));
+        assert.ok(r.foot.b<=height+1&&r.body.h>=35,JSON.stringify({lang,width,height,scale,id,r}));
         settingsChecks++;
       }
       if(lang==='en'&&scale==='100'&&width===390)await page.screenshot({path:'/tmp/manna-settings-icon-390.png'});

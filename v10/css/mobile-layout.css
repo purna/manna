@@ -194,3 +194,107 @@ body:has(.overlay.open) #questBanner,body.mobile-field-layout #questBanner{displ
   .mobile-field-layout #mobileFieldBottom #stageMenu{gap:6px}
   .mobile-field-layout #viewPanel{gap:7px}
 }
+
+/* Wide and intermediate desktop viewports use the same measured regions
+   as mobile. Independent absolute coordinates caused overlapping objectives,
+   status chips, nearby interactions and camera controls at browser zoom. */
+body:not(.mobile-field-layout) #hud{--field-survival-width:270px}
+body:not(.mobile-field-layout) #mobileHudStack{
+ position:absolute;top:calc(env(safe-area-inset-top,0px) + 8px);left:8px;
+ width:var(--field-survival-width);max-height:var(--mobile-hud-height,60dvh);
+ display:block;overflow:auto;overscroll-behavior:contain;pointer-events:auto;
+ scrollbar-width:thin;scrollbar-color:#bd9d63 #251b11;z-index:34
+}
+body:not(.mobile-field-layout) #hudPanel{position:relative;inset:auto;width:100%;max-width:none;margin:0}
+body:not(.mobile-field-layout) #hudPanel .hud-details{max-height:none;overflow:visible}
+body:not(.mobile-field-layout) #mobileFieldTop{
+ position:absolute;top:calc(env(safe-area-inset-top,0px) + 8px);
+ left:calc(var(--field-survival-width) + 18px);right:8px;
+ display:flex;align-items:flex-start;gap:10px;min-width:0;z-index:36;
+}
+body:not(.mobile-field-layout) #journeyHud{
+ position:relative;inset:auto;transform:none;flex:1 1 auto;
+ max-width:none;min-width:0;justify-content:space-between;gap:9px;
+}
+body:not(.mobile-field-layout) #journeyHud .journey-station{flex:1 1 auto;min-width:0}
+body:not(.mobile-field-layout) .journey-station strong{
+ white-space:normal;max-width:none;overflow-wrap:anywhere;
+ display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;
+}
+body:not(.mobile-field-layout) .journey-station span{
+ white-space:normal;overflow-wrap:anywhere;
+ display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;
+}
+body:not(.mobile-field-layout) #topBtns{
+ position:relative!important;inset:auto!important;flex:0 0 auto;
+ width:max-content;max-width:none;align-self:flex-start;pointer-events:auto;
+}
+body:not(.mobile-field-layout) #topBtns .icon-btn{width:44px!important;height:44px!important}
+body:not(.mobile-field-layout) #mobileFieldBottom{
+ position:absolute;left:8px;right:64px;bottom:calc(env(safe-area-inset-bottom,0px) + 10px);
+ display:flex;flex-direction:column;align-items:stretch;gap:7px;min-width:0;z-index:34;
+}
+body:not(.mobile-field-layout) #mobileFieldBottom> :is(#resources,#log,#contextNote,#stageMenu,#journeyTouchControls){
+ position:relative!important;inset:auto!important;transform:none!important;margin:0;min-width:0;max-width:100%;
+}
+body:not(.mobile-field-layout) #log{order:0;width:min(620px,100%);max-height:5.6em;overflow:hidden;overflow-wrap:anywhere}
+body:not(.mobile-field-layout) #contextNote{order:1;white-space:normal;overflow-wrap:anywhere;color:#f0dab2;max-width:100%;width:max-content;max-height:3em;overflow:auto;pointer-events:auto}
+body:not(.mobile-field-layout) #resources{order:2;width:max-content;max-width:100%;gap:5px}
+body:not(.mobile-field-layout) #resources .chip{white-space:normal;overflow-wrap:anywhere;max-width:100%}
+body:not(.mobile-field-layout) #journeyTouchControls{order:3;width:max-content}
+body:not(.mobile-field-layout) #stageMenu{
+ order:4;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;
+ width:min(760px,100%);align-self:center;pointer-events:auto;
+}
+body:not(.mobile-field-layout) #stageMenu .stage-btn{min-width:0;max-width:none;padding:5px 4px;overflow-wrap:anywhere}
+body:not(.mobile-field-layout) #stageMenu .stage-btn b{font-size:clamp(10px,calc(11.5px * var(--manna-text-scale,1)),15px)}
+body:not(.mobile-field-layout) #viewPanel{position:absolute;right:-56px;bottom:0;gap:8px}
+body:not(.mobile-field-layout) #mobileFieldBottom :is(#tutorialPanel,#trialPanel){
+ position:fixed;top:var(--field-top-clearance,90px);right:64px;left:auto;bottom:auto;
+ width:min(310px,38vw);max-height:calc(100dvh - var(--field-top-clearance,90px) - var(--field-bottom-clearance,120px));
+ overflow:auto;overscroll-behavior:contain;touch-action:pan-y;
+}
+body:not(.mobile-field-layout) #log:empty,body:not(.mobile-field-layout) #contextNote:empty{display:none}
+body:not(.mobile-field-layout) :is(.defend-dock,.build-banner.civic-armed,.build-banner.defense-armed){
+ bottom:max(68px,var(--field-bottom-clearance,68px));
+}
+body:not(.mobile-field-layout) .defend-dock .sheet{max-height:min(68dvh,calc(100dvh - var(--field-top-clearance,90px) - var(--field-bottom-clearance,68px) - 10px))}
+body:not(.mobile-field-layout):has(.defend-dock.open) #mobileFieldBottom :is(#resources,#log,#contextNote,#journeyCompleteToast){display:none!important}
+body:not(.mobile-field-layout) #questBanner{top:var(--field-top-clearance,90px)}
+@media(max-width:1100px){
+ body:not(.mobile-field-layout) #hud{--field-survival-width:250px}
+ body:not(.mobile-field-layout) #appVersion{display:none}
+}
+/* Outcome notifications are part of the message dock, not a floating card
+   over the view controls. The latest log message is redundant while shown. */
+#mobileFieldBottom #journeyCompleteToast{
+ position:relative;inset:auto;width:min(360px,100%);max-width:100%;margin:0;align-self:flex-start;
+ box-sizing:border-box;gap:8px;padding:7px 10px;z-index:auto;pointer-events:auto;
+ order:0;min-width:0;overflow:auto;overscroll-behavior:contain;max-height:min(118px,20dvh);
+}
+#mobileFieldBottom #journeyCompleteToast>div{min-width:0;overflow-wrap:anywhere}
+#mobileFieldBottom #journeyCompleteToast .journey-complete-check{width:30px;height:30px}
+#mobileFieldBottom #journeyCompleteToast strong{font-size:calc(13px * var(--manna-text-scale,1));margin:1px 0}
+#mobileFieldBottom #journeyCompleteToast p{font-size:calc(12px * var(--manna-text-scale,1))}
+#mobileFieldBottom:has(#journeyCompleteToast) #log{display:none!important}
+body:not(.mobile-field-layout) #mobileFieldBottom #journeyCompleteToast{align-self:flex-end}
+.mobile-field-layout #mobileFieldBottom:has(#journeyCompleteToast) #contextNote{display:none!important}
+@media(orientation:portrait){
+ .mobile-field-layout #mobileFieldBottom #journeyCompleteToast{max-width:calc(100% - 56px);margin-left:0;margin-right:auto}
+}
+@media(max-height:460px){
+ #mobileFieldBottom #journeyCompleteToast{padding:4px 7px;max-height:58px}
+ #mobileFieldBottom #journeyCompleteToast .journey-complete-check{width:24px;height:24px}
+}
+
+/* The contextual keyboard equivalent is a labelled primary action, not an
+   ambiguous fourth icon. Wrap only when the joystick or screen requires it. */
+.journey-touch-actions{max-width:100%;min-width:0;flex-wrap:wrap}
+.journey-touch-actions #journeyTouchInteract{
+  display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;height:auto;
+  flex:0 1 126px;width:126px;min-width:104px;max-width:100%;padding:4px 8px;
+  border-radius:12px;background:linear-gradient(145deg,#ffe6a0,#d8a637);border-color:#f3d276;
+  color:#30200f;font-size:clamp(12px,calc(13px * var(--manna-text-scale,1)),17px);font-weight:700;line-height:1.1
+}
+.journey-context-action kbd{display:grid;place-items:center;min-width:23px;height:25px;padding:0 3px;flex:none;border:1px solid #6e4c22;border-radius:5px;background:#4d341a;color:#ffebba;font:700 15px system-ui}
+.journey-context-action span{min-width:0;overflow-wrap:anywhere;text-align:center}

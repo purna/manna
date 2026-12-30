@@ -439,5 +439,11 @@
   "The wood plan covers the grain store. Place it after delivery.": "תוכנית איסוף העצים מספיקה למחסן. הציבו אותו אחרי האספקה.",
   "Assigning these crews would bring the camp to {n}/{target} wood.": "הקצאת הצוותים האלה תביא את מלאי העצים במחנה ל־{n}/{target}.",
   "Free a crew from another duty, or review the tribes’ wood contributions.": "פנו צוות מתפקיד אחר או בדקו את תרומות העצים של השבטים.",
-  "Confirm the crew plan to put them to work.": "אשרו את תוכנית הצוותים כדי להתחיל בעבודה."
+  "Confirm the crew plan to put them to work.": "אשרו את תוכנית הצוותים כדי להתחיל בעבודה.",
+  "Each tap moves one crew.": "כל לחיצה מעבירה צוות אחד.",
+  "Add or remove one crew at a time. Crews are balanced across eligible tribes. Other duties stay unchanged.": "הוסיפו או הסירו צוות אחד בכל פעם. הצוותים מתפרסים בין השבטים הזמינים. יתר המשימות אינן משתנות.",
+  "Added one crew to {role} · {tribe}": "נוסף צוות אחד למשימה {role} · {tribe}",
+  "Released one crew from {role} · {tribe}": "שוחרר צוות אחד מהמשימה {role} · {tribe}",
+  "Add one crew: {role}": "הוספת צוות אחד: {role}",
+  "Remove one crew: {role}": "הסרת צוות אחד: {role}"
 }

@@ -64,6 +64,27 @@ const root=path.resolve(__dirname,'../../dist');
    assert.ok((await page.locator('.settings-effects').textContent()).includes(await page.evaluate(()=>t('story.simulatedEffects'))));
    assert.ok((await page.locator('.settings-calendar').textContent()).includes(await page.evaluate(()=>t('story.sourceNote'))));
    await sizes('#eventOverlay','#eventList .story-choice-consequence>p',lang,'feedback');
+   // Actual three-choice crossing dilemma: no explanation or projected
+   // modifiers are exposed until the selected decision is durably recorded.
+   await page.evaluate(async()=>{
+     await I18N.ensureEventsYear(1);
+     state.mode='event';state.day=2;state.story=MannaStory.hydrate(null,2);
+     state.story.pendingId='red-sea';state.story.phase='choosing';storyChoice=null;
+     storyRender();
+   });
+   assert.equal(await page.locator('.story-option').count(),3);
+   assert.equal(await page.locator('.story-choice-tradeoff,.story-choice-forecast,.story-effects,.story-choice-consequence').count(),0);
+   const choice='vulnerable-first',selector='[data-event-action="story:select:'+choice+'"]';
+   await page.locator(selector).click();
+   assert.equal(await page.locator(selector).textContent(),await page.evaluate(c=>storyText('red-sea',c),choice));
+   assert.equal(await page.locator('.story-choice-tradeoff,.story-choice-forecast,.story-effects,.story-choice-consequence').count(),0);
+   await page.locator('[data-event-action="story:confirm"]').click();
+   await page.waitForFunction(()=>!storyBusy&&!!document.querySelector('.story-choice-consequence'),null,{polling:100});
+   const outcome=await page.evaluate(()=>({effects:state.story.completed['red-sea'].effects,choice:state.story.completed['red-sea'].choiceId,text:storyText('red-sea',state.story.completed['red-sea'].choiceId+'.consequence')}));
+   assert.equal(outcome.choice,choice);
+   assert.ok((await page.locator('.story-choice-consequence').textContent()).includes(outcome.text));
+   assert.ok(await page.locator('.story-effects').isVisible());
+   for(const delta of Object.values(outcome.effects))assert.ok((await page.locator('.story-effects').textContent()).includes((delta>0?'+':'')+delta));
    // Court's actual case and actual ruling.
    await page.evaluate(async()=>{
     document.querySelectorAll('.overlay.open').forEach(e=>e.classList.remove('open'));state.mode='playing';state.day=42;state.story=MannaStory.hydrate(null,43);state.trial=null;state.raidAlarm=null;await openGateCourt();

@@ -69,5 +69,7 @@
   "Exodus": "שמות",
   "Numbers": "במדבר",
   "Leviticus": "ויקרא",
-  "Deuteronomy": "דברים"
+  "Deuteronomy": "דברים",
+  "Select a camp or a visited location to read a summary of its biblical account. Some places are named without further details; the game’s map is an interpretation, not a confirmed historical route.": "בחרו במחנה או באתר שבו ביקרתם כדי לקרוא סיכום של התיאור המקראי. מקומות מסוימים מוזכרים ללא פרטים נוספים; מפת המשחק היא פרשנות, ולא מסלול היסטורי מאומת.",
+  "Modern coastlines: Natural Earth.": "קווי חוף מודרניים: Natural Earth."
 }

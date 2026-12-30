@@ -471,7 +471,9 @@ test('outcome and Chronicle render the saved choice explanation, keep history se
 test('every story has a source link and distinct biblical timing in four languages',()=>{
  const source=src('js/game/20-story-events.js');
  const a=source.indexOf('function storySourceUrl('),b=source.indexOf('function storySourceDetails(',a);
- const ctx=vm.createContext({});vm.runInContext(source.slice(a,b),ctx);
+ const ctx=vm.createContext({}),boot=src('js/game/01-boot-core.js');
+ vm.runInContext(boot.slice(boot.indexOf('const SCRIPTURE_TEXT_CACHE'),boot.indexOf('function scriptureToggle')),ctx);
+ vm.runInContext(source.slice(a,b),ctx);
  for(const ev of story.events){
   assert.ok(ev.passages?.length,ev.id);
   for(const reference of ev.passages){

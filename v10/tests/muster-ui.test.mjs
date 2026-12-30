@@ -67,7 +67,7 @@ test('desktop column headings display one set of role controls and current outpu
   const {ctx,state,$}=setup();
   ctx.openDailyRoles(true);
   const detail=$('musterDetail').innerHTML,summary=$('roleSummary').innerHTML;
-  assert.match(summary,/data-auto-muster="assign"/);
+  assert.match(summary,/data-auto-muster="assign"[^>]*>[\s\S]*?Auto assign<\/button>/);
   assert.equal((detail.match(/button[^>]+data-role-head=/g)||[]).length,6);
   assert.match(detail,/aria-controls="musterRoleFocus"/);
   assert.match(detail,/Select a role heading to see its purpose and planned yield/);

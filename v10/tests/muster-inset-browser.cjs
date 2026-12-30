@@ -52,7 +52,7 @@ const root=path.resolve(__dirname,'../dist');
       const box=e=>{const r=e.getBoundingClientRect();return {x:r.x,y:r.y,r:r.right,b:r.bottom,w:r.width,h:r.height,sw:e.scrollWidth,cw:e.clientWidth}};
       const a=box(assign),u=box(undo),h=box(host),bar=box(toolbar);
       const overlap=(a,b)=>Math.min(a.r,b.r)-Math.max(a.x,b.x)>1&&Math.min(a.b,b.b)-Math.max(a.y,b.y)>1;
-      return {a,u,h,bar,correctLabel:assign.textContent.trim()===t('Assign'),accessible:assign.getAttribute('aria-label')===t('Auto assign')&&undo.getAttribute('aria-label')===t('Undo auto assign'),undoIcon:!!undo.querySelector('svg')&&!undo.textContent.trim(),sameRow:Math.abs(a.y-u.y)<1&&Math.abs(a.b-u.b)<1,inside:[a,u,h].every(r=>r.x>=bar.x-1&&r.r<=bar.r+1),overlap:overlap(a,u)||overlap(a,h)||overlap(u,h)};
+      return {a,u,h,bar,correctLabel:assign.textContent.trim()===t('Auto assign'),accessible:assign.getAttribute('aria-label')===t('Auto assign')&&undo.getAttribute('aria-label')===t('Undo auto assign'),undoIcon:!!undo.querySelector('svg')&&!undo.textContent.trim(),sameRow:Math.abs(a.y-u.y)<1&&Math.abs(a.b-u.b)<1,inside:[a,u,h].every(r=>r.x>=bar.x-1&&r.r<=bar.r+1),overlap:overlap(a,u)||overlap(a,h)||overlap(u,h)};
     });
     assert.ok(expanded.correctLabel&&expanded.accessible&&expanded.undoIcon&&expanded.sameRow&&expanded.inside&&!expanded.overlap&&expanded.u.w>=44&&expanded.u.h>=44&&expanded.a.h>=44&&expanded.a.sw<=expanded.a.cw+2,JSON.stringify({lang,width,height,scale,expanded}));
     if(lang==='en'&&scale==='100'&&[1440,390].includes(width))await page.screenshot({path:'/tmp/manna-muster-compact-'+width+'.png'});

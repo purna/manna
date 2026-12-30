@@ -46,7 +46,7 @@ function savePayload(){
     warmth:state.warmth, stamina:state.stamina, faith:state.faith,
     manna:state.manna, departureProvisions:state.departureProvisions, waterskin:state.waterskin, campWater:state.campWater,
     silver:state.silver, wood:state.wood, stone:state.stone, wool:state.wool, sick:state.sick, rot:state.rot, calf:state.calf, campCare:normalizeCampCare(state.campCare,state.day),
-    defenseStore:state.defenseStore, defenseStoreLevels:state.defenseStoreLevels, areaHarvest:state.areaHarvest, campSupply:state.campSupply, crewHarvest:state.crewHarvest, travelDay:state.travelDay, lastCampMoveDay:state.lastCampMoveDay||0, collectionPriority:state.collectionPriority, collectionHistory:state.collectionHistory, supplyHistory:state.supplyHistory, battleCollectionHistory:state.battleCollectionHistory, campSites:state.campSites,
+    defenseStore:state.defenseStore, defenseStoreLevels:state.defenseStoreLevels, areaHarvest:state.areaHarvest, campSupply:state.campSupply, crewHarvest:state.crewHarvest, travelDay:state.travelDay, lastCampMoveDay:state.lastCampMoveDay||0, campMoveSearchFailure:state.campMoveSearchFailure||null, collectionPriority:state.collectionPriority, collectionHistory:state.collectionHistory, supplyHistory:state.supplyHistory, battleCollectionHistory:state.battleCollectionHistory, campSites:state.campSites,
     stationVisits:state.stationVisits, haltVisits:state.haltVisits, lastLedStation:state.lastLedStation||null, journeyDayOutcomes:state.journeyDayOutcomes, journeyBuildGoals:state.journeyBuildGoals, pendingStationDeparture:state.pendingStationDeparture,
     gateBand:state.gateBand, harvestMod:state.harvestMod,
     courtNeglect:state.courtNeglect, courtNeglectDay:state.courtNeglectDay,
@@ -334,6 +334,7 @@ function applySaveData(data){
     ? {water:Math.floor(supply.water),wood:Math.floor(supply.wood),stone:Math.floor(supply.stone),food:Number.isFinite(supply.food)?Math.max(0,Math.floor(supply.food)):18,prayed:!!supply.prayed} : null;
   state.travelDay=Number.isInteger(data.travelDay)&&data.travelDay>=state.day&&data.travelDay<=state.day+1?data.travelDay:null;
   state.lastCampMoveDay=Number.isInteger(data.lastCampMoveDay)&&data.lastCampMoveDay>=0&&data.lastCampMoveDay<=state.day?data.lastCampMoveDay:0;
+  state.campMoveSearchFailure=typeof data.campMoveSearchFailure?.key==='string'&&typeof data.campMoveSearchFailure.woodOnly==='boolean'?{key:data.campMoveSearchFailure.key,woodOnly:data.campMoveSearchFailure.woodOnly}:null;
   state.collectionPriority=Array.isArray(data.collectionPriority)?data.collectionPriority.filter(k=>['manna','water','wood','stone'].includes(k)):['manna','water','wood','stone'];
   const harvest=data.crewHarvest;
   state.crewHarvest=harvest?.day===state.day && harvest.materials &&

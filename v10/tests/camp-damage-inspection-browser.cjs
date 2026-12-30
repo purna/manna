@@ -31,19 +31,19 @@ const root=path.resolve(__dirname,'../../dist');
     return {tents:tents.length,markers:campDamageMarkers().length,counts:campDamageMarkers().reduce((acc,m)=>(acc[m.kind]=(acc[m.kind]||0)+1,acc),{})};
   });
   assert.equal(fixture.tents,72);assert.equal(fixture.markers,72);assert.deepEqual(fixture.counts,{destroyed:36,damaged:36});
-  let checks=0,clusteredAtLeastOnce=false;
+  let checks=0,physicalDamageSeen=false;
   for(const lang of ['en','es','he','ar']){
     await page.evaluate(async l=>{await I18N.setLocale(l);renderDefenseTools()},lang);
     for(const [width,height] of [[1440,900],[945,730],[390,844],[568,320]])for(const scale of [100,140]){
       await page.setViewportSize({width,height});await page.evaluate(s=>{document.documentElement.dataset.textSize=String(s);document.documentElement.style.setProperty('--manna-text-scale',String(s/100));layoutMobileField(true);draw(.04);},scale);
-      const v=await page.evaluate(()=>{const e=$('defendDamageSummary'),body=$('defendBody');return {destroyed:Number(e.querySelector('.destroyed b').textContent),damaged:Number(e.querySelector('.damaged b').textContent),hidden:e.hidden,fit:body.scrollWidth<=body.clientWidth+3,clustered:clusterCampDamage(campDamageMarkers().map(m=>({...W2S(m.x,m.y),kind:m.kind}))).length};});
-      assert.ok(!v.hidden&&v.fit&&v.destroyed===36&&v.damaged===36&&v.clustered<=72,JSON.stringify({lang,width,height,scale,v}));checks++;clusteredAtLeastOnce ||= v.clustered<72;
+      const v=await page.evaluate(()=>{const e=$('defendDamageSummary'),body=$('defendBody');return {destroyed:Number(e.querySelector('.destroyed b').textContent),damaged:Number(e.querySelector('.damaged b').textContent),hidden:e.hidden,fit:body.scrollWidth<=body.clientWidth+3,physical:new Set(T3.children.filter(m=>m.userData?.campDamageId).map(m=>m.userData.campDamageId)).size};});
+      assert.ok(!v.hidden&&v.fit&&v.destroyed===36&&v.damaged===36&&v.physical===72,JSON.stringify({lang,width,height,scale,v}));checks++;physicalDamageSeen ||= v.physical===72;
       if(lang==='en'&&width===945&&scale===100)await page.screenshot({path:'/tmp/manna-damage-inspection.png'});
     }
   }
   await page.evaluate(()=>{state.campRepairJobs=[];renderDefenseTools()});
   assert.ok(await page.locator('#defendDamageSummary p').isVisible());
   await page.evaluate(()=>closeDefendMenu());assert.equal(await page.evaluate(()=>state.inspectRaidDamage),false);
-  assert.ok(clusteredAtLeastOnce);assert.deepEqual(errors,[]);console.log('PASS:',checks,'localized damage summary layouts; 72 recorded sites grouped without misleading counts.');
+  assert.ok(physicalDamageSeen);assert.deepEqual(errors,[]);console.log('PASS:',checks,'localized damage summary layouts; 72 recorded sites shown as physical damage.');
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exit(1)});

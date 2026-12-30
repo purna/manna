@@ -432,7 +432,7 @@ function syncGrid(){
   const tb = tbRect();
   for (let x=tb.x0;x<tb.x0+TBSIZE.w;x++) for (let z=tb.z0;z<tb.z0+TBSIZE.l;z++)
     if (inMap(x,z) && !kind[x][z]) kind[x][z] = K_TAB;
-  const taken = new Set([...decor,...woodNodes,...rockNodes].map(p=>Math.round(p.x)+','+Math.round(p.y)));
+  const taken = new Set([...decor,...woodNodes,...rockNodes,...(typeof campRepairReservedSites==="function"?campRepairReservedSites():[])].map(p=>Math.round(p.x)+','+Math.round(p.y)));
   const claim = (x, y, k, l) => {
     const sx = Math.round(x), sy = Math.round(y);
     if(sx<1||sy<1||sx>N-2||sy>N-2)return null;
@@ -452,12 +452,14 @@ function syncGrid(){
   tentTribe = new Map();
   const campKinds = {tent:K_TENT, pen:K_BUILD_PEN, granary:K_GRANARY, sentry:K_SENTRY, tower:K_TOWER};
   for (const st of structures){
+    if(st.integrity<=0)continue;
     const k = campKinds[st.kind];
     if (!k) continue;
     const cell = claim(st.x, st.y, k, defenseProfile(st)?.level||1);
     if(cell){st.x=cell[0];st.y=cell[1];if(st.tribe)tentTribe.set(cell[0]+','+cell[1],st.tribe);}
   }
   for (const t of campTents){
+    if(t.integrity<=0)continue;
     const cell = claim(t.x, t.y, K_TENT, 1);
     if(cell){t.x=cell[0];t.y=cell[1];tentTribe.set(cell[0]+','+cell[1],t.tribe);}
   }
@@ -653,6 +655,48 @@ function buildCampCentre(stage = sanctuaryVisualStage()){
     }
 }
 
+// Repair jobs are real world pieces. A ruined structure leaves a low pile
+// of its own material; damaged structures retain recognizable silhouettes.
+function campDamageVisualSites(){
+  if(typeof campRepairJobs!=='function')return [];
+  if(typeof campRepairMarkers==='function')campRepairMarkers(); // refresh moved live-piece positions
+  return campRepairJobs().filter(j=>!j.packed&&Number.isFinite(j.x)&&Number.isFinite(j.y));
+}
+function buildCampDamagePiece(site){
+  const cx=WT(Math.round(site.x)),cz=WT(Math.round(site.y)),y=GROUND_Y;
+  const charred=0x45342a,wood=0x765239,cloth=0x544035,stone=0x9a8269,ruin=site.ruined;
+  const part=(w,h,d,c,x,z,height,ry=0,rx=0,rz=0)=>{
+    const mesh=box(gB,w,h,d,c,cx+x,y+height,cz+z,ry,rx,rz);
+    mesh.userData.campDamageId=site.id;mesh.userData.campDamageKind=site.kind;mesh.userData.campDamageState=ruin?'destroyed':'damaged';
+  };
+  if(site.kind==='tent'){
+    // Fallen canvas and torn poles; surviving tent has a sagging half roof.
+    part(.78,.035,.65,0x735845,0,0,.025,.24);
+    part(.65,.042,.47,cloth,-.10,.04,ruin?.055:.27,-.2,ruin?.05:.43,ruin?.06:-.3);
+    part(.37,.04,.42,charred,.19,-.12,.07,.37);
+    for(const k of [-1,1])part(.055,ruin?.58:.52,.055,wood,k*.27,.16,ruin?.07:.24,k*.28,ruin?1.37:.12,k*.35);
+    part(.46,.05,.06,charred,.12,-.22,.075,.65);
+  }else if(site.kind==='pen'){
+    for(const k of [-1,1]){
+      part(.07,ruin?.15:.36,.07,wood,k*.35,-.34,ruin?.075:.18,0,0,k*.28);
+      part(.66,.055,.055,ruin?charred:wood,0,k*.34,ruin?.075:.18,k*.18,0,k*.13);
+    }
+    part(.055,.055,.62,wood,.25,.06,.07,-.32);
+    part(.24,.09,.13,stone,-.18,.13,.06,.3);
+  }else if(site.kind==='granary'){
+    part(.72,.05,.64,stone,0,0,.025);
+    part(.12,ruin?.16:.43,.60,stone,-.29,0,ruin?.08:.215,0,0,-.14);
+    part(.58,ruin?.12:.28,.12,stone,0,-.25,ruin?.06:.14,.05);
+    part(.53,.05,.43,wood,.13,.13,ruin?.09:.24,.25,.2,.3);
+    for(const k of [-1,1])part(.16,.11,.14,0xb1a083,k*.18,.2,.07,k*.4);
+  }else{
+    const h=site.kind==='tower'?Math.max(.55,Math.min(1.7,site.level*.65)):.66;
+    for(const k of [-1,1])for(const j of [-1,1])part(.085,ruin?.56:h*.8,.085,wood,k*.27,j*.27,ruin?.08:h*.4,k*.24,ruin?1.3:.16,j*.18);
+    part(.76,.075,.65,charred,0,0,ruin?.10:h*.75,.22,ruin?.08:.22,ruin?.1:.18);
+    part(.055,ruin?.48:h*.7,.055,wood,.21,.36,ruin?.06:h*.32,0,ruin?1.4:.35,.15);
+  }
+}
+
 function build(){
   refreshNodeCells();
   releaseTransientScene(T3);
@@ -660,9 +704,11 @@ function build(){
   smoke=smoke.filter(s=>inLiveScene(s.m));
   for(let i=campFires.length-1;i>=0;i--)if(!inLiveScene(campFires[i].gp))campFires.splice(i,1);
   const r = srand(seed*17 + count());
+  const damageSites=campDamageVisualSites(),damageCells=new Set(damageSites.map(j=>Math.round(j.x)+","+Math.round(j.y)));
+  const damagedCell=(x,z)=>damageCells.has(x+","+z);
   for (let x=0;x<N;x++) for (let z=0;z<N;z++){
     const k = kind[x][z];
-    if (k !== K_BUILD_PEN && k !== K_GRANARY) continue;
+    if ((k !== K_BUILD_PEN && k !== K_GRANARY)||damagedCell(x,z)) continue;
     const cx = WT(x), cz = WT(z), base = GROUND_Y;
     if (k === K_BUILD_PEN){
       const name = tentTribe.get(x+','+z);
@@ -692,7 +738,7 @@ function build(){
   // ---- WFC for tents: door direction + goat-hair shade (Guide §5.3)
   const ts = [];
   const sg = (x,z) => { let s = ""; for (let i=-1;i<=1;i++) for (let j=-1;j<=1;j++) s += K(x+i,z+j) || "-"; return s; };
-  for (let x=0;x<N;x++) for (let z=0;z<N;z++) if (kind[x][z] === K_TENT){
+  for (let x=0;x<N;x++) for (let z=0;z<N;z++) if (kind[x][z] === K_TENT&&!damagedCell(x,z)){
     const d = [0,1,2,3].filter(dd => !K(x+D4[dd][0], z+D4[dd][1]) && placementGroundSafe(x+D4[dd][0],z+D4[dd][1],.25));
     const s = sg(x,z), c = tcache.get(x+","+z);
     const t = { x, z, sig:s, dirs:d.length ? d : [0,1,2,3], cols:[0,1,2,3] };
@@ -757,8 +803,8 @@ function build(){
   face.forEach((n,k) => { if (n >= 2){ const [x,z] = k.split(',').map(Number); nodes.push({ t:'fire', x, z }); } });
   for (let x=0;x<N;x++) for (let z=0;z<N;z++){
     const k = kind[x][z];
-    if (k === K_TOWER) nodes.push({ t:'tower', x, z, n:lvl[x][z] });
-    if (k === K_SENTRY) nodes.push({ t:'wall', x, z, s:lvl[x][z]||1 });
+    if (k === K_TOWER&&!damagedCell(x,z)) nodes.push({ t:'tower', x, z, n:lvl[x][z] });
+    if (k === K_SENTRY&&!damagedCell(x,z)) nodes.push({ t:'wall', x, z, s:lvl[x][z]||1 });
   }
   grammar(nodes);
   // ---- tents: black goat-hair, open front, poles, rug (§5.4)
@@ -1095,8 +1141,10 @@ function build(){
     box(gB,.42,.02,.1,0x4a9ab8,pcx-1,GROUND_Y+.105,pcz-pn.sgn*.7);
     box(gB,.34,.14,.22,0xd8c07a,pcx+1.05,GROUND_Y+.07,pcz-pn.sgn*.7);
   }
+  // Render persistent physical ruins on both the ordinary journey and inspection.
+  for(const site of damageSites)if(inMap(Math.round(site.x),Math.round(site.y))&&placementGroundSafe(Math.round(site.x),Math.round(site.y),.25))buildCampDamagePiece(site);
   // ---- dressing: palms, grass tufts, scrub, rocks (hash driven, §5.9/§10g)
-  const occS = new Set(nodes.map(q => q.x+","+q.z));
+  const occS = new Set([...nodes.map(q => q.x+","+q.z),...damageCells]);
   const courtApron = tabernaclePad();
   for (let x=0;x<N;x++) for (let z=0;z<N;z++){
     if (courtApron(x,z) || occS.has(x+","+z) || kind[x][z] || nodeCells.has(x+","+z)) continue;

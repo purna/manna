@@ -620,7 +620,9 @@
 
 #roleSummary .auto-muster-actions{display:flex;flex-wrap:nowrap;align-items:stretch;gap:6px;margin-inline-end:auto}
 #roleSummary .auto-muster-actions button{display:inline-flex;align-items:center;gap:7px;padding:7px 12px;font-size:calc(12px * var(--manna-text-scale,1));white-space:normal;text-align:start}
-#roleSummary [data-auto-muster="assign"]{border-color:#d7ac53;background:linear-gradient(#604824,#372715);color:#ffe3a1;font-weight:700}
+#roleSummary [data-auto-muster="assign"]{border:1px solid #ffdb82;background:linear-gradient(#ffe59c,#e7b750);color:#291a09;font-weight:800;box-shadow:0 2px 5px #0005}
+#roleSummary [data-auto-muster="assign"] .sum-icon{width:22px;height:22px;filter:brightness(.43)}
+#roleSummary [data-auto-muster="assign"]:hover{background:linear-gradient(#fff0b3,#efc568)}
 #roleSummary .auto-muster-notice{flex:1 0 100%;margin:0;padding:5px 8px;color:#e8d9b9;border-inline-start:2px solid #d7ac53;text-align:start;font-size:calc(11px * var(--manna-text-scale,1))}
 @media(max-width:600px){#roleSummary .auto-muster-actions{width:100%}#roleSummary .auto-muster-actions button{flex:1;justify-content:center}}
 
@@ -1006,3 +1008,31 @@ html[dir="rtl"] #roleSummary [data-auto-muster="undo"] svg{transform:scaleX(-1)}
 .collection-priority-assign{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;min-height:44px;margin:0}
 .collection-priority-assign .forecast-icon{filter:brightness(.45)}
 @media(max-width:420px){.collection-priority-list li{grid-template-columns:22px 24px minmax(0,1fr) auto;padding:5px;gap:4px}.collection-priority-list li>.forecast-icon{width:22px;height:22px}.collection-priority-rank{width:22px;height:22px}}
+
+@media(min-width:801px){.muster-toolbar #roleSummary [data-auto-muster="assign"]{min-height:48px;padding:8px 18px;font-size:calc(14px * var(--manna-text-scale,1))}}
+/* Keep the longer Auto Assign label comfortable beside Undo on phones.
+   The forecast sits below it rather than competing for button width. */
+@media(max-width:500px){
+ .muster-toolbar.is-quick-only{grid-template-columns:minmax(0,1fr)}
+ .muster-toolbar.is-quick-only #roleSummary .auto-muster-actions{grid-column:1;grid-row:1;min-width:0}
+ .muster-toolbar.is-quick-only #roleSummary .muster-attack-host{grid-column:1;grid-row:2;justify-self:stretch}
+ .muster-toolbar.is-quick-only #roleSummary .auto-muster-notice{grid-column:1;grid-row:3}
+ .muster-toolbar.is-quick-only #roleSummary [data-auto-muster="assign"]{flex:1 1 0;min-height:48px;padding:8px 12px}
+ .muster-toolbar.is-quick-only #roleSummary [data-auto-muster="assign"] .sum-icon{display:inline-flex;flex:none}
+}
+
+#roleNeeds #musterMoveNotice.camp-move-feedback,.camp-move-feedback{border:1px solid #88af74;border-inline-start:4px solid #a4c77d;background:#2e3721;padding:12px;border-radius:8px;margin:0 0 9px;color:#e8f0ce;text-align:start}
+#roleNeeds #musterMoveNotice.camp-move-feedback.failed,.camp-move-feedback.failed{border-color:#df9277;background:#46291e;color:#ffd2bc}
+.camp-move-feedback b{display:block;font-size:calc(15px * var(--manna-text-scale,1));color:inherit}
+.camp-move-feedback p{font-size:calc(13px * var(--manna-text-scale,1));margin:4px 0 0;line-height:1.45}
+.camp-move-unavailable{display:block;color:#ffd4b8;font-size:calc(12px * var(--manna-text-scale,1));line-height:1.35;flex:1 1 100%;text-align:start}
+.camp-move-summary:has(button:disabled){border-color:#df9277;background:#39251b}
+[data-water-choice="move"]:disabled{opacity:.52;cursor:not-allowed}
+
+/* Each actionable warning links directly to its matching Camp needs card. */
+.forecast-next-steps li{align-items:center;flex-wrap:wrap}
+.forecast-next-steps li>span{flex:1 1 160px;min-width:0}
+.forecast-ledger .forecast-fix{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:6px 10px;color:#ffdf93;background:#48331b;border:1px solid #bc9350;border-radius:7px;font-size:calc(12px * var(--manna-text-scale,1));font-weight:600;text-align:start;white-space:normal;overflow-wrap:anywhere;max-width:100%;margin:3px 0}
+.forecast-card-status .forecast-fix{display:flex;justify-content:flex-start;width:fit-content}
+html[dir="rtl"] .forecast-fix>span{transform:scaleX(-1)}
+@media(max-width:500px){.forecast-next-steps li>.forecast-fix{flex:1 1 100%;justify-content:flex-start}}

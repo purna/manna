@@ -500,5 +500,19 @@
   "The camp may starve or die of thirst. Move camp or restore supplies before beginning. Choose Begin anyway to stay at your own risk.": "The camp may starve or die of thirst. Move camp or restore supplies before beginning. Choose Begin anyway to stay at your own risk.",
   "Balanced plan": "Balanced plan",
   "Survival essentials only": "Survival essentials only",
-  "Assign prepares a full balanced plan by default. Choose another focus or adjust the crews before confirming.": "Assign prepares a full balanced plan by default. Choose another focus or adjust the crews before confirming."
+  "Assign prepares a full balanced plan by default. Choose another focus or adjust the crews before confirming.": "Assign prepares a full balanced plan by default. Choose another focus or adjust the crews before confirming.",
+  "No safe camp with both water and wood is within reach. Try again tomorrow or review tribal wood reserves.": "No safe camp with both water and wood is within reach. Try again tomorrow or review tribal wood reserves.",
+  "No safe camp with water is within reach. Try again tomorrow or find supplies here.": "No safe camp with water is within reach. Try again tomorrow or find supplies here.",
+  "Your camp has not moved. No supplies were lost.": "Your camp has not moved. No supplies were lost.",
+  "Camp could not move": "Camp could not move",
+  "Camp relocation": "Camp relocation",
+  "Review {resource}": "Review {resource}",
+  "Available crews": "Available crews",
+  "Unassigned crews": "Unassigned crews",
+  "Watch reserves": "Watch reserves",
+  "Assign 1 Watch crew": "Assign 1 Watch crew",
+  "Assign {n} Watch crews": "Assign {n} Watch crews",
+  "Review crew assignments": "Review crew assignments",
+  "Free crews: {n}": "Free crews: {n}",
+  "{n} Watch crews assigned to this defense.": "{n} Watch crews assigned to this defense."
 }

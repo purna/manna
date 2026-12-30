@@ -509,5 +509,19 @@
   "The camp may starve or die of thirst. Move camp or restore supplies before beginning. Choose Begin anyway to stay at your own risk.": "המחנה עלול לגווע ברעב או בצמא. העבירו אותו או חדשו אספקה לפני תחילת היום. בחרו להתחיל בכל זאת כדי להישאר על אחריותכם.",
   "Balanced plan": "תוכנית מאוזנת",
   "Survival essentials only": "צרכי הישרדות בלבד",
-  "Assign prepares a full balanced plan by default. Choose another focus or adjust the crews before confirming.": "ההקצאה מכינה כברירת מחדל תוכנית מאוזנת מלאה. בחרו עדיפות אחרת או התאימו את הצוותים לפני האישור."
+  "Assign prepares a full balanced plan by default. Choose another focus or adjust the crews before confirming.": "ההקצאה מכינה כברירת מחדל תוכנית מאוזנת מלאה. בחרו עדיפות אחרת או התאימו את הצוותים לפני האישור.",
+  "No safe camp with both water and wood is within reach. Try again tomorrow or review tribal wood reserves.": "לא נמצא מקום בטוח למחנה עם מים ועצים בהישג יד. נסו שוב מחר או בדקו את מלאי העצים של השבטים.",
+  "No safe camp with water is within reach. Try again tomorrow or find supplies here.": "לא נמצא מקום בטוח למחנה עם מים בהישג יד. נסו שוב מחר או חפשו אספקה כאן.",
+  "Your camp has not moved. No supplies were lost.": "המחנה לא עבר למקום אחר. לא אבדו אספקה או משאבים.",
+  "Camp could not move": "לא ניתן היה להעביר את המחנה",
+  "Camp relocation": "העברת המחנה",
+  "Review {resource}": "בדיקת {resource}",
+  "Available crews": "צוותים זמינים",
+  "Unassigned crews": "צוותים ללא משימה",
+  "Watch reserves": "עתודת שמירה",
+  "Assign 1 Watch crew": "הקצו צוות שמירה אחד",
+  "Assign {n} Watch crews": "הקצו {n} צוותי שמירה",
+  "Review crew assignments": "בדיקת הקצאת צוותים",
+  "Free crews: {n}": "צוותים פנויים: {n}",
+  "{n} Watch crews assigned to this defense.": "{n} צוותי שמירה הוקצו להגנה זו."
 }

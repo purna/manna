@@ -207,7 +207,7 @@ $('campGranaryAssign')?.addEventListener('click',()=> {
   else openDailyRoles(true);
 });
 $('campOverviewWork')?.addEventListener('click', () => openDailyRoles(true));
-$('campMoveOverview')?.addEventListener('click',e=>{if(!e.target.closest('[data-water-choice="move"]'))return;openDailyRoles(true);if(state.mode==='roles'){selectMusterOverviewTab('needs');resolveCampWaterChoice('move','voluntary');}});
+$('campMoveOverview')?.addEventListener('click',e=>{const button=e.target.closest('[data-water-choice="move"]');if(!button||button.disabled)return;openDailyRoles(true);if(state.mode==='roles'){selectMusterOverviewTab('needs');resolveCampWaterChoice('move','voluntary');}});
 $('campDefend').addEventListener('click', () => setStage('raid'));
 wireTablist($('musterOverviewTabs'), 'overviewTab', ['tribes','needs','stores'], (tab,focus) => selectMusterOverviewTab(tab,focus));
 wireTablist($('musterDetail'), 'musterTab', ['work','cases'], tab => selectMusterTribeTab(tab,true));
@@ -267,7 +267,7 @@ $('rolesOverlay').addEventListener('click', e => {
   const reserve=e.target.closest('[data-reserve-stone]');
   if(reserve){sendReservedStoneToCamp(reserve.dataset.reserveStone);return;}
   const waterChoice = e.target.closest('[data-water-choice]');
-  if (waterChoice){ resolveCampWaterChoice(waterChoice.dataset.waterChoice,waterChoice.dataset.waterResource); return; }
+  if (waterChoice&&!waterChoice.disabled){ resolveCampWaterChoice(waterChoice.dataset.waterChoice,waterChoice.dataset.waterResource); return; }
   const priority=e.target.closest('[data-priority-move]');
   if(priority&&!priority.disabled){changeCollectionPriority(priority.closest('[data-priority-resource]').dataset.priorityResource,priority.dataset.priorityMove);return;}
   if(e.target.closest('[data-assign-collection]')){assignCollectionPriority();return;}
@@ -275,6 +275,8 @@ $('rolesOverlay').addEventListener('click', e => {
   if (storesView){ selectMusterStoresView(storesView.dataset.storesView); return; }
   const historyRange = e.target.closest('[data-history-range]');
   if (historyRange){ selectMusterStoresView('history', historyRange.dataset.historyRange); return; }
+  const forecastNeed=e.target.closest('[data-forecast-need]');
+  if(forecastNeed){musterOpenForecastNeed(forecastNeed.dataset.forecastNeed);return;}
   const forecastTab = e.target.closest('[data-forecast-tab]');
   if (forecastTab){ selectMusterOverviewTab(forecastTab.dataset.forecastTab, true); return; }
   const need = e.target.closest('[data-muster-need]');
@@ -427,7 +429,7 @@ $('buildBanner').addEventListener('click',e=>{
   if(action==='confirm')confirmDefensePlacement();
   else if(action==='cancel')cancelBuild();
 });
-$('defenseSelected').addEventListener('click',e=>{const action=e.target.closest('button[data-defense-piece]')?.dataset.defensePiece;if(action)selectedDefenseAction(action);});
+$('defenseSelected').addEventListener('click',e=>{const button=e.target.closest('button[data-defense-piece]');if(button&&!button.disabled)selectedDefenseAction(button.dataset.defensePiece);});
 $('defendTools').addEventListener('click', e => {
   const button = e.target.closest('button[data-defense-tool]');
   if (button && !button.disabled) selectDefenseTool(button.dataset.defenseTool);

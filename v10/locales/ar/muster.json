@@ -509,5 +509,19 @@
   "The camp may starve or die of thirst. Move camp or restore supplies before beginning. Choose Begin anyway to stay at your own risk.": "قد يموت سكان المخيم من الجوع أو العطش. انقل المخيم أو جدد المؤن قبل البدء. اختر البدء على أي حال للبقاء على مسؤوليتك.",
   "Balanced plan": "خطة متوازنة",
   "Survival essentials only": "أساسيات البقاء فقط",
-  "Assign prepares a full balanced plan by default. Choose another focus or adjust the crews before confirming.": "يُعد التعيين خطة متوازنة كاملة افتراضيًا. اختر أولوية أخرى أو عدّل الطواقم قبل التأكيد."
+  "Assign prepares a full balanced plan by default. Choose another focus or adjust the crews before confirming.": "يُعد التعيين خطة متوازنة كاملة افتراضيًا. اختر أولوية أخرى أو عدّل الطواقم قبل التأكيد.",
+  "No safe camp with both water and wood is within reach. Try again tomorrow or review tribal wood reserves.": "لا يوجد موقع آمن للمخيم فيه ماء وخشب في المتناول. حاول غدًا أو راجع مخزون الخشب لدى الأسباط.",
+  "No safe camp with water is within reach. Try again tomorrow or find supplies here.": "لا يوجد موقع آمن للمخيم فيه ماء في المتناول. حاول غدًا أو ابحث عن مؤن هنا.",
+  "Your camp has not moved. No supplies were lost.": "لم ينتقل المخيم، ولم تُفقد أي مؤن.",
+  "Camp could not move": "تعذّر نقل المخيم",
+  "Camp relocation": "نقل المخيم",
+  "Review {resource}": "راجع {resource}",
+  "Available crews": "الفرق المتاحة",
+  "Unassigned crews": "فرق غير مكلّفة",
+  "Watch reserves": "احتياطي الحراسة",
+  "Assign 1 Watch crew": "تعيين فريق حراسة واحد",
+  "Assign {n} Watch crews": "تعيين {n} من فرق الحراسة",
+  "Review crew assignments": "مراجعة توزيع الفرق",
+  "Free crews: {n}": "الفرق الحرة: {n}",
+  "{n} Watch crews assigned to this defense.": "تم تعيين {n} من فرق الحراسة لهذا الدفاع."
 }

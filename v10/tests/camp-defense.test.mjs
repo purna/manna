@@ -351,3 +351,22 @@ test('upgraded posts muster real additional clans into the field without duplica
  const host=run('defenseBattleMuster({byTribe:{Judah:100}},campaignBattleField().garrison,"defend-raid",campaignBattleField().postReinforcements)');
  assert.equal(host.total,700);assert.equal(host.mobileTotal,100);assert.equal(host.garrisonMen,600);assert.equal(host.postMen,400);assert.equal(host.casualtyByTribe.Judah,500);
 });
+
+test('direct staffing fills the selected tower from idle crews and preserves other work and standing posts',()=>{
+ const structures=[{kind:'sentry',level:1,x:3,y:3},{kind:'tower',level:2,x:6,y:6}];
+ const state={mode:'playing',day:2,roleDay:2,watchDuty:{Judah:1,Dan:0},tribeRoles:{Judah:{watch:1,manna:1},Dan:{watch:0,water:1},Levi:{camp:0}},defenseSelection:structures[1]};
+ const ctx=createContext({state,structures,TRIBES:[{name:'Judah'},{name:'Dan'},{name:'Levi'}],tribeCrewCap:n=>n==='Levi'?1:3,tribeFightingMen:(n,k,d)=>(d[n]||0)*300,roleAllocationTotal:r=>Object.values(r).reduce((a,b)=>a+b,0),canAssignRole:n=>n!=='Levi',SVG:x=>x,IG:'#fff',IC:'#fff',IW:'#fff',IO:'#fff',IR:'#fff',IK:'#fff',BUILD_LABELS:{sentry:'Sentry post',tower:'Watchtower'},t:(s,v={})=>s.replace(/\{(\w+)\}/g,(_,k)=>v[k]??''),say(){},updateHud(){},saveGame(){}});
+ const run=s=>runInContext(s,ctx);run(readFileSync(new URL('../js/game/10-muster.js',import.meta.url),'utf8'));
+ run('renderDefenseTools=()=>{}');
+ assert.equal(run('campDefenseStaffing().get(structures[1])'),0);
+ assert.equal(run('selectedDefenseCrewPlan(structures[1]).available'),2);
+ assert.equal(run('assignSelectedDefenseCrews(structures[1])'),true);
+ assert.equal(run('campDefenseStaffing().get(structures[0])'),100);
+ assert.equal(run('campDefenseStaffing().get(structures[1])'),200);
+ assert.equal(state.tribeRoles.Judah.manna,1);
+ assert.equal(state.tribeRoles.Dan.water,1);
+ assert.equal(run('sentryPostLimit()'),3);
+ assert.equal(run('defenseCrewPool().unassigned'),2); // one eligible + one Levi
+ assert.equal(run('selectedDefenseCrewPlan(structures[1]).available'),0);
+ assert.equal(run('assignSelectedDefenseCrews(structures[1])'),false);
+});

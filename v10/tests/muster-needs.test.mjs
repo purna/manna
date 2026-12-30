@@ -574,7 +574,7 @@ test('a small remaining wood stock never forces relocation but permits an explic
  assert.equal(run("musterNeeds().find(n=>n.id==='wood').optionalRelocate"),true);
  assert.equal(run("musterRequestedMoveReason(localCampSupply(),'wood')"),'wood');
  assert.equal(run("musterRequestedMoveReason(localCampSupply(),'stone')"),null);
- run("resolveCampWaterChoice('move','wood')");
+ run("globalThis.findCampSite=()=>({x:10,y:10});resolveCampWaterChoice('move','wood')");
  assert.equal(run('musterMovePrompt'),'wood');
  assert.equal(run('state.wood'),1);
  run("resolveCampWaterChoice('cancel-move')");
@@ -638,4 +638,36 @@ test('ranked collection reorders without assigning, then respects priorities and
   run("state.campSupply.stone=0;assignCollectionPriority()");
   assert.equal(run('laborTotals(state.tribeRoles).stone'),0);
   assert.ok(run('laborTotals(state.tribeRoles).wood>0'));
+});
+
+test('a failed relocation is not repeated today, preserves supplies, and does not block a different valid move',()=>{
+ const run=priorityFixture();
+ run("state.day=10;state.wood=0;state.campSupply={water:20,wood:0,stone:10};state.tribeRoles=emptyTribeRoles();globalThis.searches=0;globalThis.saveGame=()=>{};globalThis.findCampSite=()=>{searches++;return null};globalThis.migrateCamp=()=>{throw Error('unexpected migration')};");
+ const before=run('JSON.stringify([state.manna,state.campWater,state.wood,state.stone,state.travelDay])');
+ run("resolveCampWaterChoice('move','wood')");
+ assert.equal(run('searches'),2);
+ assert.equal(run('musterMovePrompt'),null);
+ assert.equal(run('musterMoveFailed'),true);
+ assert.match(run("musterMoveButtonHTML('wood')"),/disabled/);
+ assert.doesNotMatch(run("musterMoveButtonHTML('voluntary')"),/disabled/);
+ assert.match(run('musterMoveFeedbackHTML()'),/Your camp has not moved. No supplies were lost./);
+ run("resolveCampWaterChoice('move','wood')");
+ assert.equal(run('searches'),2);
+ run("resolveCampWaterChoice('move','voluntary')");
+ assert.equal(run('searches'),4);
+ assert.match(run("musterMoveButtonHTML('voluntary')"),/disabled/);
+ assert.equal(run('campMoveStatus().available'),false);
+ assert.equal(run('JSON.stringify([state.manna,state.campWater,state.wood,state.stone,state.travelDay])'),before);
+ run("state.day++;globalThis.findCampSite=()=>({x:10,y:10});resolveCampWaterChoice('move','voluntary')");
+ assert.equal(run('musterMovePrompt'),'voluntary');
+ assert.equal(run('campMoveStatus().available'),true);
+});
+test('forecast shortages include specific routes to their Camp needs cards',()=>{
+ const run=priorityFixture();
+ run('globalThis.foodSentence=(a,b,v)=>t(a,v);state.wood=0;state.campSupply.wood=0;state.campWater=0;state.campSupply.water=0;state.manna=0;state.tribeRoles=emptyTribeRoles()');
+ const html=run('musterForecastHTML(musterNeeds())');
+ assert.match(html,/data-forecast-need="wood"/);
+ assert.match(html,/data-forecast-need="water"/);
+ assert.match(html,/data-forecast-need="manna"/);
+ assert.match(html,/data-forecast-need="camp"/);
 });

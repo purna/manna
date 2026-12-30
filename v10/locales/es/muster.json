@@ -509,5 +509,19 @@
   "The camp may starve or die of thirst. Move camp or restore supplies before beginning. Choose Begin anyway to stay at your own risk.": "El campamento puede morir de hambre o sed. Trasládate o repón las provisiones antes de empezar. Elige Empezar de todos modos para quedarte bajo tu propio riesgo.",
   "Balanced plan": "Plan equilibrado",
   "Survival essentials only": "Solo lo esencial para sobrevivir",
-  "Assign prepares a full balanced plan by default. Choose another focus or adjust the crews before confirming.": "Asignar prepara por defecto un plan equilibrado completo. Elige otro enfoque o ajusta las cuadrillas antes de confirmar."
+  "Assign prepares a full balanced plan by default. Choose another focus or adjust the crews before confirming.": "Asignar prepara por defecto un plan equilibrado completo. Elige otro enfoque o ajusta las cuadrillas antes de confirmar.",
+  "No safe camp with both water and wood is within reach. Try again tomorrow or review tribal wood reserves.": "No hay un campamento seguro con agua y madera al alcance. Inténtalo mañana o revisa las reservas de madera de las tribus.",
+  "No safe camp with water is within reach. Try again tomorrow or find supplies here.": "No hay un campamento seguro con agua al alcance. Inténtalo mañana o busca provisiones aquí.",
+  "Your camp has not moved. No supplies were lost.": "El campamento no se ha trasladado. No se han perdido provisiones.",
+  "Camp could not move": "No se pudo trasladar el campamento",
+  "Camp relocation": "Traslado del campamento",
+  "Review {resource}": "Revisar {resource}",
+  "Available crews": "Clanes disponibles",
+  "Unassigned crews": "Clanes sin asignar",
+  "Watch reserves": "Reserva de vigilancia",
+  "Assign 1 Watch crew": "Asignar 1 clan de vigilancia",
+  "Assign {n} Watch crews": "Asignar {n} clanes de vigilancia",
+  "Review crew assignments": "Revisar asignaciones",
+  "Free crews: {n}": "Clanes libres: {n}",
+  "{n} Watch crews assigned to this defense.": "Se han asignado {n} clanes de vigilancia a esta defensa."
 }

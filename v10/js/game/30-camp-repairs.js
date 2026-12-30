@@ -46,6 +46,7 @@ function recordCampRepair(st,integrity,{base=false}={}){
   if(job.ruined)job.work=0;
   st.repairId=job.id;st.integrity=job.integrity;
   if(base&&job.ruined)refreshCampRepairRuins();
+  if(typeof markRebuild==="function")markRebuild();
   return job;
 }
 function translateCampRepairSites(dx,dy){

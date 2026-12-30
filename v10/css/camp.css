@@ -950,3 +950,10 @@
 
 #reportOverlay .report-result .trial-effects{display:flex;flex-wrap:wrap;gap:5px}
 #reportOverlay .report-result .trial-effects>span{flex:1 1 100px}
+
+.defense-crew-pool{display:grid;gap:5px;padding:10px;border:1px solid #ddb65a66;background:#2e2114;border-radius:8px;text-align:start}
+.defense-crew-pool>b{color:#f2cc6b;font-size:calc(13px * var(--manna-text-scale,1))}
+.defense-crew-pool>div{display:flex;justify-content:space-between;gap:8px;color:#e8d9b9;font-size:calc(12px * var(--manna-text-scale,1))}
+.defense-crew-pool strong{color:#f4d27e}
+.defense-selected-actions .defense-staff-action:not(:disabled){min-height:48px;font-weight:700;color:#2a1b09;background:linear-gradient(#ffe7a2,#dfac42);border-color:#ffe19b}
+.defense-selected-actions .defense-staff-action:not(:disabled) small{color:#4a3116}

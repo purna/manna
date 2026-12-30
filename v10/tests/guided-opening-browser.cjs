@@ -77,7 +77,7 @@ const root=path.resolve(__dirname,'../../dist');
   await page.evaluate(()=>{closeCamp();updateTutorial()});
   assert.equal(await page.evaluate(()=>state.tutorialStep),3);
   await page.evaluate(()=>{hideTutorial();state.day=8;state.hour=6;state.story=MannaStory.hydrate(null,9);state.roleDay=7;state.crewHarvest=null;state.mode='playing';openDailyRoles(true)});
-  assert.equal(await page.locator('#musterPlanFocus').inputValue(),'essentials');
+  assert.equal(await page.locator('#musterPlanFocus').inputValue(),'balanced');
   await page.locator('[data-auto-muster=assign]').click();
   const basic=await page.evaluate(()=>laborTotals());
   await page.locator('#musterPlanFocus').selectOption('watch');
